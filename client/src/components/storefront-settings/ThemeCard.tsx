@@ -143,9 +143,9 @@ export function ThemeCard({ settings, base, onSaved }: CardProps) {
           >
             {arStoreTheme.save}
           </Button>
-          {error ? (
-            <Notice tone="danger" size="sm">{error}</Notice>
-          ) : null}
+          <Notice tone="danger" size="sm">
+            {error}
+          </Notice>
         </div>
         <ThemePreview accent={accent} font={font} storeName={settings.name} />
       </div>

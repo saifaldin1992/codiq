@@ -192,7 +192,7 @@ export function RecordPayment({
 
   return (
     <PaymentForm testId="account-payment-form" onSend={send} className="space-y-2">
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
       <AccountPaymentFields busy={busy} balanceIqd={balanceIqd} />
     </PaymentForm>
   );

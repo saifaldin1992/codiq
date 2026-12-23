@@ -8,8 +8,8 @@
  *
  * Never shared: a request with a method other than GET, with a body, or with its own abort
  * signal — one caller's abort must not cancel another caller's read. And a write forgets every
- * read in flight: a screen that saves and then reloads must not be handed a read that started
- * before the save. The callers receive the
+ * read in flight, when it is sent and again when it ends: a screen that saves and then reloads
+ * must not be handed a read that started before the server had the change. The callers receive the
  * same parsed object; screens treat a reply as read-only (they copy into state), as they always
  * have.
  */
@@ -26,12 +26,16 @@ export function onceInFlight<T>(
   send: () => Promise<T>
 ) {
   if (!shareable(init)) {
-    if ((init?.method ?? "GET").toUpperCase() !== "GET") inFlight.clear();
-    return send();
+    if ((init?.method ?? "GET").toUpperCase() === "GET") return send();
+    inFlight.clear();
+    return send().finally(() => inFlight.clear());
   }
   const running = inFlight.get(url);
   if (running) return running as Promise<T>;
-  const request = send().finally(() => inFlight.delete(url));
+  const request: Promise<T> = send().finally(() => {
+    // a write may have put a newer read in its place
+    if (inFlight.get(url) === request) inFlight.delete(url);
+  });
   inFlight.set(url, request);
   return request;
 }

@@ -1,6 +1,5 @@
 /** ق-327 — the owner's screen for real visitors' speed. */
 export const arVitals = {
-  vitals: "سرعة الصفحات",
   "vitals.title": "سرعة الصفحات عند الزوّار الحقيقيّين",
   "vitals.intro":
     "أرقام من أجهزة الزوّار أنفسهم، بلا هويّة ولا كعكات. الرقم هو ما يناله ٧٥٪ من الزيارات أو أفضل، وهو ما يحكم به Google.",

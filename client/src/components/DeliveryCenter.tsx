@@ -136,16 +136,12 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
             ))}
           </SelectField>
         </label>
-        {failure ? (
-          <Notice tone="danger" className="mt-4">
-            {failure}
-          </Notice>
-        ) : null}
-        {message ? (
-          <Notice tone="success" className="mt-4" testId="delivery-notice">
-            {message}
-          </Notice>
-        ) : null}
+        <Notice tone="danger" className="mt-4">
+          {failure}
+        </Notice>
+        <Notice tone="success" className="mt-4" testId="delivery-notice">
+          {message}
+        </Notice>
       </Card>
 
       {report ? (

@@ -122,7 +122,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
             key={chip.value || "all"}
             onClick={() => setSegment(chip.value)}
           >
-            {chip.label}
+            {chip.label()}
           </Chip>
         ))}
       </div>
@@ -161,7 +161,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
           بحث
         </Button>
       </form>
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
       {customers === null && !failure ? (
         <LoadingLine />
       ) : null}

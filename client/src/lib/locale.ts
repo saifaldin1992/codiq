@@ -6,6 +6,7 @@
  * The formatters most screens defined for themselves live here too, built once. They are built
  * while the app loads, before `showDatesInBaghdad` runs, so the two dates name their zone.
  */
+import { t } from "@/i18n";
 import { BAGHDAD_ZONE } from "./baghdad-time";
 
 export const LOCALE = "ar-IQ";
@@ -25,3 +26,16 @@ export const dayFormat = new Intl.DateTimeFormat(LOCALE, {
   dateStyle: "medium",
   timeZone: BAGHDAD_ZONE,
 });
+
+/** «١٬٢٥٠» */
+export const num = (value: number) => numberFormat.format(value);
+
+/** «١٬٢٥٠ د.ع»; an amount below zero carries its sign before it. */
+export const iqd = (amount: number) =>
+  t(amount < 0 ? "money.minus" : "money.iqd", { amount: num(Math.abs(amount)) });
+
+/** The day of a stored instant, in Baghdad. */
+export const day = (iso: string | number | Date) => dayFormat.format(new Date(iso));
+
+/** The day and the time of a stored instant, in Baghdad. */
+export const dayTime = (iso: string | number | Date) => dateTimeFormat.format(new Date(iso));

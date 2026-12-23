@@ -126,9 +126,7 @@ function IdentityForm({ storeSlug, onSent }: { storeSlug: string; onSent: () => 
       <p className="text-xs leading-6 text-codiq-text-muted sm:col-span-2">
         {t("identity.privacy")}
       </p>
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       <Button
         type="button"
         data-testid="identity-send"

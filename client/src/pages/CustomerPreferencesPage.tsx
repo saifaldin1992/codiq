@@ -4,6 +4,7 @@
  * link in every message); guest checkout and loyalty are the shop's and the
  * platform's, shown here so «why can't I…» has an answer he can read.
  */
+import "@/i18n/for-customer-account"; // first: its words
 import { useEffect, useState } from "react";
 import { BellRing, Gift, SlidersHorizontal, UserRoundCheck } from "lucide-react";
 import { useStorefront } from "@/components/StorefrontProvider";

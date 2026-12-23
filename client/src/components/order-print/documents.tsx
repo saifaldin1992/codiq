@@ -1,5 +1,5 @@
 import type { InvoiceChoice } from "@/lib/invoice-settings";
-import { LOCALE, numberFormat as money } from "@/lib/locale";
+import { iqd, LOCALE, numberFormat as money } from "@/lib/locale";
 /**
  * The three papers the order print sheet prints (MD-2): the shipping label, the invoice and
  * the picking list, and the order shape they read. Split from OrderPrintSheet, which keeps the
@@ -123,7 +123,7 @@ export function Label({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
       </div>
       <div className="mt-3 rounded-xl border-2 border-codiq-text px-3.5 py-2.5">
         <p className="text-[11px] font-bold">المبلغ المطلوب تحصيله (الدفع عند الاستلام)</p>
-        <p className="text-2xl font-black tabular-nums">{money.format(order.codIqd)} د.ع</p>
+        <p className="text-2xl font-black tabular-nums">{iqd(order.codIqd)}</p>
       </div>
       {order.customerNote ? (
         <p className="mt-2.5 rounded-xl border border-dashed border-codiq-text/50 px-3 py-2 text-[13px] font-semibold leading-6">
@@ -142,29 +142,29 @@ export function InvoiceTotals({ order }: { order: PrintOrder }) {
   const points = order.loyaltyPointsSpent ? ` (${order.loyaltyPointsSpent} نقطة)` : "";
   return (
     <dl className="mt-2.5 ms-auto w-full max-w-[280px] space-y-1 text-[13px]">
-      <Row label="المجموع" value={`${money.format(order.subtotalIqd)} د.ع`} />
-      <Row label="التوصيل" value={`${money.format(order.deliveryFeeIqd)} د.ع`} />
+      <Row label="المجموع" value={iqd(order.subtotalIqd)} />
+      <Row label="التوصيل" value={iqd(order.deliveryFeeIqd)} />
       {order.discountIqd > 0 ? (
         <Row
           label={`الخصم${order.couponCode ? ` (${order.couponCode})` : ""}`}
-          value={`− ${money.format(order.discountIqd)} د.ع`}
+          value={`− ${iqd(order.discountIqd)}`}
         />
       ) : null}
       {order.loyaltyDiscountIqd > 0 ? (
         <Row
           label={`خصم النقاط${points}`}
-          value={`− ${money.format(order.loyaltyDiscountIqd)} د.ع`}
+          value={`− ${iqd(order.loyaltyDiscountIqd)}`}
         />
       ) : null}
       {order.platformDiscountIqd ? (
         <Row
           label="كوبون السوق (تتحمّله المنصّة)"
-          value={`− ${money.format(order.platformDiscountIqd)} د.ع`}
+          value={`− ${iqd(order.platformDiscountIqd)}`}
         />
       ) : null}
       <div className="flex items-baseline justify-between border-t border-codiq-text pt-1.5">
         <dt className="text-sm font-black">الإجمالي</dt>
-        <dd className="text-base font-black tabular-nums">{money.format(order.totalIqd)} د.ع</dd>
+        <dd className="text-base font-black tabular-nums">{iqd(order.totalIqd)}</dd>
       </div>
     </dl>
   );
@@ -224,7 +224,7 @@ export function PickingList({ sheet }: { sheet: Sheet }) {
       </table>
       <p className="mt-2.5 text-[12px] font-semibold">
         إجمالي التحصيل المتوقع:{" "}
-        <span className="tabular-nums">{money.format(sheet.totals.collectIqd)} د.ع</span>
+        <span className="tabular-nums">{iqd(sheet.totals.collectIqd)}</span>
       </p>
     </article>
   );

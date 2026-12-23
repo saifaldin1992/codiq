@@ -25,5 +25,4 @@ export const arStatus = {
   "status.incident.monitoring": "نراقب الإصلاح",
   "status.incident.resolved": "أُصلح",
   "status.failed": "تعذّر جلب الحالة — قد يكون هذا هو العطل نفسه. أعد المحاولة بعد قليل.",
-  "status.link": "حالة المنصّة",
 } as const;

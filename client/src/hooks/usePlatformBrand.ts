@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { optional } from "@/lib/net";
 
 /**
  * P27-20 (ق-107) — the owner's uploaded logo, read once per page load.
@@ -24,16 +25,12 @@ let inFlight: Promise<PlatformBrand> | null = null;
 
 async function loadBrand(): Promise<PlatformBrand> {
   if (cached) return cached;
-  inFlight ??= fetch("/api/public/brand", { credentials: "same-origin" })
-    .then((response) => (response.ok ? response.json() : DEFAULT_BRAND))
-    .then((payload: PlatformBrand) => {
-      cached = payload?.logo ? payload : DEFAULT_BRAND;
-      return cached;
-    })
-    .catch(() => DEFAULT_BRAND)
-    .finally(() => {
-      inFlight = null;
-    });
+  inFlight ??= optional<PlatformBrand>("/api/public/brand").then((payload) => {
+    inFlight = null;
+    if (!payload) return DEFAULT_BRAND; // not an answer: the next reader asks again
+    cached = payload.logo ? payload : DEFAULT_BRAND;
+    return cached;
+  });
   return inFlight;
 }
 

@@ -9,7 +9,7 @@ import { Clock, Grid2x2, Search, Store, TrendingUp, X } from "lucide-react";
 import { marketGet } from "../market-api";
 import { clearRecentSearches, readRecentSearches, rememberSearch } from "../market-products";
 import { ProductBrowser } from "../components/ProductBrowser";
-import { PhotoPickerButton } from "./MarketImageSearchPage";
+import { PhotoPickerButton } from "../components/PhotoPickerButton";
 import { setPendingPhoto } from "../market-photo";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

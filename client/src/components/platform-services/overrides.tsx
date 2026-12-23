@@ -13,6 +13,7 @@ import { fromBaghdadInput } from "@/lib/baghdad-time";
 import { LOCALE } from "@/lib/locale";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 const OVERRIDE_STATES = [
   "AVAILABLE",
@@ -212,7 +213,7 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
       <div>
         <p className="mb-2 text-sm font-bold text-codiq-text">التجاوزات الحيّة</p>
         {!overrides ? (
-          <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+          <LoadingLine />
         ) : overrides.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">
             لا تجاوزَ حيّاً — كلّ شيء على حالته الافتراضيّة.

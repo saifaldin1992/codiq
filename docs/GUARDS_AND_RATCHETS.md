@@ -57,7 +57,6 @@
 | الملفّ | يحرس |
 |---|---|
 | `theme-tokens.legacy.json` | ألوان خامّة لكلّ ملفّ — رقمٌ ينزل ولا يصعد |
-| `locale-literal.legacy.json` | `"ar-IQ"` حرفيّ لكلّ ملفّ متضخّم — رقمٌ ينزل ولا يصعد |
 | `i18n-literal.legacy.json` | أسطر الكود التي فيها عربيّ لكلّ ملفّ — رقمٌ ينزل ولا يصعد (`--write` يخفّضه) |
 | `surface.legacy.json` | مسارات بلا مستدعٍ، **كلٌّ منها بقرارٍ مسمّى** |
 | `validation-adoption.legacy.json` | مسارات كتابة لم تعتمد zod بعد |
@@ -160,6 +159,7 @@
 | `notify` | `pnpm notify:guard` | ق-285: التأكيد السريع رسالة منبثقة عبر `lib/notify.ts` وحدها، ولا رسالة خطأ منبثقة أبداً، والنسخ إلى الحافظة يمرّ بـ`copyAndNotify` |
 | `night-palette` | `pnpm night:test` | ق-283: ألوان الليل مشتقّة بقاعدة واحدة (`tools/night-palette.mjs`)، لكلّ لون نهاري نظيره، وكلّ زوج نصّ/خلفية فوق حدّ التباين، و`theme-night.css` مطابق لما تعطيه القاعدة |
 | `dashboard-api` | `pnpm dashboard-api:guard` | لا نسخة محلية من نداء الـAPI ولا صنف خطأ خاص في الشاشات — `lib/dashboard-api.ts` وحده (D-52) |
+| `fetch` | `pnpm fetch:guard` | كلّ طلبٍ من المتصفّح يخرج من `lib/net.ts` (والكاشير من `lib/till-queue.ts`): له مهلة، وانقطاعه يُقال بالعربيّ — لا `fetch` في غيرهما (ق-443) |
 | `page-direction` | `pnpm direction:guard` | اتجاه الصفحة على `<html>` وحده — لا `dir="rtl"` في المكوّنات (D-22) |
 | `a11y-names` | `pnpm a11y-names:guard` | كلّ حقل وكلّ زرّ أيقونة له اسم يقرؤه قارئ الشاشة (ق-349) |
 | `test-db-safety` | `pnpm test-db-safety:guard` | كلّ اختبار يصل قاعدة بيانات يثبت أوّلاً أنّها قاعدة اختبار لا الإنتاج (ق-350) |
@@ -167,15 +167,16 @@
 | `mutation-anchors` | `pnpm mutation:anchors` | كلّ خطأٍ مزروع في `tools/mutants.json` ما زال يشير إلى سطره مرّةً واحدة؛ والتشغيل الكامل (`pnpm mutation:check`) أسبوعيّ في `mutation.yml` ويفشل إن مرّ خطأٌ مزروع بلا اختبارٍ يلاحظه (ق-359) |
 | `guard-proofs` | `pnpm guard:proofs` | كلّ حارسٍ من الـ62 يُريه `tools/guard-proofs.json` المخالفة التي كُتب لها (ملفٌّ مزروع أو سطرٌ معدَّل، يُعاد دائماً) فيجب أن يفشل ويسمّيها؛ حارسٌ يمرّ والقاعدة مكسورة يُفشل التشغيل (ق-360) |
 | `fast-set` | `pnpm test:fast` | مع كلّ دفعةٍ إلى فرع عمل (`.github/workflows/fast.yml`): فحص الأنواع، وسقف التدقيق، وكلّ اختبار وحدة، وكلّ حارسٍ مُبرهَن، وأجنحة عزل المتاجر والصلاحيات وحدود التخمين — نحو ٣٫٥ دقائق؛ والمجموعة الكاملة باقية على main وrelease وطلبات الدمج (ق-361) |
-| `locale-literal` | `pnpm locale:guard` | التواريخ والأرقام بـ`LOCALE` من `lib/locale.ts` لا `"ar-IQ"` حرفياً — سقّاطة لـ٢٤ ملفاً متضخّماً |
+| `locale-literal` | `pnpm locale:guard` | التواريخ والأرقام بـ`LOCALE` من `lib/locale.ts` لا `"ar-IQ"` حرفياً، والمال والأيّام بـ`iqd()` و`day()` |
 | `i18n-literal` | `pnpm i18n:guard` | لا نصّ عربي جديد داخل الكود — الكتالوج `client/src/i18n` و`t()` (بوابة المرحلة 22 الأولى، سقّاطة) |
+| `word-surfaces` | `pnpm words:guard` | كلّ صفحة تجلب مع شيفرتها كلماتِها هي (`client/src/i18n/for-*.ts`)، والمشترك وحده مع الصفحة الأولى: لا كلمة تُطلب ولم تُجلَب، ولا ملفّ كلماتٍ يُجلب بلا شاشة، ولا كلمة لا يطلبها أحد (ق-446) |
 | `ui-conventions` | `pnpm ui:guard` | قرارات واجهةٍ يسهل كسرها ويصعب ملاحظتها |
 | `copy-tone` | `pnpm tone:test` | المنصّة تخاطب التاجر بالمذكَّر (ق-96) |
 | `brand-name` | `pnpm brand:guard` | الاسم يُكتب `Codiq` (ق-161) |
 | `outcome-vocabulary` | `pnpm outcome:vocabulary` | كلّ سببٍ يكتبه العامل يقرؤه التاجر (ق-165) |
 | `migration-rollback` | `pnpm rollback:guard` | كلّ هجرة بعد `RELEASED` تُبقي الشيفرة المنشورة تعمل، فالتراجع بالـWorker آمن (ق-341) |
 | `perf-budget` | `pnpm perf:guard` | ميزانيّة أداء صفحة الهبوط (ق-137) |
-| `storefront-budget` | `pnpm perf:guard` | ما تجلبه صفحة المتجر فوق المدخل — صفحات النقرة الثانية تُحمَّل عند الطلب (ق-339) |
+| `storefront-budget` | `pnpm perf:guard` | ما تجلبه صفحة المتجر فوق المدخل — صفحات النقرة الثانية تُحمَّل عند الطلب (ق-339)، وسقفٌ لأوّل صفحة من كلّ واجهة: اللوحات والكاشير والمتجر والسوق (ق-446) |
 | `sw-precache` | `pnpm sw:guard` | تخزين عامل الخدمة للكاشير بلا شبكة |
 
 ### الاختبارات والوثائق نفسها

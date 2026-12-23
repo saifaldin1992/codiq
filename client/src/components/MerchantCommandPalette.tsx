@@ -21,9 +21,10 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { numberFormat as money } from "@/lib/locale";
+import { iqd } from "@/lib/locale";
 import { Notice } from "@/components/ui/notice";
 import { Button } from "@/components/ui/button";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
 
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 250;
@@ -164,29 +165,18 @@ export function MerchantCommandPalette({
     setLoading(true);
     const timer = window.setTimeout(async () => {
       try {
-        const response = await fetch(
+        const payload = await dashboardApi<Partial<SearchResults>>(
           `/api/merchant/stores/${encodeURIComponent(storeSlug)}/search?q=${encodeURIComponent(trimmed)}`,
-          { credentials: "same-origin" }
+          { background: true },
+          "تعذر تنفيذ البحث."
         );
-        const payload = await response.json().catch(() => null);
         if (ticket !== requestId.current) return;
-        if (!response.ok) {
-          setResults(EMPTY_RESULTS);
-          setFailure(payload?.error?.message ?? "تعذر تنفيذ البحث.");
-          return;
-        }
-        setResults({
-          scopes: payload.scopes ?? [],
-          truncated: payload.truncated ?? [],
-          products: payload.products ?? [],
-          orders: payload.orders ?? [],
-          customers: payload.customers ?? [],
-        });
+        setResults({ ...EMPTY_RESULTS, ...payload });
         setFailure(null);
-      } catch {
+      } catch (error) {
         if (ticket === requestId.current) {
           setResults(EMPTY_RESULTS);
-          setFailure("تعذر الاتصال بخدمة البحث.");
+          setFailure(failureText(error));
         }
       } finally {
         if (ticket === requestId.current) setLoading(false);
@@ -263,9 +253,7 @@ export function MerchantCommandPalette({
                   أدخل حرفين على الأقل للبحث.
                 </div>
               ) : null}
-              {failure ? (
-                <Notice tone="danger" className="my-6">{failure}</Notice>
-              ) : null}
+              <Notice tone="danger" className="my-6">{failure}</Notice>
               {storeSlug &&
               !failure &&
               !tooShort &&
@@ -292,7 +280,7 @@ export function MerchantCommandPalette({
                           {product.name}
                         </span>
                         <span className="truncate text-[11px] text-codiq-text-muted">
-                          SKU: {product.sku} · {money.format(product.priceIqd)} د.ع
+                          SKU: {product.sku} · {iqd(product.priceIqd)}
                           {product.isActive ? "" : " · غير منشور"}
                         </span>
                       </span>
@@ -317,7 +305,7 @@ export function MerchantCommandPalette({
                         </span>
                         <span className="truncate text-[11px] text-codiq-text-muted">
                           {order.customerName} · {orderStatusLabels[order.status] ?? order.status} ·{" "}
-                          {money.format(order.totalIqd)} د.ع
+                          {iqd(order.totalIqd)}
                         </span>
                       </span>
                     </CommandItem>

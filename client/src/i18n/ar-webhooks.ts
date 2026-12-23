@@ -1,6 +1,5 @@
 /** ق-331 — the merchant's «Webhooks» screen. */
 export const arWebhooks = {
-  "webhooks.title": "روابط Webhooks",
   "webhooks.intro":
     "نُخبر نظامك فور حدوث شيء في متجرك: طلب جديد، أو تغيّر حالة طلب، أو زبون جديد. نرسل طلب POST موقَّعاً إلى العنوان الذي تضعه، وإن لم يُجب نعيد المحاولة حتى يومين.",
   "webhooks.signing":

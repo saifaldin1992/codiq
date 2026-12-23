@@ -9,9 +9,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
 import { CircleAlert, CircleCheck, CreditCard, TimerOff } from "lucide-react";
 import { accountCall, useShopper } from "../market-shopper";
-import { iqd } from "../market-products";
-import { MarketSignIn } from "./MarketAccountPages";
-import { LOCALE } from "@/lib/locale";
+import { MarketSignIn } from "./MarketSignInPages";
+import { iqd, LOCALE } from "@/lib/locale";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Card } from "@/components/ui/card";
@@ -34,22 +33,24 @@ export function MarketPayPage() {
   const [payment, setPayment] = useState<Payment | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const load = useCallback(async () => {
-    try {
-      setPayment(
-        (await accountCall<{ payment: Payment }>(`/api/market/payments/${encodeURIComponent(id)}`))
-          .payment
-      );
-    } catch (error) {
-      setFailure((error as Error).message);
-    }
-  }, [id]);
+  /** `again`: the page has its payment and is only waiting for it to change. */
+  const load = useCallback(
+    async (again = false) => {
+      try {
+        const url = `/api/market/payments/${encodeURIComponent(id)}`;
+        setPayment((await accountCall<{ payment: Payment }>(url, { background: again })).payment);
+      } catch (error) {
+        if (!again) setFailure((error as Error).message);
+      }
+    },
+    [id]
+  );
   useEffect(() => {
     if (shopper) void load();
   }, [shopper, load]);
   useEffect(() => {
     if (!payment || (payment.status !== "pending" && payment.status !== "failed")) return;
-    const timer = window.setInterval(() => void load(), 4000);
+    const timer = window.setInterval(() => void load(true), 4000);
     return () => window.clearInterval(timer);
   }, [payment, load]);
 
@@ -148,11 +149,9 @@ export function MarketPayPage() {
           </div>
         </section>
       ) : null}
-      {failure ? (
-        <Notice tone="danger" size="sm">
-          {failure}
-        </Notice>
-      ) : null}
+      <Notice tone="danger" size="sm">
+        {failure}
+      </Notice>
       {payment.order ? (
         <Link
           href={`/orders/${payment.order.id}`}

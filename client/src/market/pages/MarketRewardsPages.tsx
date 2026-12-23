@@ -8,12 +8,11 @@ import { Link, useLocation, useParams, useSearch } from "wouter";
 import { Copy, Crown, Gift, Ticket } from "lucide-react";
 import { accountCall, shopperOrSignIn, useShopper } from "../market-shopper";
 import { marketGet } from "../market-api";
-import { iqd } from "../market-products";
 import type { MarketStoreCard } from "../market-types";
 import { useMarketList } from "../use-market-list";
 import { StoreListRow } from "../components/StoreCards";
 import { MarketEmptyState } from "../MarketEmptyState";
-import { MarketSignIn } from "./MarketAccountPages";
+import { MarketSignIn } from "./MarketSignInPages";
 import { PendingPointsNote, type Points } from "../points-view";
 import { MoreButton } from "../components/MoreButton";
 import { copyAndNotify } from "@/lib/notify";
@@ -22,6 +21,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { Card } from "@/components/ui/card";
 import { Button, buttonLook } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { day, iqd, LOCALE, num } from "@/lib/locale";
 
 type Coupon = {
   id: string;
@@ -50,10 +50,10 @@ type Held = {
 
 const worth = (coupon: Coupon) =>
   coupon.kind === "percent"
-    ? `خصم ${coupon.percentOff?.toLocaleString("ar-IQ")}%${coupon.maxDiscountIqd ? ` حتّى ${iqd(coupon.maxDiscountIqd)}` : ""}`
+    ? `خصم ${num(coupon.percentOff ?? 0)}%${coupon.maxDiscountIqd ? ` حتّى ${iqd(coupon.maxDiscountIqd)}` : ""}`
     : `خصم ${iqd(coupon.amountOffIqd ?? 0)}`;
 const until = (iso: string) =>
-  new Date(iso).toLocaleDateString("ar-IQ", { day: "numeric", month: "long" });
+  new Date(iso).toLocaleDateString(LOCALE, { day: "numeric", month: "long" });
 
 function CouponCard({
   coupon,
@@ -73,7 +73,7 @@ function CouponCard({
         <Ticket className="h-6 w-6" />
         <span className="text-xs font-black">
           {coupon.kind === "percent"
-            ? `${coupon.percentOff?.toLocaleString("ar-IQ")}%`
+            ? `${num(coupon.percentOff ?? 0)}%`
             : iqd(coupon.amountOffIqd ?? 0)}
         </span>
       </div>
@@ -91,7 +91,7 @@ function CouponCard({
         </p>
         <p className="text-[10px] text-codiq-text-muted">
           صالح حتّى {until(coupon.endsAt)}
-          {coupon.remaining !== null ? ` — بقي ${coupon.remaining.toLocaleString("ar-IQ")}` : ""}
+          {coupon.remaining !== null ? ` — بقي ${num(coupon.remaining)}` : ""}
         </p>
         {action}
       </div>
@@ -157,9 +157,7 @@ export function MarketCouponsPage() {
           </Chip>
         ))}
       </div>
-      {failure ? (
-        <Notice tone="danger" size="sm" testId="market-coupons-error">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" testId="market-coupons-error">{failure}</Notice>
       {which === "offers" ? (
         !offers ? (
           <LoadingLine className="text-center" />
@@ -206,7 +204,7 @@ export function MarketCouponsPage() {
                       coupon={coupon}
                       action={
                         <Link href="/points" className="text-[11px] font-bold text-codiq-accent">
-                          {coupon.pointsCost.toLocaleString("ar-IQ")} نقطة — من «نقاطي»
+                          {num(coupon.pointsCost)} نقطة — من «نقاطي»
                         </Link>
                       }
                     />
@@ -325,7 +323,7 @@ export function MarketCouponPage() {
       ) : null}
       {coupon.pointsCost > 0 ? (
         <Link href="/points" className={buttonLook({ size: "lg" })}>
-          استبدله بـ {coupon.pointsCost.toLocaleString("ar-IQ")} نقطة
+          استبدله بـ {num(coupon.pointsCost)} نقطة
         </Link>
       ) : coupon.claimed ? (
         <p className="rounded-full bg-codiq-success-soft py-3 text-center text-sm font-bold text-codiq-success">
@@ -342,7 +340,7 @@ export function MarketCouponPage() {
           احصل عليه
         </Button>
       )}
-      {failure ? <Notice tone="danger" size="sm">{failure}</Notice> : null}
+      <Notice tone="danger" size="sm">{failure}</Notice>
       <section className="space-y-2">
         <h2 className="text-base font-black text-codiq-text">
           {page.stores ? "يعمل في هذه المتاجر" : "يعمل في كلّ متاجر السوق"}
@@ -414,16 +412,16 @@ export function MarketPointsPage() {
         <p className="inline-flex items-center gap-1 text-xs font-bold opacity-90">
           <Crown className="h-4 w-4" /> مستوى {points.tier.label}
           {points.tier.multiplierPct > 100
-            ? ` — نقاطك ×${(points.tier.multiplierPct / 100).toLocaleString("ar-IQ")}`
+            ? ` — نقاطك ×${num(points.tier.multiplierPct / 100)}`
             : ""}
         </p>
         <p className="text-3xl font-black" data-testid="market-points-balance">
-          {points.balance.toLocaleString("ar-IQ")} <span className="text-sm font-bold">نقطة</span>
+          {num(points.balance)} <span className="text-sm font-bold">نقطة</span>
         </p>
         <PendingPointsNote points={points} />
         {points.owed ? (
           <p className="text-xs">
-            عليك {points.owed.toLocaleString("ar-IQ")} نقطة من طلب مُرجع، تُخصم من نقاطك القادمة.
+            عليك {num(points.owed)} نقطة من طلب مُرجع، تُخصم من نقاطك القادمة.
           </p>
         ) : null}
         {points.next ? (
@@ -435,7 +433,7 @@ export function MarketPointsPage() {
               />
             </div>
             <p className="text-[11px] opacity-90">
-              {points.next.toNext.toLocaleString("ar-IQ")} نقطة إلى مستوى {points.next.label}
+              {num(points.next.toNext)} نقطة إلى مستوى {points.next.label}
             </p>
           </div>
         ) : (
@@ -443,15 +441,11 @@ export function MarketPointsPage() {
         )}
       </section>
       <p className="rounded-[20px] bg-codiq-surface p-3 text-xs text-codiq-text-secondary">
-        تكسب نقطة عن كلّ {points.earnRule.iqdPerPoint.toLocaleString("ar-IQ")} دينار تدفعها ثمناً
+        تكسب نقطة عن كلّ {num(points.earnRule.iqdPerPoint)} دينار تدفعها ثمناً
         للمنتجات، عند استلام الطلب، ومضاعفة حسب مستواك.
       </p>
-      {failure ? (
-        <Notice tone="danger" size="sm" testId="market-points-error">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" size="sm" testId="market-points-notice">{notice}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" testId="market-points-error">{failure}</Notice>
+      <Notice tone="success" size="sm" testId="market-points-notice">{notice}</Notice>
       {shop.length ? (
         <section className="space-y-2">
           <h2 className="text-base font-black text-codiq-text">استبدل نقاطك</h2>
@@ -467,7 +461,7 @@ export function MarketPointsPage() {
                   onClick={() => void redeem(coupon)}
                   data-testid={`market-points-redeem-${coupon.code}`}
                 >
-                  استبدل بـ {coupon.pointsCost.toLocaleString("ar-IQ")} نقطة
+                  استبدل بـ {num(coupon.pointsCost)} نقطة
                 </Button>
               }
             />
@@ -482,9 +476,9 @@ export function MarketPointsPage() {
               key={tier.code}
               className={`rounded-2xl p-2 text-xs ${tier.code === points.tier.code ? "bg-codiq-accent-soft font-bold text-codiq-accent-on-soft" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
             >
-              {tier.label} — من {tier.minPoints.toLocaleString("ar-IQ")} نقطة
+              {tier.label} — من {num(tier.minPoints)} نقطة
               {tier.multiplierPct > 100
-                ? ` (×${(tier.multiplierPct / 100).toLocaleString("ar-IQ")})`
+                ? ` (×${num(tier.multiplierPct / 100)})`
                 : ""}
             </li>
           ))}
@@ -501,14 +495,14 @@ export function MarketPointsPage() {
                 <span>
                   <span className="block text-codiq-text">{row.label}</span>
                   <span className="text-[10px] text-codiq-text-muted">
-                    {new Date(row.createdAt).toLocaleDateString("ar-IQ")}
+                    {day(row.createdAt)}
                   </span>
                 </span>
                 <span
                   className={`font-black ${row.delta > 0 ? "text-codiq-success" : "text-codiq-danger"}`}
                 >
                   {row.delta > 0 ? "+" : ""}
-                  {row.delta.toLocaleString("ar-IQ")}
+                  {num(row.delta)}
                 </span>
               </li>
             ))}

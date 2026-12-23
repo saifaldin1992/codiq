@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
+import { exchange } from "@/lib/net";
 
 /**
  * PR-1 — «اختر كلمة سر جديدة»: the page a reset link opens.
@@ -51,15 +53,16 @@ export default function PasswordResetConsume() {
     let cancelled = false;
     void (async () => {
       try {
-        const response = await fetch("/api/auth/password/reset/inspect", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ token: fromQuery }),
-        });
-        const payload = await response.json().catch(() => null);
+        const { ok, payload } = await exchange<{ valid?: boolean } | null>(
+          "/api/auth/password/reset/inspect",
+          {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ token: fromQuery }),
+          }
+        );
         if (cancelled) return;
-        setState(response.ok && payload?.valid === true ? "ready" : "dead");
+        setState(ok && payload?.valid === true ? "ready" : "dead");
       } catch {
         // A network failure is NOT a dead link. Saying «الرابط منتهٍ» here would
         // send a person to ask for a second live takeover primitive when the
@@ -84,23 +87,16 @@ export default function PasswordResetConsume() {
     }
     setPending(true);
     try {
-      const response = await fetch("/api/auth/password/reset/consume", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ token, newPassword }),
-      });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(payload?.error?.message ?? "تعذّر تعيين كلمة السر. اطلب رابطاً جديداً.");
-      }
+      const payload = await dashboardApi<{ redirectTo?: string; sessionsEnded?: number } | null>(
+        "/api/auth/password/reset/consume",
+        { method: "POST", body: JSON.stringify({ token, newPassword }) },
+        "تعذّر تعيين كلمة السر. اطلب رابطاً جديداً."
+      );
       setRedirectTo(typeof payload?.redirectTo === "string" ? payload.redirectTo : "/");
       setSessionsEnded(Number(payload?.sessionsEnded ?? 0));
       setState("done");
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "تعذّر تعيين كلمة السر. اطلب رابطاً جديداً."
-      );
+      setError(failureText(cause));
     } finally {
       setPending(false);
     }
@@ -170,11 +166,9 @@ export default function PasswordResetConsume() {
                   />
                 </div>
               </div>
-              {error ? (
-                <Notice tone="danger" className="mt-4 leading-6" testId="reset-consume-error">
+              <Notice tone="danger" className="mt-4 leading-6" testId="reset-consume-error">
                   {error}
                 </Notice>
-              ) : null}
               <Button
                 disabled={pending}
                 data-testid="reset-consume-submit"

@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { type IncidentView, api, parseCodes, label, severityTone, STATUS_OPTIONS } from "./shared";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { LOCALE } from "@/lib/locale";
 
 export function IncidentsTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
   const [incidents, setIncidents] = useState<IncidentView[] | null>(null);
@@ -183,7 +185,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
           </Button>
         </div>
         {!incidents ? (
-          <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+          <LoadingLine />
         ) : incidents.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">لا حادثَ مفتوحاً — كلّ شيء يعمل.</p>
         ) : (
@@ -224,7 +226,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
                         </span>{" "}
                         — {update.message}{" "}
                         <span dir="ltr">
-                          {new Date(update.createdAt).toLocaleString("ar-IQ", {
+                          {new Date(update.createdAt).toLocaleString(LOCALE, {
                             timeZone: "Asia/Baghdad",
                           })}
                         </span>

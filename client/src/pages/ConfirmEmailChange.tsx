@@ -46,11 +46,9 @@ export default function ConfirmEmailChange() {
       <Card look="xl" className="w-full max-w-md space-y-4 text-center">
         <MailCheck className="mx-auto h-10 w-10 text-codiq-accent" aria-hidden="true" />
         <h1 className="text-2xl font-bold text-codiq-text">{say("title")}</h1>
-        {failure ? (
-          <Notice tone="danger" testId="email-change-failed">
-            {failure}
-          </Notice>
-        ) : null}
+        <Notice tone="danger" testId="email-change-failed">
+          {failure}
+        </Notice>
         {answer ? (
           <Notice tone="success" testId={`email-change-${answer.state}`}>
             {outcome(answer)}

@@ -215,9 +215,7 @@ export function PlatformBrandsPanel() {
         label={t("platformBrands.add")}
         onSubmit={(input) => act(() => addPlatformBrand(input), t("platformBrands.added"))}
       />
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {rows && !rows.length ? (
         <p className="text-sm text-codiq-text-muted">{t("platformBrands.empty")}</p>
       ) : null}

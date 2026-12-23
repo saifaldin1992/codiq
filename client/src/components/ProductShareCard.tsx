@@ -21,9 +21,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useModal } from "@/hooks/useFocusTrap";
-import { numberFormat as money } from "@/lib/locale";
+import { iqd } from "@/lib/locale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { fetchFile } from "@/lib/net";
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
@@ -153,9 +154,9 @@ export function ProductShareCard({
         // to the outer catch, and the merchant would get an error instead of a
         // card with a blank photo box.
         try {
-          const response = await fetch(product.imageUrl, { credentials: "same-origin" });
-          if (response.ok) {
-            const bitmap = await createImageBitmap(await response.blob());
+          const photo = await fetchFile(product.imageUrl, { background: true });
+          if (photo) {
+            const bitmap = await createImageBitmap(photo);
             const scale = Math.max(box.size / bitmap.width, box.size / bitmap.height);
             const width = bitmap.width * scale;
             const height = bitmap.height * scale;
@@ -187,7 +188,7 @@ export function ProductShareCard({
       }
 
       ctx.font = `900 84px ${FONT}`;
-      ctx.fillText(`${money.format(product.priceIqd)} د.ع`, right, cursor + 26);
+      ctx.fillText(iqd(product.priceIqd), right, cursor + 26);
 
       // ---- store name and the link a shopper types
       ctx.font = `600 34px ${FONT}`;
@@ -243,7 +244,7 @@ export function ProductShareCard({
       try {
         await navigator.share({
           files: [file],
-          text: `${product.name} — ${money.format(product.priceIqd)} د.ع`,
+          text: `${product.name} — ${iqd(product.priceIqd)}`,
           url: productUrl,
         });
         return;
@@ -283,9 +284,7 @@ export function ProductShareCard({
           />
           {busy ? <Skeleton className="absolute inset-0 rounded-none opacity-80" /> : null}
         </div>
-        {failure ? (
-          <Notice tone="danger">{failure}</Notice>
-        ) : null}
+        <Notice tone="danger">{failure}</Notice>
         <p className="text-[11px] leading-5 text-codiq-text-muted">
           السعر والاسم مأخوذان من المنتج كما هو الآن. إن غيّرتهما، أعد توليد الصورة.
         </p>

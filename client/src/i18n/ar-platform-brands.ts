@@ -1,6 +1,5 @@
 /** Ideas study ك-3 — the platform's brands: the owner's list, the store's link, the market page. */
 export const arPlatformBrands = {
-  platformBrands: "علامات المنصّة",
   "platformBrands.title": "العلامات التجاريّة في السوق",
   "platformBrands.intro":
     "قائمة واحدة تديرها المنصّة بشعاراتها. يربط التاجر علامته بإحداها، فتجمع صفحة العلامة في السوق منتجاتها من كلّ المتاجر.",

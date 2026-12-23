@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { BadgeCheck, ChevronLeft, Clock, MessageCircle, Phone, Star, Store } from "lucide-react";
 import { marketGet } from "../market-api";
-import { MessageStoreButton } from "../pages/MarketMessagesPages";
+import { MessageStoreButton } from "./MessageButtons";
 import { LOCALE } from "@/lib/locale";
 import { t } from "@/i18n";
 import { Card } from "@/components/ui/card";

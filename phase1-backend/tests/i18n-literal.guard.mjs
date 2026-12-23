@@ -9,6 +9,8 @@
  *
  * Run: pnpm i18n:guard            (check)
  *      pnpm i18n:guard --write    (after moving text out: lower the ledger to today's counts)
+ *      pnpm i18n:guard --write --split <file>    (after a verbatim split of <file>: its lines
+ *                                  move to the new files; together they may not outnumber it)
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { clientCodeMatches } from "./helpers/client-source.mjs";
@@ -23,15 +25,27 @@ for (const hit of clientCodeMatches(/[؀-ۿ]/)) {
   counts[file] = (counts[file] ?? 0) + 1;
 }
 
+const splitAt = process.argv.indexOf("--split");
+const split = splitAt > 0 ? process.argv[splitAt + 1] : null;
+const fresh = Object.keys(counts).filter((file) => !(file in ledger));
+const moved = [split, ...fresh].reduce((sum, file) => sum + (counts[file] ?? 0), 0);
+if (split && moved <= (ledger[split] ?? 0)) for (const file of fresh) ledger[file] = counts[file];
+
 const worse = Object.entries(counts)
   .filter(([file, count]) => count > (ledger[file] ?? 0))
   .map(([file, count]) => `  ${file}: ${count} lines with Arabic (allowed ${ledger[file] ?? 0})`);
 if (worse.length) {
-  console.error(`text written in the code; put it in client/src/i18n and use t():\n${worse.join("\n")}`);
+  console.error(
+    `text written in the code; put it in client/src/i18n and use t():\n${worse.join("\n")}`
+  );
   process.exit(1);
 }
 if (process.argv.includes("--write")) {
-  const lowered = Object.fromEntries(Object.keys(counts).sort().map((file) => [file, counts[file]]));
+  const lowered = Object.fromEntries(
+    Object.keys(counts)
+      .sort()
+      .map((file) => [file, counts[file]])
+  );
   writeFileSync(LEDGER, `${JSON.stringify(lowered, null, 1)}\n`);
 }
 const left = Object.values(counts).reduce((sum, count) => sum + count, 0);

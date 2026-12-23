@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { ManualFormFooter, type FormNotice } from "@/components/manual-form-footer";
 import { t } from "@/i18n";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
 
 export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
   const [pending, setPending] = useState(false);
@@ -20,12 +21,10 @@ export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
     setPending(true);
     setNotice(null);
     try {
-      const response = await fetch(
+      const payload = await dashboardApi<{ customer: { fullName: string } }>(
         `/api/merchant/stores/${encodeURIComponent(storeSlug!)}/customers/manual`,
         {
           method: "POST",
-          credentials: "same-origin",
-          headers: { "content-type": "application/json" },
           body: JSON.stringify({
             fullName: form.get("fullName"),
             email: form.get("email"),
@@ -33,8 +32,6 @@ export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
           }),
         }
       );
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error?.code ?? "CREATE_CUSTOMER_FAILED");
       setNotice({
         tone: "success",
         text: `تم ربط الزبون «${payload.customer.fullName}» بالمتجر الحالي فقط — ويصير الحساب حسابه حين يسجّل بنفس الرقم.`,
@@ -43,7 +40,7 @@ export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
     } catch (error) {
       setNotice({
         tone: "error",
-        text: `تعذر الإنشاء: ${error instanceof Error ? error.message : "UNKNOWN_ERROR"}`,
+        text: `تعذر الإنشاء: ${failureText(error)}`,
       });
     } finally {
       setPending(false);

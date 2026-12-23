@@ -1,18 +1,11 @@
 import type { ThreadApi, ThreadPayload } from "./types";
+import { dashboardApi } from "@/lib/dashboard-api";
+import type { RequestOptions } from "@/lib/net";
 
 /** A JSON request on the page's own origin; a failure throws the server's Arabic message. */
-export async function jsonCall<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-  return body as T;
-}
+export const jsonCall = <T>(url: string, init?: RequestOptions) => dashboardApi<T>(url, init);
 
-type Caller = <T>(url: string, init?: RequestInit) => Promise<T>;
+type Caller = <T>(url: string, init?: RequestOptions) => Promise<T>;
 
 /** Which conversation, from which side — each side has its own address and its own session. */
 type ThreadRoute =
@@ -44,7 +37,9 @@ export function threadCalls(route: ThreadRoute, call: Caller = jsonCall): Thread
   const url = conversationUrl(route);
   return {
     // One page and its `nextCursor`; MessageThread.tsx follows the cursor for «رسائل أقدم».
-    load: (query) => call<ThreadPayload>(`${url}${query}`),
+    // «?after=» asks whether anything new came, over and over: its failure shows no bar.
+    load: (query) =>
+      call<ThreadPayload>(`${url}${query}`, { background: query.startsWith("?after") }),
     send: (input) => call(url, { method: "POST", body: JSON.stringify(input) }),
     remove: (messageId) =>
       call(`${url}/messages/${encodeURIComponent(messageId)}`, { method: "DELETE" }),

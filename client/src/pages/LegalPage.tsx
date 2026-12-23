@@ -8,6 +8,7 @@ import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { t } from "@/i18n";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
 
 type LegalPageEntry = (typeof LEGAL_PAGES)[number];
 
@@ -24,21 +25,14 @@ function useLegalDocument(page: LegalPageEntry | undefined, version: string | nu
     // Until this version answers, the tab names the page — not the version shown before it.
     document.title = page.label;
     const query = version ? `?version=${encodeURIComponent(version)}` : "";
-    fetch(`/api/legal/${page.kind}${query}`)
-      .then(async (response) => {
-        const payload = (await response.json().catch(() => null)) as LegalDocument | null;
+    dashboardApi<LegalDocument>(`/api/legal/${page.kind}${query}`).then(
+      (payload) => {
         if (!alive) return;
-        if (!response.ok || !payload?.body) {
-          setError(
-            (payload as { error?: { message?: string } } | null)?.error?.message ??
-              "تعذّر تحميل الصفحة."
-          );
-          return;
-        }
         setDoc(payload);
         document.title = payload.title;
-      })
-      .catch(() => alive && setError("تعذّر الاتصال بالخادم."));
+      },
+      (failure) => alive && setError(failureText(failure))
+    );
     // A late answer for the page he left must not replace the one he is on.
     return () => {
       alive = false;

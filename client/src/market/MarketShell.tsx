@@ -5,7 +5,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { MessagesLink } from "./pages/MarketMessagesPages";
+import { MessagesLink } from "./components/MessageButtons";
 import {
   Bell,
   ChevronDown,
@@ -17,12 +17,12 @@ import {
   Store,
   UserRound,
 } from "lucide-react";
-import { useUnreadCount } from "./pages/MarketHelpPages";
+import { useUnreadCount } from "./use-unread-count";
 import { useShopper } from "./market-shopper";
 import { LocationPicker } from "./LocationPicker";
 import { useMarketLocation } from "./market-location";
 import { useMarketCart } from "./market-cart";
-import { PhotoPickerButton } from "./pages/MarketImageSearchPage";
+import { PhotoPickerButton } from "./components/PhotoPickerButton";
 import { setPendingPhoto } from "./market-photo";
 import { LOCALE } from "@/lib/locale";
 import { PageBoundary } from "@/components/ErrorBoundary";

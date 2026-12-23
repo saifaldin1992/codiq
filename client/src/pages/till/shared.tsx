@@ -13,6 +13,8 @@ import { normalizeArabicV2 } from "@shared/search/arabic-normalize";
 import type { QueueRecord, getTillQueue } from "@/lib/till-queue";
 import { LOCALE } from "@/lib/locale";
 
+export type TillQueue = ReturnType<typeof getTillQueue>;
+
 export type PosDevice = {
   id: string;
   label: string;
@@ -218,8 +220,7 @@ const PANELS = {
   cash: `${CARD} max-w-[440px] p-7`,
   revoked: `${CARD} max-w-[420px] p-8 text-center`,
   done: `${CARD} max-w-[460px] p-8 text-center`,
-  queue:
-    "flex max-h-[85vh] w-full max-w-[560px] flex-col rounded-[26px] bg-codiq-surface p-6",
+  queue: "flex max-h-[85vh] w-full max-w-[560px] flex-col rounded-[26px] bg-codiq-surface p-6",
 } as const;
 
 /**

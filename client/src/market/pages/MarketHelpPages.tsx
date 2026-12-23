@@ -2,7 +2,6 @@
  * Marketplace M7a — «المفضّلة»، «الإشعارات»، «المساعدة»، «تواصل معنا» و«قيّم التطبيق».
  */
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useSearch } from "wouter";
 import {
   Bell,
   CheckCheck,
@@ -21,25 +20,29 @@ import {
   Star,
   Store,
 } from "lucide-react";
-import { accountCall, displayPhone, useShopper } from "../market-shopper";
-import { marketGet } from "../market-api";
-import type { MarketProductCard } from "../market-products";
-import type { MarketStoreCard } from "../market-types";
-import { useMarketList } from "../use-market-list";
+import { Link, useLocation, useSearch } from "wouter";
+import { Button, buttonLook } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
+import { TextAreaField, TextField } from "@/components/ui/field";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { Notice } from "@/components/ui/notice";
+import { dayTime, num } from "@/lib/locale";
+import { copyAndNotify } from "@/lib/notify";
+import { MarketButtonLink } from "@/market/components/MarketButtonLink";
+import { MoreButton } from "../components/MoreButton";
+import { Stars } from "../components/OrderAfterSales";
 import { ProductCard } from "../components/ProductCard";
 import { StoreListRow } from "../components/StoreCards";
-import { Stars } from "../components/OrderAfterSales";
+import { marketGet } from "../market-api";
+import type { MarketProductCard } from "../market-products";
+import { accountCall, displayPhone, useShopper } from "../market-shopper";
+import type { MarketStoreCard } from "../market-types";
 import { MarketEmptyState } from "../MarketEmptyState";
-import { MarketSignIn } from "./MarketAccountPages";
-import { MoreButton } from "../components/MoreButton";
-import { copyAndNotify } from "@/lib/notify";
-import { Notice } from "@/components/ui/notice";
-import { LoadingLine } from "@/components/ui/loading-line";
-import { MarketButtonLink } from "@/market/components/MarketButtonLink";
-import { TextAreaField, TextField } from "@/components/ui/field";
-import { Card } from "@/components/ui/card";
-import { Button, buttonLook } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
+import { useMarketList } from "../use-market-list";
+import { announceUnread } from "../use-unread-count";
+import { MarketSignIn } from "./MarketSignInPages";
+
 const loading = (
   <LoadingLine className="text-center" />
 );
@@ -49,8 +52,6 @@ function Failure({ text }: { text: string | null }) {
     <Notice tone="danger" size="sm" testId="market-help-error">{text}</Notice>
   ) : null;
 }
-
-// ── المفضّلة ─────────────────────────────────────────────────────────────────
 
 export function MarketFavouritesPage() {
   const { status, shopper } = useShopper();
@@ -126,8 +127,6 @@ export function MarketFavouritesPage() {
   );
 }
 
-// ── الإشعارات ────────────────────────────────────────────────────────────────
-
 type InboxItem = {
   key: string;
   kind: "order" | "return";
@@ -137,34 +136,6 @@ type InboxItem = {
   body: string;
   link: string;
 };
-
-const unreadListeners = new Set<(count: number) => void>();
-function announceUnread(count: number) {
-  unreadListeners.forEach((listener) => listener(count));
-}
-
-/** The bell's number; re-read on navigation and whenever the inbox page changes it. */
-export function useUnreadCount() {
-  const { shopper } = useShopper();
-  const [location] = useLocation();
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (!shopper) {
-      setCount(0);
-      return;
-    }
-    void marketGet<{ unread: number }>("/api/market/inbox/unread")
-      .then((body) => setCount(body.unread))
-      .catch(() => undefined);
-  }, [shopper, location]);
-  useEffect(() => {
-    unreadListeners.add(setCount);
-    return () => {
-      unreadListeners.delete(setCount);
-    };
-  }, []);
-  return count;
-}
 
 export function MarketNotificationsPage() {
   const { status, shopper } = useShopper();
@@ -245,9 +216,7 @@ export function MarketNotificationsPage() {
                 <span className="block text-xs leading-5 text-codiq-text-secondary">
                   {item.body}
                 </span>
-                <span className="block text-[10px] text-codiq-text-muted">
-                  {new Date(item.at).toLocaleString("ar-IQ")}
-                </span>
+                <span className="block text-[10px] text-codiq-text-muted">{dayTime(item.at)}</span>
               </span>
             </button>
           </li>
@@ -258,8 +227,6 @@ export function MarketNotificationsPage() {
   );
 }
 
-// ── المساعدة ────────────────────────────────────────────────────────────────
-
 type HelpArticle = {
   id: string;
   question: string;
@@ -267,6 +234,7 @@ type HelpArticle = {
   isQuick: boolean;
   section?: { slug: string; title: string };
 };
+
 type HelpCenter = {
   query: string | null;
   results: HelpArticle[];
@@ -560,7 +528,7 @@ export function MarketContactPage() {
         <p className="text-[11px] text-codiq-text-muted">
           {body.trim().length < 10
             ? "اكتب ١٠ أحرف على الأقلّ."
-            : `${body.trim().length.toLocaleString("ar-IQ")} / ٢٠٠٠`}
+            : `${num(body.trim().length)} / ٢٠٠٠`}
         </p>
         <Failure text={failure} />
         <Button

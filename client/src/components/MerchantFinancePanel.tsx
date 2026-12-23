@@ -15,12 +15,16 @@ import type { Entry, Totals } from "@/lib/merchant-finance-types";
 import { PaymentsList } from "@/components/account/PaymentsList";
 import { SettlementRow } from "@/components/account/SettlementRow";
 import { accountText, type SettledPeriod } from "@/lib/account";
-import { LOCALE, numberFormat as money } from "@/lib/locale";
+import { iqd, LOCALE, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { dashboardApi } from "@/lib/dashboard-api";
 
+type Report = { totals: Totals; entries: Entry[]; nextCursor?: string | null };
+type SettlementsPage = { settlements: SettledPeriod[]; nextCursor?: string | null };
+const NO_PAGE = "تعذر تحميل التسويات.";
 const percent = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 2 });
 const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
   order_completed: {
@@ -39,14 +43,8 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
   // hours of every Baghdad day from the report.
   const period = useMonthToDate();
   const { from, to } = period;
-  const [report, setReport] = useState<{
-    totals: Totals;
-    entries: Entry[];
-    nextCursor?: string | null;
-    /** Which load this is: a page or answer of an older load is never merged into it. */
-    range: string;
-    load: number;
-  } | null>(null);
+  /** `load` says which load this is: a page or answer of an older one is never merged into it. */
+  const [report, setReport] = useState<(Report & { range: string; load: number }) | null>(null);
   // A cleared date field is "" — no period to ask for, and dayStartIso("") throws.
   const range = from && to ? `from=${dayStartIso(from)}&to=${dayEndIso(to)}` : null;
   const latest = useRef(0);
@@ -63,16 +61,11 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
     const id = ++latest.current;
     if (!range) return setFailure("اختر تاريخ البداية والنهاية.");
     try {
-      const [reportResponse, settlementsResponse] = await Promise.all([
-        fetch(`/api/merchant/finance/report?${range}`, { credentials: "same-origin" }),
-        fetch("/api/merchant/finance/settlements?limit=50", { credentials: "same-origin" }),
+      const [reportBody, settlementsBody] = await Promise.all([
+        dashboardApi<Report>(`/api/merchant/finance/report?${range}`, {}, "تعذر تحميل التقرير."),
+        dashboardApi<SettlementsPage>("/api/merchant/finance/settlements?limit=50", {}, NO_PAGE),
       ]);
-      const reportBody = await reportResponse.json().catch(() => null);
-      const settlementsBody = await settlementsResponse.json().catch(() => null);
-      if (!reportResponse.ok) throw new Error(reportBody?.error?.message ?? "تعذر تحميل التقرير.");
       if (id !== latest.current) return;
-      if (!settlementsResponse.ok)
-        throw new Error(settlementsBody?.error?.message ?? "تعذر تحميل التسويات.");
       setReport({ ...reportBody, range, load: id });
       setSettlements(settlementsBody.settlements);
       setSettlementsCursor(settlementsBody.nextCursor ?? null);
@@ -90,12 +83,11 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
   async function loadMoreEntries(cursor: string, page: { range: string; load: number }) {
     setLoadingEntries(true);
     try {
-      const response = await fetch(
+      const body = await dashboardApi<Report>(
         `/api/merchant/finance/report?${page.range}&cursor=${encodeURIComponent(cursor)}`,
-        { credentials: "same-origin" }
+        {},
+        "تعذر تحميل المزيد من القيود."
       );
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? "تعذر تحميل المزيد من القيود.");
       // The report was reloaded while this page was on its way: it belongs to a report gone.
       setReport((current) =>
         current?.load === page.load
@@ -116,12 +108,11 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
   async function loadMoreSettlements(cursor: string) {
     setLoadingMore(true);
     try {
-      const response = await fetch(
+      const body = await dashboardApi<SettlementsPage>(
         `/api/merchant/finance/settlements?limit=50&cursor=${encodeURIComponent(cursor)}`,
-        { credentials: "same-origin" }
+        {},
+        NO_PAGE
       );
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? "تعذر تحميل التسويات.");
       setSettlements((current) => [...(current ?? []), ...body.settlements]);
       setSettlementsCursor(body.nextCursor ?? null);
     } catch (error) {
@@ -143,9 +134,7 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
           </SectionLabel>
         }
       />
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {report === null && !failure ? (
         <LoadingLine />
       ) : null}
@@ -157,11 +146,11 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
                 label: "طلبات مكتملة (صافي)",
                 value: money.format(report.totals.completedOrders - report.totals.reversedOrders),
               },
-              { label: "مبيعاتك", value: `${money.format(report.totals.subtotalIqd)} د.ع` },
-              { label: "التوصيل", value: `${money.format(report.totals.deliveryFeeIqd)} د.ع` },
+              { label: "مبيعاتك", value: iqd(report.totals.subtotalIqd) },
+              { label: "التوصيل", value: iqd(report.totals.deliveryFeeIqd) },
               {
                 label: "عمولة المنصة المستحقة",
-                value: `${money.format(report.totals.commissionIqd)} د.ع`,
+                value: iqd(report.totals.commissionIqd),
               },
             ].map((card) => (
               <Card look="sm soft" key={card.label}>
@@ -198,7 +187,7 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
                     <span className="text-codiq-text-muted">{entry.store.name}</span>
                     <span className="text-codiq-text-secondary">
                       مبيعات {money.format(entry.subtotalIqd)} · عمولة{" "}
-                      {money.format(entry.commissionIqd)} د.ع (
+                      {iqd(entry.commissionIqd)} (
                       {percent.format(entry.commissionBps / 10000)})
                     </span>
                     <Badge size="sm" className={kind.className}>{kind.label}</Badge>

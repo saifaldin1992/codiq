@@ -13,7 +13,7 @@ import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
-import { dateTimeFormat as dateTime, numberFormat as number } from "@/lib/locale";
+import { dateTimeFormat as dateTime, iqd, numberFormat as number } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -136,8 +136,8 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="max-w-[1030px] space-y-5">
-      {failure ? <Notice tone="danger" testId="abandoned-error">{failure}</Notice> : null}
-      {notice ? <Notice tone="success" testId="abandoned-notice">{notice}</Notice> : null}
+      <Notice tone="danger" testId="abandoned-error">{failure}</Notice>
+      <Notice tone="success" testId="abandoned-notice">{notice}</Notice>
 
       <Card look="xl">
         <SectionLabel icon={MailCheck} className="mb-2">
@@ -320,7 +320,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                       ) : null}
                     </p>
                     <p className="mt-0.5 text-xs text-codiq-text-muted">
-                      {number.format(cart.itemCount)} منتج · {number.format(cart.totalIqd)} د.ع ·
+                      {number.format(cart.itemCount)} منتج · {iqd(cart.totalIqd)} ·
                       آخر نشاط {dateTime.format(new Date(cart.lastActivityAt))}
                     </p>
                   </div>

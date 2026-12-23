@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { fetchAllPages } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
-import { LOCALE } from "@/lib/locale";
+import { iqd, LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -48,7 +48,6 @@ const STATUS: Record<string, string> = {
   rejected: "مرفوض",
   withdrawn: "مسحوب",
 };
-const money = (value: number) => `${value.toLocaleString(LOCALE)} د.ع`;
 const when = (iso: string) =>
   new Date(iso).toLocaleString(LOCALE, {
     weekday: "short",
@@ -128,12 +127,8 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
         خلال ساعة العرض يُباع المنتج بسعره بعد الخصم في السوق وفي متجرك. الخصم على حساب متجرك، ولا
         يتغيّر شيء بعد بدء الساعة.
       </p>
-      {failure ? (
-        <Notice tone="danger" testId="market-deals-error">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="market-deals-notice">{notice}</Notice>
-      ) : null}
+      <Notice tone="danger" testId="market-deals-error">{failure}</Notice>
+      <Notice tone="success" testId="market-deals-notice">{notice}</Notice>
       {campaigns.length === 0 ? (
         <p className="rounded-[24px] bg-codiq-surface p-6 text-sm text-codiq-text-muted">
           لا حملات مفتوحة الآن.
@@ -170,8 +165,8 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                     data-testid={`market-deal-${deal.id}`}
                   >
                     <span>
-                      {deal.product.name} — خصم {deal.percentOff}% ({money(deal.product.priceIqd)} ←{" "}
-                      {money(
+                      {deal.product.name} — خصم {deal.percentOff}% ({iqd(deal.product.priceIqd)} ←{" "}
+                      {iqd(
                         deal.product.priceIqd -
                           Math.ceil((deal.product.priceIqd * deal.percentOff) / 100)
                       )}
@@ -210,7 +205,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                       <option value="">اختر منتجاً</option>
                       {products.map((product) => (
                         <option key={product.id} value={product.id}>
-                          {product.name} — {money(product.priceIqd)}
+                          {product.name} — {iqd(product.priceIqd)}
                         </option>
                       ))}
                     </SelectField>

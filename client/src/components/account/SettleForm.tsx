@@ -8,9 +8,9 @@ import { receivedPart } from "@/components/finance-received";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoadingLine } from "@/components/ui/loading-line";
-import { accountText as say, balanceText, iqd, type AccountViewer } from "@/lib/account";
+import { accountText as say, balanceText, type AccountViewer } from "@/lib/account";
 import { baghdadDayOf as dateOnly } from "@/lib/baghdad-time";
-import { numberFormat as money } from "@/lib/locale";
+import { iqd, numberFormat as money } from "@/lib/locale";
 
 /** «الرصيد قبلها ← صافي الفترة ← الرصيد بعدها», on the form and on each settlement. */
 export function BalanceChain(props: {

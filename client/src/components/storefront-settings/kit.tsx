@@ -59,7 +59,6 @@ export function call<T>(url: string, init?: RequestInit): Promise<T> {
   return typeof init?.body === "string" ? dashboardApi<T>(url, init) : dashboardFetch<T>(url, init);
 }
 
-
 export function SettingsCard({
   icon: Icon,
   title,
@@ -91,7 +90,7 @@ export function SettingsCard({
 export function useSection(base: string, onSaved: (settings: Settings) => void) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const save = async (payload: Record<string, unknown>, done: string = t("storefront.saved")) => {
+  const save = async (payload: Record<string, unknown>, done: string = t("shopSetting.saved")) => {
     setBusy(true);
     setError(null);
     try {
@@ -102,7 +101,7 @@ export function useSection(base: string, onSaved: (settings: Settings) => void) 
       onSaved(result.storefront);
       notifyDone(done);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t("storefront.saveFailed"));
+      setError(caught instanceof Error ? caught.message : t("shopSetting.saveFailed"));
     } finally {
       setBusy(false);
     }

@@ -167,6 +167,9 @@ jobs:
       - name: "Unit — identical reads in flight go to the network once (video tip #3)"
         run: pnpm dedupe:unit
 
+      - name: "Unit — every request has a time, and its loss is said in Arabic (ق-443)"
+        run: pnpm net:unit
+
       - name: "Unit — t() reads the catalog and fills its placeholders (phase 22)"
         run: pnpm i18n:unit
 
@@ -300,10 +303,16 @@ jobs:
       - name: "Guard — one API call for the dashboards, no screen copies (D-52)"
         run: pnpm dashboard-api:guard
 
+      - name: "Guard — the browser's requests leave from lib/net.ts alone (ق-443)"
+        run: pnpm fetch:guard
+
+      - name: "Guard — every page brings the words it asks for (ق-446)"
+        run: pnpm words:guard
+
       - name: "Guard — the page direction is set on <html> only (D-22, phase 22)"
         run: pnpm direction:guard
 
-      - name: "Guard — dates and numbers use LOCALE, not a literal \"ar-IQ\" (ratchet, phase 22)"
+      - name: "Guard — dates, numbers and money are written by lib/locale.ts (phase 22)"
         run: pnpm locale:guard
 
       - name: "Guard — no new text written in the code; it goes in client/src/i18n (ratchet, phase 22)"
@@ -1566,6 +1575,9 @@ jobs:
 
       - name: Browser — the storefront catalog follows its address bar, and only the latest one
         run: pnpm exec tsx phase1-backend/tests/storefront-catalog.browser-acceptance.mjs
+
+      - name: Browser — every main screen without a connection, and back again (ق-443)
+        run: pnpm exec tsx phase1-backend/tests/offline.browser-acceptance.mjs
 
       - name: Browser — phase 13 store switcher
         run: pnpm phase13:browser

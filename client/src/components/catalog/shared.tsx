@@ -5,7 +5,6 @@
  */
 import type { AttributeGroup } from "@/components/AttributesEditor";
 import type { ProductVariantRecord } from "@/components/variant-draft";
-import { LOCALE } from "@/lib/locale";
 import { TextField } from "@/components/ui/field";
 
 export type Category = {
@@ -43,7 +42,6 @@ export type Mode = "list" | "add" | "categories" | "inventory" | "import-export"
 
 export const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-export const money = new Intl.NumberFormat(LOCALE);
 
 /**
  * PG-6 (ق-74) — the catalog search is the SERVER's now.

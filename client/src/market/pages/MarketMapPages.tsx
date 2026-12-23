@@ -466,9 +466,7 @@ export function MarketRoutePage() {
         fitRoute={fit}
         className="h-[45vh] min-h-[280px] w-full overflow-hidden rounded-[24px] bg-codiq-surface-sunken"
       />
-      {problem ? (
-        <Notice tone="danger" testId="market-route-problem">{problem}</Notice>
-      ) : null}
+      <Notice tone="danger" testId="market-route-problem">{problem}</Notice>
       {searching ? (
         <LoadingLine className="text-center text-xs">نبحث على طريقك…</LoadingLine>
       ) : null}

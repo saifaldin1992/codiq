@@ -9,11 +9,12 @@ import { Clapperboard, Eye, LoaderCircle, Search, ShoppingBag, ShoppingCart } fr
 import { shopperOrSignIn } from "../market-shopper";
 import { marketGet } from "../market-api";
 import { cartWrite } from "../market-cart";
-import { iqd, type MarketProductCard } from "../market-products";
+import { type MarketProductCard } from "../market-products";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { iqd } from "@/lib/locale";
 
 export type MarketReel = {
   id: string;
@@ -112,9 +113,7 @@ export function ReelProductCard({ product }: { product: MarketProductCard }) {
           </Link>
         </p>
       ) : null}
-      {failure ? (
-        <Notice tone="danger" size="sm">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm">{failure}</Notice>
     </Card>
   );
 }

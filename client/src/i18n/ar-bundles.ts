@@ -1,6 +1,5 @@
 /** Ideas study م-4 — bundles: the merchant's screen, the shopper's page, the cart's saving. */
 export const arBundles = {
-  bundles: "الحزم",
   "bundles.title": "الحزم",
   "bundles.intro":
     "عدّة منتجات بسعر واحد ورابط واحد تضعه في إعلانك. من يضع منتجات الحزمة كاملةً في سلّته يأخذ سعرها، ويُوزَّع الخصم على منتجاتها بنسبة أسعارها.",
@@ -40,7 +39,6 @@ export const arBundles = {
   "bundles.page.added": "أُضيفت الحزمة إلى سلّتك.",
   "bundles.page.loading": "جارٍ تحميل الحزمة…",
   "bundles.page.missing": "هذه الحزمة غير متاحة الآن.",
-  "bundles.page.back": "تصفّح المنتجات",
   "bundles.cart.line": "خصم الحزمة: {name}",
   "bundles.cart.lineCount": "خصم الحزمة: {name} ×{count}",
 };

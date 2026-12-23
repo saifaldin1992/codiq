@@ -1,7 +1,5 @@
 /** و-2 / و-3 (ق-366) — the owner's page of the platform's customers, keyed by phone. */
 export const arPlatformCustomers = {
-  "platformCustomers.nav": "الزبائن",
-  "platformCustomers.navAll": "زبائن المنصّة",
   "platformCustomers.title": "زبائن المنصّة",
   "platformCustomers.intro":
     "كلّ رقم هاتف دخل المنصّة — زبون متجر أو متسوّق في السوق — في صفّ واحد. الرقم الداخليّ هو هويّة الزبون الواحدة عبر المتاجر، ويُنشأ مع أوّل مرّة يظهر فيها رقمه في متجر.",

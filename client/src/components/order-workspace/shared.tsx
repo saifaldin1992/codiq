@@ -4,7 +4,7 @@
  */
 import { StatusIcon } from "./status-icon";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
-import { dateTimeFormat as dateTime, numberFormat as money } from "@/lib/locale";
+import { dateTimeFormat as dateTime, iqd } from "@/lib/locale";
 import type { LineDiscount, OrderReceived } from "./money-extras";
 import type { DeliveryRecord } from "@/lib/delivery-record";
 import type { ReliabilityRecord } from "@/lib/customer-reliability";
@@ -234,7 +234,7 @@ export function labelForActor(kind: string) {
 }
 
 export function formatAmount(value: number) {
-  return `${money.format(value)} د.ع`;
+  return iqd(value);
 }
 
 export function formatDate(value: string) {

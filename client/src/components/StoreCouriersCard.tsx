@@ -81,9 +81,7 @@ export function StoreCouriersCard({ storeSlug }: { storeSlug: string }) {
         onRemove={(id) => void remove(id)}
       />
       <CourierForm draft={draft} setDraft={setDraft} onSubmit={submit} />
-      {failure ? (
-        <Notice tone="danger" className="mt-3">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" className="mt-3">{failure}</Notice>
     </Card>
   );
 }

@@ -3,26 +3,19 @@
  * assistant answering first (ق-262). The list, one conversation, and the «راسل المتجر» button.
  */
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useParams } from "wouter";
 import { LifeBuoy, MessagesSquare } from "lucide-react";
-import { accountCall, shopperOrSignIn, useShopper } from "../market-shopper";
-import { useMarketList } from "../use-market-list";
-import { MarketEmptyState } from "../MarketEmptyState";
-import { MoreButton } from "../components/MoreButton";
-import { MarketSignIn } from "./MarketAccountPages";
-import { MessageThread, Failure } from "../../messaging/MessageThread";
-import { threadCalls } from "../../messaging/http";
-import {
-  STATUS_LABELS,
-  type Conversation,
-  type InboxPayload,
-  type ThreadApi,
-  type ThreadPayload,
-} from "../../messaging/types";
-import { LOCALE } from "@/lib/locale";
-import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { Link, useParams } from "wouter";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { LOCALE } from "@/lib/locale";
+import { threadCalls } from "../../messaging/http";
+import { MessageThread } from "../../messaging/MessageThread";
+import { type Conversation, STATUS_LABELS, type ThreadApi } from "../../messaging/types";
+import { MoreButton } from "../components/MoreButton";
+import { accountCall, useShopper } from "../market-shopper";
+import { MarketEmptyState } from "../MarketEmptyState";
+import { useMarketList } from "../use-market-list";
+import { MarketSignIn } from "./MarketSignInPages";
 
 const secondary =
   "flex w-full items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-2.5 text-sm font-bold text-codiq-text";
@@ -151,76 +144,5 @@ export function MarketConversationPage() {
       <h1 className="text-lg font-black text-codiq-text">{title ?? "المحادثة"}</h1>
       <MessageThread api={api} side="shopper" />
     </div>
-  );
-}
-
-/** «راسل المتجر»: opens the one conversation with this store (or the existing one). */
-export function MessageStoreButton({
-  storeSlug,
-  orderId,
-  compact = false,
-}: {
-  storeSlug: string;
-  orderId?: string;
-  compact?: boolean;
-}) {
-  const [, navigate] = useLocation();
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
-  const open = async () => {
-    setBusy(true);
-    if (!(await shopperOrSignIn(navigate))) return setBusy(false);
-    void accountCall<ThreadPayload>("/api/market/messages", {
-      method: "POST",
-      body: JSON.stringify({ storeSlug, ...(orderId ? { orderId } : {}) }),
-    })
-      .then((page) => navigate(`/messages/${page.conversation.id}`))
-      .catch((error: Error) => setFailure(error.message))
-      .finally(() => setBusy(false));
-  };
-  return (
-    <>
-      <Button
-        variant="outline"
-        size={compact ? "xs" : "default"}
-        type="button"
-        disabled={busy}
-        onClick={open}
-        className={compact ? "" : "w-full"}
-        data-testid="market-message-store"
-      >
-        <MessagesSquare className="h-4 w-4" /> راسل المتجر
-      </Button>
-      {compact ? null : <Failure text={failure} />}
-    </>
-  );
-}
-
-/** The header's envelope: unread conversations at a glance. */
-export function MessagesLink() {
-  const [unread, setUnread] = useState(0);
-  const [location] = useLocation();
-  useEffect(() => {
-    void accountCall<InboxPayload>("/api/market/messages?limit=1")
-      .then((page) => setUnread(page.unreadCount))
-      .catch(() => undefined);
-  }, [location]);
-  return (
-    <Link
-      href="/messages"
-      aria-label={unread ? `الرسائل، ${unread} غير مقروءة` : "الرسائل"}
-      className="relative rounded-full p-1.5 text-codiq-text-secondary"
-      data-testid="market-messages-link"
-    >
-      <MessagesSquare className="h-5 w-5" />
-      {unread ? (
-        <span
-          className="absolute -left-1 -top-0.5 min-w-4 rounded-full bg-codiq-danger px-1 text-center text-[9px] font-black leading-4 text-codiq-surface"
-          data-testid="market-messages-badge"
-        >
-          {unread > 99 ? "99+" : unread.toLocaleString(LOCALE)}
-        </span>
-      ) : null}
-    </Link>
   );
 }

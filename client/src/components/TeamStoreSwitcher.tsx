@@ -5,6 +5,8 @@
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/ui/notice";
 import { SelectField } from "@/components/ui/field";
+import { dashboardApi } from "@/lib/dashboard-api";
+import { optional } from "@/lib/net";
 
 type StoreRow = { slug: string; name: string; isActive: boolean };
 
@@ -12,23 +14,20 @@ export function TeamStoreSwitcher({ current }: { current: string }) {
   const [stores, setStores] = useState<StoreRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    void fetch("/api/merchant/team/stores", { credentials: "same-origin" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((body) => setStores(body?.stores ?? []))
-      .catch(() => setStores([]));
+    void optional<{ stores: StoreRow[] }>("/api/merchant/team/stores").then((body) =>
+      setStores(body?.stores ?? [])
+    );
   }, []);
   if (stores.length < 2) return null;
-  async function move(storeSlug: string) {
+  function move(storeSlug: string) {
     setError(null);
-    const response = await fetch("/api/merchant/team/stores/switch", {
+    dashboardApi<{ redirectTo: string }>("/api/merchant/team/stores/switch", {
       method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": "application/json" },
       body: JSON.stringify({ storeSlug }),
-    });
-    const body = await response.json().catch(() => null);
-    if (!response.ok) return setError(body?.error?.message ?? "تعذّر الانتقال إلى المتجر.");
-    window.location.assign(body.redirectTo);
+    }).then(
+      (body) => window.location.assign(body.redirectTo),
+      (failure: Error) => setError(failure.message)
+    );
   }
   return (
     <div className="mt-2">
@@ -52,7 +51,7 @@ export function TeamStoreSwitcher({ current }: { current: string }) {
           </option>
         ))}
       </SelectField>
-      {error ? <Notice tone="danger" size="sm" className="mt-1">{error}</Notice> : null}
+      <Notice tone="danger" size="sm" className="mt-1">{error}</Notice>
     </div>
   );
 }

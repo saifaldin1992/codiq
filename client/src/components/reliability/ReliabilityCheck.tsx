@@ -51,9 +51,7 @@ export function ReliabilityCheck({
         {busy ? <LoaderCircle className="ml-1 h-4 w-4 animate-spin" aria-hidden /> : null}
         {label}
       </Button>
-      {failure ? (
-        <Notice tone="danger" size="sm" testId="reliability-error">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" testId="reliability-error">{failure}</Notice>
       {answer ? (
         <>
           <ReliabilityCard record={answer.record} />

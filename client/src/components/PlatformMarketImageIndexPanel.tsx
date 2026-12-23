@@ -52,12 +52,8 @@ export function PlatformMarketImageIndexPanel() {
   const total = status ? status.indexed + status.pending : 0;
   return (
     <div className="max-w-[760px] space-y-4" data-testid="platform-market-image-index">
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="image-index-notice">{notice}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
+      <Notice tone="success" testId="image-index-notice">{notice}</Notice>
       <Card as="section" className="space-y-3">
         <h2 className="flex items-center gap-2 text-base font-black text-codiq-text">
           <ScanSearch className="h-5 w-5 text-codiq-accent" /> فهرس البحث بالصورة

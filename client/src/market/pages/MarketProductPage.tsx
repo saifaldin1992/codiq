@@ -23,7 +23,6 @@ import {
 import { marketGet, MarketApiError } from "../market-api";
 import {
   CONDITION_LABELS,
-  iqd,
   rememberProduct,
   TAG_LABELS,
   type MarketProductDetail,
@@ -49,6 +48,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { iqd, LOCALE, num } from "@/lib/locale";
 
 export function MarketProductPage() {
   const { id = "" } = useParams<{ id: string }>();
@@ -84,7 +84,6 @@ export function MarketProductPage() {
         setProduct(body.product);
         setVariantId(body.product.variants[0]?.id ?? null);
         rememberProduct(body.product.id);
-        window.scrollTo(0, 0);
       })
       .catch((error: Error) => {
         if (error.name === "AbortError") return;
@@ -215,7 +214,7 @@ export function MarketProductPage() {
         </div>
         {images.length > 1 ? (
           <span className="absolute bottom-3 left-3 rounded-full bg-codiq-surface/90 px-2 py-0.5 text-[11px] font-bold text-codiq-text">
-            {images.length.toLocaleString("ar-IQ")} صور
+            {num(images.length)} صور
           </span>
         ) : null}
         <button
@@ -256,7 +255,7 @@ export function MarketProductPage() {
           {compare ? (
             <>
               <span className="text-sm text-codiq-text-muted line-through">{iqd(compare)}</span>
-              <Badge tone="danger" size="sm">خصم {discount.toLocaleString("ar-IQ")}%</Badge>
+              <Badge tone="danger" size="sm">خصم {num(discount)}%</Badge>
             </>
           ) : null}
         </div>
@@ -269,7 +268,7 @@ export function MarketProductPage() {
             <span className="font-black text-codiq-accent">
               {iqd(product.instalments.fromMonthlyIqd)}
             </span>{" "}
-            شهرياً · أقساط حتى {product.instalments.maxMonths.toLocaleString("ar-IQ")} شهراً
+            شهرياً · أقساط حتى {num(product.instalments.maxMonths)} شهراً
             {product.instalments.cashPrice ? (
               <Badge tone="success" size="sm" className="mr-2">أقساط بسعر الكاش</Badge>
             ) : null}
@@ -285,19 +284,19 @@ export function MarketProductPage() {
           {product.rating !== null ? (
             <span className="inline-flex items-center gap-1">
               <Star className="h-4 w-4 fill-codiq-rating text-codiq-rating" />{" "}
-              {product.rating.toLocaleString("ar-IQ", { maximumFractionDigits: 1 })} (
-              {product.ratingCount.toLocaleString("ar-IQ")} تقييم)
+              {product.rating.toLocaleString(LOCALE, { maximumFractionDigits: 1 })} (
+              {num(product.ratingCount)} تقييم)
             </span>
           ) : (
             <span>لا تقييمات بعد</span>
           )}
           {product.productScore !== null ? (
             <span className="font-bold text-codiq-accent">
-              تقييم المنتج {product.productScore.toLocaleString("ar-IQ")} من ١٠٠
+              تقييم المنتج {num(product.productScore)} من ١٠٠
             </span>
           ) : null}
           {product.sold30d > 0 ? (
-            <span>بيع {product.sold30d.toLocaleString("ar-IQ")} هذا الشهر</span>
+            <span>بيع {num(product.sold30d)} هذا الشهر</span>
           ) : null}
         </div>
         {product.preorder ? <PreorderNote preorder={product.preorder} /> : null}

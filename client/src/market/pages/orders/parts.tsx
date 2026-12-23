@@ -3,10 +3,9 @@
  * MarketOrdersPages.tsx re-exports what it always exported.
  */
 import { Link } from "wouter";
-import { iqd } from "../../market-products";
 import type { OrderDetail } from "./detail";
 import { t } from "@/i18n";
-import { LOCALE } from "@/lib/locale";
+import { iqd, LOCALE } from "@/lib/locale";
 import { Card } from "@/components/ui/card";
 import { buttonLook } from "@/components/ui/button";
 
@@ -61,7 +60,9 @@ const ONLINE_STATUS: Record<string, string> = {
   cancelled: "أُلغي",
   refunded: "أُعيد المبلغ",
   approved: "خطّة التقسيط معتمدة",
-  adjusting: t("market.payment.adjusting"),
+  get adjusting() {
+    return t("market.payment.adjusting");
+  },
   adjusted: "عُدّلت خطّة التقسيط بعد الإرجاع",
 };
 

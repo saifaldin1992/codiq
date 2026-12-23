@@ -8,13 +8,20 @@ import { useEffect, useState } from "react";
 import { useLocation, useParams } from "wouter";
 import { Eye } from "lucide-react";
 import { ErrorState, LoadingState } from "@/components/StorefrontStates";
-import { formatIqd, type ProductDetail } from "@/lib/storefront-api";
-import { LOCALE } from "@/lib/locale";
+import {
+  formatIqd,
+  type ProductDetail,
+  type StorefrontApiError,
+  storefrontRequest,
+} from "@/lib/storefront-api";
+import { iqd, LOCALE } from "@/lib/locale";
 
 type Preview = { preview: { expiresAt: string }; product: ProductDetail };
 type State =
   { kind: "loading" } | { kind: "ready"; data: Preview } | { kind: "gone"; text: string };
 
+/** The preview route's own code; the storefront's table does not carry it. */
+const ALREADY_OUT: string = "PRODUCT_ALREADY_PUBLISHED";
 const until = new Intl.DateTimeFormat(LOCALE, {
   weekday: "long",
   hour: "numeric",
@@ -27,17 +34,15 @@ function usePreview(slug: string, token: string) {
   useEffect(() => {
     let alive = true;
     const url = `/api/store/${encodeURIComponent(slug)}/preview/${encodeURIComponent(token)}`;
-    void fetch(url, { credentials: "same-origin" })
-      .then(async (response) => {
-        const payload = await response.json().catch(() => null);
+    storefrontRequest<Preview>(url).then(
+      (data) => alive && setState({ kind: "ready", data }),
+      (error: StorefrontApiError) => {
         if (!alive) return;
-        if (response.ok) return setState({ kind: "ready", data: payload as Preview });
-        const error = payload?.error ?? {};
-        if (error.code === "PRODUCT_ALREADY_PUBLISHED" && error.productId)
-          return navigate(`/store/${slug}/products/${error.productId}`, { replace: true });
-        setState({ kind: "gone", text: error.message ?? "رابط المعاينة غير صالح." });
-      })
-      .catch(() => alive && setState({ kind: "gone", text: "تعذّر الاتصال بالخادم." }));
+        const published = (error.code as string) === ALREADY_OUT && error.details.productId;
+        if (published) return navigate(`/store/${slug}/products/${published}`, { replace: true });
+        setState({ kind: "gone", text: error.message });
+      }
+    );
     return () => {
       alive = false;
     };
@@ -123,7 +128,7 @@ export default function StorefrontPreviewPage() {
                   key={variant.id}
                   className="rounded-xl border border-[var(--storefront-border)] px-3 py-2 text-sm text-[var(--storefront-text)]"
                 >
-                  {variant.name} · {formatIqd.format(variant.priceIqd)} د.ع
+                  {variant.name} · {iqd(variant.priceIqd)}
                 </li>
               ))}
             </ul>

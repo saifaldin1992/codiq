@@ -9,7 +9,9 @@
  * have pages. Every branch here has a <Route> in App.tsx — the
  * storefront-routes guard holds the two lists equal.
  */
-import { lazy, Suspense, type ReactNode } from "react";
+import "@/i18n/for-storefront"; // first: its words
+import { Suspense, type ReactNode } from "react";
+import { lazyPage } from "@/lib/lazy-page";
 import { useLocation, useParams } from "wouter";
 import { RouteLoading } from "@/components/ui/skeleton";
 import { StorefrontProvider, useStorefront } from "../components/StorefrontProvider";
@@ -21,23 +23,23 @@ import StorefrontProductPage from "./StorefrontProductPage";
 import { useWebManifest } from "@/lib/web-manifest";
 // ق-339: pages a click reaches load on demand; home, catalog and product stay
 // in the first wave because a shopper lands on them.
-const CustomerReturnsPage = lazy(() => import("@/pages/CustomerReturnsPage"));
-const CustomerAddressesPage = lazy(() => import("@/pages/CustomerAddressesPage"));
-const CustomerPreferencesPage = lazy(() => import("@/pages/CustomerPreferencesPage"));
-const CustomerWishlistPage = lazy(() => import("@/pages/CustomerWishlistPage"));
-const CustomerMessagesPage = lazy(() => import("@/pages/CustomerMessagesPage"));
-const StorefrontPreviewPage = lazy(() => import("./StorefrontPreviewPage"));
-const StorefrontPolicyPage = lazy(() => import("./StorefrontPolicyPage"));
-const StorefrontCartPage = lazy(() => import("./StorefrontCartPage"));
-const StorefrontBundlePage = lazy(() => import("./StorefrontBundlePage"));
-const StorefrontCampaignPage = lazy(() => import("./StorefrontCampaignPage"));
-const CustomerAuthPage = lazy(() => import("./CustomerAuthPage"));
-const StorefrontCheckoutPage = lazy(() => import("./StorefrontCheckoutPage"));
-const CustomerOrdersPage = lazy(() => import("./CustomerOrdersPage"));
-const CustomerOrderDetailPage = lazy(() => import("./CustomerOrderDetailPage"));
-const StorefrontTrackOrderPage = lazy(() => import("./StorefrontTrackOrderPage"));
+const CustomerReturnsPage = lazyPage(() => import("@/pages/CustomerReturnsPage"));
+const CustomerAddressesPage = lazyPage(() => import("@/pages/CustomerAddressesPage"));
+const CustomerPreferencesPage = lazyPage(() => import("@/pages/CustomerPreferencesPage"));
+const CustomerWishlistPage = lazyPage(() => import("@/pages/CustomerWishlistPage"));
+const CustomerMessagesPage = lazyPage(() => import("@/pages/CustomerMessagesPage"));
+const StorefrontPreviewPage = lazyPage(() => import("./StorefrontPreviewPage"));
+const StorefrontPolicyPage = lazyPage(() => import("./StorefrontPolicyPage"));
+const StorefrontCartPage = lazyPage(() => import("./StorefrontCartPage"));
+const StorefrontBundlePage = lazyPage(() => import("./StorefrontBundlePage"));
+const StorefrontCampaignPage = lazyPage(() => import("./StorefrontCampaignPage"));
+const CustomerAuthPage = lazyPage(() => import("./CustomerAuthPage"));
+const StorefrontCheckoutPage = lazyPage(() => import("./StorefrontCheckoutPage"));
+const CustomerOrdersPage = lazyPage(() => import("./CustomerOrdersPage"));
+const CustomerOrderDetailPage = lazyPage(() => import("./CustomerOrderDetailPage"));
+const StorefrontTrackOrderPage = lazyPage(() => import("./StorefrontTrackOrderPage"));
 // ع-15 — built from Astryx; lazy, so the design system's stylesheet comes only with it.
-const StorefrontHelpPage = lazy(() => import("./StorefrontHelpPage"));
+const StorefrontHelpPage = lazyPage(() => import("./StorefrontHelpPage"));
 
 /** The shop around its page — or, for a link to no store, the plain «no such store» (ق-380). */
 function Shop({ children }: { children: ReactNode }) {

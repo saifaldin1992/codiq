@@ -1,7 +1,5 @@
 /** ق-365 — «موثوقيّة الزبون»: a phone's delivery record across the whole platform. */
 export const arReliability = {
-  "reliability.nav": "موثوقيّة الزبون",
-  "reliability.navCheck": "فحص رقم الزبون",
   "reliability.title": "موثوقيّة الزبون",
   "reliability.intro":
     "اكتب رقم الزبون لترى كم مرّة استلم طلباته في كلّ متاجر Codiq: نسبةٌ وأعداد فقط، دون أسماء المتاجر أو ما اشتراه.",

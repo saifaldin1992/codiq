@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { arStoreExport as words } from "@/i18n/ar-store-export";
 import { Notice } from "@/components/ui/notice";
 import { apiError } from "./shared";
+import { exchange } from "@/lib/net";
 
 type RowError = { row: number; column: string; message: string };
 type Extras = {
@@ -101,20 +102,18 @@ const fill = (text: string, values: Record<string, string | number>) =>
     name in values ? String(values[name]) : whole
   );
 
+type Answered = (Plan | Done) & { error?: { validation?: Plan } };
+
 async function send(storeSlug: string, file: File, dryRun: boolean) {
   const form = new FormData();
   form.append("file", file);
   const path = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/export/restore`;
-  const response = await fetch(`${path}${dryRun ? "?dryRun=true" : ""}`, {
-    method: "POST",
-    credentials: "same-origin",
-    body: form,
-  });
-  const payload = await response.json().catch(() => null);
-  if (response.ok) return { payload };
+  const url = `${path}${dryRun ? "?dryRun=true" : ""}`;
+  const { ok, payload } = await exchange<Answered | null>(url, { method: "POST", body: form });
+  if (ok) return { payload };
   return {
     error: apiError(payload) || words.restoreError,
-    plan: payload?.error?.validation as Plan,
+    plan: payload?.error?.validation,
   };
 }
 
@@ -193,8 +192,8 @@ function useRestore(storeSlug: string) {
     if (!file) return;
     setBusy(true);
     setFailure(null);
-    const answer = await send(storeSlug, file, dryRun).catch(() => ({
-      error: words.restoreError,
+    const answer = await send(storeSlug, file, dryRun).catch((error: Error) => ({
+      error: error.message, // the connection's own sentence
       plan: undefined,
     }));
     setBusy(false);
@@ -264,7 +263,7 @@ export function FullRestorePanel({ storeSlug }: { storeSlug: string }) {
       </div>
       {plan ? <PlanLine plan={plan} /> : null}
       {done ? <DoneLine done={done} /> : null}
-      {failure ? <Notice tone="danger" size="sm">{failure}</Notice> : null}
+      <Notice tone="danger" size="sm">{failure}</Notice>
     </div>
   );
 }

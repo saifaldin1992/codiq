@@ -182,12 +182,8 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="max-w-[860px] space-y-5" data-testid="market-profile-panel">
-      {failure ? (
-        <Notice tone="danger" testId="market-profile-error">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="market-profile-notice">{notice}</Notice>
-      ) : null}
+      <Notice tone="danger" testId="market-profile-error">{failure}</Notice>
+      <Notice tone="success" testId="market-profile-notice">{notice}</Notice>
 
       <Card as="section" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

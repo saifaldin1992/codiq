@@ -4,17 +4,19 @@
  * before an address is chosen, and the summary says so), and «إتمام الطلب» —
  * which a guest may press when the merchant allows buying without an account.
  */
+import "@/i18n/for-customer-buying"; // first: its words
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ArrowLeft, Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
-import { errorMessage, formatIqd, storefrontApi } from "@/lib/storefront-api";
+import { errorMessage, storefrontApi } from "@/lib/storefront-api";
 import {
   BundleSavingLines,
   useCartBundleSaving,
 } from "@/components/storefront/bundles/cart-saving";
+import { iqd } from "@/lib/locale";
 
 export default function StorefrontCartPage() {
   const { slug, cart, customer, config, loading, notice, setCart, setNotice, refreshCart } =
@@ -135,7 +137,7 @@ export default function StorefrontCartPage() {
                   </p>
                 ) : null}
                 <p className="mt-1 text-sm font-bold tabular-nums text-[var(--storefront-accent)]">
-                  {formatIqd.format(item.priceSnapshotIqd)} د.ع
+                  {iqd(item.priceSnapshotIqd)}
                 </p>
                 {!item.product?.isActive ? (
                   <p className="mt-1 text-xs font-bold text-codiq-danger">
@@ -168,7 +170,7 @@ export default function StorefrontCartPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="whitespace-nowrap text-sm font-black tabular-nums text-[var(--storefront-text)]">
-                      {formatIqd.format(item.priceSnapshotIqd * item.quantity)} د.ع
+                      {iqd(item.priceSnapshotIqd * item.quantity)}
                     </span>
                     <Button
                       type="button"
@@ -200,7 +202,7 @@ export default function StorefrontCartPage() {
           <dl className="mt-5 space-y-3 text-sm">
             <div className="flex justify-between">
               <dt className="text-[var(--storefront-muted)]">مجموع المنتجات ({count})</dt>
-              <dd className="font-bold tabular-nums">{formatIqd.format(itemsTotal)} د.ع</dd>
+              <dd className="font-bold tabular-nums">{iqd(itemsTotal)}</dd>
             </div>
             <BundleSavingLines saving={bundleSaving} look="cart" />
             <div className="flex justify-between">
@@ -215,7 +217,7 @@ export default function StorefrontCartPage() {
                 data-testid="cart-total"
                 className="font-black tabular-nums text-[var(--storefront-accent)]"
               >
-                {formatIqd.format(total)} د.ع
+                {iqd(total)}
               </dd>
             </div>
           </dl>

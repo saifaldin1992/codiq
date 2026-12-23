@@ -10,7 +10,7 @@ import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { MerchantPayments, useOwnerDashboard } from "@/components/account/MerchantPayments";
 import { Button } from "@/components/ui/button";
-import { accountText, iqd, type PaymentMethod } from "@/lib/account";
+import { accountText, type PaymentMethod } from "@/lib/account";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { confirmPlanChange } from "@/lib/plan-change";
 import { fetchPage, refetchPages } from "@/lib/paged-list";
@@ -21,7 +21,7 @@ import {
   type BillingState,
   type SubscriptionPayment,
 } from "@/components/SubscriptionBilling";
-import { dayFormat } from "@/lib/locale";
+import { dayFormat, iqd } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
@@ -265,12 +265,10 @@ export function SubscriptionsManager() {
         </SectionLabel>
         <RefreshButton onClick={() => void load()} />
       </div>
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
-      {notice ? (
-        <Notice tone="success" testId="subscription-notice">
-          {notice}
-        </Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
+      <Notice tone="success" testId="subscription-notice">
+        {notice}
+      </Notice>
       {merchants === null && !failure ? <LoadingLine /> : null}
       {merchants?.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">لا يوجد تجار بعد.</p>

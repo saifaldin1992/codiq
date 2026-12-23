@@ -100,9 +100,7 @@ export function WebhooksPanel({ storeSlug }: { storeSlug?: string }) {
       <Intro />
       <NewWebhookForm events={overview?.events ?? []} add={add} />
       {secret ? <OneTimeSecret secret={secret} testId="webhook-secret" /> : null}
-      {hooks.failure ? (
-        <Notice tone="danger">{hooks.failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{hooks.failure}</Notice>
       {overview && overview.webhooks.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">{t("webhooks.empty")}</p>
       ) : null}

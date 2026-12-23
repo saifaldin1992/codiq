@@ -4,6 +4,7 @@
  * click lands on a 423. (Moved out of the dashboard shell unchanged.)
  */
 import { useEffect, useState } from "react";
+import { optional } from "@/lib/net";
 
 type NavAvailability = Record<string, { state: string; label: string }>;
 type ServicesPayload = {
@@ -18,19 +19,15 @@ export function useNavAvailability(storeSlug?: string) {
       return;
     }
     let cancelled = false;
-    fetch(`/api/merchant/stores/${encodeURIComponent(storeSlug)}/services`, {
-      credentials: "same-origin",
-    })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((payload: ServicesPayload) => {
-        if (cancelled || !payload?.services) return;
-        const next: NavAvailability = {};
-        for (const service of payload.services)
-          for (const capability of service.capabilities)
-            next[capability.code] = { state: capability.state, label: capability.label };
-        setAvailability(next);
-      })
-      .catch(() => undefined);
+    const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/services`;
+    void optional<ServicesPayload>(url).then((payload) => {
+      if (cancelled || !payload?.services) return;
+      const next: NavAvailability = {};
+      for (const service of payload.services)
+        for (const capability of service.capabilities)
+          next[capability.code] = { state: capability.state, label: capability.label };
+      setAvailability(next);
+    });
     return () => {
       cancelled = true;
     };

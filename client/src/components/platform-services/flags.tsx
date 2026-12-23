@@ -9,6 +9,7 @@ import { Flag, ToggleLeft } from "lucide-react";
 import { type FeatureFlag, api, label, stateTone } from "./shared";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 const shownAs = (flag: { enabledDefault: boolean }) =>
   stateTone(flag.enabledDefault ? "available" : "coming_soon");
@@ -191,7 +192,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
         </Button>
       </div>
       {!flags ? (
-        <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+        <LoadingLine />
       ) : flags.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">
           لا أعلام بعد — كلّ قدرةٍ متاحة تُطرح للجميع مباشرةً.

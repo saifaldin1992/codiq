@@ -2,6 +2,7 @@
  * Design reminder — codiq phase 3: calm Samsung One UI surfaces, RTL-first hierarchy,
  * merchant-only navigation, one open primary accordion, and placeholder-only content.
  */
+import "@/i18n/for-merchant"; // first: its words
 import type { OrderListPreset } from "@/lib/order-list-preset";
 import {
   Archive,
@@ -23,7 +24,6 @@ import { useLocation } from "wouter";
 import { DashboardFrame, DashboardGate } from "@/components/dashboard-shell/frame";
 import { MerchantMenu } from "@/components/merchant-shell/menu";
 import { PageBoundary } from "@/components/ErrorBoundary";
-import { RoadmapPanel } from "@/components/RoadmapPanel";
 import {
   merchantScreenFor,
   orderGroupPresentation,
@@ -38,8 +38,6 @@ import {
   useMerchantCommandPalette,
 } from "@/components/MerchantCommandPalette";
 import { MerchantStoreSwitcher } from "@/components/MerchantStoreSwitcher";
-import { ProductCatalogManager } from "@/components/ProductCatalogManager";
-import { OrderWorkspace } from "@/components/OrderWorkspace";
 import { MerchantAvailabilityBanner } from "@/components/MerchantAvailabilityBanner";
 // PG-2: the trash bin owns the activity log as its fifth tab: ONE import, both §4 screens.
 // Phase 14: the sidebar consumes the central navigation source only — no local nav tree.
@@ -56,6 +54,9 @@ import { useStoreAttention } from "@/lib/store-attention";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { exchange } from "@/lib/net";
+import { ProductCatalogManager, RoadmapPanel } from "@/dashboard/merchant-panels";
+import { OrderWorkspace } from "@/dashboard/shell-panels";
 
 function canonicalMerchantDashboardPath(location: string) {
   const scoped = location.match(/^\/merchant\/stores\/[^/]+\/dashboard(?:\/(.*))?\/?$/);
@@ -89,8 +90,8 @@ const pageIndex = new Map<string, DashboardPage>([
 ]);
 
 function getPagePresentation(page: { label: string; group: string; missing: boolean }) {
-  if (page.missing)
-    return { icon: LayoutDashboard, eyebrow: "", detail: t("notFound.body") }; // ق-380
+  // ق-380
+  if (page.missing) return { icon: LayoutDashboard, eyebrow: "", detail: t("notFound.body") };
   // The roadmap is a REAL page: the generic «هيكل تنقل» blurb would call it empty while it
   // lists fourteen destinations (ق-10).
   if (page.group === "قريباً")
@@ -225,33 +226,19 @@ export default function MerchantDashboard() {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      try {
-        const response = await fetch("/api/merchant/session", { credentials: "same-origin" });
-        if (cancelled) return;
-        if (response.status === 401 || response.status === 403) {
-          navigate("/merchant/login");
-          return;
-        }
-        if (response.ok) {
-          const session = await response.json().catch(() => null);
-          if (cancelled) return;
-          if (
-            session?.mustChangePassword &&
-            canonicalMerchantDashboardPath(location) !== securityPath
-          ) {
-            navigate(
-              merchantPathForStore(
-                securityPath,
-                location.match(/^\/merchant\/stores\/([^/]+)\/dashboard/)?.[1]
-              )
-            );
-            return;
-          }
-        }
-      } catch {
-        /* offline or refused: the screens' own calls will say so in place */
+      // offline: null — the screens' own calls will say so in place
+      const answer = await exchange<{ mustChangePassword?: boolean } | null>(
+        "/api/merchant/session",
+        { background: true }
+      ).catch(() => null);
+      if (cancelled) return;
+      if (answer?.status === 401 || answer?.status === 403) return navigate("/merchant/login");
+      const elsewhere = canonicalMerchantDashboardPath(location) !== securityPath;
+      if (answer?.ok && answer.payload?.mustChangePassword && elsewhere) {
+        const slug = location.match(/^\/merchant\/stores\/([^/]+)\/dashboard/)?.[1];
+        return navigate(merchantPathForStore(securityPath, slug));
       }
-      if (!cancelled) setGate("open");
+      setGate("open");
     })();
     return () => {
       cancelled = true;

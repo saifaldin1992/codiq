@@ -7,14 +7,13 @@ import { VariantOptionsEditor } from "@/components/variants/options-editor";
 import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api";
-import { numberFormat as money } from "@/lib/locale";
+import { iqd } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import {
   draftFromVariant,
   emptyDraft,
   type ProductVariantRecord,
-  type VariantDraft,
-} from "./variant-draft";
+  type VariantDraft } from "./variant-draft";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
@@ -414,7 +413,7 @@ export function VariantManager({
                 <VariantBadges variant={variant} />
               </div>
               <span className="text-xs font-bold text-codiq-accent">
-                {money.format(variant.priceIqd)} د.ع
+                {iqd(variant.priceIqd)}
               </span>
             </div>
             <VariantMeta variant={variant} />

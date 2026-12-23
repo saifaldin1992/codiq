@@ -14,6 +14,7 @@ import type { Row, Status } from "./platform-market-types";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
+import { day } from "@/lib/locale";
 
 const TABS: { status: Status; label: string }[] = [
   { status: "pending", label: "بانتظار القرار" },
@@ -25,7 +26,7 @@ const TABS: { status: Status; label: string }[] = [
 const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 const active = (until: string | null) => until !== null && new Date(until) > new Date();
 const dateOf = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString("ar-IQ") : "—";
+  value ? day(value) : "—";
 
 export function PlatformMarketPanel() {
   const [status, setStatus] = useState<Status>("pending");
@@ -136,12 +137,8 @@ export function PlatformMarketPanel() {
           إعادة حساب السمعة الآن
         </Button>
       </div>
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="platform-market-notice">{notice}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
+      <Notice tone="success" testId="platform-market-notice">{notice}</Notice>
       {!rows ? (
         <LoadingLine />
       ) : null}

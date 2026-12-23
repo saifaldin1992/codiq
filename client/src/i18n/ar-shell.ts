@@ -1,13 +1,6 @@
 /** The merchant dashboard's frame — ل-1's top bar and ل-2's menu dots. */
 export const arShell = {
   "shell.quick.title": "إنشاء سريع",
-  "shell.finance": "المالية",
-  "shell.reports": "التقارير",
-  "shell.deliveryCash": "نقد التوصيل",
-  "shell.settlements": "المحفظة والتسويات",
-  "shell.monthly": "شهرك في Codiq",
-  "shell.subscription": "الاشتراك",
-  "shell.roadmap": "قريباً",
   "shell.sections.title": "كلّ الأقسام",
   "shell.sections.hint": "كلّ شاشات اللوحة في مكان واحد، مجمّعةً كما في القائمة الجانبيّة.",
   "shell.quick.product": "منتج جديد",

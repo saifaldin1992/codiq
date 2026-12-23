@@ -6,13 +6,10 @@
  * owner dashboard uses — they already call /api/platform/* and the server
  * resolves what this session may touch.
  */
+import "@/i18n/for-owner"; // first: its words
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import {
-  KeyRound,
-  LoaderCircle,
-  ShieldCheck,
-} from "lucide-react";
+import { KeyRound, LoaderCircle, ShieldCheck } from "lucide-react";
 import { DashboardFrame, DashboardGate, MenuHead } from "@/components/dashboard-shell/frame";
 import {
   MenuContext,
@@ -26,11 +23,6 @@ import { PageBoundary } from "@/components/ErrorBoundary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
-import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
-import { MerchantsDirectory } from "@/components/MerchantsDirectory";
-import { OrderWorkspace } from "@/components/OrderWorkspace";
-import { PlatformServicesPanel } from "@/components/PlatformServicesPanel";
-import { PlatformMessagesPanel } from "@/components/platform-messages/PlatformMessagesPanel";
 import {
   platformStaffDashboardBase,
   platformStaffEntryPath,
@@ -39,13 +31,21 @@ import {
 } from "@/config/platform-staff-navigation";
 import { ROLE_LABELS } from "@/config/platform-permission-labels";
 import { PLATFORM_STAFF_SCREENS } from "./platform-staff-screens";
-import { readError } from "@/lib/read-error";
+import { dashboardApi, type DashboardApiError, failureText } from "@/lib/dashboard-api";
 import { copyAndNotify } from "@/lib/notify";
+import { t } from "@/i18n";
 import { signOut } from "@/lib/sign-out";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
+import {
+  AccountSecurityPanel,
+  MerchantsDirectory,
+  OrderWorkspace,
+  PlatformMessagesPanel,
+  PlatformServicesPanel,
+} from "@/dashboard/shell-panels";
 
 type PlatformStaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -71,12 +71,10 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
     let cancelled = false;
     (async () => {
       try {
-        const response = await fetch("/api/platform/staff/security/totp/begin", {
-          method: "POST",
-          credentials: "same-origin",
-        });
-        if (!response.ok) throw new Error(await readError(response));
-        const body = await response.json();
+        const body = await dashboardApi<{ secret: string; uri: string }>(
+          "/api/platform/staff/security/totp/begin",
+          { method: "POST" }
+        );
         if (!cancelled) setMaterial({ secret: body.secret, otpauthUri: body.uri });
       } catch (error) {
         if (!cancelled) setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
@@ -92,13 +90,10 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
     setBusy(true);
     setFailure(null);
     try {
-      const response = await fetch("/api/platform/staff/security/totp/confirm", {
+      await dashboardApi("/api/platform/staff/security/totp/confirm", {
         method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({ code: code.trim() }),
       });
-      if (!response.ok) throw new Error(await readError(response));
       onEnrolled();
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
@@ -113,14 +108,11 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
         <IconTile icon={KeyRound} className="mb-5" />
         <h1 className="text-xl font-bold text-codiq-text">فعّل المصادقة الثنائية أولاً</h1>
         <p className="mt-2 text-sm leading-7 text-codiq-text-muted">
-          عضويتك في طاقم المنصة تشترط رمزاً ثانياً مع كل دخول. أضف المفتاح أدناه إلى تطبيق مصادقة
-          على هاتفك، ثم أدخل الرمز الظاهر فيه لتأكيد التفعيل — لن تصل إلى أي شاشة قبل ذلك.
+          {t("totp.staff.first")}
         </p>
-        {failure ? (
-          <Notice tone="danger" className="mt-4" testId="platform-staff-totp-error">
-            {failure}
-          </Notice>
-        ) : null}
+        <Notice tone="danger" className="mt-4" testId="platform-staff-totp-error">
+          {failure}
+        </Notice>
         {material === null && !failure ? (
           <LoadingLine className="mt-5 font-semibold text-codiq-text-secondary">
             جارٍ توليد المفتاح…
@@ -130,9 +122,7 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
           <>
             <div className="mt-5 space-y-3">
               <div className="rounded-2xl bg-codiq-surface-sunken px-4 py-3">
-                <p className="mb-1 text-xs font-bold text-codiq-text-secondary">
-                  المفتاح السري
-                </p>
+                <p className="mb-1 text-xs font-bold text-codiq-text-secondary">المفتاح السري</p>
                 <div className="flex flex-wrap items-center gap-2">
                   <code
                     data-testid="platform-staff-totp-secret"
@@ -218,18 +208,13 @@ export default function PlatformStaffDashboard() {
   const base = platformStaffDashboardBase;
 
   const loadSession = useCallback(async () => {
-    const response = await fetch("/api/platform/staff/session", { credentials: "same-origin" });
-    if (response.status === 401) {
-      navigate("/platform/staff/login");
-      return;
+    try {
+      setSession(await dashboardApi<PlatformStaffSession>("/api/platform/staff/session"));
+      setFailure(null);
+    } catch (error) {
+      if ((error as DashboardApiError).status === 401) return navigate("/platform/staff/login");
+      setFailure(failureText(error));
     }
-    const body = await response.json().catch(() => null);
-    if (!response.ok) {
-      setFailure(body?.error?.message ?? "تعذر تحميل جلسة طاقم المنصة.");
-      return;
-    }
-    setSession(body);
-    setFailure(null);
   }, [navigate]);
 
   useEffect(() => void loadSession(), [loadSession]);
@@ -316,16 +301,16 @@ export default function PlatformStaffDashboard() {
     content = (
       <Card look="xl" className="max-w-[760px]">
         <IconTile icon={ShieldCheck} className="mb-5" />
-        <p className="text-lg font-bold text-codiq-text">
-          أهلاً {session.staff.displayName}
-        </p>
+        <p className="text-lg font-bold text-codiq-text">أهلاً {session.staff.displayName}</p>
         <p className="mt-2 max-w-md text-sm leading-7 text-codiq-text-muted">
           تعمل هذه الجلسة بدور «{ROLE_LABELS[session.roleCode]}» على منصة Codiq نفسها. تظهر في
           القائمة الجانبية العناصر المصرح بها لعضويتك، ويتحقق الخادم من كل طلب على حدة.
         </p>
         <div className="mt-5 flex flex-wrap gap-1.5" data-testid="platform-staff-permission-chips">
           {session.permissions.map((permission) => (
-            <Badge key={permission} tone="neutral" dir="ltr">{permission}</Badge>
+            <Badge key={permission} tone="neutral" dir="ltr">
+              {permission}
+            </Badge>
           ))}
         </div>
       </Card>

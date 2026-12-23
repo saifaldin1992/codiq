@@ -132,9 +132,7 @@ export function ProductSalePanel(props: Props) {
           })}
         </p>
       ) : null}
-      {failure ? (
-        <Notice tone="danger" size="sm">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm">{failure}</Notice>
       <div className="flex gap-2">
         <Button
           type="button"

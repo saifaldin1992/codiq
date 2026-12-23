@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { Database } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { optional } from "@/lib/net";
 
 type DataCell = {
   code: string;
@@ -22,10 +23,9 @@ type DataCell = {
 export function DataCellsPanel() {
   const [cells, setCells] = useState<DataCell[] | null>(null);
   useEffect(() => {
-    void fetch("/api/platform/data-cells", { credentials: "same-origin" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((body) => setCells(body?.cells ?? []))
-      .catch(() => setCells([]));
+    void optional<{ cells: DataCell[] }>("/api/platform/data-cells").then((body) =>
+      setCells(body?.cells ?? [])
+    );
   }, []);
   if (!cells?.length) return null;
   return (

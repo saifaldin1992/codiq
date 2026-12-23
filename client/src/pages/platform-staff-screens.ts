@@ -1,15 +1,17 @@
 import type { ComponentType } from "react";
-import { AuditTimeline } from "@/components/PlatformTeamManager";
-import { FinanceCenter } from "@/components/FinanceCenter";
-import { PlansManager } from "@/components/PlansManager";
-import { PlatformLogoSection } from "@/components/PlatformLogoSection";
-import { PlatformPulse } from "@/components/PlatformPulse";
-import { PlatformStoresDirectory } from "@/components/PlatformStoresDirectory";
-import { PlatformTeamMessages } from "@/components/TeamMessages";
-import { RegistrationCenter } from "@/components/RegistrationCenter";
-import { SubscriptionsManager } from "@/components/SubscriptionsManager";
-import { UpgradeRequestsPanel } from "@/components/UpgradeRequestsPanel";
 import type { PlatformPermissionCode } from "@/config/platform-permission-labels";
+import {
+  AuditTimeline,
+  FinanceCenter,
+  PlansManager,
+  PlatformLogoSection,
+  PlatformPulse,
+  PlatformStoresDirectory,
+  PlatformTeamMessages,
+  RegistrationCenter,
+  SubscriptionsManager,
+  UpgradeRequestsPanel,
+} from "@/dashboard/platform-panels";
 
 /**
  * The platform-staff shell's screens that take nothing from it, by section, each with the

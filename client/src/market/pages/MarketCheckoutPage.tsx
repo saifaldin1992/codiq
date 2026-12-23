@@ -8,7 +8,6 @@ import { Link, useLocation, useParams } from "wouter";
 import { LoaderCircle, MapPin, Package, Store, Truck } from "lucide-react";
 import { accountCall, displayPhone, useShopper } from "../market-shopper";
 import { refreshCart } from "../market-cart";
-import { iqd } from "../market-products";
 import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
 import type { CheckoutAddress as Address } from "../market-types";
 import { attemptIsOver, newKey, useCheckoutSummary } from "../use-checkout-summary";
@@ -23,6 +22,7 @@ import { TextAreaField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { iqd, num } from "@/lib/locale";
 
 export function MarketCheckoutPage() {
   const { slug = "" } = useParams<{ slug: string }>();
@@ -225,7 +225,7 @@ export function MarketCheckoutPage() {
 
       <Card as="section" look="md" className="space-y-2">
         <p className="text-sm font-black text-codiq-text">
-          منتجات الطلب {shown ? `(${shown.lines.length.toLocaleString("ar-IQ")})` : ""}
+          منتجات الطلب {shown ? `(${num(shown.lines.length)})` : ""}
         </p>
         <ul className="space-y-2">
           {shown?.lines.map((line) => (
@@ -244,7 +244,7 @@ export function MarketCheckoutPage() {
                 {line.addons.length
                   ? ` + ${line.addons.map((addon) => addon.name).join("، ")}`
                   : ""}{" "}
-                × {line.quantity.toLocaleString("ar-IQ")}
+                × {num(line.quantity)}
               </span>
               <span className="font-bold text-codiq-text">{iqd(line.lineTotalIqd)}</span>
             </li>
@@ -479,9 +479,7 @@ export function MarketCheckoutPage() {
         <LoadingLine className="text-center" />
       )}
 
-      {failure ? (
-        <Notice tone="danger" size="sm" testId="market-checkout-error">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" testId="market-checkout-error">{failure}</Notice>
       <Button
         size="lg"
         type="button"

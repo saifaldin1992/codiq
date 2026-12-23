@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.46.1",
+  "version": "1.47.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -29,6 +29,8 @@
     "ledger:rules": "tsx phase1-backend/tests/ledger-rules.unit.mjs",
     "dashboard:api": "tsx phase1-backend/tests/dashboard-api.unit.mjs",
     "dedupe:unit": "tsx phase1-backend/tests/request-dedupe.unit.mjs",
+    "net:unit": "tsx phase1-backend/tests/net.unit.mjs",
+    "offline:browser": "pnpm build && tsx phase1-backend/tests/offline.browser-acceptance.mjs",
     "probes:production": "vitest run --config vitest.probes.config.ts",
     "backend:vitest": "vitest run --config vitest.backend.config.ts phase1-backend/tests/pg2.no-deleted-leak.test.ts phase1-backend/tests/database-url-resolution.test.ts phase1-backend/tests/engineering-roadmap-data.test.ts",
     "price:label": "tsx phase1-backend/tests/price-label.unit.mjs",
@@ -154,6 +156,8 @@
     "notify:guard": "node phase1-backend/tests/notify.guard.mjs",
     "night:test": "node phase1-backend/tests/night-palette.unit.mjs",
     "dashboard-api:guard": "node phase1-backend/tests/dashboard-api.guard.mjs",
+    "fetch:guard": "node phase1-backend/tests/fetch.guard.mjs",
+    "words:guard": "node phase1-backend/tests/word-surfaces.guard.mjs",
     "direction:guard": "node phase1-backend/tests/page-direction.guard.mjs",
     "locale:guard": "node phase1-backend/tests/locale-literal.guard.mjs",
     "i18n:guard": "node phase1-backend/tests/i18n-literal.guard.mjs",

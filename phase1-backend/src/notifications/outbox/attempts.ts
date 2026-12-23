@@ -8,7 +8,7 @@
  * the owner's «أعد الإرسال» (`modules/platform-mail`).
  */
 import type { NotificationOutbox, Prisma } from "@prisma/client";
-import { prisma } from "../../db/prisma.js";
+import { dbForPlatformDesk } from "../../db/tenant-router.js";
 import type { OutboxBatchResult } from "./batch.js";
 
 export const OUTBOX_RETRY_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -25,7 +25,7 @@ export async function settle(
   claimToken: string,
   data: Prisma.NotificationOutboxUpdateManyMutationInput
 ) {
-  await prisma.notificationOutbox.updateMany({
+  await dbForPlatformDesk().notificationOutbox.updateMany({
     where: { id, claimToken },
     data: { ...data, claimToken: null, claimedAt: null },
   });

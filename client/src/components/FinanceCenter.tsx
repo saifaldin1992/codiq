@@ -24,7 +24,7 @@ import type {
   Report,
   SettlementPreview,
 } from "./finance-center-types";
-import { numberFormat as money } from "@/lib/locale";
+import { iqd, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
@@ -39,11 +39,11 @@ function TotalsCards({ totals }: { totals: Totals }) {
       label: "طلبات مكتملة (صافي)",
       value: money.format(totals.completedOrders - totals.reversedOrders),
     },
-    { label: "مبيعات (صافي)", value: `${money.format(totals.subtotalIqd)} د.ع` },
-    { label: "توصيل", value: `${money.format(totals.deliveryFeeIqd)} د.ع` },
-    { label: "نقاط ولاء مستردة", value: `${money.format(totals.loyaltyDiscountIqd)} د.ع` },
+    { label: "مبيعات (صافي)", value: iqd(totals.subtotalIqd) },
+    { label: "توصيل", value: iqd(totals.deliveryFeeIqd) },
+    { label: "نقاط ولاء مستردة", value: iqd(totals.loyaltyDiscountIqd) },
     receivedCard(totals.receivedByMerchantIqd),
-    { label: "عمولات المنصة", value: `${money.format(totals.commissionIqd)} د.ع` },
+    { label: "عمولات المنصة", value: iqd(totals.commissionIqd) },
     {
       label: accountText(net < 0 ? "reportOwes" : "reportOwed"),
       value: accountText("amount", { amount: money.format(Math.abs(net)) }),
@@ -232,8 +232,8 @@ export function FinanceCenter() {
           </SectionLabel>
         }
       />
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
-      {notice ? <Notice tone="success" testId="finance-notice">{notice}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
+      <Notice tone="success" testId="finance-notice">{notice}</Notice>
       {report === null && !failure ? <LoadingLine /> : null}
       {report ? (
         <>
@@ -261,10 +261,10 @@ export function FinanceCenter() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
                     <Badge tone="neutral">
-                      مبيعات: {money.format(merchant.totals.subtotalIqd)} د.ع
+                      مبيعات: {iqd(merchant.totals.subtotalIqd)}
                     </Badge>
                     <Badge tone="accent">
-                      عمولة: {money.format(merchant.totals.commissionIqd)} د.ع
+                      عمولة: {iqd(merchant.totals.commissionIqd)}
                     </Badge>
                     {merchant.openingBalanceIqd ? (
                       <Badge tone="warning" data-testid="finance-balance">

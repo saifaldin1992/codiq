@@ -4,9 +4,9 @@
  */
 import { Link } from "wouter";
 import { BadgeCheck, Clock, Flame, Package, Star, Zap } from "lucide-react";
-import { iqd, TAG_LABELS, type MarketProductCard } from "../market-products";
+import { TAG_LABELS, type MarketProductCard } from "../market-products";
 import { FavouriteHeart } from "./FavouriteButtons";
-import { LOCALE } from "@/lib/locale";
+import { iqd, LOCALE } from "@/lib/locale";
 
 export function ProductCard({ product, width }: { product: MarketProductCard; width?: string }) {
   const tag = product.tags.find(

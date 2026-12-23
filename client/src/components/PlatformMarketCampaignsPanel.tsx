@@ -15,6 +15,7 @@ import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { LOCALE } from "@/lib/locale";
 
 type CampaignRow = {
   id: string;
@@ -50,7 +51,7 @@ type Deal = {
   product: { name: string; priceIqd: number; store: { name: string } };
 };
 const when = (iso: string) =>
-  new Date(iso).toLocaleString("ar-IQ", {
+  new Date(iso).toLocaleString(LOCALE, {
     day: "numeric",
     month: "short",
     hour: "numeric",
@@ -113,12 +114,8 @@ export function PlatformMarketCampaignsPanel() {
   }
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-campaigns">
-      {failure ? (
-        <Notice tone="danger" testId="market-campaigns-error">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="market-campaigns-notice">{notice}</Notice>
-      ) : null}
+      <Notice tone="danger" testId="market-campaigns-error">{failure}</Notice>
+      <Notice tone="success" testId="market-campaigns-notice">{notice}</Notice>
       {openId ? (
         <CampaignEditor
           id={openId}

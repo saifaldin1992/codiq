@@ -2,8 +2,9 @@
  * Ideas study ل-1/ل-2 — what waits on the store (new orders, return requests, support tickets,
  * unread customer messages): the menu's dots and the top bar's «يحتاج متابعة» read the SAME
  * numbers, so they are held once per store here and every reader subscribes. A page change
- * refreshes them (the merchant may just have read what was waiting), as do a returning tab and
- * a minute's wait; requests already on their way are shared, never repeated.
+ * refreshes them (the merchant may just have read what was waiting), as does a minute's wait. A
+ * hidden tab asks for nothing, and once when it is shown again (G-08); requests already on their
+ * way are shared, never repeated.
  */
 import { useEffect, useSyncExternalStore } from "react";
 import { dashboardApi } from "@/lib/dashboard-api";
@@ -38,7 +39,7 @@ function refresh(storeSlug: string) {
   const running = pending.get(storeSlug);
   if (running) return running;
   const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/attention`;
-  const request = dashboardApi<{ counts: AttentionCounts }>(url)
+  const request = dashboardApi<{ counts: AttentionCounts }>(url, { background: true })
     .then((answer) => held.set(storeSlug, answer.counts))
     .catch(() => held.set(storeSlug, null)) // no dots rather than a wrong one
     .then(() => {
@@ -65,12 +66,12 @@ export function useStoreAttention(storeSlug: string | undefined, location: strin
   }, [storeSlug, location]);
   useEffect(() => {
     if (!storeSlug) return;
-    const again = () => void refresh(storeSlug);
+    const again = () => void (document.hidden || refresh(storeSlug));
     const timer = window.setInterval(again, 60_000);
-    window.addEventListener("focus", again);
+    document.addEventListener("visibilitychange", again);
     return () => {
       window.clearInterval(timer);
-      window.removeEventListener("focus", again);
+      document.removeEventListener("visibilitychange", again);
     };
   }, [storeSlug]);
   return counts;

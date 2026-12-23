@@ -172,11 +172,9 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
         </LoadingLine>
       ) : null}
 
-      {failure ? (
-        <Notice tone="danger" className="mt-6" testId="activity-error">
+      <Notice tone="danger" className="mt-6" testId="activity-error">
           {failure}
         </Notice>
-      ) : null}
 
       {!loading && !failure && !events.length ? (
         <p className="mt-6 text-sm text-codiq-text-muted">

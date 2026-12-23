@@ -6,15 +6,24 @@
 import type { ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 import { t } from "@/i18n";
+import { useNothingComing } from "@/lib/connection";
 import { cn } from "@/lib/utils";
 
-export function LoadingLine(props: { children?: ReactNode; className?: string; testId?: string }) {
+const MUTED = "text-sm text-codiq-text-muted";
+
+/** What a loading line becomes when nothing is on its way any more (G-03). */
+export function NotArrived({ className }: { className?: string }) {
   return (
-    <p
-      role="status"
-      className={cn("text-sm text-codiq-text-muted", props.className)}
-      data-testid={props.testId}
-    >
+    <p role="status" data-testid="not-arrived" className={cn(MUTED, className)}>
+      {t("net.notArrived")}
+    </p>
+  );
+}
+
+export function LoadingLine(props: { children?: ReactNode; className?: string; testId?: string }) {
+  if (useNothingComing()) return <NotArrived className={props.className} />;
+  return (
+    <p role="status" className={cn(MUTED, props.className)} data-testid={props.testId}>
       <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" aria-hidden="true" />{" "}
       {props.children ?? t("common.loading")}
     </p>

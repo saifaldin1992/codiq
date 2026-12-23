@@ -44,6 +44,7 @@ const productDetails: CopySheet = {
       (page) =>
         db.product.findMany({
           ...page,
+          where: { ...page.where, ...LIVE },
           include: {
             brand: { select: { name: true } },
             marketCategory: { select: { slug: true } },
@@ -93,6 +94,7 @@ const variantDetails: CopySheet = {
       (page) =>
         db.product.findMany({
           ...page,
+          where: { ...page.where, ...LIVE },
           select: {
             ...PRODUCT,
             variants: {
@@ -127,6 +129,7 @@ const addons: CopySheet = {
       (page) =>
         db.product.findMany({
           ...page,
+          where: { ...page.where, ...LIVE },
           select: { ...PRODUCT, addons: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] } },
         }),
       async (product) => {

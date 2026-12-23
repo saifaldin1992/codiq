@@ -15,8 +15,7 @@ export const arCosts = {
   "cost.profit.amount": "{amount} د.ع",
   "cost.profit.online": "الطلبات",
   "cost.profit.pos": "المحل (كاشير)",
-  "cost.profit.hint":
-    "الطلبات المكتملة: ثمن البضاعة ناقص كلفتها، قبل الخصومات والتوصيل والعمولة.",
+  "cost.profit.hint": "الطلبات المكتملة: ثمن البضاعة ناقص كلفتها، قبل الخصومات والتوصيل والعمولة.",
   "cost.profit.uncosted": "{amount} د.ع مبيعات بلا كلفة مدخلة — خارج الحساب.",
   "cost.profit.allCosted": "كلّ المبيعات لها كلفة.",
 } as const;

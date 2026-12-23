@@ -1,6 +1,15 @@
 {
-  "comment": "ق-137 — landing entry budget, gzip bytes. Measured 2026-09-01 after the route split: JS 135,082 / CSS 30,641 (was JS 289,262 before the split). Headroom ~10% for legitimate small growth. Numbers may only FALL or hold; raising one is an explicit reviewed decision recorded in the PR that does it. ق-314 (2026-12-19): the toast library and the confirm dialog load on first use, not with the landing — measured JS 126,831; the budget falls to 140,000 (same ~10% headroom). ق-339 (2026-12-20): storefrontFirstLoadGzipMax — the StorefrontWrapper chunk and its static imports beyond the entry; measured 124,549 before the click-reached pages went lazy.",
-  "entryJsGzipMax": 140000,
-  "entryCssGzipMax": 34000,
-  "storefrontFirstLoadGzipMax": 90000
+  "comment": "ق-137 — landing entry budget, gzip bytes. Measured 2026-09-01 after the route split: JS 135,082 / CSS 30,641 (was JS 289,262 before the split). Headroom ~10% for legitimate small growth. Numbers may only FALL or hold; raising one is an explicit reviewed decision recorded in the PR that does it. ق-314 (2026-12-19): the toast library and the confirm dialog load on first use, not with the landing — measured JS 126,831; the budget falls to 140,000 (same ~10% headroom). ق-339 (2026-12-20): storefrontFirstLoadGzipMax — the StorefrontWrapper chunk and its static imports beyond the entry; measured 124,549 before the click-reached pages went lazy. ق-446 (2026-12-23): words and screens load with the surface that shows them; entry JS measured 117,814 and firstPageGzipMax holds, for each surface, all the JS its first page brings (the entry included).",
+  "entryJsGzipMax": 120000,
+  "entryCssGzipMax": 24500,
+  "storefrontFirstLoadGzipMax": 90000,
+  "firstPageGzipMax": {
+    "MerchantDashboard": 218000,
+    "OwnerDashboard": 165000,
+    "PlatformStaffDashboard": 164000,
+    "StaffDashboard": 147000,
+    "TillPage": 155000,
+    "StorefrontWrapper": 210000,
+    "MarketApp": 165000
+  }
 }

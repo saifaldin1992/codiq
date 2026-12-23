@@ -19,6 +19,7 @@ import { t } from "@/i18n";
 import { numberFormat as money } from "@/lib/locale";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Card } from "@/components/ui/card";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 /**
  * P27-13 (ق-101) — the owner asked for «كل الإشعارات والإحصائيات» on his home
@@ -57,8 +58,12 @@ const AWAITING_LABEL: Record<string, { label: string; hint: string; icon: typeof
     icon: TrendingUp,
   },
   identity_requests: {
-    label: t("identity.owner.home"),
-    hint: t("identity.owner.homeHint"),
+    get label() {
+      return t("identity.owner.home");
+    },
+    get hint() {
+      return t("identity.owner.homeHint");
+    },
     icon: ShieldCheck,
   },
 };
@@ -145,18 +150,10 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
   useEffect(() => {
     let alive = true;
     setFailure(null);
-    fetch(`/api/platform/overview?days=${days}`, { credentials: "same-origin" })
-      .then(async (response) => {
-        const payload = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(payload?.error?.message ?? "تعذّر تحميل نبض المنصة.");
-        return payload.overview as Overview;
-      })
-      .then((next) => {
-        if (alive) setOverview(next);
-      })
-      .catch((cause) => {
-        if (alive) setFailure(cause instanceof Error ? cause.message : "تعذّر تحميل نبض المنصة.");
-      });
+    dashboardApi<{ overview: Overview }>(`/api/platform/overview?days=${days}`).then(
+      (payload) => alive && setOverview(payload.overview),
+      (cause: Error) => alive && setFailure(cause.message)
+    );
     return () => {
       alive = false;
     };
@@ -166,7 +163,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
 
   return (
     <div className="space-y-5" data-testid="owner-home">
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
 
       {/* 1 — what is waiting on HIM. First, because it is the only part he must act on. */}
       <section>

@@ -88,11 +88,9 @@ function ReturnForm(props: {
           {t("returns.cancel")}
         </Button>
       </div>
-      {error ? (
-        <Notice tone="danger" size="sm" className="mt-3" testId="request-return-error">
-          {error}
-        </Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" className="mt-3" testId="request-return-error">
+        {error}
+      </Notice>
     </Card>
   );
 }

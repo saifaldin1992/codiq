@@ -92,7 +92,7 @@ export function ReturnInspectionHistory({ storeSlug }: { storeSlug: string }) {
         ما قرّرته أنت أو موظفوك في المرتجعات: كم أُعيد، وكم شُطب، ولماذا.
       </p>
 
-      {failure ? <Notice tone="danger" className="mt-4">{failure}</Notice> : null}
+      <Notice tone="danger" className="mt-4">{failure}</Notice>
       {rows === null && !failure ? (
         <LoadingLine className="mt-4" />
       ) : null}

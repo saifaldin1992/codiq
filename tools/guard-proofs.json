@@ -45,6 +45,15 @@
     "expect": "guard-proof.tsx"
   },
   {
+    "guard": "fetch:guard",
+    "why": "a screen sends its own request, with no time and no Arabic words",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const load = () => fetch(\"/api/health\");\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
     "guard": "dashboard-api:guard",
     "why": "a screen defines its own API error",
     "plant": {
@@ -456,7 +465,7 @@
     "why": "the first load outgrows its budget",
     "edit": {
       "file": "phase1-backend/tests/perf-budget.json",
-      "find": "\"entryJsGzipMax\": 140000",
+      "find": "\"entryJsGzipMax\": 120000",
       "replace": "\"entryJsGzipMax\": 1000"
     },
     "expect": "exceeds the landing budget"
@@ -669,6 +678,26 @@
       "replace": "\"storefrontFirstLoadGzipMax\": 1000"
     },
     "expect": "storefront budget FAILED"
+  },
+  {
+    "guard": "perf:guard",
+    "why": "a dashboard's first page brings the screens behind its menu",
+    "edit": {
+      "file": "phase1-backend/tests/perf-budget.json",
+      "find": "\"MerchantDashboard\": 218000",
+      "replace": "\"MerchantDashboard\": 1000"
+    },
+    "expect": "MerchantDashboard first page gzip"
+  },
+  {
+    "guard": "words:guard",
+    "why": "a page asks for a word its code does not bring",
+    "edit": {
+      "file": "client/src/i18n/for-customer-orders.ts",
+      "find": "import { arReturns } from \"./ar-returns\";\n",
+      "replace": ""
+    },
+    "expect": "i18n/ar-returns.ts"
   },
   {
     "guard": "docs:fresh",

@@ -1,6 +1,5 @@
 /** ق-334 — the merchant's «نطاقك الخاصّ» screen. */
 export const arDomains = {
-  "domains.title": "نطاقك الخاصّ",
   "domains.intro":
     "اجعل متجرك يفتح على نطاقك، مثل shop.example.com. تضيف سجلّين عند مزوّد النطاق، ونتحقّق منهما ونصدر شهادة الأمان بأنفسنا.",
   "domains.notConfigured": "ربط النطاقات غير مفعّل على المنصّة بعد.",
@@ -9,7 +8,6 @@ export const arDomains = {
   "domains.subdomainHint":
     "نوصي بنطاق فرعي مثل shop أو www؛ النطاق الرئيسي وحده لا يقبل CNAME عند أغلب المزوّدين.",
   "domains.records": "أضف هذين السجلّين عند مزوّد نطاقك:",
-  "domains.type": "النوع",
   "domains.name": "الاسم",
   "domains.value": "القيمة",
   "domains.copy": "انسخ",

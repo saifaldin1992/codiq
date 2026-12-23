@@ -29,11 +29,12 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordStrengthMeter } from "@/components/ui/password-strength-meter";
 import { Notice } from "@/components/ui/notice";
 import { assessPassword } from "@/lib/password-strength";
-import { readError } from "@/lib/read-error";
+import { dashboardApi } from "@/lib/dashboard-api";
 import { dateTimeFormat as when } from "@/lib/locale";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type SessionView = {
   id: string;
@@ -117,14 +118,10 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
     setFailure(null);
     setDone(null);
     try {
-      const response = await fetch("/api/auth/password", {
+      const body = await dashboardApi<{ otherSessionsEnded?: number }>("/api/auth/password", {
         method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({ currentPassword, newPassword }),
       });
-      if (!response.ok) throw new Error(await readError(response));
-      const body = await response.json();
       setDone(body.otherSessionsEnded ?? 0);
       onChanged?.();
       // Cleared on success, never on failure: retyping a long password because
@@ -217,9 +214,7 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
           )}
         </div>
 
-        {failure && (
-          <Notice tone="danger" testId="password-change-error">{failure}</Notice>
-        )}
+        <Notice tone="danger" testId="password-change-error">{failure}</Notice>
         {done !== null && (
           <Notice tone="success" testId="password-change-done">
             {/* The count is stated because it is EVIDENCE. «تم التغيير» is a
@@ -250,10 +245,8 @@ function SessionsCard() {
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch("/api/auth/sessions", { credentials: "same-origin" });
-      if (!response.ok) throw new Error(await readError(response));
-      const body = await response.json();
-      setSessions((body.sessions ?? []) as SessionView[]);
+      const body = await dashboardApi<{ sessions?: SessionView[] }>("/api/auth/sessions");
+      setSessions(body.sessions ?? []);
       setFailure(null);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
@@ -265,12 +258,11 @@ function SessionsCard() {
     void load();
   }, [load]);
 
-  async function act(label: string, request: () => Promise<Response>) {
+  async function act(label: string, request: () => Promise<unknown>) {
     setBusy(label);
     setFailure(null);
     try {
-      const response = await request();
-      if (!response.ok) throw new Error(await readError(response));
+      await request();
       await load();
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
@@ -292,12 +284,10 @@ function SessionsCard() {
         كي لا تُنهيها بالخطأ.
       </p>
 
-      {failure && (
-        <Notice tone="danger" className="mb-5">{failure}</Notice>
-      )}
+      <Notice tone="danger" className="mb-5">{failure}</Notice>
 
       {sessions === null ? (
-        <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+        <LoadingLine />
       ) : (
         <>
           <ul className="space-y-3" data-testid="session-list">
@@ -326,10 +316,7 @@ function SessionsCard() {
                     disabled={busy !== null}
                     onClick={() =>
                       act(session.id, () =>
-                        fetch(`/api/auth/sessions/${session.id}`, {
-                          method: "DELETE",
-                          credentials: "same-origin",
-                        })
+                        dashboardApi(`/api/auth/sessions/${session.id}`, { method: "DELETE" })
                       )
                     }
                     className="shrink-0"
@@ -352,10 +339,7 @@ function SessionsCard() {
               data-testid="revoke-others"
               onClick={() =>
                 act("others", () =>
-                  fetch("/api/auth/sessions/revoke-others", {
-                    method: "POST",
-                    credentials: "same-origin",
-                  })
+                  dashboardApi("/api/auth/sessions/revoke-others", { method: "POST" })
                 )
               }
               className="mt-6 gap-2"

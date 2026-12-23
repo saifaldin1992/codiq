@@ -1,0 +1,20 @@
+/** Small pieces of the market’s pages. */
+export const arMarketPieces = {
+  "sellerBox.visit": "زيارة المتجر",
+  "sellerBox.rating": "{rating} ({count} تقييم)",
+  "sellerBox.response": "يردّ خلال {minutes} دقيقة عادةً",
+  "sellerBox.call": "اتّصال",
+  "sellerBox.whatsapp": "واتساب",
+  "market.followedStores": "متاجر أتابعها",
+  "ratingSummary.title": "ما يقوله المشترون ({count} تقييم)",
+  "ratingSummary.praise": "الأكثر مدحاً",
+  "ratingSummary.complaints": "ما أزعج بعضهم",
+  "market.payment.adjusting": "بانتظار تعديل خطّة التقسيط بعد الإرجاع",
+  "market.campaign": "حملة",
+  "market.hour.ends": "عرض الساعة ينتهي خلال",
+  "market.hour.starts": "عرض الساعة يبدأ خلال",
+  "market.messageStore": "راسل المتجر",
+  "market.messages": "الرسائل",
+  "market.messages.unread": "الرسائل، {count} غير مقروءة",
+  "market.searchByPhoto": "البحث بالصورة",
+} as const;

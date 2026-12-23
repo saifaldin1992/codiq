@@ -117,9 +117,7 @@ export function ApiKeysPanel({ storeSlug }: { storeSlug?: string }) {
         </code>
       </p>
       <NewKeyForm create={create} />
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {keys && keys.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">{t("apiKeys.empty")}</p>
       ) : null}

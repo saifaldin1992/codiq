@@ -18,9 +18,10 @@ import { ProductSalePanel } from "./sale-panel";
 import { ProductEditor } from "./editor";
 import { PreviewLink } from "./preview-link";
 import type { ProductField } from "./list-filters";
-import { type Category, type Product, money } from "./shared";
+import { type Category, type Product } from "./shared";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { iqd } from "@/lib/locale";
 
 /** ق-280: a draft or a hidden product says so — never a silent absence from the shop. */
 function PublicationChip({ product }: { product: Product }) {
@@ -53,8 +54,7 @@ function ProductSummary(props: { product: Product; base: string | null; shows: S
             className="mt-1 text-xs text-codiq-text-muted"
             data-testid={`product-pricing-${product.sku}`}
           >
-            SKU: {product.sku} · {money.format(product.priceIqd)} د.ع · الكمية:{" "}
-            {product.stockQuantity}
+            SKU: {product.sku} · {iqd(product.priceIqd)} · الكمية: {product.stockQuantity}
           </p>
         ) : null}
         {shows("shelf") ? (

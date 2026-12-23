@@ -176,9 +176,7 @@ export function StoreRolesManager({ storeSlug, roles, labels, onChanged }: Props
     <PlanGate storeSlug={storeSlug} feature="custom_roles">
       <section data-testid="store-roles" className="rounded-2xl border border-codiq-border p-4">
         <RolesHeader busy={busy} onNew={() => setEditing("")} />
-        {failure ? (
-          <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
-        ) : null}
+        <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
         {editing !== null ? (
           <RoleForm
             key={editing}

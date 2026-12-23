@@ -1,3 +1,4 @@
+import "@/i18n/for-customer-orders"; // first: its words
 import { ReorderNotice } from "@/components/storefront/reorder-notice";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
@@ -23,6 +24,7 @@ import { PrescriptionSection } from "@/components/storefront/order/prescription-
 import { StorefrontDigitalItems } from "@/components/digital/received-items";
 import { RequestReturnPanel } from "@/components/storefront/request-return-panel";
 import { CancelOrderSection } from "@/components/storefront/order/cancel-order-section";
+import { iqd } from "@/lib/locale";
 
 export default function CustomerOrderDetailPage() {
   const { storeSlug, orderId } = useParams<{ storeSlug: string; orderId: string }>();
@@ -105,11 +107,11 @@ export default function CustomerOrderDetailPage() {
                 <div>
                   <p className="font-black text-codiq-text-secondary">{item.productName}</p>
                   <p className="mt-1 text-xs text-codiq-text-muted">
-                    {item.quantity} × {formatIqd.format(item.unitPriceIqd)} د.ع
+                    {item.quantity} × {iqd(item.unitPriceIqd)}
                   </p>
                 </div>
                 <strong className="shrink-0 text-sm text-codiq-accent-strong">
-                  {formatIqd.format(item.lineTotalIqd)} د.ع
+                  {iqd(item.lineTotalIqd)}
                 </strong>
               </div>
             ))}
@@ -117,12 +119,12 @@ export default function CustomerOrderDetailPage() {
           <div className="mt-4 space-y-2 border-t border-codiq-border pt-4 text-sm">
             <div className="flex justify-between text-codiq-text-muted">
               <span>مجموع المنتجات</span>
-              <span>{formatIqd.format(order.subtotalIqd)} د.ع</span>
+              <span>{iqd(order.subtotalIqd)}</span>
             </div>
             {order.discountIqd > 0 ? (
               <div className="flex justify-between text-codiq-success">
                 <span>الخصم{order.couponCode ? ` (${order.couponCode})` : ""}</span>
-                <span>-{formatIqd.format(order.discountIqd)} د.ع</span>
+                <span>-{iqd(order.discountIqd)}</span>
               </div>
             ) : null}
             {/* ق-205: the points he spent are a term of the total he is about to hand the courier — without this row the page's own arithmetic is short by exactly what he redeemed. */}
@@ -137,7 +139,7 @@ export default function CustomerOrderDetailPage() {
                     ? ` — ${formatIqd.format(order.loyaltyPointsSpent)} نقطة`
                     : ""}
                 </span>
-                <span>-{formatIqd.format(order.loyaltyDiscountIqd)} د.ع</span>
+                <span>-{iqd(order.loyaltyDiscountIqd)}</span>
               </div>
             ) : null}
             {order.platformDiscountIqd ? (
@@ -146,16 +148,16 @@ export default function CustomerOrderDetailPage() {
                 className="flex justify-between text-codiq-success"
               >
                 <span>كوبون السوق</span>
-                <span>-{formatIqd.format(order.platformDiscountIqd)} د.ع</span>
+                <span>-{iqd(order.platformDiscountIqd)}</span>
               </div>
             ) : null}
             <div className="flex justify-between text-codiq-text-muted">
               <span>التوصيل</span>
-              <span>{formatIqd.format(order.deliveryFeeIqd)} د.ع</span>
+              <span>{iqd(order.deliveryFeeIqd)}</span>
             </div>
             <div className="flex justify-between pt-1 text-base">
               <span className="font-bold text-codiq-text-secondary">الإجمالي</span>
-              <strong className="text-codiq-accent">{formatIqd.format(order.totalIqd)} د.ع</strong>
+              <strong className="text-codiq-accent">{iqd(order.totalIqd)}</strong>
             </div>
           </div>
         </Card>

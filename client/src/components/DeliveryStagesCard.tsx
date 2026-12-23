@@ -74,9 +74,7 @@ export function DeliveryStagesCard({ storeSlug }: { storeSlug: string }) {
           </label>
         ))}
       </div>
-      {failure ? (
-        <Notice tone="danger" className="mt-3">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" className="mt-3">{failure}</Notice>
     </Card>
   );
 }

@@ -11,6 +11,7 @@ import { apiError } from "./shared";
 import { FullExportCard } from "./full-export";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
+import { exchange } from "@/lib/net";
 
 // ---------- Phase 20B-3 (D-25): CSV import/export ----------
 
@@ -49,25 +50,20 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
     try {
       const form = new FormData();
       form.append("file", file);
-      const response = await fetch(`${base}/import/products${dryRun ? "?dryRun=true" : ""}`, {
-        method: "POST",
-        credentials: "same-origin",
-        body: form,
-      });
-      const payload = await response.json().catch(() => null);
-      if (dryRun) {
-        if (!response.ok) throw new Error(apiError(payload));
+      const { ok, payload } = await exchange<{ validation?: CsvPreview } | null>(
+        `${base}/import/products${dryRun ? "?dryRun=true" : ""}`,
+        { method: "POST", body: form }
+      );
+      if (ok && dryRun) {
         setPreview(payload as CsvPreview);
-      } else if (response.ok) {
+      } else if (ok) {
         setResult(payload as { createdProducts: number; createdVariants: number });
         setPreview(null);
         setFile(null);
-      } else if (payload?.validation) {
-        // The file changed between preview and commit: show the fresh row errors.
-        setPreview(payload.validation as CsvPreview);
-        setFailure(apiError(payload));
       } else {
-        throw new Error(apiError(payload));
+        // The file changed between preview and commit: show the fresh row errors.
+        if (!dryRun && payload?.validation) setPreview(payload.validation);
+        setFailure(apiError(payload));
       }
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "تعذر معالجة الملف.");
@@ -87,9 +83,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
     );
   return (
     <div className="max-w-[1030px] space-y-5">
-      {failure ? (
-        <Notice tone="danger" testId="csv-error">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" testId="csv-error">{failure}</Notice>
       {result ? (
         <Notice tone="success" testId="csv-import-success">
           تم الاستيراد بالكامل: {result.createdProducts} منتج جديد و{result.createdVariants} متغير

@@ -139,11 +139,9 @@ function CancelPanel({
           {t("cancelOrder.back")}
         </Button>
       </div>
-      {error ? (
-        <Notice tone="danger" size="sm" className="mt-3" testId="cancel-order-error">
+      <Notice tone="danger" size="sm" className="mt-3" testId="cancel-order-error">
           {error}
         </Notice>
-      ) : null}
     </Card>
   );
 }

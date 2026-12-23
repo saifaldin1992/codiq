@@ -2,9 +2,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, Check, Circle, PackageCheck, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { numberFormat as money } from "@/lib/locale";
+import { iqd, numberFormat as money } from "@/lib/locale";
 import { t } from "@/i18n";
 import { shareStoreLink, STORE_SHARED_EVENT } from "@/lib/store-share";
+import { optional } from "@/lib/net";
 
 /**
  * PG-8 (ق-76) — the first path a new merchant walks.
@@ -65,9 +66,15 @@ const LABELS: Record<string, { title: string; hint: string; cta: string }> = {
     cta: "إعدادات المتجر",
   },
   store_shared: {
-    title: t("onboarding.share.title"),
-    hint: t("onboarding.share.hint"),
-    cta: t("onboarding.share.cta"),
+    get title() {
+      return t("onboarding.share.title");
+    },
+    get hint() {
+      return t("onboarding.share.hint");
+    },
+    get cta() {
+      return t("onboarding.share.cta");
+    },
   },
 };
 
@@ -88,14 +95,9 @@ export function MerchantOnboarding({
 
   const load = useCallback(async () => {
     if (!base) return;
-    try {
-      const response = await fetch(base, { credentials: "same-origin" });
-      if (!response.ok) return;
-      const payload = await response.json();
-      setState(payload.onboarding as Onboarding);
-    } catch {
-      // A welcome card must never be the reason a dashboard fails to render.
-    }
+    // A welcome card must never be the reason a dashboard fails to render.
+    const payload = await optional<{ onboarding: Onboarding }>(base);
+    if (payload) setState(payload.onboarding);
   }, [base]);
 
   useEffect(() => {
@@ -108,15 +110,10 @@ export function MerchantOnboarding({
 
   async function post(action: "preview-seen" | "dismiss") {
     if (!base) return;
-    try {
-      const response = await fetch(`${base}/${action}`, {
-        method: "POST",
-        credentials: "same-origin",
-      });
-      if (response.ok) setState((await response.json()).onboarding as Onboarding);
-    } catch {
-      // Same reasoning: silence beats a broken dashboard.
-    }
+    // Same reasoning: silence beats a broken dashboard.
+    const url = `${base}/${action}`;
+    const payload = await optional<{ onboarding: Onboarding }>(url, { method: "POST" });
+    if (payload) setState(payload.onboarding);
   }
 
   if (!state?.visible) return null;
@@ -233,15 +230,15 @@ export function MerchantOnboarding({
               <span>
                 {state.preview.productName} × {money.format(state.preview.quantity)}
               </span>
-              <span className="font-bold">{money.format(state.preview.unitPriceIqd)} د.ع</span>
+              <span className="font-bold">{iqd(state.preview.unitPriceIqd)}</span>
             </div>
             <div className="flex justify-between gap-4">
               <span>التوصيل</span>
-              <span className="font-bold">{money.format(state.preview.deliveryFeeIqd)} د.ع</span>
+              <span className="font-bold">{iqd(state.preview.deliveryFeeIqd)}</span>
             </div>
             <div className="flex justify-between gap-4 border-t border-codiq-neutral-soft pt-1.5 text-base">
               <span>الإجمالي</span>
-              <strong>{money.format(state.preview.totalIqd)} د.ع</strong>
+              <strong>{iqd(state.preview.totalIqd)}</strong>
             </div>
           </div>
           {/* Said plainly, because a merchant who thinks this is a real order

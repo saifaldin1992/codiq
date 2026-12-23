@@ -35,9 +35,7 @@ export function StoreBrandsManager({ storeSlug }: { storeSlug: string }) {
         </div>
       </div>
       <NewBrand onAdd={(name) => act(() => addBrand(storeBase, name), t("brands.added"))} />
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {brands && !brands.length ? (
         <p className="text-sm text-codiq-text-muted">{t("brands.empty")}</p>
       ) : null}

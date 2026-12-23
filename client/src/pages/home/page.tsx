@@ -18,9 +18,9 @@ import {
   useInViewport,
   useReveal,
   scrollBehaviour,
-  describeFetchFailure,
 } from "@/lib/landing-motion";
-import { dashboardApi } from "@/lib/dashboard-api";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
+import { optional } from "@/lib/net";
 import { notifyDone } from "@/lib/notify";
 import { StorefrontPanel, PermissionsPanel } from "@/components/landing/PanelDiagram";
 import { OrderRail } from "@/components/landing/OrderRail";
@@ -99,16 +99,9 @@ export default function Home() {
    */
   const loadPlans = useCallback(async () => {
     setPlansState("loading");
-    try {
-      const response = await fetch("/api/public/plans");
-      if (!response.ok) throw new Error(`plans request failed (${response.status})`);
-      const body = await response.json();
-      setPlans(body.plans ?? []);
-      setPlansState("ready");
-    } catch {
-      setPlans([]);
-      setPlansState("failed");
-    }
+    const body = await optional<{ plans?: PublicPlan[] }>("/api/public/plans");
+    setPlans(body?.plans ?? []);
+    setPlansState(body ? "ready" : "failed");
   }, []);
 
   useEffect(() => {
@@ -118,13 +111,9 @@ export default function Home() {
   useEffect(() => {
     // The session probe stays silent on purpose: a visitor is the expected case,
     // and a failed probe simply means «render the signup CTA» — nothing to report.
-    fetch("/api/merchant/subscription", { credentials: "same-origin" })
-      .then(async (response) => {
-        if (!response.ok) return;
-        const body = await response.json().catch(() => null);
-        if (body?.plan?.code) setMerchantSession({ planCode: body.plan.code });
-      })
-      .catch(() => undefined);
+    void optional<{ plan?: { code?: string } }>("/api/merchant/subscription").then((body) => {
+      if (body?.plan?.code) setMerchantSession({ planCode: body.plan.code });
+    });
   }, []);
 
   useEffect(() => {
@@ -169,7 +158,7 @@ export default function Home() {
       notifyDone("أُرسل طلبك وسيراجعه فريق المنصة.");
     } catch (error) {
       // ق-285: the failure stays under the button that caused it.
-      setCtaFailure({ plan: plan.code, text: describeFetchFailure(error) });
+      setCtaFailure({ plan: plan.code, text: failureText(error) });
     } finally {
       setCtaBusy(false);
     }

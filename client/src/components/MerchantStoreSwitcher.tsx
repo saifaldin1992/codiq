@@ -1,31 +1,9 @@
 import { ChevronDown, LoaderCircle, Plus, RotateCcw, StoreIcon } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { SLUG_HINT, slugPattern } from "./stores-manager/shared";
+import { apiJson, createStore, type StoreSummary } from "./stores-manager/shared";
 import { IconTile } from "@/components/ui/icon-tile";
 import { TextField } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
-
-type StoreSummary = { id: string; name: string; slug: string; isActive: boolean };
-type ApiError = { error?: { code?: string; message?: string } };
-
-function messageForError(error: ApiError, fallback: string) {
-  if (error.error?.code === "DUPLICATE_STORE_SLUG")
-    return "رابط المتجر مستخدم بالفعل. اختر رابطاً مختلفاً.";
-  if (error.error?.code === "INVALID_STORE_SLUG") return SLUG_HINT;
-  if (error.error?.code === "INVALID_STORE_NAME") return "أدخل اسماً صالحاً للمتجر.";
-  return error.error?.message ?? fallback;
-}
-
-async function apiJson(path: string, init?: RequestInit) {
-  const response = await fetch(path, { credentials: "same-origin", ...init });
-  const payload = (await response.json().catch(() => ({}))) as ApiError & Record<string, unknown>;
-  if (!response.ok)
-    throw Object.assign(new Error(messageForError(payload, "تعذر إكمال العملية الآن.")), {
-      payload,
-      status: response.status,
-    });
-  return payload;
-}
 
 export function MerchantStoreSwitcher({
   activeStoreSlug,
@@ -63,7 +41,7 @@ export function MerchantStoreSwitcher({
     setLoading(true);
     setLoadingError(null);
     try {
-      const payload = (await apiJson("/api/merchant/stores")) as { stores: StoreSummary[] };
+      const payload = await apiJson<{ stores: StoreSummary[] }>("/api/merchant/stores");
       setStores(payload.stores);
     } catch (error) {
       setLoadingError(error instanceof Error ? error.message : "تعذر تحميل متاجرك.");
@@ -87,11 +65,10 @@ export function MerchantStoreSwitcher({
     setStatus(null);
     setFormError(null);
     try {
-      const payload = (await apiJson("/api/merchant/stores/switch", {
+      const payload = await apiJson<{ redirectTo: string }>("/api/merchant/stores/switch", {
         method: "POST",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({ storeSlug: store.slug }),
-      })) as { redirectTo: string };
+      });
       setStatus(`تم التبديل إلى ${store.name}.`);
       navigate(payload.redirectTo);
     } catch (error) {
@@ -101,19 +78,12 @@ export function MerchantStoreSwitcher({
     }
   };
 
-  const createStore = async (event: FormEvent<HTMLFormElement>) => {
+  const submitStore = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError(null);
-    const trimmedName = name.trim();
-    if (trimmedName.length < 2) return setFormError("أدخل اسم متجر مكوناً من حرفين على الأقل.");
-    if (!slugPattern.test(slug)) return setFormError(SLUG_HINT);
     setSubmitting(true);
     try {
-      const payload = (await apiJson("/api/merchant/stores", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: trimmedName, slug }),
-      })) as { redirectTo: string; store: StoreSummary };
+      const payload = await createStore(name, slug);
       setStatus(`تم إنشاء ${payload.store.name} وتجهيزه بنجاح.`);
       navigate(payload.redirectTo);
     } catch (error) {
@@ -220,7 +190,7 @@ export function MerchantStoreSwitcher({
           </button>
           {formOpen ? (
             <form
-              onSubmit={(event) => void createStore(event)}
+              onSubmit={(event) => void submitStore(event)}
               className="mt-2 space-y-2 rounded-xl bg-codiq-surface-sunken p-3"
               noValidate
             >

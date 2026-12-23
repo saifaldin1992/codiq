@@ -124,9 +124,7 @@ function GroupsManager({ storeSlug, groups, onChanged }: ManagerProps) {
         busy={busy}
         onCreate={(name) => run(() => createGroup(storeSlug, name), t("customers.groups.created"))}
       />
-      {failure ? (
-        <Notice tone="danger" size="sm">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm">{failure}</Notice>
       {groups.length === 0 ? (
         <p className="text-xs text-codiq-text-muted">{t("customers.groups.empty")}</p>
       ) : null}

@@ -22,10 +22,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { baghdadMonthKey, dayForDisplay } from "@/lib/baghdad-time";
-import { LOCALE, numberFormat as money } from "@/lib/locale";
+import { iqd, LOCALE, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Card } from "@/components/ui/card";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 type Change = { value: number; previous: number; changePercent: number | null };
 type Report = {
@@ -68,8 +69,8 @@ function Headline({
   change: Change;
   money?: boolean;
 }) {
-  const shown = asMoney ? `${money.format(change.value)} د.ع` : money.format(change.value);
-  const previous = asMoney ? `${money.format(change.previous)} د.ع` : money.format(change.previous);
+  const shown = asMoney ? iqd(change.value) : money.format(change.value);
+  const previous = asMoney ? iqd(change.previous) : money.format(change.previous);
   const up = change.changePercent !== null && change.changePercent > 0;
   const down = change.changePercent !== null && change.changePercent < 0;
   return (
@@ -114,12 +115,11 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch(
+      const body = await dashboardApi<{ report: Report }>(
         `/api/merchant/stores/${encodeURIComponent(storeSlug)}/reports/monthly?month=${encodeURIComponent(month)}`,
-        { credentials: "same-origin" }
+        {},
+        "تعذر تحميل التقرير."
       );
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? "تعذر تحميل التقرير.");
       setReport(body.report);
       setFailure(null);
     } catch (error) {
@@ -155,9 +155,7 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
         </div>
       </div>
 
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {!report && !failure ? (
         <LoadingLine />
       ) : null}
@@ -218,7 +216,7 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
                 <p className="break-inside-avoid rounded-2xl border border-codiq-border px-4 py-3 text-[13px] font-semibold text-codiq-text">
                   أفضل يوم: <b className="font-black">{dayName(report.bestDay.date)}</b> —{" "}
                   {money.format(report.bestDay.orders)} طلب بقيمة{" "}
-                  {money.format(report.bestDay.revenueIqd)} د.ع
+                  {iqd(report.bestDay.revenueIqd)}
                 </p>
               ) : null}
 
@@ -254,7 +252,7 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
                             {money.format(product.units)}
                           </td>
                           <td className="py-1.5 text-end font-bold tabular-nums">
-                            {money.format(product.revenueIqd)} د.ع
+                            {iqd(product.revenueIqd)}
                           </td>
                         </tr>
                       ))}

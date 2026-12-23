@@ -123,7 +123,7 @@ function Composer({ onSent }: { onSent: () => void }) {
       <Button size="sm" disabled={!title.trim() || !body.trim()} onClick={send}>
         أرسل الإعلان
       </Button>
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
     </div>
   );
 }
@@ -133,7 +133,7 @@ export function PlatformBroadcasts() {
   return (
     <div className="space-y-4" data-testid="platform-broadcasts">
       <Composer onSent={() => void list.reload()} />
-      {list.failure ? <Notice tone="danger">{list.failure}</Notice> : null}
+      <Notice tone="danger">{list.failure}</Notice>
       <ul className="space-y-2">
         {list.rows?.map((row) => (
           <li key={row.id} className="rounded-xl border border-codiq-border p-3">

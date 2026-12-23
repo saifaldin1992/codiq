@@ -5,19 +5,17 @@
 import { Button } from "@/components/ui/button";
 import type { Member } from "./MerchantTeamPanel";
 import { LOCALE } from "@/lib/locale";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 const until = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long" });
 
 /** Sent once the owner confirmed he means that person; the server mails him the invitation. */
 export async function invite(email: string, roleCode: Member["roleCode"]) {
-  const response = await fetch("/api/merchant/team", {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email, roleCode, inviteExisting: true }),
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? "تعذّر إرسال الدعوة.");
+  await dashboardApi(
+    "/api/merchant/team",
+    { method: "POST", body: JSON.stringify({ email, roleCode, inviteExisting: true }) },
+    "تعذّر إرسال الدعوة."
+  );
 }
 
 const inviteText = (email: string) =>

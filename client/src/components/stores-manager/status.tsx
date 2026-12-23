@@ -176,9 +176,7 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
           </Button>
         </>
       )}
-      {failure ? (
-        <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
       {notice && !failure ? (
         <p
           data-testid="store-status-notice"

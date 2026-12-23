@@ -4,58 +4,37 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, UserMinus, UserPlus, UsersRound } from "lucide-react";
-import { RefreshButton } from "@/components/RefreshButton";
-import { Button } from "@/components/ui/button";
-import {
-  PermissionOverridesEditor,
-  TeamApiError,
-  teamApi as api,
-  teamErrorText,
-} from "@/components/TeamShared";
-import { MemberStatus } from "./team/presence";
-import { TeamInvitePrompt } from "@/components/TeamInvitation";
-import { Input } from "@/components/ui/input";
-// PG-2 (plan §1.و exc. 6): «إيقاف» keeps the member in the roster; «إزالة من الفريق»
-// moves the membership to the trash bin and kills its sessions — the UI names them apart.
 import { DeletionFlow, useDeletion } from "@/components/DeletionFlow";
-import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
-import { Notice } from "@/components/ui/notice";
-import type { StorePermissionCode } from "@/config/navigation";
-import { useStoreRoles } from "@/lib/store-roles";
+import { RefreshButton } from "@/components/RefreshButton";
 import {
   MemberRoleSelect,
-  StoreRolesManager,
   type TeamMembership as Membership,
+  StoreRolesManager,
 } from "@/components/team";
-import { Card } from "@/components/ui/card";
-import { SectionLabel } from "@/components/ui/section-label";
-import { SelectField } from "@/components/ui/field";
+import { TeamInvitePrompt } from "@/components/TeamInvitation";
+import {
+  teamApi as api,
+  PermissionOverridesEditor,
+  TeamApiError,
+  teamErrorText,
+} from "@/components/TeamShared";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { SelectField } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { Notice } from "@/components/ui/notice";
+import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
+import { SectionLabel } from "@/components/ui/section-label";
+import type { StorePermissionCode } from "@/config/navigation";
+import { useStoreRoles } from "@/lib/store-roles";
+import { PERMISSION_LABELS } from "../config/store-permission-labels";
 import { LoginLinkRow } from "./team/LoginLinkRow";
+import { MemberStatus } from "./team/presence";
 
-export const PERMISSION_LABELS: Record<StorePermissionCode, string> = {
-  "catalog.products.view": "عرض المنتجات",
-  "catalog.products.create": "إضافة منتج",
-  "catalog.products.update": "تعديل منتج",
-  "catalog.products.delete": "حذف منتج",
-  "catalog.categories.manage": "إدارة التصنيفات",
-  "inventory.update": "تحديث المخزون",
-  "orders.view": "عرض الطلبات",
-  "orders.update": "تحديث الطلبات",
-  "customers.view": "عرض العملاء",
-  "customers.manage": "إضافة عميل يدوياً",
-  // PG-2: store_manager-only by role — a store_staff member must not read the log that names
-  // whoever removed him, nor undo a removal. `catalog.trash.restore` is the ENTRY fee only: a
-  // coupon also needs settings.manage and a team seat also needs team.manage (ح-3).
-  "catalog.trash.view": "عرض سلة المحذوفات",
-  "catalog.trash.restore": "استعادة من سلة المحذوفات",
-  "catalog.audit.view": "عرض سجل النشاط",
-  "pos.sell": "البيع على الكاشير",
-  "messages.reply": "الرد على رسائل الزبائن",
-  "team.manage": "إدارة الفريق",
-  "settings.manage": "إدارة الإعدادات",
-};
 const PERMISSION_CODES = Object.keys(PERMISSION_LABELS) as StorePermissionCode[];
+
 const ROLE_LABELS = { store_manager: "مدير متجر", store_staff: "موظف متجر" } as const;
 
 const errorText = (error: unknown) =>
@@ -267,9 +246,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
           <SectionLabel icon={UsersRound}>أعضاء الفريق</SectionLabel>
           <RefreshButton onClick={() => void load()} />
         </div>
-        {failure ? (
-          <Notice tone="danger" className="mb-4" testId="team-error">{failure}</Notice>
-        ) : null}
+        <Notice tone="danger" className="mb-4" testId="team-error">{failure}</Notice>
         {/* الموظف يصل بدعوة لا من الصفحة التعريفية (قرار المالك — رابط
             /staff/login حُذف منها)، فهذه هي الدعوة: التاجر ينسخها ويرسلها
             لموظفه على واتساب مع بريده وكلمة المرور المؤقتة. */}
@@ -279,9 +256,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
           copied="نُسخ رابط الدخول — أرسله لموظفك."
           testId="team-copy-staff-link"
         />
-        {notice ? (
-          <Notice tone="success" className="mb-4" testId="team-notice">{notice}</Notice>
-        ) : null}
+        <Notice tone="success" className="mb-4" testId="team-notice">{notice}</Notice>
         <StoreRolesManager
           storeSlug={storeSlug}
           roles={roles}
@@ -289,7 +264,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
           onChanged={() => Promise.all([load(), reloadRoles()]).then(() => undefined)}
         />
         {team === null && !failure ? (
-          <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+          <LoadingLine />
         ) : null}
         {/* ق-96: كان «أنشئي» — خطاب بالمؤنث في نص يقرأه التاجر، وهو مصدر الترجمة في P27-9. */}
         {team?.length === 0 ? (

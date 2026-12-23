@@ -4,13 +4,12 @@
  * Batch 7 found `api()` copied into 53 screens; nineteen are character-for-character this one.
  * This holds what each copy did, so replacing them changes nothing: the session cookie goes
  * along, the body is JSON unless the caller says otherwise, the server's Arabic message is the
- * error, and a reply that is not JSON still fails with the status in plain words.
+ * error, and a reply that is not JSON still fails in plain words.
  */
 import assert from "node:assert/strict";
 
-const { dashboardApi, dashboardFetch, apiErrorText, DashboardApiError } = await import(
-  "../../client/src/lib/dashboard-api.ts"
-);
+const { dashboardApi, dashboardFetch, apiErrorText, DashboardApiError } =
+  await import("../../client/src/lib/dashboard-api.ts");
 
 const calls = [];
 function reply(status, body) {
@@ -48,16 +47,17 @@ assert.deepEqual(calls.at(-1).init.headers, { "content-type": "text/plain", "x-e
 reply(422, { error: { code: "X", message: "الاسم مطلوب." } });
 await assert.rejects(dashboardApi("/api/x"), { message: "الاسم مطلوب." });
 
-// a refusal that is not JSON: the status, in words
+// a refusal that is not JSON: what happened and what to do, in words
+const FAILED = "تعذّر إتمام الطلب. أعد المحاولة.";
 reply(502, undefined);
-await assert.rejects(dashboardApi("/api/x"), { message: "فشل الطلب (502)" });
+await assert.rejects(dashboardApi("/api/x"), { message: FAILED });
 
 // dashboardFetch: no content type of its own (a FormData upload sets one)
 reply(200, { ok: true });
 await dashboardFetch("/api/upload", { method: "POST", body: "form" });
 assert.equal(calls.at(-1).init.headers, undefined);
 reply(500, undefined);
-await assert.rejects(dashboardFetch("/api/upload"), { message: "تعذر إتمام العملية." });
+await assert.rejects(dashboardFetch("/api/upload"), { message: FAILED });
 
 // D-52: the error the seventeen screen copies threw — the status, the server's code and the rest
 // of its error object — so a screen can tell «not allowed» from «not found» without its own copy.
@@ -74,7 +74,9 @@ const down = await dashboardApi("/api/x", undefined, "تعذر تحميل الش
 assert.equal(down.code, "REQUEST_FAILED");
 assert.equal(down.message, "تعذر تحميل الشكاوى.");
 reply(503, undefined);
-await assert.rejects(dashboardFetch("/api/x", undefined, "تعذر الرفع."), { message: "تعذر الرفع." });
+await assert.rejects(dashboardFetch("/api/x", undefined, "تعذر الرفع."), {
+  message: "تعذر الرفع.",
+});
 
 assert.equal(apiErrorText({ error: { message: "مرفوض." } }), "مرفوض.");
 assert.equal(apiErrorText(null), "تعذر إتمام العملية.");

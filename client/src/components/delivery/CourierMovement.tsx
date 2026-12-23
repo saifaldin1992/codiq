@@ -8,9 +8,8 @@ import { CourierName, type CourierRow } from "@/components/delivery-courier";
 import { buttonLook } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TextField } from "@/components/ui/field";
-import { iqd } from "@/lib/account";
 import { cashText as say } from "@/lib/delivery-cash";
-import { numberFormat } from "@/lib/locale";
+import { iqd, numberFormat } from "@/lib/locale";
 import type { DeliveryReport } from "./types";
 
 export type MovementFilter = { from: string; to: string; courier: string };

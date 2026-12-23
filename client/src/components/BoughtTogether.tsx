@@ -12,7 +12,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { storefrontApi } from "@/lib/storefront-api";
-import { numberFormat as money } from "@/lib/locale";
+import { iqd, numberFormat as money } from "@/lib/locale";
 
 type Recommendation = {
   productId: string;
@@ -71,7 +71,7 @@ export function BoughtTogether({ slug, productId }: { slug: string; productId: s
                 {item.name}
               </p>
               <p className="mt-0.5 text-sm font-black tabular-nums text-[var(--storefront-text)]">
-                {money.format(item.priceIqd)} د.ع
+                {iqd(item.priceIqd)}
               </p>
               {/* The evidence, not just the claim. */}
               <p className="mt-0.5 text-[11px] text-[var(--storefront-muted)]">

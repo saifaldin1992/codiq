@@ -12,6 +12,7 @@ import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
 import { ProductPickerDialog } from "@/components/catalog/product-picker";
 import { t } from "@/i18n";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 type Item = { id: string; name: string; isActive: boolean };
 type Collection = {
@@ -28,17 +29,7 @@ const INTRO =
 const EMPTY = "لا مجموعات بعد. أنشئ أولاها، ثمّ اختر منتجاتها بالترتيب الذي تريده.";
 
 /** Every URL below is written out in full under `${base}`, so the surface guard can see it. */
-const request: Call = async (url, init = {}) => {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...init,
-    headers: init.body ? { "content-type": "application/json" } : undefined,
-  });
-  if (response.status === 204) return null;
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message ?? "تعذّر إتمام الطلب.");
-  return body;
-};
+const request: Call = (url, init) => dashboardApi(url, init);
 
 function ErrorLine({ text }: { text: string | null }) {
   return text ? <Notice tone="danger">{text}</Notice> : null;

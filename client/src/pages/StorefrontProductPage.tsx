@@ -30,7 +30,7 @@ import {
 } from "@/lib/storefront-api";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { trackAddToCart } from "@/lib/storefront-pixels";
-import { numberFormat as number } from "@/lib/locale";
+import { iqd, numberFormat as number } from "@/lib/locale";
 import { AvailabilityBadge } from "@/components/storefront/availability-badge";
 
 // Phase 20A: the available default, else the first available, else the default (sold out).
@@ -88,7 +88,7 @@ function RelatedRail({ slug, productId }: { slug: string; productId: string }) {
                 {item.name}
               </p>
               <p className="mt-0.5 text-center text-sm font-black tabular-nums text-[var(--storefront-accent)]">
-                {formatIqd.format(item.priceIqd)} د.ع
+                {iqd(item.priceIqd)}
               </p>
             </Link>
           </li>

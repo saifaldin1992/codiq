@@ -52,7 +52,7 @@ const REGISTERED = [
   {
     field: "note",
     schema: "phase1-backend/src/http/schemas/storefront.schema.ts",
-    screen: "client/src/pages/StorefrontCheckoutPage.tsx",
+    screen: "client/src/components/storefront/checkout/place-order.ts",
     why: "ملاحظة الزبون للمندوب — «اتصل قبل الوصول»",
   },
 ];

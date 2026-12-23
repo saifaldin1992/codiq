@@ -8,6 +8,8 @@
  * their system for reduced motion.
  */
 import { t } from "@/i18n";
+import { NotArrived } from "@/components/ui/loading-line";
+import { useNothingComing } from "@/lib/connection";
 import { cn } from "@/lib/utils";
 
 export function Skeleton({ className }: { className?: string }) {
@@ -52,6 +54,7 @@ export function LoadingSkeleton({
   boxed?: boolean;
   className?: string;
 }) {
+  if (useNothingComing()) return <NotArrived />;
   const pieces = shape === "line" ? 1 : count;
   return (
     <div

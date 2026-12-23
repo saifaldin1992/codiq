@@ -11,6 +11,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 type InstalledModule = {
   id: string;
@@ -38,15 +39,10 @@ export function PlatformModulesPanel() {
   const [failure, setFailure] = useState<string | null>(null);
 
   useEffect(() => {
-    void (async () => {
-      const response = await fetch("/api/platform/modules", { credentials: "same-origin" });
-      const body = await response.json().catch(() => null);
-      if (!response.ok) {
-        setFailure(body?.error?.message ?? `فشل الطلب (${response.status})`);
-        return;
-      }
-      setModules(body.modules);
-    })();
+    dashboardApi<{ modules: InstalledModule[] }>("/api/platform/modules").then(
+      (body) => setModules(body.modules),
+      (error: Error) => setFailure(error.message)
+    );
   }, []);
 
   if (failure) return <Notice tone="danger">{failure}</Notice>;

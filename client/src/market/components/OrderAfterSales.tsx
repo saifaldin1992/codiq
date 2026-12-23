@@ -11,6 +11,7 @@ import { TextAreaField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { day, num } from "@/lib/locale";
 
 export type AfterSales = {
   deliveryStage: { code: string; label: string } | null;
@@ -105,7 +106,7 @@ export function Stars({
     <div
       className="flex items-center gap-1"
       role={onChange ? "radiogroup" : "img"}
-      aria-label={`${label}: ${value.toLocaleString("ar-IQ")} من ٥`}
+      aria-label={`${label}: ${num(value)} من ٥`}
       data-testid={testId}
     >
       {[1, 2, 3, 4, 5].map((stars) => {
@@ -121,7 +122,7 @@ export function Stars({
             type="button"
             role="radio"
             aria-checked={stars === value}
-            aria-label={`${stars.toLocaleString("ar-IQ")} نجوم`}
+            aria-label={`${num(stars)} نجوم`}
             onClick={() => onChange(stars)}
             data-testid={testId ? `${testId}-${stars}` : undefined}
           >
@@ -313,9 +314,7 @@ export function RateOrder({
           <>
             <p className="text-sm font-black text-codiq-text">كيف كانت تجربتك؟</p>
             {rateBy ? (
-              <p className="text-xs text-codiq-text-muted">
-                يمكنك التقييم حتّى {new Date(rateBy).toLocaleDateString("ar-IQ")}
-              </p>
+              <p className="text-xs text-codiq-text-muted">يمكنك التقييم حتّى {day(rateBy)}</p>
             ) : null}
             <Button
               size="lg"
@@ -530,7 +529,7 @@ export function ReturnOrder({
         </Button>
         {state.returnBy ? (
           <p className="text-center text-[11px] text-codiq-text-muted">
-            الإرجاع متاح حتّى {new Date(state.returnBy).toLocaleDateString("ar-IQ")}
+            الإرجاع متاح حتّى {day(state.returnBy)}
           </p>
         ) : null}
       </>

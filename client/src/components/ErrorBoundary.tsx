@@ -5,11 +5,12 @@
  */
 import { t } from "@/i18n";
 import { AlertTriangle, RotateCcw } from "lucide-react";
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Component, type ErrorInfo, type ReactNode, Suspense } from "react";
 import { useLocation } from "wouter";
 import { reportCrash } from "@/lib/crash-report";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { RouteLoading } from "@/components/ui/skeleton";
 
 interface Props {
   children: ReactNode;
@@ -113,7 +114,8 @@ export class PageBoundaryCore extends Component<PageProps, State> {
         </Button>
       </Card>
     ) : (
-      this.props.children
+      // G-20: a screen whose code is still coming holds its own place, under the shell.
+      <Suspense fallback={<RouteLoading />}>{this.props.children}</Suspense>
     );
     return this.props.className ? <section className={this.props.className}>{body}</section> : body;
   }

@@ -11,6 +11,7 @@ import { dateTimeFormat as dateTime } from "@/lib/locale";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Complaint = {
   id: string;
@@ -84,11 +85,9 @@ export function EmailComplaintsSection() {
         </code>
         .
       </p>
-      {failure ? (
-        <Notice tone="danger" className="mb-4">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" className="mb-4">{failure}</Notice>
       {rows === null && !failure ? (
-        <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+        <LoadingLine />
       ) : null}
       {rows?.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">

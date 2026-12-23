@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
 
 /**
  * PG-3 — the unsubscribe page.
@@ -36,21 +37,12 @@ export default function UnsubscribePage() {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/api/public/unsubscribe/${encodeURIComponent(token)}`);
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(payload?.error?.message ?? "رابط إلغاء الاشتراك غير صالح.");
-      setState(payload as Describe);
-      setDone(Boolean((payload as Describe).alreadyUnsubscribed));
+      const url = `/api/public/unsubscribe/${encodeURIComponent(token)}`;
+      const payload = await dashboardApi<Describe>(url, {}, "رابط إلغاء الاشتراك غير صالح.");
+      setState(payload);
+      setDone(Boolean(payload.alreadyUnsubscribed));
     } catch (caught) {
-      // A network failure and a rejected token are different problems and the
-      // reader can act on only one of them, so they read differently.
-      setError(
-        caught instanceof TypeError
-          ? "تعذّر الاتصال بالخادم. تحقّق من الشبكة ثم أعد المحاولة."
-          : caught instanceof Error
-            ? caught.message
-            : "رابط إلغاء الاشتراك غير صالح."
-      );
+      setError(failureText(caught));
     } finally {
       setLoading(false);
     }
@@ -65,22 +57,14 @@ export default function UnsubscribePage() {
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch(`/api/public/unsubscribe/${encodeURIComponent(token)}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: "{}",
-      });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(payload?.error?.message ?? "تعذّر إلغاء الاشتراك.");
+      await dashboardApi(
+        `/api/public/unsubscribe/${encodeURIComponent(token)}`,
+        { method: "POST", body: "{}" },
+        "تعذّر إلغاء الاشتراك."
+      );
       setDone(true);
     } catch (caught) {
-      setError(
-        caught instanceof TypeError
-          ? "تعذّر الاتصال بالخادم. تحقّق من الشبكة ثم أعد المحاولة."
-          : caught instanceof Error
-            ? caught.message
-            : "تعذّر إلغاء الاشتراك."
-      );
+      setError(failureText(caught));
     } finally {
       setBusy(false);
     }
@@ -155,9 +139,7 @@ export default function UnsubscribePage() {
             >
               {busy ? "جارٍ الإلغاء…" : "تأكيد إلغاء الاشتراك"}
             </Button>
-            {error ? (
-              <Notice tone="danger" size="sm" className="mt-3">{error}</Notice>
-            ) : null}
+            <Notice tone="danger" size="sm" className="mt-3">{error}</Notice>
           </>
         )}
       </Card>

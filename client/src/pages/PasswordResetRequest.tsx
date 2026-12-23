@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
 
 /**
  * PR-1 — «نسيت كلمة السر». One screen for five identities.
@@ -74,21 +75,13 @@ export default function PasswordResetRequest() {
       const endpoint = storeSlug
         ? `/api/store/${encodeURIComponent(storeSlug)}/account/password/reset/request`
         : "/api/auth/password/reset/request";
-      const response = await fetch(endpoint, {
+      const payload = await dashboardApi<{ delivery?: string } | null>(endpoint, {
         method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({ email: form.get("email"), ...(storeSlug ? {} : { kind }) }),
       });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(payload?.error?.message ?? "تعذّر إرسال الطلب. أعد المحاولة بعد قليل.");
-      }
       setOutcome(payload?.delivery === "unavailable" ? "unavailable" : "queued");
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "تعذّر إرسال الطلب. أعد المحاولة بعد قليل."
-      );
+      setError(failureText(cause));
     } finally {
       setPending(false);
     }
@@ -130,11 +123,9 @@ export default function PasswordResetRequest() {
                   />
                 </label>
               </div>
-              {error ? (
-                <Notice tone="danger" className="mt-4 leading-6" testId="reset-request-error">
+              <Notice tone="danger" className="mt-4 leading-6" testId="reset-request-error">
                   {error}
                 </Notice>
-              ) : null}
               <Button
                 disabled={pending}
                 data-testid="reset-request-submit"

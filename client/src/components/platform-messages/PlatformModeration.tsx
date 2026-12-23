@@ -100,7 +100,7 @@ function EscalatedThread({ id, onBack }: { id: string; onBack: () => void }) {
           {page.conversation.store.name} ↔ {page.conversation.customerName}
         </p>
       ) : null}
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
       <PlainThread messages={messages} onSend={send} testId="support-thread" />
     </div>
   );

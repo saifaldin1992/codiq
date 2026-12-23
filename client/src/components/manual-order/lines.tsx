@@ -135,7 +135,7 @@ function LineRow({
             total: money.format(lineTotal - line.discountIqd),
           })}
         </p>
-        {refused ? <Notice tone="danger" size="sm">{refused}</Notice> : null}
+        <Notice tone="danger" size="sm">{refused}</Notice>
       </div>
       <LineNumber
         label={t("manualOrder.quantity")}

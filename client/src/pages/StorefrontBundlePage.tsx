@@ -4,6 +4,7 @@
  * shopper already has (his account's when signed in, his cookie's when not); the cart and the
  * checkout then take the saving off for as long as the cart holds the bundle whole.
  */
+import "@/i18n/for-customer-buying"; // first: its words
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { Boxes, ShoppingBag } from "lucide-react";

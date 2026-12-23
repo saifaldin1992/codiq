@@ -12,7 +12,7 @@ import { marketGet } from "../market-api";
 import { useMarketList } from "../use-market-list";
 import { Countdown } from "../components/Countdown";
 import { MarketEmptyState } from "../MarketEmptyState";
-import { MarketSignIn } from "./MarketAccountPages";
+import { MarketSignIn } from "./MarketSignInPages";
 import { MoreButton } from "../components/MoreButton";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
@@ -22,6 +22,7 @@ import { SelectField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Button, buttonLook } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { day, dayTime, num } from "@/lib/locale";
 
 type Segment = { index: number; label: string; kind: string };
 type State = {
@@ -287,7 +288,7 @@ export function MarketWheelPage() {
               data-testid="market-wheel-left"
             >
               {state.spinsLeft ? (
-                `باقيلك ${state.spinsLeft.toLocaleString("ar-IQ")} لفّة`
+                `باقيلك ${num(state.spinsLeft)} لفّة`
               ) : (
                 <>
                   لفّات جديدة بعد <Countdown until={state.nextFreeAt ?? page.wheel.endsAt} />
@@ -310,9 +311,7 @@ export function MarketWheelPage() {
             )}{" "}
             {shopper ? "لفّ العجلة" : "سجّل الدخول لتلعب"}
           </Button>
-          {failure ? (
-            <Notice tone="danger" size="sm" testId="market-wheel-error">{failure}</Notice>
-          ) : null}
+          <Notice tone="danger" size="sm" testId="market-wheel-error">{failure}</Notice>
           {result ? (
             <Card
               as="section"
@@ -361,10 +360,10 @@ export function MarketWheelPage() {
               <p className="whitespace-pre-line">{page.wheel.howToPlay}</p>
             ) : null}
             <p>
-              لك {page.wheel.dailyFreeSpins.toLocaleString("ar-IQ")} لفّة مجانيّة كلّ يوم، ولفّة
-              إضافيّة عن كلّ {page.wheel.iqdPerExtraSpin.toLocaleString("ar-IQ")} دينار في طلب يصلك.
+              لك {num(page.wheel.dailyFreeSpins)} لفّة مجانيّة كلّ يوم، ولفّة
+              إضافيّة عن كلّ {num(page.wheel.iqdPerExtraSpin)} دينار في طلب يصلك.
             </p>
-            <p>استلم جائزتك خلال {page.wheel.claimDays.toLocaleString("ar-IQ")} أيّام من ربحها.</p>
+            <p>استلم جائزتك خلال {num(page.wheel.claimDays)} أيّام من ربحها.</p>
             <Link href="/wheel/log" className="font-bold text-codiq-accent">سجلّ لفّاتي</Link>
           </Card>
         </>
@@ -411,7 +410,7 @@ function WheelPrizes() {
   }
   return (
     <div className="space-y-3" data-testid="market-wheel-prizes">
-      {failure ? <Notice tone="danger" size="sm">{failure}</Notice> : null}
+      <Notice tone="danger" size="sm">{failure}</Notice>
       {!list.items ? <LoadingSkeleton /> : list.items.length === 0 ? (
         <MarketEmptyState icon={Gift} title="ما ربحت جوائز بعد" body="لفّ العجلة، جائزتك قريبة." />
       ) : null}
@@ -441,7 +440,7 @@ function WheelPrizes() {
           {win.status === "pending" ? (
             <>
               <p className="text-[11px] text-codiq-text-muted">
-                استلمها قبل {new Date(win.claimBy).toLocaleDateString("ar-IQ")}
+                استلمها قبل {day(win.claimBy)}
               </p>
               {win.prize.kind === "physical" ? (
                 <SelectField
@@ -495,7 +494,7 @@ function WheelBoard() {
         >
           <Medal className="ml-1 inline h-4 w-4" />{" "}
           {board.me.rank
-            ? `مركزك ${board.me.rank.toLocaleString("ar-IQ")} — ${board.me.wins.toLocaleString("ar-IQ")} جائزة`
+            ? `مركزك ${num(board.me.rank)} — ${num(board.me.wins)} جائزة`
             : "لم تربح بعد — مركزك ينتظرك"}
         </p>
       ) : null}
@@ -513,12 +512,12 @@ function WheelBoard() {
                   className="w-6 text-center font-black"
                   style={row.rank <= 3 ? { color: medal[row.rank - 1] } : undefined}
                 >
-                  {row.rank.toLocaleString("ar-IQ")}
+                  {num(row.rank)}
                 </span>
                 {row.name}
               </span>
               <span className="text-xs text-codiq-text-secondary">
-                {row.wins.toLocaleString("ar-IQ")} جائزة
+                {num(row.wins)} جائزة
               </span>
             </li>
           ))}
@@ -560,7 +559,7 @@ export function MarketWheelLogPage() {
                 </span>
               </span>
               <span className="text-[10px] text-codiq-text-muted">
-                {new Date(row.at).toLocaleString("ar-IQ")}
+                {dayTime(row.at)}
               </span>
             </li>
           ))}

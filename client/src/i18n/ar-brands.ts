@@ -1,6 +1,5 @@
 /** Store brands (ideas study ك-3): the merchant's list, the product field, the storefront. */
 export const arBrands = {
-  brands: "العلامات التجاريّة",
   "brands.title": "العلامات التجاريّة",
   "brands.intro":
     "علامات متجرك («نسيج»، «Samsung»…). ضع كلّ منتج تحت علامته من بطاقته في «جميع المنتجات»، فيتصفّح الزبون متجرك حسب العلامة.",

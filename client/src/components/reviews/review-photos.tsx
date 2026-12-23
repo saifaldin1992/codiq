@@ -121,7 +121,7 @@ export function ReviewPhotos(props: {
           {words.hint.replace("{max}", numberFormat.format(MAX))}
         </p>
       ) : null}
-      {failure ? <Notice tone="danger" size="sm">{failure}</Notice> : null}
+      <Notice tone="danger" size="sm">{failure}</Notice>
     </div>
   );
 }

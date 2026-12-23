@@ -6,11 +6,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { readError } from "@/lib/read-error";
+import { dashboardApi, DashboardApiError } from "@/lib/dashboard-api";
 import { LOCALE, dateTimeFormat as when } from "@/lib/locale";
-
-// PosDevicesPanel reads its errors through this module, as it did before the helper was shared.
-export { readError };
 
 export const count = new Intl.NumberFormat(LOCALE);
 
@@ -26,11 +23,6 @@ export function formatWhen(value: string | null): string {
  * spliced, so the screen always shows what the queue actually holds. With
  * `hideOn403`, a 403 sets `forbidden` instead of an error, for the caller to hide.
  */
-async function postReviewed(url: string) {
-  const response = await fetch(url, { method: "POST", credentials: "same-origin" });
-  if (!response.ok) throw new Error(await readError(response));
-}
-
 export function useReviewQueue<T>(storeSlug: string, path: string, key: string, hideOn403 = false) {
   const base = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/pos/${path}`;
   const [rows, setRows] = useState<T[] | null>(null);
@@ -46,18 +38,13 @@ export function useReviewQueue<T>(storeSlug: string, path: string, key: string, 
       try {
         const query = new URLSearchParams({ limit: "50" });
         if (cursor) query.set("cursor", cursor);
-        const response = await fetch(`${base}?${query.toString()}`, { credentials: "same-origin" });
-        if (hideOn403 && response.status === 403) {
-          setForbidden(true);
-          return;
-        }
-        if (!response.ok) throw new Error(await readError(response));
-        const body = await response.json();
+        const body = await dashboardApi<Record<string, unknown>>(`${base}?${query.toString()}`);
         const page = (body[key] ?? []) as T[];
         setRows((current) => (cursor ? [...(current ?? []), ...page] : page));
-        setNextCursor(body.nextCursor ?? null);
+        setNextCursor((body.nextCursor as string | null) ?? null);
         setFailure(null);
       } catch (error) {
+        if (hideOn403 && (error as DashboardApiError).status === 403) return setForbidden(true);
         if (!cursor) setRows(null);
         setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
       } finally {
@@ -75,7 +62,7 @@ export function useReviewQueue<T>(storeSlug: string, path: string, key: string, 
     setBusy(id);
     setFailure(null);
     try {
-      await postReviewed(`${base}/${encodeURIComponent(id)}/review`);
+      await dashboardApi(`${base}/${encodeURIComponent(id)}/review`, { method: "POST" });
       await load();
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");

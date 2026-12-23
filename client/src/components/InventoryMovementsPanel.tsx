@@ -117,11 +117,9 @@ export function InventoryMovementsPanel({
         ) : null}
       </div>
 
-      {failure ? (
-        <Notice tone="danger" className="mt-4">
-          {failure}
-        </Notice>
-      ) : null}
+      <Notice tone="danger" className="mt-4">
+        {failure}
+      </Notice>
       {rows === null && !failure ? <LoadingLine className="mt-4" /> : null}
       {rows?.length === 0 ? (
         <p className="mt-4 text-sm text-codiq-text-muted">

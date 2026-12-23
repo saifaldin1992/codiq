@@ -642,7 +642,7 @@ try {
     "utf8"
   );
   assert.ok(
-    shareSource.includes('import { numberFormat as money } from "@/lib/locale"'),
+    /import \{[^}]*\biqd\b[^}]*\} from "@\/lib\/locale"/.test(shareSource),
     "MD-4: the card formats money the way every other screen does"
   );
   assert.ok(

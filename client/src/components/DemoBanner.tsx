@@ -13,6 +13,7 @@
 import { useEffect, useState } from "react";
 import { FlaskConical, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { optional } from "@/lib/net";
 
 const DISMISS_KEY = "codiq_demo_banner_dismissed";
 const DEMO_BANNER_TEXT = "نسخة تجريبية من Codiq — البيانات تُعاد كل ليلة، ولا تُرسل رسائل حقيقية";
@@ -21,10 +22,9 @@ const DEMO_BANNER_TEXT = "نسخة تجريبية من Codiq — البيانا�
 let demoStatusPromise: Promise<boolean> | null = null;
 
 function fetchDemoStatus(): Promise<boolean> {
-  demoStatusPromise ??= fetch("/api/public/demo-status", { credentials: "same-origin" })
-    .then((response) => (response.ok ? response.json() : { demo: false }))
-    .then((payload: { demo?: unknown }) => payload?.demo === true)
-    .catch(() => false);
+  demoStatusPromise ??= optional<{ demo?: unknown }>("/api/public/demo-status").then(
+    (payload) => payload?.demo === true
+  );
   return demoStatusPromise;
 }
 

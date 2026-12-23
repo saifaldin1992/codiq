@@ -120,11 +120,9 @@ export function UndeliveredMailSection() {
       </SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">{words.title}</h2>
       <p className="mb-4 text-sm leading-7 text-codiq-text-muted">{words.hint}</p>
-      {failure ? (
-        <Notice tone="danger" className="mb-4">
-          {failure}
-        </Notice>
-      ) : null}
+      <Notice tone="danger" className="mb-4">
+        {failure}
+      </Notice>
       {rows === null && !failure ? <LoadingLine /> : null}
       {rows?.length === 0 ? <p className="text-sm text-codiq-text-muted">{words.empty}</p> : null}
       {rows?.some((row) => row.canResend) ? (

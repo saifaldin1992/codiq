@@ -14,6 +14,8 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { DeleteButton } from "@/components/ui/icon-button";
+import { iqd, num } from "@/lib/locale";
+import { TAG_LABELS } from "@/market/market-products";
 
 type MarketNode = { id: number; slug: string; name: string; children: MarketNode[] };
 type Mapping = {
@@ -42,16 +44,6 @@ type Row = {
   instalmentsCashPrice: boolean;
   addons: Addon[];
 };
-
-const TAGS: { code: string; label: string }[] = [
-  { code: "original", label: "أصلي" },
-  { code: "imported", label: "مستورد" },
-  { code: "warranty", label: "مضمون" },
-  { code: "limited_edition", label: "إصدار محدود" },
-  { code: "exclusive", label: "حصري" },
-  { code: "free_delivery", label: "توصيل مجاني" },
-  { code: "free_returns", label: "إرجاع مجاني" },
-];
 
 function CategorySelect({
   tree,
@@ -151,8 +143,8 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="max-w-[960px] space-y-5" data-testid="market-catalog-panel">
-      {failure ? <Notice tone="danger" testId="market-catalog-error">{failure}</Notice> : null}
-      {notice ? <Notice tone="success" testId="market-catalog-notice">{notice}</Notice> : null}
+      <Notice tone="danger" testId="market-catalog-error">{failure}</Notice>
+      <Notice tone="success" testId="market-catalog-notice">{notice}</Notice>
 
       <Card as="section" className="space-y-3">
         <p className="text-base font-bold text-codiq-text">ربط تصنيفاتك بفئات السوق</p>
@@ -194,9 +186,9 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-codiq-text">{row.name}</p>
                   <p className="text-xs text-codiq-text-muted">
-                    {row.priceIqd.toLocaleString("ar-IQ")} د.ع
+                    {iqd(row.priceIqd)}
                     {row.compareAtPriceIqd
-                      ? ` · قبل الخصم ${row.compareAtPriceIqd.toLocaleString("ar-IQ")}`
+                      ? ` · قبل الخصم ${num(row.compareAtPriceIqd)}`
                       : ""}{" "}
                     ·{" "}
                     {nameOf(row.effectiveMarketCategoryId) ?? (
@@ -334,7 +326,7 @@ function ProductEditor({
             value={draft.compare}
             onChange={(event) => set({ compare: event.target.value.replace(/[^\d]/g, "") })}
             inputMode="numeric"
-            placeholder={`أعلى من ${row.priceIqd.toLocaleString("ar-IQ")}`}
+            placeholder={`أعلى من ${num(row.priceIqd)}`}
             data-testid="market-editor-compare"
           />
         </label>
@@ -363,24 +355,24 @@ function ProductEditor({
       <div className="space-y-2">
         <p className="text-sm font-semibold">شارات المنتج</p>
         <div className="flex flex-wrap gap-2">
-          {TAGS.map((tag) => (
+          {Object.entries(TAG_LABELS).map(([code, label]) => (
             <label
-              key={tag.code}
+              key={code}
               className="flex items-center gap-1 rounded-full bg-codiq-surface px-3 py-1.5 text-xs"
             >
               <input
                 type="checkbox"
-                checked={draft.tags.includes(tag.code)}
+                checked={draft.tags.includes(code)}
                 onChange={(event) =>
                   set({
                     tags: event.target.checked
-                      ? [...draft.tags, tag.code]
-                      : draft.tags.filter((code) => code !== tag.code),
+                      ? [...draft.tags, code]
+                      : draft.tags.filter((tag) => tag !== code),
                   })
                 }
-                data-testid={`market-editor-tag-${tag.code}`}
+                data-testid={`market-editor-tag-${code}`}
               />{" "}
-              {tag.label}
+              {label}
             </label>
           ))}
         </div>

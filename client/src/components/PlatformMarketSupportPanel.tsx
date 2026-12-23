@@ -15,6 +15,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Chip, ChipTabs } from "@/components/ui/chip";
+import { day, dayTime, num } from "@/lib/locale";
 
 type Tab = "tickets" | "help" | "messages" | "feedback";
 const TABS: { id: Tab; label: string }[] = [
@@ -47,12 +48,8 @@ export function PlatformMarketSupportPanel() {
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-support">
       <ChipTabs entries={TABS} chosen={tab} onChoose={choose} testId="market-support-tab" />
-      {failure ? (
-        <Notice tone="danger" testId="market-support-error">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="market-support-notice">{notice}</Notice>
-      ) : null}
+      <Notice tone="danger" testId="market-support-error">{failure}</Notice>
+      <Notice tone="success" testId="market-support-notice">{notice}</Notice>
       {tab === "tickets" ? (
         <SupportTicketsWorkspace kind="platform" />
       ) : tab === "help" ? (
@@ -273,7 +270,7 @@ function HelpTab({ report }: { report: Report }) {
             <h3 className="font-bold text-codiq-text">
               {section.title}{" "}
               <span className="text-xs font-normal text-codiq-text-muted">
-                ({section.articles.length.toLocaleString("ar-IQ")})
+                ({num(section.articles.length)})
               </span>
             </h3>
             <div className="flex gap-2">
@@ -457,7 +454,7 @@ function MessagesTab({ report }: { report: Report }) {
                   <span dir="ltr">{message.phone}</span>
                 </p>
                 <span className="text-xs text-codiq-text-muted">
-                  {new Date(message.createdAt).toLocaleString("ar-IQ")}
+                  {dayTime(message.createdAt)}
                 </span>
               </div>
               <p className="whitespace-pre-line text-sm text-codiq-text-secondary">
@@ -486,7 +483,7 @@ function MessagesTab({ report }: { report: Report }) {
               ) : (
                 <p className="text-xs text-codiq-success">
                   عولجت{" "}
-                  {message.handledAt ? new Date(message.handledAt).toLocaleDateString("ar-IQ") : ""}
+                  {message.handledAt ? day(message.handledAt) : ""}
                   {message.handledNote ? ` — ${message.handledNote}` : ""}
                 </p>
               )}
@@ -534,23 +531,23 @@ function FeedbackTab() {
   return (
     <Card as="section" className="space-y-3" data-testid="market-support-feedback">
       <p className="text-2xl font-black text-codiq-text">
-        {data.average === null ? "—" : data.average.toLocaleString("ar-IQ")}{" "}
+        {data.average === null ? "—" : num(data.average)}{" "}
         <Star className="inline h-5 w-5 fill-codiq-rating text-codiq-rating" />{" "}
         <span className="text-sm font-normal text-codiq-text-muted">
-          من {data.count.toLocaleString("ar-IQ")} تقييم
+          من {num(data.count)} تقييم
         </span>
       </p>
       <div className="space-y-1">
         {[...data.distribution].reverse().map((row) => (
           <div key={row.stars} className="flex items-center gap-2 text-xs">
-            <span className="w-6">{row.stars.toLocaleString("ar-IQ")}★</span>
+            <span className="w-6">{num(row.stars)}★</span>
             <span className="h-2 flex-1 rounded-full bg-codiq-surface-sunken">
               <span
                 className="block h-2 rounded-full bg-codiq-rating"
                 style={{ width: `${(row.count / top) * 100}%` }}
               />
             </span>
-            <span className="w-8 text-left">{row.count.toLocaleString("ar-IQ")}</span>
+            <span className="w-8 text-left">{num(row.count)}</span>
           </div>
         ))}
       </div>
@@ -558,12 +555,12 @@ function FeedbackTab() {
         {data.feedback.map((row) => (
           <li key={row.id} className="py-2 text-sm">
             <p className="font-semibold text-codiq-text">
-              {row.stars.toLocaleString("ar-IQ")}★{" "}
+              {num(row.stars)}★{" "}
               {row.likedLabels.length ? `— ${row.likedLabels.join("، ")}` : ""}
             </p>
             {row.note ? <p className="text-codiq-text-secondary">{row.note}</p> : null}
             <p className="text-xs text-codiq-text-muted">
-              {new Date(row.createdAt).toLocaleDateString("ar-IQ")}
+              {day(row.createdAt)}
             </p>
           </li>
         ))}

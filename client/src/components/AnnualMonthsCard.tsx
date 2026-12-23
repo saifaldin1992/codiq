@@ -77,9 +77,7 @@ export function AnnualMonthsCard() {
         <CalendarRange className="h-4 w-4 text-codiq-accent" /> {t("annualMonths.title")}
       </h3>
       <p className="mt-1 text-xs leading-6 text-codiq-text-secondary">{t("annualMonths.hint")}</p>
-      {failure ? (
-        <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
       <ul className="mt-3 space-y-2">
         {(plans ?? []).map((plan) => (
           <MonthsRow key={plan.id} plan={plan} />

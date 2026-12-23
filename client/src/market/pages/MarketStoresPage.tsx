@@ -248,9 +248,7 @@ export function MarketStoresPage() {
             ))}
           </SelectField>
         </div>
-        {list.failure ? (
-          <Notice tone="danger" size="sm">{list.failure}</Notice>
-        ) : null}
+        <Notice tone="danger" size="sm">{list.failure}</Notice>
         {!list.stores && !list.failure ? (
           <LoadingLine className="py-8 text-center" />
         ) : null}

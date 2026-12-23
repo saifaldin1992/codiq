@@ -145,10 +145,8 @@ export function PlatformStoresDirectory() {
           className="pr-9 pl-3"
         />
       </div>
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
-      {notice ? (
-        <Notice tone="success" testId="platform-store-status-notice">{notice}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
+      <Notice tone="success" testId="platform-store-status-notice">{notice}</Notice>
       {stores === null && !failure ? <LoadingLine /> : null}
       {stores !== null && filtered.length === 0 ? (
         <EmptyLine>لا توجد متاجر مطابقة.</EmptyLine>

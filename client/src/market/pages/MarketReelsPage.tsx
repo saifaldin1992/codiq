@@ -18,6 +18,7 @@ import { copyAndNotify } from "@/lib/notify";
 import { t } from "@/i18n";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { ReelFilters, reelFilterParams } from "../components/ReelFilters";
+import { optional } from "@/lib/net";
 
 const counted = new Set<string>();
 const VIEW_AFTER_MS = 2000;
@@ -50,10 +51,8 @@ function ReelSlide({
           if (!counted.has(reel.id)) {
             timer = window.setTimeout(() => {
               counted.add(reel.id);
-              void fetch(`/api/market/reels/${encodeURIComponent(reel.id)}/view`, {
-                method: "POST",
-                credentials: "include",
-              }).catch(() => undefined);
+              const url = `/api/market/reels/${encodeURIComponent(reel.id)}/view`;
+              void optional(url, { method: "POST" });
             }, VIEW_AFTER_MS);
           }
         } else {

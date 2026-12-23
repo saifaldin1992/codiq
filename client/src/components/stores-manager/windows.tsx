@@ -187,9 +187,7 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
           ))}
         </ul>
       ) : null}
-      {failure ? (
-        <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
       {notice && !failure ? (
         <p
           data-testid="store-window-notice"

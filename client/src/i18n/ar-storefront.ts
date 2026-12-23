@@ -1,7 +1,7 @@
 /** Storefront words: the catalog's chips (ك-3) and the phone's tab bar (م-6). */
 export const arStorefront = {
-  "storefront.request.offline": "تعذر الاتصال بالخادم. تحقق من الشبكة ثم حاول مجددًا.",
-  "storefront.request.failed": "تعذر إتمام الطلب.",
+  "storefront.motion.pause": "إيقاف الحركة",
+  "storefront.motion.play": "تشغيل الحركة",
   "storefront.loadFailed": "لم تصل بيانات المتجر. تحقق من الشبكة ثم حاول مجددًا.",
   "storefront.available": "متوفر",
   "storefront.soldOut": "نفد المخزون حالياً",

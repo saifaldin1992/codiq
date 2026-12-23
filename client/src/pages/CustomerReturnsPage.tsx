@@ -20,7 +20,7 @@ import { Notice } from "@/components/ui/notice";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { storefrontApi } from "@/lib/storefront-api";
 import type { ReturnRequest } from "@/lib/storefront-rows";
-import { LOCALE, numberFormat as money } from "@/lib/locale";
+import { iqd, LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
 
@@ -85,7 +85,7 @@ export default function CustomerReturnsPage() {
       <h1 className="flex items-center gap-2 text-lg font-black text-[var(--storefront-text)]">
         <RotateCcw className="h-5 w-5" /> إرجاعاتي
       </h1>
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
       {!requests ? (
         <LoadingLine className="text-[var(--storefront-muted)]" />
       ) : null}
@@ -106,7 +106,7 @@ export default function CustomerReturnsPage() {
                   className="text-sm font-bold text-[var(--storefront-text)] hover:underline"
                 >
                   الطلب <span dir="ltr">{item.order.orderNumber}</span> ·{" "}
-                  {money.format(item.order.totalIqd)} د.ع
+                  {iqd(item.order.totalIqd)}
                 </Link>
                 <Badge className={state.tint}>{state.label}</Badge>
               </div>

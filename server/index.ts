@@ -268,8 +268,8 @@ async function startServer() {
   // (`emptyOutDir: true`) came back as the shell, the browser tried to run HTML
   // as a module, and the tab ended at an English stack trace. The service
   // worker had to hand-roll a content-type check because the server lied. Now
-  // it gets the truth — 404 — and the client's `vite:preloadError` handler
-  // reloads a stale tab on its own. Only a path whose LAST segment carries an
+  // it gets the truth — 404 — and the client's `lazyPage` reloads a stale
+  // tab once on its own. Only a path whose LAST segment carries an
   // extension is treated as a file; every app route is extension-free, and the
   // three document routes above (robots, sitemaps) are answered before this.
   const FILE_SHAPED = /\.[a-z0-9]{1,8}$/i;

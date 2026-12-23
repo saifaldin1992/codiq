@@ -12,8 +12,7 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
-import { t } from "@/i18n";
-import { ar, type MessageKey } from "@/i18n/ar";
+import { hasWords, t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { numberFormat } from "@/lib/locale";
 
@@ -68,7 +67,7 @@ const ACTION_STYLE: Record<string, Style> = {
 /** The word for a code, or the code itself when the catalogue has no word for it yet. */
 function word(prefix: "activity.action" | "activity.entity" | "activity.actor", code: string) {
   const key = `${prefix}.${code}`;
-  return key in ar ? t(key as MessageKey) : code;
+  return hasWords(key) ? t(key) : code;
 }
 
 const text = (value: unknown) => (typeof value === "string" && value ? value : null);

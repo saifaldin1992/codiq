@@ -75,7 +75,7 @@ function StoreConversation({ storeSlug }: { storeSlug: string }) {
         <MessagesSquare className="h-5 w-5" /> محادثة المتجر مع فريق Codiq
       </h2>
       <p className="text-xs text-codiq-text-muted">{ABOUT}</p>
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
       {page ? (
         <PlainThread
           messages={page.messages}

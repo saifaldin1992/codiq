@@ -12,16 +12,16 @@ import { OPT_IN_SWITCHES, type PlanSwitchCode } from "@shared/plans/switches";
 const isOpen = (code: PlanSwitchCode, value: string | undefined) =>
   OPT_IN_SWITCHES.includes(code) ? value === "1" : value !== "0";
 
-export const LIMIT_LABELS: Record<string, string> = {
-  max_stores: t("planTerms.max_stores"),
-  max_products: t("planTerms.max_products"),
-  max_staff: t("planTerms.max_staff"),
-  max_monthly_orders: t("planTerms.max_monthly_orders"),
-  max_image_storage_mb: t("planTerms.max_image_storage_mb"),
+export const LIMIT_LABELS: Record<string, () => string> = {
+  max_stores: () => t("planTerms.max_stores"),
+  max_products: () => t("planTerms.max_products"),
+  max_staff: () => t("planTerms.max_staff"),
+  max_monthly_orders: () => t("planTerms.max_monthly_orders"),
+  max_image_storage_mb: () => t("planTerms.max_image_storage_mb"),
 };
 
 const label = (key: string) =>
-  LIMIT_LABELS[key] ?? t(`planGate.feature.${key as (typeof PLAN_SWITCHES)[number]}`);
+  LIMIT_LABELS[key]?.() ?? t(`planGate.feature.${key as (typeof PLAN_SWITCHES)[number]}`);
 
 export const limitsAsText = (limits: Record<string, number>): Record<string, string> =>
   Object.fromEntries(Object.entries(limits).map(([key, value]) => [key, String(value)]));

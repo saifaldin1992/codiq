@@ -1,14 +1,34 @@
 import type { ReactNode } from "react";
-import { ActivityLog } from "@/components/ActivityLog";
-import { CustomersDirectory } from "@/components/CustomersDirectory";
-import { NotificationCenter } from "@/components/NotificationCenter";
-import { ProductCatalogManager } from "@/components/ProductCatalogManager";
-import { StoreMessagesWorkspace } from "@/components/StoreMessagesWorkspace";
-import { StoreTeamManager } from "@/components/StoreTeamManager";
-import { TeamMessages } from "@/components/TeamMessages";
-import { TrashBin } from "@/components/TrashBin";
-import { MerchantFinancePanel } from "@/components/MerchantFinancePanel";
 import type { StorePermissionCode } from "@/config/navigation";
+import { lazyScreen } from "@/lib/lazy-page";
+
+const ActivityLog = lazyScreen(() => import("@/components/ActivityLog"), "ActivityLog");
+const CustomersDirectory = lazyScreen(
+  () => import("@/components/CustomersDirectory"),
+  "CustomersDirectory"
+);
+const NotificationCenter = lazyScreen(
+  () => import("@/components/NotificationCenter"),
+  "NotificationCenter"
+);
+const ProductCatalogManager = lazyScreen(
+  () => import("@/components/ProductCatalogManager"),
+  "ProductCatalogManager"
+);
+const StoreMessagesWorkspace = lazyScreen(
+  () => import("@/components/StoreMessagesWorkspace"),
+  "StoreMessagesWorkspace"
+);
+const StoreTeamManager = lazyScreen(
+  () => import("@/components/StoreTeamManager"),
+  "StoreTeamManager"
+);
+const TeamMessages = lazyScreen(() => import("@/components/TeamMessages"), "TeamMessages");
+const TrashBin = lazyScreen(() => import("@/components/TrashBin"), "TrashBin");
+const MerchantFinancePanel = lazyScreen(
+  () => import("@/components/MerchantFinancePanel"),
+  "MerchantFinancePanel"
+);
 
 type StaffScreen = {
   /** What opens it (null: every member). Presentation only — the server enforces it either way. */

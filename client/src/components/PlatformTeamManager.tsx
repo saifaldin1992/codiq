@@ -31,6 +31,7 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { SelectField } from "@/components/ui/field";
 import { LoginLinkRow } from "./team/LoginLinkRow";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 const SUSPENDED = "border-dashed border-codiq-danger-border bg-codiq-danger-soft";
 
@@ -108,9 +109,9 @@ export function AuditTimeline() {
         سجل إلحاقي لا يُعدَّل ولا يُحذف — كل إجراء لمالك المنصة أو لعضو من الطاقم يُقيَّد هنا لحظة
         وقوعه.
       </p>
-      {failure ? <Notice tone="danger" className="mb-4">{failure}</Notice> : null}
+      <Notice tone="danger" className="mb-4">{failure}</Notice>
       {events === null && !failure ? (
-        <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+        <LoadingLine />
       ) : null}
       {events?.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">لا أحداث بعد.</p>
@@ -311,22 +312,18 @@ export function PlatformTeamManager() {
               <SectionLabel icon={UsersRound}>أعضاء الطاقم</SectionLabel>
               <RefreshButton onClick={() => void load()} />
             </div>
-            {failure ? (
-              <Notice tone="danger" className="mb-4" testId="platform-team-error">{failure}</Notice>
-            ) : null}
+            <Notice tone="danger" className="mb-4" testId="platform-team-error">{failure}</Notice>
             <LoginLinkRow
               path="/platform/staff/login"
               label="رابط دخول الطاقم:"
               copied="نُسخ رابط الدخول — أرسله لعضو الطاقم."
               testId="platform-team-copy-login-link"
             />
-            {notice ? (
-              <Notice tone="success" className="mb-4" testId="platform-team-notice">
+            <Notice tone="success" className="mb-4" testId="platform-team-notice">
                 {notice}
               </Notice>
-            ) : null}
             {team === null && !failure ? (
-              <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+              <LoadingLine />
             ) : null}
             {team?.length === 0 ? (
               <p className="text-sm text-codiq-text-muted">

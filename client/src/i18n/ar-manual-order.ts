@@ -1,6 +1,5 @@
 /** Ideas study ج-1 — the order the merchant enters by hand. */
 export const arManualOrder = {
-  manualOrder: "طلب يدويّ",
   "manualOrder.customer": "الزبون",
   "manualOrder.fullName": "الاسم",
   "manualOrder.phone": "الهاتف",

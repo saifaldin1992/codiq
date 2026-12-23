@@ -2,6 +2,7 @@
  * The market's one fetch helper: same-origin, JSON, and an Arabic error message (market-error.ts).
  */
 import { marketErrorText } from "./market-error";
+import { ConnectionError, exchange } from "@/lib/net";
 import { onceInFlight } from "@/lib/request-dedupe";
 
 export class MarketApiError extends Error {
@@ -14,38 +15,28 @@ export class MarketApiError extends Error {
   }
 }
 
-/** The market never shows English: a dropped connection is «Failed to fetch» in Chrome. */
-export const NETWORK_TEXT = "تعذّر الاتصال بالخادم، حاول مرة أخرى";
-
-/** `fetch`, with a failed connection turned into the Arabic message (an abort passes through). */
-export async function marketFetch(url: string, init?: RequestInit): Promise<Response> {
-  try {
-    return await fetch(url, init);
-  } catch (error) {
-    if ((error as Error)?.name === "AbortError") throw error;
-    throw new MarketApiError(NETWORK_TEXT, 0, "NETWORK");
-  }
-}
+/** The server's error object, when the answer carries one. */
+export type Refused = { error?: { code?: string; message?: string } } | null;
 
 export function marketGet<T>(url: string, init?: { signal?: AbortSignal }): Promise<T> {
   return onceInFlight(url, init, () => sendGet<T>(url, init));
 }
 
 async function sendGet<T>(url: string, init?: { signal?: AbortSignal }): Promise<T> {
-  const response = await marketFetch(url, {
-    credentials: "same-origin",
+  const { ok, status, payload } = await exchange<T>(url, {
     signal: init?.signal,
     headers: { accept: "application/json" },
+  }).catch((error: unknown) => {
+    if (!(error instanceof ConnectionError)) throw error; // an abort passes through
+    throw new MarketApiError(error.message, 0, "NETWORK");
   });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw new MarketApiError(
-      body ? marketErrorText(body.error?.code, body.error?.message) : NETWORK_TEXT,
-      response.status,
-      body?.error?.code ?? null
-    );
-  }
-  return body as T;
+  if (ok) return payload;
+  const refusal = (payload as Refused)?.error;
+  throw new MarketApiError(
+    marketErrorText(refusal?.code, refusal?.message),
+    status,
+    refusal?.code ?? null
+  );
 }
 
 export type MarketGeography = {

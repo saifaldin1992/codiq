@@ -15,13 +15,12 @@ import {
   CancelOrder,
 } from "../../components/OrderAfterSales";
 import { MarketSignIn } from "../MarketAccountPages";
-import { iqd } from "../../market-products";
 import { OrderTicketLink } from "../MarketTicketsPages";
-import { MessageStoreButton } from "../MarketMessagesPages";
+import { MessageStoreButton } from "../../components/MessageButtons";
 import { OnlinePaymentCard, OrderTotals } from "./parts";
 import { OrderLoadFailed } from "./OrderLoadFailed";
 import { MarketDigitalItems } from "@/components/digital/received-items";
-import { LOCALE } from "@/lib/locale";
+import { iqd, LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";

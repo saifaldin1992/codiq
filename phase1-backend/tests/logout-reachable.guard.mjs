@@ -52,7 +52,7 @@ const read = (file) => readFileSync(fileURLToPath(new URL(file, repoRoot)), "utf
 // ق-376: the four dashboards leave through one helper, so it must itself reach the endpoint.
 assert.match(
   read("client/src/lib/sign-out.ts"),
-  /fetch\("\/api\/auth\/logout", \{\s*method: "POST"/,
+  /optional\("\/api\/auth\/logout", \{\s*method: "POST"/,
   "signOut() calls POST /api/auth/logout"
 );
 const missing = [];

@@ -91,7 +91,7 @@ export function PlatformLegalPanel() {
           setKind(next);
         }}
       />
-      {error ? <Notice tone="danger">{error}</Notice> : null}
+      <Notice tone="danger">{error}</Notice>
       {!docs ? (
         error ? null : (
           <LoadingSkeleton />

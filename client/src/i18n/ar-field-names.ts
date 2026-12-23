@@ -31,4 +31,5 @@ export const arFieldNames = {
   "fieldName.incidentStatus": "حالة الحادث «{name}»",
   "fieldName.serviceState": "حالة خدمة «{name}»",
   "fieldName.storeType": "نوع المتجر",
+  "stores.nameTooShort": "أدخل اسم متجر مكوناً من حرفين على الأقل.",
 };

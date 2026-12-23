@@ -17,6 +17,7 @@
 import type { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { prisma } from "../../db/prisma.js";
+import { dbForStore } from "../../db/tenant-router.js";
 import {
   encodeListCursor,
   keysetWhere,
@@ -117,7 +118,8 @@ const AUDIT_PAGE_MAX = 100;
 async function customersOf(storeId: string, page: { entityType: string; entityId: string }[]) {
   const ids = page.filter((row) => row.entityType === "customer").map((row) => row.entityId);
   if (!ids.length) return new Map<string, string>();
-  const rows = await prisma.customer.findMany({
+  const db = await dbForStore(storeId);
+  const rows = await db.customer.findMany({
     where: { storeId, id: { in: ids } },
     select: { id: true, fullName: true },
   });

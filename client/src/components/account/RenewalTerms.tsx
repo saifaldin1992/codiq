@@ -3,8 +3,8 @@
  * from which day. The mail that told him says the same numbers.
  */
 import { CalendarClock } from "lucide-react";
-import { accountText as say, iqd } from "@/lib/account";
-import { dayFormat, numberFormat } from "@/lib/locale";
+import { accountText as say } from "@/lib/account";
+import { dayFormat, iqd, numberFormat } from "@/lib/locale";
 
 type TermsChange = { label: string; unit: "count" | "bps" | "switch"; from: number; to: number };
 export type Renewal = {

@@ -11,9 +11,9 @@ import { Link } from "wouter";
 import { Wallet } from "lucide-react";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
-import { accountText as say, failureText, iqd } from "@/lib/account";
+import { accountText as say, failureText } from "@/lib/account";
 import { dashboardApi } from "@/lib/dashboard-api";
-import { dayFormat, numberFormat } from "@/lib/locale";
+import { dayFormat, iqd, numberFormat } from "@/lib/locale";
 
 type WalletView = {
   period: { from: string | null };

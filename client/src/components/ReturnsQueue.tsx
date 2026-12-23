@@ -17,7 +17,7 @@ import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
-import { LOCALE, numberFormat as money } from "@/lib/locale";
+import { iqd, LOCALE, numberFormat as money } from "@/lib/locale";
 import { t } from "@/i18n";
 import { ReturnWindowCard } from "@/components/returns/ReturnWindowCard";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -26,6 +26,7 @@ import { TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyLine } from "@/components/ui/empty-state";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 type ReturnRequest = {
   id: string;
@@ -80,12 +81,11 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
       try {
         const query = new URLSearchParams({ limit: "25" });
         if (cursor) query.set("cursor", cursor);
-        const response = await fetch(
+        const body = await dashboardApi<{ requests: ReturnRequest[]; nextCursor?: string }>(
           `/api/merchant/stores/${encodeURIComponent(storeSlug)}/returns?${query.toString()}`,
-          { credentials: "same-origin" }
+          {},
+          "تعذر تحميل طلبات الإرجاع."
         );
-        const body = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(body?.error?.message ?? "تعذر تحميل طلبات الإرجاع.");
         setRequests((current) => (cursor ? [...(current ?? []), ...body.requests] : body.requests));
         setNextCursor(body.nextCursor ?? null);
         setFailure(null);
@@ -104,17 +104,11 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
   async function decide(item: ReturnRequest, approve: boolean, why?: string) {
     setBusyId(item.id);
     try {
-      const response = await fetch(
+      await dashboardApi(
         `/api/merchant/stores/${encodeURIComponent(storeSlug)}/returns/${item.id}/decision`,
-        {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ approve, ...(approve ? {} : { note: why }) }),
-        }
+        { method: "POST", body: JSON.stringify({ approve, ...(approve ? {} : { note: why }) }) },
+        "تعذر حفظ القرار."
       );
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? "تعذر حفظ القرار.");
       setRejectFor(null);
       setNote("");
       setFailure(null);
@@ -143,9 +137,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
         {t("returns.exchangeNote")}
       </p>
 
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {!requests && !failure ? (
         <LoadingLine />
       ) : null}
@@ -169,7 +161,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                     الطلب <span dir="ltr">{item.order.orderNumber}</span>
                   </span>
                   <span className="text-[11px] text-codiq-text-muted">
-                    {money.format(item.order.totalIqd)} د.ع · {item.customer.fullName}
+                    {iqd(item.order.totalIqd)} · {item.customer.fullName}
                   </span>
                   <Badge className={status.tint}>{status.label}</Badge>
                   <span data-testid="return-kind-badge" className="text-[11px] font-bold">

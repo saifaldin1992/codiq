@@ -12,6 +12,7 @@ import { type WindowView, api, label, parseCodes, toIso } from "./shared";
 import { PHASE_LABELS, SCOPE_LABELS, phaseTone } from "./shared";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 export function MaintenanceTab({
   notify,
@@ -239,7 +240,7 @@ export function MaintenanceTab({
           </Button>
         </div>
         {!windows ? (
-          <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+          <LoadingLine />
         ) : windows.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">
             لا نافذةَ صيانة{live ? " قادمة أو جارية" : ""}.

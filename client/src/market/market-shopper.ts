@@ -4,7 +4,8 @@
  */
 import { useEffect, useState } from "react";
 import { marketErrorText } from "./market-error";
-import { marketFetch, NETWORK_TEXT } from "./market-api";
+import { exchange, type RequestOptions } from "@/lib/net";
+import type { Refused } from "./market-api";
 
 export type Shopper = {
   id: string;
@@ -45,9 +46,11 @@ export function setShopper(shopper: Shopper | null) {
  */
 export async function loadShopper(attempt = 0): Promise<void> {
   try {
-    const response = await fetch("/api/market/me", { credentials: "same-origin" });
-    if (response.status < 500) {
-      setShopper(response.ok ? ((await response.json()).shopper ?? null) : null);
+    const answer = await exchange<{ shopper?: Shopper } | null>("/api/market/me", {
+      background: attempt < 2, // the last try is the one the page is left without
+    });
+    if (answer.status < 500) {
+      setShopper((answer.ok && answer.payload?.shopper) || null);
       return;
     }
   } catch {
@@ -108,27 +111,22 @@ export async function shopperOrSignIn(navigate: (path: string) => void): Promise
  * The one write helper for the account screens: JSON, same-origin, the server's Arabic message on
  * failure.
  */
-export async function accountCall<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await marketFetch(url, {
-    credentials: "same-origin",
+export async function accountCall<T>(url: string, init?: RequestOptions): Promise<T> {
+  const { ok, status, payload } = await exchange<T>(url, {
     ...init,
     headers:
       init?.body instanceof FormData
         ? init.headers
         : { "content-type": "application/json", ...(init?.headers ?? {}) },
   });
-  const body = await response.json().catch(() => null);
-  if (response.status === 401) setShopper(null);
-  if (!response.ok)
-    throw Object.assign(
-      new Error(body ? marketErrorText(body.error?.code, body.error?.message) : NETWORK_TEXT),
-      {
-        code: body?.error?.code as string | undefined,
-        status: response.status,
-        details: body?.error,
-      }
-    );
-  return body as T;
+  if (ok) return payload;
+  if (status === 401) setShopper(null);
+  const refusal = (payload as Refused)?.error;
+  throw Object.assign(new Error(marketErrorText(refusal?.code, refusal?.message)), {
+    code: refusal?.code,
+    status,
+    details: refusal,
+  });
 }
 
 export async function signOut() {

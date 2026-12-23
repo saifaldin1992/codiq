@@ -1,3 +1,4 @@
+import "@/i18n/for-customer-orders"; // first: its words
 import { ReorderNotice } from "@/components/storefront/reorder-notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useCallback, useEffect, useState } from "react";
@@ -6,11 +7,12 @@ import { ClipboardList, ChevronLeft, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
-import { errorMessage, formatIqd, OrderListItem, storefrontApi } from "@/lib/storefront-api";
+import { errorMessage, OrderListItem, storefrontApi } from "@/lib/storefront-api";
 import { useReorder } from "@/lib/use-reorder";
 import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { iqd } from "@/lib/locale";
 
 export default function CustomerOrdersPage() {
   const { slug, customer, loading: storefrontLoading } = useStorefront();
@@ -121,9 +123,7 @@ export default function CustomerOrdersPage() {
                   <RotateCcw className="ml-1.5 h-4 w-4" />
                   {pendingOrderId === order.id ? "جارٍ الإضافة…" : "اطلبه مجدداً"}
                 </Button>
-                <strong className="text-sm text-codiq-accent-strong">
-                  {formatIqd.format(order.totalIqd)} د.ع
-                </strong>
+                <strong className="text-sm text-codiq-accent-strong">{iqd(order.totalIqd)}</strong>
               </div>
             </div>
           </Card>

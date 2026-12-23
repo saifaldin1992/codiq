@@ -8,7 +8,7 @@ import { ImagePlus, LifeBuoy, LoaderCircle, Send } from "lucide-react";
 import { accountCall, useShopper } from "../market-shopper";
 import { useMarketList } from "../use-market-list";
 import { MarketEmptyState } from "../MarketEmptyState";
-import { MarketSignIn } from "./MarketAccountPages";
+import { MarketSignIn } from "./MarketSignInPages";
 import { TicketEarlierNote } from "../../components/TicketEarlierNote";
 import type { TicketCard, TicketView, Options } from "../ticket-types";
 import { MoreButton } from "../components/MoreButton";
@@ -20,6 +20,7 @@ import { TextAreaField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Button, buttonLook } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { dayTime, num } from "@/lib/locale";
 const secondary =
   "flex w-full items-center justify-center gap-2 rounded-full border border-codiq-border bg-codiq-surface py-2.5 text-sm font-bold text-codiq-text";
 const TONE: Record<string, string> = {
@@ -98,11 +99,11 @@ export function MarketTicketsPage() {
       <h1 className="text-xl font-black text-codiq-text">تذاكر الدعم</h1>
       {summary ? (
         <p className="text-xs text-codiq-text-secondary" data-testid="market-tickets-summary">
-          مفتوحة: {summary.open.toLocaleString("ar-IQ")}
+          مفتوحة: {num(summary.open)}
           {summary.awaitingYou
-            ? ` — بانتظار ردّك: ${summary.awaitingYou.toLocaleString("ar-IQ")}`
+            ? ` — بانتظار ردّك: ${num(summary.awaitingYou)}`
             : ""}{" "}
-          — مغلقة: {summary.closed.toLocaleString("ar-IQ")}
+          — مغلقة: {num(summary.closed)}
         </p>
       ) : null}
       <div className="flex gap-2">
@@ -267,7 +268,7 @@ export function MarketNewTicketPage() {
       <h1 className="text-xl font-black text-codiq-text">تذكرة دعم جديدة</h1>
       {eligibility?.until ? (
         <p className="text-xs text-codiq-text-muted">
-          يمكنك فتح التذكرة حتّى {new Date(eligibility.until).toLocaleString("ar-IQ")}.
+          يمكنك فتح التذكرة حتّى {dayTime(eligibility.until)}.
         </p>
       ) : null}
       <Card as="section" look="md" className="space-y-3">
@@ -302,11 +303,10 @@ export function MarketNewTicketPage() {
         <p className="text-[11px] text-codiq-text-muted">
           {description.trim().length < 10
             ? "١٠ أحرف على الأقلّ."
-            : `${description.trim().length.toLocaleString("ar-IQ")} / ٣٠٠٠`}
+            : `${num(description.trim().length)} / ٣٠٠٠`}
         </p>
         <label className={`${secondary} cursor-pointer`}>
-          <ImagePlus className="h-4 w-4" /> أرفق صوراً ({files.length.toLocaleString("ar-IQ")} /{" "}
-          {max.toLocaleString("ar-IQ")})
+          <ImagePlus className="h-4 w-4" /> أرفق صوراً ({`${num(files.length)} / ${num(max)}`})
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"
@@ -446,7 +446,7 @@ export function MarketTicketPage() {
           >
             <p className="text-[10px] font-bold opacity-80">
               {comment.side === "shopper" ? "أنت" : "فريق الدعم"} —{" "}
-              {new Date(comment.createdAt).toLocaleString("ar-IQ")}
+              {dayTime(comment.createdAt)}
             </p>
             <p className="whitespace-pre-line">{comment.body}</p>
           </div>

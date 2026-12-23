@@ -2,11 +2,12 @@
  * The landing page — signup. Split verbatim from Home.tsx (review batch 8, ت-٢);
  * Home.tsx re-exports what it always exported.
  */
+import "@/i18n/for-signup"; // first: its words
 import { LegalConsentNote } from "@/components/legal/LegalLinks";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useDemoMode } from "@/components/DemoBanner";
-import { describeFetchFailure } from "@/lib/landing-motion";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
 import {
   BadgeCheck,
   ArrowLeft,
@@ -21,6 +22,8 @@ import { Notice } from "@/components/ui/notice";
 import type { PublicPlan } from "./content";
 import { SignupSurvey, surveyAnswers } from "./signup-survey";
 import { STORE_SLUG_PATTERN } from "@shared/stores/slug";
+
+type Registered = { approvalStatus: string; store: { slug: string } };
 
 /**
  * The public register contract stays untouched (it never accepts a plan):
@@ -59,20 +62,15 @@ export function SignupForm({
       // P27-21: the merchant just registered, so the store is brand new and his
       // ONLY one — identity sign-in lands him on it. The store slug stays a
       // parameter because the upgrade request below is store-scoped.
-      const login = await fetch("/api/auth/merchant/login", {
+      await dashboardApi("/api/auth/merchant/login", {
         method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({ identifier: email, password }),
       });
-      if (!login.ok) return "failed";
-      const upgrade = await fetch("/api/merchant/subscription/upgrade-request", {
+      await dashboardApi("/api/merchant/subscription/upgrade-request", {
         method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({ planCode: selectedPlan?.code }),
       });
-      return upgrade.ok ? "requested" : "failed";
+      return "requested";
     } catch {
       return "failed";
     }
@@ -84,10 +82,8 @@ export function SignupForm({
     setPending(true);
     setFailure(null);
     try {
-      const response = await fetch("/api/public/merchants/register", {
+      const body = await dashboardApi<Registered>("/api/public/merchants/register", {
         method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({
           businessName: form.get("businessName"),
           ownerName: form.get("ownerName"),
@@ -99,9 +95,6 @@ export function SignupForm({
           ...surveyAnswers(form), // ع-14
         }),
       });
-      const body = await response.json().catch(() => null);
-      if (!response.ok)
-        throw new Error(body?.error?.message ?? body?.error?.code ?? "فشل التسجيل.");
       let upgrade: "requested" | "failed" | null = null;
       if (body.approvalStatus === "approved" && selectedPlan && selectedPlan.code !== "free") {
         upgrade = await requestSelectedPlanUpgrade(
@@ -112,10 +105,7 @@ export function SignupForm({
       }
       setResult({ approvalStatus: body.approvalStatus, storeSlug: body.store.slug, upgrade });
     } catch (error) {
-      // A dropped connection is a TypeError with an English browser message; a
-      // real server rejection carries its own Arabic text. `describeFetchFailure`
-      // keeps «رابط المتجر مستخدم بالفعل.» and replaces "Failed to fetch".
-      setFailure(describeFetchFailure(error));
+      setFailure(failureText(error));
     } finally {
       setPending(false);
     }
@@ -260,9 +250,7 @@ export function SignupForm({
           minLength={8}
         />
       </div>
-      {failure ? (
-        <Notice tone="danger" className="sm:col-span-2" testId="signup-error">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" className="sm:col-span-2" testId="signup-error">{failure}</Notice>
       <div className="sm:col-span-2">
         <Button
           data-testid="signup-submit"

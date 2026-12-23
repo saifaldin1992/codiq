@@ -121,12 +121,20 @@ function cachedTillShell() {
     if (shell) return shell;
     /* addAll is atomic, so a missing shell means the cache was evicted. A
        plain refusal beats a rejected respondWith (opaque browser error). */
-    return new Response("لا اتصال بالخادم — أعد المحاولة عند عودة الشبكة.", {
+    return new Response(NOT_CACHED, {
       status: 503,
-      headers: { "content-type": "text/plain; charset=utf-8" },
+      headers: { "content-type": "text/html; charset=utf-8" },
     });
   });
 }
+
+/* G-03: the way out stands on the page itself — an installed till has no address bar. */
+const NOT_CACHED =
+  '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width,initial-scale=1"><title>كودك</title>' +
+  '<body style="font:16px/1.8 system-ui;display:grid;place-content:center;min-height:90vh;text-align:center">' +
+  "<p>لا اتصال بالخادم. تحقّق من الإنترنت ثمّ أعد المحاولة.</p>" +
+  '<p><a href="" style="padding:.6rem 1.4rem;border-radius:1rem;background:#1e6fdb;color:#fff;text-decoration:none">أعد المحاولة</a></p>';
 
 /* ق-257: a server that ANSWERS with a 5xx is as unusable as one that does not
    answer — the edge reachable, the app down or mid-deploy. The till boots from

@@ -13,13 +13,12 @@ import {
   accountText as say,
   balanceText,
   failureText,
-  iqd,
   type AccountNow,
   type AccountViewer,
   type PaymentLine,
 } from "@/lib/account";
 import { arPaymentMethods } from "@/i18n/ar-account";
-import { dayFormat, numberFormat } from "@/lib/locale";
+import { dayFormat, iqd, numberFormat } from "@/lib/locale";
 import { fetchPage } from "@/lib/paged-list";
 
 const DIRECTION = {

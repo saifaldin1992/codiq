@@ -5,6 +5,7 @@
  * button offers «أعد المحاولة», and a retry that works clears both.
  */
 import { LoaderCircle } from "lucide-react";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 const SPIN = "ml-1 inline h-4 w-4 animate-spin";
 const LOOK =
@@ -62,5 +63,5 @@ export function MoreButton({
 export function MoreOnScroll({ list }: { list: PagedList }) {
   if (list.moreFailure) return <MoreButton list={list} />;
   if (!list.loadingMore) return null;
-  return <p className="py-4 text-center text-xs text-codiq-text-muted">جارٍ التحميل…</p>;
+  return <LoadingLine className="py-4 text-center text-xs" />;
 }

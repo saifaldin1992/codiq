@@ -25,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { EmptyLine } from "@/components/ui/empty-state";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 type Review = {
   id: string;
@@ -90,17 +91,11 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
   async function setHidden(review: Review, hidden: boolean, why?: string) {
     setBusyId(review.id);
     try {
-      const response = await fetch(
+      await dashboardApi(
         `/api/merchant/stores/${encodeURIComponent(storeSlug)}/reviews/${review.id}/hidden`,
-        {
-          method: "PUT",
-          credentials: "same-origin",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ hidden, ...(hidden ? { reason: why } : {}) }),
-        }
+        { method: "PUT", body: JSON.stringify({ hidden, ...(hidden ? { reason: why } : {}) }) },
+        "تعذر الحفظ."
       );
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? "تعذر الحفظ.");
       setReasonFor(null);
       setReason("");
       setFailure(null);
@@ -127,9 +122,7 @@ export function ReviewModeration({ storeSlug }: { storeSlug: string }) {
         متجرك ويطّلع عليه مالك المنصة.
       </p>
 
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {!reviews && !failure ? (
         <LoadingLine />
       ) : null}

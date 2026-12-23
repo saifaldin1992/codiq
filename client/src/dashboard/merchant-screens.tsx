@@ -11,59 +11,61 @@
  */
 import type { ReactNode } from "react";
 import { ClipboardList, MessagesSquare } from "lucide-react";
-import { AbandonedCartsPanel } from "@/components/AbandonedCartsPanel";
-import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
-import { MerchantTotpCard } from "@/components/MerchantTotpCard";
-import { CouponsManager } from "@/components/CouponsManager";
-import { CustomersDirectory } from "@/components/CustomersDirectory";
-import { LateDaysCard } from "@/components/home/LateDaysCard";
-import { DeliveryCenter } from "@/components/DeliveryCenter";
-import { DeliveryRatesManager } from "@/components/DeliveryRatesManager";
-import { DeliveryStagesCard } from "@/components/DeliveryStagesCard";
-import { StoreCouriersCard } from "@/components/StoreCouriersCard";
-import { LoyaltySettingsCard } from "@/components/LoyaltySettingsCard";
-import { MarketProfilePanel } from "@/components/MarketProfilePanel";
-import { IdentityCard } from "@/components/identity/IdentityCard";
-import { MarketCatalogPanel } from "@/components/MarketCatalogPanel";
-import { SupportTicketsWorkspace } from "@/components/SupportTicketsWorkspace";
-import { StoreMessagesWorkspace } from "@/components/StoreMessagesWorkspace";
-import { MerchantCodiqMessages } from "@/components/MerchantCodiqMessages";
-import { TeamMessages } from "@/components/TeamMessages";
-import { MarketDealsPanel } from "@/components/MarketDealsPanel";
-import { MarketReelsPanel } from "@/components/MarketReelsPanel";
-import { ManualCustomerForm } from "@/components/ManualCustomerForm";
-import { ManualOrderForm } from "@/components/manual-order/form";
-import { MarketingIntegrationsPanel } from "@/components/MarketingIntegrationsPanel";
-import { MerchantAnalytics } from "@/components/MerchantAnalytics";
-import { MerchantConfigPanel } from "@/components/MerchantConfigPanel";
-import { MerchantFinancePanel } from "@/components/MerchantFinancePanel";
-import { MerchantMonthlyReport } from "@/components/MerchantMonthlyReport";
-import { MerchantPaymentsPanel } from "@/components/MerchantPaymentsPanel";
-import { MerchantServicesPanel } from "@/components/MerchantServicesPanel";
-import { NotificationCenter } from "@/components/NotificationCenter";
-import { PosDevicesPanel } from "@/components/PosDevicesPanel";
-import { ApiKeysPanel } from "@/components/api-keys/ApiKeysPanel";
-import { WebhooksPanel } from "@/components/webhooks/WebhooksPanel";
-import { DomainPanel } from "@/components/domains/DomainPanel";
-import { PushBroadcastPanel } from "@/components/push/PushBroadcastPanel";
-import { ReturnsQueue } from "@/components/ReturnsQueue";
-import { ReviewModeration } from "@/components/ReviewModeration";
-import { StockForecastPanel } from "@/components/StockForecastPanel";
-import { StoreTeamManager } from "@/components/StoreTeamManager";
-import { MerchantTeamPanel } from "@/components/MerchantTeamPanel";
-import { StorefrontSettingsPanel } from "@/components/StorefrontSettingsPanel";
-import { StoreCollectionsPanel } from "@/components/StoreCollectionsPanel";
-import { StoresManager } from "@/components/StoresManager";
-import { SubscriptionPanel } from "@/components/SubscriptionPanel";
-import { TrashBin } from "@/components/TrashBin";
 import { isSettingsPath, SettingsTabs } from "@/components/merchant-shell/settings-tabs";
-import { InvoiceCustomizer } from "@/components/order-print/invoice-customizer";
-import { StoreBrandsManager } from "@/components/catalog/brands";
-import { StoreBundlesManager } from "@/components/catalog/bundles";
 import { PlanGate } from "@/components/plans/PlanGate";
-import { CustomerReliabilityPanel } from "@/components/reliability/CustomerReliabilityPanel";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
+import {
+  AbandonedCartsPanel,
+  AccountSecurityPanel,
+  ApiKeysPanel,
+  CouponsManager,
+  CustomerReliabilityPanel,
+  CustomersDirectory,
+  DeliveryCenter,
+  DeliveryRatesManager,
+  DeliveryStagesCard,
+  DomainPanel,
+  IdentityCard,
+  InvoiceCustomizer,
+  LateDaysCard,
+  LoyaltySettingsCard,
+  ManualCustomerForm,
+  ManualOrderForm,
+  MarketCatalogPanel,
+  MarketDealsPanel,
+  MarketProfilePanel,
+  MarketReelsPanel,
+  MarketingIntegrationsPanel,
+  MerchantAnalytics,
+  MerchantCodiqMessages,
+  MerchantConfigPanel,
+  MerchantFinancePanel,
+  MerchantMonthlyReport,
+  MerchantPaymentsPanel,
+  MerchantServicesPanel,
+  MerchantTeamPanel,
+  MerchantTotpCard,
+  NotificationCenter,
+  PosDevicesPanel,
+  PushBroadcastPanel,
+  ReturnsQueue,
+  ReviewModeration,
+  StockForecastPanel,
+  StoreBrandsManager,
+  StoreBundlesManager,
+  StoreCollectionsPanel,
+  StoreCouriersCard,
+  StoreMessagesWorkspace,
+  StoreTeamManager,
+  StorefrontSettingsPanel,
+  StoresManager,
+  SubscriptionPanel,
+  SupportTicketsWorkspace,
+  TeamMessages,
+  TrashBin,
+  WebhooksPanel,
+} from "./merchant-panels";
 
 type MerchantScreenContext = {
   storeSlug: string | undefined;

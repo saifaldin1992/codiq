@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { cardGateway } from "../providers.js";
 import { HttpError } from "../../../auth/auth.errors.js";
 import { prisma } from "../../../db/prisma.js";
+import { dbForMarket } from "../../../db/tenant-router.js";
 import { cancelUnpaidOrder } from "./cancel-unpaid.js";
 import { logger } from "../../../logging/logger.js";
 import { transitionOrderStatus } from "../../../services/order-lifecycle.service.js";
@@ -30,7 +31,7 @@ export async function openCardSession(
     throw new HttpError(422, "PAYMENT_METHOD_NOT_SUPPORTED", "الدفع الإلكترونيّ غير متاح الآن.");
   // One row per order, written before the gateway is asked: whoever writes it asks.
   const id = randomUUID();
-  const { count: mine } = await prisma.marketPayment.createMany({
+  const { count: mine } = await dbForMarket().marketPayment.createMany({
     data: {
       id,
       shopperId,
@@ -44,7 +45,7 @@ export async function openCardSession(
     },
     skipDuplicates: true,
   });
-  const { id: paymentId } = await prisma.marketPayment.findUniqueOrThrow({
+  const { id: paymentId } = await dbForMarket().marketPayment.findUniqueOrThrow({
     where: { orderId: order.id },
     select: { id: true },
   });
@@ -55,7 +56,7 @@ export async function openCardSession(
       amountIqd: order.totalIqd,
       description: `طلب ${order.orderNumber}`,
     });
-    await prisma.marketPayment.update({
+    await dbForMarket().marketPayment.update({
       where: { id },
       data: { providerRef: session.providerRef },
     });
@@ -63,7 +64,7 @@ export async function openCardSession(
     return { paymentId: id, redirectUrl: session.redirectUrl };
   } catch (error) {
     logger.warn("payments.session_failed", { orderId: order.id, reason: (error as Error).message });
-    await prisma.marketPayment.update({ where: { id }, data: { status: "cancelled" } });
+    await dbForMarket().marketPayment.update({ where: { id }, data: { status: "cancelled" } });
     await cancelUnpaidOrder(order, order.id, "تعذّر فتح جلسة الدفع الإلكترونيّ.");
     throw new HttpError(
       502,

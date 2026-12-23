@@ -16,6 +16,7 @@ import { useDemoMode } from "@/components/DemoBanner";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
 
 export default function DemoEntryPage() {
   const [, navigate] = useLocation();
@@ -26,20 +27,14 @@ export default function DemoEntryPage() {
   useEffect(() => {
     if (demo !== true || started.current) return;
     started.current = true;
-    fetch("/api/public/demo-login", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": "application/json" },
-      body: "{}",
-    })
-      .then(async (response) => {
-        const payload = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(payload?.error?.message ?? "تعذّر بدء الجولة التجريبية.");
-        navigate(payload.redirectTo);
-      })
-      .catch((cause) =>
-        setError(cause instanceof Error ? cause.message : "تعذّر بدء الجولة التجريبية.")
-      );
+    dashboardApi<{ redirectTo: string }>(
+      "/api/public/demo-login",
+      { method: "POST", body: "{}" },
+      "تعذّر بدء الجولة التجريبية."
+    ).then(
+      (payload) => navigate(payload.redirectTo),
+      (cause) => setError(failureText(cause))
+    );
   }, [demo, navigate]);
 
   const notDemo = demo === false;

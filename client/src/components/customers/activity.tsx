@@ -9,13 +9,13 @@ export type Segment = "" | "new" | "active" | "at_risk" | "inactive" | "prospect
 export type Activity = "active" | "at_risk" | "inactive" | "prospect";
 
 /** The directory's filter chips, «الكل» first. */
-export const SEGMENT_CHIPS: { value: Segment; label: string }[] = [
-  { value: "", label: t("customers.segment.all") },
-  { value: "new", label: t("customers.segment.new") },
-  { value: "active", label: t("customers.segment.active") },
-  { value: "at_risk", label: t("customers.segment.at_risk") },
-  { value: "inactive", label: t("customers.segment.inactive") },
-  { value: "prospect", label: t("customers.segment.prospect") },
+export const SEGMENT_CHIPS: { value: Segment; label: () => string }[] = [
+  { value: "", label: () => t("customers.segment.all") },
+  { value: "new", label: () => t("customers.segment.new") },
+  { value: "active", label: () => t("customers.segment.active") },
+  { value: "at_risk", label: () => t("customers.segment.at_risk") },
+  { value: "inactive", label: () => t("customers.segment.inactive") },
+  { value: "prospect", label: () => t("customers.segment.prospect") },
 ];
 
 const TONE: Record<Activity, string> = {

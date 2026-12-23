@@ -16,12 +16,11 @@ import {
 import { useShopper } from "../market-shopper";
 import { cartWrite, PROBLEM_TEXT, useMarketCart, type CartLine } from "../market-cart";
 import { CartLoadFailed, useMarketCartFailed } from "../components/CartLoadFailed";
-import { iqd } from "../market-products";
-import { MarketSignIn } from "./MarketAccountPages";
+import { MarketSignIn } from "./MarketSignInPages";
 import { MarketEmptyState } from "../MarketEmptyState";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
-import { LOCALE } from "@/lib/locale";
+import { iqd, LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Card } from "@/components/ui/card";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
@@ -98,9 +97,7 @@ export function MarketCartPage() {
           إفراغ السلة
         </Button>
       </div>
-      {failure ? (
-        <Notice tone="danger" size="sm" testId="market-cart-error">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" testId="market-cart-error">{failure}</Notice>
       {anyPriceMoved ? (
         <div className="flex items-center justify-between gap-2 rounded-2xl bg-codiq-warning-soft px-3 py-2 text-xs font-semibold text-codiq-warning">
           تغيّرت أسعار بعض المنتجات منذ أضفتها.

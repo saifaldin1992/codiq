@@ -1,6 +1,5 @@
 /** The invoice and its customizer (ideas study ج-8). */
 export const arInvoice = {
-  invoice: "الفاتورة",
   "invoice.number": "فاتورة رقم",
   "invoice.issued": "تاريخ الإصدار: {date}",
   "invoice.customerNote": "ملاحظة الزبون: {note}",

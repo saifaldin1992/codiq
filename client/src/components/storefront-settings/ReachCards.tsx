@@ -16,13 +16,15 @@ type CardProps = { settings: Settings; base: string; onSaved: (settings: Setting
 
 function Failure({ error }: { error: string | null }) {
   return error ? (
-    <Notice tone="danger" size="sm" className="mt-2">{error}</Notice>
+    <Notice tone="danger" size="sm" className="mt-2">
+      {error}
+    </Notice>
   ) : null;
 }
 
 type Switchable = "guestCheckoutEnabled" | "searchIndexingEnabled";
 
-/** One on/off setting, its words read from the catalog under `storefront.<words>.*`. */
+/** One on/off setting, its words read from the catalog under `shopSetting.<words>.*`. */
 function SwitchCard({
   settings,
   base,
@@ -42,7 +44,7 @@ function SwitchCard({
   const { busy, error, save } = useSection(base, onSaved);
   const on = settings[field];
   const say = (part: "title" | "hint" | "switch" | "on" | "off" | "savedOn" | "savedOff") =>
-    t(`storefront.${words}.${part}`);
+    t(`shopSetting.${words}.${part}`);
   return (
     <SettingsCard icon={icon} title={say("title")} hint={say("hint")} testId={testId}>
       <label className="flex items-center gap-3 text-sm font-bold text-codiq-text-secondary">
@@ -102,8 +104,8 @@ function TrustBadgesCard(props: CardProps) {
   return (
     <SettingsCard
       icon={ShieldCheck}
-      title={t("storefront.trust.title")}
-      hint={t("storefront.trust.hint")}
+      title={t("shopSetting.trust.title")}
+      hint={t("shopSetting.trust.hint")}
       testId="storefront-trust"
     >
       <div className="flex flex-wrap gap-2">

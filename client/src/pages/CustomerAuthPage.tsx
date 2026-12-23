@@ -1,3 +1,4 @@
+import "@/i18n/for-customer-account"; // first: its words
 import { FormEvent, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { ArrowRight, LockKeyhole, UserRound } from "lucide-react";
@@ -113,7 +114,7 @@ export default function CustomerAuthPage() {
           onSubmit={(event) => void submit(event)}
           noValidate
         >
-          {formError ? <Notice tone="danger">{formError}</Notice> : null}
+          <Notice tone="danger">{formError}</Notice>
           {registerMode ? (
             <div className="space-y-2">
               <label

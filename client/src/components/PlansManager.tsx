@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { accountText, versionPublished } from "@/lib/account";
 import { dashboardApi } from "@/lib/dashboard-api";
-import { numberFormat as money } from "@/lib/locale";
+import { iqd, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
@@ -181,7 +181,7 @@ function PlanCard({
       <div className="grid grid-cols-2 gap-2">
         {Object.entries(LIMIT_LABELS).map(([key, label]) => (
           <label key={key} className={LIMIT_FIELD}>
-            <span>{label}</span>
+            <span>{label()}</span>
             <Input
               data-testid={`plan-limit-${plan.code}-${key}`}
               value={limits[key] ?? "0"}
@@ -198,11 +198,9 @@ function PlanCard({
         onChange={setLimits}
         testPrefix={`plan-switch-${plan.code}`}
       />
-      {failure ? (
-        <Notice tone="danger" size="sm" className="mt-3">
+      <Notice tone="danger" size="sm" className="mt-3">
           {failure}
         </Notice>
-      ) : null}
       {notice ? (
         <Notice tone="success" size="sm" className="mt-3" testId={`plan-saved-${plan.code}`}>
           {notice}
@@ -265,7 +263,7 @@ function PlanCard({
         )}
       </Button>
       <p className="mt-2 text-center text-[11px] text-codiq-text-muted">
-        {money.format(plan.monthlyPriceIqd)} د.ع / شهرياً حالياً
+        {iqd(plan.monthlyPriceIqd)} / شهرياً حالياً
         {plan.version ? ` · الإصدار ${plan.version}` : ""}
       </p>
       {plan.subscribers?.onOlderVersions ? (
@@ -380,7 +378,7 @@ function CreatePlanForm({
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {Object.entries(LIMIT_LABELS).map(([key, label]) => (
           <label key={key} className={LIMIT_FIELD}>
-            <span>{label}</span>
+            <span>{label()}</span>
             <Input
               data-testid={`plan-create-limit-${key}`}
               value={draft.limits[key] ?? "0"}
@@ -399,16 +397,12 @@ function CreatePlanForm({
         onChange={(limits) => setDraft({ ...draft, limits })}
         testPrefix="plan-create-switch"
       />
-      {failure ? (
-        <Notice tone="danger" size="sm" className="mt-3" testId="plan-create-error">
+      <Notice tone="danger" size="sm" className="mt-3" testId="plan-create-error">
           {failure}
         </Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" size="sm" className="mt-3" testId="plan-create-success">
+      <Notice tone="success" size="sm" className="mt-3" testId="plan-create-success">
           {notice}
         </Notice>
-      ) : null}
       <Button
         data-testid="plan-create-submit"
         disabled={busy}
@@ -449,7 +443,7 @@ export function PlansManager() {
         </SectionLabel>
         <RefreshButton onClick={() => void load()} />
       </div>
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
       {plans === null && !failure ? (
         <LoadingLine />
       ) : null}

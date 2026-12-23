@@ -8,6 +8,7 @@ import { useState, useCallback, useEffect } from "react";
 import { type Service, api, type ServiceState, SERVICE_STATE_LABELS, stateTone } from "./shared";
 import { SelectField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 export function ServicesTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
   const [services, setServices] = useState<Service[] | null>(null);
@@ -39,7 +40,7 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
     }
   }
 
-  if (!services) return <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>;
+  if (!services) return <LoadingLine />;
   return (
     <div className="space-y-4" data-testid="services-tab">
       {services.map((service) => (

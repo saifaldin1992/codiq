@@ -156,9 +156,7 @@ export function PushBroadcastPanel({ storeSlug }: { storeSlug?: string }) {
           <Composer overview={overview} send={send} />
         </>
       ) : null}
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       <h3 className="text-sm font-bold text-codiq-text">{t("pushBroadcast.history")}</h3>
       {overview ? <History broadcasts={overview.broadcasts} /> : null}
     </Card>

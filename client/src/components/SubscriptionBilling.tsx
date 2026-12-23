@@ -8,9 +8,9 @@ import {
   PaymentForm,
   PaymentMethodField,
 } from "@/components/account/RecordPayment";
-import { accountText, iqd, type PaymentMethod } from "@/lib/account";
+import { accountText, type PaymentMethod } from "@/lib/account";
 import { Button } from "@/components/ui/button";
-import { dayFormat } from "@/lib/locale";
+import { dayFormat, iqd } from "@/lib/locale";
 import { Badge } from "@/components/ui/badge";
 import { SelectField, TextField } from "@/components/ui/field";
 

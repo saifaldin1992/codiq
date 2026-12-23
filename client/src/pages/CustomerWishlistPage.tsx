@@ -20,7 +20,7 @@ import { Notice } from "@/components/ui/notice";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { storefrontApi } from "@/lib/storefront-api";
 import type { WishlistItem } from "@/lib/storefront-rows";
-import { numberFormat as money } from "@/lib/locale";
+import { iqd } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 
 export default function CustomerWishlistPage() {
@@ -66,9 +66,7 @@ export default function CustomerWishlistPage() {
       <h1 className="flex items-center gap-2 text-lg font-black text-[var(--storefront-text)]">
         <Heart className="h-5 w-5" /> قائمة رغباتي
       </h1>
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {!items ? (
         <LoadingLine className="text-[var(--storefront-muted)]" />
       ) : null}
@@ -93,7 +91,7 @@ export default function CustomerWishlistPage() {
                   ) : null}
                 </Link>
                 <p className="mt-0.5 text-xs text-[var(--storefront-muted)]">
-                  {money.format(item.priceIqd)} د.ع ·{" "}
+                  {iqd(item.priceIqd)} ·{" "}
                   {item.inStock ? (
                     <span className="font-bold text-codiq-success">متوفر</span>
                   ) : (

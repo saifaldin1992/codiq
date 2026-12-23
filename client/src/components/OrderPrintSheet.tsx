@@ -19,6 +19,7 @@ import { Label, PickingList, type Sheet } from "@/components/order-print/documen
 import { Invoice } from "@/components/order-print/invoice";
 import { usePrintOnly } from "@/components/order-print/print-only";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 export type PrintKind = "label" | "invoice" | "picking";
 const KIND_LABELS: Record<PrintKind, string> = {
@@ -49,12 +50,11 @@ export function OrderPrintSheet({
     let alive = true;
     void (async () => {
       try {
-        const response = await fetch(
+        const body = await dashboardApi<Sheet>(
           `/api/merchant/stores/${encodeURIComponent(storeSlug)}/orders/print/sheet?ids=${encodeURIComponent(ids)}`,
-          { credentials: "same-origin" }
+          {},
+          "تعذر تجهيز الطباعة."
         );
-        const body = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(body?.error?.message ?? "تعذر تجهيز الطباعة.");
         if (alive) {
           setSheet(body);
           setFailure(null);
@@ -98,9 +98,7 @@ export function OrderPrintSheet({
           </div>
         </div>
 
-        {failure ? (
-          <Notice tone="danger" className="print:hidden">{failure}</Notice>
-        ) : null}
+        <Notice tone="danger" className="print:hidden">{failure}</Notice>
         {!sheet && !failure ? (
           <LoadingLine className="print:hidden">جارٍ التجهيز…</LoadingLine>
         ) : null}

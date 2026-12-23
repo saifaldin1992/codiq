@@ -21,6 +21,7 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyLine } from "@/components/ui/empty-state";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 type Forecast = {
   productId: string;
@@ -43,12 +44,11 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch(
+      const body = await dashboardApi<{ forecasts: Forecast[] }>(
         `/api/merchant/stores/${encodeURIComponent(storeSlug)}/inventory/forecast`,
-        { credentials: "same-origin" }
+        {},
+        "تعذر تحميل التوقعات."
       );
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? "تعذر تحميل التوقعات.");
       setForecasts(body.forecasts);
       setFailure(null);
     } catch (error) {
@@ -66,9 +66,7 @@ export function StockForecastPanel({ storeSlug }: { storeSlug: string }) {
         <RefreshButton iconOnly onClick={() => void load()} />
       </div>
 
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {!forecasts && !failure ? (
         <LoadingLine>جارٍ الحساب…</LoadingLine>
       ) : null}

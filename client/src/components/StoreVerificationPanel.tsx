@@ -15,6 +15,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
 import { TextAreaField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 type Evidence = {
   code: string;
@@ -58,12 +59,11 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch(
+      const body = await dashboardApi<{ verification: Verification }>(
         `/api/platform/stores/${encodeURIComponent(storeSlug)}/verification`,
-        { credentials: "same-origin" }
+        {},
+        "تعذر تحميل حالة التوثيق."
       );
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? "تعذر تحميل حالة التوثيق.");
       setState(body.verification);
       setNote(body.verification.note ?? "");
       setFailure(null);
@@ -78,20 +78,17 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
   async function decide(verified: boolean) {
     setBusy(true);
     try {
-      const response = await fetch(
+      const body = await dashboardApi<{ verification: Verification }>(
         `/api/platform/stores/${encodeURIComponent(storeSlug)}/verification`,
         {
           method: "PUT",
-          credentials: "same-origin",
-          headers: { "content-type": "application/json" },
           body: JSON.stringify({
             verified,
             ...(verified && note.trim() ? { note: note.trim() } : {}),
           }),
-        }
+        },
+        "تعذر حفظ القرار."
       );
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? "تعذر حفظ القرار.");
       setState(body.verification);
       setNote(body.verification.note ?? "");
       setFailure(null);
@@ -195,9 +192,7 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
         </span>
       </label>
 
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
 
       <div className="flex flex-wrap gap-2">
         {state.verified ? (

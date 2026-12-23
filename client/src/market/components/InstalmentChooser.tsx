@@ -7,8 +7,7 @@
 import { useState } from "react";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { accountCall } from "../market-shopper";
-import { iqd } from "../market-products";
-import { LOCALE } from "@/lib/locale";
+import { iqd, LOCALE } from "@/lib/locale";
 import { TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

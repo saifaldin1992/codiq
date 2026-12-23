@@ -101,6 +101,30 @@ assert.deepEqual(
   "the reload after a save is its own request"
 );
 
+// G-04: a read sent while a write is on its way may answer from before it; once the write has
+// ended, the reload does not join that read
+const waiting = [];
+sent = [];
+globalThis.fetch = (url, init) => {
+  sent.push(init?.method ?? "GET");
+  return new Promise((resolve) =>
+    waiting.push(() => resolve({ status: 200, ok: true, json: async () => ({}) }))
+  );
+};
+const saving = dashboardApi("/api/settings", { method: "PUT", body: "{}" });
+const during = dashboardApi("/api/settings");
+waiting[0]();
+await saving;
+const reload = dashboardApi("/api/settings");
+assert.deepEqual(sent, ["PUT", "GET", "GET"], "the reload after a save is sent, not shared");
+// …and that older read, when it answers, does not take the newer one's place away
+waiting[1]();
+await during;
+const joined = dashboardApi("/api/settings");
+assert.equal(sent.length, 3, "two reads after the save share one request");
+waiting[2]();
+await Promise.all([reload, joined]);
+
 // a read with its own abort signal is never shared: aborting it must not cancel another's
 heldServer();
 const controller = new AbortController();

@@ -8,7 +8,7 @@
 import type { Prisma } from "@prisma/client";
 import type { PlatformActor } from "../../auth/platform-permissions.js";
 import { HttpError } from "../../auth/auth.errors.js";
-import { prisma } from "../../db/prisma.js";
+import { dbForPlatformDesk } from "../../db/tenant-router.js";
 import { signalOutboxWork } from "../../jobs/outbox-signal.js";
 import { maskEmail } from "../../logging/redact.js";
 import { linkExpired } from "../../notifications/outbox/attempts.js";
@@ -34,7 +34,7 @@ const FAILED = {
 export async function failedMail(rawLimit: unknown, rawCursor: unknown, now = new Date()) {
   const limit = parseListLimit(rawLimit);
   const cursor = await readListCursor(FAILED_MAIL_KIND, rawCursor, {});
-  const rows = await prisma.notificationOutbox.findMany({
+  const rows = await dbForPlatformDesk().notificationOutbox.findMany({
     where: { AND: [FAILED, keysetWhere("createdAt", "desc", cursor)] },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit + 1,
@@ -62,7 +62,7 @@ export async function failedMail(rawLimit: unknown, rawCursor: unknown, now = ne
 
 /** Back to the queue as a new message with its old key. */
 async function requeue(actor: PlatformActor, ids: string[], label: string) {
-  const sent = await prisma.$transaction(async (tx) => {
+  const sent = await dbForPlatformDesk().$transaction(async (tx) => {
     const { count } = await tx.notificationOutbox.updateMany({
       where: { id: { in: ids }, ...FAILED },
       data: {
@@ -90,7 +90,7 @@ async function requeue(actor: PlatformActor, ids: string[], label: string) {
 
 export async function resendFailedMail(actor: PlatformActor, mailId: string) {
   const row = /^[0-9a-f-]{36}$/i.test(mailId)
-    ? await prisma.notificationOutbox.findUnique({ where: { id: mailId } })
+    ? await dbForPlatformDesk().notificationOutbox.findUnique({ where: { id: mailId } })
     : null;
   if (!row) throw new HttpError(404, "MAIL_NOT_FOUND", "الرسالة غير موجودة.");
   if (row.recipient === null || linkExpired(row, new Date()))
@@ -112,7 +112,7 @@ export async function resendRecentFailures(actor: PlatformActor) {
     recipient: { not: null },
     createdAt: { gte: new Date(now.valueOf() - RECENT_MS) },
   } satisfies Prisma.NotificationOutboxWhereInput;
-  const rows = await prisma.notificationOutbox.findMany({
+  const rows = await dbForPlatformDesk().notificationOutbox.findMany({
     where: recent,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: RESEND_LIMIT * 2,

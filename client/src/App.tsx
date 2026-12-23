@@ -2,7 +2,7 @@
  * Design reminder — codiq phase 2 uses a calm One UI dashboard shell; this file only defines
  * navigation routes.
  */
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { ToastHost } from "@/components/ui/toast-host";
 import { ConfirmHost } from "@/components/ui/confirm-dialog";
 import { RouteLoading } from "@/components/ui/skeleton";
@@ -13,6 +13,12 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import { DemoBanner, useDemoMode } from "./components/DemoBanner";
 import { useLocation } from "wouter";
+import { ConnectionBar } from "./components/ConnectionBar";
+import { ScrollKeeper } from "./components/ScrollKeeper";
+import { useRetries } from "./lib/connection";
+import { useDocumentTitle } from "@/lib/document-title";
+import { lazyPage } from "./lib/lazy-page";
+import { exchange } from "./lib/net";
 
 /**
  * ق-137: «اريد الصفحة التعريفية تفتح بسرعة لا تتأخر بالتحميل». Only Home —
@@ -26,28 +32,28 @@ import { useLocation } from "wouter";
  * - The fallback waits 300 ms before it shows (RouteLoading): a lazy chunk on a local or
  *   same-region connection resolves faster than that, and a slow phone sees the shape.
  */
-const MerchantDashboard = lazy(() => import("./pages/MerchantDashboard"));
-const OwnerDashboard = lazy(() => import("./pages/OwnerDashboard"));
-const StaffDashboard = lazy(() => import("./pages/StaffDashboard"));
-const PlatformStaffDashboard = lazy(() => import("./pages/PlatformStaffDashboard"));
-const TillPage = lazy(() => import("./pages/TillPage"));
-const DashboardLogin = lazy(() => import("./pages/DashboardLogin"));
-const DemoEntryPage = lazy(() => import("./pages/DemoEntryPage"));
-const UnsubscribePage = lazy(() => import("./pages/UnsubscribePage"));
-const LegalPage = lazy(() => import("./pages/LegalPage"));
-const StatusPage = lazy(() => import("./pages/StatusPage"));
+const MerchantDashboard = lazyPage(() => import("./pages/MerchantDashboard"));
+const OwnerDashboard = lazyPage(() => import("./pages/OwnerDashboard"));
+const StaffDashboard = lazyPage(() => import("./pages/StaffDashboard"));
+const PlatformStaffDashboard = lazyPage(() => import("./pages/PlatformStaffDashboard"));
+const TillPage = lazyPage(() => import("./pages/TillPage"));
+const DashboardLogin = lazyPage(() => import("./pages/DashboardLogin"));
+const DemoEntryPage = lazyPage(() => import("./pages/DemoEntryPage"));
+const UnsubscribePage = lazyPage(() => import("./pages/UnsubscribePage"));
+const LegalPage = lazyPage(() => import("./pages/LegalPage"));
+const StatusPage = lazyPage(() => import("./pages/StatusPage"));
 /* PR-1: lazy like every other non-landing surface — ق-137's budget is measured
    on the entry chunk, and account recovery must not be paid for by the
    marketing page every visitor loads. */
-const PasswordResetRequest = lazy(() => import("./pages/PasswordResetRequest"));
-const PasswordResetConsume = lazy(() => import("./pages/PasswordResetConsume"));
-const ConfirmEmailChange = lazy(() => import("./pages/ConfirmEmailChange"));
-const EngineeringArchitectureDashboard = lazy(
+const PasswordResetRequest = lazyPage(() => import("./pages/PasswordResetRequest"));
+const PasswordResetConsume = lazyPage(() => import("./pages/PasswordResetConsume"));
+const ConfirmEmailChange = lazyPage(() => import("./pages/ConfirmEmailChange"));
+const EngineeringArchitectureDashboard = lazyPage(
   () => import("./pages/EngineeringArchitectureDashboard")
 );
-const StorefrontWrapper = lazy(() => import("./pages/StorefrontWrapper"));
+const StorefrontWrapper = lazyPage(() => import("./pages/StorefrontWrapper"));
 /* Marketplace (docs/MARKETPLACE_PLAN.md): the shopper app, its own chunk. */
-const MarketApp = lazy(() => import("./market/MarketApp"));
+const MarketApp = lazyPage(() => import("./market/MarketApp"));
 
 /**
  * Phase 17: a store subdomain or custom domain lands directly in its storefront.
@@ -65,11 +71,11 @@ function useHostStorefrontRedirect() {
       (hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".workers.dev"))
     )
       return;
-    fetch(`/api/public/store-for-host?host=${encodeURIComponent(hostname)}`)
-      .then(async (response) => {
-        if (!response.ok) return;
-        const body = await response.json();
-        if (body?.slug) navigate(`/store/${encodeURIComponent(body.slug)}`, { replace: true });
+    const url = `/api/public/store-for-host?host=${encodeURIComponent(hostname)}`;
+    exchange<{ slug?: string } | null>(url)
+      .then(({ ok, payload }) => {
+        if (ok && payload?.slug)
+          navigate(`/store/${encodeURIComponent(payload.slug)}`, { replace: true });
       })
       .catch(() => undefined);
   }, [location, navigate]);
@@ -88,32 +94,10 @@ function HiddenInDemo({ children }: { children: React.ReactNode }) {
   return demo ? <NotFound /> : <>{children}</>;
 }
 
-/**
- * `index.html` now carries the PUBLIC marketing title, because `/` is the page
- * the world links to and nothing was updating `document.title` at all. The
- * dashboards are a different product surface, so this keeps their tab honest —
- * the marketing title stays the default for `/`, the storefront, and anything
- * unlisted (a storefront's own title belongs to the store, not to CODIQ).
- */
-const ROUTE_TITLES: [RegExp, string][] = [
-  [/^\/platform(\/|$)/, "Codiq — لوحة مالك المنصة"],
-  [/^\/merchant(\/|$)/, "Codiq — لوحة التاجر"],
-  [/^\/staff(\/|$)/, "Codiq — لوحة الموظف"],
-  [/^\/engineering(\/|$)/, "Codiq — لوحة الهندسة"],
-  [/^\/market(\/|$)/, "Codiq ماركت — كل المتاجر في مكان واحد"],
-];
-const DEFAULT_TITLE = "Codiq — منصة المتاجر الإلكترونية بالدفع عند الاستلام في العراق";
-
-function useDocumentTitle() {
-  const [location] = useLocation();
-  useEffect(() => {
-    document.title = ROUTE_TITLES.find(([pattern]) => pattern.test(location))?.[1] ?? DEFAULT_TITLE;
-  }, [location]);
-}
-
 function Router() {
   useHostStorefrontRedirect();
   useDocumentTitle();
+  const retries = useRetries();
   return (
     <>
       {/* P27-7: the demo banner is mounted ONCE, above the route table, so EVERY
@@ -126,7 +110,7 @@ function Router() {
         environment, so this is a no-op in staging and production. */}
       <DemoBanner />
       <Suspense fallback={<RouteLoading />}>
-        <Switch>
+        <Switch key={retries}>
           <Route path={"/"} component={Home} />
           {/* PG-3: reached from a link in an email — no session, and never inside a store shell. */}
           <Route path={"/unsubscribe/:token"} component={UnsubscribePage} />
@@ -294,6 +278,8 @@ function App() {
       <ThemeProvider>
         <ToastHost />
         <ConfirmHost />
+        <ConnectionBar />
+        <ScrollKeeper />
         <Router />
       </ThemeProvider>
     </ErrorBoundary>

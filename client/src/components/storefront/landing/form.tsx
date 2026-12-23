@@ -151,9 +151,7 @@ export function LandingOrderForm(props: Props) {
       <Totals items={props.unitPriceIqd * props.quantity} fee={fee} />
       <DeliveryWindow days={area?.days} />
       <p className="text-xs text-[var(--storefront-muted)]">{t("landing.form.alone")}</p>
-      {error ? (
-        <Notice tone="danger">{error}</Notice>
-      ) : null}
+      <Notice tone="danger">{error}</Notice>
       <Button
         type="submit"
         data-testid="landing-submit"

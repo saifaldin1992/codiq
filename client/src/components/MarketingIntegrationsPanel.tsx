@@ -126,12 +126,8 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
 
   return (
     <div className="max-w-[860px] space-y-5">
-      {failure ? (
-        <Notice tone="danger" testId="integrations-error">{failure}</Notice>
-      ) : null}
-      {message ? (
-        <Notice tone="success" testId="integrations-notice">{message}</Notice>
-      ) : null}
+      <Notice tone="danger" testId="integrations-error">{failure}</Notice>
+      <Notice tone="success" testId="integrations-notice">{message}</Notice>
       <Card as="form" look="xl" onSubmit={save} className="space-y-5">
         <div className="flex items-center gap-3">
           <IconTile icon={Megaphone} />

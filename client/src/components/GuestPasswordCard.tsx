@@ -79,9 +79,7 @@ export function GuestPasswordCard() {
           {busy ? "جارٍ الحفظ…" : "إنشاء كلمة مرور"}
         </Button>
       </div>
-      {error ? (
-        <Notice tone="danger" size="sm" className="mt-2">{error}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" className="mt-2">{error}</Notice>
     </form>
   );
 }

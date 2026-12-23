@@ -18,6 +18,7 @@ import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SelectField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 const EMPTY = { email: "", displayName: "", temporaryPassword: "" };
 const ROW = "flex flex-wrap items-center gap-3";
@@ -62,19 +63,8 @@ function ErrorLine({ text }: { text: string | null }) {
   return text ? <Notice tone="danger" className="sm:col-span-2">{text}</Notice> : null;
 }
 
-async function call(path: string, init: RequestInit = {}) {
-  const response = await fetch(`/api/merchant/team${path}`, {
-    credentials: "same-origin",
-    ...init,
-    headers: init.body ? { "content-type": "application/json" } : undefined,
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) {
-    const message = body?.error?.message ?? "تعذّر إتمام الطلب. حاول مرّة أخرى.";
-    throw Object.assign(new Error(message), { code: String(body?.error?.code ?? "") });
-  }
-  return body;
-}
+const call = (path: string, init?: RequestInit) =>
+  dashboardApi<{ members: Member[] }>(`/api/merchant/team${path}`, init);
 
 function AddButton({ busy }: { busy: boolean }) {
   return (

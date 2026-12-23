@@ -92,9 +92,9 @@ export function LandingCard({ settings, base, onSaved }: CardProps) {
     >
       <ModePicker shown={pending ?? current} busy={busy} choose={choose} />
       {pending ? <GuestConsent busy={busy} onEnable={() => void enableWithGuest()} /> : null}
-      {error ? (
-        <Notice tone="danger" size="sm" className="mt-2">{error}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" className="mt-2">
+        {error}
+      </Notice>
     </SettingsCard>
   );
 }

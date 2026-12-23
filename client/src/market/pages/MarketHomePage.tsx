@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { marketGet } from "../market-api";
 import { useShopper } from "../market-shopper";
-import { CampaignCards } from "./MarketCampaignPage";
+import { CampaignCards } from "../components/CampaignCards";
 import { useMarketLocation } from "../market-location";
 import { marketStoresUrl } from "../use-market-stores";
 import { queryString } from "../use-market-list";
@@ -25,6 +25,7 @@ import { MallLogos } from "../components/MallLogos";
 import { quietPosition, type LatLng } from "../market-geo";
 import { Card } from "@/components/ui/card";
 import { MapDoors } from "@/market/components/MapDoors";
+import { num } from "@/lib/locale";
 
 type Collection = {
   slug: string;
@@ -83,8 +84,7 @@ export function MarketHomePage() {
   return (
     <div className="space-y-6 [&>[data-waiting]~*]:hidden" data-testid="market-home">
       <CampaignCards />
-      {sections && !hasHero ? <Welcome /> : null}
-      {failure ? <Welcome /> : null}
+      {failure || (sections && !hasHero) ? <Welcome /> : null}
       {sections?.map((section) => {
         const all = (href: string) => (
           <Link href={href} className="text-xs font-bold text-codiq-accent">
@@ -188,9 +188,9 @@ export function MarketHomePage() {
                       </p>
                       <p className="text-[11px] text-codiq-text-muted">
                         {collection.headlineDiscountPercent
-                          ? `خصومات لحدّ ${collection.headlineDiscountPercent.toLocaleString("ar-IQ")}% · `
+                          ? `خصومات لحدّ ${num(collection.headlineDiscountPercent)}% · `
                           : ""}
-                        {collection.products.toLocaleString("ar-IQ")} منتج
+                        {num(collection.products)} منتج
                       </p>
                     </Card>
                   ))}
@@ -215,7 +215,7 @@ export function MarketHomePage() {
                       </p>
                       <MallLogos logos={mall.logos} />
                       <p className="text-[11px] text-codiq-text-muted">
-                        {mall.stores.toLocaleString("ar-IQ")} متجر
+                        {num(mall.stores)} متجر
                       </p>
                     </Card>
                   ))}

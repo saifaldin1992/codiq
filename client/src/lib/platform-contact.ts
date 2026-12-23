@@ -12,6 +12,7 @@
  * with before the owner sets his own (ق-364), so the two cannot disagree.
  */
 import { PLATFORM_CONTACT_DEFAULTS } from "@shared/platform/contact";
+import { optional } from "@/lib/net";
 
 export type PlatformContact = {
   email: string;
@@ -53,19 +54,9 @@ export function whatsappLink(whatsapp: string): string {
  * error to report to a visitor — it is simply nothing to reconcile.
  */
 export async function fetchPlatformContact(): Promise<PlatformContact | null> {
-  try {
-    const response = await fetch("/api/public/contact");
-    if (!response.ok) return null;
-    const body = await response.json();
-    const contact = body?.contact;
-    if (
-      typeof contact?.email !== "string" ||
-      typeof contact?.phone !== "string" ||
-      typeof contact?.whatsapp !== "string"
-    )
-      return null;
-    return { email: contact.email, phone: contact.phone, whatsapp: contact.whatsapp };
-  } catch {
+  const body = await optional<{ contact?: Partial<PlatformContact> }>("/api/public/contact");
+  const { email, phone, whatsapp } = body?.contact ?? {};
+  if (typeof email !== "string" || typeof phone !== "string" || typeof whatsapp !== "string")
     return null;
-  }
+  return { email, phone, whatsapp };
 }

@@ -58,9 +58,7 @@ export function StoreBundlesManager({ storeSlug }: { storeSlug: string }) {
   return (
     <Card as="section" look="lg line" data-testid="store-bundles" className="space-y-4">
       <BundlesHeader onNew={editing === null ? () => setEditing("new") : null} />
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {editing !== null ? (
         <BundleEditor
           key={editing === "new" ? "new" : editing.id}

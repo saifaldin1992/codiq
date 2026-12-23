@@ -8,6 +8,7 @@
  */
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 export type PendingInvitation = {
   storeName: string;
@@ -26,15 +27,12 @@ async function sendAnswer(
   invitation: PendingInvitation,
   decision: "accept" | "decline"
 ): Promise<string | null> {
-  const response = await fetch(invitation.endpoint, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...invitation.body, invitation: decision }),
-  });
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(payload?.error?.message ?? "تعذّر إرسال ردّك.");
-  return payload?.declined ? null : String(payload?.redirectTo ?? "");
+  const answer = await dashboardApi<{ declined?: boolean; redirectTo?: string } | null>(
+    invitation.endpoint,
+    { method: "POST", body: JSON.stringify({ ...invitation.body, invitation: decision }) },
+    "تعذّر إرسال ردّك."
+  );
+  return answer?.declined ? null : String(answer?.redirectTo ?? "");
 }
 
 export function StaffInvitationAnswer({

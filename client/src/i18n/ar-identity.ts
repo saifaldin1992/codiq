@@ -1,6 +1,5 @@
 /** Ideas study ل-6 (ق-289) — identity verification: the merchant's card and the owner's screen. */
 export const arIdentity = {
-  identity: "توثيق الهويّة",
   "identity.title": "توثيق هويّة المتجر",
   "identity.intro":
     "التوثيق شرط للبقاء في السوق، وهو غير شارة «موثّق» التي تأتي من أداء المتجر. موقعك الخاصّ لا يتأثّر به.",

@@ -42,14 +42,25 @@ const entryKeys = Object.keys(manifest).filter((k) => manifest[k].isEntry);
 const fromEntry = new Set();
 for (const key of entryKeys) closure(key, fromEntry);
 
-const storefrontKey = Object.keys(manifest).find((k) => /StorefrontWrapper/.test(k));
-if (!storefrontKey) fail("no StorefrontWrapper chunk in the manifest — the layout changed");
+/** The chunk a page of App.tsx became: its own file, or a shared one named after it. */
+const chunkOf = (page) =>
+  Object.keys(manifest).find((key) => {
+    const { file } = manifest[key];
+    return file.endsWith(".js") && file.includes(`/${page}-`);
+  });
+const gzipped = (keys) =>
+  keys.reduce(
+    (sum, k) => sum + gzipSync(readFileSync(join(publicDir, manifest[k].file))).length,
+    0
+  );
+const beyondEntry = (page) => {
+  const key = chunkOf(page);
+  if (!key) fail(`no ${page} chunk in the manifest — the layout changed`);
+  return Array.from(closure(key, new Set())).filter((k) => !fromEntry.has(k));
+};
 
-const extra = [...closure(storefrontKey, new Set())].filter((k) => !fromEntry.has(k));
-const bytes = extra.reduce(
-  (sum, k) => sum + gzipSync(readFileSync(join(publicDir, manifest[k].file))).length,
-  0
-);
+const extra = beyondEntry("StorefrontWrapper");
+const bytes = gzipped(extra);
 const max = budget.storefrontFirstLoadGzipMax;
 const report = `storefront first load gzip: ${bytes.toLocaleString()} B (budget ${max.toLocaleString()} B) over ${extra.length} chunks`;
 if (bytes > max) {
@@ -58,3 +69,13 @@ if (bytes > max) {
   );
 }
 console.log(`storefront budget OK — ${report}`);
+
+// ق-446: every surface's first page, the entry included. A screen behind the menu comes with
+// `lazyScreen` (lib/lazy-page.tsx), and a surface's words with its own i18n/for-*.ts.
+const entry = gzipped(Array.from(fromEntry));
+for (const [page, most] of Object.entries(budget.firstPageGzipMax)) {
+  const total = entry + gzipped(beyondEntry(page));
+  const line = `${page} first page gzip: ${total.toLocaleString()} B (budget ${most.toLocaleString()} B)`;
+  if (total > most) fail(`${line}\nLoad what a click opens with lazyScreen(), not a plain import.`);
+  console.log(line);
+}

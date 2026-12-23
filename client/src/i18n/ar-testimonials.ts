@@ -1,6 +1,5 @@
 /** Ideas study ع-13 — the owner's screen for the landing page's testimonials. */
 export const arTestimonials = {
-  testimonials: "شهادات التجّار",
   "testimonials.title": "شهادات التجّار في الصفحة التعريفيّة",
   "testimonials.intro":
     "اكتب ما قاله تجّار حقيقيّون. لا يظهر في الصفحة إلّا المنشور، وإن لم يُنشر شيء لا يظهر القسم أبداً.",

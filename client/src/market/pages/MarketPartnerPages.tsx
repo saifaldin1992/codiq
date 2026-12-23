@@ -12,9 +12,8 @@ import { useLocation, useSearch } from "wouter";
 import { CircleAlert, ExternalLink, Link2, LoaderCircle, Wallet } from "lucide-react";
 import { accountCall, setShopper } from "../market-shopper";
 import { refreshCart } from "../market-cart";
-import { iqd } from "../market-products";
 import type { Shopper } from "../market-shopper";
-import { LOCALE } from "@/lib/locale";
+import { iqd, LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
@@ -168,7 +167,8 @@ export function PartnerPayButton({
   useEffect(() => {
     if (!link) return;
     const timer = window.setInterval(() => {
-      void accountCall<{ link: LinkStatus }>(`/api/market/partner-links/${link.linkId}`)
+      const url = `/api/market/partner-links/${link.linkId}`;
+      void accountCall<{ link: LinkStatus }>(url, { background: true })
         .then(async (body) => {
           setState(body.link);
           if (body.link.status === "used" && body.link.orderId) {
@@ -250,9 +250,7 @@ export function PartnerPayButton({
           {(state?.refusal && REFUSALS[state.refusal]) ?? "لم يكتمل الدفع عبر التطبيق."}
         </p>
       ) : null}
-      {failure ? (
-        <Notice tone="danger" size="sm">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm">{failure}</Notice>
     </div>
   );
 }

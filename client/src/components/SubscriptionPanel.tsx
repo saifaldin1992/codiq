@@ -10,10 +10,12 @@ import { RefreshButton } from "@/components/RefreshButton";
 import { RenewalTerms, type Renewal } from "@/components/account/RenewalTerms";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
-import { LOCALE, numberFormat as money } from "@/lib/locale";
+import { iqd, LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
+import { dashboardApi } from "@/lib/dashboard-api";
+import { optional } from "@/lib/net";
 
 type Entitlement = { feature: string; label: string; limit: number; used: number };
 type View = {
@@ -36,21 +38,15 @@ export function SubscriptionPanel() {
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch("/api/merchant/subscription", { credentials: "same-origin" });
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
-      setView(body);
+      setView(await dashboardApi<View>("/api/merchant/subscription"));
       setFailure(null);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
       setView(null);
     }
-    try {
-      const response = await fetch("/api/public/plans", { credentials: "same-origin" });
-      if (response.ok) setPlans(((await response.json())?.plans ?? []) as PublicPlan[]);
-    } catch {
-      // The plan list is auxiliary; the panel stays functional without it.
-    }
+    // The plan list is auxiliary; the panel stays functional without it.
+    const list = await optional<{ plans: PublicPlan[] }>("/api/public/plans");
+    if (list) setPlans(list.plans ?? []);
   }, []);
   useEffect(() => {
     void load();
@@ -61,14 +57,10 @@ export function SubscriptionPanel() {
     setRequestNotice(null);
     setRequestFailure(null);
     try {
-      const response = await fetch("/api/merchant/subscription/upgrade-request", {
+      await dashboardApi("/api/merchant/subscription/upgrade-request", {
         method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({ planCode }),
       });
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
       setRequestNotice("أُرسل طلبك وسيراجعه فريق المنصة.");
     } catch (error) {
       setRequestFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
@@ -84,9 +76,7 @@ export function SubscriptionPanel() {
           <SectionLabel icon={Gauge}>اشتراكك واستهلاكك الفعلي</SectionLabel>
           <RefreshButton onClick={() => void load()} />
         </div>
-        {failure ? (
-          <Notice tone="danger">{failure}</Notice>
-        ) : null}
+        <Notice tone="danger">{failure}</Notice>
         {view === null && !failure ? (
           <LoadingLine />
         ) : null}
@@ -123,7 +113,7 @@ export function SubscriptionPanel() {
                     <p className="text-xs text-codiq-text-secondary">
                       {view.plan.monthlyPriceIqd === 0
                         ? "مجانية"
-                        : `${money.format(view.plan.monthlyPriceIqd)} د.ع شهرياً`}
+                        : `${iqd(view.plan.monthlyPriceIqd)} شهرياً`}
                       {view.plan.version ? (
                         <span data-testid="subscription-plan-version">
                           {" "}
@@ -168,16 +158,12 @@ export function SubscriptionPanel() {
                       </Button>
                     ))}
                 </div>
-                {requestNotice ? (
-                  <Notice tone="success" size="sm" className="mt-3" testId="upgrade-request-notice">
+                <Notice tone="success" size="sm" className="mt-3" testId="upgrade-request-notice">
                     {requestNotice}
                   </Notice>
-                ) : null}
-                {requestFailure ? (
-                  <Notice tone="danger" size="sm" className="mt-3" testId="upgrade-request-error">
+                <Notice tone="danger" size="sm" className="mt-3" testId="upgrade-request-error">
                     {requestFailure}
                   </Notice>
-                ) : null}
               </div>
             ) : null}
             <div className="space-y-4">

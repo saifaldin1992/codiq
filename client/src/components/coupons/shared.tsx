@@ -3,7 +3,7 @@
  * CouponsManager.tsx re-exports what it always exported.
  */
 import { baghdadDayOf, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
-import { LOCALE } from "@/lib/locale";
+import { iqd, LOCALE } from "@/lib/locale";
 
 export type CouponKind = "percent" | "fixed" | "free_shipping";
 export const COUPON_KINDS: CouponKind[] = ["percent", "fixed", "free_shipping"];
@@ -128,6 +128,6 @@ export function Field({ label, children }: { label: string; children: React.Reac
 
 export function couponValueLabel(coupon: Coupon) {
   if (coupon.kind === "percent") return `خصم ${coupon.percentOff}%`;
-  if (coupon.kind === "fixed") return `خصم ${money.format(coupon.amountOffIqd ?? 0)} د.ع`;
+  if (coupon.kind === "fixed") return `خصم ${iqd(coupon.amountOffIqd ?? 0)}`;
   return "شحن مجاني";
 }

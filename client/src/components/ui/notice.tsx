@@ -3,6 +3,9 @@
  * copied into some 140 places, and nearly all of them were silent to a screen reader. Here a
  * refusal is announced at once (`alert`) and the rest politely (`status`), by construction.
  *
+ * With nothing to say it draws nothing: `<Notice tone="danger">{failure}</Notice>` is the whole of
+ * it, no condition around it.
+ *
  * `size="sm"` is the market's and the small cards'; `icon` is for a line about one thing
  * (delivery). `className` places it (margins, columns): colours and shape are not the caller's.
  */
@@ -24,6 +27,7 @@ export function Notice(props: {
   className?: string;
   testId?: string;
 }) {
+  if (!props.children) return null;
   const Icon = props.icon ?? (props.tone === "success" ? CircleCheck : CircleAlert);
   const look = `${SIZES[props.size ?? "md"]} ${TONES[props.tone]} ${props.className ?? ""}`;
   return (

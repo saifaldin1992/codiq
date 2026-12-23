@@ -3,77 +3,25 @@
  * camera button beside every search box); the server measures it and answers
  * the products that look like it, each with how close. The photo is not kept.
  */
-import { useEffect, useRef, useState } from "react";
-import { useSearch } from "wouter";
+import { useEffect, useState } from "react";
 import { Camera, ImageOff, LoaderCircle, RefreshCcw } from "lucide-react";
-import { MarketApiError } from "../market-api";
-import type { MarketProductCard } from "../market-products";
-import { ProductCard } from "../components/ProductCard";
-import { MarketEmptyState } from "../MarketEmptyState";
-import { takePendingPhoto } from "../market-photo";
-import { LOCALE } from "@/lib/locale";
+import { useSearch } from "wouter";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { LOCALE } from "@/lib/locale";
+import { PhotoPickerButton } from "../components/PhotoPickerButton";
+import { ProductCard } from "../components/ProductCard";
+import { takePendingPhoto } from "../market-photo";
+import type { MarketProductCard } from "../market-products";
+import { accountCall } from "../market-shopper";
+import { MarketEmptyState } from "../MarketEmptyState";
 
 type Result = MarketProductCard & { similarity: number };
 
 async function searchPhoto(file: File): Promise<Result[]> {
   const form = new FormData();
   form.append("image", file, file.name || "photo.jpg");
-  const response = await fetch("/api/market/search/image", {
-    method: "POST",
-    body: form,
-    credentials: "include",
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new MarketApiError(
-      body?.error?.message ?? "تعذّر البحث بالصورة.",
-      response.status,
-      body?.error?.code
-    );
-  return body.products as Result[];
-}
-
-export function PhotoPickerButton({
-  onPick,
-  className,
-  testId = "market-photo-search",
-}: {
-  onPick: (file: File) => void;
-  className?: string;
-  testId?: string;
-}) {
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        type="button"
-        onClick={() => input.current?.click()}
-        aria-label="البحث بالصورة"
-        className={cn("text-codiq-accent", className)}
-        data-testid={testId}
-      >
-        <Camera className="h-5 w-5" />
-      </Button>
-      <input
-        ref={input}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        capture="environment"
-        className="hidden"
-        data-testid={`${testId}-file`}
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = "";
-          if (file) onPick(file);
-        }}
-      />
-    </>
-  );
+  const url = "/api/market/search/image";
+  return (await accountCall<{ products: Result[] }>(url, { method: "POST", body: form })).products;
 }
 
 export function MarketImageSearchPage() {

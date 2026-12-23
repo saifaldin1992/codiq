@@ -10,8 +10,8 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Link } from "wouter";
 import { CircleAlert, CircleCheck, LoaderCircle, Minus, Plus, ShoppingBag } from "lucide-react";
-import { iqd, type MarketProductDetail } from "../market-products";
-import { LOCALE } from "@/lib/locale";
+import { type MarketProductDetail } from "../market-products";
+import { iqd, LOCALE } from "@/lib/locale";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 

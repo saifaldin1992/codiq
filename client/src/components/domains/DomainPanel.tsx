@@ -81,9 +81,7 @@ export function DomainPanel({ storeSlug }: { storeSlug?: string }) {
         <Globe className="h-5 w-5 text-codiq-accent" /> {t("domains.title")}
       </h2>
       <p className="text-sm leading-6 text-codiq-text-secondary">{t("domains.intro")}</p>
-      {hooks.failure ? (
-        <Notice tone="danger">{hooks.failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{hooks.failure}</Notice>
       {overview && !overview.configured && !overview.domain ? (
         <p className="text-sm text-codiq-text-muted">{t("domains.notConfigured")}</p>
       ) : null}

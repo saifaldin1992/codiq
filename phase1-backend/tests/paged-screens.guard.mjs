@@ -32,12 +32,20 @@ const INTENTIONAL_FIRST_PAGE = new Map([
     "«سجل آخر الإشعارات» — the screen promises the latest 25, not the history",
   ],
   [
-    "client/src/components/PlatformMarketContentPanel.tsx",
-    "the product and store pickers show the top ten matches of what the owner typed",
+    "client/src/components/market-content/CollectionsTab.tsx",
+    "the product picker shows the top ten matches of what the owner typed",
+  ],
+  [
+    "client/src/components/market-content/MallsTab.tsx",
+    "the store picker shows the top ten matches of what the owner typed",
   ],
   [
     "client/src/components/order-workspace/product-filter.tsx",
     "ع-2's product filter shows the top eight catalog matches of what the merchant typed",
+  ],
+  [
+    "client/src/market/components/MessageButtons.tsx",
+    "the header's «الرسائل» reads the unread count beside page one, and lists no conversation",
   ],
 ]);
 

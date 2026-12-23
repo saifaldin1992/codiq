@@ -43,8 +43,10 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { PriceDeviationsCard } from "./PosPriceDeviationsCard";
-import { count, formatWhen, readError, ReviewedButton, useReviewQueue } from "./pos-review-queue";
+import { count, formatWhen, ReviewedButton, useReviewQueue } from "./pos-review-queue";
 import { Badge } from "@/components/ui/badge";
+import { dashboardApi } from "@/lib/dashboard-api";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type PosDevice = {
   id: string;
@@ -128,10 +130,8 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch(`${base}/devices`, { credentials: "same-origin" });
-      if (!response.ok) throw new Error(await readError(response));
-      const body = await response.json();
-      setDevices((body.devices ?? []) as PosDevice[]);
+      const body = await dashboardApi<{ devices?: PosDevice[] }>(`${base}/devices`);
+      setDevices(body.devices ?? []);
       setFailure(null);
     } catch (error) {
       setDevices(null);
@@ -149,14 +149,10 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
     setFailure(null);
     setPaired(null);
     try {
-      const response = await fetch(`${base}/devices`, {
+      const body = await dashboardApi<{ device: PosDevice }>(`${base}/devices`, {
         method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({ label: label.trim() }),
       });
-      if (!response.ok) throw new Error(await readError(response));
-      const body = await response.json();
       setPaired({ label: body.device.label, deviceShort: body.device.deviceShort });
       setLabel("");
       await load();
@@ -184,11 +180,9 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
     setBusy(deviceId);
     setFailure(null);
     try {
-      const response = await fetch(`${base}/devices/${encodeURIComponent(deviceId)}/revoke`, {
+      await dashboardApi(`${base}/devices/${encodeURIComponent(deviceId)}/revoke`, {
         method: "POST",
-        credentials: "same-origin",
       });
-      if (!response.ok) throw new Error(await readError(response));
       await load();
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
@@ -208,9 +202,7 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
         فتعرف دائماً أي كاشير باع ماذا.
       </p>
 
-      {failure && (
-        <Notice tone="danger" className="mb-5" testId="pos-devices-error">{failure}</Notice>
-      )}
+      <Notice tone="danger" className="mb-5" testId="pos-devices-error">{failure}</Notice>
 
       {paired && (
         <div
@@ -260,7 +252,7 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
       </form>
 
       {devices === null ? (
-        !failure && <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+        !failure && <LoadingLine />
       ) : devices.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">
           لا أجهزة بعد — اربط أول كاشير من النموذج أعلاه.
@@ -357,12 +349,10 @@ function ShortfallsCard({ storeSlug }: { storeSlug: string }) {
         كمُراجَع.
       </p>
 
-      {failure && (
-        <Notice tone="danger" className="mb-5" testId="pos-shortfalls-error">{failure}</Notice>
-      )}
+      <Notice tone="danger" className="mb-5" testId="pos-shortfalls-error">{failure}</Notice>
 
       {shortfalls === null ? (
-        !failure && <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+        !failure && <LoadingLine />
       ) : shortfalls.length === 0 ? (
         <p data-testid="pos-shortfalls-empty" className="text-sm text-codiq-text-muted">
           لا فروقات — المخزون والرفّ متطابقان.

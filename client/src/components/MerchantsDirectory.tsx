@@ -183,8 +183,8 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
           className="pr-9 pl-3"
         />
       </div>
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
-      {notice ? <Notice tone="success">{notice}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
+      <Notice tone="success">{notice}</Notice>
       {merchants === null && !failure ? <LoadingLine /> : null}
       {merchants !== null && filtered.length === 0 ? (
         <EmptyLine>لا يوجد تجار مطابقون.</EmptyLine>

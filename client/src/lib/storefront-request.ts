@@ -4,6 +4,7 @@
  * request-dedupe.ts); storefront-api.ts re-exports both names, so no caller changes.
  */
 import { t } from "@/i18n";
+import { ConnectionError, exchange, type RequestOptions } from "./net";
 import { onceInFlight } from "./request-dedupe";
 import type { ApiErrorCode } from "./storefront-error-codes";
 
@@ -21,40 +22,38 @@ export class StorefrontApiError extends Error {
   }
 }
 
-export function storefrontRequest<T>(url: string, init?: RequestInit): Promise<T> {
+export function storefrontRequest<T>(url: string, init?: RequestOptions): Promise<T> {
   return onceInFlight(url, init, () => sendStorefront<T>(url, init));
 }
 
-async function sendStorefront<T>(url: string, init?: RequestInit): Promise<T> {
-  let response: Response;
-  try {
-    // JSON content type applies to string bodies only — a FormData body (the
-    // prescription upload) must keep its browser-set multipart boundary.
-    response = await fetch(url, {
-      credentials: "same-origin",
-      ...init,
-      headers: {
-        ...(typeof init?.body === "string" ? { "content-type": "application/json" } : {}),
-        ...(init?.headers ?? {}),
-      },
-    });
-  } catch {
-    throw new StorefrontApiError(0, "UNKNOWN", t("storefront.request.offline"));
-  }
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) {
-    const error =
-      payload && typeof payload === "object" && "error" in payload
-        ? (payload as { error?: { code?: string; message?: string } & Record<string, unknown> })
-            .error
-        : undefined;
-    const { code, message, requestId: _requestId, ...details } = error ?? {};
-    throw new StorefrontApiError(
-      response.status,
-      (code as ApiErrorCode) ?? "UNKNOWN",
-      message ?? t("storefront.request.failed"),
-      details
-    );
-  }
-  return payload as T;
+async function sendStorefront<T>(url: string, init?: RequestOptions): Promise<T> {
+  // JSON content type applies to string bodies only — a FormData body (the
+  // prescription upload) must keep its browser-set multipart boundary.
+  const { ok, status, payload } = await exchange<T>(url, {
+    ...init,
+    headers: {
+      ...(typeof init?.body === "string" ? { "content-type": "application/json" } : {}),
+      ...(init?.headers ?? {}),
+    },
+  }).catch((error: unknown) => {
+    if (!(error instanceof ConnectionError)) throw error;
+    throw new StorefrontApiError(0, "UNKNOWN", error.message);
+  });
+  if (ok) return payload;
+  const {
+    code,
+    message,
+    requestId: _requestId,
+    ...details
+  } = ((payload as Refused)?.error ?? {}) as { code?: string; message?: string } & Record<
+    string,
+    unknown
+  >;
+  throw new StorefrontApiError(
+    status,
+    (code as ApiErrorCode) ?? "UNKNOWN",
+    message ?? t("storefront.request.failed"),
+    details
+  );
 }
+type Refused = { error?: object } | null;

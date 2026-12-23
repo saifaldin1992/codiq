@@ -1,9 +1,8 @@
 /** ق-408, ق-413 — the cash each company holds for the merchant now, whenever the order was. */
 import { HandCoins } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { iqd } from "@/lib/account";
 import { cashText as say } from "@/lib/delivery-cash";
-import { dayFormat } from "@/lib/locale";
+import { dayFormat, iqd } from "@/lib/locale";
 import type { CourierHolding } from "./types";
 
 export function CourierHoldings({ rows, totalIqd }: { rows: CourierHolding[]; totalIqd: number }) {

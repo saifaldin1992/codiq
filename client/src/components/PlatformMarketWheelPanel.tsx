@@ -13,6 +13,7 @@ import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
+import { dayTime, iqd, num } from "@/lib/locale";
 
 type Prize = {
   id: string;
@@ -139,12 +140,8 @@ export function PlatformMarketWheelPanel() {
   if (!wheels) return <LoadingSkeleton />;
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-wheel">
-      {failure ? (
-        <Notice tone="danger" testId="market-wheel-admin-error">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="market-wheel-admin-notice">{notice}</Notice>
-      ) : null}
+      <Notice tone="danger" testId="market-wheel-admin-error">{failure}</Notice>
+      <Notice tone="success" testId="market-wheel-admin-notice">{notice}</Notice>
       <Card as="section" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-codiq-text-secondary">
@@ -195,17 +192,15 @@ export function PlatformMarketWheelPanel() {
                 className="text-sm font-semibold text-codiq-text"
                 data-testid="wheel-report"
               >
-                {report.spins.toLocaleString("ar-IQ")} لفّة ·{" "}
-                {Object.values(report.wins)
-                  .reduce((sum, count) => sum + count, 0)
-                  .toLocaleString("ar-IQ")}{" "}
-                فوز ({(report.wins.pending ?? 0).toLocaleString("ar-IQ")} بانتظار الاستلام،{" "}
-                {(report.wins.shipping ?? 0).toLocaleString("ar-IQ")} بالطريق)
+                {num(report.spins)} لفّة ·{" "}
+                {num(Object.values(report.wins).reduce((sum, count) => sum + count, 0))}{" "}
+                فوز ({num(report.wins.pending ?? 0)} بانتظار الاستلام،{" "}
+                {num(report.wins.shipping ?? 0)} بالطريق)
               </p>
             ) : null}
             <p className="text-xs text-codiq-text-muted">
               لفّات يوميّة {wheel.dailyFreeSpins} · لفّة إضافيّة لكلّ{" "}
-              {wheel.iqdPerExtraSpin.toLocaleString("ar-IQ")} د.ع (حتّى{" "}
+              {iqd(wheel.iqdPerExtraSpin)} (حتّى{" "}
               {wheel.maxExtraSpinsPerOrder} للطلب) · أقصى فوز {wheel.maxWinsPerShopper} · مهلة
               الاستلام {wheel.claimDays} يوم
             </p>
@@ -467,7 +462,7 @@ export function PlatformMarketWheelPanel() {
               <ul className="text-xs text-codiq-text-secondary">
                 {support.spins.map((row) => (
                   <li key={row.id}>
-                    {new Date(row.at).toLocaleString("ar-IQ")} — {row.prizeLabel}
+                    {dayTime(row.at)} — {row.prizeLabel}
                   </li>
                 ))}
               </ul>

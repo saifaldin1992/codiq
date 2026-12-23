@@ -8,9 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { askConfirm } from "@/components/ui/confirm-dialog";
-import { iqd } from "@/lib/account";
 import { cashText as say } from "@/lib/delivery-cash";
-import { dayFormat, numberFormat } from "@/lib/locale";
+import { dayFormat, iqd, numberFormat } from "@/lib/locale";
 import type { CashOutcome, OutstandingRow } from "./types";
 
 function ParcelRow(props: { row: OutstandingRow; checked: boolean; onToggle: () => void }) {

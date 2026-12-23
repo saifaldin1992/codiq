@@ -27,7 +27,7 @@
  * Run: pnpm storefront:guard
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = new URL("../../", import.meta.url);
@@ -35,13 +35,14 @@ const read = (file) => readFileSync(fileURLToPath(new URL(file, repoRoot)), "utf
 
 const schema = read("phase1-backend/src/http/schemas/storefront-config.schema.ts");
 const service = read("phase1-backend/src/services/storefront-config.service.ts");
+const folder = (path) =>
+  readdirSync(fileURLToPath(new URL(path, repoRoot)))
+    .filter((name) => /\.tsx?$/.test(name))
+    .map((name) => `${path}${name}`);
 // The panel and the cards it was split into (storefront-settings/).
 const panel = [
   "client/src/components/StorefrontSettingsPanel.tsx",
-  "client/src/components/storefront-settings/kit.tsx",
-  "client/src/components/storefront-settings/ReachCards.tsx",
-  "client/src/components/storefront-settings/ThemeCard.tsx",
-  "client/src/components/storefront-settings/OrderThanksCard.tsx",
+  ...folder("client/src/components/storefront-settings/"),
 ]
   .map(read)
   .join("\n");
@@ -50,6 +51,7 @@ const storefront = [
   "client/src/components/StorefrontFooter.tsx",
   "client/src/pages/StorefrontHomePage.tsx",
   "client/src/pages/StorefrontCheckoutPage.tsx",
+  ...folder("client/src/components/storefront/checkout/"),
   "client/src/pages/StorefrontCartPage.tsx",
   "client/src/pages/StorefrontPolicyPage.tsx",
 ]

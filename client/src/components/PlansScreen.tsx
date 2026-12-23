@@ -66,7 +66,7 @@ function CommissionForm({
           {t("marketCommission.save")}
         </Button>
       </div>
-      {failure ? <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice> : null}
+      <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
     </Card>
   );
 }

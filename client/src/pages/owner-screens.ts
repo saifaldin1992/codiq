@@ -1,31 +1,33 @@
 import type { ComponentType } from "react";
-import { PlatformContactCard } from "@/components/OwnerAccountPanels";
-import { PlatformTeamMessages } from "@/components/TeamMessages";
-import { FinanceCenter } from "@/components/FinanceCenter";
-import { PlansScreen } from "@/components/PlansScreen";
-import { PlatformLegalPanel } from "@/components/PlatformLegalPanel";
-import { PlatformMarketCampaignsPanel } from "@/components/PlatformMarketCampaignsPanel";
-import { PlatformMarketContentPanel } from "@/components/PlatformMarketContentPanel";
-import { PlatformMarketCouponsPanel } from "@/components/PlatformMarketCouponsPanel";
-import { PlatformMarketImageIndexPanel } from "@/components/PlatformMarketImageIndexPanel";
-import { PlatformMarketPanel } from "@/components/PlatformMarketPanel";
-import { PlatformIdentityPanel } from "@/components/identity/PlatformIdentityPanel";
-import { PlatformBrandsPanel } from "@/components/brands/PlatformBrandsPanel";
-import { PlatformMarketPaymentsPanel } from "@/components/PlatformMarketPaymentsPanel";
-import { PlatformMarketReelsPanel } from "@/components/PlatformMarketReelsPanel";
-import { PlatformMarketSupportPanel } from "@/components/PlatformMarketSupportPanel";
-import { PlatformMarketWheelPanel } from "@/components/PlatformMarketWheelPanel";
-import { PlatformMessagesPanel } from "@/components/platform-messages/PlatformMessagesPanel";
-import { PlatformModulesPanel } from "@/components/PlatformModulesPanel";
-import { PlatformServicesPanel } from "@/components/PlatformServicesPanel";
-import { PlatformStoresDirectory } from "@/components/PlatformStoresDirectory";
-import { PlatformTeamManager } from "@/components/PlatformTeamManager";
-import { RegistrationCenter } from "@/components/RegistrationCenter";
-import { SubscriptionsManager } from "@/components/SubscriptionsManager";
-import { UpgradeRequestsPanel } from "@/components/UpgradeRequestsPanel";
-import { TestimonialsPanel } from "@/components/platform-landing/TestimonialsPanel";
-import { VitalsPanel } from "@/components/platform-vitals/VitalsPanel";
-import { PlatformCustomersPanel } from "@/components/platform-customers/PlatformCustomersPanel";
+import {
+  FinanceCenter,
+  PlansScreen,
+  PlatformBrandsPanel,
+  PlatformContactCard,
+  PlatformCustomersPanel,
+  PlatformIdentityPanel,
+  PlatformLegalPanel,
+  PlatformMarketCampaignsPanel,
+  PlatformMarketContentPanel,
+  PlatformMarketCouponsPanel,
+  PlatformMarketImageIndexPanel,
+  PlatformMarketPanel,
+  PlatformMarketPaymentsPanel,
+  PlatformMarketReelsPanel,
+  PlatformMarketSupportPanel,
+  PlatformMarketWheelPanel,
+  PlatformMessagesPanel,
+  PlatformModulesPanel,
+  PlatformServicesPanel,
+  PlatformStoresDirectory,
+  PlatformTeamManager,
+  PlatformTeamMessages,
+  RegistrationCenter,
+  SubscriptionsManager,
+  TestimonialsPanel,
+  UpgradeRequestsPanel,
+  VitalsPanel,
+} from "@/dashboard/platform-panels";
 
 /**
  * The owner's screens that take nothing from the shell, by their path — one line each instead of

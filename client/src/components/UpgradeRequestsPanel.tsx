@@ -14,7 +14,7 @@ import { dashboardApi as api } from "@/lib/dashboard-api";
 import type { PaymentMethod } from "@/lib/account";
 import { confirmPlanChange } from "@/lib/plan-change";
 import { PaymentReceivedToggle } from "@/components/SubscriptionBilling";
-import { dateTimeFormat as dateFormat, numberFormat as money } from "@/lib/locale";
+import { dateTimeFormat as dateFormat, iqd } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
@@ -80,7 +80,7 @@ function RequestCard({
           <p className="text-xs text-codiq-text-muted">
             {request.requestedPlan.monthlyPriceIqd === 0
               ? "مجانية"
-              : `${money.format(request.requestedPlan.monthlyPriceIqd)} د.ع شهرياً`}
+              : `${iqd(request.requestedPlan.monthlyPriceIqd)} شهرياً`}
           </p>
         </div>
         <Badge className={badge.className}>{badge.label}</Badge>
@@ -213,16 +213,12 @@ export function UpgradeRequestsPanel() {
         </SectionLabel>
         <RefreshButton onClick={() => void load()} />
       </div>
-      {failure ? (
-        <Notice tone="danger" testId="upgrade-requests-error">
+      <Notice tone="danger" testId="upgrade-requests-error">
           {failure}
         </Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="upgrade-requests-notice">
+      <Notice tone="success" testId="upgrade-requests-notice">
           {notice}
         </Notice>
-      ) : null}
       {requests === null && !failure ? (
         <LoadingLine />
       ) : null}

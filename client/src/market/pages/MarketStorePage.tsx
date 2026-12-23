@@ -45,6 +45,7 @@ import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Button, buttonLook } from "@/components/ui/button";
+import { day, num } from "@/lib/locale";
 
 type Review = {
   id: string;
@@ -201,20 +202,12 @@ export function MarketStorePage() {
             label="وقت الاستجابة"
             value={
               store.medianResponseMinutes !== null
-                ? `${store.medianResponseMinutes.toLocaleString("ar-IQ")} دقيقة`
+                ? `${num(store.medianResponseMinutes)} دقيقة`
                 : "—"
             }
           />
-          <Stat
-            icon={Eye}
-            label="المشاهدات (٣٠ يوماً)"
-            value={store.views30d.toLocaleString("ar-IQ")}
-          />
-          <Stat
-            icon={Package}
-            label="المنتجات"
-            value={store.productCount.toLocaleString("ar-IQ")}
-          />
+          <Stat icon={Eye} label="المشاهدات (٣٠ يوماً)" value={num(store.views30d)} />
+          <Stat icon={Package} label="المنتجات" value={num(store.productCount)} />
         </dl>
 
         <a
@@ -235,7 +228,7 @@ export function MarketStorePage() {
         >
           <span className="text-sm font-black text-codiq-text">شارات المتجر</span>
           <span className="flex items-center gap-1 text-xs font-bold text-codiq-accent">
-            {earned.length.toLocaleString("ar-IQ")} من {data.badges.length.toLocaleString("ar-IQ")}{" "}
+            {num(earned.length)} من {num(data.badges.length)}{" "}
             <ChevronLeft className="h-4 w-4" />
           </span>
         </button>
@@ -465,7 +458,7 @@ export function ReviewItem({ review }: { review: Review }) {
         <p className="text-xs leading-5 text-codiq-text-secondary">{review.body}</p>
       ) : null}
       <p className="text-[10px] text-codiq-text-muted">
-        {review.product.name} · {new Date(review.createdAt).toLocaleDateString("ar-IQ")}
+        {review.product.name} · {day(review.createdAt)}
       </p>
     </li>
   );
@@ -501,10 +494,10 @@ function BadgeSheet({
         </div>
         <p className="mb-4 text-xs text-codiq-text-muted">
           {score !== null
-            ? `النتيجة العامّة ${Math.round(score).toLocaleString("ar-IQ")} من ١٠٠${tier ? `، المستوى ${tier}` : ""}`
+            ? `النتيجة العامّة ${num(Math.round(score))} من ١٠٠${tier ? `، المستوى ${tier}` : ""}`
             : "النتيجة العامّة لم تُحتسب بعد"}{" "}
-          — {badges.filter((badge) => badge.earned).length.toLocaleString("ar-IQ")} من{" "}
-          {badges.length.toLocaleString("ar-IQ")} شارة
+          — {num(badges.filter((badge) => badge.earned).length)} من{" "}
+          {num(badges.length)} شارة
         </p>
         <ul className="space-y-2">
           {badges.map((badge) => {

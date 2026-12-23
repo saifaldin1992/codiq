@@ -152,12 +152,8 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
         <p className="mb-5 text-sm leading-6 text-codiq-text-muted">
           يُسجل كل حدث داخل معاملة العملية نفسها ثم يُرسل عبر عامل مستقل بإعادة محاولات تلقائية.
         </p>
-        {failure ? (
-          <Notice tone="danger" className="mb-4" testId="notif-error">{failure}</Notice>
-        ) : null}
-        {notice ? (
-          <Notice tone="success" className="mb-4" testId="notif-notice">{notice}</Notice>
-        ) : null}
+        <Notice tone="danger" className="mb-4" testId="notif-error">{failure}</Notice>
+        <Notice tone="success" className="mb-4" testId="notif-notice">{notice}</Notice>
         {settings === null && !failure ? <LoadingLine /> : null}
         {settings ? (
           <div className="space-y-4">
@@ -341,7 +337,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
           <RefreshButton onClick={() => void load()} testId="notif-refresh" />
         </div>
         {log === null && !failure ? (
-          <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+          <LoadingLine />
         ) : null}
         {log?.length === 0 ? (
           <p data-testid="notif-empty" className="text-sm text-codiq-text-muted">

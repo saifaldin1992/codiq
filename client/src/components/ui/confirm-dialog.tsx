@@ -10,10 +10,13 @@
  */
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { t } from "@/i18n";
+import { readAnswered, readUnanswered } from "@/lib/connection";
+import { arrive } from "@/lib/lazy-page";
 
 // ق-314: the dialog (Radix, focus trap, scroll lock) is fetched the first time a question is
 // asked, not with the landing page: most visits never ask one.
-const ConfirmView = lazy(() => import("./confirm-view"));
+const loadView = () => import("./confirm-view");
+const ConfirmView = lazy(loadView);
 
 type Options = {
   /** The button that says yes; «تأكيد» unless the act has a better name. */
@@ -32,7 +35,15 @@ export type Request = Options & {
 
 let show: ((request: Request) => void) | null = null;
 
-function ask(request: Omit<Request, "answer">): Promise<boolean | string | null> {
+async function ask(request: Omit<Request, "answer">): Promise<boolean | string | null> {
+  try {
+    await arrive(loadView);
+    readAnswered("confirm-view");
+  } catch {
+    // The question itself could not come: nothing is done, and the bar says why (G-03).
+    readUnanswered("confirm-view", t("net.offline"));
+    return request.field ? null : false;
+  }
   return new Promise((resolve) => {
     // No host mounted (a test rendering one screen alone): say no, never act.
     if (!show) return resolve(request.field ? null : false);

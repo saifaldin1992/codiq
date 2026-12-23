@@ -162,16 +162,12 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
           لا يقبل المتجر أي طلب شراء لمحافظة غير مفعّلة هنا. فعّل المحافظات التي تغطيها وحدّد سعر
           التوصيل بالدينار العراقي.
         </p>
-        {failure ? (
-          <Notice tone="danger" className="mb-4" testId="delivery-error">
+        <Notice tone="danger" className="mb-4" testId="delivery-error">
             {failure}
           </Notice>
-        ) : null}
-        {notice ? (
-          <Notice tone="success" className="mb-4" testId="delivery-notice">
+        <Notice tone="success" className="mb-4" testId="delivery-notice">
             {notice}
           </Notice>
-        ) : null}
         {rates === null && !failure ? (
           <LoadingLine />
         ) : null}

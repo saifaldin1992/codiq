@@ -17,6 +17,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import type { InvoiceSheet, PrintOrder } from "./documents";
 import { Invoice } from "./invoice";
 import { usePrintOnly } from "./print-only";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 const NOT_INVOICED = new Set(["cancelled", "rejected"]);
 
@@ -60,12 +61,8 @@ function useCustomerInvoice(storeSlug: string, orderId: string) {
     let live = true;
     const order = `${encodeURIComponent(storeSlug)}/account/orders/${encodeURIComponent(orderId)}`;
     const url = `/api/store/${order}/invoice`;
-    fetch(url, { credentials: "same-origin" })
-      .then(async (response) => {
-        const body = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(body?.error?.message ?? t("invoice.customer.failed"));
-        if (live) setAnswer(body);
-      })
+    dashboardApi<CustomerInvoiceAnswer>(url, {}, t("invoice.customer.failed"))
+      .then((body) => live && setAnswer(body))
       .catch((error: unknown) => {
         if (live) setFailure(error instanceof Error ? error.message : t("invoice.customer.failed"));
       });
@@ -112,7 +109,7 @@ function CustomerInvoiceSheet({
             </Button>
           </div>
         </div>
-        {failure ? <Notice tone="danger">{failure}</Notice> : null}
+        <Notice tone="danger">{failure}</Notice>
         {!answer && !failure ? (
           <LoadingLine>{t("invoice.customer.loading")}</LoadingLine>
         ) : null}

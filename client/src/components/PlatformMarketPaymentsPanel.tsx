@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { dashboardCall as call } from "@/lib/dashboard-api";
 import { Button } from "@/components/ui/button";
-import { LOCALE } from "@/lib/locale";
+import { iqd, LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 
@@ -34,7 +34,6 @@ const FILTERS = [
   ["refunded", "مُستردّة"],
   ["expired", "منتهية"],
 ] as const;
-const money = (value: number) => `${value.toLocaleString(LOCALE)} د.ع`;
 
 export function PlatformMarketPaymentsPanel() {
   const [status, setStatus] = useState("");
@@ -61,9 +60,7 @@ export function PlatformMarketPaymentsPanel() {
   }, [load]);
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-payments">
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {page?.mode === "fake" ? (
         <p
           className="rounded-2xl bg-codiq-warning-soft px-4 py-3 text-sm font-semibold text-codiq-warning"
@@ -121,16 +118,16 @@ export function PlatformMarketPaymentsPanel() {
                       ? "بطاقة"
                       : row.method === "partner"
                         ? "التطبيق الشريك"
-                        : `أقساط ${row.months?.toLocaleString(LOCALE) ?? ""} × ${row.monthlyIqd ? money(row.monthlyIqd) : ""}`}
+                        : `أقساط ${row.months?.toLocaleString(LOCALE) ?? ""} × ${row.monthlyIqd ? iqd(row.monthlyIqd) : ""}`}
                     <span className="block text-[10px] text-codiq-text-muted">
                       {row.provider} · {row.shopperPhone}
                     </span>
                   </td>
                   <td className="p-3 font-black">
-                    {money(row.amountIqd)}
+                    {iqd(row.amountIqd)}
                     {row.refundedIqd ? (
                       <span className="block text-[10px] text-codiq-success">
-                        مُسترد {money(row.refundedIqd)}
+                        مُسترد {iqd(row.refundedIqd)}
                       </span>
                     ) : null}
                   </td>

@@ -3,6 +3,7 @@
  * read-only server session endpoint; the sidebar renders only permitted entries from
  * the central navigation source, and every action still authorizes on the server.
  */
+import "@/i18n/for-store-team"; // first: its words
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { ShieldCheck } from "lucide-react";
@@ -17,12 +18,10 @@ import {
 } from "@/components/dashboard-shell/staff-parts";
 import { PageBoundary } from "@/components/ErrorBoundary";
 import { Notice } from "@/components/ui/notice";
-import { OrderWorkspace, type OrderStatus } from "@/components/OrderWorkspace";
-import { PERMISSION_LABELS } from "@/components/StoreTeamManager";
-import { AccountSecurityPanel } from "@/components/AccountSecurityPanel";
+import { type OrderStatus } from "@/components/OrderWorkspace";
+import { PERMISSION_LABELS } from "@/config/store-permission-labels";
 import { STORE_STAFF_SCREENS } from "./store-staff-screens";
 import { TeamStoreSwitcher } from "@/components/TeamStoreSwitcher";
-import { StaffSecurityScreen } from "@/components/StaffSecurityScreen";
 import {
   staffDashboardBase,
   staffEntryPath,
@@ -33,6 +32,12 @@ import { signOut } from "@/lib/sign-out";
 import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
+import { dashboardApi, type DashboardApiError, failureText } from "@/lib/dashboard-api";
+import {
+  AccountSecurityPanel,
+  OrderWorkspace,
+  StaffSecurityScreen,
+} from "@/dashboard/shell-panels";
 
 type StaffSession = {
   staff: { id: string; email: string; displayName: string };
@@ -57,20 +62,14 @@ export default function StaffDashboard() {
 
   const loadSession = useCallback(async () => {
     if (!storeSlug) return;
-    const response = await fetch(`/api/staff/stores/${encodeURIComponent(storeSlug)}/session`, {
-      credentials: "same-origin",
-    });
-    if (response.status === 401) {
-      navigate("/staff/login");
-      return;
+    const url = `/api/staff/stores/${encodeURIComponent(storeSlug)}/session`;
+    try {
+      setSession(await dashboardApi<StaffSession>(url));
+      setFailure(null);
+    } catch (error) {
+      if ((error as DashboardApiError).status === 401) return navigate("/staff/login");
+      setFailure(failureText(error));
     }
-    const body = await response.json().catch(() => null);
-    if (!response.ok) {
-      setFailure(body?.error?.message ?? "تعذر تحميل جلسة الموظف.");
-      return;
-    }
-    setSession(body);
-    setFailure(null);
   }, [storeSlug, navigate]);
 
   useEffect(() => void loadSession(), [loadSession]);
@@ -178,10 +177,7 @@ export default function StaffDashboard() {
       menu={(close) => (
         <div className="flex h-full flex-col">
           <MenuHead caption="لوحة موظف المتجر">
-            <MenuContext
-              title={session.store.slug}
-              detail="سياق العضوية مقيد بهذا المتجر فقط"
-            >
+            <MenuContext title={session.store.slug} detail="سياق العضوية مقيد بهذا المتجر فقط">
               {session.membership.roleCode === "merchant_manager" ? (
                 <TeamStoreSwitcher current={storeSlug} />
               ) : null}

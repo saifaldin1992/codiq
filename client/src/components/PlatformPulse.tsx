@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { numberFormat as money } from "@/lib/locale";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Card } from "@/components/ui/card";
+import { dashboardApi } from "@/lib/dashboard-api";
 
 /**
  * PG-7 (ق-75) — business health.
@@ -94,18 +95,10 @@ export function PlatformPulse() {
     let alive = true;
     setCohort(null);
     setFailure(null);
-    fetch(`/api/platform/pulse?days=${days}`, { credentials: "same-origin" })
-      .then(async (response) => {
-        const payload = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(payload?.error?.message ?? "تعذّر تحميل صحة المنصة.");
-        return payload.pulse as Pulse;
-      })
-      .then((next) => {
-        if (alive) setPulse(next);
-      })
-      .catch((cause) => {
-        if (alive) setFailure(cause instanceof Error ? cause.message : "تعذّر تحميل صحة المنصة.");
-      });
+    dashboardApi<{ pulse: Pulse }>(`/api/platform/pulse?days=${days}`).then(
+      (payload) => alive && setPulse(payload.pulse),
+      (cause: Error) => alive && setFailure(cause.message)
+    );
     return () => {
       alive = false;
     };
@@ -117,12 +110,9 @@ export function PlatformPulse() {
     try {
       const query = new URLSearchParams({ days: String(days), limit: "50" });
       if (cursor) query.set("cursor", cursor);
-      const response = await fetch(`/api/platform/pulse/${kind}?${query.toString()}`, {
-        credentials: "same-origin",
-      });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(payload?.error?.message ?? "تعذّر فتح القائمة.");
-      const next = payload as Cohort & { nextCursor: string | null };
+      const next = await dashboardApi<Cohort & { nextCursor: string | null }>(
+        `/api/platform/pulse/${kind}?${query.toString()}`
+      );
       setCohort((current) =>
         cursor && current ? { ...next, merchants: [...current.merchants, ...next.merchants] } : next
       );
@@ -163,9 +153,7 @@ export function PlatformPulse() {
         </div>
       </div>
 
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Figure

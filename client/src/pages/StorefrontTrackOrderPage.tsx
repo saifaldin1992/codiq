@@ -8,6 +8,7 @@
  * SAME generic miss for a wrong number and a wrong phone, so this page shows
  * one neutral message for both and never hints that an order exists.
  */
+import "@/i18n/for-customer-orders"; // first: its words
 import { FormEvent, useState } from "react";
 import { Link, useParams } from "wouter";
 import { ArrowRight, MapPin, PackageSearch, Search, Truck } from "lucide-react";
@@ -16,7 +17,6 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import {
   errorMessage,
-  formatIqd,
   StorefrontApiError,
   storefrontApi,
   TrackedOrder,
@@ -24,6 +24,7 @@ import {
 import { OrderStatusTimeline } from "@/components/OrderStatusTimeline";
 import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 import { Notice } from "@/components/ui/notice";
+import { iqd } from "@/lib/locale";
 
 
 // One neutral sentence for every miss — the anti-enumeration guarantee reaches
@@ -95,7 +96,7 @@ export default function StorefrontTrackOrderPage() {
           onSubmit={(event) => void submit(event)}
           noValidate
         >
-          {formError ? <Notice tone="danger">{formError}</Notice> : null}
+          <Notice tone="danger">{formError}</Notice>
           <div className="space-y-2">
             <label
               htmlFor="track-order-number"
@@ -164,7 +165,7 @@ export default function StorefrontTrackOrderPage() {
               <div>
                 <span className="block text-white/70">الإجمالي</span>
                 <strong className="mt-1 block text-base">
-                  {formatIqd.format(order.totalIqd)} د.ع
+                  {iqd(order.totalIqd)}
                 </strong>
               </div>
               <div>

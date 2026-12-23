@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { optional } from "@/lib/net";
 
 type Testimonial = { id: string; authorName: string; storeName: string; quote: string };
 export type OwnerTestimonial = Testimonial & { isPublished: boolean; sortOrder: number };
@@ -18,10 +19,7 @@ export function useLanding() {
   const [landing, setLanding] = useState<Landing | null>(null);
   useEffect(() => {
     let live = true;
-    fetch("/api/public/landing", { credentials: "same-origin" })
-      .then((answer) => (answer.ok ? answer.json() : null))
-      .then((body: Landing | null) => live && setLanding(body))
-      .catch(() => undefined);
+    void optional<Landing>("/api/public/landing").then((body) => live && setLanding(body));
     return () => {
       live = false;
     };

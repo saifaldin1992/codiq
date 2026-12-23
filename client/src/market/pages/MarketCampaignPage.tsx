@@ -4,20 +4,21 @@
  * stores taking part. Also the front page's campaign card.
  */
 import { useEffect, useState } from "react";
-import { Link, useParams } from "wouter";
 import { CalendarDays, Clock, Megaphone, Sparkles, Zap } from "lucide-react";
-import { marketGet } from "../market-api";
-import type { MarketProductCard } from "../market-products";
-import type { MarketStoreCard } from "../market-types";
-import { ProductCard } from "../components/ProductCard";
-import { StoreShelfCard } from "../components/StoreCards";
-import { Countdown } from "../components/Countdown";
-import { MarketEmptyState } from "../MarketEmptyState";
-import { LoadingLine } from "@/components/ui/loading-line";
-import { MarketButtonLink } from "@/market/components/MarketButtonLink";
+import { Link, useParams } from "wouter";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyLine } from "@/components/ui/empty-state";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { LOCALE } from "@/lib/locale";
+import { MarketButtonLink } from "@/market/components/MarketButtonLink";
+import { Countdown } from "../components/Countdown";
+import { ProductCard } from "../components/ProductCard";
+import { StoreShelfCard } from "../components/StoreCards";
+import { marketGet } from "../market-api";
+import type { MarketProductCard } from "../market-products";
+import type { MarketStoreCard } from "../market-types";
+import { MarketEmptyState } from "../MarketEmptyState";
 
 type Slot = {
   id: string;
@@ -26,6 +27,7 @@ type Slot = {
   endsAt: string;
   products?: MarketProductCard[];
 };
+
 type CampaignPage = {
   campaign: {
     slug: string;
@@ -42,13 +44,14 @@ type CampaignPage = {
 };
 
 const hourLabel = (iso: string) =>
-  new Date(iso).toLocaleTimeString("ar-IQ", {
+  new Date(iso).toLocaleTimeString(LOCALE, {
     hour: "numeric",
     minute: "2-digit",
     timeZone: "Asia/Baghdad",
   });
+
 const dayLabel = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString("ar-IQ", {
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString(LOCALE, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -223,7 +226,7 @@ export function MarketCampaignPage() {
   );
 }
 
-type LiveCampaign = {
+export type LiveCampaign = {
   slug: string;
   title: string;
   subtitle: string | null;
@@ -232,53 +235,8 @@ type LiveCampaign = {
   nextHour: { startsAt: string; endsAt: string; title: string | null; running: boolean } | null;
 };
 
-/** The front page's card for a running (or about to start) campaign. */
-export function CampaignCards() {
-  const [campaigns, setCampaigns] = useState<LiveCampaign[]>([]);
-  useEffect(() => {
-    void marketGet<{ campaigns: LiveCampaign[] }>("/api/market/campaigns/live")
-      .then((body) => setCampaigns(body.campaigns))
-      .catch(() => undefined);
-  }, []);
-  if (!campaigns.length) return <WheelCard />;
-  return (
-    <div className="space-y-3">
-      <WheelCard />
-      {campaigns.map((campaign) => (
-        <Link
-          key={campaign.slug}
-          href={`/campaign/${encodeURIComponent(campaign.slug)}`}
-          className="block space-y-1 rounded-[24px] bg-codiq-accent p-4 text-codiq-surface shadow-sm"
-          data-testid={`market-home-campaign-${campaign.slug}`}
-        >
-          <p className="inline-flex items-center gap-1 text-[11px] font-bold opacity-90">
-            <Megaphone className="h-3.5 w-3.5" /> حملة
-          </p>
-          <p className="text-lg font-black">{campaign.title}</p>
-          {campaign.nextHour ? (
-            <p className="inline-flex items-center gap-1 text-xs font-bold">
-              <Zap className="h-3.5 w-3.5" />{" "}
-              {campaign.nextHour.running ? (
-                <>
-                  عرض الساعة ينتهي خلال <Countdown until={campaign.nextHour.endsAt} />
-                </>
-              ) : (
-                <>
-                  عرض الساعة يبدأ خلال <Countdown until={campaign.nextHour.startsAt} />
-                </>
-              )}
-            </p>
-          ) : campaign.subtitle ? (
-            <p className="text-xs opacity-90">{campaign.subtitle}</p>
-          ) : null}
-        </Link>
-      ))}
-    </div>
-  );
-}
-
 /** The front page's door to the prize wheel, while it is open. */
-function WheelCard() {
+export function WheelCard() {
   const [open, setOpen] = useState<{ title: string } | null>(null);
   useEffect(() => {
     void marketGet<{ open: boolean; wheel: { title: string } | null }>("/api/market/wheel")

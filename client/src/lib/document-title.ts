@@ -1,0 +1,26 @@
+import { useEffect } from "react";
+import { useLocation } from "wouter";
+import { t } from "@/i18n";
+
+/**
+ * `index.html` now carries the PUBLIC marketing title, because `/` is the page
+ * the world links to and nothing was updating `document.title` at all. The
+ * dashboards are a different product surface, so this keeps their tab honest —
+ * the marketing title stays the default for `/`, the storefront, and anything
+ * unlisted (a storefront's own title belongs to the store, not to CODIQ).
+ */
+const ROUTE_TITLES: [RegExp, string][] = [
+  [/^\/platform(\/|$)/, t("title.owner")],
+  [/^\/merchant(\/|$)/, t("title.merchant")],
+  [/^\/staff(\/|$)/, t("title.staff")],
+  [/^\/engineering(\/|$)/, t("title.engineering")],
+  [/^\/market(\/|$)/, t("title.market")],
+];
+const DEFAULT_TITLE = t("title.default");
+
+export function useDocumentTitle() {
+  const [location] = useLocation();
+  useEffect(() => {
+    document.title = ROUTE_TITLES.find(([pattern]) => pattern.test(location))?.[1] ?? DEFAULT_TITLE;
+  }, [location]);
+}

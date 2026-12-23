@@ -124,12 +124,8 @@ export function RegistrationCenter() {
           </p>
           <RefreshButton onClick={() => void load()} />
         </div>
-        {failure ? (
-          <Notice tone="danger" className="mb-3">{failure}</Notice>
-        ) : null}
-        {notice ? (
-          <Notice tone="success" className="mb-3" testId="registration-notice">{notice}</Notice>
-        ) : null}
+        <Notice tone="danger" className="mb-3">{failure}</Notice>
+        <Notice tone="success" className="mb-3" testId="registration-notice">{notice}</Notice>
         {requests?.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">لا توجد طلبات معلقة حالياً.</p>
         ) : null}

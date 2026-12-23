@@ -1,4 +1,3 @@
-import { LOCALE } from "@/lib/locale";
 /** Product shapes from /api/market/products and the browser-only «recently viewed» list. */
 export type MarketProductCard = {
   id: string;
@@ -79,8 +78,6 @@ export const CONDITION_LABELS: Record<string, string> = {
   used: "مستعمل",
   refurbished: "مجدّد",
 };
-
-export const iqd = (value: number) => `${value.toLocaleString(LOCALE)} د.ع`;
 
 const RECENT_KEY = "codiq.market.recent-products";
 const RECENT_MAX = 20;

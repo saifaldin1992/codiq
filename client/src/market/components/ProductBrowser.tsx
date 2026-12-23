@@ -18,6 +18,7 @@ import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { num } from "@/lib/locale";
 
 type Sort =
   | "relevance"
@@ -121,7 +122,7 @@ export function ProductBrowser({
           <SlidersHorizontal className="h-4 w-4" /> الفلاتر{" "}
           {active ? (
             <span className="rounded-full bg-codiq-accent px-1.5 text-[10px] text-codiq-surface">
-              {active.toLocaleString("ar-IQ")}
+              {num(active)}
             </span>
           ) : null}
         </Button>
@@ -140,9 +141,7 @@ export function ProductBrowser({
           ))}
         </SelectField>
       </div>
-      {list.failure ? (
-        <Notice tone="danger" size="sm">{list.failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm">{list.failure}</Notice>
       {!list.items && !list.failure ? (
         <LoadingLine className="py-8 text-center" />
       ) : null}

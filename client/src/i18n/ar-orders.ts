@@ -30,7 +30,6 @@ export const arOrders = {
   "orders.board.channel.market": "السوق",
   "orders.board.channel.pos": "الكاشير",
   "orders.paymentStatus": "حالة الدفع",
-  "market.payment.adjusting": "بانتظار تعديل خطّة التقسيط بعد الإرجاع",
   "orders.board.paymentStatus.unpaid": "غير مدفوع",
   "orders.board.paymentStatus.awaiting_transfer": "بانتظار التحويل",
   "orders.board.paymentStatus.awaiting_payment": "بانتظار الدفع",

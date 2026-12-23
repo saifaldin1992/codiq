@@ -6,6 +6,7 @@ import { ImageUp, Info, RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
+import { dashboardFetch } from "@/lib/dashboard-api";
 
 /**
  * P27-20 (ق-107) — the owner uploads his own logo and it changes everywhere.
@@ -26,14 +27,7 @@ export function PlatformLogoSection() {
     setFailure(null);
     setDone(null);
     try {
-      const response = await fetch("/api/platform/brand/logo", {
-        method,
-        credentials: "same-origin",
-        body,
-      });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok)
-        throw new Error(payload?.error?.message ?? "تعذّر تنفيذ العملية — أعد المحاولة.");
+      await dashboardFetch("/api/platform/brand/logo", { method, body });
       invalidatePlatformBrand();
       setDone(
         method === "PUT" ? "تم رفع الشعار — يظهر الآن في كل أنحاء المنصة." : "عاد الشعار الافتراضي."
@@ -116,16 +110,12 @@ export function PlatformLogoSection() {
             ) : null}
           </div>
 
-          {failure ? (
-            <Notice tone="danger" className="mt-4 leading-6" testId="platform-logo-error">
-              {failure}
-            </Notice>
-          ) : null}
-          {done ? (
-            <Notice tone="success" className="mt-4" testId="platform-logo-done">
-              {done}
-            </Notice>
-          ) : null}
+          <Notice tone="danger" className="mt-4 leading-6" testId="platform-logo-error">
+            {failure}
+          </Notice>
+          <Notice tone="success" className="mt-4" testId="platform-logo-done">
+            {done}
+          </Notice>
 
           {/* Said before the upload, not discovered after it. */}
           <div className="mt-5 rounded-2xl border border-dashed border-codiq-border-strong bg-codiq-surface-sunken px-4 py-3.5 text-[13px] leading-7 text-codiq-text-secondary">

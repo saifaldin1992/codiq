@@ -14,8 +14,9 @@
  * `checkout-governorate` by test id, and a refactor must not move them.
  */
 import { Input } from "@/components/ui/input";
-import { DeliveryArea, formatIqd } from "@/lib/storefront-api";
+import { DeliveryArea } from "@/lib/storefront-api";
 import { SelectField } from "@/components/ui/field";
+import { iqd } from "@/lib/locale";
 
 export type AddressDraft = {
   recipientName: string;
@@ -129,7 +130,7 @@ export function AddressForm({
           </option>
           {areas.map((area) => (
             <option key={area.key} value={area.key}>
-              {area.name} — {formatIqd.format(area.amountIqd)} د.ع
+              {area.name} — {iqd(area.amountIqd)}
             </option>
           ))}
         </SelectField>

@@ -3,6 +3,9 @@ import { Input } from "@/components/ui/input";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 import { ManualFormFooter, type FormNotice } from "@/components/manual-form-footer";
 import { t } from "@/i18n";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
+
+type Created = { store: { name: string; slug: string } };
 
 export function ManualMerchantForm() {
   const [pending, setPending] = useState(false);
@@ -15,10 +18,8 @@ export function ManualMerchantForm() {
     setPending(true);
     setNotice(null);
     try {
-      const response = await fetch("/api/platform/merchants/manual", {
+      const payload = await dashboardApi<Created>("/api/platform/merchants/manual", {
         method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({
           businessName: form.get("businessName"),
           ownerName: form.get("ownerName"),
@@ -28,8 +29,6 @@ export function ManualMerchantForm() {
           firstStoreName: form.get("firstStoreName"),
         }),
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error?.code ?? "CREATE_MERCHANT_FAILED");
       setNotice({
         tone: "success",
         text: `تم إنشاء التاجر والمتجر «${payload.store.name}» بنجاح. معرف المتجر: ${payload.store.slug}`,
@@ -38,7 +37,7 @@ export function ManualMerchantForm() {
     } catch (error) {
       setNotice({
         tone: "error",
-        text: `تعذر الإنشاء: ${error instanceof Error ? error.message : "UNKNOWN_ERROR"}`,
+        text: `تعذر الإنشاء: ${failureText(error)}`,
       });
     } finally {
       setPending(false);

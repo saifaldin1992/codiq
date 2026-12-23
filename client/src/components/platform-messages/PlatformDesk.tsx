@@ -55,7 +55,7 @@ function OpenThread({ id, onBack }: { id: string; onBack: () => void }) {
           {page.thread.store.name} · {STATUS[page.thread.status]}
         </p>
       ) : null}
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
       {page ? <PlainThread messages={page.messages} onSend={send} testId="desk-thread" /> : null}
     </div>
   );
@@ -94,7 +94,7 @@ function NewThread({ onOpened }: { onOpened: (id: string) => void }) {
       <Button size="sm" disabled={!storeSlug.trim() || !body.trim()} onClick={start}>
         إرسال
       </Button>
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
     </details>
   );
 }
@@ -128,7 +128,7 @@ export function PlatformDesk() {
           </Button>
         ))}
       </div>
-      {list.failure ? <Notice tone="danger">{list.failure}</Notice> : null}
+      <Notice tone="danger">{list.failure}</Notice>
       {list.rows?.length === 0 ? <p className="text-sm">لا محادثات هنا.</p> : null}
       <ul className="space-y-2">
         {list.rows?.map((thread) => (

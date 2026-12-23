@@ -175,9 +175,7 @@ function ChoiceForm({ choice, busy, failure, onChange, onSave }: FormProps) {
           </label>
         ))}
       </fieldset>
-      {failure ? (
-        <Notice tone="danger" size="sm">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm">{failure}</Notice>
       <Button type="submit" disabled={busy} className="w-full">
         {t("invoice.settings.save")}
       </Button>

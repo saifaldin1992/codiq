@@ -158,9 +158,7 @@ export function OrderInternalPanel({
         </div>
         <Badge tone="neutral">داخلي — لا يظهر للزبون</Badge>
       </div>
-      {failure ? (
-        <Notice tone="danger" size="sm" className="mt-3">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" className="mt-3">{failure}</Notice>
       {notice && !failure ? (
         <Notice tone="success" size="sm" className="mt-3" testId="order-internal-notice">
           {notice}

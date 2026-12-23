@@ -10,6 +10,7 @@
 import { useEffect, useState } from "react";
 import { CircleAlert, Clock3, Wrench } from "lucide-react";
 import { dayFormat } from "@/lib/locale";
+import { optional } from "@/lib/net";
 
 type MaintenanceNotice = {
   id: string;
@@ -89,20 +90,10 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
     const slug = storeSlug;
     let cancelled = false;
     async function load() {
-      try {
-        const response = await fetch(
-          `/api/merchant/stores/${encodeURIComponent(slug)}/availability/notices`,
-          { credentials: "same-origin" }
-        );
-        if (!response.ok) {
-          if (!cancelled) setNotices(null);
-          return;
-        }
-        const payload = (await response.json()) as Notices;
-        if (!cancelled) setNotices(payload);
-      } catch {
-        if (!cancelled) setNotices(null);
-      }
+      const payload = await optional<Notices>(
+        `/api/merchant/stores/${encodeURIComponent(slug)}/availability/notices`
+      );
+      if (!cancelled) setNotices(payload);
     }
     void load();
     // A window that starts while the dashboard is open must appear without a reload.

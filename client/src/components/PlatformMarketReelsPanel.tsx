@@ -74,12 +74,8 @@ export function PlatformMarketReelsPanel() {
   }
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-reels">
-      {failure ? (
-        <Notice tone="danger" testId="platform-reels-error">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="platform-reels-notice">{notice}</Notice>
-      ) : null}
+      <Notice tone="danger" testId="platform-reels-error">{failure}</Notice>
+      <Notice tone="success" testId="platform-reels-notice">{notice}</Notice>
       <div className="flex flex-wrap gap-2">
         {TABS.map(([value, label]) => (
           <Button

@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { dashboardApi } from "@/lib/dashboard-api";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 const testId = (code: string) => `merchant-service-${code}`;
 
@@ -64,12 +66,9 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
     if (!storeSlug) return;
     setLoading(true);
     try {
-      const response = await fetch(
-        `/api/merchant/stores/${encodeURIComponent(storeSlug)}/services`,
-        { credentials: "same-origin" }
+      const body = await dashboardApi<{ services: Service[] }>(
+        `/api/merchant/stores/${encodeURIComponent(storeSlug)}/services`
       );
-      const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error?.message ?? `فشل الطلب (${response.status})`);
       setServices(body.services);
       setFailure(null);
     } catch (error) {
@@ -107,9 +106,7 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
             تحديث
           </Button>
         </div>
-        {failure ? (
-          <Notice tone="danger" className="mt-4">{failure}</Notice>
-        ) : null}
+        <Notice tone="danger" className="mt-4">{failure}</Notice>
       </Card>
       {services ? (
         <div className="grid gap-4 md:grid-cols-2">
@@ -153,7 +150,7 @@ function MerchantServicesCard({ storeSlug }: { storeSlug: string }) {
           ))}
         </div>
       ) : loading ? (
-        <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+        <LoadingLine />
       ) : null}
     </section>
   );

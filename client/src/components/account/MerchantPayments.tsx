@@ -58,7 +58,7 @@ export function MerchantPayments({
       {balanceIqd === undefined ? null : (
         <RecordPayment merchantId={merchantId} balanceIqd={balanceIqd} onRecorded={changed} />
       )}
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
       <PaymentsList
         key={version}
         url={`/api/platform/finance/payments/${merchantId}`}

@@ -3,6 +3,8 @@
 React and wouter, built by Vite. Rules each held by a guard (`docs/GUARDS_AND_RATCHETS.md`):
 
 - Words come from the catalogue: `t()` and `client/src/i18n/`. No Arabic in code (`pnpm i18n:guard`).
+- A new word file goes into the `i18n/for-*.ts` of each surface that uses it (`pnpm words:guard`).
+- A screen behind a menu is opened with `lazyScreen()`, not a plain import (`pnpm perf:guard`).
 - Direction is set once on `<html>`; no `dir="rtl"` in components (`pnpm direction:guard`).
 - Colour comes from the design tokens (`docs/DESIGN_SYSTEM.md`, `pnpm theme:guard`).
 - Dates through `client/src/lib/baghdad-time.ts`, the locale through `client/src/lib/locale.ts`.

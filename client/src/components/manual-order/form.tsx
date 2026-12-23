@@ -128,9 +128,7 @@ function SubmitPanel({
   return (
     <Card as="aside" className="space-y-4 h-fit lg:sticky lg:top-5">
       <Summary totals={totals} />
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {onOverride ? <OverCap busy={busy} onOverride={onOverride} /> : null}
       <Button
         type="submit"

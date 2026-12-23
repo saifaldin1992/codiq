@@ -10,6 +10,8 @@ import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { iqd } from "@/lib/locale";
 
 type PriceDeviation = {
   id: string;
@@ -28,7 +30,6 @@ type PriceDeviation = {
   soldBy: { kind: string; name: string | null } | null;
 };
 
-const money = (value: number) => `${count.format(value)} د.ع`;
 
 const DEVIATION_LABEL: Record<PriceDeviation["kind"], string> = {
   price_below_catalog: "أقل من سعر الكتالوج",
@@ -59,14 +60,12 @@ export function PriceDeviationsCard({ storeSlug }: { storeSlug: string }) {
         مع من باع، ثم علّم السجل كمُراجَع. قد يكون السعر تغيّر بعد بيعةٍ سُجّلت دون اتصال.
       </p>
 
-      {failure && (
-        <Notice tone="danger" className="mb-5" testId="pos-price-deviations-error">
+      <Notice tone="danger" className="mb-5" testId="pos-price-deviations-error">
           {failure}
         </Notice>
-      )}
 
       {deviations === null ? (
-        !failure && <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+        !failure && <LoadingLine />
       ) : deviations.length === 0 ? (
         <p
           data-testid="pos-price-deviations-empty"
@@ -113,13 +112,13 @@ function DeviationRow(props: { row: PriceDeviation; busy: boolean; onReview: () 
               ) : null}
             </span>
             <Badge size="sm" className={tone}>
-              {DEVIATION_LABEL[row.kind]}: {money(row.amountIqd)}
+              {DEVIATION_LABEL[row.kind]}: {iqd(row.amountIqd)}
             </Badge>
           </p>
           <p className="mt-1 text-xs font-semibold text-codiq-text-secondary">
             {row.kind === "ticket_discount"
-              ? `مجموع الأسطر: ${money(row.catalogUnitPriceIqd)} · المدفوع: ${money(row.soldUnitPriceIqd)}`
-              : `بِيع بـ ${money(row.soldUnitPriceIqd)} · سعر الكتالوج ${money(row.catalogUnitPriceIqd)} · الكمية ${count.format(row.quantity)}`}
+              ? `مجموع الأسطر: ${iqd(row.catalogUnitPriceIqd)} · المدفوع: ${iqd(row.soldUnitPriceIqd)}`
+              : `بِيع بـ ${iqd(row.soldUnitPriceIqd)} · سعر الكتالوج ${iqd(row.catalogUnitPriceIqd)} · الكمية ${count.format(row.quantity)}`}
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-codiq-text-muted">
             <span>البائع: {sellerPhrase(row.soldBy)}</span>

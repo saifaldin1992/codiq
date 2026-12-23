@@ -10,7 +10,7 @@ import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Card } from "@/components/ui/card";
-import { type StoreSummary, apiJson, StatusPill, SLUG_HINT, slugPattern } from "./shared";
+import { type StoreSummary, apiJson, createStore, StatusPill } from "./shared";
 import { Badge } from "@/components/ui/badge";
 import { TextField } from "@/components/ui/field";
 import { Chip } from "@/components/ui/chip";
@@ -80,7 +80,7 @@ export function StoresList({
           </Chip>
         ))}
       </div>
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
       {stores === null && !failure ? (
         <LoadingLine />
       ) : null}
@@ -137,23 +137,12 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  async function createStore(event: FormEvent<HTMLFormElement>) {
+  async function submitStore(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
-    const trimmedName = name.trim();
-    if (trimmedName.length < 2) return setFormError("أدخل اسم متجر مكوناً من حرفين على الأقل.");
-    if (!slugPattern.test(slug)) return setFormError(SLUG_HINT);
     setSubmitting(true);
     try {
-      const payload = await apiJson<{ redirectTo: string; store: StoreSummary }>(
-        "/api/merchant/stores",
-        {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ name: trimmedName, slug }),
-        }
-      );
-      navigate(payload.redirectTo);
+      navigate((await createStore(name, slug)).redirectTo);
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "تعذر إنشاء المتجر.");
     } finally {
@@ -170,7 +159,7 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
       <p className="mb-5 text-sm leading-6 text-codiq-text-muted">
         ينشأ المتجر بأساساته كاملة (رابط عام، توصيل، إشعارات) وتنتقل جلستك إليه فوراً.
       </p>
-      <form onSubmit={(event) => void createStore(event)} className="space-y-4" noValidate>
+      <form onSubmit={(event) => void submitStore(event)} className="space-y-4" noValidate>
         <label className="block text-xs font-bold text-codiq-text-secondary">
           اسم المتجر
           <TextField

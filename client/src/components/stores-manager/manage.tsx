@@ -81,12 +81,8 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="max-w-[640px] space-y-4">
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success">{notice}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
+      <Notice tone="success">{notice}</Notice>
       {store === null && !failure ? (
         <LoadingLine />
       ) : null}

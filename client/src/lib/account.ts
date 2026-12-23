@@ -14,10 +14,6 @@ export const versionPublished = (version: number) =>
     renewal: accountText("versionRenewal", { days: numberFormat.format(RENEWAL_NOTICE_DAYS) }),
   });
 
-/** «12,000 د.ع»; a negative amount carries its sign the way the rest of the screen writes it. */
-export const iqd = (amount: number) =>
-  accountText(amount < 0 ? "minus" : "amount", { amount: numberFormat.format(Math.abs(amount)) });
-
 export type PaymentMethod = keyof typeof arPaymentMethods;
 export const PAYMENT_METHODS = Object.entries(arPaymentMethods) as [PaymentMethod, string][];
 

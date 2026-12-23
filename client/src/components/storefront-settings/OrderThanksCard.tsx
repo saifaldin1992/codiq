@@ -43,9 +43,15 @@ export function OrderThanksCard({ settings, base, onSaved }: CardProps) {
             className="font-normal"
           />
         </label>
-        <p className="text-xs text-codiq-text-muted">{t.empty} · {text.length}/{MAX}</p>
-        {error ? <Notice tone="danger" size="sm">{error}</Notice> : null}
-        <Button type="submit" data-testid="order-thanks-save" disabled={busy}>{t.save}</Button>
+        <p className="text-xs text-codiq-text-muted">
+          {t.empty} · {text.length}/{MAX}
+        </p>
+        <Notice tone="danger" size="sm">
+          {error}
+        </Notice>
+        <Button type="submit" data-testid="order-thanks-save" disabled={busy}>
+          {t.save}
+        </Button>
       </form>
     </SettingsCard>
   );

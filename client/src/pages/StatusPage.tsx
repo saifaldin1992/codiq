@@ -3,10 +3,12 @@
  * It reloads every minute while open. A failed read says so plainly: during an outage the page
  * that cannot load IS the news.
  */
+import "@/i18n/for-status"; // first: its words
 import { useCallback, useEffect, useState } from "react";
 import { t } from "@/i18n";
 import type { MessageKey } from "@/i18n/ar";
 import { formatWhen } from "@/components/pos-review-queue";
+import { exchange } from "@/lib/net";
 
 type Update = { id: string; status: string; message: string; createdAt: string };
 type Incident = {
@@ -39,13 +41,14 @@ function useStatus() {
   const [status, setStatus] = useState<Status | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(() => {
-    fetch("/api/public/status")
-      .then(async (response) => {
-        const body = (await response.json().catch(() => null)) as Status | null;
-        setFailed(!body);
-        if (body) setStatus(body);
-      })
-      .catch(() => setFailed(true));
+    // a degraded platform answers 503 with the same body
+    exchange<Status | null>("/api/public/status", { background: true }).then(
+      ({ payload }) => {
+        setFailed(!payload);
+        if (payload) setStatus(payload);
+      },
+      () => setFailed(true)
+    );
   }, []);
   useEffect(() => {
     document.title = t("status.title");

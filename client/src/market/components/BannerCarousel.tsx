@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { marketHref } from "../market-links";
+import { optional } from "@/lib/net";
 
 export type MarketBanner = {
   id: string;
@@ -18,13 +19,12 @@ export type MarketBanner = {
 
 const seen = new Set<string>();
 function report(id: string, kind: "view" | "click") {
-  void fetch(`/api/market/banners/${encodeURIComponent(id)}/events`, {
+  void optional(`/api/market/banners/${encodeURIComponent(id)}/events`, {
     method: "POST",
-    credentials: "same-origin",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ kind }),
     keepalive: true,
-  }).catch(() => undefined);
+  });
 }
 
 export function BannerCarousel({ banners, testId }: { banners: MarketBanner[]; testId: string }) {

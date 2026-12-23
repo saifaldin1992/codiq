@@ -3,9 +3,15 @@
  * with the landing page. `ToastHost` sits in App where <Toaster /> sat; `toasterReady()`
  * mounts the real one on demand and resolves once it listens, so no toast is lost.
  */
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 
-const Toaster = lazy(() => import("./sonner").then((module) => ({ default: module.Toaster })));
+/** Without a connection it does not arrive: the toast is not shown, and the page stays. */
+const Toaster = lazy<ComponentType<{ onMounted: () => void }>>(() =>
+  import("./sonner").then(
+    (module) => ({ default: module.Toaster }),
+    () => ({ default: () => null })
+  )
+);
 
 let woken = false;
 let wake: (() => void) | null = null;

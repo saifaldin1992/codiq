@@ -23,8 +23,9 @@ import { Button } from "@/components/ui/button";
 import { ProfitCard } from "@/components/ProfitCard";
 import { summaryTiles, type CustomersSummary } from "@/components/customers/activity";
 import { CouponUsageReport, type CouponUsageAnswer } from "@/components/coupons/usage-report";
+import { orderStatusWord } from "@/i18n/ar-order-status";
 import { dashboardApi } from "@/lib/dashboard-api";
-import { LOCALE, numberFormat as number } from "@/lib/locale";
+import { iqd, LOCALE, numberFormat as number } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -77,16 +78,6 @@ const RANGE_PRESETS = [
   { days: 90, label: "٩٠ يوماً" },
 ] as const;
 const INTERVAL_LABELS: Record<Interval, string> = { day: "يومي", week: "أسبوعي", month: "شهري" };
-const STATUS_LABELS: Record<string, string> = {
-  new: "جديد",
-  processing: "قيد المعالجة",
-  preparation: "قيد التجهيز",
-  out_for_delivery: "قيد التوصيل",
-  completed: "مكتمل",
-  cancelled: "ملغى",
-  rejected: "مرفوض",
-  returned: "مرتجع",
-};
 
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardApi<T>(url, init);
@@ -155,7 +146,7 @@ function SalesSeriesChart({ series, interval }: { series: SeriesBucket[]; interv
                 fill="var(--codiq-accent)"
                 opacity={0.85}
               >
-                <title>{`${bucketLabel(bucket.bucketStart, interval)} — ${number.format(bucket.totalIqd)} د.ع · ${number.format(bucket.ordersCount)} طلب`}</title>
+                <title>{`${bucketLabel(bucket.bucketStart, interval)} — ${iqd(bucket.totalIqd)} · ${number.format(bucket.ordersCount)} طلب`}</title>
               </rect>
               <text x={x(index)} y={height - 12} textAnchor="middle" fontSize={11}>
                 {bucketLabel(bucket.bucketStart, interval)}
@@ -194,7 +185,7 @@ function FunnelBars({ funnel }: { funnel: FunnelRow[] }) {
       {funnel.map((row) => (
         <div key={row.status} className="flex items-center gap-3">
           <span className="w-24 shrink-0 text-xs font-bold text-codiq-text-secondary">
-            {STATUS_LABELS[row.status] ?? row.status}
+            {orderStatusWord[row.status] ?? row.status}
           </span>
           <div
             className="h-6 flex-1 overflow-hidden rounded-full bg-codiq-neutral-soft"
@@ -343,9 +334,7 @@ export function MerchantAnalytics({
         </div>
       </div>
 
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {loading && !summary ? (
         <LoadingSkeleton label="جارٍ تجميع أرقام المتجر…" boxed />
       ) : null}
@@ -355,7 +344,7 @@ export function MerchantAnalytics({
           <StatCard
             testId="revenue"
             label="الإيراد المحقق"
-            value={`${number.format(summary.revenue.revenueIqd)} د.ع`}
+            value={iqd(summary.revenue.revenueIqd)}
             hint={`صافي الدفتر: ${number.format(summary.revenue.completedOrders)} إتمام − ${number.format(summary.revenue.reversedOrders)} عكس إرجاع.`}
             icon={Wallet}
           />
@@ -369,7 +358,7 @@ export function MerchantAnalytics({
           <StatCard
             testId="aov"
             label="متوسط قيمة الطلب"
-            value={`${number.format(summary.averageOrderValueIqd)} د.ع`}
+            value={iqd(summary.averageOrderValueIqd)}
             hint="الإيراد المحقق ÷ صافي الطلبات المكتملة."
             icon={TrendingUp}
           />
@@ -384,7 +373,7 @@ export function MerchantAnalytics({
             <StatCard
               testId="pos-takings"
               label="مبيعات المحل (كاشير)"
-              value={`${number.format(summary.pos.takingsIqd)} د.ع`}
+              value={iqd(summary.pos.takingsIqd)}
               hint={`${number.format(summary.pos.completedSales)} بيعة نقدية${summary.pos.returnedSales > 0 ? ` − ${number.format(summary.pos.returnedSales)} إرجاع` : ""} · بلا عمولة، ولا تُحسب من حصة الخطة.`}
               icon={Store}
             />
@@ -469,7 +458,7 @@ export function MerchantAnalytics({
                         {number.format(product.units)}
                       </td>
                       <td className="py-2.5 font-bold text-codiq-text">
-                        {number.format(product.revenueIqd)} د.ع
+                        {iqd(product.revenueIqd)}
                       </td>
                     </tr>
                   ))}
@@ -486,7 +475,7 @@ export function MerchantAnalytics({
         <Card look="xl">
           <h2 className="mb-4 font-bold text-codiq-text">قمع حالات الطلبات (ضمن المدة)</h2>
           {funnel ? (
-            <FunnelBars funnel={funnel.filter((row) => STATUS_LABELS[row.status])} />
+            <FunnelBars funnel={funnel.filter((row) => orderStatusWord[row.status])} />
           ) : null}
           {customers ? (
             <div className="mt-5 grid grid-cols-2 gap-2 border-t border-codiq-neutral-soft pt-4 sm:grid-cols-3">

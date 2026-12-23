@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { TextAreaField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
+import { dayTime } from "@/lib/locale";
 
 const FILTERS = [
   { value: "active", label: "تحتاج ردّاً" },
@@ -108,9 +109,7 @@ export function SupportTicketsWorkspace({
           </label>
         ) : null}
       </div>
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       <Card as="section" className="space-y-3">
         {!tickets ? <LoadingSkeleton /> : tickets.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">لا تذاكر هنا.</p>
@@ -132,7 +131,7 @@ export function SupportTicketsWorkspace({
                     <span className="block text-xs text-codiq-text-muted">
                       طلب {ticket.order.orderNumber}
                       {kind === "platform" ? ` — ${ticket.store.name}` : ""} —{" "}
-                      {new Date(ticket.updatedAt).toLocaleString("ar-IQ")}
+                      {dayTime(ticket.updatedAt)}
                     </span>
                   </span>
                   <span className="flex items-center gap-2">
@@ -305,7 +304,7 @@ function TicketDetail({
               >
                 <p className="text-xs font-bold text-codiq-text-secondary">
                   {AUTHOR[comment.authorKind] ?? comment.authorKind} —{" "}
-                  {new Date(comment.createdAt).toLocaleString("ar-IQ")}
+                  {dayTime(comment.createdAt)}
                 </p>
                 <p className="whitespace-pre-line text-codiq-text">{comment.body}</p>
               </li>
@@ -399,9 +398,7 @@ function TicketDetail({
         ) : (
           <p className="text-sm text-codiq-text-muted">التذكرة مغلقة.</p>
         )}
-        {failure ? (
-          <Notice tone="danger" testId="support-ticket-error">{failure}</Notice>
-        ) : null}
+        <Notice tone="danger" testId="support-ticket-error">{failure}</Notice>
       </Card>
     </div>
   );

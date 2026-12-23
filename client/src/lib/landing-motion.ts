@@ -75,23 +75,6 @@ export function usePrefersReducedMotion(): boolean {
 }
 
 /**
- * Splits a browser-level network failure from a real application error.
- *
- * A rejected `fetch` is a `TypeError` whose message is the browser's own English
- * string ("Failed to fetch"), so `error instanceof Error ? error.message : …`
- * showed English to an Arabic-only audience and the Arabic fallback could never
- * fire — exactly the case that matters most on an intermittent Iraqi connection.
- * An application error, by contrast, is thrown by the caller with a translated
- * server message («رابط المتجر مستخدم بالفعل.») and must be shown as-is.
- */
-export function describeFetchFailure(error: unknown): string {
-  if (error instanceof TypeError)
-    return "تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت ثم أعد المحاولة.";
-  if (error instanceof Error && error.message.trim()) return error.message;
-  return "خطأ غير متوقع.";
-}
-
-/**
  * One observer for the whole page instead of one per revealed block; each target
  * fires once and is dropped, so nothing keeps observing after it has been seen.
  */

@@ -331,9 +331,7 @@ export function TrashBin({
         </div>
       </Card>
 
-      {notice ? (
-        <Notice tone="success" testId="trash-notice">{notice}</Notice>
-      ) : null}
+      <Notice tone="success" testId="trash-notice">{notice}</Notice>
 
       <div
         id="trash-panel"

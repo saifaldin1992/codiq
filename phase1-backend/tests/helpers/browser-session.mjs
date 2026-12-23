@@ -104,7 +104,15 @@ export async function merchantDesk(prisma, registerMerchantDirect, base, runId) 
 /** A screen under «الإعدادات», opened from the sidebar; waits for its URL and its testid. */
 export async function openSettingsScreen(page, label, pathEnd, testId) {
   await page.getByRole("button", { name: "الإعدادات" }).first().click();
-  await page.getByRole("button", { name: label }).first().click();
+  const entry = page.getByRole("button", { name: label }).first();
+  await entry.waitFor();
+  // The group slides open: a click while it moves can land on the entry beside this one.
+  await entry.evaluate(() => {
+    const moving = document.getAnimations().filter((one) => one instanceof CSSAnimation);
+    const ends = moving.filter((one) => one.effect.getComputedTiming().iterations !== Infinity);
+    return Promise.allSettled(ends.map((one) => one.finished)).then(() => undefined);
+  });
+  await entry.click();
   await page.waitForURL((url) => url.pathname.endsWith(pathEnd));
   await page.getByTestId(testId).waitFor();
 }

@@ -56,11 +56,9 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
   return (
     <Card look="xl">
       <SectionLabel icon={UserCheck} className="mb-2">سياسة التسجيل الذاتي للتجار</SectionLabel>
-      {failure ? (
-        <Notice tone="danger" className="mb-3">
+      <Notice tone="danger" className="mb-3">
           {failure}
         </Notice>
-      ) : null}
       {mode === null && !failure ? (
         <LoadingLine />
       ) : null}

@@ -54,7 +54,7 @@ export function MarketStoreReviewsPage() {
       </Link>
       <h1 className="text-xl font-black text-codiq-text">تقييمات المتجر</h1>
       <RatingSummary slug={slug} />
-      {failure ? <Notice tone="danger" size="sm">{failure}</Notice> : null}
+      <Notice tone="danger" size="sm">{failure}</Notice>
       {!reviews && !failure ? (
         <LoadingLine className="text-center" />
       ) : null}

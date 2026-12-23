@@ -11,6 +11,7 @@ import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
+import { iqd, num } from "@/lib/locale";
 
 type Coupon = {
   id: string;
@@ -38,7 +39,6 @@ type Report = {
   couponsIssued: number;
   couponsUsed: number;
 };
-const money = (value: number) => `${value.toLocaleString("ar-IQ")} د.ع`;
 const EMPTY = {
   code: "",
   title: "",
@@ -124,10 +124,10 @@ export function PlatformMarketCouponsPanel() {
       {report ? (
         <section className="grid gap-3 sm:grid-cols-4" data-testid="market-rewards-report">
           {[
-            ["ما تحمّلته المنصّة", money(report.platformDiscountIqd)],
-            ["كوبونات وُزّعت", report.couponsIssued.toLocaleString("ar-IQ")],
-            ["كوبونات استُخدمت", report.couponsUsed.toLocaleString("ar-IQ")],
-            ["نقاط في أرصدة المتسوّقين", report.pointsOutstanding.toLocaleString("ar-IQ")],
+            ["ما تحمّلته المنصّة", iqd(report.platformDiscountIqd)],
+            ["كوبونات وُزّعت", num(report.couponsIssued)],
+            ["كوبونات استُخدمت", num(report.couponsUsed)],
+            ["نقاط في أرصدة المتسوّقين", num(report.pointsOutstanding)],
           ].map(([label, value]) => (
             <Card look="md line" key={label}>
               <p className="text-xs text-codiq-text-muted">{label}</p>
@@ -136,12 +136,8 @@ export function PlatformMarketCouponsPanel() {
           ))}
         </section>
       ) : null}
-      {failure ? (
-        <Notice tone="danger" testId="market-coupons-admin-error">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="market-coupons-admin-notice">{notice}</Notice>
-      ) : null}
+      <Notice tone="danger" testId="market-coupons-admin-error">{failure}</Notice>
+      <Notice tone="success" testId="market-coupons-admin-notice">{notice}</Notice>
       <Card as="section" className="space-y-3">
         <h3 className="font-bold text-codiq-text">كوبون جديد</h3>
         <p className="text-xs text-codiq-text-muted">
@@ -260,7 +256,7 @@ export function PlatformMarketCouponsPanel() {
                   <span className="block text-xs text-codiq-text-muted">
                     {coupon.kind === "percent"
                       ? `${coupon.percentOff}%`
-                      : money(coupon.amountOffIqd ?? 0)}
+                      : iqd(coupon.amountOffIqd ?? 0)}
                     {coupon.pointsCost ? ` · ${coupon.pointsCost} نقطة` : ""} · وُزّع{" "}
                     {coupon.issuedCount}
                     {coupon.totalLimit ? ` من ${coupon.totalLimit}` : ""} · استُخدم {coupon.used}

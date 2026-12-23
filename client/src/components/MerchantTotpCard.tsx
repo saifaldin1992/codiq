@@ -4,7 +4,6 @@
  * once, password to switch off) pointed at the merchant's routes and words.
  */
 import { OwnerTotpCard } from "@/components/OwnerAccountPanels";
-import { t } from "@/i18n";
 
 export function MerchantTotpCard() {
   return (
@@ -15,9 +14,7 @@ export function MerchantTotpCard() {
         begin: "/api/merchant/security/totp/begin",
         confirm: "/api/merchant/security/totp/confirm",
         disable: "/api/merchant/security/totp/disable",
-        intro: t("totp.merchant.intro"),
-        codesWhy: t("totp.merchant.codesWhy"),
-        off: t("totp.merchant.off"),
+        words: "totp.merchant",
       }}
     />
   );

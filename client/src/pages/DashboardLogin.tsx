@@ -11,6 +11,8 @@ import {
   storeFromLink,
   type PendingInvitation,
 } from "@/components/StaffInvitationAnswer";
+import { failureText } from "@/lib/dashboard-api";
+import { exchange } from "@/lib/net";
 
 /**
  * The one sign-in page all three identities share.
@@ -100,6 +102,9 @@ const RESET_KIND = {
   platformStaff: "platform_staff",
 } as const;
 
+type Refusal = { code?: string; message?: string; invitation?: { storeName?: string } };
+type Entered = { redirectTo: string; error?: Refusal };
+
 export default function DashboardLogin({
   kind,
 }: {
@@ -132,29 +137,21 @@ export default function DashboardLogin({
           : { email: form.get("email"), password: form.get("password") }),
         ...(totpCode ? { totpCode } : {}),
       };
-      const response = await fetch(copy.endpoint(storeSlug), {
+      const { ok, payload } = await exchange<Entered | null>(copy.endpoint(storeSlug), {
         method: "POST",
-        credentials: "same-origin",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) {
-        const code = payload?.error?.code as string | undefined;
-        if (code === "SECOND_FACTOR_REQUIRED") setTotpRequired(true);
-        if (code === "STAFF_INVITATION_PENDING") {
-          const storeName = String(payload?.error?.invitation?.storeName ?? "");
-          return setInvitation({ storeName, endpoint: copy.endpoint(storeSlug), body });
-        }
-        throw new Error(
-          payload?.error?.message ??
-            (code ? FALLBACK_MESSAGES[code] : null) ??
-            "تعذّر تسجيل الدخول. أعد المحاولة."
-        );
+      if (ok && payload) return navigate(payload.redirectTo);
+      const refusal = payload?.error;
+      if (refusal?.code === "SECOND_FACTOR_REQUIRED") setTotpRequired(true);
+      if (refusal?.code === "STAFF_INVITATION_PENDING") {
+        const storeName = String(refusal.invitation?.storeName ?? "");
+        return setInvitation({ storeName, endpoint: copy.endpoint(storeSlug), body });
       }
-      navigate(payload.redirectTo);
+      throw new Error(refusal?.message ?? FALLBACK_MESSAGES[refusal?.code ?? ""]);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "تعذّر تسجيل الدخول. أعد المحاولة.");
+      setError(failureText(cause, "تعذّر تسجيل الدخول. أعد المحاولة."));
     } finally {
       setPending(false);
     }
@@ -228,11 +225,9 @@ export default function DashboardLogin({
           {invitation ? (
             <StaffInvitationAnswer invitation={invitation} onSignedIn={navigate} />
           ) : null}
-          {error ? (
-            <Notice tone="danger" className="mt-4 leading-6" testId="login-error">
-              {error}
-            </Notice>
-          ) : null}
+          <Notice tone="danger" className="mt-4 leading-6" testId="login-error">
+            {error}
+          </Notice>
           <Button
             disabled={pending}
             className="mt-6 h-11 w-full bg-codiq-accent text-base text-codiq-on-fill hover:bg-codiq-accent-hover"

@@ -59,6 +59,7 @@
  * delivered exactly when it is no longer needed.
  */
 import { prisma } from "../db/prisma.js";
+import { dbForPlatformDesk } from "../db/tenant-router.js";
 import { logger } from "../logging/logger.js";
 import type { NotificationProvider } from "../notifications/notification-provider.js";
 import { supportReplyTo } from "../notifications/notification-provider.js";
@@ -98,19 +99,19 @@ interface HealthCheck {
 
 export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
   const [deadLetters, stalled, failing] = await Promise.all([
-    prisma.notificationOutbox.count({
+    dbForPlatformDesk().notificationOutbox.count({
       where: {
         status: "dead_letter",
         updatedAt: { gte: new Date(now.valueOf() - DEAD_LETTER_WINDOW_MS) },
       },
     }),
-    prisma.notificationOutbox.count({
+    dbForPlatformDesk().notificationOutbox.count({
       where: {
         status: { in: ["pending", "retry_scheduled"] },
         nextAttemptAt: { lt: new Date(now.valueOf() - STALLED_AFTER_MS) },
       },
     }),
-    prisma.notificationOutbox.count({
+    dbForPlatformDesk().notificationOutbox.count({
       where: { status: "retry_scheduled", attemptCount: { gte: FAILING_AFTER_ATTEMPTS } },
     }),
   ]);

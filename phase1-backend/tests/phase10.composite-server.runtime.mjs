@@ -122,7 +122,7 @@ try {
 
   // A chunk the last deploy deleted is a 404, not the shell dressed as JavaScript.
   // The browser used to try to run HTML as a module and every open tab ended at
-  // an English stack trace; now the client's vite:preloadError handler reloads.
+  // an English stack trace; now the client's `lazyPage` reloads the tab once.
   const purged = await fetch(`http://127.0.0.1:${port}/assets/gone-ABCDEF12.js`);
   assert.equal(purged.status, 404, "ق-223: a file-shaped path that is not on disk is a real 404");
   assert.doesNotMatch(

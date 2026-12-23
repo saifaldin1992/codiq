@@ -5,6 +5,8 @@
  * and its API path. /push-sw.js is registered with that scope only, never "/" (the till's).
  * Nothing here runs until the person presses the switch: no worker, no permission prompt.
  */
+import { optional } from "@/lib/net";
+
 type Call = <T>(url: string, init?: RequestInit) => Promise<T>;
 export type PushPlace = { scope: string; api: string; call: Call };
 export type PushState = { subscribed: boolean; marketing: boolean };
@@ -24,8 +26,7 @@ function pushSupported() {
 /** The server's switch: null when push is off there, or this browser cannot take it. */
 export async function pushKey(): Promise<string | null> {
   if (!pushSupported()) return null;
-  const response = await fetch("/api/public/push/key").catch(() => null);
-  const key = response?.ok ? ((await response.json()) as PushKey) : null;
+  const key = await optional<PushKey>("/api/public/push/key");
   return key?.enabled ? key.publicKey : null;
 }
 

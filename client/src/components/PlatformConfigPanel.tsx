@@ -10,6 +10,7 @@ import { LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { SelectField, TextField } from "@/components/ui/field";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Setting = {
   code: string;
@@ -83,7 +84,7 @@ export function ConfigTab({ notify }: { notify: (message: string, failed?: boole
         الخطط (للسقوف) أو قفلٌ لا يُفتح تحته (للسماح)؛ اتركها فارغةً ليبقى الافتراضيّ.
       </p>
       {!settings ? (
-        <p className="text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+        <LoadingLine />
       ) : (
         <ul className="divide-y divide-codiq-border rounded-[20px] border border-codiq-border">
           {settings.map((setting) => (

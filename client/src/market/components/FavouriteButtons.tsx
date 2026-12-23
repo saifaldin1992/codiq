@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { Heart, UserCheck, UserPlus } from "lucide-react";
 import { shopperOrSignIn } from "../market-shopper";
-import { MessageStoreButton } from "../pages/MarketMessagesPages";
+import { MessageStoreButton } from "./MessageButtons";
 import {
   toggleFavourite,
   toggleFollow,

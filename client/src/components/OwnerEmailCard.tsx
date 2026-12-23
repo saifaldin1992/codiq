@@ -81,11 +81,9 @@ function EmailForm({ onSent }: { onSent: () => void }) {
           required
         />
       </div>
-      {failure ? (
-        <Notice tone="danger" testId="owner-email-error">
-          {failure}
-        </Notice>
-      ) : null}
+      <Notice tone="danger" testId="owner-email-error">
+        {failure}
+      </Notice>
       {sent ? (
         <Notice tone="success" testId="owner-email-done">
           {say("sent")}
@@ -138,7 +136,7 @@ export function OwnerEmailCard() {
           {current ?? "…"}
         </p>
       </div>
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
       <PendingEmailChange {...change} />
       <EmailForm onSent={() => void change.reload()} />
     </Card>

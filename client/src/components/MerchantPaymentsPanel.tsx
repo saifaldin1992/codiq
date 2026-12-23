@@ -163,9 +163,7 @@ function MethodCard({
           </div>
         </form>
       ) : null}
-      {error ? (
-        <Notice tone="danger" size="sm" className="mt-3">{error}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" className="mt-3">{error}</Notice>
     </Card>
   );
 }

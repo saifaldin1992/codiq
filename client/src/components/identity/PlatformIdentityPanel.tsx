@@ -120,9 +120,7 @@ function RequestCard({ entry, onDecided }: { entry: PendingIdentity; onDecided: 
           value={note}
           onChange={(event) => setNote(event.target.value)}
         />
-        {failure ? (
-          <Notice tone="danger">{failure}</Notice>
-        ) : null}
+        <Notice tone="danger">{failure}</Notice>
         <div className="flex flex-wrap gap-2">
           <Button
             data-testid="identity-approve"
@@ -218,7 +216,7 @@ function VerifyButton({ store, onVerified }: { store: IdentityStore; onVerified:
       >
         {t("identity.owner.verify")}
       </Button>
-      {failure ? <Notice tone="danger">{failure}</Notice> : null}
+      <Notice tone="danger">{failure}</Notice>
     </div>
   );
 }
@@ -254,9 +252,7 @@ export function PlatformIdentityPanel() {
         </div>
       </div>
       <FilterTabs filter={filter} choose={setFilter} />
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {empty && !failure ? (
         <p className="text-sm text-codiq-text-muted">{t("identity.owner.empty")}</p>
       ) : null}

@@ -68,16 +68,14 @@ function Done({ message, testId }: { message: string; testId: string }) {
 
 /** ح-1: the card serves the merchant too — his routes, test ids and three sentences. */
 type TotpSetup = Record<"id" | "status" | "begin" | "confirm" | "disable", string> &
-  Record<"intro" | "codesWhy" | "off", string>;
+  Record<"words", "totp.owner" | "totp.merchant">;
 const OWNER_TOTP: TotpSetup = {
   id: "owner-totp",
   status: "/api/platform/security/totp",
   begin: "/api/platform/security/totp/begin",
   confirm: "/api/platform/security/totp/confirm",
   disable: "/api/platform/security/totp/disable",
-  intro: t("totp.owner.intro"),
-  codesWhy: t("totp.owner.codesWhy"),
-  off: t("totp.owner.off"),
+  words: "totp.owner",
 };
 
 /**
@@ -116,7 +114,7 @@ const OWNER_TOTP: TotpSetup = {
  * instead of locked out of enrolling at all.
  */
 export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
-  const { id, status: statusUrl } = setup;
+  const { id, status: statusUrl, words } = setup;
   const [status, setStatus] = useState<{
     enabled: boolean;
     enabledAt: string | null;
@@ -253,7 +251,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
         <h2 className="mb-1 text-xl font-bold text-codiq-text">
           احفظ هذه الرموز الآن — لن تظهر مرة أخرى
         </h2>
-        <p className="mb-5 text-sm leading-7 text-codiq-text-muted">{setup.codesWhy}</p>
+        <p className="mb-5 text-sm leading-7 text-codiq-text-muted">{t(`${words}.codesWhy`)}</p>
         <ol
           data-testid={`${id}-code-list`}
           dir="ltr"
@@ -322,7 +320,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
         المصادقة الثنائية
       </p>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">طبقة ثانية على حسابك</h2>
-      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">{setup.intro}</p>
+      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">{t(`${words}.intro`)}</p>
 
       {status === null && !failure ? <LoadingLine className="text-xs leading-6" /> : null}
 
@@ -332,7 +330,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
           <p className="mt-0.5 text-sm font-bold text-codiq-text" data-testid={`${id}-state`}>
             {enabled
               ? `مفعّلة${status.enabledAt ? ` منذ ${when.format(new Date(status.enabledAt))}` : ""}`
-              : setup.off}
+              : t(`${words}.off`)}
           </p>
           {enabled ? (
             <p className={`mt-1 ${NOTE}`} data-testid={`${id}-codes-left`}>

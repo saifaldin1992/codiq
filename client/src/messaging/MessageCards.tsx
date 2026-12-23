@@ -4,7 +4,7 @@
  */
 import { Link } from "wouter";
 import type { MessageCard, OrderCard, ThreadSide, TicketCard } from "./types";
-import { LOCALE } from "@/lib/locale";
+import { iqd } from "@/lib/locale";
 import { say } from "@/lib/protection";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ function OrderBox({ card, side }: { card: OrderCard; side: ThreadSide }) {
       <p className="text-xs text-codiq-text-secondary">
         {card.statusLabel}
         {card.deliveryStage ? ` · ${card.deliveryStage}` : ""} ·{" "}
-        {card.totalIqd.toLocaleString(LOCALE)} د.ع
+        {iqd(card.totalIqd)}
       </p>
       {linked && card.codeOnOrderPage ? (
         <p className="text-xs text-codiq-text">{say("codeOnOrderPage")}</p>

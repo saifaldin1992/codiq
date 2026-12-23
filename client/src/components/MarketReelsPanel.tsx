@@ -116,12 +116,8 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="merchant-market-reels">
-      {failure ? (
-        <Notice tone="danger" testId="merchant-reels-error">{failure}</Notice>
-      ) : null}
-      {notice ? (
-        <Notice tone="success" testId="merchant-reels-notice">{notice}</Notice>
-      ) : null}
+      <Notice tone="danger" testId="merchant-reels-error">{failure}</Notice>
+      <Notice tone="success" testId="merchant-reels-notice">{notice}</Notice>
       <Card
         as="form"
         ref={form}

@@ -18,7 +18,7 @@ import { LoaderCircle, PackageCheck, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
-import { readError } from "@/lib/read-error";
+import { dashboardApi } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateFormat } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { IconTile } from "@/components/ui/icon-tile";
@@ -66,9 +66,9 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
       try {
         const query = new URLSearchParams({ limit: "50" });
         if (cursor) query.set("cursor", cursor);
-        const response = await fetch(`${base}?${query.toString()}`, { credentials: "same-origin" });
-        if (!response.ok) throw new Error(await readError(response));
-        const page = await response.json();
+        const page = await dashboardApi<{ returns: PendingReturn[]; nextCursor?: string }>(
+          `${base}?${query.toString()}`
+        );
         setRows((current) => (cursor ? [...(current ?? []), ...page.returns] : page.returns));
         setNextCursor(page.nextCursor ?? null);
         setFailure(null);
@@ -126,10 +126,8 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
     setBusy(row.id);
     setFailure(null);
     try {
-      const response = await fetch(`${base}/${encodeURIComponent(row.id)}/resolve`, {
+      await dashboardApi(`${base}/${encodeURIComponent(row.id)}/resolve`, {
         method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
         // الملاحظة تُرسل حين تكون هناك كميةٌ تالفة فقط: صفٌّ رجع كلّه إلى
         // الرفّ لا سبب له، وحقلٌ اختياريٌّ فارغ يُترك خارج الحمولة كما يفعل
         // الكوبون والملاحظة في الدفع.
@@ -141,7 +139,6 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
             : {}),
         }),
       });
-      if (!response.ok) throw new Error(await readError(response));
       // The row leaves the list by server reload, never by local splice.
       await load();
       setDamaged((current) => {
@@ -183,9 +180,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
       <p className="mt-3 rounded-2xl bg-codiq-canvas px-4 py-2.5 text-[11px] leading-6 text-codiq-text-muted">
         تشمل القائمة مرتجعات المتجر الإلكتروني؛ مرتجعات الكاشير تُعدَّل يدوياً من شاشة المخزون.
       </p>
-      {failure ? (
-        <Notice tone="danger" className="mt-3" testId="inventory-returns-error">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" className="mt-3" testId="inventory-returns-error">{failure}</Notice>
       {rows === null && !failure ? <LoadingLine className="mt-4" /> : null}
       {rows !== null && rows.length === 0 ? (
         <p

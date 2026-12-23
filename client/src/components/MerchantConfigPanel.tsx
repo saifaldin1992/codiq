@@ -17,6 +17,7 @@ import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { LoadingLine } from "@/components/ui/loading-line";
 
 type Level = "platform" | "plan" | "merchant" | "store" | "customer";
 type Setting = {
@@ -125,7 +126,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
       </Card>
       <Card look="md">
         {!settings ? (
-          <p className="p-4 text-sm text-codiq-text-muted">جارٍ التحميل…</p>
+          <LoadingLine className="p-4" />
         ) : (
           <ul className="divide-y divide-codiq-border">
             {settings.map((setting) => (

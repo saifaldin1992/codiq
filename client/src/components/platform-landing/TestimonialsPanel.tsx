@@ -207,9 +207,7 @@ export function TestimonialsPanel() {
           <p className="text-sm text-codiq-text-secondary">{t("testimonials.intro")}</p>
         </div>
       </header>
-      {failure ? (
-        <Notice tone="danger">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger">{failure}</Notice>
       {full ? (
         <p className="text-xs text-codiq-text-muted">{t("testimonials.full")}</p>
       ) : (

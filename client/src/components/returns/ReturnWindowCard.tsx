@@ -82,9 +82,7 @@ export function ReturnWindowCard({ storeSlug }: { storeSlug: string }) {
           {t("returns.window.save")}
         </Button>
       </form>
-      {failure ? (
-        <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
     </Card>
   );
 }

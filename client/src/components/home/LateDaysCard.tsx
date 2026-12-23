@@ -82,9 +82,9 @@ export function LateDaysCard({ storeSlug }: { storeSlug: string }) {
           {t("lateDays.save")}
         </Button>
       </form>
-      {failure ? (
-        <Notice tone="danger" className="mt-3">{failure}</Notice>
-      ) : null}
+      <Notice tone="danger" className="mt-3">
+        {failure}
+      </Notice>
     </Card>
   );
 }
