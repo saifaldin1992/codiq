@@ -237,6 +237,7 @@ try {
       // hide a store's answer, or Codiq's, from him.
       "message.unread": "operational",
       "platform_message.unread": "operational",
+      "platform_message.received": "operational", // ق-477
       // Review batch 4 (owner decision): told it was scheduled, told when it is cancelled.
       "maintenance.cancelled": "operational",
       // A store's invitation to an existing employee (ق-228's residual, closed).

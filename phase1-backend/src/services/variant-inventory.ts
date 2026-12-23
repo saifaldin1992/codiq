@@ -83,14 +83,8 @@ export async function applyVariantInventory(
       });
       await enqueueLowStockIfCrossed(tx, {
         storeId,
-        productId,
         variantId: variant.id,
-        productName: updated.product.name,
-        variantName: updated.name,
-        sku: updated.sku,
-        previousQuantity: current,
-        stockQuantity: updated.stockQuantity,
-        lowStockThreshold: updated.lowStockThreshold,
+        taken: current - stockQuantity,
       });
     }
     return updated;

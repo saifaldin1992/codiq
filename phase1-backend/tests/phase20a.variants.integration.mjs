@@ -491,7 +491,7 @@ try {
     where: { storeId: storeA.id, eventType: "low_stock" },
   });
   assert.equal(lowStockRows.length, 1, "exactly one low-stock crossing — the blue variant");
-  assert.equal(lowStockRows[0].dedupeKey, `low_stock:${blueVariant.id}:1`);
+  assert.equal(lowStockRows[0].payload.stockQuantity, 1);
   assert.equal(lowStockRows[0].productId, multiProduct.id);
   assert.equal(lowStockRows[0].payload.variantId, blueVariant.id);
 

@@ -120,26 +120,15 @@ export async function syncCodeStock(tx: Tx, storeId: string, productId: string, 
   const { stock, free } = await codeCounts(tx, storeId, productId);
   const delta = stock - variant.stock_quantity;
   if (delta === 0) return { stock, free };
-  const row = await tx.productVariant.update({
+  await tx.productVariant.update({
     where: { id: variant.id },
     data: { stockQuantity: stock },
-    select: { name: true, sku: true, lowStockThreshold: true, product: { select: { name: true } } },
+    select: { id: true },
   });
   await tx.inventoryMovement.create({
     data: { storeId, productId, variantId: variant.id, delta, reason },
   });
-  if (delta < 0)
-    await enqueueLowStockIfCrossed(tx, {
-      storeId,
-      productId,
-      variantId: variant.id,
-      productName: row.product.name,
-      variantName: row.name,
-      sku: row.sku,
-      previousQuantity: variant.stock_quantity,
-      stockQuantity: stock,
-      lowStockThreshold: row.lowStockThreshold,
-    });
+  await enqueueLowStockIfCrossed(tx, { storeId, variantId: variant.id, taken: -delta });
   return { stock, free };
 }
 

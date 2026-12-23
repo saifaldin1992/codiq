@@ -132,7 +132,7 @@ try {
     headers: bearer(tokenMerchantA),
   });
   assert.equal(defaults.status, 200);
-  assert.equal(defaults.body.settings.isEnabled, false);
+  assert.equal(defaults.body.settings.isEnabled, true); // ق-477
   assert.deepEqual(defaults.body.settings.preferences, {
     orderCreated: true,
     orderStatusChanged: true,
@@ -379,14 +379,8 @@ try {
     "a fresh crossing after refill fires again"
   );
 
-  // ق-234: the SAME quantity a second time — the case this block never reached,
-  // which is why the defect lived. The dedupe key is
-  // `low_stock:<variant>:<quantity>`, so refilling and selling back down to a
-  // number already alerted on collides — and the collision was caught with
-  // `try/catch (P2002)` INSIDE the transaction, which does not work: the failed
-  // INSERT aborts the transaction, so the `return` handed control to a dead one
-  // and the inventory write itself died. In the order-completion path that is a
-  // COD order that cannot be completed, from a shop merely restocking.
+  // ق-234, ق-477: the SAME quantity a second time, after another refill. The stock he typed is
+  // stored, and the coming-down is news again: a refill ends the previous alert.
   const refillAgain = await request(
     `/merchant/stores/phase15-a-one/catalog/products/${product.id}/inventory`,
     {
@@ -423,8 +417,8 @@ try {
     await prisma.notificationOutbox.count({
       where: { eventType: "low_stock", productId: product.id },
     }),
-    2,
-    "ق-234: the duplicate alert is SKIPPED, not raised — «already alerted» means not queued twice"
+    3,
+    "ق-477: told again, though the number is one he has heard before"
   );
   summary.lowStock = {
     afterFirstCross: 1,
@@ -768,6 +762,10 @@ try {
   assert.equal(storeBLog.body.notifications.length, 0);
 
   // Disabled store enqueues nothing at all.
+  await prisma.notificationSettings.update({
+    where: { storeId: storeB.id },
+    data: { isEnabled: false },
+  });
   const productB = await prisma.product.create({
     data: {
       storeId: storeB.id,

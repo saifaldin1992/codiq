@@ -131,6 +131,27 @@ try {
   await desk.getByTestId("saved-reply-body").fill("يصل طلبك خلال يومين داخل بغداد.");
   await desk.getByTestId("saved-reply-add").click();
   await desk.getByText("الردود الجاهزة (١)").waitFor();
+  // ق-477: he is on another page when the customer writes again — a line there says so.
+  const elsewhere = await desk.context().newPage();
+  await elsewhere.goto(`${base}/merchant/stores/${store.slug}/dashboard/products`);
+  await elsewhere.getByTestId("top-attention").waitFor();
+  const line = elsewhere.getByTestId("message-arrived");
+  assert.equal(await line.count(), 0);
+  await page.getByTestId("message-input").fill("متى يصل بالضبط؟");
+  await page.getByTestId("message-send").click();
+  await page.getByText("متى يصل بالضبط؟").waitFor();
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="message-status"]')?.textContent === "بانتظار المتجر"
+  );
+  await elsewhere.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await line.waitFor();
+  if (process.env.SHOTS)
+    await elsewhere.screenshot({ path: `${process.env.SHOTS}/message-arrived.png` });
+  await line.getByRole("button", { name: "وصلتك رسالة من زبون" }).click();
+  await elsewhere.getByTestId("store-conversation-unread").waitFor();
+  assert.equal(await line.count(), 0);
+  await elsewhere.close();
+  summary.toldElsewhere = true;
   await desk.getByRole("button", { name: "الكلّ" }).click();
   await desk.getByTestId("store-conversation").first().click();
   await desk.getByTestId("message-saved-reply").selectOption({ label: "وقت التوصيل" });

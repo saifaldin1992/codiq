@@ -1,7 +1,7 @@
 /**
  * ق-417 — the mails about an account's own protection: the two links of a change of address, and
  * the news of its second factor. Each says what happened, and what to do if it was not him.
- * ق-434: and what waits for the owner's own decision.
+ * ق-434, ق-477: and what waits for the owner himself — documents to decide, a store that wrote.
  */
 import { openSecret } from "../auth/secret-box.js";
 import { ACCOUNT_NOTICE_EVENT, type AccountNotice } from "../services/account-notice.js";
@@ -12,6 +12,7 @@ export const ACCOUNT_EVENTS: readonly string[] = [
   ACCOUNT_NOTICE_EVENT,
   "account.email_change",
   "identity.waiting",
+  "platform_message.received",
 ];
 
 const NOTICES: Record<AccountNotice, { subject: string; body: string }> = {
@@ -50,9 +51,21 @@ function identityWaiting(payload: Record<string, unknown>) {
   };
 }
 
+function storeWrote(payload: Record<string, unknown>) {
+  const link = publicUrl(String(payload.path ?? ""));
+  const store = String(payload.storeName ?? "");
+  return {
+    subject: `رسالة من متجر ${store} إلى Codiq`,
+    body:
+      `كتب متجر ${store} رسالة إلى المنصة وتنتظر ردّك.` +
+      (link ? `\n\nاقرأها وردّ عليها من هنا: ${link}` : ""),
+  };
+}
+
 export function accountMessage(eventType: string, payload: Record<string, unknown>) {
   if (eventType === ACCOUNT_NOTICE_EVENT) return NOTICES[payload.notice as AccountNotice];
   if (eventType === "identity.waiting") return identityWaiting(payload);
+  if (eventType === "platform_message.received") return storeWrote(payload);
   const link = openSecret("email-change-link", String(payload.linkSealed ?? ""));
   const newEmail = String(payload.newEmail ?? "");
   const valid = `\n\nالرابط صالح ${String(payload.hours ?? 24)} ساعة.`;

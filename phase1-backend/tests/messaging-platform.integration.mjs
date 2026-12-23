@@ -151,6 +151,45 @@ try {
   assert.ok(!JSON.stringify(mails[0].payload).includes("وصلت"), "the mail never carries the text");
   summary.platformThread = true;
 
+  // ── 2ب. ق-477: a store's word reaches the owner by mail ──────────────────
+  const told = () =>
+    prisma.notificationOutbox.findMany({
+      where: { eventType: "platform_message.received", recipient: owner.email },
+      select: { payload: true },
+    });
+  const wrote = (body) => A.api.request(pt(A), { method: "POST", body: { body } });
+  const first = await told();
+  assert.equal(first.length, 1, "at once, and the second word within the hour adds none");
+  assert.deepEqual(first[0].payload, {
+    storeName: A.store.name,
+    path: "/platform/dashboard/messages",
+  });
+  const back = (minutes, fields) =>
+    prisma.platformThread.update({
+      where: { id: threadId },
+      data: Object.fromEntries(
+        fields.map((field) => [field, new Date(Date.now() - minutes * 60_000)])
+      ),
+    });
+  await wrote("أين وصل طلبي؟");
+  await back(61, ["platformNotifiedAt"]);
+  await scanUnreadMessages();
+  assert.equal((await told()).length, 1, "half an hour to read it first");
+  await back(45, ["platformReadAt"]);
+  await back(40, ["storeLastAt"]);
+  await scanUnreadMessages();
+  await scanUnreadMessages();
+  assert.equal((await told()).length, 2, "still unread after the quiet hour: once more");
+  await owner.request(`/platform/messages/threads/${threadId}`);
+  await back(61, ["platformNotifiedAt"]);
+  await scanUnreadMessages();
+  assert.equal((await told()).length, 2, "read: nothing to tell");
+  await wrote("شكراً");
+  const last = await told();
+  assert.equal(last.length, 3, "an hour later a new word is told at once");
+  assert.ok(!JSON.stringify(last).includes("شكراً"), "the mail never carries the text");
+  summary.ownerTold = true;
+
   // ── 3. announcements ─────────────────────────────────────────────────────
   assert.deepEqual(
     codeOf(
@@ -214,10 +253,10 @@ try {
   const report = (who, path, id, body = { reason: "abuse" }) =>
     who.request(`${path}/messages/${id}/report`, { method: "POST", body });
   assert.equal((await report(shopper.api, sm(`/${conv}`), rude)).status, 201);
-  assert.deepEqual(
-    codeOf(await report(shopper.api, sm(`/${conv}`), rude)),
-    [409, "ALREADY_REPORTED"]
-  );
+  assert.deepEqual(codeOf(await report(shopper.api, sm(`/${conv}`), rude)), [
+    409,
+    "ALREADY_REPORTED",
+  ]);
   assert.deepEqual(
     codeOf(await report(shopper.api, sm(`/${conv}`), mine)),
     [422, "REPORT_NOT_ALLOWED"],
@@ -300,7 +339,10 @@ try {
   const before = (await audits("conversation_opened")).length;
   const read = await moderator.api.request(esc(conv));
   assert.equal(read.status, 200, JSON.stringify(read.payload));
-  assert.ok(read.payload.messages.some((m) => m.body === "أين طلبي؟"), "support reads it");
+  assert.ok(
+    read.payload.messages.some((m) => m.body === "أين طلبي؟"),
+    "support reads it"
+  );
   assert.equal(read.payload.nextCursor, null, "a page, with the cursor to the older ones");
   await owner.request(esc(conv));
   const opens = await audits("conversation_opened");

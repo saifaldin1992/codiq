@@ -270,10 +270,14 @@ export function renderMessage(row: {
         `\n\nهذا تنبيه لمرة واحدة عن طلبك. إن أردت تنبيهاً آخر لاحقاً، أعد طلبه من قائمة رغباتك.`,
     };
   }
+  const product = String(payload.productName ?? "");
+  const named = `${product} (SKU: ${String(payload.sku ?? "")}) في ${storeName}`;
+  if (payload.stockQuantity === 0)
+    return { subject: `نفد من المخزون — ${product}`, body: `نفد مخزون المنتج ${named}.` };
   return {
-    subject: `تنبيه مخزون منخفض — ${String(payload.productName ?? "")}`,
+    subject: `تنبيه مخزون منخفض — ${product}`,
     body:
-      `انخفض مخزون المنتج ${String(payload.productName ?? "")} (SKU: ${String(payload.sku ?? "")}) في ${storeName} إلى ${String(payload.stockQuantity ?? "")} قطعة.` +
+      `انخفض مخزون المنتج ${named} إلى ${String(payload.stockQuantity ?? "")} قطعة.` +
       // MD-3: the forecast is attached by the worker at SEND time, not at enqueue
       // time — he may have restocked since — and is absent entirely when the
       // product has not sold enough for a rate to mean anything.

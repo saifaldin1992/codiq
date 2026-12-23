@@ -7,6 +7,7 @@ import { BellDot, Plus } from "lucide-react";
 import { useState } from "react";
 import { t } from "@/i18n";
 import { AllSectionsButton } from "./all-sections";
+import { MessageArrived } from "./message-arrived";
 import {
   ATTENTION_KEYS,
   ATTENTION_PATHS,
@@ -40,6 +41,7 @@ export function MerchantTopActions({ counts, go }: Props) {
   const total = attentionTotal(counts);
   return (
     <div className="relative flex items-center gap-2">
+      <MessageArrived counts={counts} go={go} />
       <Button
         variant="outline"
         size="xs"

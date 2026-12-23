@@ -187,16 +187,7 @@ export async function resolveReturnInspection(
         returnDisposition: true,
         productId: true,
         variantId: true,
-        variant: {
-          select: {
-            deletedAt: true,
-            stockQuantity: true,
-            lowStockThreshold: true,
-            name: true,
-            sku: true,
-            product: { select: { name: true } },
-          },
-        },
+        variant: { select: { deletedAt: true } },
       },
     });
     if (!reservation)
@@ -286,7 +277,6 @@ export async function resolveReturnInspection(
       // a RELEASE only; incrementing here would double-count every refused
       // COD delivery. The write-off portion is the real, guarded loss.
       if (writeOffQty > 0) {
-        const before = reservation.variant;
         const decremented = await tx.productVariant.updateMany({
           where: { id: reservation.variantId, storeId, stockQuantity: { gte: writeOffQty } },
           data: { stockQuantity: { decrement: writeOffQty } },
@@ -306,21 +296,12 @@ export async function resolveReturnInspection(
             reason: "storefront_returned_written_off",
           },
         });
-        if (before) {
-          // The loudest stock loss the merchant has must alert exactly like a
-          // sale does — downward crossing, same helper, same threshold.
-          await enqueueLowStockIfCrossed(tx, {
-            storeId,
-            productId: reservation.productId,
-            variantId: reservation.variantId,
-            productName: before.product.name,
-            variantName: before.name,
-            sku: before.sku,
-            previousQuantity: before.stockQuantity,
-            stockQuantity: before.stockQuantity - writeOffQty,
-            lowStockThreshold: before.lowStockThreshold,
-          });
-        }
+        // The loudest stock loss the merchant has must alert exactly like a sale does.
+        await enqueueLowStockIfCrossed(tx, {
+          storeId,
+          variantId: reservation.variantId,
+          taken: writeOffQty,
+        });
       }
       // Releasing restores availability (only status='active' rows count in
       // every storefront/POS availability sum) and un-blocks soft-delete's

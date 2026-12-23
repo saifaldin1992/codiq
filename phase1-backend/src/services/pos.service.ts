@@ -506,17 +506,7 @@ export async function ingestPosTicket(
                     reason: "pos_sale",
                   },
                 });
-                await enqueueLowStockIfCrossed(tx, {
-                  storeId,
-                  productId: variant.productId,
-                  variantId,
-                  productName: variant.product.name,
-                  variantName: variant.name,
-                  sku: variant.sku,
-                  previousQuantity: variant.stockQuantity,
-                  stockQuantity: variant.stockQuantity - quantity,
-                  lowStockThreshold: variant.lowStockThreshold,
-                });
+                await enqueueLowStockIfCrossed(tx, { storeId, variantId, taken: quantity });
                 continue;
               }
               // The shelf (minus reservations) cannot cover the sale. The sale
@@ -546,17 +536,7 @@ export async function ingestPosTicket(
               }
               // The clamp is the LOUDEST stock event there is — the alert must not
               // be the one thing the clamp path forgets.
-              await enqueueLowStockIfCrossed(tx, {
-                storeId,
-                productId: variant.productId,
-                variantId,
-                productName: variant.product.name,
-                variantName: variant.name,
-                sku: variant.sku,
-                previousQuantity: stockNow,
-                stockQuantity: stockNow - available,
-                lowStockThreshold: variant.lowStockThreshold,
-              });
+              await enqueueLowStockIfCrossed(tx, { storeId, variantId, taken: available });
               await tx.posTicketShortfall.create({
                 data: {
                   storeId,

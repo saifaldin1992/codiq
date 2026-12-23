@@ -15,6 +15,7 @@ export const arMailEvents: Record<string, string> = {
   "stock.back_in_stock": "منتج عاد للتوفّر",
   "message.unread": "رسالة لم تُقرأ",
   "platform_message.unread": "رسالة من فريق Codiq",
+  "platform_message.received": "رسالة من متجر إلى المنصّة",
   "merchant.daily_digest": "الملخّص اليوميّ",
   "staff.invited": "دعوة موظّف",
   "merchant_team.invited": "دعوة إلى الفريق الإداريّ",

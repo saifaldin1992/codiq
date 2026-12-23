@@ -13,81 +13,17 @@
  * Run: pnpm delivery-first-day:test
  */
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 import { GOVERNORATE_KEYS } from "../../shared/geo/governorates.ts";
-import { cookieBrowser } from "./helpers/cookie-browser.mjs";
+import { firstDayStores } from "./helpers/first-day-store.mjs";
 import { startTestApi } from "./helpers/json-app.mjs";
 import { hireOrderStaff } from "./helpers/order-staff.mjs";
 
 const testId = `firstday-${Date.now().toString(36)}`;
-const digits = String(Date.now()).slice(-7);
-const password = "FirstDayPass!2026Strong";
 const { prisma, server, base, request } = await startTestApi(
   process.env.SESSION_JWT_SECRET ?? "delivery-first-day-test-secret-only-not-for-production"
 );
 const { SUGGESTED_DELIVERY_IQD } = await import("../src/services/store-bootstrap.service.ts");
-
-/** Signs up as a stranger does, and signs in. */
-async function signUp(tag, n) {
-  const slug = `${testId}-${tag}`;
-  const email = `${testId}.${tag}@codiq.test`;
-  const registered = await request("/public/merchants/register", {
-    method: "POST",
-    body: {
-      ownerName: "صاحب المتجر",
-      businessName: `متجر ${tag}`,
-      storeName: `متجر ${tag}`,
-      storeSlug: slug,
-      email,
-      phone: `+96477${n}${digits}`,
-      password,
-    },
-  });
-  assert.equal(registered.status, 201, JSON.stringify(registered.payload));
-  const store = await prisma.store.findUniqueOrThrow({ where: { slug } });
-  await prisma.merchant.update({
-    where: { id: store.merchantId },
-    data: { approvalStatus: "approved" },
-  });
-  await prisma.store.update({ where: { id: store.id }, data: { isActive: true } });
-  const login = await request("/auth/merchant/login", {
-    method: "POST",
-    body: { identifier: email, password },
-  });
-  assert.ok(login.payload?.accessToken, JSON.stringify(login.payload));
-  return { id: store.id, slug, token: login.payload.accessToken };
-}
-
-/** One guest's order to `governorate`, from an empty cart to «تم الطلب». */
-async function guestOrder(store, productId, governorate, n) {
-  const shopper = cookieBrowser(base);
-  await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
-  const added = await shopper.request(`/store/${store.slug}/cart/items`, {
-    method: "POST",
-    body: { productId, quantity: 1 },
-  });
-  assert.equal(added.status, 200, JSON.stringify(added.payload));
-  const phone = `0781${String(Number(digits) + n)
-    .slice(-7)
-    .padStart(7, "0")}`;
-  return shopper.request(`/store/${store.slug}/checkout/guest`, {
-    method: "POST",
-    headers: { "idempotency-key": randomUUID() },
-    body: {
-      cartVersion: added.payload.cart.version,
-      fullName: "زينب كاظم",
-      phone,
-      address: {
-        recipientName: "زينب كاظم",
-        phoneContact: phone,
-        governorate,
-        city: "المركز",
-        fullAddress: "شارع ٦٢، دار ٤",
-      },
-      paymentMethodCode: "cod",
-    },
-  });
-}
+const { signUp, addProduct, guestOrder } = firstDayStores({ prisma, base, request, testId });
 
 try {
   const a = await signUp("a", 1);
@@ -105,21 +41,10 @@ try {
   const waiting = async () => (await rates()).filter((rate) => rate.isSuggested).length;
 
   // ── 1. the first day ─────────────────────────────────────────────────────
-  const product = await request(`${at}/catalog/products`, {
-    method: "POST",
-    token: a.token,
-    body: {
-      sku: `${testId}-P`,
-      name: "مصباح",
-      priceIqd: 20000,
-      stockQuantity: 50,
-      isActive: true,
-    },
-  });
-  assert.equal(product.status, 201, JSON.stringify(product.payload));
+  const product = await addProduct(a, { stockQuantity: 50 });
   assert.equal(GOVERNORATE_KEYS.length, 19);
   for (const [n, governorate] of GOVERNORATE_KEYS.entries()) {
-    const placed = await guestOrder(a, product.payload.product.id, governorate, n);
+    const placed = await guestOrder(a, product.id, governorate, n);
     assert.equal(placed.status, 201, `${governorate}: ${JSON.stringify(placed.payload)}`);
     assert.equal(placed.payload.order.deliveryFeeIqd, SUGGESTED_DELIVERY_IQD, governorate);
   }
@@ -152,7 +77,7 @@ try {
     assert.ok(all.payload.rates.every((rate) => rate.isEnabled && rate.amountIqd === amountIqd));
   }
   assert.equal(await reviewed(), true);
-  const free = await guestOrder(a, product.payload.product.id, "Basra", 30);
+  const free = await guestOrder(a, product.id, "Basra", 30);
   assert.equal(free.payload.order.deliveryFeeIqd, 0);
   const b = await signUp("b", 2);
   await request(`/merchant/stores/${b.slug}/delivery-rates`, {

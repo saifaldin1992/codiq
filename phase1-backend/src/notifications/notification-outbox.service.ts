@@ -10,6 +10,7 @@ import { Prisma } from "@prisma/client";
 import { signalOutboxWork } from "../jobs/outbox-signal.js";
 import { prisma } from "../db/prisma.js";
 import { cashToCollectIqd } from "../services/delivery/fields.js";
+import { LIVE } from "../services/soft-delete/constants.js";
 
 type OutboxWriter = Prisma.TransactionClient | typeof prisma;
 
@@ -213,8 +214,8 @@ export async function enqueueOrderStatusChanged(
  * dedupeKey `courier_dispatched:{orderId}` + UNIQUE(store_id, dedupe_key) make
  * "one courier notice per order, forever" structural. The pre-check is the
  * primary guard so the common repeat path never raises a constraint violation
- * inside the caller's transaction; the P2002 swallow mirrors
- * enqueueLowStockIfCrossed as the race-proof second line.
+ * inside the caller's transaction; the P2002 swallow is the
+ * race-proof second line.
  */
 export async function enqueueCourierDispatched(
   tx: OutboxWriter,
@@ -273,81 +274,54 @@ export async function enqueueCourierDispatched(
 }
 
 /**
- * Fires only when the stock level CROSSES the threshold downwards, so repeated
- * writes while the variant stays low do not spam the merchant. The dedupe key
- * additionally guards the same crossing against double-insert races.
- * Phase 20A: stock lives on product variants, so the crossing is evaluated with
- * variant numbers and deduped per variant; the payload's productName carries the
- * variant label (and the SKU is the variant SKU) while the outbox row keeps the
- * parent productId column for existing consumers.
+ * ق-477 — the merchant hears when an option's stock comes down to its threshold, and again when it
+ * runs out; between the two, and while it stays low, nothing more is sent. Every coming-down after
+ * a refill is news again. Called inside the movement's own transaction, right AFTER the stock was
+ * written: the number read here is the one this movement left behind, whoever else is selling.
  */
 export async function enqueueLowStockIfCrossed(
   tx: OutboxWriter,
-  input: {
-    storeId: string;
-    productId: string;
-    variantId: string;
-    productName: string;
-    variantName?: string | null;
-    sku: string;
-    previousQuantity: number;
-    stockQuantity: number;
-    lowStockThreshold: number;
-  }
+  moved: { storeId: string; variantId: string; taken: number }
 ) {
-  if (input.lowStockThreshold <= 0) return;
-  const wasLow = input.previousQuantity <= input.lowStockThreshold;
-  const isLow = input.stockQuantity <= input.lowStockThreshold;
-  if (wasLow || !isLow) return;
-  const policy = await storeNotificationPolicy(tx, input.storeId);
+  if (moved.taken <= 0) return;
+  const variant = await tx.productVariant.findFirst({
+    where: { id: moved.variantId, storeId: moved.storeId, ...LIVE },
+    select: {
+      productId: true,
+      name: true,
+      sku: true,
+      stockQuantity: true,
+      lowStockThreshold: true,
+      product: { select: { name: true } },
+    },
+  });
+  if (!variant || variant.lowStockThreshold <= 0) return;
+  const now = variant.stockQuantity;
+  const before = now + moved.taken;
+  const reached = (level: number) => before > level && now <= level;
+  if (!reached(variant.lowStockThreshold) && !reached(0)) return;
+  const policy = await storeNotificationPolicy(tx, moved.storeId);
   if (!policy || !policy.enabled || !policy.preferences.lowStock) return;
-  const displayName =
-    input.variantName && input.variantName !== input.productName
-      ? `${input.productName} (${input.variantName})`
-      : input.productName;
-  /**
-   * ق-234 — `skipDuplicates`, NOT a try/catch on P2002.
-   *
-   * This is the SAME lesson `awardLoyaltyPoints` in loyalty.service.ts already paid for, and
-   * this call site never learned it: catching a unique violation inside a
-   * PostgreSQL transaction does not work. The failed INSERT aborts the whole
-   * transaction, so `return` hands control back to a transaction that is already
-   * dead, and every statement after it dies with 25P02.
-   *
-   * And this runs INSIDE the order-transition transaction. The dedupe key is
-   * `low_stock:<variant>:<quantity>`, so the second time a variant sells down to
-   * a quantity it has already alerted on — the ordinary rhythm of a shop that
-   * restocks — the collision took the entire completion down with it. A COD
-   * order that cannot be completed is the platform's core function failing, and
-   * the swallow was written to provide idempotency: it produced the exact
-   * opposite.
-   *
-   * `createMany` with `skipDuplicates` never raises, so the transaction is never
-   * poisoned and the notification is simply not queued twice — which is what
-   * «already alerted» should have meant all along.
-   */
-  await tx.notificationOutbox.createMany({
-    data: [
-      {
-        storeId: input.storeId,
-        eventType: "low_stock",
-        productId: input.productId,
-        recipientKind: "merchant",
-        channel: "email",
-        recipient: policy.merchantEmail,
-        dedupeKey: `low_stock:${input.variantId}:${input.stockQuantity}`,
-        payload: {
-          productName: displayName,
-          sku: input.sku,
-          variantId: input.variantId,
-          variantName: input.variantName ?? input.productName,
-          stockQuantity: input.stockQuantity,
-          lowStockThreshold: input.lowStockThreshold,
-          storeName: policy.storeName,
-        },
+  const productName = variant.product.name;
+  const variantName = variant.name ?? productName;
+  await tx.notificationOutbox.create({
+    data: {
+      storeId: moved.storeId,
+      eventType: "low_stock",
+      productId: variant.productId,
+      recipientKind: "merchant",
+      channel: "email",
+      recipient: policy.merchantEmail,
+      payload: {
+        productName: variantName === productName ? productName : `${productName} (${variantName})`,
+        sku: variant.sku,
+        variantId: moved.variantId,
+        variantName,
+        stockQuantity: now,
+        lowStockThreshold: variant.lowStockThreshold,
+        storeName: policy.storeName,
       },
-    ],
-    skipDuplicates: true,
+    },
   });
   signalOutboxWork();
 }

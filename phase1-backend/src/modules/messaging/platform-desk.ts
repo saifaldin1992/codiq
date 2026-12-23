@@ -10,6 +10,7 @@
  */
 import { dbForPlatformDesk, dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { HttpError } from "../../auth/auth.errors.js";
+import { signalOutboxWork } from "../../jobs/outbox-signal.js";
 import type { PlatformActor } from "../../auth/platform-permissions.js";
 import {
   cursorDate,
@@ -19,6 +20,7 @@ import {
   parseListLimit,
 } from "../../services/list-page.js";
 import { isUuid } from "./access.js";
+import { mailOwners } from "./owner-mail.js";
 import { limit } from "./thread.js";
 
 type DeskSide = "platform" | "store";
@@ -209,8 +211,10 @@ async function write(
         ? { platformLastAt: at, platformReadAt: at, status: "waiting_store", lastMessageAt: at }
         : { storeLastAt: at, storeReadAt: at, status: "waiting_platform", lastMessageAt: at },
     });
+    if (!fromPlatform) await mailOwners(tx, storeId, at);
     return created;
   });
+  if (!fromPlatform) signalOutboxWork();
   const side: DeskSide = fromPlatform ? "platform" : "store";
   return { message: messageView(side, message) };
 }

@@ -145,7 +145,7 @@ export async function messagingWorld({ prisma, base, testId, digits }) {
       method: "POST",
       body: { email, password },
     });
-    return client(signed.payload.accessToken);
+    return { ...client(signed.payload.accessToken), email };
   }
   return { client, A, B, A2, staffA, staffNoCode, shopper, stranger, buy, unlist, platformOwner };
 }

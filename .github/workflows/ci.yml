@@ -1234,6 +1234,9 @@ jobs:
       - name: Integration — ق-476 a new store takes an order from every governorate
         run: pnpm delivery-first-day:test
 
+      - name: Integration — ق-477 a store hears of its orders and its stock with no setting touched
+        run: pnpm heard-first-day:test
+
       - name: Integration — ع-1 delivery stages the store uses, from a fixed list
         run: pnpm order-stages:test
 

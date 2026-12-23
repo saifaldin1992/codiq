@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.53.0",
+  "version": "1.54.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -198,6 +198,7 @@
     "digital-codes:test": "tsx phase1-backend/tests/digital-codes.integration.mjs",
     "merchant-indicators:test": "tsx phase1-backend/tests/merchant-indicators.integration.mjs",
     "order-board:test": "tsx phase1-backend/tests/order-board.integration.mjs",
+    "heard-first-day:test": "node --import tsx phase1-backend/tests/heard-first-day.integration.mjs",
     "delivery-first-day:test": "tsx phase1-backend/tests/delivery-first-day.integration.mjs",
     "order-contact:test": "tsx phase1-backend/tests/order-contact.integration.mjs",
     "order-stages:test": "tsx phase1-backend/tests/order-stages.integration.mjs",

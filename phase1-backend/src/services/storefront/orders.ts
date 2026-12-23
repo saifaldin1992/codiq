@@ -176,16 +176,6 @@ export async function settleStorefrontReservations(
       (row.status === "released" && row.releaseReason === RESERVATION_EXPIRY_RELEASE_REASON)
   );
   for (const reservation of settleable) {
-    const before = await tx.productVariant.findFirst({
-      where: { id: reservation.variantId, storeId },
-      select: {
-        name: true,
-        sku: true,
-        stockQuantity: true,
-        lowStockThreshold: true,
-        product: { select: { name: true } },
-      },
-    });
     const changed = await tx.productVariant.updateMany({
       where: { id: reservation.variantId, storeId, stockQuantity: { gte: reservation.quantity } },
       data: { stockQuantity: { decrement: reservation.quantity } },
@@ -205,19 +195,11 @@ export async function settleStorefrontReservations(
         reason: "storefront_cod_completed",
       },
     });
-    if (before) {
-      await enqueueLowStockIfCrossed(tx, {
-        storeId,
-        productId: reservation.productId,
-        variantId: reservation.variantId,
-        productName: before.product.name,
-        variantName: before.name,
-        sku: before.sku,
-        previousQuantity: before.stockQuantity,
-        stockQuantity: before.stockQuantity - reservation.quantity,
-        lowStockThreshold: before.lowStockThreshold,
-      });
-    }
+    await enqueueLowStockIfCrossed(tx, {
+      storeId,
+      variantId: reservation.variantId,
+      taken: reservation.quantity,
+    });
   }
   // ق-193: the same set that was decremented is the set that is consumed — by id,
   // not by re-describing the predicate. A second `where` here that drifted from

@@ -43,7 +43,9 @@ export async function createStoreFoundation(
         ],
       },
       notificationSettings: {
-        create: { provider: null, apiKey: null, senderId: null, isEnabled: false },
+        // ق-477: his orders reach his mail from the first one. What markets to customers (the
+        // forgotten cart) and the daily summary have switches of their own, off until he asks.
+        create: { provider: null, apiKey: null, senderId: null, isEnabled: true },
       },
       deliveryRates: {
         create: GOVERNORATE_KEYS.map((governorate) => ({

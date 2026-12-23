@@ -116,7 +116,7 @@ async function run() {
       [["cod", true]]
     );
     assert.equal(notificationSettings?.apiKey, null);
-    assert.equal(notificationSettings?.isEnabled, false);
+    assert.equal(notificationSettings?.isEnabled, true); // ق-477
     assert.equal(deliveryRates, 19);
 
     const ownerLogin = await request("/auth/platform/login", {

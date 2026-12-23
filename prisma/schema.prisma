@@ -3874,18 +3874,19 @@ model ConversationReport {
 
 /// ر-ب: the one conversation between a store and the platform (its owner on the store's side).
 model PlatformThread {
-  id              String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId         String                  @unique(map: "platform_threads_one_per_store") @map("store_id") @db.Uuid
-  status          String                  @default("waiting_platform") @db.Text
-  platformLastAt  DateTime?               @map("platform_last_at") @db.Timestamptz(6)
-  storeLastAt     DateTime?               @map("store_last_at") @db.Timestamptz(6)
-  platformReadAt  DateTime                @default(dbgenerated("'1970-01-01 00:00:00+00'::timestamp with time zone")) @map("platform_read_at") @db.Timestamptz(6)
-  storeReadAt     DateTime                @default(dbgenerated("'1970-01-01 00:00:00+00'::timestamp with time zone")) @map("store_read_at") @db.Timestamptz(6)
-  storeNotifiedAt DateTime?               @map("store_notified_at") @db.Timestamptz(6)
-  lastMessageAt   DateTime                @default(now()) @map("last_message_at") @db.Timestamptz(3)
-  createdAt       DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
-  store           Store                   @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  messages        PlatformThreadMessage[]
+  id                 String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId            String                  @unique(map: "platform_threads_one_per_store") @map("store_id") @db.Uuid
+  status             String                  @default("waiting_platform") @db.Text
+  platformLastAt     DateTime?               @map("platform_last_at") @db.Timestamptz(6)
+  storeLastAt        DateTime?               @map("store_last_at") @db.Timestamptz(6)
+  platformReadAt     DateTime                @default(dbgenerated("'1970-01-01 00:00:00+00'::timestamp with time zone")) @map("platform_read_at") @db.Timestamptz(6)
+  storeReadAt        DateTime                @default(dbgenerated("'1970-01-01 00:00:00+00'::timestamp with time zone")) @map("store_read_at") @db.Timestamptz(6)
+  storeNotifiedAt    DateTime?               @map("store_notified_at") @db.Timestamptz(6)
+  platformNotifiedAt DateTime?               @map("platform_notified_at") @db.Timestamptz(6)
+  lastMessageAt      DateTime                @default(now()) @map("last_message_at") @db.Timestamptz(3)
+  createdAt          DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  store              Store                   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  messages           PlatformThreadMessage[]
 
   @@unique([id, storeId], map: "platform_threads_id_store_unique")
   @@index([status, lastMessageAt(sort: Desc), id(sort: Desc)], map: "platform_threads_desk_idx")

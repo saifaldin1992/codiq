@@ -13,6 +13,7 @@
  */
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
+import { mailOwners } from "./owner-mail.js";
 
 export const UNREAD_MAIL_INTERVAL_MS = 10 * 60 * 1000;
 const PAGE = 200;
@@ -114,8 +115,7 @@ async function mail(row: Candidate) {
 
 /**
  * ر-ب: the platform's word to a store, unread by its owner for half an hour — mailed once per
- * message, at most once an hour, to the owner's address. The platform's own desk is not mailed:
- * it is a team that works from the dashboard.
+ * message, at most once an hour, to the owner's address.
  */
 async function mailPlatformThreads() {
   const rows = await prisma.$queryRaw<
@@ -155,9 +155,28 @@ async function mailPlatformThreads() {
   return mailed;
 }
 
+/** ق-477: and a store's word that came inside the owner's quiet hour, still unread after it. */
+async function mailOwnersOfUnread() {
+  const rows = await prisma.$queryRaw<{ store_id: string }[]>`
+    SELECT store_id FROM platform_threads
+    WHERE store_last_at > platform_read_at
+      AND store_last_at < now() - interval '30 minutes'
+      AND platform_notified_at < store_last_at
+      AND platform_notified_at < now() - interval '1 hour'
+    ORDER BY store_last_at
+    LIMIT ${PAGE}`;
+  let mailed = 0;
+  for (const row of rows) {
+    const now = new Date();
+    if (await prisma.$transaction((tx) => mailOwners(tx, row.store_id, now))) mailed += 1;
+  }
+  return mailed;
+}
+
 export async function scanUnreadMessages() {
-  const result = { candidates: 0, mailed: 0, noAddress: 0, duplicates: 0, platform: 0 };
+  const result = { candidates: 0, mailed: 0, noAddress: 0, duplicates: 0, platform: 0, owners: 0 };
   result.platform = await mailPlatformThreads();
+  result.owners = await mailOwnersOfUnread();
   let after: string | null = null;
   for (;;) {
     const rows = await candidates(after);
