@@ -271,6 +271,15 @@
     "expect": "guard-proof.ts"
   },
   {
+    "guard": "server:words",
+    "why": "a refusal is written in English",
+    "plant": {
+      "file": "phase1-backend/src/http/routes/guard-proof.ts",
+      "text": "class HttpError extends Error {\n  constructor(readonly status: number, readonly code: string, message: string) {\n    super(message);\n  }\n}\nexport const refuse = () => new HttpError(422, \"GUARD_PROOF\", \"Not allowed.\");\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
     "guard": "validation:guard",
     "why": "a write route reads its body without a schema",
     "plant": {

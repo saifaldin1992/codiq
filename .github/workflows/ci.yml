@@ -312,6 +312,9 @@ jobs:
       - name: "Guard — validation adoption (ratchet: no new hand-rolled input checks)"
         run: pnpm validation:guard
 
+      - name: Every refusal the server writes is in Arabic
+        run: pnpm server:words
+
       - name: "Guard — every write route checks the request origin (CSRF second layer)"
         run: pnpm csrf:guard
 

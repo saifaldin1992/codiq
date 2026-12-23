@@ -14,7 +14,7 @@ import {
 } from "../services/storefront.service.js";
 
 import { clientIp } from "./client-ip.js";
-import { WEB_SESSION_COOKIE, cookieValue, readWebSessionCookie } from "./session-cookie.js";
+import { WEB_SESSION_COOKIE, readCookie, readWebSessionCookie } from "./session-cookie.js";
 
 // Re-exported so every caller keeps importing its cookie helper from one place;
 // the implementation moved to `session-cookie.ts` because `staff-permissions.ts`
@@ -47,14 +47,13 @@ export function storefrontCookiePath(storeSlug: string) {
 export function customerToken(request: Request): string {
   const header = request.header("authorization");
   if (header?.startsWith("Bearer ")) return header.slice("Bearer ".length);
-  const token = cookieValue(request, customerCookieName(request.params.storeSlug));
-  if (token) return decodeURIComponent(token);
+  const token = readCookie(request, customerCookieName(request.params.storeSlug));
+  if (token) return token;
   throw new HttpError(401, "CUSTOMER_SESSION_REQUIRED", "سجّل الدخول لمتابعة هذه الخطوة.");
 }
 
 export function guestCartToken(request: Request): string | undefined {
-  const token = cookieValue(request, guestCartCookieName(request.params.storeSlug));
-  return token ? decodeURIComponent(token) : undefined;
+  return readCookie(request, guestCartCookieName(request.params.storeSlug));
 }
 
 export function setWebSession(response: Response, accessToken: string) {

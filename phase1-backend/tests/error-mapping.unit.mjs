@@ -141,6 +141,23 @@ assert.deepEqual(answer(Object.assign(new Error("x"), { type: "entity.too.large"
   true,
 ]);
 
+// an address or a value that does not decode, and any other library's refusal of the request
+const undecodable = (() => {
+  try {
+    return decodeURIComponent("%E0%A4%A");
+  } catch (error) {
+    return error;
+  }
+})();
+assert.deepEqual(answer(undecodable), [400, "MALFORMED_REQUEST", true]);
+assert.deepEqual(answer(Object.assign(new Error("Failed to decode"), { status: 400 })), [
+  400,
+  "MALFORMED_REQUEST",
+  true,
+]);
+assert.equal(classifyError(Object.assign(new Error("x"), { status: 415 }), at()).status, 415);
+assert.equal(answer(Object.assign(new Error("x"), { status: 503 }))[2], false, "a 5xx is ours");
+
 // a malformed id the database would not cast, and a lost race
 assert.equal(classifyError(known("P2023"), at()).status, 400);
 assert.deepEqual(answer(known("P2034")), [503, "TRANSACTION_CONTENTION", true]);

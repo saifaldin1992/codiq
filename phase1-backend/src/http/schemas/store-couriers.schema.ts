@@ -10,7 +10,7 @@ import { GOVERNORATE_KEYS } from "../../services/governorates.js";
 const phone = z.union([z.string().trim().max(30), z.null()]).transform((value, context) => {
   if (value === null || value === "") return null;
   const e164 = toE164(value);
-  if (!e164) context.addIssue({ code: "custom", message: "07XXXXXXXXX" });
+  if (!e164) context.addIssue({ code: "custom", message: "اكتب رقم الهاتف هكذا: 07XXXXXXXXX" });
   return e164;
 });
 

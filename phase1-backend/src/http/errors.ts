@@ -23,6 +23,7 @@ import {
   isForeignKeyViolation,
 } from "../services/soft-delete/fk-violations.js";
 import { isMomentaryDatabaseError } from "../db/time-limit.js";
+import { callerMistake } from "./caller-errors.js";
 import { clientIp } from "./client-ip.js";
 import { malformedIdentifier } from "./malformed-identifier.js";
 
@@ -352,25 +353,13 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
       );
     }
     if (target.includes("product_categories"))
-      return conflict(
-        "DUPLICATE_CATEGORY",
-        "A category with this name already exists in this store."
-      );
+      return conflict("DUPLICATE_CATEGORY", "يوجد تصنيف بهذا الاسم في المتجر.");
     if (target.includes("coupons"))
-      return conflict(
-        "DUPLICATE_COUPON_CODE",
-        "A coupon with this code already exists in this store."
-      );
+      return conflict("DUPLICATE_COUPON_CODE", "يوجد كوبون بهذا الرمز في المتجر.");
     if (target.includes("product_variants"))
-      return conflict(
-        "DUPLICATE_VARIANT_SKU",
-        "A variant with this SKU already exists in this store."
-      );
+      return conflict("DUPLICATE_VARIANT_SKU", "يوجد خيار بهذا الرمز (SKU) في المتجر.");
     if (target.includes("products"))
-      return conflict(
-        "DUPLICATE_PRODUCT_SKU",
-        "A product with this SKU already exists in this store."
-      );
+      return conflict("DUPLICATE_PRODUCT_SKU", "يوجد منتج بهذا الرمز (SKU) في المتجر.");
     if (
       target.includes("stores") &&
       (target.includes("slug") || target.includes("default_subdomain"))
@@ -439,34 +428,9 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
       };
     return conflict("RESOURCE_REFERENCED", "لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى.");
   }
-  // 20-2 gate. `express.json({ limit: "1mb" })` refuses two things before any
-  // route runs, and both were falling through to the 500 below — so a client
-  // that sent one byte of bad JSON was told the SERVER had failed, and a client
-  // that sent 2 MB was told the same. Neither is true, and neither is
-  // actionable: a 500 says "retry, it is not your fault", which is the one
-  // instruction that guarantees the caller keeps sending the same broken body.
-  //
-  // Read `error.type` rather than `instanceof SyntaxError`: body-parser stamps
-  // the type, and a SyntaxError from anywhere else in a handler is a real bug
-  // that must keep its 500 rather than be reported to the caller as his fault.
-  const bodyParser = error as { type?: unknown; status?: unknown };
-  if (bodyParser?.type === "entity.parse.failed") {
-    return {
-      status: 400,
-      error: { code: "INVALID_JSON_BODY", message: "جسم الطلب ليس JSON صالحاً." },
-      mapped: true,
-    };
-  }
-  if (bodyParser?.type === "entity.too.large") {
-    return {
-      status: 413,
-      error: {
-        code: "REQUEST_BODY_TOO_LARGE",
-        message: "حجم الطلب يتجاوز الحد المسموح (1 ميغابايت).",
-      },
-      mapped: true,
-    };
-  }
+  // Before the 500 below, which tells the caller to send the same broken request again.
+  const mistake = callerMistake(error);
+  if (mistake) return mistake;
   // A lost race that outlived its retry budget is NOT a fault we own, and
   // answering 500 says it is.
   //
@@ -485,8 +449,8 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
   // (error with a stack).
   //
   // Deliberately the LAST branch. Every business refusal above answers first —
-  // including the two body-parser shapes, which are about the REQUEST and can
-  // never be a Prisma error — so this can only ever catch a genuine lost race.
+  // including what is wrong with the REQUEST, which can never be a Prisma
+  // error — so this can only ever catch a genuine lost race.
   if (isMomentaryDatabaseError(error)) {
     return {
       status: 503,

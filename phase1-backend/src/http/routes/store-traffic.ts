@@ -22,6 +22,7 @@ import { baghdadDay, recordVisit } from "../../services/store-traffic.service.js
 
 import { clientIp } from "../client-ip.js";
 import { HttpError } from "../../auth/auth.errors.js";
+import { readCookie } from "../session-cookie.js";
 
 /**
  * SCALE — the beacon used the database-backed limiter, i.e. one more write per
@@ -51,17 +52,6 @@ function visitCookieName(storeSlug: string) {
   return `codiq_visit_${storeSlug}`;
 }
 
-function cookie(request: Request, name: string): string | undefined {
-  const header = request.header("cookie");
-  if (!header) return undefined;
-  for (const part of header.split(";")) {
-    const eq = part.indexOf("=");
-    if (eq === -1) continue;
-    if (part.slice(0, eq).trim() === name) return decodeURIComponent(part.slice(eq + 1).trim());
-  }
-  return undefined;
-}
-
 export function registerStoreTrafficRoutes(app: ExpressApp) {
   app.post(
     "/store/:storeSlug/visit",
@@ -71,7 +61,7 @@ export function registerStoreTrafficRoutes(app: ExpressApp) {
       limitVisitBeacon(store.slug, clientIp(request));
       const body = parseOrThrow(visitSchema, request.body ?? {});
       const day = baghdadDay();
-      const newVisitor = cookie(request, visitCookieName(store.slug)) !== day;
+      const newVisitor = readCookie(request, visitCookieName(store.slug)) !== day;
       await recordVisit(store.id, { day, newVisitor, productId: body.productId ?? null });
       if (newVisitor) {
         response.cookie(visitCookieName(store.slug), day, {

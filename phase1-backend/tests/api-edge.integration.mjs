@@ -96,6 +96,25 @@ assert.equal(oversizeBody.error?.code, "REQUEST_BODY_TOO_LARGE");
 summary.oversize = "413 REQUEST_BODY_TOO_LARGE at the 1 MB parser limit";
 
 // ============================================================
+// 3b. BE-007: an address that does not decode is the caller's 400, and a cookie the browser
+//     mangled is no cookie: the page answers as it does to someone not signed in.
+// ============================================================
+const undecodable = await fetch(`${base}/store/%E0%A4%A/products`);
+assert.equal(undecodable.status, 400, "an address that does not decode is not a server fault");
+assert.equal((await undecodable.json()).error?.code, "MALFORMED_REQUEST");
+for (const [path, name, status] of [
+  ["/merchant/stores", "codiq_session", 401],
+  ["/market/me", "codiq_shopper_session", 200],
+  ["/store/no-such-store/cart", "codiq_cart_no-such-store", 404],
+]) {
+  const plain = await fetch(`${base}${path}`);
+  const mangled = await fetch(`${base}${path}`, { headers: { cookie: `${name}=%E0%A4%A` } });
+  assert.equal(plain.status, status, `${path} without a cookie`);
+  assert.equal(mangled.status, status, `${path} with a broken ${name}`);
+}
+summary.undecodable = "400 for the address; a broken cookie is no cookie";
+
+// ============================================================
 // 4. A genuine SyntaxError from a handler keeps its 500.
 // ============================================================
 // The fix reads `error.type`, which body-parser stamps — deliberately NOT

@@ -677,6 +677,7 @@
                   "MAINTENANCE_WINDOW_NOT_FOUND",
                   "MAINTENANCE_WINDOW_NOT_LIVE",
                   "MAINTENANCE_WINDOW_PLATFORM_OWNED",
+                  "MALFORMED_REQUEST",
                   "MALL_NOT_FOUND",
                   "MANUAL_ORDER_LINES_REFUSED",
                   "MAP_BOX_INVALID",
@@ -108153,7 +108154,6 @@
         409
       ],
       "messages": [
-        "A category with this name already exists in this store.",
         "يوجد تصنيف بهذا الاسم في المتجر."
       ]
     },
@@ -108162,7 +108162,6 @@
         409
       ],
       "messages": [
-        "A coupon with this code already exists in this store.",
         "يوجد كوبون بهذا الرمز في المتجر."
       ]
     },
@@ -108213,7 +108212,7 @@
         409
       ],
       "messages": [
-        "A product with this SKU already exists in this store."
+        "يوجد منتج بهذا الرمز (SKU) في المتجر."
       ]
     },
     "DUPLICATE_SKU_EXHAUSTED": {
@@ -108260,7 +108259,6 @@
         409
       ],
       "messages": [
-        "A variant with this SKU already exists in this store.",
         "يوجد خيار بهذا الرمز (SKU) في المتجر."
       ]
     },
@@ -109622,7 +109620,7 @@
         400
       ],
       "messages": [
-        "`verified` must be true or false."
+        "قل هل المتجر موثَّق أم لا."
       ]
     },
     "INVALID_VERIFICATION_NOTE": {
@@ -109761,6 +109759,14 @@
       ],
       "messages": [
         "هذه النافذة من المنصّة — تواصل مع الدعم لرفعها."
+      ]
+    },
+    "MALFORMED_REQUEST": {
+      "statuses": [
+        400
+      ],
+      "messages": [
+        "في الرابط أو في ما أُرسل معه خطأ. ارجع إلى الصفحة وحاول من جديد."
       ]
     },
     "MALL_NOT_FOUND": {
@@ -111326,7 +111332,8 @@
       ],
       "messages": [
         "النسخة الكاملة لصاحب المتجر وحده.",
-        "غرفة الفريق لفريق هذا المتجر نفسه."
+        "غرفة الفريق لفريق هذا المتجر نفسه.",
+        "هذا ليس ضمن صلاحيّات حسابك في المتجر. اطلبه من صاحب المتجر."
       ]
     },
     "STAFF_STORE_CONTEXT_NOT_FOUND": {

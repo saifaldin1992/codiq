@@ -47,7 +47,7 @@ export const WEB_SESSION_COOKIE = webSessionCookieName(config.cookieSecure);
  * host could write, while the merchant surface was protected. Same rule, one
  * implementation.
  */
-export function cookieValue(request: Request, name: string): string | undefined {
+function cookieValue(request: Request, name: string): string | undefined {
   return request.headers.cookie
     ?.split(";")
     .map((value) => value.trim())
@@ -55,8 +55,14 @@ export function cookieValue(request: Request, name: string): string | undefined 
     ?.slice(name.length + 1);
 }
 
-/** The dashboard session token as the browser sent it, decoded — or undefined. */
-export function readWebSessionCookie(request: Request): string | undefined {
-  const raw = cookieValue(request, WEB_SESSION_COOKIE);
-  return raw ? decodeURIComponent(raw) : undefined;
+/** A cookie's value, decoded. One the browser mangled is no value, as if it were not sent. */
+export function readCookie(request: Request, name: string): string | undefined {
+  try {
+    return decodeURIComponent(cookieValue(request, name) ?? "") || undefined;
+  } catch {
+    return undefined;
+  }
 }
+
+/** The dashboard session token as the browser sent it, decoded — or undefined. */
+export const readWebSessionCookie = (request: Request) => readCookie(request, WEB_SESSION_COOKIE);

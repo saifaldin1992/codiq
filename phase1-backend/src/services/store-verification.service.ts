@@ -143,7 +143,7 @@ export async function setStoreVerification(
   input: { verified: unknown; note?: unknown }
 ): Promise<StoreVerification> {
   if (typeof input.verified !== "boolean")
-    throw new HttpError(400, "INVALID_VERIFICATION", "`verified` must be true or false.");
+    throw new HttpError(400, "INVALID_VERIFICATION", "قل هل المتجر موثَّق أم لا.");
   const note = verificationNote(input.note);
   // The owner is looked up rather than trusted from the caller: the badge names
   // whoever the database says acted, and `recordAuditEvent` resolves the display

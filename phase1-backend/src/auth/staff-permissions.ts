@@ -364,13 +364,12 @@ async function resolveStoreActor(
   if (kind === "staff") {
     const context = await requireStoreStaff(request);
     if (!holdsPermissions(context.permissions, permissions, mode)) {
-      const missing = permissions.filter((code) => !context.permissions.has(code)).join(", ");
+      const missing = permissions.filter((code) => !context.permissions.has(code));
       throw new HttpError(
         403,
         "STAFF_PERMISSION_DENIED",
-        mode === "every"
-          ? `This staff membership lacks the ${missing} permission.`
-          : `This staff membership lacks every permission this endpoint can serve (${missing}).`
+        "هذا ليس ضمن صلاحيّات حسابك في المتجر. اطلبه من صاحب المتجر.",
+        { missing }
       );
     }
     return {

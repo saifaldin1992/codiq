@@ -46,7 +46,7 @@ export { ORDER_STATUSES, TERMINAL_ORDER_STATUSES };
 
 function orderStatus(value: unknown, code = "INVALID_ORDER_STATUS"): OrderStatus {
   if (typeof value !== "string" || !ORDER_STATUSES.includes(value as OrderStatus)) {
-    throw new HttpError(422, code, "Order status is not supported.");
+    throw new HttpError(422, code, "حالة الطلب غير معروفة.");
   }
   return value as OrderStatus;
 }

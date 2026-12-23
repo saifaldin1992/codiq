@@ -104,6 +104,7 @@
 | `order-money` | `pnpm order:money` | كلّ حدٍّ في معادلة الإجماليّ يظهر لمن يطابقه (ق-187) |
 | `storefront-config` | `pnpm storefront:guard` | كلّ حقلٍ في «واجهة المتجر» تُرسله شاشة التاجر، ويحمله المفتاح العامّ، ويرسمه مكوّنٌ في المتجر (ق-199) |
 | `template-residue` | `pnpm template:guard` | لا ملفَّ ولا مسارَ ولا سكربت التقاطٍ من القالب المولِّد في المنتج — مساراً كان أو محتوى (ق-217) |
+| `server-words` | `pnpm server:words` | كلّ رفض يكتبه الخادم جملة عربيّة |
 | `validation-adoption` | `pnpm validation:guard` | كلّ مسار كتابةٍ يمرّ بـzod — سقّاطة |
 
 ### المرايا — «نسختان لرقمٍ واحد»

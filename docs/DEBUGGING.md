@@ -132,7 +132,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (575)
+## ٥. فهرس رموز الأخطاء (576)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -256,20 +256,20 @@ pnpm market:cart                               # اختبار واحد
 | `DOMAIN_NOT_FOUND` | 404 | لا نطاق مربوطاً بمتجرك. | modules/store-domains/service.ts |
 | `DOMAIN_PROVIDER_UNAVAILABLE` | 502 | تعذّر فكّ النطاق لدى مزوّد الشهادات الآن — بقي النطاق مربوطاً. جرّب بعد قليل. | modules/store-domains/service.ts |
 | `DOMAINS_NOT_CONFIGURED` | 503 | ربط النطاقات غير مفعّل على المنصّة بعد. | modules/store-domains/service.ts |
-| `DUPLICATE_CATEGORY` | 409 | A category with this name already exists in this store. | http/errors.ts، services/product-catalog.service.ts |
-| `DUPLICATE_COUPON_CODE` | 409 | A coupon with this code already exists in this store. | http/errors.ts، services/coupon-admin.service.ts |
+| `DUPLICATE_CATEGORY` | 409 | يوجد تصنيف بهذا الاسم في المتجر. | http/errors.ts، services/product-catalog.service.ts |
+| `DUPLICATE_COUPON_CODE` | 409 | يوجد كوبون بهذا الرمز في المتجر. | http/errors.ts، services/coupon-admin.service.ts |
 | `DUPLICATE_CUSTOMER_PHONE` | 409 | هذا الرقم مسجّل في المتجر — سجّل دخولك. | auth/customer-phone-holder.ts، http/errors.ts |
 | `DUPLICATE_IDENTITY` | 409 | هذا العنصر موجود بالفعل. | http/errors.ts |
 | `DUPLICATE_MERCHANT_PHONE` | 409 | رقم الهاتف مسجَّل لحساب تاجر آخر على المنصة. | auth/auth.service.ts، http/errors.ts |
 | `DUPLICATE_OVERRIDE` | 422 | كل رمز صلاحية يظهر مرة واحدة على الأكثر. | services/platform-staff.service.ts، services/staff.service.ts |
 | `DUPLICATE_PLAN_CODE` | 409 | رمز الخطة مستخدم بالفعل لخطة أخرى. | services/entitlement/catalog.ts |
-| `DUPLICATE_PRODUCT_SKU` | 409 | A product with this SKU already exists in this store. | http/errors.ts |
+| `DUPLICATE_PRODUCT_SKU` | 409 | يوجد منتج بهذا الرمز (SKU) في المتجر. | http/errors.ts |
 | `DUPLICATE_SKU_EXHAUSTED` | 409 | تعذر توليد SKU فريد للنسخة — عدّل SKU المنتج الأصلي ثم أعِد المحاولة. | services/product-catalog.service.ts |
 | `DUPLICATE_SKU_IN_RESTORE` | 422 | — | services/soft-delete/soft-delete.service.ts |
 | `DUPLICATE_STORE_SLUG` | 409 | رابط المتجر مستخدم بالفعل. | http/errors.ts، services/merchant-store.service.ts، services/registration.service.ts |
 | `DUPLICATE_UPGRADE_REQUEST` | 409 | لديك طلب ترقية قيد المراجعة بالفعل — يُحسم أولاً ثم يمكن إرسال طلب جديد. | http/errors.ts، services/entitlement/merchants.ts |
 | `DUPLICATE_VARIANT` | 422 | ذُكر المتغيّر نفسه أكثر من مرّة. | modules/product-costs/service.ts |
-| `DUPLICATE_VARIANT_SKU` | 409 | A variant with this SKU already exists in this store. | http/errors.ts، services/product-catalog.service.ts |
+| `DUPLICATE_VARIANT_SKU` | 409 | يوجد خيار بهذا الرمز (SKU) في المتجر. | http/errors.ts، services/product-catalog.service.ts |
 | `EMAIL_CHANGE_LINK_INVALID` | 400 | الرابط غير صالح أو انتهى. اطلب تغيير البريد من جديد من صفحة حسابك. | services/email-change.service.ts |
 | `EMAIL_CHANGE_NEEDS_MAIL` | 409 | تغيير البريد يحتاج رسالتي تأكيد، وإرسال البريد غير مفعّل على المنصة الآن. | services/email-change.service.ts |
 | `EMAIL_CONFIRM_LINK_INVALID` | 400 | رابط التأكيد غير صالح أو انتهى — اطلب رابطاً جديداً من صفحة حسابك. | modules/market-account/password-auth.ts |
@@ -358,7 +358,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_INCIDENT` | 422 | «يؤثّر في» قائمةُ رموز خدماتٍ أو قدرات. | services/incidents.service.ts |
 | `INVALID_INPUT` | 422 | action يجب أن يكون approve أو reject. | modules/platform-brands/service.ts، modules/store-brands/service.ts، services/abandoned-cart.service.ts و19 غيرها |
 | `INVALID_INSPECTION_SPLIT` | 422 | — | services/return-inspection.service.ts |
-| `INVALID_JSON_BODY` | 400 | جسم الطلب ليس JSON صالحاً. | http/errors.ts |
+| `INVALID_JSON_BODY` | 400 | جسم الطلب ليس JSON صالحاً. | http/caller-errors.ts |
 | `INVALID_LIMIT` | 400 | — | services/list-page.ts |
 | `INVALID_LOGO_IMAGE` | 422 | صورة الشعار مطلوبة. | services/storefront-config.service.ts |
 | `INVALID_LOYALTY_POINTS` | 422 | عدد النقاط يجب أن يكون رقماً صحيحاً موجباً. | services/loyalty.service.ts، services/storefront/loyalty-request.ts |
@@ -429,7 +429,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_TOTP_CODE` | 422 | الرمز غير صحيح. تأكد أن وقت هاتفك مضبوط تلقائياً. | services/account-totp.ts، services/platform-staff-totp.service.ts |
 | `INVALID_TRACKING_REQUEST` | 400 | رقم الطلب ورقم الهاتف مطلوبان. | services/order-tracking.service.ts |
 | `INVALID_UNSUBSCRIBE_TOKEN` | 400 | رابط إلغاء الاشتراك غير صالح أو منتهٍ. | notifications/messaging-compliance.service.ts |
-| `INVALID_VERIFICATION` | 400 | `verified` must be true or false. | services/store-verification.service.ts |
+| `INVALID_VERIFICATION` | 400 | قل هل المتجر موثَّق أم لا. | services/store-verification.service.ts |
 | `INVALID_VERIFICATION_NOTE` | 400 | الملاحظة حتى 500 حرف. | services/store-verification.service.ts |
 | `INVALID_WALLET_NUMBER` | 422 | رقم المحفظة أو الحساب يجب أن يكون أرقاماً (6–30 خانة). | services/payment-methods.service.ts |
 | `INVITATION_NEEDS_A_STORE` | 409 | افتح متجراً أوّلاً — منه يدخل المدعوّ. | services/merchant-team-invitation.service.ts |
@@ -447,6 +447,7 @@ pnpm market:cart                               # اختبار واحد
 | `MAINTENANCE_WINDOW_NOT_FOUND` | 404 | لا نافذة بهذا المعرّف في هذا المتجر. | services/maintenance.service.ts |
 | `MAINTENANCE_WINDOW_NOT_LIVE` | 409 | هذه النافذة انتهت أو أُلغيت من قبل. | services/maintenance.service.ts |
 | `MAINTENANCE_WINDOW_PLATFORM_OWNED` | 403 | هذه النافذة من المنصّة — تواصل مع الدعم لرفعها. | services/maintenance.service.ts |
+| `MALFORMED_REQUEST` | 400 | في الرابط أو في ما أُرسل معه خطأ. ارجع إلى الصفحة وحاول من جديد. | http/caller-errors.ts |
 | `MALL_NOT_FOUND` | 404 | المول غير موجود. | modules/market-home/content.service.ts، modules/market-home/home.service.ts |
 | `MANUAL_ORDER_LINES_REFUSED` | 422 | سطر أو أكثر لا يُطلب: منتج غير متاح، أو كمية فوق المتوفّر، أو خصم فوق سعر السطر. | modules/manual-orders/service.ts |
 | `MAP_BOX_INVALID` | 422 | حدود الخريطة غير صالحة. | modules/market-stores/directory.service.ts |
@@ -581,7 +582,7 @@ pnpm market:cart                               # اختبار واحد
 | `REPORT_ALREADY_DECIDED` | 409 | بُتّ في هذا البلاغ من قبل. | modules/messaging/moderation.ts |
 | `REPORT_NOT_ALLOWED` | 422 | تُبلغ عن رسالة كتبها الطرف الآخر فقط. | modules/messaging/moderation.ts |
 | `REPORT_NOT_FOUND` | 404 | البلاغ غير موجود. | modules/messaging/moderation.ts |
-| `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
+| `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
 | `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و83 غيرها |

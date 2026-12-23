@@ -8,7 +8,7 @@ import type { Request, Response } from "express";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { SHOPPER_SESSION_LIFETIME_SECONDS, verifyTypedSession } from "../../auth/identity.js";
-import { cookieValue } from "../../http/session-cookie.js";
+import { readCookie } from "../../http/session-cookie.js";
 import { touchSession } from "../../services/session.service.js";
 import { config } from "../../config.js";
 
@@ -23,8 +23,7 @@ const SHOPPER_COOKIE = config.cookieSecure
 export function shopperToken(request: Request): string | null {
   const header = request.header("authorization");
   if (header?.startsWith("Bearer ")) return header.slice("Bearer ".length);
-  const cookie = cookieValue(request, SHOPPER_COOKIE);
-  return cookie ? decodeURIComponent(cookie) : null;
+  return readCookie(request, SHOPPER_COOKIE) ?? null;
 }
 
 const sessionRequired = () =>

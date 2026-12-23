@@ -47,28 +47,24 @@ function validateImageWithin(
     throw new HttpError(
       422,
       code,
-      `Only JPEG, PNG, and WebP ${label} up to ${Math.round(maxBytes / (1024 * 1024))} MB are allowed.`
+      `${label} بصيغة JPEG أو PNG أو WebP، وبحجم ${Math.round(maxBytes / (1024 * 1024))} MB أو أصغر.`
     );
   }
   // THE MIME TYPE IS THE BROWSER'S CLAIM; THIS IS THE FILE'S OWN WORD.
   const detected = detectedImageType(uploadHead(file));
   if (!detected || detected.contentType !== file.mimetype) {
-    throw new HttpError(
-      422,
-      code,
-      "The uploaded file content does not match a supported image type."
-    );
+    throw new HttpError(422, code, "الملفّ ليس صورة صالحة. اختر صورة JPEG أو PNG أو WebP.");
   }
   return detected;
 }
 
 export function validateProductImage(file: Express.Multer.File) {
-  return validateImageWithin(file, MAX_IMAGE_BYTES, "INVALID_PRODUCT_IMAGE", "images");
+  return validateImageWithin(file, MAX_IMAGE_BYTES, "INVALID_PRODUCT_IMAGE", "الصورة");
 }
 
 /** Banners and logos: stored as uploaded, so five megabytes is still a storage limit. */
 export function validateStoreImage(file: Express.Multer.File) {
-  return validateImageWithin(file, MAX_STORE_IMAGE_BYTES, "INVALID_PRODUCT_IMAGE", "images");
+  return validateImageWithin(file, MAX_STORE_IMAGE_BYTES, "INVALID_PRODUCT_IMAGE", "الصورة");
 }
 
 // ---------- Phase 20B-1: prescription uploads ride the SAME S3 pipeline ----------
@@ -90,7 +86,7 @@ export function validatePrescriptionImage(file: Express.Multer.File) {
     file,
     MAX_PRESCRIPTION_BYTES,
     "INVALID_PRESCRIPTION_IMAGE",
-    "prescription images"
+    "صورة الوصفة"
   );
 }
 

@@ -17,7 +17,7 @@ import { domainEvents } from "../events/domain-events.js";
 
 function requiredText(value: unknown, code: string, label: string): string {
   if (typeof value !== "string" || value.trim().length < 2) {
-    throw new HttpError(400, code, `${label} must contain at least 2 characters.`);
+    throw new HttpError(400, code, `${label} من حرفين على الأقلّ.`);
   }
   return value.trim();
 }
@@ -37,12 +37,8 @@ export async function createManualMerchant(
     phone: unknown;
   }
 ) {
-  const businessName = requiredText(input.businessName, "INVALID_BUSINESS_NAME", "Merchant name");
-  const firstStoreName = requiredText(
-    input.firstStoreName,
-    "INVALID_STORE_NAME",
-    "First store name"
-  );
+  const businessName = requiredText(input.businessName, "INVALID_BUSINESS_NAME", "اسم النشاط");
+  const firstStoreName = requiredText(input.firstStoreName, "INVALID_STORE_NAME", "اسم المتجر");
   const email = normalizeEmail(input.email);
   // P27-12 (ق-100): the owner creating a merchant by hand must collect the same
   // identity the merchant would have given himself. This is the third creation
@@ -177,7 +173,7 @@ export async function createManualCustomer(input: {
   email: unknown;
   phone: unknown;
 }) {
-  const fullName = requiredText(input.fullName, "INVALID_FULL_NAME", "Customer name");
+  const fullName = requiredText(input.fullName, "INVALID_FULL_NAME", "اسم الزبون");
   // The same helper the storefront's own registration uses, so the needle and
   // the column are produced by one function: 07XXXXXXXXX and +9647XXXXXXXXX both
   // land as E.164, and anything else is a named 400 that says what to type.

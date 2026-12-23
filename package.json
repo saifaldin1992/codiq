@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.46.0",
+  "version": "1.46.1",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -287,6 +287,7 @@
     "module:readmes:check": "node tools/module-readmes.mjs --check",
     "reference:docs": "node tools/reference-docs.mjs",
     "reference:docs:check": "node tools/reference-docs.mjs --check",
+    "server:words": "node phase1-backend/tests/server-words.guard.mjs",
     "error:codes": "node phase1-backend/tests/error-codes.guard.mjs",
     "coupon:lock": "tsx phase1-backend/tests/platform-coupon-lock.unit.mjs",
     "shape:exception": "node phase1-backend/tests/code-shape-exception.unit.mjs",
