@@ -1,652 +1,182 @@
 /**
- * The orders workspace — list. Split verbatim from OrderWorkspace.tsx (review batch 7, ت-٢);
- * OrderWorkspace.tsx re-exports what it always exported.
+ * The orders list. ق-472: on a phone the first order is in sight — above it stand the search, one
+ * button for the filters and the statuses in a line; what is done with ticked orders shows once
+ * something is ticked, and an order that arrives joins by itself.
  */
-import { FailedWithRetry } from "./failed-with-retry";
-import { useState, useCallback, useEffect, useMemo } from "react";
-import { type PrintKind, OrderPrintSheet } from "@/components/OrderPrintSheet";
-import {
-  FileDown,
-  LoaderCircle,
-  ListChecks,
-  Printer,
-  Search,
-  PackageOpen,
-  RefreshCw,
-} from "lucide-react";
-import { Button, buttonLook } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
-import { useLatestOnly } from "@/hooks/useLatestRequest";
-import { t } from "@/i18n";
-import { ordersExportHref } from "@/lib/order-export";
-import { EMPTY_BOARD, appliedFilterCount, boardParams, countsQuery } from "@/lib/order-board";
-import { BoardFilterBar, chipCount, useStatusCounts } from "./board-filters";
-import { ORDER_COLUMNS, OrderRow, type OrderColumn } from "./order-row";
-import { AppliedFiltersChip, ListViewMenu } from "@/components/ui/list-prefs";
-import { useListPrefs } from "@/lib/list-prefs";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import {
-  type Scope,
-  type ListMode,
-  type StatusFilter,
-  type OrderStatus,
-  type Order,
-  type BulkSummary,
-  ACTION_NEEDED_STATUSES,
-  api,
-  sortOrdersDesc,
-  errorMessage,
-  BULK_ORDER_LIMIT,
-  TERMINAL_STATUSES,
-  statuses,
-  bulkFailureLabels,
-  FilterField,
-  LoadingCard,
-  basePath,
-} from "./shared";
-import { BulkStatusSelect } from "./bulk-status-select";
-import { Badge } from "@/components/ui/badge";
-import { SelectField, TextField } from "@/components/ui/field";
+import { useId, useState } from "react";
+import { LoaderCircle, PackageOpen, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Chip } from "@/components/ui/chip";
+import { EmptyState } from "@/components/ui/empty-state";
+import { AppliedFiltersChip } from "@/components/ui/list-prefs";
+import { t } from "@/i18n";
+import { useListPrefs } from "@/lib/list-prefs";
+import { numberFormat } from "@/lib/locale";
+import { appliedFilterCount, unfiltered, type AppliedOrderFilters } from "@/lib/order-board";
+import { ArrivedNotice } from "./arrived-notice";
+import { BulkBar } from "./bulk-bar";
+import { FailedWithRetry } from "./failed-with-retry";
+import { FilterPanel } from "./filter-panel";
+import { FiltersButton, SearchBox, StatusTabs } from "./list-bar";
+import { OrderRow, type OrderColumn } from "./order-row";
+import { ACTION_NEEDED_STATUSES, LoadingCard } from "./shared";
+import type { ListMode, Scope, StatusFilter } from "./shared";
+import { chipCount } from "./status-counts";
+import { useBulk, type Bulk } from "./use-bulk";
+import { useOrderList } from "./use-order-list";
 
-export function OrderList({
-  scope,
-  mode,
-  navigate,
-}: {
+type List = ReturnType<typeof useOrderList>;
+
+export function OrderList(props: {
   scope: Scope;
   mode: ListMode;
   navigate: (path: string) => void;
 }) {
-  const modeStatus: StatusFilter = mode.preset ?? mode.status ?? "";
-  const [query, setQuery] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [storeSlug, setStoreSlug] = useState("");
-  const [merchantId, setMerchantId] = useState("");
-  const [selectedStatus, setSelectedStatus] = useState<OrderStatus | "">(mode.status ?? "");
-  const [applied, setApplied] = useState({
-    q: "",
-    from: "",
-    to: "",
-    storeSlug: "",
-    merchantId: "",
-    status: modeStatus as StatusFilter,
-    tag: "",
-    board: EMPTY_BOARD,
-  });
-  const [orders, setOrders] = useState<Order[]>([]);
-  // One cursor per status stream; «بحاجة لإجراء» keeps one for new and one for processing.
-  const [cursors, setCursors] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
-  // MD-1: multi-select + bulk transition, and the SERVER-side internal-tag filter.
-  const [selected, setSelected] = useState<string[]>([]);
-  const [bulkStatus, setBulkStatus] = useState<OrderStatus | "">("");
-  const [bulkBusy, setBulkBusy] = useState(false);
-  const [bulkSummary, setBulkSummary] = useState<BulkSummary | null>(null);
-  const [printKind, setPrintKind] = useState<PrintKind | null>(null); // MD-2: same selection
-  // Every tag the STORE uses, from the server — not only the tags on the loaded page.
-  const [availableTags, setAvailableTags] = useState<string[]>([]);
-  // Confirmation gate for irreversible bulk targets (see TERMINAL_STATUSES).
-  const [confirmTerminal, setConfirmTerminal] = useState<OrderStatus | null>(null);
-  const ordersApiPath = basePath(scope); // the same two paths, written once in shared
-  const merchantSlug = scope.kind === "merchant" ? scope.storeSlug : null;
-  const latest = useLatestOnly(); // a slow answer for the previous filter never paints this one
+  const { scope, mode, navigate } = props;
+  const status: StatusFilter = mode.preset ?? mode.status ?? "";
   const view = useListPrefs<OrderColumn>("orders"); // ل-10: columns and rows per page
-
-  const load = useCallback(
-    async (cursorMap?: Record<string, string>, append = false) => {
-      (append ? setLoadingMore : setLoading)(true);
-      try {
-        const statusKeys: readonly string[] =
-          applied.status === "action-needed" ? ACTION_NEEDED_STATUSES : [applied.status];
-        const targets = append ? statusKeys.filter((key) => cursorMap?.[key]) : statusKeys;
-        const results = await latest(
-          Promise.all(
-            targets.map(async (statusKey) => {
-              const params = new URLSearchParams({ limit: String(view.pageSize) });
-              if (applied.q.trim()) params.set("q", applied.q.trim());
-              if (applied.from) params.set("from", dayStartIso(applied.from));
-              if (applied.to) params.set("to", dayEndIso(applied.to));
-              if (statusKey) params.set("status", statusKey);
-              // MD-1 / ع-2: the SERVER filters across the whole store, not a page's subset.
-              if (scope.kind === "merchant" && applied.tag) params.set("tag", applied.tag);
-              if (scope.kind === "merchant") boardParams(params, applied.board);
-              if (scope.kind === "platform" && applied.storeSlug.trim())
-                params.set("storeSlug", applied.storeSlug.trim());
-              if (scope.kind === "platform" && applied.merchantId.trim())
-                params.set("merchantId", applied.merchantId.trim());
-              if (append && cursorMap?.[statusKey]) params.set("cursor", cursorMap[statusKey]);
-              return {
-                statusKey,
-                page: await api<{
-                  orders: Order[];
-                  nextCursor: string | null;
-                  availableTags?: string[];
-                }>(`${ordersApiPath}?${params.toString()}`),
-              };
-            })
-          )
-        );
-        const fetched = results.flatMap((result) => result.page.orders);
-        const facets = results.find((result) => result.page.availableTags)?.page.availableTags;
-        if (facets) setAvailableTags(facets);
-        // A fresh page invalidates the selection: the rows it pointed at may no longer be listed.
-        if (!append) setSelected([]);
-        setOrders((current) => sortOrdersDesc(append ? [...current, ...fetched] : fetched));
-        setCursors((current) => {
-          const next = append ? { ...current } : {};
-          for (const { statusKey, page } of results) {
-            if (page.nextCursor) next[statusKey] = page.nextCursor;
-            else delete next[statusKey];
-          }
-          return next;
-        });
-        setFailure(null);
-      } catch (error) {
-        setFailure(errorMessage(error));
-        if (!append) setOrders([]);
-      } finally {
-        setLoading(false);
-        setLoadingMore(false);
-      }
-    },
-    [applied, ordersApiPath, scope.kind, latest, view.pageSize]
-  );
-
-  useEffect(() => {
-    setSelectedStatus(mode.status ?? "");
-    setApplied((current) => ({ ...current, status: modeStatus }));
-  }, [modeStatus, mode.status]);
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  function applyFilters(event: React.FormEvent) {
-    event.preventDefault();
-    setApplied((current) => ({
-      ...current,
-      q: query,
-      from,
-      to,
-      storeSlug,
-      merchantId,
-      status: selectedStatus,
-    }));
-  }
-  function clearFilters() {
-    setQuery("");
-    setFrom("");
-    setTo("");
-    setStoreSlug("");
-    setMerchantId("");
-    setSelectedStatus(mode.status ?? "");
-    setApplied({
-      q: "",
-      from: "",
-      to: "",
-      storeSlug: "",
-      merchantId: "",
-      status: modeStatus,
-      tag: "",
-      board: EMPTY_BOARD,
-    });
-  }
-  function selectStatusChip(value: StatusFilter) {
-    setSelectedStatus(value === "action-needed" ? "" : value);
-    setApplied((current) => ({ ...current, status: value }));
-  }
-  function selectTagChip(value: string) {
-    setApplied((current) => ({ ...current, tag: current.tag === value ? "" : value }));
-  }
-  const tagFilter = applied.tag;
-  const filterCount = appliedFilterCount(applied, modeStatus); // ل-10 / ل-11
-  const visibleOrders = orders;
-  const selectableIds = useMemo(() => visibleOrders.map((order) => order.id), [visibleOrders]);
-  const selectedVisible = useMemo(
-    () => selected.filter((id) => selectableIds.includes(id)),
-    [selected, selectableIds]
-  );
-  const overBulkLimit = selectedVisible.length > BULK_ORDER_LIMIT;
-  function toggleSelected(orderId: string) {
-    setSelected((current) =>
-      current.includes(orderId) ? current.filter((id) => id !== orderId) : [...current, orderId]
-    );
-  }
-  function toggleSelectAll() {
-    setSelected((current) =>
-      selectableIds.every((id) => current.includes(id)) && selectableIds.length
-        ? current.filter((id) => !selectableIds.includes(id))
-        : Array.from(new Set([...current, ...selectableIds]))
-    );
-  }
-
-  // Each order goes through `transitionOrderStatus`; a terminal target asks first, with the count.
-  function requestBulkTransition() {
-    if (scope.kind !== "merchant" || !bulkStatus || !selectedVisible.length || overBulkLimit)
-      return;
-    if (TERMINAL_STATUSES.includes(bulkStatus)) {
-      setConfirmTerminal(bulkStatus);
-      return;
-    }
-    void runBulkTransition();
-  }
-
-  async function runBulkTransition() {
-    if (scope.kind !== "merchant" || !bulkStatus || !selectedVisible.length || overBulkLimit)
-      return;
-    setConfirmTerminal(null);
-    setBulkBusy(true);
-    setBulkSummary(null);
-    try {
-      const summary = await api<BulkSummary>(`${ordersApiPath}/bulk-status`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        // ق-219: the version THIS screen saw — a stale board is refused per order, not overwritten.
-        body: JSON.stringify({
-          toStatus: bulkStatus,
-          orders: selectedVisible.map((orderId) => ({
-            orderId,
-            expectedVersion: orders.find((order) => order.id === orderId)?.version,
-          })),
-        }),
-      });
-      setBulkSummary(summary);
-      setSelected([]);
-      setFailure(null);
-      await load();
-    } catch (error) {
-      setFailure(errorMessage(error));
-    } finally {
-      setBulkBusy(false);
-    }
-  }
-
-  // ع-2: each chip's count under the other filters on screen (modules/order-board).
-  const board = useStatusCounts(merchantSlug, countsQuery(applied), orders);
-  const statusChips: { value: StatusFilter; label: string }[] = [
-    { value: "action-needed", label: "بحاجة لإجراء" },
-    { value: "", label: "الكل" },
-    ...Object.entries(statuses).map(([value, status]) => ({
-      value: value as StatusFilter,
-      label: status.label,
-    })),
-  ];
-  const hasMore = Object.keys(cursors).length > 0;
-  const activeFilterLabel = `${applied.status === "action-needed" ? "بحاجة لإجراء" : applied.status ? statuses[applied.status].label : "كل الحالات"}${tagFilter ? ` · وسم «${tagFilter}»` : ""}`;
-  // Phase 20B-3 (D-25): the CSV export of the CURRENT filters; merchant scope only.
-  const exportHref =
-    scope.kind === "merchant"
-      ? ordersExportHref(ordersApiPath, applied, [...ACTION_NEEDED_STATUSES])
-      : null;
+  const list = useOrderList(scope, status, view.pageSize);
+  const { applied, setApplied, orders, load } = list;
+  const bulk = useBulk({
+    scope,
+    orders,
+    onDone: () => void load(),
+    onFailure: list.setFailure,
+  });
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const filterCount = appliedFilterCount(applied, status); // ل-10 / ل-11
+  const change = (part: Partial<AppliedOrderFilters>) => {
+    bulk.clear(); // the rows it pointed at may no longer be listed
+    setApplied((current) => ({ ...current, ...part }));
+  };
+  const clear = () => change(unfiltered(status));
   return (
-    <section className="space-y-5">
-      <Card>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold text-codiq-accent">
-              طلبات {scope.kind === "merchant" ? "المتجر الحالي" : "المنصة"}
-            </p>
-            <h2 className="mt-1 text-xl font-bold text-codiq-text">{mode.title}</h2>
-            <p className="mt-1 text-sm leading-6 text-codiq-text-muted">
-              {scope.kind === "merchant"
-                ? "تعرض القائمة طلبات متجر الجلسة فقط."
-                : "إشراف عالمي للقراءة فقط على طلبات المتاجر."}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <AppliedFiltersChip count={filterCount} onClear={clearFilters} />
-            <ListViewMenu prefs={view} columns={ORDER_COLUMNS} />
-            {exportHref ? (
-              <a
-                data-testid="orders-export-csv"
-                href={exportHref}
-                download
-                className={buttonLook({ variant: "outline-accent", size: "xs" })}
-              >
-                <FileDown className="h-3.5 w-3.5" />
-                تصدير CSV
-              </a>
-            ) : null}
-            <Badge tone="neutral" size="lg">{activeFilterLabel}</Badge>
-          </div>
+    <section className="space-y-3">
+      <Card look="sm" className="p-3 sm:p-5">
+        <div className="flex items-center gap-2">
+          <SearchBox
+            applied={applied.q}
+            hint={t("orders.board.searchHint")}
+            onSearch={(q) => change({ q })}
+          />
+          <FiltersButton
+            open={open}
+            count={filterCount}
+            panelId={panelId}
+            onToggle={() => setOpen(!open)}
+          />
         </div>
-        <div
-          className="mt-4 flex flex-wrap gap-1.5"
-          role="group"
-          aria-label="تصفية سريعة حسب الحالة"
-        >
-          {statusChips.map((chip) => {
-            const active = applied.status === chip.value;
-            return (
-              <Chip
-                on={active}
-                key={chip.value || "all"}
-                onClick={() => selectStatusChip(chip.value)}
-                aria-current={active ? "page" : undefined}
-              >
-                {chip.label} {chipCount(board, chip.value, ACTION_NEEDED_STATUSES) ?? ""}
-              </Chip>
-            );
-          })}
-        </div>
-        {scope.kind === "merchant" && availableTags.length ? (
-          <div
-            className="mt-3 flex flex-wrap items-center gap-1.5"
-            data-testid="order-tag-filters"
-            role="group"
-            aria-label="تصفية بالوسوم الداخلية"
-          >
-            <span className="text-[11px] font-bold text-codiq-text-muted">وسوم داخلية:</span>
-            <Chip on={tagFilter === ""} onClick={() => selectTagChip("")}>بلا تصفية</Chip>
-            {availableTags.map((tag) => (
-              <Chip
-                on={tagFilter === tag}
-                key={tag}
-                data-testid={`order-tag-filter-${tag}`}
-                onClick={() => selectTagChip(tag)}
-              >
-                {tag}
-              </Chip>
-            ))}
-          </div>
-        ) : null}
-        {scope.kind === "merchant" ? (
-          <BoardFilterBar
-            storeSlug={scope.storeSlug}
-            value={applied.board}
-            board={board}
-            onChange={(next) => setApplied((current) => ({ ...current, board: next }))}
+        <StatusTabs
+          chosen={applied.status}
+          board={list.board}
+          onChoose={(next) => change({ status: next })}
+        />
+        {open ? (
+          <FilterPanel
+            {...{ id: panelId, scope, applied, view, board: list.board }}
+            tags={list.availableTags}
+            onChange={change}
+            onClear={clear}
+            onClose={() => setOpen(false)}
           />
         ) : null}
-        {/* MD-1: bulk bar — each order still goes through the single-order state machine. */}
-        {scope.kind === "merchant" ? (
-          <div
-            className="mt-4 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-3.5"
-            data-testid="orders-bulk-bar"
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
-                <input
-                  type="checkbox"
-                  data-testid="orders-bulk-select-all"
-                  aria-label="تحديد كل الطلبات المعروضة"
-                  checked={
-                    selectableIds.length > 0 && selectableIds.every((id) => selected.includes(id))
-                  }
-                  onChange={toggleSelectAll}
-                  className="h-4 w-4 accent-codiq-accent"
-                />
-                تحديد الكل
-              </label>
-              <Badge data-testid="orders-bulk-count" tone="accent">
-                {selectedVisible.length} محدد
-              </Badge>
-              <BulkStatusSelect value={bulkStatus} onChange={setBulkStatus} />
-              <Button
-                type="button"
-                size="sm"
-                data-testid="orders-bulk-run"
-                disabled={bulkBusy || !bulkStatus || !selectedVisible.length || overBulkLimit}
-                onClick={requestBulkTransition}
-                className="bg-codiq-accent hover:bg-codiq-accent-hover"
-              >
-                {bulkBusy ? (
-                  <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <ListChecks className="ml-1 h-3.5 w-3.5" />
-                )}
-                تنفيذ النقل
-              </Button>
-              {scope.kind === "merchant"
-                ? [
-                    { kind: "label" as PrintKind, label: "بوليصة" },
-                    { kind: "invoice" as PrintKind, label: "فاتورة" },
-                    { kind: "picking" as PrintKind, label: "قائمة تجهيز" },
-                  ].map((sheet) => (
-                    <Button
-                      key={sheet.kind}
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      data-testid={`orders-print-${sheet.kind}`}
-                      disabled={!selectedVisible.length || overBulkLimit}
-                      onClick={() => setPrintKind(sheet.kind)}
-                    >
-                      <Printer className="ml-1 h-3.5 w-3.5" />
-                      {sheet.label}
-                    </Button>
-                  ))
-                : null}
-              {selectedVisible.length ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setSelected([])}
-                  className="text-codiq-text-muted"
-                >
-                  إلغاء التحديد
-                </Button>
-              ) : null}
-            </div>
-            {/* Irreversible-target confirmation. Rendered ONLY for terminal statuses,
-            and it states the exact number of orders it is about to close. */}
-            <Dialog
-              open={confirmTerminal !== null}
-              onOpenChange={(next) => {
-                if (!next) setConfirmTerminal(null);
-              }}
-            >
-              <DialogContent className="sm:max-w-md" data-testid="orders-bulk-confirm">
-                <div>
-                  <DialogTitle className="text-base font-bold text-codiq-danger-hover">
-                    تأكيد إجراء لا رجعة فيه
-                  </DialogTitle>
-                  <DialogDescription className="mt-2 text-sm leading-7 text-codiq-text-secondary">
-                    {confirmTerminal ? (
-                      <>
-                        سيُنقل{" "}
-                        <span
-                          data-testid="orders-bulk-confirm-count"
-                          className="font-bold text-codiq-danger-hover"
-                        >
-                          {selectedVisible.length}
-                        </span>{" "}
-                        طلباً إلى «{statuses[confirmTerminal].label}». {t("orders.bulk.terminal")}
-                      </>
-                    ) : null}
-                  </DialogDescription>
-                  <div className="mt-5 flex flex-wrap justify-end gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      data-testid="orders-bulk-confirm-cancel"
-                      onClick={() => setConfirmTerminal(null)}
-                    >
-                      تراجع
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      data-testid="orders-bulk-confirm-run"
-                      disabled={bulkBusy}
-                      onClick={() => void runBulkTransition()}
-                      className="bg-codiq-danger-hover hover:bg-codiq-danger-hover"
-                    >
-                      تأكيد النقل النهائي
-                    </Button>
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
-            {printKind && scope.kind === "merchant" ? (
-              <OrderPrintSheet
-                storeSlug={scope.storeSlug}
-                orderIds={selectedVisible}
-                kind={printKind}
-                onClose={() => setPrintKind(null)}
-              />
-            ) : null}
-            {overBulkLimit ? (
-              <p className="mt-2 text-[11px] font-bold text-codiq-danger">
-                الحد الأقصى {BULK_ORDER_LIMIT} طلباً في العملية الواحدة — قلّل التحديد.
-              </p>
-            ) : (
-              <p className="mt-2 text-[11px] leading-5 text-codiq-text-muted">
-                يُنفَّذ كل طلب على حدة عبر نفس آلة الحالات وحراسة الإصدار؛ الطلبات غير المؤهلة تُرفض
-                وحدها من دون التأثير على البقية.
-              </p>
-            )}
-            {bulkSummary ? (
-              <Card
-                look="sm line"
-                data-testid="orders-bulk-summary"
-                className="mt-3 text-xs leading-6 text-codiq-text-secondary"
-              >
-                <p className="font-bold">
-                  نُقل {bulkSummary.succeeded}، تعذّر {bulkSummary.failed} من أصل{" "}
-                  {bulkSummary.requested}.
-                </p>
-                {bulkSummary.failed ? (
-                  <ul className="mt-1.5 space-y-1">
-                    {bulkSummary.results
-                      .filter((result) => !result.ok)
-                      .map((result) => (
-                        <li key={result.orderId} className="text-codiq-danger-hover">
-                          {result.orderNumber ?? result.orderId} —{" "}
-                          {bulkFailureLabels[result.code] ?? result.message ?? result.code}
-                        </li>
-                      ))}
-                  </ul>
-                ) : null}
-              </Card>
-            ) : null}
-          </div>
-        ) : null}
-        <form onSubmit={applyFilters} className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <FilterField label="البحث برقم الطلب">
-            <div className="relative">
-              <Search className="absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
-              <TextField
-                aria-label="البحث برقم الطلب"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={scope.kind === "merchant" ? t("orders.board.searchHint") : "ORD-1001"}
-                className="pr-9 pl-3"
-              />
-            </div>
-          </FilterField>
-          <FilterField label="من تاريخ">
-            <TextField
-              aria-label="من تاريخ"
-              value={from}
-              onChange={(event) => setFrom(event.target.value)}
-              type="date"
-            />
-          </FilterField>
-          <FilterField label="إلى تاريخ">
-            <TextField
-              aria-label="إلى تاريخ"
-              value={to}
-              onChange={(event) => setTo(event.target.value)}
-              type="date"
-            />
-          </FilterField>
-          {scope.kind === "platform" ? (
-            <>
-              <FilterField label="معرّف المتجر">
-                <TextField
-                  aria-label="معرّف المتجر"
-                  value={storeSlug}
-                  onChange={(event) => setStoreSlug(event.target.value)}
-                  placeholder="store-slug"
-                />
-              </FilterField>
-              <FilterField label="معرّف التاجر">
-                <TextField
-                  aria-label="معرّف التاجر"
-                  value={merchantId}
-                  onChange={(event) => setMerchantId(event.target.value)}
-                />
-              </FilterField>
-            </>
-          ) : null}
-          <FilterField label="الحالة">
-            <SelectField
-              aria-label="الحالة"
-              value={selectedStatus}
-              onChange={(event) => setSelectedStatus(event.target.value as OrderStatus | "")}
-            >
-              <option value="">كل الحالات</option>
-              {Object.entries(statuses).map(([value, status]) => (
-                <option key={value} value={value}>{status.label}</option>
-              ))}
-            </SelectField>
-          </FilterField>
-          <div className="flex items-end gap-2">
-            <Button
-              type="submit"
-              className="bg-codiq-accent px-4 hover:bg-codiq-accent-hover"
-            >
-              تطبيق
-            </Button>
-            <Button type="button" variant="outline" onClick={clearFilters}>
-              مسح
-            </Button>
-          </div>
-        </form>
       </Card>
-      <FailedWithRetry words={failure} label="إعادة المحاولة" onRetry={() => void load()} />
-      {loading ? (
+      <ArrivedNotice count={list.arrived.unseen} onSee={list.arrived.see} />
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 px-1">
+        <ListNumbers list={list} />
+        <AppliedFiltersChip count={filterCount} onClear={clear} />
+        {scope.kind === "merchant" && orders.length ? <PickAll bulk={bulk} /> : null}
+      </div>
+      {scope.kind === "merchant" ? <BulkBar bulk={bulk} storeSlug={scope.storeSlug} /> : null}
+      <FailedWithRetry
+        words={list.failure}
+        label={t("orders.list.again")}
+        onRetry={() => void load()}
+      />
+      {list.busy === "first" ? (
         <LoadingCard />
-      ) : visibleOrders.length ? (
-        <div className="space-y-3">
-          {visibleOrders.map((order) => (
-            <OrderRow
-              key={order.id}
-              order={order}
-              scope={scope}
-              board={board}
-              view={view}
-              selected={selected.includes(order.id)}
-              onToggle={() => toggleSelected(order.id)}
-              navigate={navigate}
-            />
-          ))}
-        </div>
       ) : (
-        <EmptyState
-          icon={PackageOpen}
-          title={t("empty.orders.title")}
-          hint={tagFilter ? t("empty.orders.tagHint", { tag: tagFilter }) : t("empty.orders.hint")}
-          action={filterCount ? { label: t("empty.orders.clear"), onClick: clearFilters } : null}
-          testId="orders-empty"
-        />
+        orders.map((order) => (
+          <OrderRow
+            key={order.id}
+            {...{ order, scope, view, navigate, board: list.board }}
+            justArrived={list.arrived.marked.includes(order.id)}
+            selected={bulk.chosen.includes(order.id)}
+            onToggle={() => bulk.toggle(order.id)}
+          />
+        ))
       )}
-      {hasMore ? (
-        <div className="flex justify-center">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={loadingMore}
-            onClick={() => void load(cursors, true)}
-            className="border-codiq-border-strong"
-          >
-            {loadingMore ? (
-              <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCw className="ml-2 h-4 w-4" />
-            )}
-            تحميل المزيد
-          </Button>
-        </div>
+      {list.busy !== "first" && !orders.length ? (
+        <Nothing tag={applied.tag} filtered={filterCount > 0} onClear={clear} />
       ) : null}
+      <MoreButton list={list} />
     </section>
+  );
+}
+
+/** How many orders this view holds, and how many of them are on screen. */
+function ListNumbers({ list }: { list: List }) {
+  const { applied, board, orders, cursor } = list;
+  const count = chipCount(board, applied.status, ACTION_NEEDED_STATUSES);
+  if (count === null) return null;
+  const said = { count: numberFormat.format(count), shown: numberFormat.format(orders.length) };
+  return (
+    <p data-testid="orders-count" className="text-xs font-bold text-codiq-text-secondary">
+      {t("orders.list.count", said)}
+      {cursor ? (
+        <span className="font-semibold text-codiq-text-muted">
+          {" · "}
+          {t("orders.list.shown", said)}
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
+function PickAll({ bulk }: { bulk: Bulk }) {
+  return (
+    <label className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
+      <input
+        type="checkbox"
+        data-testid="orders-bulk-select-all"
+        aria-label={t("orders.bulk.allLabel")}
+        checked={bulk.all}
+        onChange={bulk.toggleAll}
+        className="h-4 w-4 accent-codiq-accent"
+      />
+      {t("orders.bulk.all")}
+    </label>
+  );
+}
+
+function Nothing(props: { tag: string; filtered: boolean; onClear: () => void }) {
+  const { tag, filtered, onClear } = props;
+  return (
+    <EmptyState
+      icon={PackageOpen}
+      title={t("empty.orders.title")}
+      hint={tag ? t("empty.orders.tagHint", { tag }) : t("empty.orders.hint")}
+      action={filtered ? { label: t("empty.orders.clear"), onClick: onClear } : null}
+      testId="orders-empty"
+    />
+  );
+}
+
+function MoreButton({ list: { cursor, busy, load } }: { list: List }) {
+  if (!cursor || busy === "first") return null;
+  const Icon = busy === "more" ? LoaderCircle : RefreshCw;
+  return (
+    <div className="flex justify-center">
+      <Button
+        type="button"
+        variant="outline"
+        disabled={busy === "more"}
+        onClick={() => void load(cursor)}
+      >
+        <Icon className={busy === "more" ? "animate-spin" : undefined} />
+        {t("orders.list.more")}
+      </Button>
+    </div>
   );
 }

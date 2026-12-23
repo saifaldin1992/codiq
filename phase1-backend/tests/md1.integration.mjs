@@ -84,11 +84,11 @@ const { Prisma: PrismaNamespace } = await import("@prisma/client");
 // The bulk confirmation lives in the client, so its agreement with the server's
 // state machine is asserted against the source itself rather than assumed.
 // Review batch 7, ت-٢: the workspace is split by job into order-workspace/*.tsx — read it whole.
-const workspaceSource = ["shared", "list"]
+const workspaceSource = ["shared.tsx", "bulk-bar.tsx", "use-bulk.ts"]
   .map((part) =>
     readFileSync(
       fileURLToPath(
-        new URL(`../../client/src/components/order-workspace/${part}.tsx`, import.meta.url)
+        new URL(`../../client/src/components/order-workspace/${part}`, import.meta.url)
       ),
       "utf8"
     )

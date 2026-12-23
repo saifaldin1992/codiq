@@ -5,7 +5,8 @@
 import { CalendarDays, Store, UserRound } from "lucide-react";
 import type { ListPrefs } from "@/lib/list-prefs";
 import { t } from "@/i18n";
-import { StageBadge, type useStatusCounts } from "./board-filters";
+import { cn } from "@/lib/utils";
+import { StageBadge } from "./board-filters";
 import { DeliveryRecordChip } from "./delivery-record";
 import {
   type Order,
@@ -15,6 +16,7 @@ import {
   formatAmount,
   formatDate,
 } from "./shared";
+import type { Board } from "./status-counts";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
@@ -26,10 +28,13 @@ export function OrderRow({
   scope,
   board,
   view,
+  justArrived,
   selected,
   onToggle,
   navigate,
 }: RowProps & {
+  /** ق-472: it came while the list is open. */
+  justArrived: boolean;
   selected: boolean;
   onToggle: () => void;
   navigate: (path: string) => void;
@@ -39,7 +44,10 @@ export function OrderRow({
       as="article"
       look="md"
       data-testid="order-row"
-      className="transition hover:border-codiq-border-strong"
+      className={cn(
+        "transition hover:border-codiq-border-strong",
+        justArrived && "border border-codiq-accent"
+      )}
     >
       <div className="flex items-start gap-3">
         {scope.kind === "merchant" ? (
@@ -58,7 +66,7 @@ export function OrderRow({
           className="min-w-0 flex-1 text-right"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <OrderSummary order={order} scope={scope} board={board} view={view} />
+            <OrderSummary {...{ order, scope, board, view, justArrived }} />
             <OrderAmount order={order} view={view} />
           </div>
         </button>
@@ -70,16 +78,19 @@ export function OrderRow({
 type RowProps = {
   order: Order;
   scope: Scope;
-  board: ReturnType<typeof useStatusCounts>;
+  board: Board | null;
   view: ListPrefs<OrderColumn>;
 };
 
-function OrderSummary({ order, scope, board, view }: RowProps) {
+type SummaryProps = RowProps & { justArrived: boolean };
+
+function OrderSummary({ order, scope, board, view, justArrived }: SummaryProps) {
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center gap-2">
         <p className="font-bold text-codiq-text">{order.orderNumber}</p>
         <StatusBadge status={order.status} />
+        {justArrived ? <Badge tone="accent">{t("orders.list.arrived.now")}</Badge> : null}
         {order.codesOwed ? <Badge tone="danger">{t("digital.order.codesOwed")}</Badge> : null}
         {view.shows("stage") ? <StageBadge board={board} order={order} /> : null}
         {view.shows("delivery") ? <DeliveryRecordChip record={order.deliveryRecord} /> : null}
@@ -114,7 +125,7 @@ function OrderSummary({ order, scope, board, view }: RowProps) {
 
 function OrderAmount({ order, view }: Pick<RowProps, "order" | "view">) {
   return (
-    <div className="text-left">
+    <div className="shrink-0 text-left">
       {view.shows("total") ? (
         <p className="font-bold text-codiq-text">{formatAmount(order.totalIqd)}</p>
       ) : null}

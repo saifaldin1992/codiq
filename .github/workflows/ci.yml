@@ -158,6 +158,11 @@ jobs:
       - name: "Unit — the orders CSV link carries every filter on screen (owner's decision)"
         run: pnpm order:export
 
+      # ق-472. The orders list reads its newest page again on its own: nothing is skipped, and
+      # the pages already opened stay.
+      - name: "Unit — new orders over the list on screen (ق-472)"
+        run: pnpm order:live
+
       - name: "Unit — the ledger's commission rounding, return window and single reversal (review batch 12)"
         run: pnpm ledger:rules
 
@@ -1635,6 +1640,11 @@ jobs:
       # colour and size on the page and the label, and a question before an order is cancelled.
       - name: "Browser acceptance — the merchant's page of an order (ق-471)"
         run: pnpm order-page:browser
+
+      # ق-472. The merchant's orders list on a small phone: the first order without scrolling,
+      # one button for the filters, the right number, and a new order without a reload.
+      - name: "Browser acceptance — the merchant's list of orders (ق-472)"
+        run: pnpm orders-list:browser
 
       - name: Browser — phase 20A variants UI
         run: pnpm phase20a:browser

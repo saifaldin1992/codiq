@@ -32,12 +32,24 @@ export function boardParams(params: URLSearchParams, board: BoardFilters | undef
   return params;
 }
 
-type AppliedOrderFilters = { q: string; from: string; to: string; storeSlug: string } & {
+export type AppliedOrderFilters = { q: string; from: string; to: string; storeSlug: string } & {
   merchantId: string;
   status: string;
   tag: string;
   board: BoardFilters;
 };
+
+/** Nothing narrows the list but the screen it was opened from. */
+export const unfiltered = (status: string): AppliedOrderFilters => ({
+  q: "",
+  from: "",
+  to: "",
+  storeSlug: "",
+  merchantId: "",
+  status,
+  tag: "",
+  board: EMPTY_BOARD,
+});
 
 /**
  * ل-10 / ل-11: how many filters narrow the list (none = nothing to clear). A date range is one;

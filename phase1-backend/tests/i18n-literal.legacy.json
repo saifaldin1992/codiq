@@ -130,7 +130,6 @@
  "client/src/components/order-print/documents.tsx": 19,
  "client/src/components/order-workspace/detail.tsx": 1,
  "client/src/components/order-workspace/internal.tsx": 16,
- "client/src/components/order-workspace/list.tsx": 45,
  "client/src/components/order-workspace/market.tsx": 13,
  "client/src/components/order-workspace/shared.tsx": 39,
  "client/src/components/order-workspace/whatsapp.tsx": 9,

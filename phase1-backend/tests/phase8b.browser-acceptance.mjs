@@ -278,9 +278,11 @@ try {
   await merchantPage.getByText("UI-A-PAGE-26").waitFor();
   assert.equal(await merchantPage.getByText("UI-B-FOREIGN").count(), 0);
   await merchantPage.getByLabel("البحث برقم الطلب").fill("UI-A-NEW");
-  await merchantPage.getByRole("button", { name: "تطبيق" }).click();
+  await merchantPage.getByLabel("البحث برقم الطلب").press("Enter");
   await merchantPage.getByText("UI-A-NEW").waitFor();
-  await merchantPage.getByRole("button", { name: "مسح" }).click();
+  await merchantPage.getByText("UI-A-PAGE-26").waitFor({ state: "detached" });
+  await merchantPage.getByTestId("applied-filters").click();
+  await merchantPage.getByText("UI-A-PAGE-26").waitFor();
   await merchantPage.getByRole("button", { name: "تحميل المزيد" }).click();
   await merchantPage.getByText("UI-A-NEW").waitFor();
 
@@ -301,8 +303,12 @@ try {
     await merchantPage.getByText(expectedOrder).waitFor();
   }
   await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/orders`);
+  // ق-472: every filter stands behind one button.
+  const filters = merchantPage.getByTestId("orders-filters");
+  assert.equal(await merchantPage.getByLabel("من تاريخ").count(), 0);
+  await filters.click();
   await merchantPage.getByLabel("من تاريخ").fill("2100-01-01");
-  await merchantPage.getByRole("button", { name: "تطبيق" }).click();
+  await merchantPage.getByRole("button", { name: "اعرض النتائج" }).click();
   await merchantPage.getByText("لا توجد طلبات تطابق المرشحات الحالية.").waitFor();
   // ل-11: the empty list offers to clear what narrowed it.
   await merchantPage.getByTestId("orders-empty").getByTestId("empty-state-action").click();
@@ -310,6 +316,7 @@ try {
   // ع-2: every status tab carries its count, and a finer filter narrows the list AND the counts
   // (no order here came through the counter, so «الكاشير» leaves nothing and «الكل» reads zero).
   await merchantPage.getByRole("button", { name: /^الكل [1-9١-٩][\d٠-٩,٬]*$/ }).waitFor();
+  await filters.click();
   await merchantPage.getByTestId("orders-board-channel").selectOption("pos");
   await merchantPage.getByText("لا توجد طلبات تطابق المرشحات الحالية.").waitFor();
   await merchantPage.getByRole("button", { name: /^الكل [0٠]$/ }).waitFor();
@@ -319,7 +326,8 @@ try {
   // ل-10: the «N فلتر مطبَّق» chip counts what narrows the list and clears all of it at once.
   const appliedChip = merchantPage.getByTestId("applied-filters");
   await merchantPage.getByLabel("من تاريخ").fill("2000-01-01");
-  await merchantPage.getByRole("button", { name: "تطبيق" }).click();
+  await merchantPage.getByRole("button", { name: "اعرض النتائج" }).click();
+  await filters.click();
   await merchantPage.getByTestId("orders-board-channel").selectOption("pos");
   await appliedChip.filter({ hasText: "2 فلتر مطبَّق" }).waitFor();
   await appliedChip.click();
@@ -343,6 +351,7 @@ try {
   await merchantPage.getByText("UI-A-PAGE-26").waitFor();
   assert.ok((await orderRows.count()) > 25, "the page size is remembered");
   assert.equal(await merchantPage.getByTestId("order-row-customer").count(), 0);
+  await filters.click();
   await merchantPage.getByTestId("list-view").click();
   await merchantPage.getByTestId("list-col-customer").check();
   await merchantPage.getByTestId("list-page-size").selectOption("25");
@@ -682,11 +691,13 @@ try {
     await ownerPage.getByText(expectedOrder).waitFor();
   }
   await ownerPage.goto(`${base}/platform/dashboard/orders`);
+  await ownerPage.getByTestId("orders-filters").click();
   await ownerPage.getByLabel("معرّف المتجر").fill(storeB.slug);
-  await ownerPage.getByRole("button", { name: "تطبيق" }).click();
+  await ownerPage.getByRole("button", { name: "اعرض النتائج" }).click();
   await ownerPage.getByText("UI-B-FOREIGN").waitFor();
   assert.equal(await ownerPage.getByText("UI-A-NEW").count(), 0);
-  await ownerPage.getByRole("button", { name: "مسح" }).click();
+  await ownerPage.getByTestId("orders-filters").click();
+  await ownerPage.getByRole("button", { name: "مسح", exact: true }).click();
   await ownerPage.getByText("UI-A-PAGE-26").waitFor();
   await ownerPage.getByLabel("معرّف التاجر").fill(merchantA.merchant.id);
   const merchantFilterResponse = ownerPage.waitForResponse(
@@ -695,11 +706,11 @@ try {
       new URL(response.url()).searchParams.get("merchantId") === merchantA.merchant.id &&
       response.request().method() === "GET"
   );
-  await ownerPage.getByRole("button", { name: "تطبيق" }).click();
+  await ownerPage.getByRole("button", { name: "اعرض النتائج" }).click();
   assert.equal((await merchantFilterResponse).status(), 200);
   await ownerPage.getByText("UI-A-PAGE-26").waitFor();
   await ownerPage.getByText("UI-B-FOREIGN").waitFor({ state: "hidden" });
-  await ownerPage.getByRole("button", { name: "مسح" }).click();
+  await ownerPage.getByTestId("applied-filters").click();
   await ownerPage.getByText("UI-A-PAGE-26").waitFor();
   await ownerPage.getByLabel("البحث برقم الطلب").fill("UI-A-NEW");
   // Wait for the FILTER RESPONSE before clicking, exactly as the merchantId
@@ -709,7 +720,7 @@ try {
     (response) =>
       response.url().includes("/api/platform/orders?") && response.request().method() === "GET"
   );
-  await ownerPage.getByRole("button", { name: "تطبيق" }).click();
+  await ownerPage.getByLabel("البحث برقم الطلب").press("Enter");
   assert.equal((await orderNumberFilterResponse).status(), 200);
   await ownerPage.getByText("UI-A-NEW").waitFor();
   await ownerPage.getByText("UI-A-NEW").first().click();
@@ -729,10 +740,10 @@ try {
     hasText: "قيد المعالجة",
   });
   assert.ok((await activeProcessingNav.count()) >= 1);
-  await merchantPage.getByRole("button", { name: "تطبيق" }).focus();
+  await merchantPage.getByTestId("orders-filters").focus();
   assert.equal(
     await merchantPage
-      .getByRole("button", { name: "تطبيق" })
+      .getByTestId("orders-filters")
       .evaluate((element) => document.activeElement === element),
     true
   );

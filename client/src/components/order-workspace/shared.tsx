@@ -5,6 +5,7 @@
 import { StatusIcon } from "./status-icon";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime, iqd } from "@/lib/locale";
+import type { RequestOptions } from "@/lib/net";
 import type { LineDiscount, OrderReceived } from "./money-extras";
 import type { DeliveryRecord } from "@/lib/delivery-record";
 import type { ReliabilityRecord } from "@/lib/customer-reliability";
@@ -244,7 +245,7 @@ export function formatDate(value: string) {
   return dateTime.format(new Date(value));
 }
 
-export const api = <T,>(url: string, init?: RequestInit) =>
+export const api = <T,>(url: string, init?: RequestOptions) =>
   dashboardFetch<T>(url, init, "تعذر إتمام طلب الأوامر.");
 
 export function StatusBadge({ status }: { status: OrderStatus }) {

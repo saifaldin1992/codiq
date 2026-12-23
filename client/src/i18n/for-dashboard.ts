@@ -9,7 +9,6 @@ import { arInvoice } from "./ar-invoice";
 import { arList } from "./ar-list";
 import { arManualForms } from "./ar-manual-forms";
 import { arManualOrder } from "./ar-manual-order";
-import { arOrderPage } from "./ar-order-page";
 import { arOrders } from "./ar-orders";
 import { arPlanGate } from "./ar-plan-gate";
 import { arPrescription } from "./ar-prescription";
@@ -27,7 +26,6 @@ addWords(
   arList,
   arManualForms,
   arManualOrder,
-  arOrderPage,
   arOrders,
   arPlanGate,
   arPrescription,

@@ -4,14 +4,12 @@
  * the same filters to the list, the CSV export and the counts (services/orders/list-filters.ts),
  * so a tab's number is the number of rows it opens.
  */
-import { useEffect, useState } from "react";
 import { t } from "@/i18n";
-import { dashboardApi } from "@/lib/dashboard-api";
 import { GOVERNORATES } from "@shared/geo/governorates";
-import { numberFormat } from "@/lib/locale";
 import { EMPTY_BOARD, type BoardFilters } from "@/lib/order-board";
 import { PAYMENT_METHOD_LABEL, type Order } from "./shared";
 import { ProductFilter } from "./product-filter";
+import type { Board, Stage } from "./status-counts";
 import { SelectField } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 
@@ -26,46 +24,6 @@ const PAYMENT_STATUSES = [
   "refunded",
 ] as const;
 const CHANNELS = ["store", "market", "pos"] as const;
-
-type Stage = { code: string; label: string; enabled: boolean };
-type Board = {
-  counts: Record<string, number>;
-  total: number;
-  couriers: string[];
-  deliveryStages: Stage[];
-};
-
-/**
- * The tab counts under the filters on screen (the status aside). `query` is the list's own
- * query without status, limit or cursor; `null` (the platform view) asks nothing.
- */
-export function useStatusCounts(storeSlug: string | null, query: string, refresh: unknown) {
-  const [board, setBoard] = useState<Board | null>(null);
-  useEffect(() => {
-    if (!storeSlug) return;
-    let live = true;
-    const store = encodeURIComponent(storeSlug);
-    dashboardApi<Board>(`/api/merchant/stores/${store}/order-status-counts?${query}`)
-      .then((answer) => live && setBoard(answer))
-      .catch(() => live && setBoard(null));
-    return () => {
-      live = false;
-    };
-  }, [storeSlug, query, refresh]);
-  return board;
-}
-
-/** The number a status chip shows: «بحاجة لإجراء» is new + processing, «الكل» the total. */
-export function chipCount(board: Board | null, value: string, actionNeeded: readonly string[]) {
-  if (!board) return null;
-  const count =
-    value === "action-needed"
-      ? actionNeeded.reduce((sum, status) => sum + (board.counts[status] ?? 0), 0)
-      : value === ""
-        ? board.total
-        : (board.counts[value] ?? 0);
-  return numberFormat.format(count);
-}
 
 type Option = { value: string; label: string };
 

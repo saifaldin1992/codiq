@@ -6,8 +6,8 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 262,
-  "oversizeFiles": 72,
+  "longLines": 261,
+  "oversizeFiles": 71,
   "longFunctions": 394
  },
  "files": {
@@ -1112,8 +1112,8 @@
    "longFunctions": 1
   },
   "client/src/components/order-workspace/list.tsx": {
-   "longLines": 1,
-   "oversize": 345,
+   "longLines": 0,
+   "oversize": 0,
    "longFunctions": 1
   },
   "client/src/components/order-workspace/market.tsx": {
