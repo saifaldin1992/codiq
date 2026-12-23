@@ -112,7 +112,7 @@ export default function StorefrontTrackOrderPage() {
               onChange={(event) => setOrderNumber(event.target.value)}
               required
               className="h-12 rounded-xl"
-              placeholder="SF-..."
+              placeholder="1024"
             />
           </div>
           <div className="space-y-2">

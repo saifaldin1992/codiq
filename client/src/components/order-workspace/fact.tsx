@@ -27,7 +27,7 @@ export function PaymentStatusFact({ status }: { status: string }) {
 type Place = Record<
   "shippingGovernorate" | "shippingAddressLine1" | "shippingAddressLine2",
   string | null
->;
+> & { shippingLandmark?: string | null };
 
 /** Where the parcel goes, the governorate by its Arabic name. */
 export function OrderAddress({ order }: { order: Place }) {
@@ -42,6 +42,11 @@ export function OrderAddress({ order }: { order: Place }) {
           .filter(Boolean)
           .join(" — ")}
       </span>
+      {order.shippingLandmark ? (
+        <span className="block font-semibold leading-6 text-codiq-text-secondary">
+          {t("invoice.landmark", { place: order.shippingLandmark })}
+        </span>
+      ) : null}
     </p>
   );
 }

@@ -53,6 +53,14 @@ export function requiredText(value: unknown, field: string, max = 500) {
   return value.trim();
 }
 
+/** A text he may leave empty: null then, and the same words as above when it is too long. */
+export function optionalText(value: unknown, field: string, max: number) {
+  const text = typeof value === "string" ? value.trim() : "";
+  if (text.length > max)
+    throw new HttpError(400, "INVALID_ADDRESS", `${fieldLabel(field)}: حتى ${max} حرف.`);
+  return text || null;
+}
+
 export function quantity(value: unknown) {
   const parsed = Number(value ?? 1);
   if (!Number.isInteger(parsed) || parsed < 1 || parsed > MAX_CART_QUANTITY)

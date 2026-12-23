@@ -8,8 +8,11 @@ import { prisma } from "../../db/prisma.js";
 import { normalizePhone } from "../../auth/identity.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { GOVERNORATE_KEYS, governorateLabel, toGovernorateKey } from "../governorates.js";
-import { requiredText, type CheckoutInput } from "./shared.js";
+import { optionalText, requiredText, type CheckoutInput } from "./shared.js";
 import { cartIsAllDigital } from "../digital-delivery.js";
+
+const LANDMARK_LENGTH = 200;
+const landmarkOf = (value: unknown) => optionalText(value, "landmark", LANDMARK_LENGTH); // ق-470
 
 /** The most addresses one customer keeps in one store's book. */
 const MAX_SAVED_ADDRESSES = 20;
@@ -25,6 +28,7 @@ export async function listAddresses(storeId: string, customerId: string) {
       city: true,
       governorate: true,
       phoneContactNormalized: true,
+      landmark: true,
       isDefault: true,
       createdAt: true,
     },
@@ -41,6 +45,7 @@ export async function createAddress(
   const city = requiredText(body.city, "city", 120);
   const governorate = requiredText(body.governorate, "governorate", 120);
   const phoneContactNormalized = normalizePhone(body.phoneContact);
+  const landmark = landmarkOf(body.landmark);
   const isDefault = body.isDefault === true;
   return prisma.$transaction(async (tx) => {
     const hasAddress = await tx.customerAddress.count({ where: { storeId, customerId } });
@@ -65,6 +70,7 @@ export async function createAddress(
         city,
         governorate,
         phoneContactNormalized,
+        landmark,
         isDefault: isDefault || hasAddress === 0,
       },
     });
@@ -91,6 +97,7 @@ export async function updateAddress(
     data.governorate = requiredText(body.governorate, "governorate", 120);
   if (body.phoneContact !== undefined)
     data.phoneContactNormalized = normalizePhone(body.phoneContact);
+  if (body.landmark !== undefined) data.landmark = landmarkOf(body.landmark);
   if (body.isDefault === true) {
     return prisma.$transaction(async (tx) => {
       await tx.customerAddress.updateMany({
@@ -133,6 +140,7 @@ async function digitalBuyerContact(
     governorate: null,
     fullAddress: null,
     city: null,
+    landmark: null,
   };
 }
 
@@ -158,6 +166,7 @@ export async function addressForCheckout(
     city: requiredText(address.city, "city", 120),
     governorate: requiredText(address.governorate, "governorate", 120),
     phoneContactNormalized: normalizePhone(address.phoneContact),
+    landmark: landmarkOf(address.landmark),
   };
   // The same address typed again reuses the row on file: every order used to add one more.
   const same = await tx.customerAddress.findFirst({ where: { storeId, customerId, ...fields } });

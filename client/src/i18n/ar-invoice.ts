@@ -2,6 +2,7 @@
 export const arInvoice = {
   "invoice.number": "فاتورة رقم",
   "invoice.issued": "تاريخ الإصدار: {date}",
+  "invoice.landmark": "أقرب نقطة دالة: {place}",
   "invoice.customerNote": "ملاحظة الزبون: {note}",
   "invoice.item": "الصنف",
   "invoice.quantity": "الكمية",

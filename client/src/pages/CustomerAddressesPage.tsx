@@ -24,6 +24,15 @@ import { Card } from "@/components/ui/card";
 
 type Editing = { id: string | "new"; draft: AddressDraft; isDefault: boolean } | null;
 
+const draftOf = (address: Address): AddressDraft => ({
+  recipientName: address.recipientName,
+  fullAddress: address.fullAddress,
+  city: address.city,
+  governorate: address.governorate,
+  phoneContact: address.phoneContactNormalized,
+  landmark: address.landmark ?? "",
+});
+
 export default function CustomerAddressesPage() {
   const { slug, customer, loading, setNotice } = useStorefront();
   const [, navigate] = useLocation();
@@ -54,13 +63,7 @@ export default function CustomerAddressesPage() {
     setEditing({
       id: address.id,
       isDefault: address.isDefault,
-      draft: {
-        recipientName: address.recipientName,
-        fullAddress: address.fullAddress,
-        city: address.city,
-        governorate: address.governorate,
-        phoneContact: address.phoneContactNormalized,
-      },
+      draft: draftOf(address),
     });
   }
 
@@ -72,6 +75,7 @@ export default function CustomerAddressesPage() {
       city: editing.draft.city.trim(),
       governorate: editing.draft.governorate,
       phoneContact: editing.draft.phoneContact.trim(),
+      landmark: editing.draft.landmark.trim(),
       // A first address becomes the default on its own; an edit keeps whatever
       // the row already was — «اجعله الافتراضي» is its own act below.
       isDefault: editing.id === "new" ? (addresses?.length ?? 0) === 0 : editing.isDefault,
@@ -96,11 +100,7 @@ export default function CustomerAddressesPage() {
     setFailure(null);
     try {
       await storefrontApi.updateAddress(slug, address.id, {
-        recipientName: address.recipientName,
-        fullAddress: address.fullAddress,
-        city: address.city,
-        governorate: address.governorate,
-        phoneContact: address.phoneContactNormalized,
+        ...draftOf(address),
         isDefault: true,
       });
       setNotice("صار هذا عنوانك الافتراضي.");
@@ -253,6 +253,7 @@ export default function CustomerAddressesPage() {
                   </p>
                   <p className="mt-1 text-sm leading-6 text-codiq-text-muted">
                     {address.fullAddress}، {address.city}، {governorateLabel(address.governorate)}
+                    {address.landmark ? ` — ${address.landmark}` : ""}
                   </p>
                   <p className="mt-1 text-xs font-bold text-codiq-text-secondary" dir="ltr">
                     {address.phoneContactNormalized}

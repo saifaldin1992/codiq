@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { InvoiceChoice } from "@/lib/invoice-settings";
 import { iqd, LOCALE, numberFormat as money } from "@/lib/locale";
 import { governorateLabel } from "@shared/geo/governorates";
@@ -28,6 +29,7 @@ export type PrintOrder = {
   shippingGovernorate: string;
   shippingAddressLine1: string;
   shippingAddressLine2: string | null;
+  shippingLandmark?: string | null;
   subtotalIqd: number;
   deliveryFeeIqd: number;
   discountIqd: number;
@@ -103,6 +105,11 @@ export function Address({ order }: { order: PrintOrder }) {
         {governorateLabel(order.shippingGovernorate)} — {order.shippingAddressLine1}
         {order.shippingAddressLine2 ? ` — ${order.shippingAddressLine2}` : ""}
       </p>
+      {order.shippingLandmark ? (
+        <p className="text-sm font-bold leading-6" data-testid="print-landmark">
+          {t("invoice.landmark", { place: order.shippingLandmark })}
+        </p>
+      ) : null}
     </>
   );
 }

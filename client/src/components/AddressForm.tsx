@@ -29,6 +29,8 @@ export type AddressDraft = {
   city: string;
   governorate: string;
   phoneContact: string;
+  /** ق-470: he may leave it empty. */
+  landmark: string;
 };
 export const emptyAddress: AddressDraft = {
   recipientName: "",
@@ -36,6 +38,7 @@ export const emptyAddress: AddressDraft = {
   city: "",
   governorate: "",
   phoneContact: "",
+  landmark: "",
 };
 
 type AddressInputProps = {
@@ -46,9 +49,11 @@ type AddressInputProps = {
   /** What the phone may fill by itself (S-20): the browser's own names for these fields. */
   autoComplete: string;
   phone?: boolean;
+  optional?: boolean;
 };
 
-function AddressInput({ id, label, value, onChange, autoComplete, phone }: AddressInputProps) {
+function AddressInput(props: AddressInputProps) {
+  const { id, label, value, onChange, autoComplete, phone, optional } = props;
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="text-sm font-bold text-codiq-text-secondary">
@@ -59,7 +64,8 @@ function AddressInput({ id, label, value, onChange, autoComplete, phone }: Addre
         value={value}
         autoComplete={autoComplete}
         onChange={(event) => onChange(event.target.value)}
-        required
+        required={!optional}
+        maxLength={optional ? 200 : undefined}
         className={`h-11 rounded-xl ${phone ? "text-left" : ""}`}
         {...(phone
           ? { type: "tel", inputMode: "tel", dir: "ltr", placeholder: "07XXXXXXXXX" }
@@ -130,6 +136,16 @@ export function AddressForm({
           autoComplete="street-address"
           value={draft.fullAddress}
           onChange={(value) => set({ fullAddress: value })}
+        />
+      </div>
+      <div className="sm:col-span-2">
+        <AddressInput
+          id={`${idPrefix}-landmark`}
+          label={t("areas.landmark")}
+          autoComplete="off"
+          optional
+          value={draft.landmark}
+          onChange={(value) => set({ landmark: value })}
         />
       </div>
     </div>

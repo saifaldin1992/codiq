@@ -91,6 +91,7 @@ export async function orderPrintSheet(storeId: string, ids: string[]) {
         shippingGovernorate: true,
         shippingAddressLine1: true,
         shippingAddressLine2: true,
+        shippingLandmark: true,
         subtotalIqd: true,
         deliveryFeeIqd: true,
         discountIqd: true,

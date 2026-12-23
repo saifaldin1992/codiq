@@ -2083,6 +2083,7 @@
           "governorate": {},
           "city": {},
           "fullAddress": {},
+          "landmark": {},
           "note": {},
           "expectedTotalIqd": {
             "type": "integer",
@@ -8028,6 +8029,7 @@
           "city": {},
           "governorate": {},
           "phoneContact": {},
+          "landmark": {},
           "isDefault": {}
         }
       },
@@ -8079,6 +8081,7 @@
           "city": {},
           "governorate": {},
           "phoneContact": {},
+          "landmark": {},
           "isDefault": {}
         }
       },

@@ -281,7 +281,7 @@ try {
     .split(/\r?\n/);
   assert.equal(
     lines[0],
-    "order_number,handed_over_at,courier_name,tracking_number,customer_name,recipient_phone,shipping_governorate,shipping_address_line1,shipping_address_line2,cod_amount_iqd,status,customer_note"
+    "order_number,handed_over_at,courier_name,tracking_number,customer_name,recipient_phone,shipping_governorate,shipping_address_line1,shipping_address_line2,cod_amount_iqd,status,customer_note,shipping_landmark"
   );
   assert.equal(
     lines.length - 1,

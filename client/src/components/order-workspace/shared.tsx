@@ -75,6 +75,7 @@ export type Order = OrderReceived & {
   shippingGovernorate: string | null;
   shippingAddressLine1: string | null;
   shippingAddressLine2: string | null;
+  shippingLandmark?: string | null; // ق-470
   subtotalIqd: number;
   deliveryFeeIqd: number;
   discountIqd: number;

@@ -98,6 +98,7 @@ export const createAddressSchema = z.object({
   city: z.unknown().optional(),
   governorate: z.unknown().optional(),
   phoneContact: z.unknown().optional(),
+  landmark: z.unknown().optional(),
   isDefault: z.unknown().optional(),
 });
 

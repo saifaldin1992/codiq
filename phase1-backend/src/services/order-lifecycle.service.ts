@@ -138,7 +138,7 @@ function orderPayload(
     recipientPhone: order.recipientPhone,
     shippingGovernorate: order.shippingGovernorate,
     shippingAddressLine1: order.shippingAddressLine1,
-    shippingAddressLine2: order.shippingAddressLine2,
+    shippingAddressLine2: order.shippingAddressLine2, shippingLandmark: order.shippingLandmark,
     subtotalIqd: order.subtotalIqd,
     deliveryFeeIqd: order.deliveryFeeIqd,
     discountIqd: order.discountIqd,

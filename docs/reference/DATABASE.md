@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**188 جدولاً**، منها **96** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**189 جدولاً**، منها **97** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -28,7 +28,7 @@
 | `conversations` | `Conversation` | 20 | ✓ | `Customer`، `Shopper`، `Store`، `StoreOrder` | Messaging slice ر-أ (ق-262): a store and one shopper. The store's messages are its own: store_id is required, and the order it is about belongs to the same s… |
 | `coupon_redemptions` | `CouponRedemption` | 8 | ✓ | `Coupon`، `Customer`، `Store`، `StoreOrder` |  |
 | `coupons` | `Coupon` | 22 | ✓ | `CustomerGroup`، `Store`، `StoreAuditEvent` |  |
-| `customer_addresses` | `CustomerAddress` | 11 | ✓ | `Customer`، `Store` |  |
+| `customer_addresses` | `CustomerAddress` | 12 | ✓ | `Customer`، `Store` |  |
 | `customer_erasures` | `CustomerErasure` | 6 |  |  | ق-420: an account deleted by its owner, and what is still owed for it — `object_keys` to delete and the note kept outside the database — until `completed_at`… |
 | `customer_group_members` | `CustomerGroupMember` | 4 | ✓ | `Customer`، `CustomerGroup` | Ideas study ت-2 — one customer in one group; both keys carry the store. |
 | `customer_groups` | `CustomerGroup` | 4 | ✓ | `Store` | Ideas study ت-2 — a group of customers the merchant keeps by hand (VIP, wholesale, …). |
@@ -176,7 +176,8 @@
 | `store_market_metrics` | `StoreMarketMetrics` | 15 | ✓ | `Store` | Marketplace M1: the computed reputation the directory sorts by. Written only by the market-metrics job; see modules/market-stores/market-score.ts. |
 | `store_marketing_settings` | `StoreMarketingSettings` | 9 | ✓ | `Store` |  |
 | `store_opening_hours` | `StoreOpeningHour` | 4 | ✓ | `Store` | Marketplace M0: one row per open weekday (0 = Sunday). No row = closed that day. `closesAt` earlier than `opensAt` means the shift crosses midnight. |
-| `store_orders` | `StoreOrder` | 47 | ✓ | `Coupon`، `Customer`، `ShopperCoupon`، `Store` |  |
+| `store_order_counters` | `StoreOrderCounter` | 2 | ✓ | `Store` | ق-469: the last short number a store gave an order. `services/order-number.ts` alone moves it. |
+| `store_orders` | `StoreOrder` | 48 | ✓ | `Coupon`، `Customer`، `ShopperCoupon`، `Store` |  |
 | `store_placements` | `StorePlacement` | 5 | ✓ | `DataCell`، `Store` | ق-254 / ADR-007: which cell serves a store. Written by the database when the store is created (`stores_place_in_shared_cell`); read by `tenant-router.ts`. |
 | `store_push_broadcasts` | `StorePushBroadcast` | 9 | ✓ | `Store` | ق-322: a store's message to its followers' phones — body only; title and link are fixed. |
 | `store_roles` | `StoreRole` | 6 | ✓ | `Store` | Ideas study ع-3: a role the store names itself — a set of permission codes, never team.manage. |

@@ -16,16 +16,20 @@
  *    no address lines, no notes, no actor, no internal ids. The cd1 integration
  *    suite asserts the EXACT key sets, so widening this projection is a
  *    deliberate, test-visible act.
- *  - Rate limiting happens in the route on the existing storefront limiter
- *    (scope `order_track`, 10 attempts / 10 min, keyed on slug + phone), so
- *    guessing order numbers against one phone is bounded.
+ *  - Rate limiting happens in the route on the existing storefront limiter, keyed on slug +
+ *    phone: 10 attempts / 10 min, and ORDER_TRACK_DAY_MISSES misses a day (ق-469: a store's
+ *    numbers follow one another).
  */
 import { HttpError } from "../auth/auth.errors.js";
 import { toE164 } from "../auth/identity.js";
 import { prisma } from "../db/prisma.js";
+import { consumeStorefrontRateLimit, refundStorefrontRateLimit } from "./storefront/rate-limit.js";
 
 /** Attempts per 10-minute window, per (store slug, phone). */
 export const ORDER_TRACK_RATE_LIMIT = 10;
+/** Misses per day, per (store slug, phone): a number that was found gives its attempt back. */
+const ORDER_TRACK_DAY_MISSES = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
 /** Per-IP ceiling for the unauthenticated tracking form, all phones combined (wide: ق-417). */
 export const ORDER_TRACK_IP_RATE_LIMIT = 300;
 
@@ -73,13 +77,21 @@ interface OrderTrackingView {
  */
 const normalizeTrackingPhone = toE164;
 
+/** «#١٠٢٤» is 1024: his keyboard's digits, the sign and the spaces a paste brings. */
+const asOrderNumber = (typed: string) =>
+  typed
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[\s#\u200e\u200f\u2066-\u2069]/g, "");
+
 /**
  * Shape validation only — the two fields must be present, textual, and of sane
  * length. Anything beyond that (a phone that does not parse, an order number
  * that does not exist) is a lookup miss, never a distinct error.
  */
 export function orderTrackingQuery(body: Record<string, unknown>): OrderTrackingQuery {
-  const rawOrderNumber = typeof body.orderNumber === "string" ? body.orderNumber.trim() : "";
+  const typed = typeof body.orderNumber === "string" ? body.orderNumber : "";
+  const rawOrderNumber = asOrderNumber(typed);
   const rawPhone = typeof body.phone === "string" ? body.phone.trim() : "";
   if (!rawOrderNumber || rawOrderNumber.length > 120 || !rawPhone || rawPhone.length > 40) {
     throw new HttpError(400, "INVALID_TRACKING_REQUEST", "رقم الطلب ورقم الهاتف مطلوبان.");
@@ -104,6 +116,8 @@ export async function trackPublicOrder(
   query: OrderTrackingQuery
 ): Promise<OrderTrackingView> {
   if (!query.phoneNormalized) notFound();
+  const today = { scope: "order_track_day", rawKey: `${storeId}:${query.rateLimitKey}` };
+  await consumeStorefrontRateLimit({ ...today, limit: ORDER_TRACK_DAY_MISSES, windowMs: DAY_MS });
   const order = await prisma.storeOrder.findFirst({
     where: { storeId, orderNumber: query.orderNumber, recipientPhone: query.phoneNormalized },
     select: {
@@ -119,6 +133,7 @@ export async function trackPublicOrder(
     },
   });
   if (!order) notFound();
+  await refundStorefrontRateLimit(today); // the day counts the misses
   return {
     orderNumber: order.orderNumber,
     status: order.status,

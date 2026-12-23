@@ -20,6 +20,7 @@ const MANIFEST_CSV_COLUMNS = [
   "cod_amount_iqd",
   "status",
   "customer_note",
+  "shipping_landmark", // ق-470: last, for whoever reads the file by its columns' places
 ] as const;
 
 /** One parcel's manifest row — the cash column is what the door pays (review batch 4, م-٢). */
@@ -31,6 +32,7 @@ function manifestLine(order: {
   shippingGovernorate: string | null;
   shippingAddressLine1: string | null;
   shippingAddressLine2: string | null;
+  shippingLandmark: string | null;
   totalIqd: number;
   deliveryFeeIqd: number;
   paymentMethodCode: string;
@@ -53,6 +55,7 @@ function manifestLine(order: {
     cashAtDoorIqd(order),
     order.status,
     order.customerNote ?? "",
+    order.shippingLandmark ?? "",
   ]);
 }
 
@@ -97,6 +100,7 @@ export async function courierManifestCsv(
         shippingGovernorate: true,
         shippingAddressLine1: true,
         shippingAddressLine2: true,
+        shippingLandmark: true,
         totalIqd: true,
         deliveryFeeIqd: true,
         paymentMethodCode: true,

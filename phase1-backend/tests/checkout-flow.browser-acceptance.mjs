@@ -10,11 +10,17 @@
  *   5. Signed in with no address on file: one press, and the address is kept.
  *   6. The order form of a new store: a fee that moved is shown before he pays it, with his
  *      words still in the fields; an answer lost on the way is one order, whatever he edits.
+ *   7. ق-469, ق-470: he follows it by its short number, typed in his own digits, and the place
+ *      he named is on the label the merchant prints.
  *
  * Run: pnpm checkout-flow:browser
  */
 import assert from "node:assert/strict";
-import { merchantWithStore, phoneBrowser } from "./helpers/browser-session.mjs";
+import {
+  merchantWithStore,
+  phoneBrowser,
+  signInMerchantOnPage,
+} from "./helpers/browser-session.mjs";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
@@ -27,6 +33,7 @@ const shop = `${base}/store/${runId}`;
 const api = `${base}/api/store/${runId}`;
 const NAME = "عبد الرحمن محمد جاسم العبيدي";
 const STREET = "حي الجامعة، زقاق ٤، دار ١٢";
+const LANDMARK = "مقابل جامع الرحمن";
 
 const iqd = (amount) => new Intl.NumberFormat("ar-IQ").format(amount);
 const required = (form) =>
@@ -40,7 +47,7 @@ const inView = (locator) =>
 let browser;
 try {
   await waitUntilUp(`${base}/api/health`);
-  const { store } = await merchantWithStore(prisma, registerMerchantDirect, {
+  const { store, email, password } = await merchantWithStore(prisma, registerMerchantDirect, {
     runId,
     phone: `+9647${String(Date.now()).slice(-9)}`,
   });
@@ -218,6 +225,7 @@ try {
   await visitor.getByTestId("landing-governorate").selectOption("Baghdad");
   await visitor.getByTestId("landing-city").fill("بغداد");
   await visitor.getByTestId("landing-fullAddress").fill(STREET);
+  await visitor.getByTestId("landing-landmark").fill(LANDMARK);
   await total.getByText(iqd(14000)).waitFor();
   await rate(6500);
   await visitor.getByTestId("landing-submit").click();
@@ -254,6 +262,22 @@ try {
     "one order, however many presses"
   );
   await visitor.getByText(once[0].orderNumber).first().waitFor(); // …and he is told which
+
+  // ── 7. his number is short, and the courier reads the place he named ─────
+  const { orderNumber } = once[0];
+  assert.match(orderNumber, /^10\d\d$/, "a number he can read out");
+  const typed = orderNumber.replace(/\d/g, (digit) => "٠١٢٣٤٥٦٧٨٩"[digit]);
+  await visitor.goto(`${shop}/track`);
+  await visitor.locator("#track-order-number").fill(typed);
+  await visitor.locator("#track-phone").fill(`0775${digits}`);
+  await visitor.getByTestId("track-submit").click();
+  await visitor.getByTestId("track-result").getByText(orderNumber).waitFor();
+  const merchant = await opened.phone("merchant");
+  await signInMerchantOnPage(merchant, base, email, password);
+  await merchant.goto(`${base}/merchant/stores/${runId}/dashboard/orders`);
+  await merchant.getByTestId(`order-select-${orderNumber}`).check();
+  await merchant.getByTestId("orders-print-label").click();
+  await merchant.getByTestId("print-landmark").getByText(LANDMARK).waitFor();
 
   // A guest who wants more than this one product still has the cart.
   const browsing = await opened.phone("browsing");

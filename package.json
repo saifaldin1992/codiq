@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.48.1",
+  "version": "1.49.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -371,6 +371,7 @@
     "storefront:config": "node --import tsx phase1-backend/tests/storefront-config.integration.mjs",
     "guest:checkout": "node --import tsx phase1-backend/tests/guest-checkout.integration.mjs",
     "checkout:flow": "node --import tsx phase1-backend/tests/checkout-flow.integration.mjs",
+    "orders:numbers": "node --import tsx phase1-backend/tests/order-numbers.integration.mjs",
     "checkout:race": "node --import tsx phase1-backend/tests/checkout-race.integration.mjs",
     "checkout:stores": "node --import tsx phase1-backend/tests/checkout-many-stores.integration.mjs",
     "market:price": "node --import tsx phase1-backend/tests/market-list-price.integration.mjs",

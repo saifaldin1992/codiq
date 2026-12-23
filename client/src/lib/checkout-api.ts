@@ -22,6 +22,7 @@ type Terms = {
     city: string;
     governorate: string;
     phoneContact: string;
+    landmark: string;
   };
   /** The total on the button he pressed: the server charges it, or shows the new one first. */
   expectedTotalIqd: number;

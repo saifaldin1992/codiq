@@ -86,6 +86,7 @@ const LEFT_OUT = {
   MarketCartItem: PASSING,
   CheckoutRequest: PASSING,
   InventoryReservation: PASSING,
+  StoreOrderCounter: "the last number given: a new store counts its own from 1001",
   PosTicket: "the till's own envelope of an order, and the order is in orders.csv",
   PosTicketShortfall: "a till's question for the merchant; its answer is a stock movement",
   PosPriceDeviation: "a till's question for the merchant; the price sold at is in orders.csv",

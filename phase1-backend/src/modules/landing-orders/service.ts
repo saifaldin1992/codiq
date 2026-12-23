@@ -126,6 +126,7 @@ async function placedBefore(
     order.shippingGovernorate === typed(input.governorate) &&
     order.shippingAddressLine1 === typed(input.fullAddress) &&
     order.shippingAddressLine2 === typed(input.city) &&
+    (order.shippingLandmark ?? "") === typed(input.landmark) &&
     (order.customerNote ?? "") === typed(input.note);
   if (!same) throw alreadyPlaced(order);
   return { replayed: true as const, order };
@@ -151,6 +152,7 @@ export async function placeLandingOrder(
         governorate: input.governorate,
         city: input.city,
         fullAddress: input.fullAddress,
+        landmark: input.landmark,
       },
       paymentMethodCode: "cod",
       couponCode: undefined,

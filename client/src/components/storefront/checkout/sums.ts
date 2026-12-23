@@ -14,6 +14,7 @@ function typedAddress({ draft, guestMode, otherRecipient, guestName, guestPhone 
     city: draft.city.trim(),
     governorate: draft.governorate.trim(),
     phoneContact: (himself ? guestPhone : draft.phoneContact).trim(),
+    landmark: draft.landmark.trim(),
   };
 }
 
@@ -47,7 +48,8 @@ export function orderView(page: Checkout, cart: Cart) {
   const fee = told?.deliveryFeeIqd ?? (freeFee ? 0 : knownDelivery?.amountIqd);
   const total = told?.totalIqd ?? subtotal - discount - loyaltyDiscount + (fee ?? 0);
   const address = typedAddress(page);
-  const addressComplete = digitalOnly || Object.values(address).every(Boolean);
+  const { landmark: _optional, ...needed } = address;
+  const addressComplete = digitalOnly || Object.values(needed).every(Boolean);
   // While he types, the button stays live and the browser points at the first empty field.
   const canSubmit = typing || digitalOnly || Boolean(selectedAddressId && page.delivery);
   const delivers = { digitalOnly, knownDelivery, fee, typing };

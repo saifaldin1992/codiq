@@ -197,6 +197,7 @@ export type Address = {
   city: string;
   governorate: string;
   phoneContactNormalized: string;
+  landmark: string | null;
   isDefault: boolean;
   createdAt: string;
 };
@@ -241,6 +242,7 @@ export type CustomerOrder = OrderListItem & {
   shippingGovernorate: string;
   shippingAddressLine1: string;
   shippingAddressLine2?: string | null;
+  shippingLandmark?: string | null;
 };
 type TimelineEvent = { fromStatus: string | null; toStatus: string; createdAt: string };
 // CD-1a: the PUBLIC tracking projection — no customer identity (name, email, phone, address)

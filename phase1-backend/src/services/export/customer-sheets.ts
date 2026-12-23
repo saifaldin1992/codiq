@@ -14,6 +14,7 @@ const addresses: CopySheet = {
     "full_address",
     "is_default",
     "created_at",
+    "landmark",
   ],
   rows: (reading) =>
     eachCustomerPage(reading, async (ids, who) => {
@@ -31,6 +32,7 @@ const addresses: CopySheet = {
           row.fullAddress,
           row.isDefault,
           row.createdAt,
+          row.landmark,
         ]);
     }),
 };

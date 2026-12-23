@@ -14,6 +14,7 @@ export const landingOrderSchema = z
     governorate: z.unknown().optional(),
     city: z.unknown().optional(),
     fullAddress: z.unknown().optional(),
+    landmark: z.unknown().optional(),
     note: z.unknown().optional(),
     expectedTotalIqd: z.number().int().optional(), // ق-464: the total under the form
   })

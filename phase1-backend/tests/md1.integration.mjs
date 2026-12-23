@@ -507,10 +507,10 @@ try {
   const leakByName = await searchA("قميص باء");
   assert.deepEqual(leakByName.payload.products, [], "store B's product NAME is invisible too");
   const leakOrder = await searchA(orderBStore.payload.order.orderNumber);
-  assert.deepEqual(
-    leakOrder.payload.orders,
-    [],
-    "store B's order number is invisible from store A"
+  // ق-469: each store counts its own orders, so A may have this number too — never B's order.
+  assert.ok(
+    leakOrder.payload.orders.every((found) => found.id !== orderBStore.payload.order.id),
+    "store B's order is invisible from store A"
   );
   const leakCustomer = await searchA("زبونة باء");
   assert.deepEqual(

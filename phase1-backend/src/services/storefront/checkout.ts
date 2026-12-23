@@ -3,7 +3,6 @@
  * storefront.service.ts re-exports what it always exported.
  */
 import { hasFreeDelivery, shipsFree } from "../../../../shared/storefront/free-delivery.js";
-import crypto from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { assertPreorderRoom } from "../preorder-bookings.js";
@@ -28,6 +27,7 @@ import {
 } from "../../db/serializable-retry.js";
 import { effectiveStoreState } from "../availability.service.js";
 import { assertWithinPlanLimit } from "../entitlement.service.js";
+import { nextOrderNumber } from "../order-number.js";
 import { paymentMethodForCheckout } from "../payment-methods.service.js";
 import { previewLoyaltyRedemption, commitLoyaltyRedemption } from "../loyalty.service.js";
 import {
@@ -140,10 +140,6 @@ const MARKET_PAYMENT_STATUS: Record<string, string> = {
 function initialPaymentStatus(method: { kind: string; code: string }): string {
   if (method.kind === "manual_transfer") return "awaiting_transfer";
   return MARKET_PAYMENT_STATUS[method.code] ?? "unpaid";
-}
-
-function orderNumber() {
-  return `SF-${Date.now()}-${crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
 }
 
 /**
@@ -639,7 +635,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 customerId,
                 loyaltyPointsSpent: loyaltyPreview.points,
                 loyaltyDiscountIqd: loyaltyPreview.discountIqd,
-                orderNumber: orderNumber(),
+                orderNumber: await nextOrderNumber(tx, storeId),
                 status: "new",
                 fulfilment: pickup ? "pickup" : "delivery",
                 customerName: address.recipientName || customer.fullName,
@@ -649,6 +645,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 shippingGovernorate: address.governorate,
                 shippingAddressLine1: address.fullAddress,
                 shippingAddressLine2: address.city,
+                shippingLandmark: address.landmark,
                 subtotalIqd,
                 deliveryFeeIqd,
                 discountIqd,

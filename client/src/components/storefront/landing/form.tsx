@@ -1,7 +1,7 @@
 /**
- * Ideas study م-1, ق-465 — the order form on the product page, for a guest: five fields and a
- * note. The order holds this product alone (the owner's rule): whatever is in his cart stays
- * there. Cash on delivery.
+ * Ideas study م-1, ق-465 — the order form on the product page, for a guest: five fields, a
+ * landmark and a note. The order holds this product alone (the owner's rule): whatever is in
+ * his cart stays there. Cash on delivery.
  */
 import "@/i18n/for-order-form"; // first: its words
 import { useState, type FormEvent } from "react";
@@ -31,6 +31,7 @@ const EMPTY: LandingForm = {
   governorate: "",
   city: "",
   fullAddress: "",
+  landmark: "",
   note: "",
 };
 const FIELD =
@@ -110,7 +111,9 @@ function Field({ name, draft, set, ...rest }: FieldProps) {
   return (
     <label className="block text-right">
       <span className="mb-1 block text-xs font-bold text-[var(--storefront-muted)]">
-        {t(`landing.form.${name === "fullAddress" ? "address" : name}`)}
+        {name === "landmark"
+          ? t("areas.landmark")
+          : t(`landing.form.${name === "fullAddress" ? "address" : name}`)}
       </span>
       <input
         {...rest}
@@ -187,6 +190,7 @@ export function LandingOrderForm({ onStale, ...props }: Shown & { onStale: () =>
       <GovernorateSelect where={where} form={form} set={setForm} />
       <Field name="city" autoComplete="address-level2" {...field} />
       <Field name="fullAddress" autoComplete="street-address" {...field} />
+      <Field name="landmark" maxLength={200} draft={form} set={setForm} />
       <Field name="note" draft={form} set={setForm} />
       <Totals total={total} fee={fee} />
       <DeliveryWindow days={area?.days} />

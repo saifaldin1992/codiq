@@ -18,6 +18,7 @@ export type LandingForm = {
   governorate: string;
   city: string;
   fullAddress: string;
+  landmark: string;
   note: string;
 };
 

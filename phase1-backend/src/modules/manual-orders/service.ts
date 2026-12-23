@@ -19,7 +19,6 @@
  * A capped pre-order (س-5) DOES hold him (ق-319), unless he overrides it on purpose — and then
  * the order's first timeline entry says so.
  */
-import crypto from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
@@ -27,6 +26,7 @@ import { normalizePhone } from "../../auth/identity.js";
 import { withSerializableRetry } from "../../db/serializable-retry.js";
 import { domainEvents } from "../../events/domain-events.js";
 import { withCodesCounted } from "../../services/digital-codes.js";
+import { nextOrderNumber } from "../../services/order-number.js";
 import { effectiveStoreState } from "../../services/availability.service.js";
 import { assertWithinPlanLimit } from "../../services/entitlement.service.js";
 import { toGovernorateKey } from "../../services/governorates.js";
@@ -201,10 +201,6 @@ async function preorderCapNote(tx: Tx, storeId: string, input: ManualOrderInput,
   }
 }
 
-function manualOrderNumber() {
-  return `MO-${Date.now()}-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
-}
-
 async function writeOrder(
   tx: Tx,
   ctx: {
@@ -228,7 +224,7 @@ async function writeOrder(
     data: {
       storeId,
       customerId,
-      orderNumber: manualOrderNumber(),
+      orderNumber: await nextOrderNumber(tx, storeId),
       status: "new",
       fulfilment: input.fulfilment,
       customerName: input.customer.fullName,

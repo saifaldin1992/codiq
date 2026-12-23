@@ -152,6 +152,7 @@ export async function livedInCustomer({ prisma, world, phone, tag, clearLimits }
   const { address } = await send("/account/addresses", "POST", {
     recipientName: fullName,
     fullAddress: `محلة ${tag}`,
+    landmark: `قرب جامع ${tag}`,
     city: "Baghdad",
     governorate: "Baghdad",
     phoneContact: phone,

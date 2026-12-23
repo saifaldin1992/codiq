@@ -443,6 +443,7 @@ model Store {
   orderStatusEvents         OrderStatusEvent[]
   shoppingCarts             ShoppingCart[]
   customerAddresses         CustomerAddress[]
+  orderCounter              StoreOrderCounter?
   checkoutRequests          CheckoutRequest[]
   posDevices                PosDevice[]
   posTickets                PosTicket[]
@@ -1098,6 +1099,8 @@ model StoreOrder {
   shippingGovernorate    String?                @map("shipping_governorate") @db.Text
   shippingAddressLine1   String?                @map("shipping_address_line1") @db.Text
   shippingAddressLine2   String?                @map("shipping_address_line2") @db.Text
+  /// ق-470: «أقرب نقطة دالة», as the address had it when the order was placed.
+  shippingLandmark       String?                @map("shipping_landmark") @db.Text
   subtotalIqd            Int                    @default(0) @map("subtotal_iqd")
   deliveryFeeIqd         Int                    @default(0) @map("delivery_fee_iqd")
   discountIqd            Int                    @default(0) @map("discount_iqd")
@@ -1327,6 +1330,8 @@ model CustomerAddress {
   city                   String   @db.Text
   governorate            String   @db.Text
   phoneContactNormalized String   @map("phone_contact_normalized") @db.Text
+  /// ق-470: «أقرب نقطة دالة», for whoever delivers. Never required.
+  landmark               String?  @db.Text
   isDefault              Boolean  @default(false) @map("is_default")
   createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -1336,6 +1341,15 @@ model CustomerAddress {
   @@unique([id, storeId])
   @@index([storeId, customerId, createdAt, id])
   @@map("customer_addresses")
+}
+
+/// ق-469: the last short number a store gave an order. `services/order-number.ts` alone moves it.
+model StoreOrderCounter {
+  storeId    String @id @map("store_id") @db.Uuid
+  lastNumber Int    @map("last_number")
+  store      Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("store_order_counters")
 }
 
 model CheckoutRequest {

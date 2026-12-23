@@ -599,6 +599,11 @@ jobs:
       - name: "Integration — ordering without surprises (ق-464)"
         run: pnpm checkout:flow
 
+      # ق-469, ق-470. 1001 and up, each store for itself, many orders at once included; the
+      # nearest landmark, never required, on the label and in the courier's file.
+      - name: "Integration — short order numbers and the nearest landmark (ق-469)"
+        run: pnpm orders:numbers
+
       # Platform review 3, part 4: the store-side backend findings (rows ٣٦–٤٢).
       - name: "Integration — store backend review fixes"
         run: pnpm backend:review

@@ -5,10 +5,10 @@
  * it as a sale. Stock is checked under the variants' locks; a shelf that cannot cover it is
  * refused, and the caller's transaction (which flipped the request) rolls back with it.
  */
-import crypto from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { domainEvents } from "../../events/domain-events.js";
+import { nextOrderNumber } from "../order-number.js";
 
 type Tx = Prisma.TransactionClient;
 type Shelf = { id: string; product_id: string; available: number };
@@ -24,10 +24,6 @@ async function lockShelf(tx: Tx, storeId: string, variantIds: string[]) {
      ORDER BY v.product_id ASC, v.id ASC
        FOR UPDATE OF v`);
   return new Map(rows.map((row) => [row.id, row]));
-}
-
-function exchangeNumber() {
-  return `EX-${Date.now()}-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 }
 
 type Actor = { kind: string; id: string };
@@ -84,7 +80,7 @@ async function createExchangeOrder(
     data: {
       storeId,
       customerId: original.customerId,
-      orderNumber: exchangeNumber(),
+      orderNumber: await nextOrderNumber(tx, storeId),
       status: "new",
       fulfilment: original.fulfilment,
       customerName: original.customerName,
@@ -93,6 +89,7 @@ async function createExchangeOrder(
       shippingGovernorate: original.shippingGovernorate,
       shippingAddressLine1: original.shippingAddressLine1,
       shippingAddressLine2: original.shippingAddressLine2,
+      shippingLandmark: original.shippingLandmark,
       totalIqd: 0,
       paymentStatus: "paid",
       paymentMethodCode: "cod",

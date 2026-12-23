@@ -35,6 +35,7 @@ const BOXES: Readonly<Record<string, string>> = {
   campaignTag: "الحملة",
   caption: "وصف الفيديو",
   city: "المدينة",
+  landmark: "أقرب نقطة دالة",
   claimDays: "مهلة الاستلام",
   closesAt: "وقت الإغلاق",
   code: "الرمز",
