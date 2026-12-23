@@ -1,7 +1,8 @@
 /**
  * One line of «سجل النشاط» (PG-2): what was done to which item, by whom, when — and ع-4, what the
  * event itself carries (the owner's note, the reason, a SKU or a code before and after). Every
- * value is the snapshot the event holds, never a live join (see ActivityLog).
+ * value is the snapshot the event holds, never a live join (see ActivityLog) — but a customer's
+ * name, which is the one he has now (ق-433).
  */
 import {
   BadgeCheck,
@@ -14,6 +15,7 @@ import {
 import { t } from "@/i18n";
 import { ar, type MessageKey } from "@/i18n/ar";
 import { Button } from "@/components/ui/button";
+import { numberFormat } from "@/lib/locale";
 
 export interface AuditEvent {
   id: string;
@@ -71,6 +73,13 @@ function word(prefix: "activity.action" | "activity.entity" | "activity.actor", 
 
 const text = (value: unknown) => (typeof value === "string" && value ? value : null);
 
+/** ق-433: a setting's value as a person says it; none of his own means the platform's holds. */
+function settingWord(value: unknown): string {
+  if (typeof value === "boolean") return t(value ? "activity.on" : "activity.off");
+  if (typeof value === "number") return numberFormat.format(value);
+  return text(value) ?? t("activity.unset");
+}
+
 /** ع-4: the lines an event's own metadata earns — each only when it says something. */
 function eventDetails(event: AuditEvent): string[] {
   const meta = event.metadata ?? {};
@@ -87,6 +96,10 @@ function eventDetails(event: AuditEvent): string[] {
   const [code, previousCode] = [text(meta.code), text(meta.previousCode)];
   if (code && previousCode && code !== previousCode)
     lines.push(t("activity.codeChanged", { from: previousCode, to: code }));
+  if (event.action === "setting.changed")
+    lines.push(
+      t("activity.setting", { from: settingWord(meta.before), to: settingWord(meta.after) })
+    );
   return lines;
 }
 

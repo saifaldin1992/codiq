@@ -635,7 +635,39 @@ async function main() {
     marketStoreHtml.includes(`<link rel="canonical" href="${base}/store/${seoSlug}" />`),
     "ق-284: and the market's store page points at the store itself"
   );
+  // ق-433: once the store's own domain works, that is its one address — on the platform's pages,
+  // on the market's, and in the sitemaps.
+  const ownDomain = `shop-${runSeed}.example`;
+  await prisma.store.update({ where: { slug: seoSlug }, data: { customDomain: ownDomain } });
+  const home = `https://${ownDomain}/store/${seoSlug}`;
+  const canonicalOf = async (path) =>
+    /<link rel="canonical" href="([^"]+)" \/>/.exec(await html(path))?.[1];
+  assert.equal(await canonicalOf(`/store/${seoSlug}`), home);
+  assert.equal(await canonicalOf(`/market/s/${seoSlug}`), home);
+  const itsProduct = `${home}/products/${seoProductId}`;
+  assert.equal(await canonicalOf(`/store/${seoSlug}/products/${seoProductId}`), itsProduct);
+  assert.equal(await canonicalOf(`/market/p/${seoProductId}`), itsProduct);
+  assert.ok((await request(`/store/${seoSlug}/sitemap.xml`)).raw.includes(`${itsProduct}<`));
+  assert.ok((await request("/sitemap.xml")).raw.includes(`${home}<`));
+  await prisma.store.update({ where: { slug: seoSlug }, data: { customDomain: null } });
   summary.marketCanonical = "market product and store pages name the store's own page canonical";
+
+  // ق-433: the shared picture is the picture, not a page of the app.
+  const pictured = await prisma.productImage.create({
+    data: {
+      storeId: (await prisma.store.findUniqueOrThrow({ where: { slug: seoSlug } })).id,
+      productId: seoProductId,
+      objectKey: `seo-${runSeed}`,
+      contentType: "image/webp",
+      byteSize: 1,
+    },
+  });
+  const shared = /<meta property="og:image" content="([^"]+)" \/>/.exec(
+    await html(`/store/${seoSlug}/products/${seoProductId}`)
+  )?.[1];
+  assert.ok(shared?.endsWith(`/images/${pictured.id}`), shared);
+  assert.doesNotMatch((await fetch(shared)).headers.get("content-type"), /text\/html/);
+  await prisma.productImage.delete({ where: { id: pictured.id } });
 
   // Out of stock must say so rather than always claiming availability.
   assert.equal(

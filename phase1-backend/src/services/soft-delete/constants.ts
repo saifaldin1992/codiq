@@ -58,7 +58,9 @@ export type AuditEntityType =
   | "store_verification"
   | "product_review"
   | "return_request"
-  | "customer";
+  | "customer"
+  // ق-433: a setting the merchant decides for all his stores.
+  | "merchant_setting";
 
 export type AuditAction =
   | "soft_deleted"
@@ -73,4 +75,5 @@ export type AuditAction =
   | "return.rejected"
   // ق-179: blocking a shopper is policy, and policy is logged.
   | "customer.blocked"
-  | "customer.unblocked";
+  | "customer.unblocked"
+  | "setting.changed";

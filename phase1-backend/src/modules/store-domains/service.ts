@@ -25,6 +25,8 @@ import { logger } from "../../logging/logger.js";
 
 /** A live name is read again this often; a waiting one at every tick. */
 const LIVE_CHECK_MS = 6 * 60 * 60 * 1000;
+/** What the merchant reads when a check could not be made; why is in the server's log. */
+const COULD_NOT_CHECK = "تعذّر إكمال الفحص الآن. نعيده وحدنا بعد قليل.";
 const WAITING_FOR_TLS = "ننتظر إصدار شهادة الأمان — عادةً دقائق.";
 const VIEW = {
   id: true,
@@ -135,7 +137,7 @@ async function advance(storeId: string, now: Date) {
   } catch (error) {
     const reason = (error as Error).message;
     logger.warn("domain.check_failed", { storeId, reason });
-    await note(db, row.id, `تعذّر الإكمال الآن: ${reason}`, now);
+    await note(db, row.id, COULD_NOT_CHECK, now);
   }
 }
 

@@ -42,6 +42,7 @@ async function merchantWritesOn(merchant, orderId, tag) {
   const post = (path, body) => ok(merchant.api.request(at + path, { method: "POST", body }), path);
   await post("/notes", { body: `جارة ${tag} تستلم عنه` });
   await post("/whatsapp/sends", { templateKey: "orderCompleted" });
+  await ok(merchant.api.request(`${at}/tags`, { method: "PUT", body: { tags: [tag] } }), "tags");
 }
 
 /** The market shopper: account, order, return, rating, ticket, chat, contact, feedback, links. */

@@ -36,9 +36,8 @@ process.env.CODIQ_POSTGRES_URL = testDatabaseUrl;
 
 const { createApp } = await import("../src/http/app.ts");
 const { prisma } = await import("../src/db/prisma.ts");
-const { SETTINGS, customerPreferencesView, resolveSetting } = await import(
-  "../src/services/config.service.ts"
-);
+const { SETTINGS, customerPreferencesView, resolveSetting } =
+  await import("../src/services/config.service.ts");
 const { marketingDailyCap } = await import("../src/notifications/messaging-compliance.service.ts");
 const { guestCheckoutAllowed } = await import("../src/services/storefront-config.service.ts");
 const { activePlanForMerchant } = await import("../src/services/entitlement.service.ts");
@@ -299,6 +298,29 @@ try {
     "clearing his level restores the platform's ceiling"
   );
   assert.equal(await marketingDailyCap(storeA.id), 100);
+
+  // ق-433: each change is a line in the store's activity log — the way there and the way back.
+  const lines = await request(`${merchantA}/audit-events?entityType=merchant_setting`, {
+    token: tokenA,
+  });
+  assert.deepEqual(
+    lines.payload.events.map(({ action, actorKind, metadata }) => [action, actorKind, metadata]),
+    [
+      ["setting.changed", "merchant", { setting: "marketing.daily_cap", before: 40, after: null }],
+      ["setting.changed", "merchant", { setting: "marketing.daily_cap", before: null, after: 40 }],
+    ],
+    "what it was, what it became, and who"
+  );
+  await request(`${merchantA}/config/marketing.daily_cap`, {
+    method: "PUT",
+    token: tokenA,
+    body: { value: null },
+  });
+  assert.equal(
+    await prisma.storeAuditEvent.count({ where: { storeId: storeA.id } }),
+    2,
+    "a press that changes nothing is no line"
+  );
   summary.readers = { workerCap: "hierarchy", storeColumn: "tightens only" };
 
   // ============================================================

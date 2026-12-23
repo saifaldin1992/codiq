@@ -44,6 +44,7 @@ import {
   type SettingValue,
 } from "./config-settings.js";
 import { recordPlatformAuditEvent } from "./platform-audit.service.js";
+import { writeMerchantSetting, type StoreActorRef } from "./merchant-setting.js";
 
 export { CONFIG_LEVELS, SETTINGS };
 
@@ -328,11 +329,6 @@ export async function setPlatformSetting(actor: PlatformActor, code: string, raw
 }
 
 // ─────────────────────────────────────────────────────────── the merchant's door
-interface StoreActorRef {
-  kind: "merchant" | "staff";
-  id: string;
-}
-
 export async function merchantConfigView(
   merchantId: string,
   storeId: string,
@@ -378,7 +374,7 @@ export async function setMerchantSetting(
       `«${definition.label}» ليس للتاجر رأيٌ فيه — تقرّره المنصّة${"planFeature" in definition && definition.planFeature ? " والخطّة" : ""}.`
     );
   if (rawValue === null || rawValue === undefined) {
-    await prisma.merchantSetting.deleteMany({ where: { merchantId, code } });
+    await writeMerchantSetting(merchantId, actor, definition, null);
     return resolveSetting(definition.code, { merchantId });
   }
   const value = parseSettingValue(definition, rawValue);
@@ -403,11 +399,7 @@ export async function setMerchantSetting(
         { source: ceiling.source }
       );
   }
-  await prisma.merchantSetting.upsert({
-    where: { merchantId_code: { merchantId, code } },
-    create: { merchantId, code, value, updatedByKind: actor.kind, updatedById: actor.id },
-    update: { value, updatedByKind: actor.kind, updatedById: actor.id },
-  });
+  await writeMerchantSetting(merchantId, actor, definition, value);
   return resolveSetting(definition.code, { merchantId });
 }
 

@@ -177,7 +177,9 @@ try {
   assert.equal(afterShopper.length, 3, "his two pictures are gone, the customer's two are not");
 
   // ── 3. the customer, while storage is down ───────────────────────────────
-  assert.ok((await tracesOf(prisma, [customerTag])).includes("store_audit_events.entity_label"));
+  const traces = await tracesOf(prisma, [customerTag]);
+  assert.ok(traces.includes("order_tags.tag"), "a tag on his order may carry his name");
+  assert.ok(!traces.includes("store_audit_events.entity_label"), "ق-433: the log never holds it");
   const eraseCustomer = (password) => {
     const at = `/account/erase`;
     return customer.send(at, "POST", { password });

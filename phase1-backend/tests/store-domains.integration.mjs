@@ -32,7 +32,7 @@ const TARGET = "stores.codiq-test.invalid";
 // ── a fake Cloudflare for SaaS: custom hostnames by id ──
 const hostnames = new Map();
 const calls = [];
-const cloudflareDown = { deletes: false };
+const cloudflareDown = { deletes: false, POST: false };
 const cloudflare = http.createServer((request, response) => {
   let body = "";
   request.on("data", (chunk) => (body += chunk));
@@ -40,7 +40,7 @@ const cloudflare = http.createServer((request, response) => {
     calls.push({ method: request.method, path: request.url, auth: request.headers.authorization });
     const [, id] = request.url.match(/\/custom_hostnames\/?([^/]*)$/) ?? [];
     let result = null;
-    if (request.method === "DELETE" && cloudflareDown.deletes) {
+    if (cloudflareDown[request.method] || (request.method === "DELETE" && cloudflareDown.deletes)) {
       response.writeHead(500, { "content-type": "application/json" });
       response.end(JSON.stringify({ success: false, errors: [{ message: "internal error" }] }));
       return;
@@ -154,6 +154,13 @@ try {
 
   // ── 4. both in place → Cloudflare is asked; the store does not answer yet ──
   cname.set(hostA, `${TARGET}.`);
+  // ق-433: when the certificate provider answers with an error, the merchant reads one Arabic
+  // sentence; the provider's own words stay in the server's log.
+  cloudflareDown.POST = true;
+  checked = await a("/check", { method: "POST" });
+  cloudflareDown.POST = false;
+  assert.equal(checked.payload.domain.lastProblem, "تعذّر إكمال الفحص الآن. نعيده وحدنا بعد قليل.");
+  calls.length = 0;
   checked = await a("/check", { method: "POST" });
   assert.equal(checked.payload.domain.status, "pending_tls");
   assert.deepEqual(calls.at(0), {

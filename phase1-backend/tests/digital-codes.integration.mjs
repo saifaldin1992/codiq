@@ -19,6 +19,7 @@
  */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { PREORDER_FIELDS } from "./helpers/market-fields.mjs";
 import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
 import { startTestApi } from "./helpers/json-app.mjs";
 import { storefrontBuyer } from "./helpers/storefront-buyer.mjs";
@@ -240,17 +241,11 @@ try {
   await prisma.product.update({ where: { id: written.product.id }, data: { isPreorder: true } });
   refused(await buyer.pay(greedy), 422, "INSUFFICIENT_AVAILABLE_STOCK", "nor ahead of the codes");
   await prisma.product.update({ where: { id: written.product.id }, data: { isPreorder: false } });
-  const ahead = await call(`/market-catalog/products/${written.product.id}`, "PUT", {
-    marketCategoryId: null,
-    compareAtPriceIqd: null,
-    condition: "new",
-    tags: [],
-    specs: [],
-    isPreorder: true,
-    preorderReleaseOn: null,
-    preorderShipsBy: null,
-    maxPerOrder: null,
-  });
+  const ahead = await call(
+    `/market-catalog/products/${written.product.id}`,
+    "PUT",
+    PREORDER_FIELDS
+  );
   refused(ahead, 422, "CODES_NOT_PREORDER", "a codes product is not a pre-order");
   assert.equal((await upload(["WRITTEN-2"], written)).payload.added, 1);
   await writeStock(5);

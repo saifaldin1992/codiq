@@ -11,6 +11,7 @@
  * Run: pnpm preorder-cap:test
  */
 import assert from "node:assert/strict";
+import { PREORDER_FIELDS } from "./helpers/market-fields.mjs";
 import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
 import { startTestApi } from "./helpers/json-app.mjs";
 import { storefrontBuyer } from "./helpers/storefront-buyer.mjs";
@@ -47,33 +48,22 @@ try {
 
   // 1. the cap travels with the market fields.
   const fieldsPath = `/merchant/stores/${slug}/market-catalog/products/${product.id}`;
-  const fields = {
-    marketCategoryId: null,
-    compareAtPriceIqd: null,
-    condition: "new",
-    tags: [],
-    specs: [],
-    isPreorder: true,
-    preorderReleaseOn: null,
-    preorderShipsBy: null,
-    maxPerOrder: null,
-  };
   const notPreorder = await request(fieldsPath, {
     method: "PUT",
     token,
-    body: { ...fields, isPreorder: false, preorderCap: 3 },
+    body: { ...PREORDER_FIELDS, isPreorder: false, preorderCap: 3 },
   });
   assert.equal(notPreorder.status, 422, "a cap belongs to a pre-order only");
   const zero = await request(fieldsPath, {
     method: "PUT",
     token,
-    body: { ...fields, preorderCap: 0 },
+    body: { ...PREORDER_FIELDS, preorderCap: 0 },
   });
   assert.equal(zero.status, 422, "a cap of zero is refused");
   const saved = await request(fieldsPath, {
     method: "PUT",
     token,
-    body: { ...fields, preorderCap: 3 },
+    body: { ...PREORDER_FIELDS, preorderCap: 3 },
   });
   assert.equal(saved.status, 200, JSON.stringify(saved.payload));
   assert.equal(saved.payload.product.preorderCap, 3);
@@ -139,7 +129,9 @@ try {
   });
   assert.match(created.note ?? "", /تجاوز سقف الحجز/, "the override is on the order");
 
-  console.log("pre-order cap: set, enforced at checkout and on manual orders, freed, shown — passed");
+  console.log(
+    "pre-order cap: set, enforced at checkout and on manual orders, freed, shown — passed"
+  );
 } finally {
   server.close();
   await prisma.$disconnect();

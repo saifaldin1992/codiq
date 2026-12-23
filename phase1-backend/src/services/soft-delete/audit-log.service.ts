@@ -11,7 +11,8 @@
  *
  * `actorLabel` / `entityLabel` / `entitySecondary` are TEXT SNAPSHOTS, not
  * joins: the staff member may leave and the product will be purged, and a line
- * reading «deleted by staff:8f2c…» is worthless a year later.
+ * reading «deleted by staff:8f2c…» is worthless a year later. A CUSTOMER is the exception (ق-433):
+ * his line holds his id alone, and the list reads the name he has now — or that he is gone.
  */
 import type { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
@@ -26,7 +27,8 @@ import {
 import type { StoreActor } from "../../auth/staff-permissions.js";
 import type { AuditAction, AuditEntityType } from "./constants.js";
 
-export type AuditActor = StoreActor | { kind: "platform_owner"; id: string } | { kind: "system" };
+export type AuditActor =
+  { kind: StoreActor["kind"] | "platform_owner"; id: string } | { kind: "system" };
 
 interface RecordAuditEventInput {
   storeId: string;
@@ -70,6 +72,9 @@ async function actorLabelFor(
   return staff?.displayName || staff?.email || "موظف";
 }
 
+/** What stands for a customer's name on his line; `listAuditEvents` puts his own there. */
+export const A_CUSTOMER = "زبون";
+
 /** Writes the event and returns its id — the value that becomes `deleted_event_id`. */
 export async function recordAuditEvent(
   tx: Prisma.TransactionClient,
@@ -107,6 +112,17 @@ interface AuditEventView {
 }
 
 const AUDIT_PAGE_MAX = 100;
+
+/** The names, now, of the customers a page of events is about. */
+async function customersOf(storeId: string, page: { entityType: string; entityId: string }[]) {
+  const ids = page.filter((row) => row.entityType === "customer").map((row) => row.entityId);
+  if (!ids.length) return new Map<string, string>();
+  const rows = await prisma.customer.findMany({
+    where: { storeId, id: { in: ids } },
+    select: { id: true, fullName: true },
+  });
+  return new Map(rows.map((row) => [row.id, row.fullName]));
+}
 
 /**
  * Keyset pagination on (created_at DESC, id DESC) — the same shape as every
@@ -165,11 +181,12 @@ export async function listAuditEvents(
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(AUDIT_LOG_KIND, last.createdAt, last.id)
   );
+  const customers = await customersOf(storeId, page);
   const events: AuditEventView[] = page.map((row) => ({
     id: row.id,
     entityType: row.entityType,
     entityId: row.entityId,
-    entityLabel: row.entityLabel,
+    entityLabel: customers.get(row.entityId) ?? row.entityLabel,
     entitySecondary: row.entitySecondary,
     action: row.action,
     actorKind: row.actorKind,

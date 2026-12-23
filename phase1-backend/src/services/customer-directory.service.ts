@@ -7,7 +7,7 @@
 import type { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import type { StoreActor } from "../auth/staff-permissions.js";
-import { recordAuditEvent } from "./soft-delete/audit-log.service.js";
+import { A_CUSTOMER, recordAuditEvent } from "./soft-delete/audit-log.service.js";
 import { prisma } from "../db/prisma.js";
 import {
   encodeListCursor,
@@ -215,7 +215,7 @@ export async function setCustomerActive(
   return prisma.$transaction(async (tx) => {
     const customer = await tx.customer.findFirst({
       where: { id: customerId, storeId, erasedAt: null },
-      select: { id: true, fullName: true, phone: true, isActive: true },
+      select: { id: true, isActive: true },
     });
     if (!customer)
       throw new HttpError(404, "RESOURCE_NOT_FOUND", "الزبون غير موجود في هذا المتجر.");
@@ -225,8 +225,7 @@ export async function setCustomerActive(
         storeId,
         entityType: "customer",
         entityId: customer.id,
-        entityLabel: customer.fullName,
-        entitySecondary: customer.phone,
+        entityLabel: A_CUSTOMER,
         action: input.isActive ? "customer.unblocked" : "customer.blocked",
         actor,
         metadata: input.reason ? { reason: input.reason } : undefined,

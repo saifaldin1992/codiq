@@ -45,6 +45,10 @@ interface StorefrontSeo {
   indexable: boolean;
 }
 
+/** ق-433: a store's pages have ONE address: under its own domain from the day that domain works. */
+const storeUrlOf = (store: { slug: string; customDomain: string | null }, origin: string) =>
+  `${store.customDomain ? `https://${store.customDomain}` : origin}/store/${encodeURIComponent(store.slug)}`;
+
 function truncate(text: string, max = 300): string {
   const clean = text.replace(/\s+/g, " ").trim();
   return clean.length <= max ? clean : `${clean.slice(0, max - 1)}…`;
@@ -90,13 +94,19 @@ export async function storefrontSeoFor(
     // NOTE: `Store` has no description column yet — that is P27-2 §5, unbuilt. The
     // description below is DERIVED from the name rather than invented, and becomes
     // the merchant's own words the moment that field exists.
-    select: { id: true, name: true, slug: true, searchIndexingEnabled: true },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      customDomain: true,
+      searchIndexingEnabled: true,
+    },
   });
   // An unknown or deactivated store gets the untouched shell: the SPA renders
   // its own «not found», and inventing a title for it would be inventing a page.
   if (!row) return null;
 
-  const storeUrl = `${origin}/store/${encodeURIComponent(row.slug)}`;
+  const storeUrl = storeUrlOf(row, origin);
   const storeDescription = truncate(`تسوّق من ${row.name} — الطلب والتوصيل داخل العراق.`);
 
   const product = /^\/store\/[^/?#]+\/products\/([^/?#]+)/.exec(pathname);
@@ -117,7 +127,7 @@ export async function storefrontSeoFor(
     if (productRow) {
       const productUrl = `${storeUrl}/products/${encodeURIComponent(productRow.id)}`;
       const image = productRow.images[0]
-        ? `${storeUrl}/products/${encodeURIComponent(productRow.id)}/images/${encodeURIComponent(productRow.images[0].id)}`
+        ? `${storeUrl.replace("/store/", "/api/store/")}/products/${encodeURIComponent(productRow.id)}/images/${encodeURIComponent(productRow.images[0].id)}`
         : null;
       return {
         title: `${productRow.name} — ${row.name}`,
@@ -299,7 +309,7 @@ export async function sitemapXml(origin: string): Promise<string> {
   const stores = await prisma.store.findMany({
     // ق-286: a store its merchant keeps out of search is not advertised to crawlers.
     where: { isActive: true, searchIndexingEnabled: true },
-    select: { slug: true, updatedAt: true },
+    select: { slug: true, customDomain: true, updatedAt: true },
     orderBy: { createdAt: "asc" },
     take: 45_000,
   });
@@ -307,7 +317,7 @@ export async function sitemapXml(origin: string): Promise<string> {
     `<url><loc>${escapeHtml(origin)}/</loc></url>`,
     ...stores.map(
       (store) =>
-        `<url><loc>${escapeHtml(`${origin}/store/${encodeURIComponent(store.slug)}`)}</loc><lastmod>${store.updatedAt.toISOString()}</lastmod></url>`
+        `<url><loc>${escapeHtml(storeUrlOf(store, origin))}</loc><lastmod>${store.updatedAt.toISOString()}</lastmod></url>`
     ),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
@@ -317,7 +327,7 @@ export async function sitemapXml(origin: string): Promise<string> {
 export async function storeSitemapXml(slug: string, origin: string): Promise<string | null> {
   const store = await prisma.store.findFirst({
     where: { slug, isActive: true, searchIndexingEnabled: true },
-    select: { id: true, slug: true },
+    select: { id: true, slug: true, customDomain: true },
   });
   if (!store) return null;
   const products = await prisma.product.findMany({
@@ -326,7 +336,7 @@ export async function storeSitemapXml(slug: string, origin: string): Promise<str
     orderBy: { createdAt: "asc" },
     take: 45_000,
   });
-  const storeUrl = `${origin}/store/${encodeURIComponent(store.slug)}`;
+  const storeUrl = storeUrlOf(store, origin);
   const urls = [
     `<url><loc>${escapeHtml(storeUrl)}</loc></url>`,
     ...products.map(

@@ -151,6 +151,17 @@ try {
   assert.ok(event, "ق-179: blocking a shopper is an audit event, not a silent column flip");
   assert.equal(event.entityType, "customer");
   assert.equal(event.entityLabel, "زبون لا يفتح الباب");
+  // ق-433: the line itself holds his number alone; the screen reads the name he has now.
+  const kept = await prisma.storeAuditEvent.findUniqueOrThrow({ where: { id: event.id } });
+  assert.deepEqual([kept.entityLabel, kept.entitySecondary], ["زبون", null]);
+  await prisma.customer.update({ where: { id: customerId }, data: { fullName: "زبون بدّل اسمه" } });
+  const renamed = await request(`/merchant/stores/${storeA.slug}/audit-events?limit=10`, {
+    token: tokenA,
+  });
+  assert.equal(
+    renamed.payload.events.find((row) => row.id === event.id).entityLabel,
+    "زبون بدّل اسمه"
+  );
   assert.equal(event.actorKind, "merchant");
   summary.audit = "customer.blocked recorded with the reason";
 
