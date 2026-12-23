@@ -5,6 +5,9 @@
  * that is gone from the platform keeps its copy for as long as a database dump that names it
  * (thirty days), then the copy goes too — a deletion is a deletion everywhere. When many go at
  * once a person is told; when most are gone it is the bucket that is lost, and nothing is deleted.
+ *
+ * ق-289 — a merchant's identity document is read and deleted: it has no copy, and one found among
+ * the copies is deleted before anything else.
  */
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import type { Readable } from "node:stream";
@@ -15,6 +18,7 @@ import {
   CONTENT_TYPE,
   ERASURE_NOTES,
   fewAtATime,
+  mayHaveACopy,
   objectsUnder,
   pictureBuckets,
   storedPictures,
@@ -76,10 +80,31 @@ function decideGone(
   return { missing, newlyGone, back, forget, askAPerson: lost || manyAtOnce };
 }
 
+const deletedFrom =
+  ({ client, storage }: Buckets["copies"]) =>
+  (key: string) =>
+    client.send(new DeleteObjectCommand({ Bucket: storage.bucket, Key: key }));
+
+/** The copies and the notes, without those of what has no copy: they are deleted here. */
+async function copiesThatMayStay(buckets: Buckets) {
+  const { client, storage } = buckets.copies;
+  const remove = deletedFrom(buckets.copies);
+  const kept = async (prefix: string) => {
+    const found = await objectsUnder(client, storage.bucket, prefix);
+    const barred = Array.from(found.keys()).filter((key) => !mayHaveACopy(key));
+    await fewAtATime(barred, async (key) => {
+      await remove(`${prefix}${key}`);
+      found.delete(key);
+    });
+    return { found, barred: barred.length };
+  };
+  const [copied, noted] = await Promise.all([kept(copies), kept(gone)]);
+  return { copied: copied.found, noted: noted.found, neverCopied: copied.barred };
+}
+
 async function followDeletions(buckets: Buckets, decided: ReturnType<typeof decideGone>) {
   const { client, storage } = buckets.copies;
-  const remove = (key: string) =>
-    client.send(new DeleteObjectCommand({ Bucket: storage.bucket, Key: key }));
+  const remove = deletedFrom(buckets.copies);
   await fewAtATime(decided.newlyGone, async (key) => {
     await client.send(
       new PutObjectCommand({ Bucket: storage.bucket, Key: `${gone}${key}`, Body: "gone" })
@@ -98,12 +123,8 @@ async function followDeletions(buckets: Buckets, decided: ReturnType<typeof deci
 export async function copyPictures(now = new Date()) {
   const buckets = pictureBuckets();
   currentBackupKey(); // refuse before anything is read, not at the first picture
-  const { client, storage } = buckets.copies;
-  const [stored, copied, noted] = await Promise.all([
-    storedPictures(buckets.pictures.client, buckets.pictures.bucket),
-    objectsUnder(client, storage.bucket, copies),
-    objectsUnder(client, storage.bucket, gone),
-  ]);
+  const { copied, noted, neverCopied } = await copiesThatMayStay(buckets);
+  const stored = await storedPictures(buckets.pictures.client, buckets.pictures.bucket);
   const until = Date.now() + minutesPerRun * 60 * 1000;
   let copiedNow = 0;
   const failures: string[] = [];
@@ -131,6 +152,7 @@ export async function copyPictures(now = new Date()) {
     newlyGone: decided.newlyGone.length,
     cameBack: decided.back.length,
     copiesDeleted: decided.forget.length,
+    neverCopied,
     askAPerson: decided.askAPerson,
   };
 }

@@ -74,6 +74,8 @@ export const BACKUP_POLICY = {
   pictures: {
     copies: "pictures/",
     gone: "pictures-gone/",
+    /** ق-289: read by the owner, then deleted; never copied, and a copy found is deleted at once. */
+    neverCopied: ["market/identity/"],
     atOnce: 8,
     /** A run leaves what it could not finish to the next one, and never holds up a deploy. */
     minutesPerRun: 20,

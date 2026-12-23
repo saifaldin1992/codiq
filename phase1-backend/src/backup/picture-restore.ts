@@ -18,6 +18,7 @@ import {
   CONTENT_TYPE,
   ERASURE_NOTES,
   fewAtATime,
+  mayHaveACopy,
   objectsUnder,
   pictureBuckets,
   storedPictures,
@@ -90,7 +91,7 @@ export async function restorePictures({ only, write }: { only?: string; write: b
   let pointedTo = 0;
   for await (const page of picturesPointedTo())
     for (const picture of page) {
-      if (only && picture !== only) continue;
+      if (!mayHaveACopy(picture) || (only && picture !== only)) continue;
       pointedTo += 1;
       if (!present.has(picture)) missing.add(picture);
     }

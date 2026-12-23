@@ -7,7 +7,7 @@ import { client as pictureClient, s3Config } from "../services/storage/bucket.js
 import { BACKUP_POLICY } from "./backup-policy.js";
 import { backupClient, resolveBackupStorage } from "./backup-storage.js";
 
-const { copies, gone } = BACKUP_POLICY.pictures;
+const { copies, gone, neverCopied } = BACKUP_POLICY.pictures;
 
 /** Said by whoever stores them; kept beside the copy, so what is put back is served the same. */
 export const CONTENT_TYPE = "codiq-content-type";
@@ -44,12 +44,15 @@ export async function objectsUnder(client: S3Client, bucket: string, prefix = ""
   return found;
 }
 
-/** The pictures themselves: what this tooling writes is not one of them, wherever it lies. */
+/** False for what the platform keeps for a moment and nowhere else. */
+export const mayHaveACopy = (key: string) => !neverCopied.some((prefix) => key.startsWith(prefix));
+
+/** The pictures that have copies: what this tooling writes is not one of them, wherever it lies. */
 export async function storedPictures(client: S3Client, bucket: string) {
   const found = await objectsUnder(client, bucket);
   const ours = [BACKUP_POLICY.objectPrefix, copies, gone];
   for (const key of Array.from(found.keys()))
-    if (ours.some((prefix) => key.startsWith(prefix))) found.delete(key);
+    if (!mayHaveACopy(key) || ours.some((prefix) => key.startsWith(prefix))) found.delete(key);
   return found;
 }
 

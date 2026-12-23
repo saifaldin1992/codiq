@@ -9,6 +9,7 @@
  *   4. The copy of a deleted picture lives thirty days, then goes; one that returned is kept.
  *   5. Many gone at once: the run fails, so a person looks. Most gone: nothing is deleted.
  *   6. The notes of deleted accounts are copied, always come back, and never expire.
+ *   7. A merchant's identity document has no copy (ق-289), and one found there goes at once.
  *
  * Run: pnpm backup:pictures
  */
@@ -199,6 +200,37 @@ try {
   await copyPictures(new Date(Date.now() + 400 * DAY));
   assert.ok((await names(spare)).includes(`pictures/${note}`), "a note never expires");
   assert.equal(restore("--write").answer.pictureRestore.putBack, 1);
+
+  // ---------- 7. identity documents ----------
+  const paper = `market/identity/${store.id}/paper.webp`;
+  await put(paper, "a merchant's document");
+  await prisma.storeIdentityRequest.create({
+    data: {
+      storeId: store.id,
+      documentKind: "national_id",
+      documentNumber: "123456",
+      objectKey: paper,
+      contentType: "image/webp",
+    },
+  });
+  const older = "market/identity/another-store/older.webp";
+  for (const Key of [`pictures/${older}`, `pictures-gone/${older}`])
+    await s3.send(new PutObjectCommand({ Bucket: spare, Key, Body: "an earlier copy" }));
+  const papers = await copyPictures();
+  assert.deepEqual([papers.copiedNow, papers.neverCopied, papers.newlyGone], [0, 1, 0]);
+  assert.deepEqual(
+    (await names(spare)).filter((key) => key.includes("market/identity/")),
+    [],
+    "no copy of a document, and no note of one"
+  );
+  assert.ok(
+    (await names(bucket.bucket)).includes(paper),
+    "the document itself waits for its answer"
+  );
+  assert.equal((await copyPictures()).copiedNow, 0, "not copied by the next run either");
+  assert.equal(restore().answer.pictureRestore.missing, 0, "and nothing looks for its copy");
+  await lose(paper);
+  assert.equal(restore().answer.pictureRestore.missing, 0, "even when it is gone");
 
   // ---------- 5. many at once ----------
   const many = Array.from({ length: 60 }, (_, n) => `products/${store.id}/many/${n}.webp`);
