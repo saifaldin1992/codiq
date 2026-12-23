@@ -23,7 +23,11 @@ export async function registerOwner(base, email, password) {
 }
 
 /** A merchant with one empty store whose slug is `runId`; returns his sign-in and the store. */
-export async function merchantWithStore(prisma, registerMerchantDirect, { runId, phone }) {
+export async function merchantWithStore(
+  prisma,
+  registerMerchantDirect,
+  { runId, phone, openStore = (data) => prisma.store.create({ data }) }
+) {
   const email = `${runId}@codiq.test`;
   const password = "ClientReview!2026Strong";
   const reg = await registerMerchantDirect({
@@ -34,13 +38,11 @@ export async function merchantWithStore(prisma, registerMerchantDirect, { runId,
     password,
   });
   assert.equal(reg.status, 201, JSON.stringify(reg.payload));
-  const store = await prisma.store.create({
-    data: {
-      merchantId: reg.payload.account.id,
-      name: `متجر ${runId}`,
-      slug: runId,
-      defaultSubdomain: runId,
-    },
+  const store = await openStore({
+    merchantId: reg.payload.account.id,
+    name: `متجر ${runId}`,
+    slug: runId,
+    defaultSubdomain: runId,
   });
   return { email, password, store };
 }
@@ -77,6 +79,20 @@ export async function phoneBrowser({ fullBrowser = false } = {}) {
     return page;
   };
   return { browser, errors, phone };
+}
+
+/** A merchant with a store, signed in on his phone. `more` as merchantWithStore takes it. */
+export async function merchantOnPhone(prisma, registerMerchantDirect, base, { runId, ...more }) {
+  const phone = `+9647${String(Date.now()).slice(-9)}`;
+  const merchant = await merchantWithStore(prisma, registerMerchantDirect, {
+    runId,
+    phone,
+    ...more,
+  });
+  const opened = await phoneBrowser();
+  const page = await opened.phone("merchant");
+  await signInMerchantOnPage(page, base, merchant.email, merchant.password);
+  return { ...merchant, browser: opened.browser, errors: opened.errors, page };
 }
 
 /**

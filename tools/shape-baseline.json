@@ -8,7 +8,7 @@
  "totals": {
   "longLines": 261,
   "oversizeFiles": 71,
-  "longFunctions": 394
+  "longFunctions": 393
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -712,11 +712,6 @@
    "longFunctions": 3
   },
   "client/src/components/DeliveryCenter.tsx": {
-   "longLines": 0,
-   "oversize": 0,
-   "longFunctions": 1
-  },
-  "client/src/components/DeliveryRatesManager.tsx": {
    "longLines": 0,
    "oversize": 0,
    "longFunctions": 1
@@ -1598,7 +1593,7 @@
   },
   "phase1-backend/scripts/seed-demo.ts": {
    "longLines": 1,
-   "oversize": 634,
+   "oversize": 630,
    "longFunctions": 1
   },
   "phase1-backend/scripts/set-owner-email.ts": {

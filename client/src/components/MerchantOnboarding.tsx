@@ -51,9 +51,15 @@ const LABELS: Record<string, { title: string; hint: string; cta: string }> = {
     cta: "أضف صورة",
   },
   delivery_enabled: {
-    title: "فعّل التوصيل لمحافظة واحدة على الأقل",
-    hint: "بلا سعر توصيل مفعّل لا يستطيع أحد إتمام طلب.",
-    cta: "أسعار التوصيل",
+    get title() {
+      return t("onboarding.delivery.title");
+    },
+    get hint() {
+      return t("onboarding.delivery.hint");
+    },
+    get cta() {
+      return t("onboarding.delivery.cta");
+    },
   },
   order_preview: {
     title: "شاهد كيف يصلك الطلب",

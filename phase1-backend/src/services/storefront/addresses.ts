@@ -186,11 +186,9 @@ export async function addressForCheckout(
  * not signed in yet, and asking him to register before he can see whether the
  * shop reaches his city is a door that loses him.
  *
- * It answers only what is ENABLED, which makes a second thing visible that used
- * to be silent: a brand-new store publishes its products the moment they are
- * created but delivers nowhere until the merchant sets his fees. The storefront
- * can now say that out loud instead of accepting a cart and refusing it at the
- * last step.
+ * It answers only what is ENABLED. A new store starts with every governorate on (ق-476); one
+ * whose merchant switched them all off delivers nowhere, and the storefront says so out loud
+ * instead of accepting a cart and refusing it at the last step.
  */
 export async function publicDeliveryAreas(storeId: string) {
   const rates = await prisma.deliveryRate.findMany({

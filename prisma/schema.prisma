@@ -750,6 +750,8 @@ model DeliveryRate {
   governorate   String      @db.Text
   amountIqd     Int         @map("amount_iqd")
   isEnabled     Boolean     @default(false) @map("is_enabled")
+  /// ق-476: still the price codiq suggested; the merchant has not reviewed it.
+  isSuggested   Boolean     @default(false) @map("is_suggested")
   /// Ideas study ج-7: the delivery window in days — both or neither (CHECK in the migration).
   minDays       Int?        @map("min_days") @db.SmallInt
   maxDays       Int?        @map("max_days") @db.SmallInt

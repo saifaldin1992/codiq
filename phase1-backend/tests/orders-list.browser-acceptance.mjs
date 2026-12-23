@@ -11,11 +11,7 @@
  * Run: pnpm orders-list:browser
  */
 import assert from "node:assert/strict";
-import {
-  merchantWithStore,
-  phoneBrowser,
-  signInMerchantOnPage,
-} from "./helpers/browser-session.mjs";
+import { merchantOnPhone } from "./helpers/browser-session.mjs";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
@@ -28,10 +24,9 @@ const SHOTS = process.env.SHOTS;
 let browser;
 try {
   await waitUntilUp(`${base}/api/health`);
-  const { store, email, password } = await merchantWithStore(prisma, registerMerchantDirect, {
-    runId,
-    phone: `+9647${String(Date.now()).slice(-9)}`,
-  });
+  const opened = await merchantOnPhone(prisma, registerMerchantDirect, base, { runId });
+  const { store, page } = opened;
+  browser = opened.browser;
   const started = Date.now();
   const order = (number, status, createdAt) => ({
     storeId: store.id,
@@ -51,11 +46,7 @@ try {
   await prisma.storeOrder.createMany({ data: earlier });
   const arrives = (number) => prisma.storeOrder.create({ data: order(number, "new", new Date()) });
 
-  const opened = await phoneBrowser();
-  browser = opened.browser;
-  const page = await opened.phone("merchant");
   await page.setViewportSize({ width: 360, height: 640 });
-  await signInMerchantOnPage(page, base, email, password);
   const list = `${base}/merchant/stores/${runId}/dashboard/orders`;
   await page.goto(list);
   const rows = page.getByTestId("order-row");

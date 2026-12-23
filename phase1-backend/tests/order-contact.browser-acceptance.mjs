@@ -10,11 +10,7 @@
  * Run: pnpm order-contact:browser
  */
 import assert from "node:assert/strict";
-import {
-  merchantWithStore,
-  phoneBrowser,
-  signInMerchantOnPage,
-} from "./helpers/browser-session.mjs";
+import { merchantOnPhone } from "./helpers/browser-session.mjs";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
@@ -28,11 +24,9 @@ const SHOTS = process.env.SHOTS;
 let browser;
 try {
   await waitUntilUp(`${base}/api/health`);
-  const { store, email, password } = await merchantWithStore(prisma, registerMerchantDirect, {
-    runId,
-    phone: `+9647${String(Date.now()).slice(-9)}`,
-  });
-  const started = Date.now();
+  const opened = await merchantOnPhone(prisma, registerMerchantDirect, base, { runId });
+  const { store, page } = opened;
+  browser = opened.browser;
   const make = (number, status, minutesAgo, source = "storefront") =>
     prisma.storeOrder.create({
       data: {
@@ -46,7 +40,7 @@ try {
         shippingAddressLine1: "الكرادة، شارع ٦٢",
         subtotalIqd: 25000,
         totalIqd: 25000,
-        createdAt: new Date(started - minutesAgo * 60_000),
+        createdAt: new Date(Date.now() - minutesAgo * 60_000),
         statusEvents: { create: { storeId: store.id, toStatus: "new", actorKind: "customer" } },
       },
     });
@@ -55,10 +49,6 @@ try {
   await make(1003, "new", 30, "manual"); // written by the store itself: agreed on already
   await make(1004, "new", 20);
 
-  const opened = await phoneBrowser();
-  browser = opened.browser;
-  const page = await opened.phone("merchant");
-  await signInMerchantOnPage(page, base, email, password);
   await page.goto(`${base}/merchant/stores/${runId}/dashboard`);
 
   // ── 1. the alert, and where it leads ─────────────────────────────────────

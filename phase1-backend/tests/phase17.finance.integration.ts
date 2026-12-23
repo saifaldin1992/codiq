@@ -1201,16 +1201,16 @@ try {
   summary.identityBoundaries = { merchantOnPlatformFinance: merchantOnPlatformFinance.status };
 
   // ---------- merchant delivery-rate management closes the commercial loop ----------
-  // Bootstrap seeds all 19 governorates disabled; the API below is the only
-  // write path that lets a store actually accept checkout orders.
+  // Bootstrap seeds all 19 governorates on, at one suggested price (ق-476); the API
+  // below is the merchant's only write path to a price or a switch.
   const ratesList = await request(`/merchant/stores/${storeSlug}/delivery-rates`, {
     headers: bearer(tokenMerchant),
   });
   assert.equal(ratesList.status, 200);
   assert.equal(ratesList.body.rates.length, 19, "store bootstrap must seed all 19 governorates");
   assert.ok(
-    ratesList.body.rates.every((rate: any) => rate.isEnabled === false && rate.amountIqd === 0),
-    "seeded rates start disabled at 0 IQD"
+    ratesList.body.rates.every((rate: any) => rate.isEnabled && rate.isSuggested),
+    "seeded rates start on, as suggestions"
   );
 
   const deliveryProduct = await request(`/merchant/stores/${storeSlug}/catalog/products`, {
@@ -1249,6 +1249,12 @@ try {
     }),
   });
   assert.equal(customerAddress.status, 201);
+  const disableBaghdad = await request(`/merchant/stores/${storeSlug}/delivery-rates/Baghdad`, {
+    method: "PUT",
+    headers: bearer(tokenMerchant),
+    body: JSON.stringify({ isEnabled: false }),
+  });
+  assert.equal(disableBaghdad.status, 200);
   const quoteBeforeEnable = await request(
     `/store/${storeSlug}/account/addresses/${customerAddress.body.address.id}/delivery-quote`,
     { headers: bearer(tokenCustomer) }
@@ -1363,7 +1369,7 @@ try {
   });
 
   // ع-5: «طبّق على كلّ المحافظات» — one price on all nineteen rows, under the same ceiling,
-  // and which governorates are switched on does not move.
+  // and every one of them is switched on with it (ق-476).
   const applyAll = (amountIqd: number) =>
     request(`/merchant/stores/${storeSlug}/delivery-rates`, {
       method: "PUT",
@@ -1377,11 +1383,9 @@ try {
   assert.equal(allAt3500.status, 200, JSON.stringify(allAt3500.body));
   assert.equal(allAt3500.body.rates.length, 19);
   assert.ok(allAt3500.body.rates.every((rate: any) => rate.amountIqd === 3500));
-  const onAfter = allAt3500.body.rates.filter((rate: any) => rate.isEnabled);
-  assert.deepEqual(
-    onAfter.map((rate: any) => rate.governorate),
-    ["Baghdad"],
-    "ع-5: the switches are untouched"
+  assert.ok(
+    allAt3500.body.rates.every((rate: any) => rate.isEnabled),
+    "ق-476: all switched on"
   );
   await applyAll(0);
   await request(`/merchant/stores/${storeSlug}/delivery-rates/Baghdad`, {

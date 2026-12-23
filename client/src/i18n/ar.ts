@@ -22,6 +22,7 @@ import { arCustomerPurchases } from "./ar-customer-purchases";
 import { arCustomers } from "./ar-customers";
 import { arDashboard } from "./ar-dashboard";
 import { arDeliveryAreas } from "./ar-delivery-areas";
+import { arDeliveryRates } from "./ar-delivery-rates";
 import { arDescription } from "./ar-description";
 import { arDigital } from "./ar-digital";
 import { arDomains } from "./ar-domains";
@@ -104,6 +105,7 @@ export const ar = {
   ...arCustomers,
   ...arDashboard,
   ...arDeliveryAreas,
+  ...arDeliveryRates,
   ...arDescription,
   ...arDigital,
   ...arDomains,

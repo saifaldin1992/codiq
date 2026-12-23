@@ -347,13 +347,8 @@ const PRODUCTS: SeededProduct[] = [
 ];
 
 /** Enabled for a handful of governorates only — an unconfigured one must still refuse delivery. */
-const ENABLED_DELIVERY_RATES: { governorate: string; amountIqd: number }[] = [
-  { governorate: "Baghdad", amountIqd: 5_000 },
-  { governorate: "Basra", amountIqd: 8_000 },
-  { governorate: "Erbil", amountIqd: 7_000 },
-  { governorate: "Najaf", amountIqd: 6_000 },
-  { governorate: "Karbala", amountIqd: 6_000 },
-];
+const DEMO_RATES = { Baghdad: 5_000, Basra: 8_000, Erbil: 7_000, Najaf: 6_000, Karbala: 6_000 };
+const ENABLED_DELIVERY_RATES = Object.entries(DEMO_RATES);
 
 type SeededOrderLine = { sku: string; quantity: number };
 type SeededOrder = {
@@ -610,10 +605,13 @@ export async function seedDemoData(): Promise<DemoSeedSummary> {
     slug: DEMO_STORE_SLUG,
     defaultSubdomain: DEMO_STORE_SLUG,
   });
-  for (const rate of ENABLED_DELIVERY_RATES) {
+  // The demo merchant has been over his prices: five governorates on, the others off (ق-476).
+  const off = { amountIqd: 0, isEnabled: false, isSuggested: false };
+  await prisma.deliveryRate.updateMany({ where: { storeId: store.id }, data: off });
+  for (const [governorate, amountIqd] of ENABLED_DELIVERY_RATES) {
     await prisma.deliveryRate.update({
-      where: { storeId_governorate: { storeId: store.id, governorate: rate.governorate } },
-      data: { amountIqd: rate.amountIqd, isEnabled: true },
+      where: { storeId_governorate: { storeId: store.id, governorate } },
+      data: { amountIqd, isEnabled: true },
     });
   }
   await prisma.notificationSettings.update({
@@ -871,9 +869,7 @@ export async function seedDemoData(): Promise<DemoSeedSummary> {
     customers.push(customer);
   }
 
-  const deliveryByGovernorate = new Map(
-    ENABLED_DELIVERY_RATES.map((rate) => [rate.governorate, rate.amountIqd])
-  );
+  const deliveryByGovernorate = new Map(ENABLED_DELIVERY_RATES);
   let ledgerEntries = 0;
   for (const order of ORDERS) {
     const placedAt = daysAgo(order.daysAgo, 9 + (order.daysAgo % 8));

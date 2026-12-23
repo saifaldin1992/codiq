@@ -1,7 +1,7 @@
 import { defineModule } from "../platform-module.js";
 import { registerDeliveryRateRoutes } from "./routes.js";
 
-/** Ideas study ع-5: one delivery price applied to every governorate in one step. */
+/** One price for every governorate in one step (ع-5), and accepting the suggested ones (ق-476). */
 export const deliveryRatesModule = defineModule({
   id: "delivery-rates",
   domain: "orders",

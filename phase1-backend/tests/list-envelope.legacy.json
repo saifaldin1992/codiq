@@ -130,6 +130,10 @@
         "reason": "BOUNDED by the caller — it prints exactly the order ids passed in ?ids=, which parsePrintIds already caps. There is no 'rest of the list' to reach."
       },
       {
+        "route": "GET /merchant/stores/:storeSlug/orders/:orderId",
+        "reason": "ONE ORDER, not a list — its page carries what the store wrote about calling the customer (ق-473), the newest fifty marks of that one order."
+      },
+      {
         "route": "GET /merchant/stores/:storeSlug/orders/:orderId/history",
         "reason": "BOUNDED — the status events of ONE order. The transition machine has eight states and no cycles, so the timeline cannot exceed a handful of rows however long the order lives."
       },

@@ -120,8 +120,8 @@ try {
   assert.equal(ownedPassword.response.status, 200, JSON.stringify(ownedPassword.body));
   merchantPassword = `${merchantPassword}-Owned1`;
   const store = await prisma.store.findUnique({ where: { slug: storeSlug }, select: { id: true } });
-  // createStoreFoundation seeds all 19 governorate rates (disabled, 0 IQD) at
-  // store creation, so the Baghdad row must be enabled, not created.
+  // createStoreFoundation seeds all 19 governorate rates (on, one suggested price) at
+  // store creation, so the Baghdad row is priced here, not created.
   await prisma.deliveryRate.update({
     where: { storeId_governorate: { storeId: store.id, governorate: "Baghdad" } },
     data: { amountIqd: 3000, isEnabled: true },

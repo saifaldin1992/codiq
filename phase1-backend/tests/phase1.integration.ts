@@ -105,7 +105,9 @@ async function run() {
     const [paymentMethods, notificationSettings, deliveryRates] = await Promise.all([
       prisma.paymentMethod.findMany({ where: { storeId: storeA.id }, orderBy: { code: "asc" } }),
       prisma.notificationSettings.findUnique({ where: { storeId: storeA.id } }),
-      prisma.deliveryRate.count({ where: { storeId: storeA.id } }),
+      prisma.deliveryRate.count({
+        where: { storeId: storeA.id, isEnabled: true, isSuggested: true, amountIqd: { gt: 0 } },
+      }),
     ]);
     assert.equal(storeA.customDomain, null);
     // ق-209: lowercase, cash only — the never-enableable card row is gone; a gateway arrives with 25أ as a real switch.

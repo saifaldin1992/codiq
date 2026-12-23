@@ -1,8 +1,9 @@
 /**
  * codiq — merchant-facing delivery-rate management.
- * Rates are seeded disabled for all 19 governorates at store creation; this
+ * A new store starts with all 19 governorates on at one suggested price (ق-476); this
  * service is the only write path to price/enable them. The governorate set is
  * fixed by the bootstrap seed — rows are updated in place, never created here.
+ * Whatever the merchant writes about a price or a switch is his: the row stops being a suggestion.
  */
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
@@ -12,6 +13,7 @@ const rateSelect = {
   governorate: true,
   amountIqd: true,
   isEnabled: true,
+  isSuggested: true, // ق-476
   minDays: true, // ج-7
   maxDays: true,
   updatedAt: true,
@@ -70,12 +72,23 @@ function assertDeliveryAmount(amount: unknown): asserts amount is number {
 
 /**
  * Ideas study ع-5 — «طبّق على كلّ المحافظات»: one price on all nineteen rows in
- * one write. Which governorates are switched on does not change.
+ * one write, and every one of them is switched on (ق-476).
  */
 export async function applyDeliveryRateToAll(storeId: string, amountIqd: unknown) {
   assertDeliveryAmount(amountIqd);
   const db = await dbForStoreWrite(storeId);
-  await db.deliveryRate.updateMany({ where: { storeId }, data: { amountIqd } });
+  const data = { amountIqd, isEnabled: true, isSuggested: false };
+  await db.deliveryRate.updateMany({ where: { storeId }, data });
+  return listDeliveryRates(storeId);
+}
+
+/** ق-476 — «اعتمد الأسعار»: he read the suggested prices and they suit him as they are. */
+export async function acceptSuggestedRates(storeId: string) {
+  const db = await dbForStoreWrite(storeId);
+  await db.deliveryRate.updateMany({
+    where: { storeId, isSuggested: true },
+    data: { isSuggested: false },
+  });
   return listDeliveryRates(storeId);
 }
 
@@ -104,6 +117,10 @@ export async function updateDeliveryRate(
     data: {
       ...(body.amountIqd !== undefined ? { amountIqd: body.amountIqd } : {}),
       ...(body.isEnabled !== undefined ? { isEnabled: body.isEnabled } : {}),
+      // A delivery window says nothing about the price, so it alone leaves the suggestion standing.
+      ...(body.amountIqd !== undefined || body.isEnabled !== undefined
+        ? { isSuggested: false }
+        : {}),
       ...(body.days !== undefined
         ? { minDays: body.days?.min ?? null, maxDays: body.days?.max ?? null }
         : {}),

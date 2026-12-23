@@ -1231,6 +1231,9 @@ jobs:
       - name: Integration — ق-473 what the customer said when the store asked about an order
         run: pnpm order-contact:test
 
+      - name: Integration — ق-476 a new store takes an order from every governorate
+        run: pnpm delivery-first-day:test
+
       - name: Integration — ع-1 delivery stages the store uses, from a fixed list
         run: pnpm order-stages:test
 
@@ -1653,6 +1656,11 @@ jobs:
       # its record, and the list of those who still have to be called.
       - name: "Browser acceptance — the customer's word on an order (ق-473)"
         run: pnpm order-contact:browser
+
+      # ق-476. A new merchant's delivery fees: suggested until he answers, a zero never silent,
+      # and one price that switches every governorate on.
+      - name: "Browser acceptance — a new store's delivery fees (ق-476)"
+        run: pnpm delivery-rates:browser
 
       - name: Browser — phase 20A variants UI
         run: pnpm phase20a:browser

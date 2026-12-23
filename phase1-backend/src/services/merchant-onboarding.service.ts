@@ -23,6 +23,7 @@
  * instead of by everyone remembering forever.
  */
 import { prisma } from "../db/prisma.js";
+import { dbForStore } from "../db/tenant-router.js";
 
 type OnboardingStepKey =
   | "first_product"
@@ -54,12 +55,28 @@ interface MerchantOnboarding {
   } | null;
 }
 
+/**
+ * ق-476 — a store delivers from its first day, at suggested prices; the step is his review of
+ * them, done once none is a suggestion any more and something is still switched on.
+ */
+async function deliveryState(storeId: string) {
+  const db = await dbForStore(storeId);
+  const [enabled, suggested] = await Promise.all([
+    db.deliveryRate.findFirst({
+      where: { storeId, isEnabled: true },
+      select: { amountIqd: true },
+    }),
+    db.deliveryRate.findFirst({ where: { storeId, isSuggested: true }, select: { id: true } }),
+  ]);
+  return { reviewed: Boolean(enabled) && !suggested, deliveryFeeIqd: enabled?.amountIqd ?? 0 };
+}
+
 export async function merchantOnboarding(
   storeSlug: string,
   storeId: string
 ): Promise<MerchantOnboarding> {
   const base = `/merchant/stores/${encodeURIComponent(storeSlug)}/dashboard`;
-  const [store, product, image, deliveryRate] = await Promise.all([
+  const [store, product, image, delivery] = await Promise.all([
     prisma.store.findUniqueOrThrow({
       where: { id: storeId },
       select: {
@@ -75,16 +92,13 @@ export async function merchantOnboarding(
       select: { name: true, priceIqd: true },
     }),
     prisma.productImage.findFirst({ where: { storeId }, select: { id: true } }),
-    prisma.deliveryRate.findFirst({
-      where: { storeId, isEnabled: true },
-      select: { amountIqd: true },
-    }),
+    deliveryState(storeId),
   ]);
 
   const steps: OnboardingStep[] = [
     { key: "first_product", done: Boolean(product), href: `${base}/products` },
     { key: "product_image", done: Boolean(image), href: `${base}/products` },
-    { key: "delivery_enabled", done: Boolean(deliveryRate), href: `${base}/settings/shipping` },
+    { key: "delivery_enabled", done: delivery.reviewed, href: `${base}/settings/shipping` },
     { key: "order_preview", done: Boolean(store.onboardingPreviewSeenAt), href: null },
     { key: "store_published", done: store.isActive, href: `${base}/settings/store` },
     // ع-8 — a published store nobody has heard of sells nothing. Recorded, like the
@@ -96,7 +110,7 @@ export async function merchantOnboarding(
 
   // The preview is only meaningful once he has a product to see in it.
   const unitPriceIqd = product?.priceIqd ?? 0;
-  const deliveryFeeIqd = deliveryRate?.amountIqd ?? 0;
+  const { deliveryFeeIqd } = delivery;
 
   return {
     // Hidden once dismissed, and once finished — «يختفي نهائياً عند اكتماله».

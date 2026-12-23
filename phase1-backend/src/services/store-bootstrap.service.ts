@@ -4,6 +4,9 @@ import { prisma } from "../db/prisma.js";
 import { GOVERNORATE_KEYS } from "./governorates.js";
 import { assertStoreSlugNotReserved } from "./reserved-slugs.js";
 
+/** ق-476: what a new store asks for delivery to any governorate, until its merchant answers. */
+export const SUGGESTED_DELIVERY_IQD = 5_000;
+
 // ق-162: the list lives in ONE place now, beside the Arabic name a shopper
 // reads. It used to be a private array here and a private label map in
 // `DeliveryRatesManager.tsx`, and nothing made the two agree — which is how a
@@ -45,8 +48,9 @@ export async function createStoreFoundation(
       deliveryRates: {
         create: GOVERNORATE_KEYS.map((governorate) => ({
           governorate,
-          amountIqd: 0,
-          isEnabled: false,
+          amountIqd: SUGGESTED_DELIVERY_IQD,
+          isEnabled: true,
+          isSuggested: true,
         })),
       },
     },
