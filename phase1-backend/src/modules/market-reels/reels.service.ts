@@ -28,7 +28,7 @@ import {
   putReelVideo,
 } from "../../services/product-image-storage.service.js";
 import { feedWhere, present, VISIBLE, type FeedInput } from "./reel-view.js";
-import { filteredReelIds } from "./reel-filters.js";
+import { filteredReelIds, needsFilteredIds } from "./reel-filters.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FEED_KIND = "market-reels";
@@ -46,10 +46,9 @@ export async function reelsFeed(input: FeedInput, shopperId: string | null) {
   const cursor = trending ? null : decodeListCursor(kind, input.cursor);
   const at = cursor ? cursorDate(cursor) : null;
   const take = trending ? limit : limit + 1;
-  // S-7: narrowed by the market's own offer and rating rules — the page's ids come from SQL
+  // S-7, ق-455: the market's own offer and rating rules, and words — the page's ids come from SQL
   // (reel-filters.ts) in this same order, so the rows below need no re-sorting.
-  const ids =
-    input.discount || input.rating ? await filteredReelIds(input, cursor ?? null, take) : null;
+  const ids = needsFilteredIds(input) ? await filteredReelIds(input, cursor ?? null, take) : null;
   const rows = await prisma.marketReel.findMany({
     where: ids
       ? { id: { in: ids } }

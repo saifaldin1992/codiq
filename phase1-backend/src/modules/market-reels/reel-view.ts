@@ -74,21 +74,11 @@ export interface FeedInput {
   limit?: unknown;
 }
 
-/** Narrowing shared by the feed and the top list: a store, a product, words. */
+/** Narrowing shared by the feed and the top list: a store, a product (words: reel-filters.ts). */
 export function feedWhere(input: FeedInput): Prisma.MarketReelWhereInput {
-  const contains = input.q ? { contains: input.q, mode: "insensitive" as const } : null;
   return {
     ...VISIBLE,
     ...(input.storeSlug ? { store: { ...VISIBLE.store, slug: input.storeSlug } } : {}),
     ...(input.productId ? { productId: input.productId } : {}),
-    ...(contains
-      ? {
-          OR: [
-            { caption: contains },
-            { product: { name: contains } },
-            { store: { ...VISIBLE.store, name: contains } },
-          ],
-        }
-      : {}),
   };
 }

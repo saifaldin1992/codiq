@@ -23,6 +23,7 @@ import {
   parseListLimit,
 } from "../../services/list-page.js";
 import { governorateLabel } from "../../services/governorates.js";
+import { containsWords } from "../../services/search/contains.js";
 import { getStoreLogoBytes } from "../../services/product-image-storage.service.js";
 import { CRITERIA, MIN_ORDERS_FOR_SCORE, shrunkRating, type MarketTier } from "./market-score.js";
 import {
@@ -172,10 +173,7 @@ export async function listMarketStores(query: MarketStoreQuery) {
   if (query.verified) filters.push(Prisma.sql`st.verified_at IS NOT NULL`);
   if (query.brand) filters.push(Prisma.sql`st.is_brand`);
   if (query.ambassador) filters.push(Prisma.sql`st.ambassador_until > now()`);
-  if (query.q)
-    filters.push(
-      Prisma.sql`codiq_ar_normalize_v2(st.name) LIKE '%' || codiq_like_escape(codiq_ar_normalize_v2(${query.q})) || '%'`
-    );
+  if (query.q) filters.push(containsWords(Prisma.sql`st.name`, query.q));
   if (query.sort === "nearest") filters.push(Prisma.sql`st.latitude IS NOT NULL`);
   if (query.sort === "newest") filters.push(Prisma.sql`st.market_listed_at IS NOT NULL`);
   if (cursor)

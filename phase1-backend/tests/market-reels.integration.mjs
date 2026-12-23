@@ -335,6 +335,43 @@ try {
     0,
     "…and nothing for a word no reel has"
   );
+  // ق-455: the same word on an Arabic or a Kurdish keyboard, in the caption, the product's name
+  // and the store's — with the offer filter and without it.
+  const written = await prisma.marketReel.findUniqueOrThrow({
+    where: { id: reelId },
+    select: {
+      caption: true,
+      product: { select: { name: true } },
+      store: { select: { name: true } },
+    },
+  });
+  const wear = (caption, product, store) =>
+    Promise.all([
+      prisma.marketReel.update({ where: { id: reelId }, data: { caption } }),
+      prisma.product.update({ where: { id: A.product.id }, data: { name: product } }),
+      prisma.store.update({ where: { id: A.store.id }, data: { name: store } }),
+    ]);
+  const found = async (q, more = "") =>
+    (await client().request(`/market/reels?q=${encodeURIComponent(q)}${more}`)).payload.reels.some(
+      (row) => row.id === reelId
+    );
+  await wear("شرح کتاب الطبخ", "شاي کرك", "متجر أمینة");
+  for (const [typed, where] of [
+    ["كتاب", "the caption"],
+    ["کتاب", "the caption, typed as it is written"],
+    ["شای كرك", "the product's name"],
+    ["امينه", "the store's name"],
+  ]) {
+    assert.ok(await found(typed), `«${typed}» finds ${where}`);
+    assert.ok(await found(typed, "&sort=views"), `…in the most watched too: «${typed}»`);
+  }
+  assert.ok(!(await found("كتابان")), "a longer word than any of them finds nothing");
+  assert.ok(!(await found("%")), "a sign is a sign, not «anything»");
+  assert.ok(!(await found("ـ")), "a word of no letters finds nothing, not everything");
+  await prisma.product.update({ where: { id: A.product.id }, data: { compareAtPriceIqd: 30000 } });
+  assert.ok(await found("كتاب", "&discount=any"), "…and among the offers");
+  await prisma.product.update({ where: { id: A.product.id }, data: { compareAtPriceIqd: null } });
+  await wear(written.caption, written.product.name, written.store.name);
   assert.equal(
     (await client().request("/market/reels?product=not-a-uuid")).status,
     422,

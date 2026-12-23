@@ -16,6 +16,7 @@ import {
   parseListLimit,
   readListCursor,
 } from "../../services/list-page.js";
+import { containsWords } from "../../services/search/contains.js";
 import type { PlatformBrandInput } from "./schema.js";
 
 const notFound = (): never => {
@@ -106,14 +107,12 @@ export async function setPlatformBrandLogo(id: string, file: Express.Multer.File
   return { brand: brandView({ ...row, logoObjectKey: stored.objectKey }) };
 }
 
-/** The merchant's search when linking: names containing the letters, at most ten. */
+/** The merchant's search when linking: names containing the letters (ق-455), at most ten. */
 export async function searchPlatformBrands(q: string) {
-  const rows = await prisma.platformBrand.findMany({
-    where: q ? { name: { contains: q, mode: "insensitive" } } : {},
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-    take: 10,
-    select: VIEW,
-  });
+  const named = q ? containsWords(Prisma.sql`name`, q) : Prisma.sql`true`;
+  const rows = await prisma.$queryRaw<ViewRow[]>`
+    SELECT id, slug, name, logo_object_key AS "logoObjectKey" FROM platform_brands
+     WHERE ${named} ORDER BY name, id LIMIT 10`;
   return rows.map(brandView);
 }
 

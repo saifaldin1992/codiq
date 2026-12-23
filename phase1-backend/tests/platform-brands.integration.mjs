@@ -136,6 +136,22 @@ try {
     search.payload.brands.map((row) => row.slug),
     [slug]
   );
+  // ق-455: the brand is found from an Arabic or a Kurdish keyboard, however its name was typed.
+  const kurdish = await request("/platform/brands", {
+    method: "POST",
+    token: owner,
+    body: { name: `کۆلێکشن کاوە ${testId}`, slug: `${slug}-ku` },
+  });
+  assert.equal(kurdish.status, 201, JSON.stringify(kurdish.payload));
+  const foundBy = async (q) =>
+    (
+      await request(`/merchant/stores/${storeB.slug}/platform-brands?q=${encodeURIComponent(q)}`, {
+        token: storeB.token,
+      })
+    ).payload.brands.some((row) => row.id === kurdish.payload.brand.id);
+  assert.ok(await foundBy("کاوە"), "as it is written");
+  assert.ok(await foundBy(`كاوه ${testId.toUpperCase()}`), "…and from an Arabic keyboard");
+  assert.ok(!(await foundBy("ـ")), "a word of no letters finds nothing");
   const link = (store, brandId, platformBrandId) =>
     request(`/merchant/stores/${store.slug}/brands/${brandId}/platform-brand`, {
       method: "PUT",
