@@ -2,7 +2,13 @@
 import type { getTillQueue, QueueRecord } from "@/lib/till-queue";
 import { type CartLine, type CatalogProduct, type DoneSale, lineLabel } from "./shared";
 
-export type SoldLine = { variantId: string; quantity: number; unitPriceIqd: number };
+export type SoldLine = {
+  variantId: string;
+  quantity: number;
+  unitPriceIqd: number;
+  /** ق-479: a product removed before the sale arrives is recorded by this name. */
+  name: string;
+};
 type Outcome = Awaited<ReturnType<ReturnType<typeof getTillQueue>["confirmEnqueue"]>>;
 type Kept = Extract<Outcome, { kind: "confirmed" | "queued" }>;
 
@@ -11,6 +17,7 @@ export const soldLinesOf = (cart: CartLine[]): SoldLine[] =>
     variantId: line.variantId,
     quantity: line.quantity,
     unitPriceIqd: line.unitPriceIqd,
+    name: lineLabel(line.productName, line.variantName).slice(0, 400),
   }));
 
 /**

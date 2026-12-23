@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Clock3 } from "lucide-react";
 import { t } from "@/i18n";
+import { InspectionLink } from "@/components/returns/InspectionLink";
 import { TextAreaField } from "@/components/ui/field";
 import { useCourierSuggestions } from "./courier-suggestions";
 import { DeliveryFields } from "./delivery-fields";
@@ -82,7 +83,7 @@ function useMove({ order, scope, write }: Props, typed: Handover) {
 }
 
 export function MoveCard(props: Props) {
-  const { order } = props;
+  const { order, scope } = props;
   const { typed, fields } = useDelivery(props);
   const { note, setNote, pending, move } = useMove(props, typed);
   const targets = transitions[order.status];
@@ -119,6 +120,11 @@ export function MoveCard(props: Props) {
             <CheckCircle2 className="h-4 w-4" />
             {t("orderPage.final")}
           </div>
+          {order.status === "returned" && order.source !== "pos" && !scope.dashboardBase ? (
+            <div className="mt-2">
+              <InspectionLink storeSlug={scope.storeSlug} label={t("orderPage.inspect")} />
+            </div>
+          ) : null}
         </Notice>
       )}
     </div>

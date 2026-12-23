@@ -291,7 +291,7 @@ class TillQueue {
     return { kind: "queued" };
   }
 
-  /** Failed → pending again (VARIANT_NOT_FOUND un-poisons via restore-from-trash). */
+  /** Failed → pending again. */
   async retryTicket(ticketId: string): Promise<void> {
     const record = this.findRecord(ticketId);
     if (!record || record.state !== "failed") return;

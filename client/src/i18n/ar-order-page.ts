@@ -17,6 +17,7 @@ export const arOrderPage = {
   "orderPage.note": "ملاحظة مع هذه الخطوة (اختياري)",
   "orderPage.note.hint": "تظهر في سجل الحالة.",
   "orderPage.final": "هذه حالة نهائية؛ لا توجد انتقالات إضافية.",
+  "orderPage.inspect": "افتح «فحص المرتجعات»",
   "orderPage.cancelled": "إلغاء الطلب",
   "orderPage.cancelled.ask": "هل تريد إلغاء الطلب {number}؟",
   "orderPage.rejected": "رفض الطلب",

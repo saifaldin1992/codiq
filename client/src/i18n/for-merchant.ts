@@ -17,7 +17,6 @@ import { arPicker } from "./ar-picker";
 import { arPlatformBrands } from "./ar-platform-brands";
 import { arPreorder } from "./ar-preorder";
 import { arPushBroadcast } from "./ar-push-broadcast";
-import { arReturns } from "./ar-returns";
 import { arTrust } from "./ar-trust";
 import { arWebhooks } from "./ar-webhooks";
 
@@ -38,7 +37,6 @@ addWords(
   arPlatformBrands,
   arPreorder,
   arPushBroadcast,
-  arReturns,
   arTrust,
   arWebhooks
 );

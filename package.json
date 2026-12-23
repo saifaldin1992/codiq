@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.55.1",
+  "version": "1.56.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -73,6 +73,7 @@
     "phase17:test": "node --import tsx phase1-backend/tests/phase17.finance.integration.ts",
     "checkout-flow:browser": "pnpm build && node --import tsx phase1-backend/tests/checkout-flow.browser-acceptance.mjs",
     "order-page:browser": "pnpm build && node --import tsx phase1-backend/tests/order-page.browser-acceptance.mjs",
+    "returns-stock:browser": "pnpm build && node --import tsx phase1-backend/tests/returns-stock.browser-acceptance.mjs",
     "product-form:browser": "pnpm build && node --import tsx phase1-backend/tests/product-form.browser-acceptance.mjs",
     "delivery-rates:browser": "pnpm build && node --import tsx phase1-backend/tests/delivery-rates.browser-acceptance.mjs",
     "order-contact:browser": "pnpm build && node --import tsx phase1-backend/tests/order-contact.browser-acceptance.mjs",
@@ -206,6 +207,7 @@
     "order-stages:test": "tsx phase1-backend/tests/order-stages.integration.mjs",
     "customer-birthday:test": "tsx phase1-backend/tests/customer-birthday.integration.mjs",
     "return-exchange:test": "tsx phase1-backend/tests/return-exchange.integration.mjs",
+    "stock-steps:test": "tsx phase1-backend/tests/stock-steps.integration.mjs",
     "web-vitals:test": "tsx phase1-backend/tests/web-vitals.integration.mjs",
     "push:test": "tsx phase1-backend/tests/push.integration.mjs",
     "push:deals:test": "tsx phase1-backend/tests/push-deals.integration.mjs",

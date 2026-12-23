@@ -174,11 +174,12 @@ export function relativeAge(from: number): string {
 }
 
 /**
- * VARIANT_NOT_FOUND is un-poisonable (restore-from-trash) — say so instead of echoing the server.
+ * ق-479: a product removed since is recorded all the same. VARIANT_NOT_FOUND is one the till may
+ * not sell any more (it sells codes now), or a sale kept by an older till without its name.
  */
 export function failureHint(record: QueueRecord): string {
   if (record.lastError?.code === "VARIANT_NOT_FOUND")
-    return "صنف محذوف من الكتالوج — أعد المنتج من سلة المحذوفات ثم أعد المحاولة.";
+    return "أحد منتجاتها لم يعد يُباع في الكاشير. سجّل البيعة على منتج آخر من الكاشير.";
   return record.lastError?.message ?? "تعذر إتمام العملية.";
 }
 

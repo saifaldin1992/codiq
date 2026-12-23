@@ -20,9 +20,11 @@
  *      SW cache (shell + chunks + IDB catalog + cached device) → server
  *      respawns on the same port → the backoff timer drains the queue with
  *      no 'online' event ever firing
- *   4  dead-letter: a sale of a variant that got trashed mid-outage lands
- *      فشلت WITH the restore hint while the flush CONTINUES past it; restore
- *      from trash + «إعادة المحاولة» → confirmed
+ *   4  a product trashed mid-outage was sold all the same: its sale lands and
+ *      takes its stock (ق-479). dead-letter: a sale of a product that sells
+ *      codes since, which no till may sell, lands فشلت and says so while the
+ *      flush CONTINUES past it; the product back as it was + «إعادة
+ *      المحاولة» → confirmed
  *   5  session expiry mid-queue → the queue PAUSES behind the re-login
  *      banner (never discards); logging back in drains it
  *   6  scope hygiene: with the SW registered origin-wide, «/» and the
@@ -110,8 +112,8 @@ const asciiDigits = (text) =>
 //     kill the server on purpose;
 //   - 502 resource lines: screen 3 stands an edge that answers 502 in for the server;
 //   - 4xx resource lines: the flush INTENTIONALLY receives 401 (expired
-//     session, screen 5), 403 (revoked device, screen 7) and 422 (trashed
-//     variant, screen 4) — the classification of exactly these statuses is
+//     session, screen 5), 403 (revoked device, screen 7) and 422 (a
+//     product the till may not sell, screen 4) — the classification of exactly these statuses is
 //     what's under test.
 // Anything else — a 500, a pageerror, a React warning — still fails the run.
 const BENIGN_CONSOLE = [
@@ -269,6 +271,21 @@ try {
   // delete), so the restorable outage the blueprint describes is the parent
   // product riding to the trash with its variants. The healthy ticket behind
   // it rides a SECOND product so the flush has something to continue past.
+  const codesProduct = await prisma.product.create({
+    data: {
+      storeId: store.id,
+      sku: "OFF-CODES",
+      name: "بطاقة شحن",
+      priceIqd: 10000,
+      stockQuantity: 5,
+      isActive: true,
+    },
+  });
+  const codesVariant = await prisma.productVariant.findFirstOrThrow({
+    where: { productId: codesProduct.id, isDefault: true },
+  });
+  const sellCodes = (digitalKind) =>
+    prisma.product.update({ where: { id: codesProduct.id }, data: { digitalKind } });
   const trashableProduct = await prisma.product.create({
     data: {
       storeId: store.id,
@@ -463,19 +480,23 @@ try {
 
   // ------------------- 4: dead-letter continues past, retry un-poisons
   await context.setOffline(true);
+  await ringLine(page, "OFF-CODES");
+  await page.getByTestId(`till-line-inc-${codesVariant.id}`).waitFor();
+  await payAndConfirm(page, 10000);
+  await page.getByTestId("till-queue-pending-chip").waitFor();
+  await newSale(page);
   await ringLine(page, "OFF-SHIRT-L");
   await page.getByTestId(`till-line-inc-${trashableVariant.id}`).waitFor();
   await payAndConfirm(page, 15000);
   await page.getByTestId("till-queue-pending-chip").waitFor();
-  await newSale(page);
-  await ringLine(page, "OFF-SHIRT");
-  await page.getByTestId(`till-line-inc-${defaultVariant.id}`).waitFor();
-  await payAndConfirm(page, 10000);
-  await page.getByTestId("till-queue-pending-chip").waitFor();
   // Back to the grid BEFORE the drawer work — the done card is a full-screen
   // state and would cover the header counters button.
   await newSale(page);
-  // Trash the poisoned ticket's PRODUCT through the REAL PG-2 door (raw
+  const { stockQuantity: shelfBefore } = await prisma.productVariant.findUniqueOrThrow({
+    where: { id: trashableVariant.id },
+  });
+  await sellCodes("codes");
+  // Trash the second ticket's PRODUCT through the REAL PG-2 door (raw
   // prisma flips trip the deleted_pair CHECK — a trashed row must carry its
   // audit event, and only the door writes one).
   const trashLogin = await json("/api/auth/merchant/login", {
@@ -499,12 +520,16 @@ try {
   assert.equal(
     await prisma.storeOrder.count({ where: { storeId: store.id, source: "pos" } }),
     5,
-    "the healthy ticket landed; the poisoned one did not"
+    "the trashed product's sale landed; the poisoned one did not"
   );
+  const shelfNow = await prisma.productVariant.findUniqueOrThrow({
+    where: { id: trashableVariant.id },
+  });
+  assert.equal(shelfNow.stockQuantity, shelfBefore - 1, "ق-479: and it took its stock");
 
   await page.getByTestId("till-queue-counters").click();
   await page.getByTestId("till-queue-drawer").waitFor();
-  await page.getByText("صنف محذوف من الكتالوج", { exact: false }).waitFor();
+  await page.getByText("لم يعد يُباع في الكاشير", { exact: false }).waitFor();
   await page.screenshot({ path: `${artifactsDir}/pos-offline-dead-letter.png`, fullPage: true });
   const failedRow = page
     .locator('[data-testid^="till-queue-row-"]')
@@ -513,21 +538,13 @@ try {
     "till-queue-row-",
     ""
   );
-  const trashRestore = await json(
-    `/api/merchant/stores/${store.slug}/trash/product/${trashableProduct.id}/restore`,
-    { method: "POST", headers: { cookie: trashCookie, origin: base } }
-  );
-  assert.equal(
-    trashRestore.response.status,
-    200,
-    `restore-from-trash: ${JSON.stringify(trashRestore.body)}`
-  );
+  await sellCodes(null);
   await page.getByTestId(`till-queue-retry-${failedTicketId}`).click();
   await waitCounters(page, { confirmed: 6, pending: 0 });
   assert.equal(
     await prisma.storeOrder.count({ where: { storeId: store.id, source: "pos" } }),
     6,
-    "restore-from-trash un-poisons the ticket"
+    "the product back un-poisons the ticket"
   );
   await page.getByTestId("till-queue-close").click();
   assertConsoleClean("dead-letter drill");

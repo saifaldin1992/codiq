@@ -19,6 +19,7 @@ import { HttpError } from "../../auth/auth.errors.js";
 import { RESERVATION_EXPIRY_RELEASE_REASON } from "../reservation-expiry-job.js";
 import { enqueueLowStockIfCrossed } from "../../notifications/notification-outbox.service.js";
 import { settleDigital } from "../digital-delivery.js";
+import { queueSwappedPieces } from "../returns/exchange.js";
 
 const CUSTOMER_ORDERS_KIND = "storefront.account.orders";
 
@@ -88,14 +89,21 @@ export async function customerOrder(storeId: string, customerId: string, orderId
   return order;
 }
 
+/**
+ * The orders that reserve their stock when they are made and settle it here: a checkout, a
+ * hand-entered order (ج-1) and an exchange's replacement (ق-479). A till sale takes its stock at
+ * the counter.
+ */
+const HOLDS_STOCK = ["storefront", "manual", "exchange"];
+
 export async function settleStorefrontReservations(
   tx: Prisma.TransactionClient,
   storeId: string,
   order: { id: string; source: string },
   toStatus: string
 ) {
-  // ج-1: a hand-entered order reserves its stock exactly as a checkout does.
-  if (order.source !== "storefront" && order.source !== "manual") return;
+  if (!HOLDS_STOCK.includes(order.source)) return;
+  await queueSwappedPieces(tx, storeId, order, toStatus);
   // Digital products settle by what was handed over, not by what sits on a shelf.
   const digital = await settleDigital(tx, storeId, order.id, toStatus);
   const reservations = await tx.inventoryReservation.findMany({

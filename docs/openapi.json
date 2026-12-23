@@ -6981,6 +6981,11 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 1000000000
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
                 }
               },
               "required": [

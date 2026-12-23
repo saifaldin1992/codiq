@@ -11,6 +11,7 @@
  * works but the automatic reversal no longer does — the platform owner has to
  * adjust it by hand, and the merchant deserves to know that before it costs him.
  */
+import "@/i18n/for-returns"; // first: its words
 import { useCallback, useEffect, useState } from "react";
 import { Clock3, RotateCcw } from "lucide-react";
 import { RefreshButton } from "@/components/RefreshButton";
@@ -19,6 +20,8 @@ import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { iqd, LOCALE, numberFormat as money } from "@/lib/locale";
 import { t } from "@/i18n";
+import { askApproval } from "@/components/returns/ask-approval";
+import { InspectionLink } from "@/components/returns/InspectionLink";
 import { ReturnWindowCard } from "@/components/returns/ReturnWindowCard";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -64,11 +67,18 @@ const STATUS_LABEL: Record<string, { label: string; tint: string }> = {
   },
 };
 
+const APPROVE_LABEL = {
+  refund: "returns.approveRefund",
+  exchange: "returns.approveExchange",
+} as const;
+
 export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
   const [requests, setRequests] = useState<ReturnRequest[] | null>(null);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  /** The return just approved: what happened to it, and where its pieces are. */
+  const [approved, setApproved] = useState<ReturnRequest | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rejectFor, setRejectFor] = useState<string | null>(null);
   const [note, setNote] = useState("");
@@ -102,7 +112,9 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
   }, [load]);
 
   async function decide(item: ReturnRequest, approve: boolean, why?: string) {
+    if (approve && !(await askApproval(item))) return;
     setBusyId(item.id);
+    setApproved(null);
     try {
       await dashboardApi(
         `/api/merchant/stores/${encodeURIComponent(storeSlug)}/returns/${item.id}/decision`,
@@ -112,6 +124,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
       setRejectFor(null);
       setNote("");
       setFailure(null);
+      if (approve) setApproved(item);
       await load();
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
@@ -138,6 +151,16 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
       </p>
 
       <Notice tone="danger">{failure}</Notice>
+      {approved ? (
+        <div className="space-y-2">
+          <Notice tone="success" testId="return-approved">
+            {t(`returns.done.${approved.kind}`, { number: approved.order.orderNumber })}
+          </Notice>
+          {approved.kind === "refund" ? (
+            <InspectionLink storeSlug={storeSlug} label={t("returns.inspect")} />
+          ) : null}
+        </div>
+      ) : null}
       {!requests && !failure ? (
         <LoadingLine />
       ) : null}
@@ -176,7 +199,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                       onClick={() => void decide(item, true)}
                       className="bg-codiq-accent hover:bg-codiq-accent-hover"
                     >
-                      {item.kind === "exchange" ? t("returns.approveExchange") : "وافق وأرجِع"}
+                      {t(APPROVE_LABEL[item.kind])}
                     </Button>
                     <Button
                       size="sm"

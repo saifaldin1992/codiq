@@ -178,7 +178,7 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
         </div>
       </div>
       <p className="mt-3 rounded-2xl bg-codiq-canvas px-4 py-2.5 text-[11px] leading-6 text-codiq-text-muted">
-        تشمل القائمة مرتجعات المتجر الإلكتروني؛ مرتجعات الكاشير تُعدَّل يدوياً من شاشة المخزون.
+        تشمل ما رجع من طلبات المتجر وما استُبدل منها؛ أما مرتجع الكاشير فيعود إلى الرف فوراً.
       </p>
       <Notice tone="danger" className="mt-3" testId="inventory-returns-error">{failure}</Notice>
       {rows === null && !failure ? <LoadingLine className="mt-4" /> : null}

@@ -3,11 +3,12 @@ import { useCallback, useEffect, useState } from "react";
 import { Boxes, LoaderCircle, PackageMinus, Pencil, Plus, Power, Trash2 } from "lucide-react";
 import { SwatchDot, SwatchField } from "@/components/variants/swatch";
 import { QuantityNote, QuantityNoteField } from "@/components/variants/quantity-note";
+import { StockForm, type StockChange } from "@/components/variants/stock-form";
 import { VariantField } from "@/components/variants/variant-field";
 import { VariantOptionsEditor } from "@/components/variants/options-editor";
 import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
-import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api";
+import { DashboardApiError, dashboardFetch, failureText } from "@/lib/dashboard-api";
 import { iqd } from "@/lib/locale";
 import { requireWhole } from "@/lib/whole-number";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -42,6 +43,20 @@ async function variantApi<T>(url: string, init?: RequestInit): Promise<T> {
   } catch (error) {
     const guard = error instanceof DashboardApiError && variantGuardMessages[error.code];
     throw guard ? new Error(guard) : error;
+  }
+}
+
+/** Null once saved; otherwise the reason, for the open form to show. */
+async function sendStock(variantUrl: string, change: StockChange) {
+  try {
+    await variantApi(`${variantUrl}/inventory`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(change),
+    });
+    return null;
+  } catch (error) {
+    return failureText(error);
   }
 }
 
@@ -132,45 +147,6 @@ function VariantForm({
         </Button>
       </div>
     </form>
-  );
-}
-
-function VariantInventoryForm({
-  variant,
-  busy,
-  onSave,
-}: {
-  variant: ProductVariantRecord;
-  busy: boolean;
-  onSave: (stockQuantity: number, reason: string) => void;
-}) {
-  const [quantityValue, setQuantityValue] = useState(String(variant.stockQuantity));
-  const [reason, setReason] = useState("تعديل مخزون يدوي");
-  return (
-    <div className="mt-3 grid gap-3 rounded-2xl bg-codiq-surface-sunken p-4 sm:grid-cols-[160px_1fr_auto]">
-      <VariantField
-        label="الكمية الجديدة للمتغير"
-        type="number"
-        min="0"
-        value={quantityValue}
-        onChange={(event) => setQuantityValue(event.target.value)}
-      />
-      <VariantField
-        label="سبب تعديل المخزون"
-        value={reason}
-        onChange={(event) => setReason(event.target.value)}
-      />
-      <div className="self-end">
-        <Button
-          disabled={busy}
-          type="button"
-          size="sm"
-          onClick={() => onSave(Number(quantityValue), reason)}
-        >
-          حفظ مخزون المتغير
-        </Button>
-      </div>
-    </div>
   );
 }
 
@@ -290,21 +266,17 @@ export function VariantManager({
     if (done) setEditingId(null);
   }
 
-  async function saveInventory(
-    variant: ProductVariantRecord,
-    stockQuantity: number,
-    reason: string
-  ) {
-    const done = await run(
-      () =>
-        variantApi(`${variantsUrl}/${variant.id}/inventory`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ stockQuantity, reason }),
-        }),
-      "تم تحديث مخزون المتغير."
-    );
-    if (done) setInventoryId(null);
+  /** The number is read again either way: refused, it moved since it was shown. */
+  async function saveInventory(variant: ProductVariantRecord, change: StockChange) {
+    setBusy(true);
+    const refused = await sendStock(`${variantsUrl}/${variant.id}`, change);
+    await reload();
+    setBusy(false);
+    onChanged?.();
+    if (refused) return refused;
+    setMessage("تم تحديث مخزون المتغير.");
+    setInventoryId(null);
+    return null;
   }
 
   async function toggleActive(variant: ProductVariantRecord) {
@@ -463,12 +435,10 @@ export function VariantManager({
               />
             ) : null}
             {inventoryId === variant.id ? (
-              <VariantInventoryForm
-                variant={variant}
+              <StockForm
+                seen={variant.stockQuantity}
                 busy={busy}
-                onSave={(stockQuantity, reason) =>
-                  void saveInventory(variant, stockQuantity, reason)
-                }
+                onSave={(change) => saveInventory(variant, change)}
               />
             ) : null}
           </div>
@@ -497,22 +467,16 @@ export function VariantInventoryPanel({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
-  async function save(variant: ProductVariantRecord, stockQuantity: number, reason: string) {
+  async function save(variant: ProductVariantRecord, change: StockChange) {
     setBusy(true);
-    try {
-      await variantApi(`${base}/products/${product.id}/variants/${variant.id}/inventory`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ stockQuantity, reason }),
-      });
-      setMessage("تم تحديث مخزون المتغير.");
-      setOpenId(null);
-      onChanged?.();
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "تعذر تحديث مخزون المتغير.");
-    } finally {
-      setBusy(false);
-    }
+    const variantUrl = `${base}/products/${product.id}/variants/${variant.id}`;
+    const refused = await sendStock(variantUrl, change);
+    setBusy(false);
+    onChanged?.();
+    if (refused) return refused;
+    setMessage("تم تحديث مخزون المتغير.");
+    setOpenId(null);
+    return null;
   }
   return (
     <Card className="border-codiq-danger-border">
@@ -550,10 +514,10 @@ export function VariantInventoryPanel({
             </div>
             <VariantMeta variant={variant} />
             {openId === variant.id ? (
-              <VariantInventoryForm
-                variant={variant}
+              <StockForm
+                seen={variant.stockQuantity}
                 busy={busy}
-                onSave={(stockQuantity, reason) => void save(variant, stockQuantity, reason)}
+                onSave={(change) => save(variant, change)}
               />
             ) : null}
           </div>

@@ -696,7 +696,7 @@ pnpm market:cart                               # اختبار واحد
 | `UNKNOWN_SETTING` | 422 | — | services/config.service.ts |
 | `VALIDATION_FAILED` | 422 | بعض العملاء ليسوا من عملاء هذا المتجر. | http/validate.ts، modules/customer-groups/service.ts، modules/delivery-stages/service.ts و1 غيرها |
 | `VARIANT_IN_USE` | 409 | هذا الخيار في سلال زبائن الآن — لا يمكن حذفه. أوقفه بدلاً من ذلك. | services/product-catalog.service.ts |
-| `VARIANT_NOT_FOUND` | 422 | أحد الأصناف غير موجود في هذا المتجر. | services/pos.service.ts |
+| `VARIANT_NOT_FOUND` | 422 | أحد الأصناف غير موجود في هذا المتجر. | services/pos-sold-lines.ts |
 | `VARIANT_REFERENCED_BY_ORDER` | 409 | هذا الخيار مذكور في طلبات سابقة — لا يمكن حذفه. أوقفه بدلاً من ذلك. | services/product-catalog.service.ts |
 | `VARIANT_TRASHED` | 409 | أحد أصناف هذه البيعة في سلة المحذوفات — استرجعه أولاً ثم أرجِع البيعة. | services/pos-returns.service.ts، services/return-inspection.service.ts |
 | `WALLET_NUMBER_REQUIRED` | 422 | — | services/payment-methods.service.ts |

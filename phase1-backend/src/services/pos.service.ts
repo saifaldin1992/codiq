@@ -67,10 +67,9 @@ import {
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { enqueueLowStockIfCrossed } from "../notifications/notification-outbox.service.js";
-import { AT_TILL } from "./digital-codes.js";
-import { LIVE } from "./soft-delete/constants.js";
 import { domainEvents } from "../events/domain-events.js";
 import { recordPriceDeviations } from "./pos-review-queues.service.js";
+import { soldItem, soldVariants } from "./pos-sold-lines.js";
 
 const hash = (value: string) => crypto.createHash("sha256").update(value).digest("hex");
 
@@ -159,6 +158,8 @@ interface TicketLineInput {
   variantId: string;
   quantity: number;
   unitPriceIqd: number;
+  /** What the till printed; it names the line when the product is gone (ق-479). */
+  name?: string;
 }
 
 interface PosTicketInput {
@@ -370,37 +371,7 @@ export async function ingestPosTicket(
             });
 
             // ---- validate the lines against THIS store's catalog ----
-            // Indexed dedupe, not a Set spread: this file is reachable from BOTH
-            // tsconfigs and the root one rejects iterating a Set — the same
-            // two-gate asymmetry the TOTP and password-policy work hit.
-            const variantIds = input.lines
-              .map((line) => line.variantId)
-              .filter((id, index, all) => all.indexOf(id) === index);
-            const variants = await tx.productVariant.findMany({
-              // Nothing from the trash is sold at the till (LIVE), and no codes (AT_TILL).
-              where: { id: { in: variantIds }, storeId, ...LIVE, product: { is: AT_TILL } },
-              select: {
-                id: true,
-                productId: true,
-                sku: true,
-                name: true,
-                isDefault: true,
-                priceIqd: true,
-                stockQuantity: true,
-                lowStockThreshold: true,
-                product: { select: { name: true, isActive: true } },
-              },
-            });
-            const variantById = new Map(variants.map((variant) => [variant.id, variant]));
-            for (const line of input.lines) {
-              if (!variantById.has(line.variantId)) {
-                throw new HttpError(
-                  422,
-                  "VARIANT_NOT_FOUND",
-                  "أحد الأصناف غير موجود في هذا المتجر."
-                );
-              }
-            }
+            const variantById = await soldVariants(tx, storeId, input.lines);
 
             // ---- the order: born completed, born paid, cash, no courier ----
             const order = await tx.storeOrder.create({
@@ -423,19 +394,9 @@ export async function ingestPosTicket(
                 soldAt,
                 updatedByKind: actor.kind,
                 items: {
-                  create: input.lines.map((line) => {
-                    const variant = variantById.get(line.variantId)!;
-                    return {
-                      productId: variant.productId,
-                      variantId: variant.id,
-                      sku: variant.sku,
-                      productName: variant.product.name,
-                      variantName: variant.name,
-                      quantity: line.quantity,
-                      unitPriceIqd: line.unitPriceIqd,
-                      lineTotalIqd: line.quantity * line.unitPriceIqd,
-                    };
-                  }),
+                  create: input.lines.map((line) =>
+                    soldItem(line, variantById.get(line.variantId))
+                  ),
                 },
                 // Born completed is still a HISTORY, not an absence of one: the
                 // immutable status-events trail records the birth the same way the
@@ -471,6 +432,7 @@ export async function ingestPosTicket(
             // decrement once with their sum, or the clamp math splits wrongly.
             const perVariant = new Map<string, number>();
             for (const line of input.lines) {
+              if (!variantById.has(line.variantId)) continue;
               perVariant.set(line.variantId, (perVariant.get(line.variantId) ?? 0) + line.quantity);
             }
             const orderedVariantIds = Array.from(perVariant.keys());
@@ -514,7 +476,7 @@ export async function ingestPosTicket(
               // reserved unit intact for the shopper who holds it, and record the
               // gap where the merchant will see it.
               const current = await tx.productVariant.findFirst({
-                where: { id: variantId, storeId, ...LIVE },
+                where: { id: variantId, storeId },
                 select: { stockQuantity: true },
               });
               const stockNow = current?.stockQuantity ?? 0;

@@ -2,8 +2,9 @@
  * ق-315 — an approved exchange: the delivered order and its money stay as they are, and a new
  * order goes out at no price with the same lines. It is an ordinary order from here on — `new`,
  * reserved stock, the courier, the state machine — with source `exchange`, so no report counts
- * it as a sale. Stock is checked under the variants' locks; a shelf that cannot cover it is
- * refused, and the caller's transaction (which flipped the request) rolls back with it.
+ * it as a sale. Its stock is held, taken and let go as any order's (ق-479). It is checked under
+ * the variants' locks; a shelf that cannot cover it is refused, and the caller's transaction
+ * (which flipped the request) rolls back with it.
  */
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
@@ -47,7 +48,7 @@ async function assertShelfCovers(tx: Tx, storeId: string, lines: Array<OrderLine
 }
 type OrderLine = Prisma.OrderItemGetPayload<object>;
 
-/** The replacement's stock is held like any new order's, until it ships or is cancelled. */
+/** The replacement's stock is held like any new order's, until it is delivered or cancelled. */
 async function holdStock(
   tx: Tx,
   ids: { storeId: string; orderId: string },
@@ -137,6 +138,56 @@ export async function sendExchange(
     data: { exchangeOrderId: exchange.id },
   });
   return exchange;
+}
+
+/** The replacements sent for these orders, and the ones sent for those, down to the last. */
+async function replacementsOf(tx: Tx, storeId: string, orderId: string) {
+  const found: string[] = [];
+  let asked = [orderId];
+  while (asked.length) {
+    const sent = await tx.returnRequest.findMany({
+      where: { storeId, orderId: { in: asked }, exchangeOrderId: { not: null } },
+      select: { exchangeOrderId: true },
+    });
+    asked = sent.map((row) => row.exchangeOrderId!).filter((id) => !found.includes(id));
+    found.push(...asked);
+  }
+  return found;
+}
+
+/**
+ * ق-479 — what an exchange brings back. The customer hands over the pieces he holds when their
+ * replacement reaches him, and the last ones he holds when the order is returned: they wait in
+ * «فحص المرتجعات» like any returned piece. Only pieces that left the shelf and did not come back
+ * yet, so one is never queued twice; nothing digital, which is never handed back.
+ */
+export async function queueSwappedPieces(
+  tx: Tx,
+  storeId: string,
+  order: { id: string; source: string },
+  toStatus: string
+) {
+  let root = toStatus === "returned" ? order.id : null;
+  if (toStatus === "completed" && order.source === "exchange") {
+    const request = await tx.returnRequest.findFirst({
+      where: { storeId, exchangeOrderId: order.id },
+      select: { orderId: true },
+    });
+    root = request?.orderId ?? null;
+  }
+  if (!root) return;
+  const held = [root, ...(await replacementsOf(tx, storeId, root))].filter((id) => id !== order.id);
+  if (!held.length) return;
+  await tx.inventoryReservation.updateMany({
+    where: {
+      storeId,
+      orderId: { in: held },
+      status: "consumed",
+      returnDisposition: "not_returned",
+      product: { digitalKind: null },
+    },
+    data: { returnDisposition: "pending_inspection", returnedAt: new Date() },
+  });
 }
 
 /** After commit: the replacement is a new order like any other. */

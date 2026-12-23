@@ -229,6 +229,7 @@ try {
   assert.equal(await merchant.getByTestId("return-window-days").inputValue(), "7");
   assert.match(await merchant.getByTestId("return-kind-badge").first().innerText(), /استبدال/);
   await merchant.getByRole("button", { name: "وافق وأرسل البديل" }).click();
+  await merchant.getByTestId("confirm-accept").click(); // ق-479: asked first
   await merchant.getByTestId("return-exchange-order").waitFor();
   const decided = await prisma.returnRequest.findUniqueOrThrow({ where: { id: asked.id } });
   const replacement = await prisma.storeOrder.findUniqueOrThrow({

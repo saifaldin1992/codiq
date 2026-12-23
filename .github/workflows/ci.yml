@@ -1249,6 +1249,9 @@ jobs:
       - name: Integration — ق-315 a return is an exchange or a refund, in the store's window
         run: pnpm return-exchange:test
 
+      - name: Integration — ق-479 the shelf at every step of an exchange, and a late till sale
+        run: pnpm stock-steps:test
+
       - name: Integration — ق-327 real visitors' speed, anonymous, read by the owner
         run: pnpm web-vitals:test
 
@@ -1672,6 +1675,11 @@ jobs:
       # what was typed stays when a save does not finish.
       - name: "Browser acceptance — a product's form and its pictures (ق-478)"
         run: pnpm product-form:browser
+
+      # ق-479. From a return to the shelf: asked first, then the way to the inspection; and an
+      # option's stock is never written over a sale made since it was shown.
+      - name: "Browser acceptance — a return and the shelf (ق-479)"
+        run: pnpm returns-stock:browser
 
       - name: Browser — phase 20A variants UI
         run: pnpm phase20a:browser

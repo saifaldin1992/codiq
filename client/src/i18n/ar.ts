@@ -66,6 +66,7 @@ import { arPush } from "./ar-push";
 import { arPushBroadcast } from "./ar-push-broadcast";
 import { arReelFilters } from "./ar-reel-filters";
 import { arReliability } from "./ar-reliability";
+import { arReturnQueue } from "./ar-return-queue";
 import { arReturns } from "./ar-returns";
 import { arSale } from "./ar-sale";
 import { arSecretOnce } from "./ar-secret-once";
@@ -150,6 +151,7 @@ export const ar = {
   ...arPushBroadcast,
   ...arReelFilters,
   ...arReliability,
+  ...arReturnQueue,
   ...arReturns,
   ...arSale,
   ...arSecretOnce,
