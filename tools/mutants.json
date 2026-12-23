@@ -486,6 +486,46 @@
     ]
   },
   {
+    "id": "codes-counted",
+    "why": "an order trusts the number that stands on a codes product",
+    "file": "phase1-backend/src/services/digital-codes.ts",
+    "find": "if (!lines.some((line) => line.digital_kind === \"codes\")) return lines;",
+    "replace": "if (lines.length > 0) return lines;",
+    "suites": [
+      "digital-codes:test"
+    ]
+  },
+  {
+    "id": "codes-owed-shown",
+    "why": "a paid order short of codes waits on nobody",
+    "file": "phase1-backend/src/services/digital-delivery.ts",
+    "find": "data: { codesOwed: short > 0 },",
+    "replace": "data: { codesOwed: false },",
+    "suites": [
+      "digital-codes:test"
+    ]
+  },
+  {
+    "id": "card-one-payment",
+    "why": "the second of two presses opens its own payment and cancels the order when it cannot",
+    "file": "phase1-backend/src/modules/market-payments/payments/card.ts",
+    "find": "if (!mine) return {",
+    "replace": "if (!mine && order.version < 0) return {",
+    "suites": [
+      "market:payments"
+    ]
+  },
+  {
+    "id": "cancelled-answers-no-press",
+    "why": "a press is answered with the order its gateway cancelled",
+    "file": "phase1-backend/src/modules/market-cart/checkout/place.ts",
+    "find": "if (prior?.status !== \"cancelled\" || onlyOnce) return { key, prior };",
+    "replace": "if (prior?.status !== \"never\" || onlyOnce) return { key, prior };",
+    "suites": [
+      "market:payments"
+    ]
+  },
+  {
     "id": "mail-same-key",
     "why": "a retried message arrives twice when the provider's answer was lost",
     "file": "phase1-backend/src/notifications/outbox/batch.ts",

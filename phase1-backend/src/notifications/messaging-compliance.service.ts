@@ -170,6 +170,11 @@ export function unsubscribeUrl(storeId: string, email: string): string | null {
   return publicUrl(`/unsubscribe/${unsubscribeToken(storeId, email)}`);
 }
 
+/** The same claim for the inbox's own button, which posts to it (RFC 8058). */
+export function oneClickUnsubscribeUrl(storeId: string, email: string): string | undefined {
+  return publicUrl(`/api/public/unsubscribe/${unsubscribeToken(storeId, email)}`) ?? undefined;
+}
+
 export async function isUnsubscribed(storeId: string, email: string): Promise<boolean> {
   const row = await prisma.notificationUnsubscribe.findUnique({
     where: { storeId_emailNormalized: { storeId, emailNormalized: normalizeEmail(email) } },

@@ -132,7 +132,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (574)
+## ٥. فهرس رموز الأخطاء (575)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -185,6 +185,7 @@ pnpm market:cart                               # اختبار واحد
 | `CATEGORY_IN_USE` | 409 | لا يمكن حذف تصنيف ما زالت له منتجات. انقل منتجاته إلى تصنيف آخر أو احذفها أولاً. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `CATEGORY_NAME_TAKEN` | 409 | — | services/soft-delete/soft-delete.service.ts |
 | `CATEGORY_NOT_FOUND` | 404 | التصنيف غير موجود في سلة المحذوفات. | modules/market-catalog/categories.service.ts، modules/market-catalog/merchant.service.ts، modules/market-home/content.service.ts و3 غيرها |
+| `CODES_NOT_PREORDER` | 422 | منتج الرموز لا يُباع طلباً مسبقاً؛ يُباع بعدد رموزه المتوفّرة. | services/digital-codes.ts |
 | `COLLECTION_LIMIT_REACHED` | 409 | — | services/store-collections.service.ts |
 | `COLLECTION_NOT_FOUND` | 404 | المجموعة غير موجودة. | modules/market-home/content.service.ts، modules/market-home/home.service.ts، services/store-collections.service.ts |
 | `COLLECTION_PRODUCT_NOT_FOUND` | 422 | أحد المنتجات المختارة ليس من منتجات متجرك أو حُذف. حدّث الصفحة واختر من جديد. | services/store-collections.service.ts |
@@ -370,7 +371,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_ORDER_FILTER` | 422 | — | services/orders/list-filters.ts |
 | `INVALID_ORDER_NOTE` | 400، 422 | الملاحظة حتى 1000 حرف. | services/order-lifecycle.service.ts، services/order-notes.service.ts، services/storefront/checkout.ts |
 | `INVALID_ORDER_STATUS` | 422 | الحالة المطلوبة غير مدعومة. | services/order-bulk.service.ts، services/order-lifecycle.service.ts |
-| `INVALID_ORDER_STATUS_FILTER` | 422 | حالة الطلب غير معروفة. | services/order-lifecycle.service.ts، services/orders/export-filter.ts |
+| `INVALID_ORDER_STATUS_FILTER` | 422 | حالة الطلب غير معروفة. | services/orders/status-filter.ts |
 | `INVALID_ORDER_TAG_FILTER` | 422 | طول الوسم يجب ألا يتجاوز 24 حرفاً. | services/order-lifecycle.service.ts |
 | `INVALID_ORDER_TAGS` | 422 | الوسوم يجب أن تكون قائمة نصية. | services/order-notes.service.ts |
 | `INVALID_ORDER_TRANSITION` | 422 | — | services/order-lifecycle.service.ts |
@@ -565,7 +566,7 @@ pnpm market:cart                               # اختبار واحد
 | `PUSH_ENDPOINT_REFUSED` | 422 | عنوان الإشعارات ليس من خدمة متصفّح معروفة. | modules/push-notifications/subscriptions.ts |
 | `PUSH_NOT_CONFIGURED` | 409 | الإشعارات غير مفعّلة على المنصّة بعد. | modules/push-notifications/broadcast.ts، modules/push-notifications/subscriptions.ts |
 | `PUSH_QUIET_HOURS` | 422 | — | modules/push-notifications/broadcast.ts |
-| `RATE_LIMITED` | 429 | محاولات كثيرة. حاول مرة أخرى بعد قليل. | http/routes/store-traffic.ts، services/storefront/rate-limit.ts |
+| `RATE_LIMITED` | 429 | محاولات كثيرة. حاول مرة أخرى بعد قليل. | http/routes/store-traffic.ts، modules/store-export/routes.ts، services/storefront/rate-limit.ts |
 | `RATING_WINDOW_CLOSED` | 422 | — | modules/market-orders/after-sales/shopper.ts |
 | `RECEIVED_EXCEEDS_TOTAL` | 422 | المبلغ المستلَم أكبر من مبلغ الطلب — راجع المبلغ أو الخصم. | modules/manual-orders/service.ts |
 | `REEL_CHANGED` | 409 | تغيّر هذا المقطع للتوّ — حدّث القائمة. | modules/market-reels/reels.service.ts |

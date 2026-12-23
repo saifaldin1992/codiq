@@ -7,6 +7,8 @@
  *      only a correctly SIGNED notification with the right amount pays it, once;
  *      cancelling a paid order refunds it.
  *   3. Card not paid in 30 minutes: the order is cancelled and its stock returns.
+ *   3b. ق-432: an order the gateway cancelled answers for nothing — the same press then places
+ *      a new one; two presses at once open one payment and one order, whichever comes second.
  *   4. Instalments: a term below the lender's minimum is refused; a wrong code
  *      is refused; the right code approves the plan and places the order; the
  *      plan covers the goods, the delivery fee stays cash; a return brings the
@@ -250,6 +252,19 @@ try {
     1,
     "the shopper finds his cart, not an empty one"
   );
+  // ق-432: he presses again with cash. The key is the same; the cancelled order does not answer.
+  const down = await prisma.storeOrder.findFirstOrThrow({
+    where: { storeId: store.id, id: { not: card.payload.order.id } },
+    include: { marketPayment: true },
+  });
+  assert.equal(down.status, "cancelled");
+  assert.notEqual(down.marketPayment?.status, "pending", "nothing left to pay");
+  const cash = await place(shopper.api, { paymentMethodCode: "cod" }, "card-down");
+  assert.equal(cash.status, 201, JSON.stringify(cash.payload));
+  assert.notEqual(cash.payload.order.id, down.id);
+  assert.equal((await order(cash.payload.order.id)).status, "new", "an order that stands");
+  const cashAgain = await place(shopper.api, { paymentMethodCode: "cod" }, "card-down");
+  assert.equal(cashAgain.payload.order.id, cash.payload.order.id, "pressed twice, placed once");
   assert.deepEqual(
     [(await order(card.payload.order.id)).paymentStatus, cardPayment.amountIqd],
     ["awaiting_payment", 605_000],
@@ -336,6 +351,40 @@ try {
     "his payment is his"
   );
   summary.testGateway = true;
+
+  // ── 3b. two presses at once ──────────────────────────────────────────────
+  // A gateway takes its time to answer, so both presses find the order before it has a payment.
+  cardProvider.createSession = async (input) => {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    return openSession(input);
+  };
+  for (let round = 0; round < 20; round += 1) {
+    await prisma.storefrontRateLimit.deleteMany({ where: { scope: { startsWith: "market_" } } });
+    await prisma.productVariant.updateMany({
+      where: { productId: cable.id },
+      data: { stockQuantity: 50 },
+    });
+    await fill(shopper.api, [[cable, 1]]);
+    const press = () => place(shopper.api, { paymentMethodCode: "market_card" }, `both-${round}`);
+    const both = await Promise.all([press(), press()]);
+    const seen = JSON.stringify(both.map(({ status, payload }) => [status, payload?.error]));
+    assert.ok(
+      both.every(({ status }) => status < 300),
+      `round ${round}: ${seen}`
+    );
+    const ids = new Set(both.map(({ payload }) => payload.order.id));
+    assert.equal(ids.size, 1, "one order");
+    assert.equal(new Set(both.map(({ payload }) => payload.payment.paymentId)).size, 1);
+    const standing = await order([...ids][0]);
+    assert.deepEqual([standing.status, standing.paymentStatus], ["new", "awaiting_payment"]);
+    const [opened, ...others] = await prisma.marketPayment.findMany({
+      where: { orderId: standing.id },
+    });
+    assert.deepEqual([opened.status, others.length], ["pending", 0], "and one payment");
+    assert.ok(opened.providerRef, "with its session at the gateway");
+  }
+  cardProvider.createSession = openSession;
+  summary.oncePerPress = true;
 
   // ── 3. not paid in time ──────────────────────────────────────────────────
   await fill(shopper.api, [[phone, 2]]);

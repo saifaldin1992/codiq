@@ -67,6 +67,15 @@ export const newKey = () =>
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`) + "-market-checkout";
 
+/** The cart moved, or the gateway refused and its order is cancelled: the next tap is new. */
+export const attemptIsOver = (code: string | undefined) =>
+  [
+    "PAYMENT_PROVIDER_UNAVAILABLE",
+    "CART_PRICE_CHANGED",
+    "CART_VERSION_CONFLICT",
+    "IDEMPOTENCY_KEY_REUSED",
+  ].includes(code ?? "");
+
 export function useCheckoutSummary(
   slug: string,
   selection: Selection,

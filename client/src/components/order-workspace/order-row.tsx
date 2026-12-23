@@ -80,6 +80,7 @@ function OrderSummary({ order, scope, board, view }: RowProps) {
       <div className="flex flex-wrap items-center gap-2">
         <p className="font-bold text-codiq-text">{order.orderNumber}</p>
         <StatusBadge status={order.status} />
+        {order.codesOwed ? <Badge tone="danger">{t("digital.order.codesOwed")}</Badge> : null}
         {view.shows("stage") ? <StageBadge board={board} order={order} /> : null}
         {view.shows("delivery") ? <DeliveryRecordChip record={order.deliveryRecord} /> : null}
       </div>

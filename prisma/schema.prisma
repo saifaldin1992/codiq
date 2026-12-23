@@ -1181,6 +1181,9 @@ model StoreOrder {
 
   digitalCodes      DigitalCode[]
   digitalDeliveries DigitalDelivery[]
+  /// ق-432: paid for and still owed codes. Its index is partial (WHERE codes_owed) and lives only
+  /// in migration 20261231995000 — Prisma cannot express a partial index.
+  codesOwed         Boolean           @default(false) @map("codes_owed")
 
   @@unique([storeId, orderNumber])
   @@unique([id, storeId])

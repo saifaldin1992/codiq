@@ -10,6 +10,7 @@
 import { dbForStore } from "../../db/tenant-router.js";
 import { ORDER_STATUSES } from "../../services/order-lifecycle.service.js";
 import { orderExportFilter } from "../../services/orders/export-filter.js";
+import { CODES_OWED, owedCodes } from "../../services/orders/status-filter.js";
 import { deliveryStageChoice } from "../delivery-stages/service.js";
 
 const COURIER_FACET_LIMIT = 50;
@@ -17,12 +18,14 @@ const COURIER_FACET_LIMIT = 50;
 export async function orderStatusCounts(storeId: string, query: Record<string, unknown>) {
   const filter = await orderExportFilter(storeId, { ...query, status: undefined });
   const db = await dbForStore(storeId);
-  const [groups, couriers, stages] = await Promise.all([
+  const [groups, owed, couriers, stages] = await Promise.all([
     db.storeOrder.groupBy({
       by: ["status"],
       where: { storeId, ...filter },
       _count: { _all: true },
     }),
+    // ق-432: one more part of «بحاجة لإجراء», beside the statuses.
+    db.storeOrder.count({ where: { AND: [{ storeId, ...filter }, owedCodes] } }),
     db.storeOrder.findMany({
       where: { storeId, courierName: { not: null } },
       distinct: ["courierName"],
@@ -37,6 +40,7 @@ export async function orderStatusCounts(storeId: string, query: Record<string, u
     number
   >;
   for (const group of groups) counts[group.status] = group._count._all;
+  counts[CODES_OWED] = owed;
   return {
     counts,
     total: groups.reduce((sum, group) => sum + group._count._all, 0),

@@ -19,7 +19,7 @@ export const CARD_WINDOW_MS = 30 * 60 * 1000;
 
 /**
  * Right after a card order is placed: a session with the gateway. A gateway that refuses cancels
- * the order.
+ * the order. Two presses at once open one payment, and both answer with it (ق-432).
  */
 export async function openCardSession(
   order: { id: string; storeId: string; totalIqd: number; orderNumber: string; version: number },
@@ -28,36 +28,42 @@ export async function openCardSession(
   const gateway = cardGateway();
   if (!gateway)
     throw new HttpError(422, "PAYMENT_METHOD_NOT_SUPPORTED", "الدفع الإلكترونيّ غير متاح الآن.");
-  const existing = await prisma.marketPayment.findUnique({
-    where: { orderId: order.id },
-    select: { id: true, status: true },
-  });
-  if (existing) return { paymentId: existing.id, redirectUrl: `/market/pay/${existing.id}` };
+  // One row per order, written before the gateway is asked: whoever writes it asks.
   const id = randomUUID();
+  const { count: mine } = await prisma.marketPayment.createMany({
+    data: {
+      id,
+      shopperId,
+      storeId: order.storeId,
+      orderId: order.id,
+      method: "card",
+      provider: gateway.id,
+      status: "pending",
+      amountIqd: order.totalIqd,
+      expiresAt: new Date(Date.now() + CARD_WINDOW_MS),
+    },
+    skipDuplicates: true,
+  });
+  const { id: paymentId } = await prisma.marketPayment.findUniqueOrThrow({
+    where: { orderId: order.id },
+    select: { id: true },
+  });
+  if (!mine) return { paymentId, redirectUrl: `/market/pay/${paymentId}` };
   try {
     const session = await gateway.createSession({
       paymentId: id,
       amountIqd: order.totalIqd,
       description: `طلب ${order.orderNumber}`,
     });
-    await prisma.marketPayment.create({
-      data: {
-        id,
-        shopperId,
-        storeId: order.storeId,
-        orderId: order.id,
-        method: "card",
-        provider: gateway.id,
-        providerRef: session.providerRef,
-        status: "pending",
-        amountIqd: order.totalIqd,
-        expiresAt: new Date(Date.now() + CARD_WINDOW_MS),
-      },
+    await prisma.marketPayment.update({
+      where: { id },
+      data: { providerRef: session.providerRef },
     });
     await event(id, "session_opened", { amountIqd: order.totalIqd });
     return { paymentId: id, redirectUrl: session.redirectUrl };
   } catch (error) {
     logger.warn("payments.session_failed", { orderId: order.id, reason: (error as Error).message });
+    await prisma.marketPayment.update({ where: { id }, data: { status: "cancelled" } });
     await cancelUnpaidOrder(order, order.id, "تعذّر فتح جلسة الدفع الإلكترونيّ.");
     throw new HttpError(
       502,

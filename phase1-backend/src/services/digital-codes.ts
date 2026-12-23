@@ -38,6 +38,16 @@ export function refuseOptionOnDigital(product: { digitalKind: string | null }) {
     );
 }
 
+/** Codes are sold from the codes there are, never ahead of them (ق-432). */
+export function refusePreorderOfCodes(isPreorder: boolean, digitalKind: string | null) {
+  if (isPreorder && digitalKind === "codes")
+    throw new HttpError(
+      422,
+      "CODES_NOT_PREORDER",
+      "منتج الرموز لا يُباع طلباً مسبقاً؛ يُباع بعدد رموزه المتوفّرة."
+    );
+}
+
 export async function codesOpen(client: Tx): Promise<boolean> {
   return (await resolveSetting("digital.codes_enabled", {}, client)).value === true;
 }
@@ -106,10 +116,10 @@ export async function takeCodes(
 /** Writes the stock its codes say; `free` is what is left after every order that waits. */
 export async function syncCodeStock(tx: Tx, storeId: string, productId: string, reason: string) {
   const variant = await lockCodeStock(tx, storeId, productId);
-  if (!variant) return { free: 0 };
+  if (!variant) return { stock: 0, free: 0 };
   const { stock, free } = await codeCounts(tx, storeId, productId);
   const delta = stock - variant.stock_quantity;
-  if (delta === 0) return { free };
+  if (delta === 0) return { stock, free };
   const row = await tx.productVariant.update({
     where: { id: variant.id },
     data: { stockQuantity: stock },
@@ -130,5 +140,31 @@ export async function syncCodeStock(tx: Tx, storeId: string, productId: string, 
       stockQuantity: stock,
       lowStockThreshold: row.lowStockThreshold,
     });
-  return { free };
+  return { stock, free };
+}
+
+type Ordered = {
+  product_id: string;
+  digital_kind: string | null;
+  stock_quantity: number;
+  is_preorder: boolean;
+};
+
+/**
+ * The lines an order has just locked, with their codes counted (ق-432): whatever number stands on
+ * a codes product, an order takes a code that exists and that no other order waits for — so it is
+ * never sold ahead of its stock either. The shop, the market and an order by hand all pass here.
+ */
+export async function withCodesCounted<T extends Ordered>(tx: Tx, storeId: string, lines: T[]) {
+  if (!lines.some((line) => line.digital_kind === "codes")) return lines;
+  await refuseWhileCodesClosed(tx);
+  const counted: T[] = [];
+  for (const line of lines) {
+    if (line.digital_kind !== "codes") counted.push(line);
+    else {
+      const { stock } = await syncCodeStock(tx, storeId, line.product_id, "digital_codes_only");
+      counted.push({ ...line, stock_quantity: stock, is_preorder: false });
+    }
+  }
+  return counted;
 }

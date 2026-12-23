@@ -33,7 +33,7 @@ export async function placeMarketOrder(
     instalmentPaymentId?: string | null;
     instalmentCode?: string | null;
   },
-  idempotencyKey: unknown,
+  pressKey: unknown,
   options: { paidByPartner?: boolean } = {}
 ) {
   // No order before the address is confirmed: the phone alone proves nothing now.
@@ -68,7 +68,12 @@ export async function placeMarketOrder(
   );
 
   // A repeated tap with the same key is the same order, whatever the cart now holds.
-  const prior = await priorSucceededCheckout(store.id, customerId, idempotencyKey);
+  const { key: idempotencyKey, prior } = await attemptUnder(
+    store.id,
+    customerId,
+    pressKey,
+    options.paidByPartner
+  );
   // A card order's lost answer carried its payment link: the replay carries it again.
   if (prior) return { replayed: true, order: prior, ...(await cardLink(prior)) };
 
@@ -248,11 +253,30 @@ const lostRace = (error: unknown) =>
     ? RACE_CODES.has(error.code)
     : (error as { code?: unknown } | null)?.code === "P2002";
 
+/**
+ * The key this press works under, and the order it already placed. An order that was cancelled
+ * answers for nothing any more (ق-432): its key then means the attempt after it — one key again,
+ * so a double tap of that attempt is still one order. A partner's payment is for one order only.
+ */
+async function attemptUnder(
+  storeId: string,
+  customerId: string,
+  pressKey: unknown,
+  onlyOnce = false
+) {
+  let key = pressKey;
+  for (;;) {
+    const prior = await priorSucceededCheckout(storeId, customerId, key);
+    if (prior?.status !== "cancelled" || onlyOnce) return { key, prior };
+    key = `after-cancelled:${prior.id}`;
+  }
+}
+
 /** The other tap's order, given a second to commit. */
 async function winnerOfRace(storeId: string, customerId: string, idempotencyKey: unknown) {
   for (let attempt = 0; attempt < 10; attempt += 1) {
     const won = await priorSucceededCheckout(storeId, customerId, idempotencyKey);
-    if (won) return won;
+    if (won) return won.status === "cancelled" ? null : won;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   return null;

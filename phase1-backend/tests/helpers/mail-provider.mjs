@@ -4,6 +4,7 @@
  *
  *   up       takes the message and answers
  *   down     answers 503 and takes nothing
+ *   busy     answers 429 and says when to come back (`comeBackIn`, seconds)
  *   cut      takes the message, then drops the connection before answering
  *   refuse   says this one message is not valid (422)
  */
@@ -17,11 +18,17 @@ export async function startMailProvider() {
     request.on("data", (chunk) => chunks.push(chunk));
     request.on("end", () => {
       provider.requests += 1;
-      const answer = (status, body) => {
-        response.writeHead(status, { "content-type": "application/json" });
+      const answer = (status, body, headers = {}) => {
+        response.writeHead(status, { "content-type": "application/json", ...headers });
         response.end(JSON.stringify(body));
       };
       if (provider.mode === "down") return answer(503, { name: "service_unavailable" });
+      if (provider.mode === "busy")
+        return answer(
+          429,
+          { name: "rate_limit_exceeded" },
+          { "retry-after": String(provider.comeBackIn) }
+        );
       if (provider.mode === "refuse") return answer(422, { name: "validation_error" });
       const body = Buffer.concat(chunks).toString("utf8");
       const key = request.headers["idempotency-key"];

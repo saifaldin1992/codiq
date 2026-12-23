@@ -1,7 +1,7 @@
 /**
  * إتمام الشراء — for ONE store: delivery or pick-up, address, payment, coupon, note, and the
- * total the store's own checkout will charge. The idempotency key lives for the page, so a
- * double tap or a retry after a dropped connection is the same order, never two.
+ * total the store's own checkout will charge. The idempotency key lives for the attempt: a double
+ * tap, or a retry after a dropped connection, is the same order.
  */
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
@@ -11,7 +11,7 @@ import { refreshCart } from "../market-cart";
 import { iqd } from "../market-products";
 import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
 import type { CheckoutAddress as Address } from "../market-types";
-import { newKey, useCheckoutSummary } from "../use-checkout-summary";
+import { attemptIsOver, newKey, useCheckoutSummary } from "../use-checkout-summary";
 import { InstalmentChooser, type InstalmentPlan } from "../components/InstalmentChooser";
 import { PartnerPayButton, type PartnerLink } from "./MarketPartnerPages";
 import { DeliveryWindow } from "@/components/storefront/delivery-window";
@@ -92,7 +92,7 @@ export function MarketCheckoutPage() {
       }>(`/api/market/checkout/${encodeURIComponent(slug)}`, {
         method: "POST",
         headers: { "idempotency-key": key },
-        // Only a coupon the summary accepted travels: a refused one stays on screen as an explanation, never blocks the order.
+        // Only a coupon the summary accepted travels; a refused one stays on screen, explained.
         body: JSON.stringify({
           addressId: summary.digitalOnly ? undefined : addressId,
           fulfilment,
@@ -115,12 +115,7 @@ export function MarketCheckoutPage() {
     } catch (error) {
       const code = (error as { code?: string }).code;
       setFailure((error as Error).message);
-      // The cart moved under the shopper: show him the corrected numbers and let the next tap be a new attempt.
-      if (
-        code === "CART_PRICE_CHANGED" ||
-        code === "CART_VERSION_CONFLICT" ||
-        code === "IDEMPOTENCY_KEY_REUSED"
-      ) {
+      if (attemptIsOver(code)) {
         setKey(newKey());
         await refreshCart();
         await load();

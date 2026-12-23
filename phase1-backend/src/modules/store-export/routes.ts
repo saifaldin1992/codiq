@@ -1,8 +1,8 @@
 /**
  * Ideas study ح-6 — the store's full copy, one download. The OWNER only: the file carries every
  * customer's phone and the whole ledger, more than any one staff permission was ever granted, so
- * no combination of permissions stands in for owning the store. Throttled: each download reads
- * the whole store.
+ * no combination of permissions stands in for owning the store. Two copies a day: each one reads
+ * the whole store. A copy that was not made is not one of them.
  */
 import type { Express, Request } from "express";
 import { HttpError } from "../../auth/auth.errors.js";
@@ -13,6 +13,11 @@ import { largeUpload, sendFile, uploadedRoute } from "../../http/large-uploads.j
 import { copyTurn, fullStoreExport } from "../../services/export/full-export.js";
 import { RESTORE_UPLOAD_BYTES, restoreStoreCopy } from "../../services/export/restore.js";
 import { withWorkFile } from "../../services/work/files.js";
+import {
+  clearStorefrontRateLimit,
+  countStorefrontAttempt,
+  refundStorefrontRateLimit,
+} from "../../services/storefront/rate-limit.js";
 import {
   asyncRoute,
   authenticatedUpload,
@@ -31,15 +36,36 @@ async function requireOwner(request: Request) {
   return store;
 }
 
+const COPIES_A_DAY = 2;
+
+/** One of the day's two copies; a copy that fails is given back. */
+async function oneOfToday<Made>(storeId: string, make: () => Promise<Made>): Promise<Made> {
+  const copies = { scope: "store_full_export", rawKey: storeId };
+  const nth = await countStorefrontAttempt({ ...copies, windowMs: 24 * 60 * 60 * 1000 });
+  if (nth > COPIES_A_DAY)
+    throw new HttpError(
+      429,
+      "RATE_LIMITED",
+      "نزّلت نسختين كاملتين خلال ٢٤ ساعة. يمكنك تنزيل نسخة جديدة بعدها."
+    );
+  try {
+    return await make();
+  } catch (error) {
+    await (nth > 1 ? refundStorefrontRateLimit(copies) : clearStorefrontRateLimit(copies));
+    throw error;
+  }
+}
+
 export function registerStoreExportRoutes(app: Express) {
   app.get(
     "/merchant/stores/:storeSlug/export/full.zip",
     asyncRoute(async (request, response) => {
       const store = await requireOwner(request);
       await assertCapabilityAvailable("data.csv", store);
-      await limitUpload("store_full_export", store.id);
       await withWorkFile(async (path) => {
-        await copyTurn(() => fullStoreExport(store.id, path, [savedRepliesSheet]));
+        await oneOfToday(store.id, () =>
+          copyTurn(() => fullStoreExport(store.id, path, [savedRepliesSheet]))
+        );
         const day = new Date().toISOString().slice(0, 10);
         response.setHeader("Content-Type", "application/zip");
         response.setHeader("Cache-Control", "private, no-store");

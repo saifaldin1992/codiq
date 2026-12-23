@@ -10,8 +10,9 @@
 import type { Prisma } from "@prisma/client";
 import { fieldLabel } from "../field-labels.js";
 import { HttpError } from "../../auth/auth.errors.js";
-import { ORDER_STATUSES, orderTagFilter } from "../order-lifecycle.service.js";
+import { orderTagFilter } from "../order-lifecycle.service.js";
 import { orderAttributeFilter, orderSearchFilter } from "./list-filters.js";
+import { orderStatusFilter } from "./status-filter.js";
 
 function exportDate(value: unknown, field: string): Date | undefined {
   if (value === undefined || value === "") return undefined;
@@ -23,29 +24,17 @@ function exportDate(value: unknown, field: string): Date | undefined {
   return parsed;
 }
 
-function exportStatuses(value: unknown): string[] | undefined {
-  if (value === undefined || value === "") return undefined;
-  const list = typeof value === "string" ? value.split(",").map((part) => part.trim()) : [];
-  if (
-    !list.length ||
-    list.some((status) => !(ORDER_STATUSES as readonly string[]).includes(status))
-  )
-    throw new HttpError(422, "INVALID_ORDER_STATUS_FILTER", "حالة الطلب غير معروفة.");
-  return list;
-}
-
 export async function orderExportFilter(
   storeId: string,
   query: Record<string, unknown>
 ): Promise<Prisma.StoreOrderWhereInput> {
   const from = exportDate(query.from, "from");
   const to = exportDate(query.to, "to");
-  const statuses = exportStatuses(query.status);
   const q = typeof query.q === "string" && query.q.trim() ? query.q.trim() : undefined;
   const tag =
     typeof query.tag === "string" && query.tag.trim() ? orderTagFilter(query.tag) : undefined;
   return {
-    ...(statuses ? { status: { in: statuses } } : {}),
+    ...orderStatusFilter(query.status),
     ...(from || to
       ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } }
       : {}),

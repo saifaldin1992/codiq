@@ -2,8 +2,9 @@
  * ق-427 — how long a message is tried, and how one attempt ends.
  *
  * Tried for A DAY from its first attempt: at once, then after 30 seconds, doubling up to a quarter
- * of an hour. A day is also how long the provider remembers the key that keeps one message from
- * arriving twice, so nothing is tried by itself after it. What still has not gone out waits for
+ * of an hour — or later, when the provider says when to come back. A day is also how long the
+ * provider remembers the key that keeps one message from arriving twice, so nothing is tried by
+ * itself after it. What still has not gone out waits for
  * the owner's «أعد الإرسال» (`modules/platform-mail`).
  */
 import type { NotificationOutbox, Prisma } from "@prisma/client";
@@ -48,11 +49,12 @@ export async function failAttempt(
   claimToken: string,
   now: Date,
   result: OutboxBatchResult,
-  failure: { outcome: string; final?: boolean }
+  failure: { outcome: string; final?: boolean; retryAfterMs?: number }
 ) {
   const attemptCount = row.attemptCount + 1;
   const firstAttemptAt = row.firstAttemptAt ?? now;
-  const nextAttemptAt = new Date(now.valueOf() + retryDelaySeconds(attemptCount) * 1000);
+  const wait = Math.max(retryDelaySeconds(attemptCount) * 1000, failure.retryAfterMs ?? 0);
+  const nextAttemptAt = new Date(now.valueOf() + wait);
   if (failure.final || dayIsOver(firstAttemptAt, nextAttemptAt))
     return giveUp({ id: row.id, attemptCount }, claimToken, result, failure);
   await settle(row.id, claimToken, {

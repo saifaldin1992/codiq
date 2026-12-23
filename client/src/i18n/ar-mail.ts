@@ -9,6 +9,7 @@ export const arMailEvents: Record<string, string> = {
   "order.status_changed": "تغيير حالة طلب",
   "order.courier_dispatched": "مندوبك في الطريق",
   "order.digital_delivered": "مشتريات رقميّة جاهزة",
+  "order.codes_owed": "طلب مدفوع تنقصه رموز",
   low_stock: "مخزون منخفض",
   "cart.abandoned": "استرداد سلة متروكة",
   "stock.back_in_stock": "منتج عاد للتوفّر",

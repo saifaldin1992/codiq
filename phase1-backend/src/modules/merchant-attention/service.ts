@@ -3,7 +3,7 @@
  * shows as dots in the menu and as «يحتاج متابعة» in the top bar. Each number is the same rule
  * as the screen it points to, so a dot never promises what the screen does not show:
  *
- *   orders   — «بحاجة لإجراء»: new and processing orders
+ *   orders   — «بحاجة لإجراء»: new and processing orders, and paid ones still owed codes (ق-432)
  *   returns  — return requests still «requested»
  *   tickets  — support tickets on the store's turn (open, or in progress after the shopper wrote)
  *   messages — customer conversations with something unread by the store
@@ -13,9 +13,9 @@
  */
 import type { PermissionCode } from "../../auth/staff-permissions.js";
 import { dbForStore } from "../../db/tenant-router.js";
+import { needsAction } from "../../services/orders/status-filter.js";
 import { unreadCount } from "../messaging/access.js";
 
-const ACTION_NEEDED = ["new", "processing"];
 const STORE_TURN = ["open", "in_progress"];
 
 type Attention = Partial<Record<"orders" | "returns" | "tickets" | "messages", number>>;
@@ -27,7 +27,7 @@ export async function storeAttention(
   const db = await dbForStore(storeId);
   const seesOrders = permissions.has("orders.view");
   const [orders, returns, tickets, messages] = await Promise.all([
-    seesOrders ? db.storeOrder.count({ where: { storeId, status: { in: ACTION_NEEDED } } }) : null,
+    seesOrders ? db.storeOrder.count({ where: { storeId, ...needsAction } }) : null,
     seesOrders ? db.returnRequest.count({ where: { storeId, status: "requested" } }) : null,
     seesOrders ? db.supportTicket.count({ where: { storeId, status: { in: STORE_TURN } } }) : null,
     permissions.has("messages.reply") ? unreadCount({ side: "store", storeId }) : null,

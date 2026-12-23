@@ -14,7 +14,7 @@ import { turns } from "../work/gate.js";
 import { CATALOG_SHEETS } from "./catalog-sheets.js";
 import { exportCategoriesCsv, exportCouponsCsv } from "./catalog-extras.js";
 import { CUSTOMER_SHEETS } from "./customer-sheets.js";
-import { exportImages } from "./images.js";
+import { exportImages, type LeftOut } from "./images.js";
 import { ORDER_SHEETS } from "./order-sheets.js";
 import { exportSettingsJson } from "./settings-copy.js";
 import { writeSheet, type CopySheet } from "./sheet-walk.js";
@@ -43,7 +43,22 @@ const FIRST: [file: string, about: string][] = [
   ["settings.json", "إعدادات المتجر: الواجهة والنصوص والفاتورة والولاء ومدد الطلبات والإرجاع"],
 ];
 
-function readMe(store: { name: string }, at: Date, sheets: CopySheet[], omitted: number) {
+const WHY: Record<LeftOut["why"], string> = {
+  size: "لم يتّسع لها حجم النسخة",
+  missing: "لم تُوجد في التخزين",
+};
+
+/** Every picture that is not in the copy, by name. */
+const leftOutLines = (leftOut: LeftOut[]) =>
+  leftOut.length === 0
+    ? []
+    : [
+        "",
+        `صور لم تدخل النسخة (${leftOut.length}):`,
+        ...leftOut.map(({ what, why }) => `- ${what}: ${WHY[why]}`),
+      ];
+
+function readMe(store: { name: string }, at: Date, sheets: CopySheet[], leftOut: LeftOut[]) {
   const files = [...FIRST, ...sheets.map(({ file, about }) => [file, about] as const)];
   const width = Math.max(...files.map(([file]) => file.length)) + 2;
   return [
@@ -58,7 +73,7 @@ function readMe(store: { name: string }, at: Date, sheets: CopySheet[], omitted:
     "",
     "وليس في النسخة: كلمات السرّ ومفاتيح الربط، والمحادثات، والوصفات الطبّيّة، والرموز الرقميّة،",
     "ومقاطع الفيديو. تجدها في لوحة متجرك.",
-    ...(omitted ? ["", `${omitted} صورة لم تدخل النسخة لأنّ حجمها تجاوز الحدّ أو لم تُقرأ.`] : []),
+    ...leftOutLines(leftOut),
     "",
   ].join("\r\n");
 }
@@ -88,8 +103,8 @@ export async function fullStoreExport(
       await zip.add("settings.json", await exportSettingsJson(store.id));
       for (const sheet of sheets)
         await zip.rows(sheet.file, (write) => writeSheet(sheet, store.id, write));
-      const { omitted } = await exportImages(store.id, zip);
-      const text = `\uFEFF${readMe(store, at, sheets, omitted)}`;
+      const { leftOut } = await exportImages(store.id, zip);
+      const text = `\uFEFF${readMe(store, at, sheets, leftOut)}`;
       await zip.add("README.txt", Buffer.from(text, "utf8"));
     },
     at

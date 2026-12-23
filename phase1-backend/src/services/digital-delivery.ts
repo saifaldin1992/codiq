@@ -10,7 +10,8 @@
  * The order is locked first and then the product's stock (ق-426), so two hand-overs of one order
  * hand it over once and two orders never share a code; the database holds both as unique. Codes
  * go oldest first. A line short of codes is handed what there is; the rest follows the next time
- * it is called, after the merchant uploads more.
+ * it is called, after the merchant uploads more. Until then the order says it is owed (ق-432): it
+ * stands in «بحاجة لإجراء» and the merchant is told once.
  *
  * The buyer is told by mail with a LINK to his order, never the codes: a code is money, and the
  * outbox row and the mail provider's logs would otherwise hold it for as long as they keep mail.
@@ -91,11 +92,13 @@ export async function deliverOwed(tx: Tx, storeId: string, orderId: string): Pro
   const order = await lockedOrderStatus(tx, storeId, orderId);
   if (!order || order.closed) return 0;
   let handed = 0;
+  let short = 0;
   for (const { item, product, owed } of await owedLines(tx, storeId, orderId)) {
     const isCode = product.digitalKind === "codes";
     const things = isCode
       ? await takeCodes(tx, { storeId, orderId }, product.id, owed)
       : [{ id: null, payload: product.digitalContent as string }];
+    short += owed - things.length;
     if (things.length === 0) continue;
     await tx.digitalDelivery.createMany({
       data: things.map((thing, index) => ({
@@ -112,7 +115,39 @@ export async function deliverOwed(tx: Tx, storeId: string, orderId: string): Pro
     handed += things.length;
   }
   if (handed > 0) await mailBuyer(tx, storeId, orderId);
+  const told = await tx.storeOrder.updateMany({
+    where: { id: orderId, storeId, codesOwed: short === 0 },
+    data: { codesOwed: short > 0 },
+  });
+  if (short > 0 && told.count === 1) await mailMerchant(tx, storeId, orderId, short);
   return handed;
+}
+
+async function mailMerchant(tx: Tx, storeId: string, orderId: string, short: number) {
+  const { orderNumber, store } = await tx.storeOrder.findFirstOrThrow({
+    where: { id: orderId, storeId },
+    select: {
+      orderNumber: true,
+      store: { select: { name: true, merchant: { select: { email: true } } } },
+    },
+  });
+  await tx.notificationOutbox.create({
+    data: {
+      storeId,
+      eventType: "order.codes_owed",
+      orderId,
+      recipientKind: "merchant",
+      channel: "email",
+      recipient: store.merchant.email,
+      payload: {
+        orderNumber,
+        storeName: store.name,
+        short,
+        path: `/merchant/dashboard/orders/${orderId}`,
+      },
+    },
+  });
+  signalOutboxWork();
 }
 
 async function mailBuyer(tx: Tx, storeId: string, orderId: string) {

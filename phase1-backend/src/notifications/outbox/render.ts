@@ -136,6 +136,16 @@ export function renderMessage(row: {
         `دفعتَ طلبك ${String(payload.orderNumber ?? "")} من ${storeName}، وما اشتريته جاهز.` +
         linkLine("افتحه من صفحة الطلب:", payload.path),
     };
+  // ق-432: paid for, and short of codes — the merchant uploads them and presses «سلّم».
+  if (row.eventType === "order.codes_owed")
+    return {
+      subject: `الطلب ${String(payload.orderNumber ?? "")} مدفوع وتنقصه رموز`,
+      body:
+        `استلم ${storeName} ثمن الطلب ${String(payload.orderNumber ?? "")}، ` +
+        `وبقي للزبون ${String(payload.short ?? "")} من الرموز لأنّ المتوفّر لا يكفي. ` +
+        "ارفع رموزاً للمنتج ثمّ سلّمها من صفحة الطلب." +
+        linkLine("افتح الطلب:", payload.path),
+    };
   // Phase 20B-2: abandoned-cart recovery message (customers with email only).
   if (row.eventType === "cart.abandoned") {
     const couponCode =

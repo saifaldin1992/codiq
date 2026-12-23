@@ -14,6 +14,7 @@ export class FakeNotificationProvider implements NotificationProvider {
     subject?: string;
     body: string;
     replyTo?: string;
+    unsubscribe?: string;
   }> = [];
   failNext = 0;
   failAlways = false;
@@ -37,6 +38,7 @@ export class FakeNotificationProvider implements NotificationProvider {
       subject: message.subject,
       body: message.body,
       replyTo: message.replyTo,
+      unsubscribe: message.unsubscribe,
     });
     return { ok: true, outcome: "fake_sent" };
   }

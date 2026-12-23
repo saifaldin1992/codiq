@@ -164,9 +164,23 @@ try {
   await page.waitForFunction(() => /السلة|تمت الإضافة/.test(document.body.innerText));
   await page.goto(`${base}/market/checkout/${store.slug}`);
   await page.getByTestId("market-checkout-pay-card").check();
+  // ق-432: the gateway refused and the order was cancelled — the next press is a new attempt.
+  const keys = [];
+  await page.route(`**/api/market/checkout/${store.slug}`, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    keys.push(route.request().headers()["idempotency-key"]);
+    if (keys.length > 1) return route.continue();
+    await route.fulfill({
+      status: 502,
+      json: { error: { code: "PAYMENT_PROVIDER_UNAVAILABLE", message: "تعذّر الوصول إلى البوابة" } },
+    });
+  });
+  await page.getByTestId("market-checkout-place").click();
+  await page.getByText("تعذّر الوصول إلى البوابة").waitFor();
   await page.getByTestId("market-checkout-place").click();
   await page.getByTestId("market-pay-test-gateway").waitFor();
   assert.match(page.url(), /\/market\/pay\//);
+  assert.equal(new Set(keys).size, 2, "each attempt has its own key");
   assert.match(await page.getByTestId("market-pay-amount").innerText(), /٦٠٥/);
   await page.getByTestId("market-pay-decline").click();
   await page.getByTestId("market-pay-status").filter({ hasText: "فشل الدفع" }).waitFor();

@@ -207,7 +207,9 @@ try {
       "trial.ending": "operational",
       "order.courier_dispatched": "operational",
       "order.created": "operational",
-      "order.digital_delivered": "operational", // ر-1: the buyer's codes are ready
+      "order.digital_delivered": "operational",
+      // ق-432: the merchant's own paid order waits for codes.
+      "order.codes_owed": "operational", // ر-1: the buyer's codes are ready
       "order.status_changed": "operational",
       // PR-1: the account-recovery link. Operational beyond argument — it is
       // about something the recipient did seconds ago, and no unsubscribe may
@@ -292,6 +294,8 @@ try {
   );
 
   const linkToken = marketingBody.split(`${PUBLIC_BASE}/unsubscribe/`)[1].split(/\s/)[0];
+  const button = marketing.provider.sent[0].unsubscribe;
+  assert.ok(button?.startsWith(`${PUBLIC_BASE}/api/public/unsubscribe/`), "and the inbox's button");
   const decoded = compliance.verifyUnsubscribeToken(linkToken);
   // The link hides the address it unsubscribes: sealed, not merely signed.
   assert.ok(linkToken.startsWith("u2."), "the current link format is the sealed one");
@@ -376,7 +380,16 @@ try {
     "GET must not mutate — a pre-fetching mail client cannot unsubscribe anyone"
   );
 
-  const acted = await request(`/public/unsubscribe/${token}`, { method: "POST" });
+  // The inbox's own button: a form post with no session and no origin; opened, it is our page.
+  const address = `${base}/public/unsubscribe/${button.split("/").at(-1)}`;
+  const opened = await fetch(address, { headers: { accept: "text/html" }, redirect: "manual" });
+  assert.equal(opened.status, 303);
+  assert.match(opened.headers.get("location"), /^\/unsubscribe\/u2\./);
+  const acted = await fetch(address, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: "List-Unsubscribe=One-Click",
+  }).then(async (answer) => ({ status: answer.status, payload: await answer.json() }));
   assert.equal(acted.status, 200, JSON.stringify(acted.payload));
   assert.equal(acted.payload.unsubscribed, true);
   assert.equal(await prisma.notificationUnsubscribe.count(), 1);

@@ -57,6 +57,7 @@ export type Order = OrderReceived & {
   courierName: string | null;
   trackingNumber: string | null;
   deliveryStage?: string | null; // ع-1: the stage beside the status (list rows)
+  codesOwed?: boolean; // ق-432: paid for and still owed codes
   deliveryRecord?: DeliveryRecord | null; // ج-12: the phone's record at this store's door
   reliability?: ReliabilityRecord | null; // ق-365: across the platform, top plan only
   handedOverAt: string | null;
@@ -170,7 +171,8 @@ export type DetailMode = { kind: "detail"; orderId: string; backPath: string };
 
 export type Mode = ListMode | DetailMode;
 
-export const ACTION_NEEDED_STATUSES: readonly OrderStatus[] = ["new", "processing"];
+/** «codes-owed» (ق-432): paid for and still owed codes, whatever its status is. */
+export const ACTION_NEEDED_STATUSES: readonly string[] = ["new", "processing", "codes-owed"];
 
 export const statuses: Record<OrderStatus, { label: string; className: string }> = {
   new: { label: "جديدة", className: "bg-codiq-accent-soft text-codiq-accent-hover" },

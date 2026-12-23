@@ -7,6 +7,7 @@
  */
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
+import { refusePreorderOfCodes } from "../../services/digital-codes.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import {
   cursorDate,
@@ -131,7 +132,7 @@ export async function marketProductFieldsPage(
 async function loadOwn(storeId: string, productId: string) {
   const row = await prisma.product.findFirst({
     where: { id: productId, storeId, deletedAt: null },
-    select: FIELDS_SELECT,
+    select: { ...FIELDS_SELECT, digitalKind: true },
   });
   if (!row) throw new HttpError(404, "PRODUCT_NOT_FOUND", "المنتج غير موجود في هذا المتجر.");
   return row;
@@ -143,6 +144,7 @@ export async function updateProductMarketFields(
   input: ProductMarketFieldsInput
 ) {
   const current = await loadOwn(storeId, productId);
+  refusePreorderOfCodes(input.isPreorder, current.digitalKind);
   await assertMarketCategory(input.marketCategoryId);
   if (input.compareAtPriceIqd !== null && input.compareAtPriceIqd <= current.priceIqd) {
     throw new HttpError(

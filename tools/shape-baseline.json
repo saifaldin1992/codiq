@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 273,
+  "longLines": 271,
   "oversizeFiles": 78,
   "longFunctions": 401
  },
@@ -538,7 +538,7 @@
   },
   "phase1-backend/src/services/order-lifecycle.service.ts": {
    "longLines": 4,
-   "oversize": 255,
+   "oversize": 249,
    "longFunctions": 3
   },
   "phase1-backend/src/services/order-print.service.ts": {
@@ -1282,8 +1282,8 @@
    "longFunctions": 1
   },
   "client/src/market/pages/MarketCheckoutPage.tsx": {
-   "longLines": 3,
-   "oversize": 190,
+   "longLines": 1,
+   "oversize": 185,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketHelpPages.tsx": {

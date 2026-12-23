@@ -9,6 +9,7 @@ import dns from "node:dns/promises";
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 import { demoModeFromEnv } from "../config.js";
+import { comeBack, unsubscribeHeaders } from "./mail-headers.js";
 
 export interface EmailMessage {
   to: string;
@@ -24,6 +25,8 @@ export interface EmailMessage {
    * without sending it again, however the first answer was lost.
    */
   key?: string;
+  /** Marketing only: the address that stops it, for the inbox's own button. */
+  unsubscribe?: string;
 }
 
 export interface SmsMessage {
@@ -37,6 +40,8 @@ export interface ProviderResult {
   outcome: string;
   /** The provider refused the message itself (an address that does not exist): no retry helps. */
   final?: boolean;
+  /** The provider said when to come back (ق-427). */
+  retryAfterMs?: number;
 }
 
 export interface NotificationProvider {
@@ -192,6 +197,7 @@ export class HttpEmailProvider implements NotificationProvider {
           subject: message.subject,
           text: message.body,
           ...(message.replyTo ? { reply_to: [message.replyTo] } : {}),
+          ...(message.unsubscribe ? { headers: unsubscribeHeaders(message.unsubscribe) } : {}),
         }),
         signal: AbortSignal.timeout(20_000),
       });
@@ -210,7 +216,7 @@ export class HttpEmailProvider implements NotificationProvider {
         return { ok: true, outcome: "http_accepted_before" };
       const outcome = `http_failed:${response.status}:${name}`;
       const final = response.status === 422 && name !== "invalid_from_address";
-      return { ok: false, outcome, ...(final ? { final } : {}) };
+      return { ok: false, outcome, ...(final ? { final } : {}), ...comeBack(response) };
     } catch (error) {
       const code = error instanceof Error ? error.name : "HTTP_ERROR";
       return { ok: false, outcome: `http_failed:${code}` };
@@ -347,12 +353,11 @@ export class SmtpEmailProvider implements NotificationProvider {
         text: message.body,
         ...(message.replyTo ? { replyTo: message.replyTo } : {}),
         // SMTP itself has no such key: an inbox knows a repeat by its Message-ID.
-        ...(message.key
-          ? {
-              messageId: `<${message.key}@codiq>`,
-              headers: { "Resend-Idempotency-Key": message.key },
-            }
-          : {}),
+        ...(message.key ? { messageId: `<${message.key}@codiq>` } : {}),
+        headers: {
+          ...(message.key ? { "Resend-Idempotency-Key": message.key } : {}),
+          ...unsubscribeHeaders(message.unsubscribe),
+        },
       });
       return { ok: true, outcome: "smtp_accepted" };
     } catch (error) {

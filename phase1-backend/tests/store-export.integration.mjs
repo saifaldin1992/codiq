@@ -13,6 +13,9 @@
  *   7. ق-429: the copy is whole — delivery rates, collections, costs, bundles, addresses, order
  *      history, the team and the rest are inside, each with its rows — and the delivery rates and
  *      the collections come back with a restore.
+ *   9. A picture the copy cannot hold is judged by its row, before it is read; it and one that is
+ *      no longer stored are passed over, and the read-me names both.
+ *  10. Two copies a day; a copy that failed is not one of them.
  *   8. ق-428: nothing of a copy is left on the server's disk once its request ends.
  *
  * Run: pnpm store-export:test
@@ -22,6 +25,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { CopyObjectCommand } from "@aws-sdk/client-s3";
 import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
 import { startTestApi } from "./helpers/json-app.mjs";
 import { cookieBrowser } from "./helpers/cookie-browser.mjs";
@@ -36,6 +40,7 @@ const { prisma, server, base, request } = await startTestApi(
 );
 const clearLimits = () => prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
 const { writeZip } = await import("../src/services/export/zip.ts");
+const { exportImages } = await import("../src/services/export/images.ts");
 const scratch = mkdtempSync(path.join(tmpdir(), "store-export-"));
 // A temporary directory of this run alone: what is left in it is what this run left.
 process.env.TMPDIR = scratch;
@@ -72,8 +77,8 @@ const restore = (slug, token, bytes, dryRun) =>
     "application/zip"
   );
 
-async function download(slug, token) {
-  await clearLimits();
+async function download(slug, token, { fresh = true } = {}) {
+  if (fresh) await clearLimits();
   const response = await fetch(`${base}/merchant/stores/${slug}/export/full.zip`, {
     headers: { authorization: `Bearer ${token}` },
   });
@@ -532,6 +537,56 @@ try {
   assert.ok([403, 404].includes(asStranger.status), String(asStranger.status));
   const strangerRestore = await restore(a.slug, b.token, zip.bytes, true);
   assert.ok([403, 404].includes(strangerRestore.status), String(strangerRestore.status));
+
+  // ---------- 9. what the copy could not take is named ----------
+  const [kept] = await prisma.productImage.findMany({ where: { productId: product.id } });
+  const like = { storeId: a.id, productId: product.id, contentType: "image/webp" };
+  await prisma.productImage.createMany({
+    data: [
+      { ...like, objectKey: `${kept.objectKey}-gone`, byteSize: 10, sortOrder: 5 },
+      { ...like, objectKey: `${kept.objectKey}-large`, byteSize: 5 * 1024 * 1024, sortOrder: 6 },
+    ],
+  });
+  await bucket.s3.send(
+    new CopyObjectCommand({
+      Bucket: bucket.bucket,
+      Key: `${kept.objectKey}-large`,
+      CopySource: `${bucket.bucket}/${kept.objectKey}`,
+    })
+  );
+  const second = await download(a.slug, a.token);
+  assert.equal(second.status, 200, second.bytes.toString().slice(0, 300));
+  writeFileSync(path.join(dir, "second.zip"), second.bytes);
+  const inSecond = (name) =>
+    execFileSync("unzip", ["-p", "second.zip", name], { cwd: dir }).toString("utf8");
+  assert.ok(inSecond("README.txt").includes("صور لم تدخل النسخة (1):"));
+  assert.ok(inSecond("README.txt").includes(`- المنتج ${sku}، الصورة 2: لم تُوجد في التخزين`));
+  assert.equal(inSecond("images.csv").trim().split("\r\n").length, 3, "the two that are there");
+  const put = [];
+  const { leftOut } = await exportImages(
+    a.id,
+    { add: async (name) => void put.push(name) },
+    1024 * 1024 // less than the row says, though the picture itself is a few bytes
+  );
+  assert.deepEqual(leftOut, [
+    { what: `المنتج ${sku}، الصورة 2`, why: "missing" },
+    { what: `المنتج ${sku}، الصورة 3`, why: "size" },
+  ]);
+  assert.ok(put.includes("images/1.webp") && !put.includes("images/2.webp"), put.join());
+  assert.ok(!read("README.txt").includes("صور لم تدخل"), "a whole copy has no such list");
+
+  // ---------- 10. two a day, and a failed one is given back ----------
+  const again2 = await download(a.slug, a.token, { fresh: false });
+  assert.equal(again2.status, 200, "10: the day's second copy");
+  const third = await download(a.slug, a.token, { fresh: false });
+  assert.equal(third.status, 429, "10: not a third");
+  assert.match(third.bytes.toString(), /نسختين كاملتين/);
+  bucket.stop();
+  assert.ok((await download(a.slug, a.token)).status >= 500, "10: no bucket, no copy");
+  await prisma.productImage.deleteMany({ where: { storeId: a.id } });
+  await prisma.storeBanner.deleteMany({ where: { storeId: a.id } });
+  for (const expected of [200, 200, 429])
+    assert.equal((await download(a.slug, a.token, { fresh: false })).status, expected, "10");
 
   // ---------- 8. nothing left on the disk ----------
   assert.deepEqual(onDisk(), [], "every copy's file is gone");

@@ -33,6 +33,7 @@ import { restockPosReturn } from "./pos-returns.service.js";
 import { announceOrderTransition } from "./order-transition-events.js";
 import { legacyOrderCursor } from "./orders/legacy-order-cursor.js";
 import { returnReasonFor } from "./orders/return-reason.js";
+import { orderStatusFilter } from "./orders/status-filter.js";
 export { announceOrderTransition };
 
 import {
@@ -241,10 +242,6 @@ export async function listStoreOrders(
 ) {
   const limit = parseListLimit(query.limit);
   const cursor = await orderCursor(MERCHANT_ORDERS_KIND, query.cursor);
-  const status =
-    query.status === undefined || query.status === ""
-      ? undefined
-      : orderStatus(query.status, "INVALID_ORDER_STATUS_FILTER");
   const from = parseDate(query.from, "from");
   const to = parseDate(query.to, "to");
   // MD-1 review fix: the internal-tag filter is a SERVER filter. Filtering the 25-row page in
@@ -255,7 +252,7 @@ export async function listStoreOrders(
     typeof query.tag === "string" && query.tag.trim() ? orderTagFilter(query.tag) : undefined;
   const where: Prisma.StoreOrderWhereInput = {
     storeId,
-    ...(status ? { status } : {}),
+    ...orderStatusFilter(query.status),
     ...(from || to
       ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } }
       : {}),
@@ -283,6 +280,7 @@ export async function listStoreOrders(
         createdAt: true,
         statusUpdatedAt: true,
         deliveryStage: true, // ع-1: the badge beside the status
+        codesOwed: true,
         internalTags: {
           select: { tag: true },
           orderBy: [{ position: "asc" }, { createdAt: "asc" }],
@@ -620,10 +618,6 @@ export async function transitionOrderStatus(
 export async function listPlatformOrders(query: Record<string, unknown>) {
   const limit = parseListLimit(query.limit);
   const cursor = await orderCursor(PLATFORM_ORDERS_KIND, query.cursor);
-  const status =
-    query.status === undefined || query.status === ""
-      ? undefined
-      : orderStatus(query.status, "INVALID_ORDER_STATUS_FILTER");
   const from = parseDate(query.from, "from");
   const to = parseDate(query.to, "to");
   const q = typeof query.q === "string" && query.q.trim() ? query.q.trim() : undefined;
@@ -634,7 +628,7 @@ export async function listPlatformOrders(query: Record<string, unknown>) {
   // PG-6: the same widening as the merchant list, cross-tenant by design —
   // `searchPlatformOrders` is a separate engine method with no storeId to omit.
   const where: Prisma.StoreOrderWhereInput = {
-    ...(status ? { status } : {}),
+    ...orderStatusFilter(query.status),
     ...(from || to
       ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } }
       : {}),

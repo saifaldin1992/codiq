@@ -8,6 +8,10 @@
  *   4. two hand-overs of one order at once hand it over once; two orders at once get a code each;
  *   5. a code promised to a waiting order is not removed, and the kind does not change under one;
  *   6. an order short of codes does not complete; a returned one adds nothing to stock;
+ *   6b. ق-432: an order takes only codes that exist, whatever number stands on the product: from the
+ *      shop, the market's own checkout and by hand; the last two codes go one to each of two orders;
+ *   6c. an order paid for and short of codes stands in «بحاجة لإجراء» whatever its status is, its
+ *      merchant is told once, and it leaves when the codes are handed over;
  *   7. an order that has received its codes does not lose its reservation to the clock, and one
  *      that lost it does not take a code another order waits for.
  *
@@ -206,6 +210,105 @@ try {
   await walk(waiting, "completed");
   assert.equal((await received(waiting)).length, 3);
   assert.equal(await stock(), 1, "the one code inside the order still open");
+
+  // 6b. what is ordered exists.
+  const written = await makeProduct("WRITTEN", "بطاقة ألعاب");
+  assert.equal((await call(written.digital, "PUT", { kind: "codes" })).status, 200);
+  assert.equal((await upload(["WRITTEN-1"], written)).payload.added, 1);
+  const writeStock = (quantity) =>
+    prisma.productVariant.update({
+      where: { id: written.variant.id },
+      data: { stockQuantity: quantity },
+    });
+  const orderOf = async (n, quantity) => {
+    const who = await buyer.shopper(n);
+    await buyer.add(who, written.product.id, written.variant.id, quantity);
+    return who;
+  };
+  const byPhone = (key, quantity) =>
+    call("/manual-orders", "POST", {
+      idempotencyKey: `${testId}-${key}-by-hand`,
+      customer: { fullName: "زبون بالهاتف", phone: `0770${String(Date.now()).slice(-7)}` },
+      address: { governorate: "بغداد", city: "الكرادة", line1: "شارع ٦٢" },
+      items: [{ variantId: written.variant.id, quantity }],
+    });
+  await writeStock(5);
+  const greedy = await orderOf(20, 3);
+  refused(await buyer.pay(greedy), 422, "INSUFFICIENT_AVAILABLE_STOCK", "three of one code");
+  await writeStock(5);
+  refused(await byPhone("three", 3), 422, "MANUAL_ORDER_LINES_REFUSED", "nor by hand");
+  await prisma.product.update({ where: { id: written.product.id }, data: { isPreorder: true } });
+  refused(await buyer.pay(greedy), 422, "INSUFFICIENT_AVAILABLE_STOCK", "nor ahead of the codes");
+  await prisma.product.update({ where: { id: written.product.id }, data: { isPreorder: false } });
+  const ahead = await call(`/market-catalog/products/${written.product.id}`, "PUT", {
+    marketCategoryId: null,
+    compareAtPriceIqd: null,
+    condition: "new",
+    tags: [],
+    specs: [],
+    isPreorder: true,
+    preorderReleaseOn: null,
+    preorderShipsBy: null,
+    maxPerOrder: null,
+  });
+  refused(ahead, 422, "CODES_NOT_PREORDER", "a codes product is not a pre-order");
+  assert.equal((await upload(["WRITTEN-2"], written)).payload.added, 1);
+  await writeStock(5);
+  const two = [await orderOf(21, 1), await orderOf(22, 1), await orderOf(23, 1)];
+  const placed = await Promise.all(two.map((who) => buyer.pay(who)));
+  const made = placed.filter((answer) => answer.status === 201);
+  assert.equal(made.length, 2, "two codes, two orders — the third is refused");
+  const theirs = made.map((answer) => answer.payload.order.id);
+  await Promise.all(theirs.map(deliver));
+  assert.deepEqual(
+    (await Promise.all(theirs.map(received))).flat().sort(),
+    ["WRITTEN-1", "WRITTEN-2"],
+    "a code each"
+  );
+
+  // 6c. paid for and short.
+  assert.equal((await upload(["OWED-1"], written)).payload.added, 1);
+  const paidShort = await orderOf(24, 1);
+  const paid = await buyer.pay(paidShort);
+  assert.equal(paid.status, 201, JSON.stringify(paid.payload));
+  const shortId = paid.payload.order.id;
+  await prisma.digitalCode.deleteMany({
+    where: { productId: written.product.id, status: "available" },
+  });
+  await walk(shortId, "processing", "preparation");
+  const toAct = async () => (await call("/attention", "GET")).payload.counts.orders;
+  const owedList = async () =>
+    (await call("/orders?status=codes-owed", "GET")).payload.orders.map((row) => row.id);
+  const tabs = async () => (await call("/order-status-counts", "GET")).payload.counts["codes-owed"];
+  const exported = async () => {
+    const query = "status=new,processing,codes-owed";
+    const url = `${base}${store}/orders/export.csv?${query}`;
+    return (await fetch(url, { headers: { authorization: `Bearer ${token}` } })).text();
+  };
+  const shortNumber = paid.payload.order.orderNumber;
+  const before = await toAct();
+  assert.equal((await deliver(shortId)).payload.delivered, 0);
+  assert.equal((await deliver(shortId)).payload.delivered, 0);
+  assert.equal(await toAct(), before + 1, "it waits on the merchant though it is being prepared");
+  assert.deepEqual([await owedList(), await tabs()], [[shortId], 1]);
+  assert.ok((await exported()).includes(shortNumber), "in the exported list too");
+  const told = await prisma.notificationOutbox.findMany({
+    where: { storeId, eventType: "order.codes_owed" },
+  });
+  assert.deepEqual(
+    told.map((mail) => [mail.orderId, mail.recipientKind, mail.payload.short]),
+    [[shortId, "merchant", 1]],
+    "told once"
+  );
+  assert.equal((await upload(["OWED-2"], written)).payload.added, 1);
+  assert.equal((await deliver(shortId)).payload.delivered, 1);
+  assert.deepEqual([await toAct(), await owedList(), await tabs()], [before, [], 0]);
+  refused(
+    await call("/orders?status=anything", "GET"),
+    422,
+    "INVALID_ORDER_STATUS_FILTER",
+    "an unknown status"
+  );
 
   // 7. the reservation clock.
   const { releaseExpiredReservations } = await import("../src/services/reservation-expiry-job.ts");

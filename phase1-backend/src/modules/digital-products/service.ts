@@ -19,6 +19,7 @@ import {
   codesOpen,
   lockCodeStock,
   openCode,
+  refusePreorderOfCodes,
   refuseWhileCodesClosed,
   sealCode,
   syncCodeStock,
@@ -36,6 +37,7 @@ async function ownProduct(db: Prisma.TransactionClient, storeId: string, product
       tags: true,
       digitalKind: true,
       digitalContent: true,
+      isPreorder: true,
       variants: { where: { deletedAt: null }, select: { id: true, isDefault: true } },
     },
   });
@@ -108,6 +110,7 @@ export async function setDigital(
     const product = await ownProduct(tx, storeId, productId);
     const changes = input.kind !== product.digitalKind;
     if (changes) await changeKind(tx, storeId, product.id, input.kind);
+    refusePreorderOfCodes(product.isPreorder, input.kind);
     if (input.kind && product.variants.length > 1)
       throw new HttpError(
         422,

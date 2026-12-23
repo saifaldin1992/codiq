@@ -3,6 +3,7 @@
  *
  *   1. the provider is down for an hour: every message arrives when it is back, once each;
  *   2. the provider takes a message and its answer is lost: the next try does not send a second;
+ *   2b. a provider that says when to come back is not asked before;
  *   3. a message is tried for 24 hours from its first attempt, then waits for the owner;
  *   4. an address the provider refuses is tried once; a link that no longer opens is not sent;
  *   5. «رسائل لم تصل»: the list, one again, all again, who may press, and the line in the log;
@@ -112,6 +113,18 @@ try {
   assert.deepEqual([arrived("same"), arrived("moved")], [1, 1], "2: one message, one arrival");
   assert.equal((await read(same)).status, "sent");
   assert.equal((await read(moved)).status, "sent", "2: taken before is sent, whatever it says now");
+
+  // 2b ─ «come back in an hour»
+  const busy = await queue("busy");
+  provider.mode = "busy";
+  provider.comeBackIn = 3600;
+  const asked = provider.requests;
+  await work(0, 55 * MINUTE);
+  assert.equal(provider.requests - asked, 1, "2b: asked once in the hour it named");
+  assert.equal((await read(busy)).lastOutcome, "http_failed:429:rate_limit_exceeded");
+  provider.mode = "up";
+  await work(HOUR, HOUR + MINUTE);
+  assert.equal(arrived("busy"), 1);
 
   // 3 ─ a day, and no more
   const day = await queue("day");

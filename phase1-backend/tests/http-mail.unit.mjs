@@ -109,6 +109,18 @@ assert.deepEqual(
   ["support@example.com"],
   "ق-184: the reply address travels as an array"
 );
+// ق-427 — a marketing message carries the inbox's own «unsubscribe» button; any other does not.
+assert.ok(!("headers" in received.at(-1).body), "an order's mail has no such button");
+await provider.sendEmail({
+  to: "owner@example.com",
+  subject: "فحص",
+  body: "نص",
+  unsubscribe: "https://codiq.test/api/public/unsubscribe/t",
+});
+assert.deepEqual(received.at(-1).body.headers, {
+  "List-Unsubscribe": "<https://codiq.test/api/public/unsubscribe/t>",
+  "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+});
 summary.replyTo = "reply_to sent as an array, and omitted entirely when absent";
 
 // ============================================================

@@ -15,6 +15,7 @@ import {
   MARKETING_RECIPIENT_DAILY_CAP,
   marketingDailyCap,
   marketingSentToday,
+  oneClickUnsubscribeUrl,
   unsubscribeUrl,
 } from "../messaging-compliance.service.js";
 import { dayIsOver, failAttempt, giveUp, linkExpired, settle } from "./attempts.js";
@@ -154,6 +155,7 @@ async function processClaimedRow(
   // Everything below runs BEFORE the provider is touched, so a message that
   // must not go out never reaches it.
   const message = renderMessage(await withStockForecast(row));
+  let unsubscribe: string | undefined;
   const kind = await notificationKind(row.eventType);
   // PR-1: `storeId` is nullable now, and every gate below this line is
   // per-store. A storeless message has no store whose cap could apply and no
@@ -307,6 +309,7 @@ async function processClaimedRow(
       result.deadLettered += 1;
       return;
     }
+    unsubscribe = oneClickUnsubscribeUrl(row.storeId, row.recipient);
     message.body +=
       `\n\n———\nلا ترغب بهذه التذكيرات؟ ألغِ اشتراكك بضغطة: ${optOut}` +
       `\nهذا يوقف الرسائل التسويقية من هذا المتجر فقط — وتبقى إشعارات طلباتك تصلك.`;
@@ -351,6 +354,7 @@ async function processClaimedRow(
             subject: message.subject,
             body: message.body,
             replyTo: await replyToFor(row),
+            unsubscribe,
             key: row.id, // ق-427: one message, however many times it is tried
           });
   } catch (error) {

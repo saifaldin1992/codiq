@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
+import { askDelete } from "@/components/ui/confirm-dialog";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as number } from "@/lib/locale";
 import { TextAreaField } from "@/components/ui/field";
@@ -74,12 +75,14 @@ function useDigital(base: string, productId: string) {
       await reload();
       return t("digital.added", { added: result.added, skipped: result.skipped });
     });
-  const removeCode = (codeId: string) =>
-    run(async () => {
-      await dashboardApi(`${url}/codes/${codeId}`, { method: "DELETE" });
+  const removeCode = async ({ id, code }: Digital["latestCodes"][number]) => {
+    if (!(await askDelete(t("digital.removeAsk", { code })))) return;
+    await run(async () => {
+      await dashboardApi(`${url}/codes/${id}`, { method: "DELETE" });
       await reload();
       return null;
     });
+  };
   return { digital, message, busy, save, addCodes, removeCode };
 }
 
@@ -128,7 +131,8 @@ function CodesStock({ panel }: { panel: ReturnType<typeof useDigital> }) {
                   type="button"
                   disabled={busy}
                   className="text-codiq-danger"
-                  onClick={() => void panel.removeCode(code.id)}
+                  data-testid={`digital-remove-${code.code}`}
+                  onClick={() => void panel.removeCode(code)}
                 >
                   {t("digital.remove")}
                 </Button>

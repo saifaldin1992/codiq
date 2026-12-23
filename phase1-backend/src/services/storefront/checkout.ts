@@ -38,6 +38,7 @@ import {
 } from "./shared.js";
 import { addressOrDigitalContact, checkoutDeliveryRate } from "./addresses.js";
 import { requestedLoyaltyPoints } from "./loyalty-request.js";
+import { withCodesCounted } from "../digital-codes.js";
 import { cartBundleDiscounts } from "../bundles/cart-discounts.js";
 
 /**
@@ -397,14 +398,11 @@ export async function checkout(storeId: string, customerId: string, input: Check
             // JOIN locks the variant AND its parent product together (FOR UPDATE OF v, p)
             // so the parent's is_active is a lock-fresh read — a concurrent deactivation
             // either waits for this checkout or forces a serialization retry that sees it.
-            // Phase 20B-1: requires_prescription rides this SAME lock query (the only
-            // checkout read the prescription feature adds).
             // PG-2: the `deleted_at IS NULL` predicates below are REDUNDANT with the
             // `*_deleted_implies_inactive` CHECK constraints — a trashed row can never
             // be is_active — and they are written out anyway so the protection is
             // VISIBLE where it is used instead of implicit two files away. A missing
-            // row here lands in the same 422 PRODUCT_UNAVAILABLE as a deactivated one,
-            // which is exactly what a shopper checking out mid-delete must see.
+            // row here lands in the same 422 PRODUCT_UNAVAILABLE as a deactivated one.
             const variantIds = [...cart.items.map((item) => item.variantId)].sort();
             // Marketplace M8a: `price_iqd` here is the LIVE price (codiq_live_price): the list
             // price, or an approved hourly deal's while its hour runs. A cart priced during
@@ -428,10 +426,11 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 price_iqd: number;
                 max_per_order: number | null;
                 is_preorder: boolean;
+                digital_kind: string | null;
                 tags: string[];
               }>
             >(Prisma.sql`
-      SELECT v.id, v.product_id, v.sku, v.name, v.is_default, p.name AS product_name, v.is_active AS variant_active, p.is_active AS product_active, p.requires_prescription, v.stock_quantity, codiq_live_price(v.product_id, v.price_iqd, now()) AS price_iqd, p.max_per_order, p.is_preorder, p.tags
+      SELECT v.id, v.product_id, v.sku, v.name, v.is_default, p.name AS product_name, v.is_active AS variant_active, p.is_active AS product_active, p.requires_prescription, v.stock_quantity, codiq_live_price(v.product_id, v.price_iqd, now()) AS price_iqd, p.max_per_order, p.is_preorder, p.digital_kind, p.tags
       FROM product_variants v
       JOIN products p ON p.id = v.product_id AND p.store_id = v.store_id
       WHERE v.store_id = ${storeId}::uuid
@@ -440,7 +439,8 @@ export async function checkout(storeId: string, customerId: string, input: Check
       ORDER BY v.product_id ASC, v.id ASC
       FOR UPDATE OF v, p
     `);
-            const variants = lockedVariants.map((variant) => ({
+            const counted = await withCodesCounted(tx, storeId, lockedVariants); // ق-432
+            const variants = counted.map((variant) => ({
               id: variant.id,
               productId: variant.product_id,
               sku: variant.sku,

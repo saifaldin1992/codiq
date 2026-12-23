@@ -15,6 +15,7 @@ export const arDigital = {
   "digital.added": "أُضيف {added}، وتُخطّي {skipped} (فارغ أو مكرّر).",
   "digital.latest": "أحدث الرموز غير المبيعة",
   "digital.remove": "احذف",
+  "digital.removeAsk": "حذف الرمز {code}؟ لا يرجع بعد حذفه.",
   "digital.failed": "تعذّر الحفظ.",
   "digital.received": "مشترياتك الرقميّة",
   "digital.receivedHint": "احفظها في مكان آمن؛ الرمز يُستعمل مرّة واحدة.",
@@ -22,6 +23,7 @@ export const arDigital = {
   "digital.copied": "نُسخ",
   "digital.order.title": "المنتجات الرقميّة في هذا الطلب",
   "digital.order.owed": "بانتظار التسليم: {count}",
+  "digital.order.codesOwed": "تنقصه رموز",
   "digital.order.done": "سُلِّم كلّ شيء.",
   "digital.order.deliver": "استلمتُ المبلغ — سلّم الآن",
   "digital.order.deliverHint":

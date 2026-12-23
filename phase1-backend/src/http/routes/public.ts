@@ -182,7 +182,8 @@ export function registerPublicRoutes(app: Express) {
    *
    * GET describes; POST acts. A mail client that pre-fetches links must not be
    * able to unsubscribe someone who never clicked, and a GET that mutates is
-   * exactly that bug.
+   * exactly that bug. The inbox's own button posts here too (List-Unsubscribe, RFC 8058), and a
+   * mail app that opens the address instead is shown the page.
    */
   app.get(
     "/public/unsubscribe/:token",
@@ -193,7 +194,10 @@ export function registerPublicRoutes(app: Express) {
         limit: 60,
         windowMs: 10 * 60 * 1000,
       });
-      const { storeId, emailNormalized } = verifyUnsubscribeToken(request.params.token);
+      const { token } = request.params;
+      const { storeId, emailNormalized } = verifyUnsubscribeToken(token);
+      if (request.accepts(["json", "html"]) === "html")
+        return response.redirect(303, `/unsubscribe/${encodeURIComponent(token!)}`);
       // The page shows the address the token was minted for: nobody else's copy.
       response.setHeader("cache-control", "private, no-store");
       const [store, existing] = await Promise.all([

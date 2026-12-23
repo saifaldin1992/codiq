@@ -328,6 +328,16 @@ try {
   assert.equal(await prisma.digitalCode.count({ where: { productId: croppedProduct.id } }), 2);
   await digitalPanel.scrollIntoViewIfNeeded();
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-digital-codes.png` });
+  // ق-432: a code is deleted only after a yes.
+  const codesLeft = () => prisma.digitalCode.count({ where: { productId: croppedProduct.id } });
+  await digitalPanel.getByTestId("digital-remove-GIFT-1").click();
+  await merchantPage.getByTestId("confirm-dialog").getByText("GIFT-1").waitFor();
+  await merchantPage.getByTestId("confirm-cancel").click();
+  assert.equal(await codesLeft(), 2, "a no deletes nothing");
+  await digitalPanel.getByTestId("digital-remove-GIFT-1").click();
+  await merchantPage.getByTestId("confirm-accept").click();
+  await digitalPanel.getByTestId("digital-remove-GIFT-1").waitFor({ state: "detached" });
+  assert.equal(await codesLeft(), 1);
   await closeCodes(prisma);
 
   // ج-9: the merchant's own words after an order, written in «واجهة المتجر».
