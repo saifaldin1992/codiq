@@ -16,6 +16,8 @@ import { TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { LOCALE } from "@/lib/locale";
+import { type Report, runReported } from "@/lib/run-reported";
+import { useTyped } from "@/lib/use-typed";
 
 type CampaignRow = {
   id: string;
@@ -236,18 +238,19 @@ function CampaignEditor({
   onBack,
 }: {
   id: string;
-  report: { ok: (text: string) => void; fail: (text: string) => void };
+  report: Report;
   onBack: () => void;
 }) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [slot, setSlot] = useState({ title: "", startsAt: "", endsAt: "" });
-  const [days, setDays] = useState<{ day: string; title: string; note: string }[]>([]);
+  const [days, setDays] = useTyped(
+    (detail?.days ?? []).map(({ day, title, note }) => ({ day, title, note: note ?? "" }))
+  );
   const load = useCallback(async () => {
     try {
       const body = await call<Detail>(`/api/platform/market/campaigns/${id}`);
       setDetail(body);
-      setDays(body.days.map((day) => ({ day: day.day, title: day.title, note: day.note ?? "" })));
       const dealsUrl = `/api/platform/market/campaigns/${id}/deals?status=pending`;
       setDeals(await fetchAllPages<Deal>(dealsUrl, "deals")); // ت-٤: every page, not the first
     } catch (error) {
@@ -257,15 +260,8 @@ function CampaignEditor({
   useEffect(() => {
     void load();
   }, [load]);
-  async function run(action: () => Promise<unknown>, text: string) {
-    try {
-      await action();
-      report.ok(text);
-      await load();
-    } catch (error) {
-      report.fail((error as Error).message);
-    }
-  }
+  const run = (action: () => Promise<unknown>, done: string) =>
+    runReported(report, load, action, done);
   if (!detail) return <LoadingSkeleton />;
   const c = detail.campaign;
   const body = (patch: Partial<typeof c>) =>
@@ -437,7 +433,7 @@ function CampaignEditor({
                     }),
                   }),
                 "أُضيفت الساعة."
-              ).then(() => setSlot({ title: "", startsAt: "", endsAt: "" }))
+              ).then((done) => done && setSlot({ title: "", startsAt: "", endsAt: "" }))
             }
             data-testid="slot-add"
           >

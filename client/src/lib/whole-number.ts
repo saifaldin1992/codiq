@@ -41,6 +41,12 @@ export function wholeNumber(text: string): number | null {
   return Number.isSafeInteger(value) ? value : null;
 }
 
+/** A point on the map: a number with its fraction, in either digits; null for anything else. */
+export function decimalNumber(text: string): number | null {
+  const ascii = toAsciiDigits(text).trim().replace("\u066b", ".");
+  return /^-?\d+\.?\d*$/.test(ascii) ? Number(ascii) : null;
+}
+
 /** As `wholeNumber`, for a form that refuses to send rather than send a 0 nobody typed. */
 export function requireWhole(text: string, field: string): number {
   const value = wholeNumber(text);

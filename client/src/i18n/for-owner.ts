@@ -3,6 +3,7 @@ import { addWords } from "./index";
 import "./for-dashboard";
 import { arIdentity } from "./ar-identity";
 import { arMarketContent } from "./ar-market-content";
+import { arOwnerForms } from "./ar-owner-forms";
 import { arOwnerPlans } from "./ar-owner-plans";
 import { arPlatformBrands } from "./ar-platform-brands";
 import { arPlatformCustomers } from "./ar-platform-customers";
@@ -13,6 +14,7 @@ import { arVitals } from "./ar-vitals";
 addWords(
   arIdentity,
   arMarketContent,
+  arOwnerForms,
   arOwnerPlans,
   arPlatformBrands,
   arPlatformCustomers,

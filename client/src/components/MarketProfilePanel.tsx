@@ -4,6 +4,7 @@
  * facts the directory shows (type, place, map point, pick-up, hours, cover),
  * and his reputation exactly as shoppers see it.
  */
+import "@/i18n/for-market-profile";
 import { useCallback, useEffect, useState } from "react";
 import {
   BadgeCheck,
@@ -21,7 +22,9 @@ import { dashboardCall as call } from "@/lib/dashboard-api";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { type Draft, draftOf, profileBody } from "./market-profile-draft";
 import type { Profile, Day } from "./market-profile-types";
+import { WEEKDAYS } from "@/market/market-types";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -30,7 +33,6 @@ type Geography = {
   governorates: { key: string; name: string; districts: { id: number; name: string }[] }[];
 };
 
-const WEEKDAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 const STATUS: Record<Profile["listing"]["status"], { label: string; tone: string }> = {
   unlisted: {
     label: "غير معروض في السوق",
@@ -53,28 +55,6 @@ const STATUS: Record<Profile["listing"]["status"], { label: string; tone: string
     tone: "bg-codiq-danger-soft text-codiq-danger",
   },
 };
-
-type Draft = {
-  businessType: string;
-  governorateKey: string;
-  districtId: string;
-  latitude: string;
-  longitude: string;
-  pickupEnabled: boolean;
-  hours: Day[];
-};
-
-function draftOf(profile: Profile["profile"]): Draft {
-  return {
-    businessType: profile.businessType ?? "",
-    governorateKey: profile.governorateKey ?? "",
-    districtId: profile.districtId ? String(profile.districtId) : "",
-    latitude: profile.latitude?.toString() ?? "",
-    longitude: profile.longitude?.toString() ?? "",
-    pickupEnabled: profile.pickupEnabled,
-    hours: profile.openingHours,
-  };
-}
 
 export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
   const base = storeSlug
@@ -107,7 +87,10 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
     setFailure(null);
     setNotice(null);
     try {
-      accept(await work());
+      const next = await work();
+      // Only the form's own save replaces what is written in it.
+      if (label === "save") accept(next);
+      else setData(next);
       setNotice(done);
     } catch (error) {
       setFailure((error as Error).message);
@@ -139,21 +122,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
       () =>
         call<Profile>(base, {
           method: "PUT",
-          body: JSON.stringify({
-            businessType: draft.businessType.trim() || null,
-            governorateKey: draft.governorateKey || null,
-            districtId: draft.districtId ? Number(draft.districtId) : null,
-            latitude: draft.latitude.trim() ? Number(draft.latitude) : null,
-            longitude: draft.longitude.trim() ? Number(draft.longitude) : null,
-            pickupEnabled: draft.pickupEnabled,
-            openingHours: draft.hours
-              .filter((day) => day.opensAt && day.closesAt)
-              .map((day) => ({
-                weekday: day.weekday,
-                opensAt: day.opensAt,
-                closesAt: day.closesAt,
-              })),
-          }),
+          body: JSON.stringify(profileBody(draft)),
         }),
       "حُفظ ملفّ السوق."
     );

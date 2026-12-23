@@ -3,13 +3,12 @@
  * on the right, redrawn with every keystroke from a sample order, so the merchant sees what
  * the paper will say before he prints a real one. Saved once, applied to every print.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import {
   fetchInvoiceChoice,
-  INVOICE_DEFAULTS,
   saveInvoiceChoice,
   type InvoiceChoice,
 } from "@/lib/invoice-settings";
@@ -17,6 +16,7 @@ import { notifyDone } from "@/lib/notify";
 import type { Sheet } from "./documents";
 import { Invoice } from "./invoice";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -78,15 +78,14 @@ export function InvoiceCustomizer({ storeSlug }: { storeSlug: string }) {
   const [choice, setChoice] = useState<InvoiceChoice | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    fetchInvoiceChoice(storeSlug)
-      .then(setChoice)
-      .catch((error: unknown) => {
-        setChoice(INVOICE_DEFAULTS);
-        setFailure(error instanceof Error ? error.message : t("invoice.settings.failed"));
-      });
+  const refused = (error: unknown) =>
+    setFailure(error instanceof Error ? error.message : t("invoice.settings.failed"));
+  const load = useCallback(() => {
+    setFailure(null);
+    fetchInvoiceChoice(storeSlug).then(setChoice).catch(refused);
   }, [storeSlug]);
-  if (!choice) return <LoadingSkeleton />;
+  useEffect(load, [load]);
+  if (!choice) return failure ? <NotRead why={failure} onRetry={load} /> : <LoadingSkeleton />;
 
   async function save(current: InvoiceChoice) {
     setBusy(true);
@@ -95,7 +94,7 @@ export function InvoiceCustomizer({ storeSlug }: { storeSlug: string }) {
       setChoice(await saveInvoiceChoice(storeSlug, current));
       notifyDone(t("invoice.settings.saved"));
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : t("invoice.settings.failed"));
+      refused(error);
     } finally {
       setBusy(false);
     }

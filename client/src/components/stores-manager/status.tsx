@@ -7,8 +7,10 @@ import { Palmtree, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiJson } from "./shared";
 import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { Badge } from "@/components/ui/badge";
+import { LoadingLine } from "@/components/ui/loading-line";
 import { TextAreaField, TextField } from "@/components/ui/field";
 
 /**
@@ -35,10 +37,11 @@ const STATUS_OPTIONS: {
 ];
 
 export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
+  /** What the store is now, for the badge; null until it was read. */
+  const [saved, setSaved] = useState<StoreStatus | null>(null);
   const [status, setStatus] = useState<StoreStatus>("active");
   const [message, setMessage] = useState("");
   const [until, setUntil] = useState("");
-  const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -52,6 +55,7 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
   const load = useCallback(async () => {
     try {
       const payload = await apiJson<StatusPayload>(path);
+      setSaved(payload.status);
       setStatus(payload.status);
       setMessage(payload.message ?? "");
       // Review batch 7, ت-١: read back AS BAGHDAD — a UTC slice saved again as local time moved
@@ -60,8 +64,6 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
       setFailure(null);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "تعذر تحميل حالة المتجر.");
-    } finally {
-      setLoaded(true);
     }
   }, [path]);
   useEffect(() => {
@@ -79,6 +81,7 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });
+      setSaved(payload.status);
       setStatus(payload.status);
       setMessage(payload.message ?? "");
       setFailure(null);
@@ -101,13 +104,23 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
         <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
           <Palmtree className="h-4 w-4 text-codiq-warning" /> حالة المتجر
         </p>
-        <Badge tone={status === "active" ? "success" : "warning"} data-testid="store-status-badge">
-          {status === "suspended"
-            ? "موقوف من المنصّة"
-            : STATUS_OPTIONS.find((option) => option.value === status)?.label}
-        </Badge>
+        {saved ? (
+          <Badge tone={saved === "active" ? "success" : "warning"} data-testid="store-status-badge">
+            {saved === "suspended"
+              ? "موقوف من المنصّة"
+              : STATUS_OPTIONS.find((option) => option.value === saved)?.label}
+          </Badge>
+        ) : null}
       </div>
-      {status === "suspended" ? (
+      {!saved ? (
+        failure ? (
+          <div className="mt-3">
+            <NotRead why={failure} onRetry={() => void load()} />
+          </div>
+        ) : (
+          <LoadingLine className="mt-3 text-xs" />
+        )
+      ) : saved === "suspended" ? (
         <p className="mt-2 text-[11px] leading-5 text-codiq-danger">
           أوقفت المنصّة هذا المتجر — تواصل مع الدعم لرفع الإيقاف.
         </p>
@@ -124,7 +137,7 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
                   name="store-status"
                   value={option.value}
                   checked={status === option.value}
-                  disabled={!loaded || saving}
+                  disabled={saving}
                   onChange={() => setStatus(option.value)}
                   className="mt-1"
                   data-testid={`store-status-${option.value}`}
@@ -167,7 +180,7 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
           <Button
             type="button"
             size="sm"
-            disabled={!loaded || saving}
+            disabled={saving}
             data-testid="store-status-save"
             onClick={() => void save(status as Exclude<StoreStatus, "suspended">)}
             className="mt-3 bg-codiq-accent hover:bg-codiq-accent-hover"
@@ -176,7 +189,7 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
           </Button>
         </>
       )}
-      <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
+      <Notice tone="danger" size="sm" className="mt-2">{saved ? failure : null}</Notice>
       {notice && !failure ? (
         <p
           data-testid="store-status-notice"

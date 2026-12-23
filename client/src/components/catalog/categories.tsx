@@ -9,7 +9,7 @@ import { useState, useCallback, useEffect, useMemo } from "react";
 // PG-2: `window.confirm` could not state a single consequence, could not carry
 // a «تراجع», and could not answer a 409 without throwing the merchant back to
 // square one. The shared sheet does all three (plan §4).
-import { DeletionFlow, SaidLine, useDeletion } from "@/components/DeletionFlow";
+import { DeletionFlow, refusal, type Said, SaidLine, useDeletion } from "@/components/DeletionFlow";
 import { type Category, api, Input } from "./shared";
 import { SelectField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -169,7 +169,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
   const [renamed, setRenamed] = useState("");
   const [editedParentId, setEditedParentId] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<Said>(null);
   const deletion = useDeletion();
   const base = storeSlug
     ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/catalog/categories`
@@ -180,7 +180,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
       const data = await api<{ categories: Category[] }>(base);
       setCategories(data.categories);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "تعذر تحميل التصنيفات.");
+      setMessage(refusal(error, "تعذر تحميل التصنيفات."));
     }
   }, [base]);
   useEffect(() => {
@@ -215,7 +215,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
       await refresh();
       setMessage("تم إنشاء التصنيف.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "تعذر إنشاء التصنيف.");
+      setMessage(refusal(error, "تعذر إنشاء التصنيف."));
     } finally {
       setBusy(false);
     }
@@ -233,7 +233,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
       await refresh();
       setMessage("تم حفظ تعديلات التصنيف.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "تعذر تعديل التصنيف.");
+      setMessage(refusal(error, "تعذر تعديل التصنيف."));
     } finally {
       setBusy(false);
     }

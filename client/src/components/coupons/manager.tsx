@@ -3,7 +3,7 @@
  * CouponsManager.tsx re-exports what it always exported.
  */
 import { useState, useCallback, useEffect } from "react";
-import { DeletionFlow, SaidLine, useDeletion } from "@/components/DeletionFlow";
+import { DeletionFlow, refusal, type Said, SaidLine, useDeletion } from "@/components/DeletionFlow";
 import { ShieldAlert, RefreshCw, TicketPercent } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -30,7 +30,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<Said>(null);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [editingId, setEditingId] = useState<string | null>(null);
   const deletion = useDeletion();
@@ -54,7 +54,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
         setCoupons((current) => (cursor ? [...current, ...data.coupons] : data.coupons));
         setNextCursor(data.nextCursor);
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : "تعذر تحميل الكوبونات.");
+        setMessage(refusal(error, "تعذر تحميل الكوبونات."));
       } finally {
         setLoading(false);
         setLoadingMore(false);
@@ -91,7 +91,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
       setEditingId(null);
       await refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "تعذر حفظ الكوبون.");
+      setMessage(refusal(error, "تعذر حفظ الكوبون."));
     } finally {
       setBusy(false);
     }
@@ -113,7 +113,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
           : "تم تفعيل الكوبون."
       );
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "تعذر تغيير حالة الكوبون.");
+      setMessage(refusal(error, "تعذر تغيير حالة الكوبون."));
     } finally {
       setBusy(false);
     }

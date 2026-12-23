@@ -9,6 +9,7 @@ import {
   type SoftDeleteResponse,
   UndoBar,
 } from "@/components/DeleteConfirmSheet";
+import { Notice } from "@/components/ui/notice";
 
 
 
@@ -75,14 +76,27 @@ export function DeletionFlow(props: {
   );
 }
 
+const SAID =
+  "rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm " +
+  "text-codiq-text-secondary";
+
+/** What the line says: how it went, or why it was refused. */
+export type Said = string | { refused: string } | null;
+export const refusal = (error: unknown, otherwise: string): Said => ({
+  refused: error instanceof Error ? error.message : otherwise,
+});
+
 /** The line that says how the last action went, on the screens above. */
-export function SaidLine({ children }: { children: string | null }) {
+export function SaidLine({ children, className = "" }: { children: Said; className?: string }) {
   if (!children) return null;
+  if (typeof children !== "string")
+    return (
+      <Notice tone="danger" className={className}>
+        {children.refused}
+      </Notice>
+    );
   return (
-    <div
-      role="status"
-      className="rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm text-codiq-text-secondary"
-    >
+    <div role="status" className={`${SAID} ${className}`.trim()}>
       {children}
     </div>
   );

@@ -214,7 +214,7 @@ function TicketDetail({
     setFailure(null);
     try {
       setView(await call<View>(target, init));
-      setReply("");
+      if (target === paths.replies) setReply("");
     } catch (error) {
       setFailure((error as Error).message);
     } finally {

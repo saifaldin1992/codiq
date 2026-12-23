@@ -1,9 +1,10 @@
-import { FormEvent, useEffect, useState } from "react";
+import { type FormEvent } from "react";
 import { ArrowDown, ArrowUp, ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import type { HomeSection } from "@/lib/storefront-api";
+import { useTyped } from "@/lib/use-typed";
 import { SaveRow } from "./fields";
 import { type Settings, SettingsCard, useSection } from "./kit";
 
@@ -30,11 +31,8 @@ export function SectionsCard({
   base: string;
   onSaved: (settings: Settings) => void;
 }) {
-  const [sections, setSections] = useState<HomeSection[]>(settings.homeSections);
+  const [sections, setSections] = useTyped<HomeSection[]>(settings.homeSections);
   const { busy, error, save } = useSection(base, onSaved);
-  useEffect(() => {
-    setSections(settings.homeSections);
-  }, [settings.homeSections]);
   const move = (index: number, direction: -1 | 1) =>
     setSections((current) => {
       const next = [...current];

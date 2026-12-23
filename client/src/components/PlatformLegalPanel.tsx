@@ -3,6 +3,7 @@
  * merchant terms. Each save publishes a NEW version (the old ones stay readable at
  * /legal/<page>?version=N) and lands in the platform audit log. brand.manage.
  */
+import { t } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, Eye, LoaderCircle, PencilLine, RotateCcw, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -163,6 +164,12 @@ function LegalEditor(props: {
   // The server trims what it stores, so an untrimmed copy is not a change.
   const changed = title.trim() !== base.title || body.trim() !== base.body;
   useEffect(() => onDirty(changed), [changed, onDirty]);
+  async function restore() {
+    const confirm = { confirmLabel: t("legal.restore"), destructive: true };
+    if (changed && !(await askConfirm(t("legal.restoreAsk"), confirm))) return;
+    setTitle(doc.defaultText.title);
+    setBody(doc.defaultText.body);
+  }
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]">
@@ -184,10 +191,7 @@ function LegalEditor(props: {
           preview={preview}
           onPublish={() => void publish(title, body)}
           onTogglePreview={() => setPreview(!preview)}
-          onRestore={() => {
-            setTitle(doc.defaultText.title);
-            setBody(doc.defaultText.body);
-          }}
+          onRestore={() => void restore()}
         />
       </Card>
       <VersionList slug={page.slug} versions={doc.versions} />

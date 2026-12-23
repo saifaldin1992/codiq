@@ -334,10 +334,15 @@ try {
   await merchantPage.getByTestId("confirm-dialog").getByText("GIFT-1").waitFor();
   await merchantPage.getByTestId("confirm-cancel").click();
   assert.equal(await codesLeft(), 2, "a no deletes nothing");
+  await digitalPanel.getByTestId("digital-kind-content").check();
+  await digitalPanel.getByTestId("digital-content").fill("رابط الملفّ");
   await digitalPanel.getByTestId("digital-remove-GIFT-1").click();
   await merchantPage.getByTestId("confirm-accept").click();
   await digitalPanel.getByTestId("digital-remove-GIFT-1").waitFor({ state: "detached" });
   assert.equal(await codesLeft(), 1);
+  // ق-480: a code that goes takes nothing of what is being written beside it.
+  assert.equal(await digitalPanel.getByTestId("digital-content").inputValue(), "رابط الملفّ");
+  await digitalPanel.getByTestId("digital-kind-codes").check();
   await closeCodes(prisma);
 
   // ج-9: the merchant's own words after an order, written in «واجهة المتجر».

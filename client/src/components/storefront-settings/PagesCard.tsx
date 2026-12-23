@@ -1,7 +1,8 @@
-import { FormEvent, useEffect, useState } from "react";
+import { type FormEvent } from "react";
 import { FileText, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TextAreaField, TextField } from "@/components/ui/field";
+import { useTyped } from "@/lib/use-typed";
 import { label, SaveRow } from "./fields";
 import { type CustomPage, type Settings, SettingsCard, useSection } from "./kit";
 
@@ -21,11 +22,8 @@ export function PagesCard({
   base: string;
   onSaved: (settings: Settings) => void;
 }) {
-  const [pages, setPages] = useState<CustomPage[]>(settings.customPages ?? []);
+  const [pages, setPages] = useTyped<CustomPage[]>(settings.customPages ?? []);
   const { busy, error, save } = useSection(base, onSaved);
-  useEffect(() => {
-    setPages(settings.customPages ?? []);
-  }, [settings.customPages]);
   const set = (index: number, patch: Partial<CustomPage>) =>
     setPages((current) => current.map((page, at) => (at === index ? { ...page, ...patch } : page)));
   return (

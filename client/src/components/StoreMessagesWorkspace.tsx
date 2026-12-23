@@ -221,6 +221,7 @@ export function MessageCustomerForm({
       .then((page) => {
         setSent(page.conversation.id);
         setText("");
+        setFailure(null);
       })
       .catch((error: Error) => setFailure(error.message));
   return (

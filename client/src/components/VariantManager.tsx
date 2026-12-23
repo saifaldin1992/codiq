@@ -19,6 +19,7 @@ import {
   type ProductVariantRecord,
   type VariantDraft } from "./variant-draft";
 import { Badge } from "@/components/ui/badge";
+import { refusal, type Said, SaidLine } from "@/components/DeletionFlow";
 import { Card } from "@/components/ui/card";
 
 /**
@@ -197,7 +198,7 @@ export function VariantManager({
   const [variants, setVariants] = useState<ProductVariantRecord[]>(initial ?? []);
   const [loading, setLoading] = useState(!initial);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<Said>(null);
   const [creating, setCreating] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [inventoryId, setInventoryId] = useState<string | null>(null);
@@ -209,7 +210,7 @@ export function VariantManager({
       const data = await variantApi<{ variants: ProductVariantRecord[] }>(variantsUrl);
       setVariants(data.variants);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "تعذر تحميل متغيرات المنتج.");
+      setMessage(refusal(error, "تعذر تحميل متغيرات المنتج."));
     } finally {
       setLoading(false);
     }
@@ -227,7 +228,7 @@ export function VariantManager({
       onChanged?.();
       return true;
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "تعذر إتمام عملية المتغير.");
+      setMessage(refusal(error, "تعذر إتمام عملية المتغير."));
       return false;
     } finally {
       setBusy(false);
@@ -334,11 +335,7 @@ export function VariantManager({
           </Button>
         ) : null}
       </div>
-      {message ? (
-        <div className="mt-3 rounded-xl border border-codiq-border-strong bg-codiq-canvas px-3.5 py-2.5 text-xs text-codiq-text-secondary">
-          {message}
-        </div>
-      ) : null}
+      <SaidLine className="mt-3">{message}</SaidLine>
       {creating ? (
         <VariantForm
           draft={draft}
@@ -465,7 +462,7 @@ export function VariantInventoryPanel({
   onChanged?: () => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<Said>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   async function save(variant: ProductVariantRecord, change: StockChange) {
     setBusy(true);
@@ -484,11 +481,7 @@ export function VariantInventoryPanel({
         <p className="font-bold text-codiq-text-secondary">{product.name}</p>
         <Badge tone="danger">تنبيه مخزون</Badge>
       </div>
-      {message ? (
-        <div className="mt-3 rounded-xl border border-codiq-border-strong bg-codiq-canvas px-3.5 py-2.5 text-xs text-codiq-text-secondary">
-          {message}
-        </div>
-      ) : null}
+      <SaidLine className="mt-3">{message}</SaidLine>
       <div className="mt-3 space-y-2.5">
         {product.variants.map((variant) => (
           <div

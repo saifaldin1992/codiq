@@ -40,6 +40,7 @@ import { arManualOrder } from "./ar-manual-order";
 import { arMarketContent } from "./ar-market-content";
 import { arMarketMap } from "./ar-market-map";
 import { arMarketPieces } from "./ar-market-pieces";
+import { arMarketProfile } from "./ar-market-profile";
 import { arMarketingNav } from "./ar-marketing-nav";
 import { arMerchantCards } from "./ar-merchant-cards";
 import { arMerchantProfile } from "./ar-merchant-profile";
@@ -53,6 +54,7 @@ import { arOrderList } from "./ar-order-list";
 import { arOrderPage } from "./ar-order-page";
 import { arOrders } from "./ar-orders";
 import { arOwnerNav } from "./ar-owner-nav";
+import { arOwnerForms } from "./ar-owner-forms";
 import { arOwnerPlans } from "./ar-owner-plans";
 import { arPicker } from "./ar-picker";
 import { arPlanGate } from "./ar-plan-gate";
@@ -125,6 +127,7 @@ export const ar = {
   ...arMarketContent,
   ...arMarketMap,
   ...arMarketPieces,
+  ...arMarketProfile,
   ...arMarketingNav,
   ...arMerchantCards,
   ...arMerchantProfile,
@@ -138,6 +141,7 @@ export const ar = {
   ...arOrderPage,
   ...arOrders,
   ...arOwnerNav,
+  ...arOwnerForms,
   ...arOwnerPlans,
   ...arPicker,
   ...arPlanGate,

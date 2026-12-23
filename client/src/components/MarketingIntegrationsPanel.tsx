@@ -12,7 +12,9 @@ import { Button } from "@/components/ui/button";
 import { dashboardFetch } from "@/lib/dashboard-api";
 import { arIntegrations } from "@/i18n/ar-integrations";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
+import { useTyped } from "@/lib/use-typed";
 import { IconTile } from "@/components/ui/icon-tile";
 import { TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -23,6 +25,14 @@ type Settings = {
   ga4MeasurementId: string | null;
   snapPixelId: string | null;
   isEnabled: boolean;
+};
+
+const NO_PIXELS: Settings = {
+  metaPixelId: null,
+  tiktokPixelId: null,
+  ga4MeasurementId: null,
+  snapPixelId: null,
+  isEnabled: false,
 };
 
 const api = <T,>(url: string, init?: RequestInit) => dashboardFetch<T>(url, init);
@@ -51,11 +61,8 @@ function Field({
 
 export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }) {
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [metaDraft, setMetaDraft] = useState("");
-  const [tiktokDraft, setTiktokDraft] = useState("");
-  const [ga4Draft, setGa4Draft] = useState("");
-  const [snapDraft, setSnapDraft] = useState("");
-  const [enabledDraft, setEnabledDraft] = useState(false);
+  const [draft, setDraft] = useTyped<Settings>(settings ?? NO_PIXELS);
+  const write = (patch: Partial<Settings>) => setDraft({ ...draft, ...patch });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -68,11 +75,6 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
     try {
       const data = await api<{ settings: Settings }>(base);
       setSettings(data.settings);
-      setMetaDraft(data.settings.metaPixelId ?? "");
-      setTiktokDraft(data.settings.tiktokPixelId ?? "");
-      setGa4Draft(data.settings.ga4MeasurementId ?? "");
-      setSnapDraft(data.settings.snapPixelId ?? "");
-      setEnabledDraft(data.settings.isEnabled);
       setFailure(null);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "تعذر تحميل إعدادات التكاملات.");
@@ -93,11 +95,11 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
         method: "PUT",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          metaPixelId: metaDraft.trim() || null,
-          tiktokPixelId: tiktokDraft.trim() || null,
-          ga4MeasurementId: ga4Draft.trim() || null,
-          snapPixelId: snapDraft.trim() || null,
-          isEnabled: enabledDraft,
+          metaPixelId: draft.metaPixelId?.trim() || null,
+          tiktokPixelId: draft.tiktokPixelId?.trim() || null,
+          ga4MeasurementId: draft.ga4MeasurementId?.trim() || null,
+          snapPixelId: draft.snapPixelId?.trim() || null,
+          isEnabled: draft.isEnabled,
         }),
       });
       setSettings(data.settings);
@@ -119,8 +121,10 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
         اختر متجرًا من «متاجري» قبل إدارة التكاملات.
       </div>
     );
-  if (!settings && !failure)
-    return (
+  if (!settings)
+    return failure ? (
+      <NotRead why={failure} testId="integrations-error" onRetry={() => void refresh()} />
+    ) : (
       <LoadingSkeleton label="جارٍ تحميل إعدادات التكاملات…" boxed />
     );
 
@@ -142,8 +146,8 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
           <Field label="Meta Pixel ID" hint="أرقام فقط، 5–20 خانة. مثال: 1234567890123">
             <TextField
               data-testid="pixel-meta-input"
-              value={metaDraft}
-              onChange={(event) => setMetaDraft(event.target.value)}
+              value={draft.metaPixelId ?? ""}
+              onChange={(event) => write({ metaPixelId: event.target.value })}
               placeholder="1234567890123"
               dir="ltr"
             />
@@ -151,8 +155,8 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
           <Field label="TikTok Pixel ID" hint="أحرف لاتينية كبيرة وأرقام، 10–30 خانة">
             <TextField
               data-testid="pixel-tiktok-input"
-              value={tiktokDraft}
-              onChange={(event) => setTiktokDraft(event.target.value)}
+              value={draft.tiktokPixelId ?? ""}
+              onChange={(event) => write({ tiktokPixelId: event.target.value })}
               placeholder="ABC123DEF456G"
               dir="ltr"
             />
@@ -160,8 +164,8 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
           <Field label="GA4 Measurement ID" hint="بصيغة G-XXXXXXXXXX">
             <TextField
               data-testid="pixel-ga4-input"
-              value={ga4Draft}
-              onChange={(event) => setGa4Draft(event.target.value)}
+              value={draft.ga4MeasurementId ?? ""}
+              onChange={(event) => write({ ga4MeasurementId: event.target.value })}
               placeholder="G-ABC123XYZ"
               dir="ltr"
             />
@@ -169,8 +173,8 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
           <Field label="Snap Pixel ID" hint={arIntegrations.snapHint}>
             <TextField
               data-testid="pixel-snap-input"
-              value={snapDraft}
-              onChange={(event) => setSnapDraft(event.target.value)}
+              value={draft.snapPixelId ?? ""}
+              onChange={(event) => write({ snapPixelId: event.target.value })}
               placeholder="5a1b2c3d-1e2f-4a5b-8c6d-7e8f9a0b1c2d"
               dir="ltr"
             />
@@ -184,8 +188,8 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
             data-testid="pixels-enabled-toggle"
             type="checkbox"
             className="h-5 w-5 accent-codiq-accent"
-            checked={enabledDraft}
-            onChange={(event) => setEnabledDraft(event.target.checked)}
+            checked={draft.isEnabled}
+            onChange={(event) => write({ isEnabled: event.target.checked })}
           />
         </label>
         <div className="flex flex-wrap items-center gap-3">

@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, Gauge, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
+import { wholeNumber } from "@/lib/whole-number";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -80,14 +81,13 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
   }, [load]);
 
   const parsed = Object.fromEntries(
-    FIELDS.map((field) => [field.key, Number(draft[field.key])])
-  ) as Caps;
-  const valid = FIELDS.every(
-    (field) =>
-      Number.isInteger(parsed[field.key]) &&
-      parsed[field.key] >= field.min &&
-      parsed[field.key] <= field.max
-  );
+    FIELDS.map((field) => [field.key, wholeNumber(draft[field.key])])
+  ) as Record<keyof Caps, number | null>;
+  // An emptied box is no number, not a zero.
+  const valid = FIELDS.every(({ key, min, max }) => {
+    const value = parsed[key];
+    return value !== null && value >= min && value <= max;
+  });
   const dirty = caps !== null && FIELDS.some((field) => parsed[field.key] !== caps[field.key]);
 
   async function save() {

@@ -1,7 +1,6 @@
 /**
  * Ideas study ج-8 — the invoice customizer's choices, as the server keeps them
- * (phase1-backend/src/http/schemas/invoice-settings.schema.ts) and the defaults a store that
- * never opened it prints with.
+ * (phase1-backend/src/http/schemas/invoice-settings.schema.ts).
  */
 import { dashboardApi } from "@/lib/dashboard-api";
 
@@ -14,16 +13,6 @@ export type InvoiceChoice = {
   showImages: boolean;
   showNote: boolean;
   showQr: boolean;
-};
-
-/** Every optional part off except the customer's note — the invoice as it printed before. */
-const OPTIONAL_OFF = { showIssueDate: false, showSku: false, showImages: false, showQr: false };
-export const INVOICE_DEFAULTS: InvoiceChoice = {
-  ...OPTIONAL_OFF,
-  showNote: true,
-  headerNote: "",
-  footerNote: "",
-  supportPhone: "",
 };
 
 const url = (storeSlug: string) =>

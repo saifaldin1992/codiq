@@ -1651,6 +1651,11 @@ jobs:
       - name: "Browser — ordering on a phone without surprises (ق-464)"
         run: pnpm checkout-flow:browser
 
+      # ق-480. Every form keeps what was written until it is saved, says why a save was refused,
+      # and is not shown empty when its saved values could not be read.
+      - name: "Browser — what was written stays until it is saved (ق-480)"
+        run: pnpm kept-writing:browser
+
       # ق-471. The merchant's page of an order on a phone: call and print in the first view, the
       # colour and size on the page and the label, and a question before an order is cancelled.
       - name: "Browser acceptance — the merchant's page of an order (ق-471)"

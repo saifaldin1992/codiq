@@ -12,8 +12,10 @@ import { askText } from "@/components/ui/confirm-dialog";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
+import { PrizeWeightField } from "@/components/prize-weight-field";
 import { Card } from "@/components/ui/card";
 import { dayTime, iqd, num } from "@/lib/locale";
+import { requireWhole } from "@/lib/whole-number";
 
 type Prize = {
   id: string;
@@ -56,6 +58,14 @@ type QueueWin = {
   } | null;
 };
 type Coupon = { id: string; code: string; title: string };
+const NEW_PRIZE = {
+  label: "",
+  kind: "points",
+  weight: "10",
+  stock: "",
+  points: "",
+  couponId: "",
+};
 const KIND: Record<string, string> = {
   nothing: "حظّ أوفر",
   points: "نقاط",
@@ -69,14 +79,7 @@ export function PlatformMarketWheelPanel() {
   const [queue, setQueue] = useState<QueueWin[]>([]);
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [prize, setPrize] = useState({
-    label: "",
-    kind: "points",
-    weight: 10,
-    stock: "",
-    points: "",
-    couponId: "",
-  });
+  const [prize, setPrize] = useState(NEW_PRIZE);
   const [phone, setPhone] = useState("");
   const [report, setReport] = useState<{ spins: number; wins: Record<string, number> } | null>(
     null
@@ -231,25 +234,18 @@ export function PlatformMarketWheelPanel() {
                       <td className="py-2">{row.label}</td>
                       <td>{KIND[row.kind]}</td>
                       <td>
-                        <TextField
-                          aria-label={t("fieldName.prizeWeight", { name: row.label })}
-                          type="number"
-                          min={0}
-                          defaultValue={row.weight}
-                          onBlur={(event) => {
-                            const weight = Number(event.target.value);
-                            if (weight !== row.weight)
-                              void run(
-                                () =>
-                                  call(`/api/platform/market/wheel-prizes/${row.id}`, {
-                                    method: "PUT",
-                                    body: JSON.stringify({ ...row, weight }),
-                                  }),
-                                "حُفظ الوزن."
-                              );
-                          }}
-                          fieldSize="sm"
-                          className="w-20"
+                        <PrizeWeightField
+                          prize={row}
+                          onSave={(weight) =>
+                            void run(
+                              () =>
+                                call(`/api/platform/market/wheel-prizes/${row.id}`, {
+                                  method: "PUT",
+                                  body: JSON.stringify({ ...row, weight }),
+                                }),
+                              "حُفظ الوزن."
+                            )
+                          }
                         />
                       </td>
                       <td>
@@ -303,7 +299,7 @@ export function PlatformMarketWheelPanel() {
                 type="number"
                 min={0}
                 value={prize.weight}
-                onChange={(event) => setPrize({ ...prize, weight: Number(event.target.value) })}
+                onChange={(event) => setPrize({ ...prize, weight: event.target.value })}
                 placeholder="الوزن"
                 data-testid="prize-weight"
               />
@@ -354,22 +350,13 @@ export function PlatformMarketWheelPanel() {
                         body: JSON.stringify({
                           label: prize.label,
                           kind: prize.kind,
-                          weight: prize.weight,
+                          weight: requireWhole(prize.weight, t("wheel.newWeight")),
                           stock: prize.stock === "" ? null : Number(prize.stock),
                           points: prize.points ? Number(prize.points) : null,
                           couponId: prize.couponId || null,
                           position: wheel.prizes.length,
                         }),
-                      }).then(() =>
-                        setPrize({
-                          label: "",
-                          kind: "points",
-                          weight: 10,
-                          stock: "",
-                          points: "",
-                          couponId: "",
-                        })
-                      ),
+                      }).then(() => setPrize(NEW_PRIZE)),
                     "أُضيفت الجائزة."
                   )
                 }

@@ -16,6 +16,8 @@ import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Chip, ChipTabs } from "@/components/ui/chip";
 import { day, dayTime, num } from "@/lib/locale";
+import { type Report, runReported } from "@/lib/run-reported";
+import { useTyped } from "@/lib/use-typed";
 
 type Tab = "tickets" | "help" | "messages" | "feedback";
 const TABS: { id: Tab; label: string }[] = [
@@ -24,7 +26,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "messages", label: "رسائل تواصل معنا" },
   { id: "feedback", label: "تقييم التطبيق" },
 ];
-type Report = { ok: (message: string) => void; fail: (message: string) => void };
 
 export function PlatformMarketSupportPanel() {
   const [tab, setTab] = useState<Tab>("tickets");
@@ -81,16 +82,13 @@ type Contacts = {
   email: string | null;
   hours: string | null;
 };
+const NO_CONTACTS: Contacts = { whatsapp: null, phone: null, email: null, hours: null };
 const EMPTY_ARTICLE = { question: "", answer: "", isQuick: false, isPublished: true, position: 0 };
 
 function HelpTab({ report }: { report: Report }) {
   const [sections, setSections] = useState<Section[] | null>(null);
-  const [contacts, setContacts] = useState<Contacts>({
-    whatsapp: null,
-    phone: null,
-    email: null,
-    hours: null,
-  });
+  const [savedContacts, setSavedContacts] = useState(NO_CONTACTS);
+  const [contacts, setContacts] = useTyped(savedContacts);
   const [newSection, setNewSection] = useState({ slug: "", title: "" });
   const [draft, setDraft] = useState<
     ({ id: string | null; sectionId: string } & typeof EMPTY_ARTICLE) | null
@@ -101,7 +99,7 @@ function HelpTab({ report }: { report: Report }) {
         "/api/platform/market/help"
       );
       setSections(body.sections);
-      setContacts(body.contacts);
+      setSavedContacts(body.contacts);
     } catch (error) {
       report.fail((error as Error).message);
     }
@@ -109,15 +107,8 @@ function HelpTab({ report }: { report: Report }) {
   useEffect(() => {
     void load();
   }, [load]);
-  async function run(action: () => Promise<unknown>, message: string) {
-    try {
-      await action();
-      report.ok(message);
-      await load();
-    } catch (error) {
-      report.fail((error as Error).message);
-    }
-  }
+  const run = (action: () => Promise<unknown>, done: string) =>
+    runReported(report, load, action, done);
   if (!sections)
     return (
       <LoadingLine />
@@ -246,7 +237,7 @@ function HelpTab({ report }: { report: Report }) {
                       { method: id ? "PUT" : "POST", body: JSON.stringify(body) }
                     ),
                   "حُفظ السؤال."
-                ).then(() => setDraft(null));
+                ).then((done) => done && setDraft(null));
               }}
               data-testid="market-support-article-save"
             >
@@ -376,7 +367,7 @@ function HelpTab({ report }: { report: Report }) {
                     body: JSON.stringify({ ...newSection, position: sections.length + 1 }),
                   }),
                 "أُضيف القسم."
-              ).then(() => setNewSection({ slug: "", title: "" }))
+              ).then((done) => done && setNewSection({ slug: "", title: "" }))
             }
           >
             إضافة

@@ -7,7 +7,7 @@ import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 // PG-2: `window.confirm` could not state a single consequence, could not carry
 // a «تراجع», and could not answer a 409 without throwing the merchant back to
 // square one. The shared sheet does all three (plan §4).
-import { DeletionFlow, SaidLine, useDeletion } from "@/components/DeletionFlow";
+import { DeletionFlow, refusal, type Said, SaidLine, useDeletion } from "@/components/DeletionFlow";
 import { ShieldAlert } from "lucide-react";
 import { useListPrefs } from "@/lib/list-prefs";
 import { fetchAllPages, fetchPage, refetchPages } from "@/lib/paged-list";
@@ -48,7 +48,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<Said>(null);
   // MD-4: the product being turned into a share image, or null.
   const [sharing, setSharing] = useState<Product | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -115,7 +115,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         setCategories(categoryData.categories);
         setMessage(null);
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : "تعذر تحميل بيانات المنتج.");
+        setMessage(refusal(error, "تعذر تحميل بيانات المنتج."));
       } finally {
         setLoading(false);
         setSearching(false);
@@ -173,7 +173,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
       shownFor.current = { query: listUrl, count: products.length + page.rows.length };
       setCursor(page.nextCursor);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "تعذر تحميل بيانات المنتج.");
+      setMessage(refusal(error, "تعذر تحميل بيانات المنتج."));
     } finally {
       setLoadingMore(false);
     }
@@ -218,7 +218,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
       // he decides again. Quiet, so the open form keeps what he typed.
       const reason = failureText(error, t("productForm.updateFailed"));
       await refresh(true);
-      setMessage(reason);
+      setMessage({ refused: reason });
       return reason;
     } finally {
       setBusy(false);
@@ -252,7 +252,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         `تم إنشاء نسخة «${created.product.name}» بـ SKU ${created.product.sku} — مسودّة غير منشورة، المخزون صفر والصور غير منسوخة.`
       );
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "تعذر نسخ المنتج.");
+      setMessage(refusal(error, "تعذر نسخ المنتج."));
     } finally {
       setBusy(false);
     }

@@ -16,6 +16,7 @@ import { CircleAlert, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat } from "@/lib/locale";
+import { wholeNumber } from "@/lib/whole-number";
 import { LoadingLine } from "@/components/ui/loading-line";
 // ق-364: the server's own bounds, so the merchant is told the rule BEFORE he submits. The
 // server re-checks the pair that would result; these make its refusal rare, not unneeded.
@@ -61,13 +62,13 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
     void load();
   }, [load]);
 
-  const earn = Number(earnDraft);
-  const pointValue = Number(valueDraft);
+  // An emptied box is no number, not a zero.
+  const earn = wholeNumber(earnDraft);
+  const pointValue = wholeNumber(valueDraft);
   const bothValid =
-    Number.isInteger(earn) &&
-    earn >= 0 &&
+    earn !== null &&
     earn <= EARN_MAX &&
-    Number.isInteger(pointValue) &&
+    pointValue !== null &&
     pointValue >= POINT_VALUE_MIN &&
     pointValue <= POINT_VALUE_MAX;
   // What the merchant actually pays: what 1,000 dinars of sales award, valued

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as number } from "@/lib/locale";
+import { useTyped } from "@/lib/use-typed";
 import { TextAreaField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 
@@ -48,14 +49,16 @@ function useDigital(base: string, productId: string) {
   const url = `${base}/products/${productId}/digital`;
   const [digital, setDigital] = useState<Digital | null>(null);
   const { message, busy, run } = useRunner();
+  /** After codes come or go; a reading that fails then leaves the panel as it is. */
   const reload = useCallback(
     () =>
       dashboardApi<{ digital: Digital }>(url)
         .then((data) => setDigital(data.digital))
-        .catch(() => setDigital(null)),
+        .catch(() => undefined),
     [url]
   );
   useEffect(() => {
+    setDigital(null);
     void reload();
   }, [reload]);
   const save = (kind: Kind, content: string) =>
@@ -195,13 +198,8 @@ const PanelHead = () => (
 export function ProductDigitalPanel({ base, productId }: { base: string; productId: string }) {
   const panel = useDigital(base, productId);
   const { digital, busy, message } = panel;
-  const [kind, setKind] = useState<Kind>(null);
-  const [content, setContent] = useState("");
-  useEffect(() => {
-    if (!digital) return;
-    setKind(digital.kind);
-    setContent(digital.content ?? "");
-  }, [digital]);
+  const [kind, setKind] = useTyped<Kind>(digital?.kind ?? null);
+  const [content, setContent] = useTyped(digital?.content ?? "");
   if (!digital) return null;
   return (
     <Card
