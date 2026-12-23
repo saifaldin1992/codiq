@@ -5,7 +5,6 @@
  */
 export const arDeliveryCash = {
   intro: "النقد الذي قبضته شركات التوصيل عن طلباتك ولم يصلك بعد، مهما كان تاريخ الطلب.",
-  refresh: "تحديث",
   showCourier: "طلبات شركة واحدة",
   allCouriers: "كل الناقلين",
   failed: "تعذر إتمام العملية.",

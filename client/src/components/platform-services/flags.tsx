@@ -227,7 +227,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
                             : r.scope === "store"
                               ? `متجر ${r.store?.slug ?? ""}`
                               : `تاجر ${r.merchant?.email ?? ""}`}{" "}
-                      → {r.enabled ? "مفتوح" : "مغلق"}
+                      ← {r.enabled ? "مفتوح" : "مغلق"}
                     </span>
                     <Button
                       variant="text"

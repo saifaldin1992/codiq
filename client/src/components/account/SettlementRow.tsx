@@ -1,4 +1,5 @@
 /** ق-409 — one closed period: its dates, what it came to, and the balance before and after it. */
+import { FromTo } from "@/components/FromTo";
 import { BalanceChain } from "@/components/account/SettleForm";
 import { accountText as say, type AccountViewer, type SettledPeriod } from "@/lib/account";
 import { baghdadDayOf as dateOnly } from "@/lib/baghdad-time";
@@ -11,9 +12,7 @@ export function SettlementRow({ row, viewer }: { row: SettledPeriod; viewer: Acc
       className="space-y-1 rounded-lg bg-codiq-surface px-3 py-2 text-xs text-codiq-text-secondary shadow-sm"
     >
       <p className="flex flex-wrap items-center justify-between gap-2">
-        <span dir="ltr">
-          {dateOnly(row.periodFrom)} → {dateOnly(row.periodTo)}
-        </span>
+        <FromTo from={dateOnly(row.periodFrom)} to={dateOnly(row.periodTo)} />
         <span>
           {say("settledLine", {
             orders: money.format(row.ordersCount),

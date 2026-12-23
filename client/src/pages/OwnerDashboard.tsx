@@ -4,13 +4,14 @@
  */
 import "@/i18n/for-owner"; // first: its words
 import type { OrderListPreset } from "@/lib/order-list-preset";
-import { BadgeCheck, ChevronLeft, FileText, Sparkles } from "lucide-react";
+import { BadgeCheck, FileText, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardFrame, DashboardGate, MenuHead } from "@/components/dashboard-shell/frame";
 import { NavGroups } from "@/components/dashboard-shell/nav-groups";
 import { MenuIdentity } from "@/components/dashboard-shell/staff-parts";
 import { MissingPage } from "@/components/dashboard-shell/missing-page";
+import { PageHead } from "@/components/dashboard-shell/page-head";
 import { dashboardPage, type DashboardPage } from "@/dashboard/page-names";
 import { PageBoundary } from "@/components/ErrorBoundary";
 import { t } from "@/i18n";
@@ -50,6 +51,24 @@ const pageIndex = new Map<string, DashboardPage>([
 ]);
 
 const SIGN_OUT = "/platform/dashboard/account/sign-out";
+/** Opened for the merchants' money: their head is small on a phone. */
+const MONEY_PAGES = new Set([
+  "/platform/dashboard/commissions",
+  "/platform/dashboard/settlements",
+  "/platform/dashboard/subscriptions",
+]);
+const HEAD_LIGHT = {
+  backgroundImage: "linear-gradient(110deg, var(--codiq-surface) 40%, var(--codiq-accent-soft))",
+};
+
+function detailOf(page: DashboardPage & { missing: boolean }, orders: boolean, byHand: boolean) {
+  if (byHand)
+    return "إنشاء يدوي فعلي مقيد بجلسة مالك المنصة، وينشئ التاجر النشط ومتجره الأول ضمن معاملة واحدة.";
+  if (orders) return "إشراف عالمي للقراءة فقط على طلبات المتاجر، من دون أي إجراء لتغيير الحالة.";
+  if (comingSoonLabel(page.status)) return t("shell.notBuilt");
+  if (page.missing) return t("notFound.body");
+  return "صفحة فعلية تقرأ من الخادم مباشرة ضمن حدود جلسة مالك المنصة.";
+}
 
 function OwnerMenu(props: {
   location: string;
@@ -151,38 +170,12 @@ export default function OwnerDashboard() {
         </div>
       }
     >
-      <Card
-        as="section"
-        look="xl"
-        className="relative mx-5 overflow-hidden sm:mx-8 lg:mx-10"
-        style={{
-          backgroundImage:
-            "linear-gradient(110deg, var(--codiq-surface) 40%, var(--codiq-accent-soft))",
-        }}
-      >
-        <div className="relative z-10 max-w-xl">
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-codiq-text-muted">
-            <span>{currentPage.group}</span>
-            <ChevronLeft className="h-3.5 w-3.5" />
-            <span className="text-codiq-accent">{currentPage.label}</span>
-          </div>
-          <h1 className="text-3xl font-bold tracking-[-0.04em] text-codiq-text sm:text-[34px]">
-            {currentPage.label}
-          </h1>
-          <p className="mt-3 max-w-md text-sm leading-7 text-codiq-text-secondary">
-            {isManualMerchantPage
-              ? "إنشاء يدوي فعلي مقيد بجلسة مالك المنصة، وينشئ التاجر النشط ومتجره الأول ضمن معاملة واحدة."
-              : orderMode
-                ? "إشراف عالمي للقراءة فقط على طلبات المتاجر، من دون أي إجراء لتغيير الحالة."
-                : comingSoon
-                  ? `هذه الوجهة مجدولة ضمن خارطة الطريق المعتمدة — ${comingSoon}.`
-                  : currentPage.missing
-                    ? t("notFound.body")
-                    : "صفحة فعلية تقرأ من الخادم مباشرة ضمن حدود جلسة مالك المنصة."}
-          </p>
-        </div>
-        <div className="absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-codiq-accent/80" />
-      </Card>
+      <PageHead
+        page={currentPage}
+        detail={detailOf(currentPage, Boolean(orderMode), isManualMerchantPage)}
+        background={HEAD_LIGHT}
+        small={MONEY_PAGES.has(location)}
+      />
 
       <PageBoundary className="mx-5 py-7 sm:mx-8 lg:mx-10 lg:py-8">
         {/* P27-11 (ق-99) — the logo panel is gone, and the space it took goes to
@@ -244,7 +237,7 @@ export default function OwnerDashboard() {
               {`مساحة ${currentPage.label} قادمة ضمن الخطة`}
             </p>
             <p className="mt-2 max-w-sm text-sm leading-7 text-codiq-text-muted">
-              {`هذه الوظيفة مجدولة بدقة ضمن خارطة الطريق المعتمدة وستُبنى في موعدها (${comingSoon}). لا توجد بيانات أو أزرار تشغيلية هنا قبل ذلك.`}
+              {t("shell.notBuilt")}
             </p>
             <Badge tone="neutral" size="lg" className="mt-6">
               <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}

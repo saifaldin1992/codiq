@@ -3,8 +3,9 @@
  * the platform's own colours: the verification banner, a dismissible promo,
  * the store's identity strip with its balance and share button, four headline
  * numbers compared with yesterday, «ماذا يحدث اليوم؟», the key indicators over
- * a date range, the latest orders, and a side column with the balance, the
- * store's address and the settings. One request feeds all of it (ق-202).
+ * a date range, the latest orders, and a side column with the couriers' cash, the
+ * store's address and the settings. One request feeds all of it (ق-202). On a phone
+ * the identity strip comes first: the balance is seen before any scrolling (ق-451).
  */
 import { VerifyBanner } from "@/components/home/VerifyBanner";
 import { Button } from "@/components/ui/button";
@@ -59,13 +60,15 @@ function HomeScreen({ view }: { view: HomeView }) {
   const { navigate, dashboard, store } = view;
 
   return (
-    <div className="space-y-5" data-testid="merchant-home">
+    <div className="flex flex-col gap-5" data-testid="merchant-home">
       {!store.verifiedAt ? (
         <VerifyBanner onComplete={() => navigate(dashboard("/settings/storefront"))} />
       ) : null}
       <HomePromo view={view} />
 
-      <HomeIdentity view={view} />
+      <div className="max-sm:order-first">
+        <HomeIdentity view={view} />
+      </div>
 
       <HomeKpis view={view} />
 

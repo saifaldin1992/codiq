@@ -10,13 +10,10 @@
  * numbers, not this screen.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { RefreshCw, Truck } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { RefreshButton } from "@/components/RefreshButton";
 import { SelectField } from "@/components/ui/field";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
-import { t } from "@/i18n";
 import { baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { cashText as say } from "@/lib/delivery-cash";
@@ -63,6 +60,25 @@ function useDeliveryReport(base: string | null, query: string) {
   return { couriers, report, loading, failure, setFailure, load };
 }
 
+/** Which company's orders the lists under it show; the amount above is every company's. */
+function OneCourier(props: { names: string[]; value: string; onPick: (name: string) => void }) {
+  return (
+    <label className="block sm:max-w-xs">
+      <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
+        {say("showCourier")}
+      </span>
+      <SelectField value={props.value} onChange={(event) => props.onPick(event.target.value)}>
+        <option value="">{say("allCouriers")}</option>
+        {props.names.map((name) => (
+          <option key={name} value={name}>
+            {name}
+          </option>
+        ))}
+      </SelectField>
+    </label>
+  );
+}
+
 const MARKED = { received: "markedReceived", refunded: "markedRefunded" } as const;
 
 export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
@@ -100,53 +116,24 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <section className="space-y-5" data-testid="delivery-center">
-      <Card look="xl">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2 className="flex items-center gap-2 text-xl font-bold text-codiq-text">
-              <Truck className="h-5 w-5 text-codiq-accent" />
-              {t("shell.deliveryCash")}
-            </h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-codiq-text-muted">{say("intro")}</p>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void load()}
-            disabled={loading}
-          >
-            <RefreshCw className={`ml-1 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-            {say("refresh")}
-          </Button>
-        </div>
-        <label className="mt-4 block sm:max-w-xs">
-          <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">
-            {say("showCourier")}
-          </span>
-          <SelectField
-            value={filter.courier}
-            onChange={(event) => setFilter({ ...filter, courier: event.target.value })}
-          >
-            <option value="">{say("allCouriers")}</option>
-            {couriers.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </SelectField>
-        </label>
-        <Notice tone="danger" className="mt-4">
-          {failure}
-        </Notice>
-        <Notice tone="success" className="mt-4" testId="delivery-notice">
-          {message}
-        </Notice>
-      </Card>
+      <Notice tone="danger">{failure}</Notice>
+      {failure && !report ? <RefreshButton onClick={() => void load()} /> : null}
+      <Notice tone="success" testId="delivery-notice">
+        {message}
+      </Notice>
 
       {report ? (
         <>
-          <CourierHoldings rows={report.heldNow} totalIqd={report.heldNowIqd} />
+          <CourierHoldings
+            rows={report.heldNow}
+            totalIqd={report.heldNowIqd}
+            onRefresh={() => void load()}
+          />
+          <OneCourier
+            names={couriers}
+            value={filter.courier}
+            onPick={(courier) => setFilter({ ...filter, courier })}
+          />
           <OutstandingCash
             key={report.outstanding.map((row) => row.id).join()}
             rows={report.outstanding}

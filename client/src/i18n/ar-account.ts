@@ -7,8 +7,8 @@ export const arAccount = {
   amount: "{amount} د.ع",
   minus: "− {amount} د.ع",
 
-  // «محفظتي»
-  wallet: "محفظتي",
+  // حساب التاجر مع Codiq
+  wallet: "حسابك مع Codiq",
   youOwe: "عليك لـ Codiq",
   owesYou: "لك عند Codiq",
   youOweHint: "الاشتراك وعمولة طلبات السوق، مطروحاً منهما ما لك عند Codiq.",
@@ -28,15 +28,26 @@ export const arAccount = {
   sinceStart: "العمولة من بداية نشاطك",
   cashNote: "نقد التوصيل لك: تستلمه من شركة التوصيل مباشرة ولا يمرّ بـ Codiq.",
   cashLink: "شاهد ما عند كل شركة",
-  loadFailed: "تعذر تحميل المحفظة.",
+  loadFailed: "تعذر تحميل حسابك.",
 
   // التسويات
   ledger: "حركة طلباتك — سجل لا يُعدَّل",
+  completedOrders: "طلبات مكتملة (بعد الإرجاع)",
+  sales: "مبيعاتك",
+  delivery: "التوصيل",
+  platformCommission: "عمولة المنصة المستحقة",
+  movements: "آخر الحركات",
+  noMovements: "لا حركات في هذه الفترة. تظهر وحدها عند اكتمال الطلبات.",
+  olderMovements: "عرض حركات أقدم",
+  movementsFailed: "تعذر تحميل المزيد من الحركات.",
+  entryCompleted: "مكتمل",
+  entryReturned: "إرجاع",
+  entryManual: "تسوية يدوية",
   settlements: "التسويات",
   noSettlements: "لا توجد تسويات بعد. تُسجَّل عند إغلاق كل فترة.",
   settledLine: "{orders} طلب · عمولة {commission} د.ع",
   accountOpening: "الرصيد قبلها",
-  accountNet: "صافي الفترة",
+  accountNet: "حساب الفترة",
   accountClosing: "الرصيد بعدها",
   periodOwes: "على التاجر عن هذه الفترة",
   periodOwed: "للتاجر عن هذه الفترة",
@@ -50,8 +61,10 @@ export const arAccount = {
   settleConfirm: "تأكيد التسوية",
   settleThenPay: "التسوية تُغلق الفترة. والمبلغ المدفوع يُسجَّل من «الدفعات».",
   settled: "سُجّلت تسوية «{merchant}» حتى {date}. الرصيد الآن: {balance}.",
-  reportOwes: "على التجار (صافي)",
-  reportOwed: "للتجار (صافي)",
+  adjustOrder: "معرّف الطلب",
+  reportSales: "مبيعات (بعد الإرجاع)",
+  reportOwes: "على التجار",
+  reportOwed: "للتجار",
 
   // الدفعات
   payments: "الدفعات",
@@ -103,6 +116,10 @@ export const arAccount = {
   olderVersions: "{count} مشترك على إصدار أقدم، ينتقلون إلى الحالي عند التجديد.",
 
   // تغيير الباقة
+  subscriptions: "اشتراكات التجار",
+  upgradeRequests: "طلبات الترقية",
+  choosePlan: "اختر خطة",
+  changePlan: "غيّر الباقة",
   changeAsk: "تنقل «{merchant}» إلى خطة «{plan}»؟",
   changeButton: "انقل الآن",
   changeConverted: "له {remaining} يوماً مدفوعاً على «{from}»، تساوي {converted} يوماً على «{plan}».",

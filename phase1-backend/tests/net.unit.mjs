@@ -75,19 +75,21 @@ mock.timers.reset();
 
 // a dropped connection, through each surface's own call: Arabic, never the browser's words
 globalThis.fetch = dropped;
-for (const [name, call] of [
-  ["dashboard read", () => dashboardApi("/api/a")],
-  ["dashboard write", () => dashboardApi("/api/a", { method: "POST" })],
-  ["storefront", () => storefrontRequest("/api/b")],
-  ["market read", () => marketGet("/api/c")],
-  ["market account", () => accountCall("/api/d", { method: "POST" })],
+const WHY = /^لا اتصال بالخادم/;
+const MISSING = /^لم تصل البيانات\.$/; // a page's own read: the bar over the page says why (ق-457)
+for (const [name, call, words] of [
+  ["dashboard read", () => dashboardApi("/api/a"), MISSING],
+  ["dashboard write", () => dashboardApi("/api/a", { method: "POST" }), WHY],
+  ["storefront", () => storefrontRequest("/api/b"), MISSING],
+  ["market read", () => marketGet("/api/c"), MISSING],
+  ["market account", () => accountCall("/api/d", { method: "POST" }), WHY],
 ]) {
   const error = await call().catch((failure) => failure);
-  assert.match(error.message, /لا اتصال بالخادم/, name);
+  assert.match(error.message, words, name);
   assert.doesNotMatch(error.message, ENGLISH, name);
 }
 assert.equal(await optional("/api/x"), null, "what the page can do without is null");
-await assert.rejects(fetchFile("/api/x"), /لا اتصال بالخادم/);
+await assert.rejects(fetchFile("/api/x"), { message: "لم تصل البيانات." });
 
 // an answer that is not JSON is an answer: its status, and no payload
 globalThis.fetch = async () => new Response("<html>502</html>", { status: 502 });

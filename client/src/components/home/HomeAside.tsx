@@ -9,22 +9,15 @@ import {
   Truck,
 } from "lucide-react";
 import { CodOutstandingCard } from "@/components/CodOutstandingCard";
-import { HomeBalanceCard } from "@/components/home/HomeBalance";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { HomeView } from "./merchant-home";
 
-/** The side column: the balance, the store's address, and the settings. */
+/** The side column: the couriers' cash, the store's address, and the settings. */
 export function HomeAside({ view }: { view: HomeView }) {
-  const { home, navigate, dashboard, storeSlug } = view;
+  const { dashboard, storeSlug } = view;
   return (
     <aside className="space-y-4">
-      {home.wallet ? (
-        <HomeBalanceCard
-          wallet={home.wallet}
-          onOpen={() => navigate(dashboard("/orders/settlements"))}
-        />
-      ) : null}
       <CodOutstandingCard storeSlug={storeSlug} href={dashboard("/orders/delivery")} />
       <HomeAddress view={view} />
       <HomeSettings view={view} />

@@ -1,7 +1,8 @@
-/** ق-408, ق-414 — the merchant's account on his home: what he owes Codiq, or what is his. */
-import { Wallet } from "lucide-react";
+/**
+ * ق-408, ق-414 — the merchant's account on his home: what he owes Codiq, or what is his. Once on
+ * the page, beside the store's name, with the way to its details (ق-451).
+ */
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { t } from "@/i18n";
 import type { AccountNow } from "@/lib/account";
 export type { AccountNow };
@@ -22,29 +23,18 @@ function planNote(wallet: AccountNow) {
   return t(wallet.balanceIqd > 0 ? "homeBalance.planLessYours" : "homeBalance.withPlan", values);
 }
 
-export function HomeBalanceStrip({ wallet }: { wallet: AccountNow }) {
+export function HomeBalance({ wallet, onOpen }: { wallet: AccountNow; onOpen: () => void }) {
   const { label, value } = headline(wallet);
   return (
-    <div>
+    <div data-testid="home-balance" className="max-sm:w-full">
       <p className="text-[11px] font-bold text-codiq-text-muted">{label}</p>
-      <p className="text-lg font-black tabular-nums text-codiq-text">{value}</p>
+      <div className="flex flex-wrap items-baseline gap-x-3 max-sm:justify-between">
+        <p className="text-2xl font-black tabular-nums text-codiq-text sm:text-xl">{value}</p>
+        <Button type="button" variant="text" onClick={onOpen}>
+          {t("homeBalance.open")}
+        </Button>
+      </div>
+      <p className="max-w-xs text-[11px] leading-5 text-codiq-text-muted">{planNote(wallet)}</p>
     </div>
-  );
-}
-
-export function HomeBalanceCard({ wallet, onOpen }: { wallet: AccountNow; onOpen: () => void }) {
-  const { label, value } = headline(wallet);
-  return (
-    <Card as="section" data-testid="home-balance">
-      <p className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
-        <Wallet className="h-4 w-4 text-codiq-accent" />
-        {label}
-      </p>
-      <p className="mt-2 text-2xl font-black tabular-nums text-codiq-text">{value}</p>
-      <p className="mt-1 text-[11px] text-codiq-text-muted">{planNote(wallet)}</p>
-      <Button type="button" variant="outline" size="sm" className="mt-3 w-full" onClick={onOpen}>
-        {t("homeBalance.open")}
-      </Button>
-    </Card>
   );
 }

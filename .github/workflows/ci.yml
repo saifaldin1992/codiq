@@ -1612,6 +1612,9 @@ jobs:
       - name: Browser — phase 17 landing, finance, domains
         run: pnpm phase17:browser
 
+      - name: Browser — the money screens on a phone and a desk
+        run: pnpm money-screens:browser
+
       - name: Browser — phase 20A variants UI
         run: pnpm phase20a:browser
 

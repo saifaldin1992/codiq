@@ -120,12 +120,10 @@ function Metric({
 function Scheduled({
   icon: Icon,
   title,
-  phase,
   detail,
 }: {
   icon: typeof ServerCog;
   title: string;
-  phase: string;
   detail: string;
 }) {
   return (
@@ -134,7 +132,7 @@ function Scheduled({
         <Icon className="h-4 w-4" />
         <p className="text-sm font-bold text-codiq-text">{title}</p>
         <span className="rounded-full bg-codiq-surface px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
-          قريباً — المرحلة {phase}
+          قريباً
         </span>
       </div>
       <p className="mt-2 text-[13px] leading-6 text-codiq-text-muted">{detail}</p>
@@ -288,14 +286,12 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
           <Scheduled
             icon={ServerCog}
             title="الصحة التشغيلية"
-            phase="24"
-            detail="رسائل عالقة في الصندوق الصادر وعمليات وصلت الحرف الميت — تحتاج السجلات المنظمة (D-41). أما المتاجر بلا نشاط فصارت أعلاه في صحة المنصة."
+            detail="رسائل عالقة في الصندوق الصادر وعمليات وصلت الحرف الميت."
           />
           <Scheduled
             icon={Users}
             title="آخر الأحداث عبر المتاجر"
-            phase="22"
-            detail="سجل النشاط موجود لكل متجر منذ PG-2. عرضه للمالك عبر المتاجر سطحٌ جديد يمسّ حدود المستأجرين، ويستحق مراجعته على حدة لا أن يُلحق هنا."
+            detail="سجل النشاط موجود لكل متجر، وهنا يُجمع لك من المتاجر كلها."
           />
         </div>
       </section>

@@ -7,7 +7,6 @@ import type { OrderListPreset } from "@/lib/order-list-preset";
 import {
   Archive,
   Box,
-  ChevronLeft,
   CircleUserRound,
   FileText,
   Gift,
@@ -31,6 +30,7 @@ import {
 } from "@/dashboard/merchant-screens";
 import { dashboardPage, type DashboardPage } from "@/dashboard/page-names";
 import { MissingPage } from "@/components/dashboard-shell/missing-page";
+import { PageHead } from "@/components/dashboard-shell/page-head";
 import { MerchantHome } from "@/components/MerchantHome";
 import {
   MerchantCommandPalette,
@@ -67,6 +67,17 @@ function merchantPathForStore(path: string, storeSlug?: string) {
   if (!storeSlug || !path.startsWith("/merchant/dashboard")) return path;
   return `/merchant/stores/${storeSlug}/dashboard${path.slice("/merchant/dashboard".length)}`;
 }
+
+/** Opened for one amount: their head is small on a phone (ق-457). */
+const MONEY_PAGES = new Set([
+  dashboardPath,
+  `${dashboardPath}/orders/delivery`,
+  `${dashboardPath}/orders/settlements`,
+]);
+const HEAD_LIGHT = {
+  backgroundImage:
+    "radial-gradient(circle at 92% 28%, rgba(30,111,219,0.12), transparent 27%), radial-gradient(circle at 78% 90%, rgba(111,106,255,0.08), transparent 23%)",
+};
 
 const pageIndex = new Map<string, DashboardPage>([
   [dashboardPath, { label: "الرئيسية", group: "Codiq — لوحة التاجر", status: "implemented" }],
@@ -375,26 +386,13 @@ export default function MerchantDashboard() {
   return (
     <DashboardFrame {...frame} actions={actions}>
       {palette}
-      <Card as="section" look="xl" className="relative mx-5 overflow-hidden sm:mx-8 lg:mx-10">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_92%_28%,rgba(30,111,219,0.12),transparent_27%),radial-gradient(circle_at_78%_90%,rgba(111,106,255,0.08),transparent_23%)]" />
-        <div className="relative z-10 flex max-w-3xl items-start gap-4">
-          <IconTile icon={PageIcon} className="shadow-[0_8px_18px_rgba(30,111,219,0.11)]" />
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-codiq-text-muted">
-              <span>{currentPage.group}</span>
-              <ChevronLeft className="h-3.5 w-3.5" />
-              <span className="text-codiq-accent">{currentPage.label}</span>
-            </div>
-            <h1 className="text-3xl font-bold tracking-[-0.04em] text-codiq-text sm:text-[34px]">
-              {currentPage.label}
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-7 text-codiq-text-secondary">
-              {pageMeta.detail}
-            </p>
-          </div>
-        </div>
-        <div className="absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-codiq-accent/80" />
-      </Card>
+      <PageHead
+        page={currentPage}
+        detail={pageMeta.detail}
+        icon={PageIcon}
+        background={HEAD_LIGHT}
+        small={MONEY_PAGES.has(resolvedLocation)}
+      />
       {/* ق-250: what the platform has to tell him sits above every screen, and leaves by itself. */}
       <MerchantAvailabilityBanner storeSlug={storeSlug} />
       <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">
@@ -425,7 +423,7 @@ export default function MerchantDashboard() {
                       {`مساحة ${currentPage.label} قادمة ضمن الخطة`}
                     </p>
                     <p className="mt-2 max-w-xl text-sm leading-7 text-codiq-text-muted">
-                      {`هذه الوظيفة مجدولة بدقة ضمن خارطة الطريق المعتمدة وستُبنى في موعدها (${comingSoon}). لا توجد بيانات أو أزرار تشغيلية هنا قبل ذلك.`}
+                      {t("shell.notBuilt")}
                     </p>
                     <Badge tone="neutral" size="lg" className="mt-6">
                       <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}
@@ -448,7 +446,7 @@ export default function MerchantDashboard() {
                   </Card>
                   <div className="rounded-2xl border border-dashed border-codiq-border-strong px-3.5 py-3 text-xs leading-6 text-codiq-text-muted">
                     {comingSoon
-                      ? `الوجهة تُفتح فعلياً ضمن ${comingSoon.replace("قريباً — ", "")}.`
+                      ? t("shell.notBuilt")
                       : "لا توجد بيانات متجر أو إجراءات متاحة في هذه المرحلة."}
                   </div>
                 </div>

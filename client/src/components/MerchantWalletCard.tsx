@@ -1,6 +1,6 @@
 /**
- * MD-5 «محفظتي» (ق-70, ق-408, ق-414) — the number a merchant opens this page for: what he owes
- * Codiq, or what Codiq holds for him.
+ * MD-5 «حسابك مع Codiq» (ق-70, ق-408, ق-414) — the number a merchant opens this page for: what he
+ * owes Codiq, or what Codiq holds for him.
  *
  * The cash of his orders goes from the courier to him, so what he usually owes is the
  * subscription and the commission of the orders the market brought. Each part is its own line, and
@@ -103,7 +103,7 @@ export function MerchantWalletCard({ storeSlug }: { storeSlug?: string }) {
         )}
       </div>
       <p className="mt-1 text-[13px] font-semibold text-white/85">{hint}</p>
-      <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         {walletParts(wallet).map((part) => (
           <div key={part.label} className="rounded-2xl bg-white/10 px-3.5 py-2.5">
             <p className="text-[11px] font-semibold text-white/70">{part.label}</p>

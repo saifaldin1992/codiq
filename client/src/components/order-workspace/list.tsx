@@ -573,7 +573,6 @@ export function OrderList({
                   aria-label="معرّف التاجر"
                   value={merchantId}
                   onChange={(event) => setMerchantId(event.target.value)}
-                  placeholder="UUID"
                 />
               </FilterField>
             </>

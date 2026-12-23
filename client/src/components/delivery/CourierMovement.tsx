@@ -1,7 +1,8 @@
 /**
  * ق-246 — the parcels handed over in the chosen days: per courier, what went out, what came back
  * delivered or returned, and the cash. The days choose this table and the manifest (the CSV a
- * courier's own system reads), and nothing else on the screen (ق-413).
+ * courier's own system reads), and nothing else on the screen (ق-413). A company is a row of the
+ * table, and on a phone, where eight columns have no room, a card (ق-457).
  */
 import { FileDown } from "lucide-react";
 import { CourierName, type CourierRow } from "@/components/delivery-courier";
@@ -27,7 +28,7 @@ const COLUMNS = [
 
 function Days(props: { filter: MovementFilter; onFilter: (next: MovementFilter) => void }) {
   return (
-    <div className="mt-4 grid gap-3 sm:grid-cols-3">
+    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
       {(["from", "to"] as const).map((edge) => (
         <label className="block" key={edge}>
           <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">{say(edge)}</span>
@@ -42,13 +43,53 @@ function Days(props: { filter: MovementFilter; onFilter: (next: MovementFilter) 
   );
 }
 
+/** What is said of a company's parcels, in the order of the columns. */
+const cellsOf = (row: CourierRow) =>
+  [
+    ["colOut", numberFormat.format(row.handedOver)],
+    ["colArrived", numberFormat.format(row.delivered)],
+    ["colReturned", numberFormat.format(row.returned)],
+    ["colInTransit", numberFormat.format(row.inTransit)],
+    ["colCollected", iqd(row.collectedIqd)],
+    ["colReceived", iqd(row.receivedIqd)],
+    ["colDifference", iqd(row.outstandingIqd)],
+  ] as const;
+const owing = (row: CourierRow, column: string) =>
+  column === "colDifference" && row.outstandingIqd > 0 ? "font-bold text-codiq-danger" : "";
+
+function CourierCards({ rows }: { rows: CourierRow[] }) {
+  return (
+    <ul className="space-y-3 sm:hidden">
+      {rows.map((row) => (
+        <li
+          key={row.courierName}
+          data-testid="courier-card"
+          className="rounded-2xl bg-codiq-surface-sunken px-4 py-3 text-sm"
+        >
+          <p className="font-bold text-codiq-text">
+            <CourierName row={row} />
+          </p>
+          <dl className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1.5">
+            {cellsOf(row).map(([column, value]) => (
+              <div key={column} className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <dt className="text-xs text-codiq-text-muted">{say(column)}</dt>
+                <dd className={`tabular-nums ${owing(row, column)}`}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function CourierTable({ rows }: { rows: CourierRow[] }) {
   return (
-    <table className="w-full text-sm" data-testid="courier-table">
+    <table className="w-full text-sm max-sm:hidden" data-testid="courier-table">
       <thead>
         <tr className="text-right text-xs font-bold text-codiq-text-muted">
           {COLUMNS.map((column) => (
-            <th key={column} className="py-2">
+            <th key={column} className="py-2 pl-3">
               {say(column)}
             </th>
           ))}
@@ -57,17 +98,14 @@ function CourierTable({ rows }: { rows: CourierRow[] }) {
       <tbody>
         {rows.map((row) => (
           <tr key={row.courierName} className="border-t border-codiq-border">
-            <td className="py-2 font-semibold text-codiq-text">
+            <td className="py-2 pl-3 font-semibold text-codiq-text">
               <CourierName row={row} />
             </td>
-            {[row.handedOver, row.delivered, row.returned, row.inTransit].map((count, index) => (
-              <td key={COLUMNS[index + 1]}>{numberFormat.format(count)}</td>
+            {cellsOf(row).map(([column, value]) => (
+              <td key={column} className={`pl-3 tabular-nums ${owing(row, column)}`}>
+                {value}
+              </td>
             ))}
-            <td>{iqd(row.collectedIqd)}</td>
-            <td>{iqd(row.receivedIqd)}</td>
-            <td className={row.outstandingIqd > 0 ? "font-bold text-codiq-danger" : ""}>
-              {iqd(row.outstandingIqd)}
-            </td>
           </tr>
         ))}
       </tbody>
@@ -104,17 +142,22 @@ export function CourierMovement(props: {
         </a>
       </div>
       <Days filter={props.filter} onFilter={props.onFilter} />
-      <div className="my-4 grid gap-3 sm:grid-cols-3">
+      <div className="my-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {tiles.map(([key, value]) => (
           <div key={key} className="rounded-2xl bg-codiq-surface-sunken px-4 py-3">
             <p className="text-xs font-bold text-codiq-text-muted">{say(key)}</p>
-            <p className="mt-1 text-lg font-bold tabular-nums text-codiq-text">{value}</p>
+            <p className="mt-1 text-base font-bold tabular-nums text-codiq-text sm:text-lg">
+              {value}
+            </p>
           </div>
         ))}
       </div>
       <div className="overflow-x-auto">
         {rows.length ? (
-          <CourierTable rows={rows} />
+          <>
+            <CourierCards rows={rows} />
+            <CourierTable rows={rows} />
+          </>
         ) : (
           <p className="text-sm text-codiq-text-muted">{say("movementNone")}</p>
         )}

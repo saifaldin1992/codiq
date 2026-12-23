@@ -36,10 +36,10 @@ function TotalsCards({ totals }: { totals: Totals }) {
   const net = netDue(totals);
   const cards = [
     {
-      label: "طلبات مكتملة (صافي)",
+      label: accountText("completedOrders"),
       value: money.format(totals.completedOrders - totals.reversedOrders),
     },
-    { label: "مبيعات (صافي)", value: iqd(totals.subtotalIqd) },
+    { label: accountText("reportSales"), value: iqd(totals.subtotalIqd) },
     { label: "توصيل", value: iqd(totals.deliveryFeeIqd) },
     { label: "نقاط ولاء مستردة", value: iqd(totals.loyaltyDiscountIqd) },
     receivedCard(totals.receivedByMerchantIqd),
@@ -50,12 +50,12 @@ function TotalsCards({ totals }: { totals: Totals }) {
     },
   ];
   return (
-    <div className="grid gap-3 sm:grid-cols-4 lg:grid-cols-7">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="finance-totals">
       {cards.map((card) => (
         <Card look="sm soft" key={card.label}>
           <p className="text-[11px] font-semibold text-codiq-text-muted">{card.label}</p>
           <p
-            className="mt-1 text-lg font-bold text-codiq-text"
+            className="mt-1 text-base font-bold text-codiq-text sm:text-lg"
             data-testid={`finance-total-${card.label}`}
           >
             {card.value}
@@ -211,7 +211,7 @@ export function FinanceCenter() {
         method: "POST",
         body: JSON.stringify({ orderId: adjustOrderId.trim(), note: "تسوية إرجاع خارج النافذة" }),
       });
-      setNotice("سُجل قيد التسوية اليدوية للإرجاع المتأخر.");
+      setNotice("سُجّل الإرجاع المتأخر.");
       setAdjustOrderId("");
       await load();
     } catch (error) {
@@ -228,7 +228,7 @@ export function FinanceCenter() {
         onRefresh={() => void load()}
         title={
           <SectionLabel icon={Banknote}>
-            السجل المالي — قيود لا تُعدَّل ولا تُحذف
+            السجل المالي — لا يُعدَّل ولا يُحذف
           </SectionLabel>
         }
       />
@@ -241,7 +241,7 @@ export function FinanceCenter() {
           <div className="space-y-2">
             {report.merchants.length === 0 ? (
               <p className="rounded-2xl bg-codiq-surface px-4 py-4 text-sm text-codiq-text-muted shadow-sm">
-                لا توجد قيود مالية في هذه الفترة.
+                لا حركات مالية في هذه الفترة.
               </p>
             ) : null}
             {report.merchants.map((merchant) => (
@@ -364,14 +364,14 @@ export function FinanceCenter() {
       <div className="rounded-[24px] border border-codiq-border bg-codiq-surface-sunken p-5">
         <p className="mb-3 flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
           <Scale className="h-4 w-4 text-codiq-accent" /> تسوية إرجاع خارج نافذة الـ15
-          يوماً (قيد يدوي لا يُعدَّل)
+          يوماً (تسجيل يدوي لا يُعدَّل)
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <Input
             data-testid="finance-adjust-order"
             value={adjustOrderId}
             onChange={(event) => setAdjustOrderId(event.target.value)}
-            placeholder="معرّف الطلب (UUID)"
+            placeholder={accountText("adjustOrder")}
             className="h-9 flex-1"
             dir="ltr"
           />
@@ -382,7 +382,7 @@ export function FinanceCenter() {
             onClick={() => void adjust()}
             className="bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
           >
-            تسجيل قيد الإرجاع
+            سجّل الإرجاع
           </Button>
         </div>
       </div>

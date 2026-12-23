@@ -370,9 +370,9 @@ export const merchantNavGroups: NavGroup[] = [
 
 export { merchantRoadmap, merchantRoadmapEntry } from "./merchant-roadmap";
 
-/** «قريباً — المرحلة X» text for a scheduled entry; null when implemented. */
+/** «قريباً» for a scheduled entry; null when implemented. */
 export function comingSoonLabel(status: NavEntryStatus): string | null {
-  return status === "implemented" ? null : `قريباً — المرحلة ${status.phase}`;
+  return status === "implemented" ? null : "قريباً";
 }
 
 // المرحلة 19-ب: the platform-staff nav DATA lives in ./platform-staff-navigation. Home.tsx

@@ -2,7 +2,7 @@
  * codiq phase 16 — platform-owner subscription assignment; phase 30 adds what each merchant has
  * paid and the form that records a payment (manual collection until 25أ, ق-272).
  */
-import { t } from "@/i18n";
+import { PlanControls, type PlanRow } from "@/components/account/PlanControls";
 import { useCallback, useEffect, useState } from "react";
 import { CreditCard } from "lucide-react";
 import { RefreshButton } from "@/components/RefreshButton";
@@ -16,7 +16,6 @@ import { confirmPlanChange } from "@/lib/plan-change";
 import { fetchPage, refetchPages } from "@/lib/paged-list";
 import {
   BillingChip,
-  PaymentReceivedToggle,
   RecordPaymentForm,
   type BillingState,
   type SubscriptionPayment,
@@ -25,7 +24,6 @@ import { dayFormat, iqd } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
-import { SelectField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 
 type MerchantRow = {
@@ -41,58 +39,11 @@ type MerchantRow = {
   paidThrough?: string | null;
   renewalPriceIqd: number | null;
 };
-type PlanRow = {
-  id: string;
-  code: string;
-  name: string;
-  isActive: boolean;
-  monthlyPriceIqd: number;
-};
 
 const api = dashboardApi;
 const MERCHANTS = "/api/platform/merchants?limit=50";
 
-type AssignPlan = (
-  merchant: MerchantRow,
-  planCode: string,
-  paid: PaymentMethod | null
-) => Promise<void>;
-
-/** The plan he is moved to, and whether its first month was paid (ق-272). */
-function PlanControls({
-  merchant,
-  plans,
-  busy,
-  onAssign,
-}: {
-  merchant: MerchantRow;
-  plans: PlanRow[];
-  busy: boolean;
-  onAssign: AssignPlan;
-}) {
-  const [paid, setPaid] = useState<PaymentMethod | null>(null);
-  return (
-    <>
-      <PaymentReceivedToggle paid={paid} disabled={busy} onChange={setPaid} />
-      <SelectField
-        aria-label={t("fieldName.merchantPlan", { name: merchant.email })}
-        data-testid="subscription-plan-select"
-        fieldSize="sm"
-        className="w-auto font-semibold"
-        value={merchant.plan?.code ?? ""}
-        disabled={busy}
-        onChange={(event) => void onAssign(merchant, event.target.value, paid)}
-      >
-        {merchant.plan ? null : <option value="">اختر خطة</option>}
-        {plans.map((plan) => (
-          <option key={plan.code} value={plan.code}>
-            {plan.name}
-          </option>
-        ))}
-      </SelectField>
-    </>
-  );
-}
+type AssignPlan = (planCode: string, paid: PaymentMethod | null) => Promise<boolean>;
 
 /** One merchant: his plan, what he has paid, and the payment that comes next. */
 function MerchantSubscriptionRow({
@@ -134,7 +85,7 @@ function MerchantSubscriptionRow({
           </Badge>
         ) : null}
         <BillingChip state={merchant.billingState} paidThrough={merchant.paidThrough} />
-        <PlanControls merchant={merchant} plans={plans} busy={busy} onAssign={onAssign} />
+        <PlanControls merchant={merchant} plans={plans} busy={busy} onMove={onAssign} />
         {merchant.paidThrough ? (
           <RecordPaymentForm
             busy={busy}
@@ -222,15 +173,17 @@ export function SubscriptionsManager() {
         planCode,
         paid,
       });
-      if (!answer) return;
+      if (!answer) return false;
       await api(`/api/platform/merchants/${merchantId}/subscription`, {
         method: "PUT",
         body: JSON.stringify({ planCode, ...answer }),
       });
       setNotice("أُسند الاشتراك الجديد وأصبح نافذاً فوراً.");
       await load(merchants?.length ?? 0);
+      return true;
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+      return false;
     } finally {
       setBusy(false);
     }
@@ -260,9 +213,7 @@ export function SubscriptionsManager() {
   return (
     <div className="max-w-[1030px] space-y-4">
       <div className="flex items-center justify-between">
-        <SectionLabel icon={CreditCard}>
-          اشتراكات التجار — إسناد يدوي حتى مرحلة الفوترة
-        </SectionLabel>
+        <SectionLabel icon={CreditCard}>{accountText("subscriptions")}</SectionLabel>
         <RefreshButton onClick={() => void load()} />
       </div>
       <Notice tone="danger">{failure}</Notice>
@@ -280,7 +231,7 @@ export function SubscriptionsManager() {
             merchant={merchant}
             plans={plans}
             busy={busy}
-            onAssign={assign}
+            onAssign={(planCode, paid) => assign(merchant, planCode, paid)}
             onRecord={(input) => recordPayment(merchant.id, input)}
             onCorrected={(message) => {
               setNotice(message);

@@ -28,12 +28,15 @@ const NO_PAGE = "تعذر تحميل التسويات.";
 const percent = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 2 });
 const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
   order_completed: {
-    label: "إتمام",
+    label: accountText("entryCompleted"),
     className: "bg-codiq-success-soft text-codiq-success",
   },
-  order_returned: { label: "إرجاع", className: "bg-codiq-danger-soft text-codiq-danger" },
+  order_returned: {
+    label: accountText("entryReturned"),
+    className: "bg-codiq-danger-soft text-codiq-danger",
+  },
   manual_adjustment: {
-    label: "تسوية يدوية",
+    label: accountText("entryManual"),
     className: "bg-codiq-danger-soft text-codiq-danger-on-soft",
   },
 };
@@ -86,7 +89,7 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
       const body = await dashboardApi<Report>(
         `/api/merchant/finance/report?${page.range}&cursor=${encodeURIComponent(cursor)}`,
         {},
-        "تعذر تحميل المزيد من القيود."
+        accountText("movementsFailed")
       );
       // The report was reloaded while this page was on its way: it belongs to a report gone.
       setReport((current) =>
@@ -140,33 +143,33 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
       ) : null}
       {report ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="finance-totals">
             {[
               {
-                label: "طلبات مكتملة (صافي)",
+                label: accountText("completedOrders"),
                 value: money.format(report.totals.completedOrders - report.totals.reversedOrders),
               },
-              { label: "مبيعاتك", value: iqd(report.totals.subtotalIqd) },
-              { label: "التوصيل", value: iqd(report.totals.deliveryFeeIqd) },
+              { label: accountText("sales"), value: iqd(report.totals.subtotalIqd) },
+              { label: accountText("delivery"), value: iqd(report.totals.deliveryFeeIqd) },
               {
-                label: "عمولة المنصة المستحقة",
+                label: accountText("platformCommission"),
                 value: iqd(report.totals.commissionIqd),
               },
             ].map((card) => (
               <Card look="sm soft" key={card.label}>
                 <p className="text-[11px] font-semibold text-codiq-text-muted">{card.label}</p>
-                <p className="mt-1 text-lg font-bold text-codiq-text">{card.value}</p>
+                <p className="mt-1 text-base font-bold text-codiq-text sm:text-lg">{card.value}</p>
               </Card>
             ))}
           </div>
           <Card>
-            <p className="mb-3 text-sm font-bold text-codiq-text">آخر القيود</p>
+            <p className="mb-3 text-sm font-bold text-codiq-text">{accountText("movements")}</p>
             {report.entries.length === 0 ? (
               <p
                 data-testid="merchant-finance-empty"
                 className="text-sm text-codiq-text-muted"
               >
-                لا توجد قيود في هذه الفترة — تُنشأ تلقائياً عند اكتمال الطلبات.
+                {accountText("noMovements")}
               </p>
             ) : null}
             <div className="space-y-1.5">
@@ -205,7 +208,7 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
                 onClick={() => void loadMoreEntries(report.nextCursor!, report)}
                 className="mt-3"
               >
-                {loadingEntries ? "جارٍ التحميل…" : "عرض قيود أقدم"}
+                {loadingEntries ? "جارٍ التحميل…" : accountText("olderMovements")}
               </Button>
             ) : null}
           </Card>

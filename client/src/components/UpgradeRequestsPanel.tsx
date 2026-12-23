@@ -13,6 +13,7 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import type { PaymentMethod } from "@/lib/account";
 import { confirmPlanChange } from "@/lib/plan-change";
+import { accountText } from "@/lib/account";
 import { PaymentReceivedToggle } from "@/components/SubscriptionBilling";
 import { dateTimeFormat as dateFormat, iqd } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -209,7 +210,7 @@ export function UpgradeRequestsPanel() {
     <div className="max-w-[1030px] space-y-4">
       <div className="flex items-center justify-between">
         <SectionLabel icon={ArrowUpCircle}>
-          طلبات الترقية — اعتماد يدوي حتى مرحلة الفوترة
+          {accountText("upgradeRequests")}
         </SectionLabel>
         <RefreshButton onClick={() => void load()} />
       </div>

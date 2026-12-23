@@ -10,7 +10,7 @@ export const arHome = {
   "homeBalance.planLessYours": "الاشتراك {amount} د.ع، مطروحاً منه ما لك عند Codiq.",
   "homeBalance.afterPlan": "بعد طرح الاشتراك: {amount} د.ع.",
   "homeBalance.hint": "نقد التوصيل يصلك من شركة التوصيل مباشرة.",
-  "homeBalance.open": "افتح المحفظة",
+  "homeBalance.open": "التفاصيل",
   "home.kpi.title": "مقارنة بالفترة السابقة",
   "home.kpi.hint": "الفترة نفسها طولاً قبل المدى المختار مباشرة. الطلبات الإلكترونية فقط.",
   "home.kpi.realised": "مبيعات محقّقة",

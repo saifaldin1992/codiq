@@ -4,6 +4,7 @@
  */
 import { useState, useEffect } from "react";
 import { Palmtree } from "lucide-react";
+import { FromTo } from "@/components/FromTo";
 import { Button } from "@/components/ui/button";
 import { apiJson } from "./shared";
 import { STATUS_MESSAGE_MAX_LENGTH } from "./status";
@@ -163,9 +164,7 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
                 >
                   {WINDOW_PHASE_LABELS[row.phase]}
                 </Badge>{" "}
-                <span dir="ltr">
-                  {row.startsAtLocal} → {row.endsAtLocal}
-                </span>{" "}
+                <FromTo from={row.startsAtLocal} to={row.endsAtLocal} />{" "}
                 · {row.messageAr}
                 {row.createdByKind === "platform_owner" ||
                 row.createdByKind === "platform_staff" ? (

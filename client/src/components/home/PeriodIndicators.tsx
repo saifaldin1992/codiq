@@ -105,7 +105,7 @@ export function PeriodIndicators({ storeSlug, query }: { storeSlug: string; quer
         <span className="font-bold text-codiq-text-secondary">{t("home.kpi.title")}</span> ·{" "}
         {t("home.kpi.hint")}
       </p>
-      <div className="grid gap-3 sm:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(8.75rem,1fr))] gap-3">
         {TILES.map(({ name, label }) => (
           <div
             key={name}
@@ -113,7 +113,9 @@ export function PeriodIndicators({ storeSlug, query }: { storeSlug: string; quer
             className="rounded-2xl border border-codiq-border bg-codiq-canvas p-3"
           >
             <p className="text-[11px] font-bold text-codiq-text-secondary">{t(label)}</p>
-            <p className="mt-1 text-lg font-black text-codiq-text">{shown(name, current[name])}</p>
+            <p className="mt-1 text-base font-black tabular-nums text-codiq-text sm:text-lg">
+              {shown(name, current[name])}
+            </p>
             <p className="mt-1 flex flex-wrap gap-x-2 text-[11px]">
               <Change name={name} now={current[name]} before={previous[name]} />
               {hint(name) ? <span className="text-codiq-text-muted">{hint(name)}</span> : null}

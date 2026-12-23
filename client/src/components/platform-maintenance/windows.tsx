@@ -4,6 +4,7 @@
  * PlatformMaintenancePanel.tsx re-exports what it always exported.
  */
 import { TargetField } from "@/components/platform-maintenance/target-fields";
+import { FromTo } from "@/components/FromTo";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useState, useCallback, useEffect } from "react";
 import { CalendarClock, LoaderCircle } from "lucide-react";
@@ -264,9 +265,7 @@ export function MaintenanceTab({
                     </span>
                   </p>
                   <p className="text-xs text-codiq-text-muted">
-                    <span dir="ltr">
-                      {row.startsAtLocal} → {row.endsAtLocal}
-                    </span>{" "}
+                    <FromTo from={row.startsAtLocal} to={row.endsAtLocal} />{" "}
                     (بغداد) · {row.messageAr}
                     {row.affects.length ? <span dir="ltr"> · {row.affects.join(", ")}</span> : null}
                   </p>

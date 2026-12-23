@@ -9,6 +9,7 @@
  */
 import { useEffect, useState } from "react";
 import { CircleAlert, Clock3, Wrench } from "lucide-react";
+import { FromTo } from "@/components/FromTo";
 import { dayFormat } from "@/lib/locale";
 import { optional } from "@/lib/net";
 
@@ -157,8 +158,8 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
           <div>
             <p className="font-bold">
               {row.phase === "active" ? "صيانة جارية" : "صيانة مجدولة"} — {row.subject}{" "}
-              <span dir="ltr" className="text-xs font-semibold">
-                {row.startsAtLocal} → {row.endsAtLocal}
+              <span className="text-xs font-semibold">
+                <FromTo from={row.startsAtLocal} to={row.endsAtLocal} />
               </span>{" "}
               <span className="text-xs">(بتوقيت بغداد)</span>
             </p>

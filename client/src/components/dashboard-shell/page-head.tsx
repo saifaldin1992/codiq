@@ -1,0 +1,61 @@
+/**
+ * The head of a dashboard page: where it is, its name, and a line about it. `small` is for the
+ * pages opened for one number (ق-457): on a phone they keep the name alone, so the number is
+ * seen before any scrolling.
+ */
+import { ChevronLeft, type LucideIcon } from "lucide-react";
+import type { CSSProperties } from "react";
+import { Card } from "@/components/ui/card";
+import { IconTile } from "@/components/ui/icon-tile";
+
+const BARE =
+  "max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none";
+
+export function PageHead(props: {
+  page: { group: string; label: string };
+  detail: string;
+  icon?: LucideIcon;
+  background?: CSSProperties;
+  small: boolean;
+}) {
+  const { page, small } = props;
+  const roomy = small ? "max-sm:hidden" : "";
+  const bare = small ? BARE : "";
+  return (
+    <Card
+      as="section"
+      look="xl"
+      className={`relative mx-5 overflow-hidden sm:mx-8 lg:mx-10 ${bare}`}
+    >
+      <div className={`absolute inset-0 ${roomy}`} style={props.background} />
+      <div className="relative z-10 flex max-w-3xl items-start gap-4">
+        {props.icon ? (
+          <IconTile
+            icon={props.icon}
+            className={`shadow-[0_8px_18px_rgba(30,111,219,0.11)] ${roomy}`}
+          />
+        ) : null}
+        <div>
+          <div
+            className={`mb-2 flex items-center gap-2 text-xs font-semibold text-codiq-text-muted ${roomy}`}
+          >
+            <span>{page.group}</span>
+            <ChevronLeft className="h-3.5 w-3.5" />
+            <span className="text-codiq-accent">{page.label}</span>
+          </div>
+          <h1
+            className={`font-bold tracking-[-0.04em] text-codiq-text sm:text-[34px] ${small ? "text-lg" : "text-3xl"}`}
+          >
+            {page.label}
+          </h1>
+          <p className={`mt-2 max-w-xl text-sm leading-7 text-codiq-text-secondary ${roomy}`}>
+            {props.detail}
+          </p>
+        </div>
+      </div>
+      <div
+        className={`absolute bottom-0 right-0 h-2/3 w-1.5 rounded-tl-full bg-codiq-accent/80 ${roomy}`}
+      />
+    </Card>
+  );
+}

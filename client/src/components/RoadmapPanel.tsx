@@ -5,72 +5,30 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 
 /**
- * «قريباً» — everything scheduled, in one place instead of fifteen.
- *
- * The sidebar used to carry a «قريباً — المرحلة X» badge on one entry in three.
- * That was honest and it was also exhausting: a merchant opening the dashboard
- * to find an order was reading a roadmap he did not ask for, and the working
- * screens were outnumbered by promises.
- *
- * Moving them here keeps BOTH things true. Nothing is hidden — every scheduled
- * destination is still listed, still names its phase, and its URL still works
- * and still says the same thing. It is just somewhere a person goes on purpose
- * rather than something he wades through on the way to his work.
- *
- * Grouped by phase, because that is the only ordering that answers the question
- * a merchant actually has here: «متى؟».
+ * «قريباً» — everything not built yet, in one place instead of a badge on one menu entry in three
+ * (ق-407): a person comes here on purpose, and the menus hold working screens only. Each address
+ * still opens and says the same. When it will be built is not promised here (ق-457).
  */
 export function RoadmapPanel({ entries }: { entries: readonly NavEntry[] }) {
-  // Grouped by phase, phases in their natural order. Built from the navigation
-  // config itself, so this page cannot drift from what the sidebar knows.
-  const byPhase = new Map<string, NavEntry[]>();
-  for (const entry of entries) {
-    const phase = typeof entry.status === "object" ? entry.status.phase : "—";
-    const bucket = byPhase.get(phase);
-    if (bucket) bucket.push(entry);
-    else byPhase.set(phase, [entry]);
-  }
-  const phases = Array.from(byPhase.keys()).sort((a, b) =>
-    a.localeCompare(b, "ar", { numeric: true, sensitivity: "base" })
-  );
-
   return (
     <div className="max-w-[760px]">
       <Card look="xl">
         <SectionLabel icon={CalendarClock} className="mb-2">خارطة الطريق</SectionLabel>
         <h2 className="mb-1 text-xl font-bold text-codiq-text">ما الذي يُبنى بعد</h2>
         <p className="mb-7 text-sm leading-7 text-codiq-text-muted">
-          هذه الوجهات مجدولة ولم تُبنَ بعد. كانت موزّعة داخل القوائم بشارة «قريباً» على واحدة من كل
-          ثلاث — فجمعناها هنا. لا شيء أُخفي: كل واحدة تذكر مرحلتها، ورابطها يعمل ويقول الشيء نفسه.
+          صفحات لم تُبنَ بعد. كلّ واحدة تفتح في مكانها حين تجهز.
         </p>
-
-        <div className="space-y-6">
-          {phases.map((phase) => (
-            <section key={phase}>
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-codiq-text-secondary">
-                <Badge tone="accent" size="lg">المرحلة {phase}</Badge>
-                <span className="text-xs font-medium text-codiq-text-muted">
-                  {byPhase.get(phase)!.length} وجهات
-                </span>
-              </h3>
-              <ul className="space-y-2">
-                {byPhase.get(phase)!.map((entry) => (
-                  <li
-                    key={entry.path}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-codiq-border px-4 py-3"
-                  >
-                    <span className="text-sm font-semibold text-codiq-text">
-                      {entry.label}
-                    </span>
-                    <span className="text-xs font-medium text-codiq-text-muted">
-                      {comingSoonLabel(entry.status) ?? ""}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+        <ul className="space-y-2">
+          {entries.map((entry) => (
+            <li
+              key={entry.path}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-codiq-border px-4 py-3"
+            >
+              <span className="text-sm font-semibold text-codiq-text">{entry.label}</span>
+              <Badge tone="accent">{comingSoonLabel(entry.status) ?? ""}</Badge>
+            </li>
           ))}
-        </div>
+        </ul>
       </Card>
     </div>
   );

@@ -67,8 +67,9 @@ async function send<T>(url: string, options: RequestOptions, read: (r: Response)
   } catch (error) {
     if (signal?.aborted) throw error; // the caller's own, not the connection's
     const words = wordsFor(init, timedOut);
-    if (isRead(init) && !background) readUnanswered(url, words);
-    throw new ConnectionError(words, timedOut);
+    if (!isRead(init) || background) throw new ConnectionError(words, timedOut);
+    readUnanswered(url, words); // the bar says why; the place it was for, only what is missing
+    throw new ConnectionError(t("net.notArrived"), timedOut);
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", cancel);

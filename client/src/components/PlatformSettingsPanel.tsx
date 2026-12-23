@@ -80,12 +80,10 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
 function ScheduledSection({
   icon: Icon,
   title,
-  phase,
   detail,
 }: {
   icon: LucideIcon;
   title: string;
-  phase: string;
   detail: string;
 }) {
   return (
@@ -95,7 +93,7 @@ function ScheduledSection({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-bold text-codiq-text">{title}</p>
-            <Badge tone="neutral">قريباً — المرحلة {phase}</Badge>
+            <Badge tone="neutral">قريباً</Badge>
           </div>
           <p className="mt-1.5 text-xs leading-6 text-codiq-text-muted">{detail}</p>
         </div>
@@ -114,20 +112,17 @@ export function PlatformSettingsPanel({ navigate }: { navigate: (path: string) =
       <ScheduledSection
         icon={Globe2}
         title="النطاقات والروابط"
-        phase="24"
-        detail="إدارة النطاقات المخصصة للمتاجر من الواجهة مع توثيق DNS (المخزن جاهز منذ المرحلة 17)."
+        detail="إدارة النطاقات المخصصة للمتاجر من الواجهة مع توثيق DNS."
       />
       <ScheduledSection
         icon={Plug2}
         title="التكاملات"
-        phase="24"
         detail="Webhooks ومزودو الخدمات الخارجيون على مستوى المنصة."
       />
       <ScheduledSection
         icon={ServerCog}
         title="النظام والصيانة"
-        phase="24"
-        detail="لوحة صحة المنصة: الخادم وقاعدة البيانات والتخزين وأخطاء 5xx (بند B-04)."
+        detail="لوحة صحة المنصة: الخادم وقاعدة البيانات والتخزين والأخطاء."
       />
     </div>
   );

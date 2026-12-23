@@ -38,7 +38,7 @@ export type Member = {
 const EMPTY_TEAM = "لم تُضف أحداً إلى فريقك الإداريّ بعد.";
 const ROLE_HINTS = {
   manager: "يعمل في كلّ متاجرك بصلاحيّات المتجر كاملة، وينتقل بينها.",
-  accountant: "يقرأ تقرير الماليّة والمحفظة والتسويات فقط — لا يفتح أيّ متجر.",
+  accountant: "يقرأ تقرير الماليّة والتسويات فقط — لا يفتح أيّ متجر.",
 } as const;
 
 function RoleSelect(props: {

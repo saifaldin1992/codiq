@@ -3,6 +3,7 @@
  * the preview is the server's own computation over the period the confirm sends, with the balance
  * before the period and the balance after it, so what is read here is what is recorded.
  */
+import { FromTo } from "@/components/FromTo";
 import type { SettlementPreview } from "@/components/finance-center-types";
 import { receivedPart } from "@/components/finance-received";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ import { accountText as say, balanceText, type AccountViewer } from "@/lib/accou
 import { baghdadDayOf as dateOnly } from "@/lib/baghdad-time";
 import { iqd, numberFormat as money } from "@/lib/locale";
 
-/** «الرصيد قبلها ← صافي الفترة ← الرصيد بعدها», on the form and on each settlement. */
+/** «الرصيد قبلها»، «حساب الفترة»، «الرصيد بعدها», on the form and on each settlement. */
 export function BalanceChain(props: {
   opening: number;
   net: number;
@@ -43,9 +44,7 @@ function PreviewCard({ preview }: { preview: SettlementPreview }) {
     >
       <p className="font-semibold">
         {say(preview.netPayoutIqd < 0 ? "periodOwes" : "periodOwed")}{" "}
-        <span dir="ltr">
-          {dateOnly(preview.periodFrom)} → {dateOnly(preview.periodTo)}
-        </span>
+        <FromTo from={dateOnly(preview.periodFrom)} to={dateOnly(preview.periodTo)} />
       </p>
       <p
         data-testid="finance-settle-amount"
