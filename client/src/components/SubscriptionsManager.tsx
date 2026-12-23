@@ -10,7 +10,7 @@ import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { MerchantPayments, useOwnerDashboard } from "@/components/account/MerchantPayments";
 import { Button } from "@/components/ui/button";
-import { accountText, type PaymentMethod } from "@/lib/account";
+import { accountText, iqd, type PaymentMethod } from "@/lib/account";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { confirmPlanChange } from "@/lib/plan-change";
 import { fetchPage, refetchPages } from "@/lib/paged-list";
@@ -241,11 +241,12 @@ export function SubscriptionsManager() {
     setNotice(null);
     setFailure(null);
     try {
-      await api(`/api/platform/merchants/${merchantId}/subscription/payments`, {
+      const url = `/api/platform/merchants/${merchantId}/subscription/payments`;
+      const { payment } = await api<{ payment: { amountIqd: number } }>(url, {
         method: "POST",
         body: JSON.stringify(input),
       });
-      setNotice("سُجّلت الدفعة — والمتجر يعمل للزبائن إن كان معلَّقاً.");
+      setNotice(accountText("recordedPlan", { amount: iqd(payment.amountIqd) }));
       await load(merchants?.length ?? 0);
       return true;
     } catch (error) {

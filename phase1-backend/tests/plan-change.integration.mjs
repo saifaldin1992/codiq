@@ -10,7 +10,9 @@
  *   5. ONE PRESS, ONE PAYMENT, dated the day it came;
  *   6. THE PRICE IS THE PLAN'S: another amount, and the prices themselves, are the owner's alone;
  *   7. A PAYMENT WRITTEN BY MISTAKE: the last one is taken back by the owner, and the subscription
- *      returns to the date it had; the payment stays in the record.
+ *      returns to the date it had; the payment stays in the record;
+ *   8. …AFTER A CHANGE OF PLAN too: the date is what it would have been without the mistake, what
+ *      was really paid since keeps its months, and the free plan has no date to move.
  */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -262,6 +264,82 @@ try {
     }),
     1
   );
+
+  // ── 8. …and the plan changed since ─────────────────────────────────────────
+  const correctOf = async (merchantId, paymentId) => {
+    const answer = await request(`${at(merchantId)}/payments/${paymentId}/correction`, {
+      method: "POST",
+      token: owner,
+      body: { reason: "كُتبت بالغلط" },
+    });
+    assert.equal(answer.status, 201, JSON.stringify(answer.payload));
+  };
+  /** On growth to a day, with a year written by mistake after it. */
+  const mistakenYear = async (dueInDays) => {
+    const merchantId = await merchant();
+    await move(merchantId, "growth", true);
+    const due = await setDue(merchantId, dueInDays);
+    const { id } = (await pay(merchantId, { months: 12 })).payload.payment;
+    return { merchantId, due, id };
+  };
+  const near = (date, expected, what) =>
+    assert.ok(Math.abs(date - expected) < 60_000, `${what}: ${date} ≈ ${new Date(expected)}`);
+  const atProPrice = (due) => Date.now() + ((due - Date.now()) * growth) / pro;
+
+  const carried = await mistakenYear(20);
+  await move(carried.merchantId, "pro", false);
+  assert.ok(daysLeft(await active(carried.merchantId)) > 100, "the year moved with him");
+  await correctOf(carried.merchantId, carried.id);
+  const asIfNever = await active(carried.merchantId);
+  near(asIfNever.paidThrough, atProPrice(carried.due), "his own twenty days, at the new price");
+
+  // He was late without it: the day he was due is the day he is due.
+  const wasLate = await mistakenYear(-20);
+  await move(wasLate.merchantId, "pro", false);
+  await correctOf(wasLate.merchantId, wasLate.id);
+  const lateAgain = await active(wasLate.merchantId);
+  assert.equal(lateAgain.paidThrough.valueOf(), wasLate.due.valueOf());
+  assert.equal(lateAgain.billingState, "suspended");
+
+  // Two changes, a month paid with the second and three after it: real money keeps its months.
+  const since = await mistakenYear(20);
+  await move(since.merchantId, "pro", false);
+  await move(since.merchantId, "growth", true);
+  const quarter = (await pay(since.merchantId, { months: 3 })).payload.payment;
+  const paidIn = async () => {
+    const { _sum, _count } = await prisma.subscriptionPayment.aggregate({
+      where: { merchantId: since.merchantId, correction: null },
+      _sum: { amountIqd: true, months: true },
+      _count: true,
+    });
+    return [_sum.amountIqd, _sum.months, _count];
+  };
+  const [amount, months, count] = await paidIn();
+  await correctOf(since.merchantId, since.id);
+  assert.deepEqual(
+    await paidIn(),
+    [amount - 12 * growth + growthPlan.annualMonthsFree * growth, months - 12, count - 1],
+    "one payment less"
+  );
+  const real = await active(since.merchantId);
+  const span = Math.round((real.paidThrough - since.due) / DAY);
+  assert.ok(span >= 119 && span <= 124, `four months from the day he was due (${span})`);
+  const chain = await prisma.subscriptionPayment.findMany({
+    where: { subscriptionId: real.id, correction: null },
+    orderBy: { paidThroughAfter: "asc" },
+  });
+  assert.equal(chain[0].paidThroughAfter.valueOf(), chain[1].paidThroughBefore.valueOf());
+  assert.equal(chain[1].paidThroughAfter.valueOf(), real.paidThrough.valueOf());
+  assert.equal(chain[1].paidAt.valueOf(), new Date(quarter.paidAt).valueOf(), "the day it came");
+  await correctOf(since.merchantId, chain[1].id);
+  const monthOnly = await active(since.merchantId);
+  assert.equal(monthOnly.paidThrough.valueOf(), chain[0].paidThroughAfter.valueOf());
+
+  const onFree = await mistakenYear(20);
+  await move(onFree.merchantId, "free", false, { acceptLostDays: true });
+  const freeRow = await active(onFree.merchantId);
+  await correctOf(onFree.merchantId, onFree.id);
+  assert.deepEqual(await active(onFree.merchantId), freeRow, "the free plan has no date to move");
 
   console.log(JSON.stringify({ suite: "plan-change", status: "passed" }));
 } finally {

@@ -27,7 +27,8 @@ process.env.CODIQ_POSTGRES_URL = testDatabaseUrl;
 
 const { createApp } = await import("../src/http/app.ts");
 const { prisma } = await import("../src/db/prisma.ts");
-const { advanceBillingStates, billingStateAt, BILLING_GRACE_DAYS } =
+const { BILLING_GRACE_DAYS } = await import("../../shared/plans/renewal.ts");
+const { advanceBillingStates, billingStateAt } =
   await import("../src/services/entitlement/billing.ts");
 const { renderMessage } = await import("../src/notifications/outbox/render.ts");
 await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");

@@ -11,7 +11,8 @@ export type Renewal = {
   dueAt: string;
   monthlyPriceIqd: number;
   coming: {
-    from: string;
+    /** Null: with the payment itself — the week of grace has passed. */
+    from: string | null;
     /** Already paid for: it begins on its day with nothing more to pay. */
     paid: boolean;
     monthlyPriceIqd: number;
@@ -40,7 +41,9 @@ export function RenewalTerms({ renewal, priceNow }: { renewal: Renewal; priceNow
       {coming ? (
         <div data-testid="subscription-coming-terms">
           <p className="mt-1">
-            {say(coming.paid ? "comingPaid" : "coming", { date: day(coming.from) })}
+            {coming.from
+              ? say(coming.paid ? "comingPaid" : "coming", { date: day(coming.from) })
+              : say("comingWithPayment")}
           </p>
           <ul className="mt-1 list-disc ps-5">
             {coming.monthlyPriceIqd === priceNow ? null : (

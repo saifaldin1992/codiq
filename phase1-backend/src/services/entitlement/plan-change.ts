@@ -42,19 +42,23 @@ const CURRENT = {
   },
 } satisfies Prisma.MerchantSubscriptionSelect;
 
-/** His subscription, and the price of the terms it runs on now. */
-async function currentOf(tx: Prisma.TransactionClient | typeof prisma, merchantId: string) {
+/** The subscription, and the price of the terms it runs on at `now`. */
+export async function subscriptionAt(
+  tx: Prisma.TransactionClient | typeof prisma,
+  where: { merchantId: string; status: "active" } | { id: string },
+  now?: Date
+) {
   const row = await tx.merchantSubscription.findFirst({
-    where: { merchantId, status: "active" },
+    where,
     orderBy: { startedAt: "desc" },
     select: CURRENT,
   });
   if (!row) return null;
-  const { current } = await subscriptionTerms(tx, row.id);
+  const { current } = await subscriptionTerms(tx, row.id, now);
   // A plan that was free when he took it and is paid now has only its present price.
   return { ...row, priceNow: current.monthlyPriceIqd || row.plan.monthlyPriceIqd };
 }
-type Current = Awaited<ReturnType<typeof currentOf>>;
+type Current = Awaited<ReturnType<typeof subscriptionAt>>;
 
 /** Milliseconds times price, over the days from `now` to the day he is paid to. */
 function paidValue(current: NonNullable<Current>, now: Date) {
@@ -74,8 +78,13 @@ interface NextPlan {
   monthlyPriceIqd: number;
 }
 
-/** What the change does to his dates, in one place for the preview and the write. */
-function planChangeOutcome(current: Current, next: NextPlan, paymentReceived: boolean, now: Date) {
+/** What the change does to his dates, in one place for the preview, the write and a correction. */
+export function planChangeOutcome(
+  current: Current,
+  next: NextPlan,
+  paymentReceived: boolean,
+  now: Date
+) {
   const paidThrough = current?.paidThrough ?? null;
   const left = paidThrough ? Math.max(0, paidThrough.valueOf() - now.valueOf()) : 0;
   const remainingDays = Math.round(left / DAY_MS);
@@ -122,7 +131,7 @@ export async function previewPlanChange(
     : null;
   if (!merchant) throw new HttpError(404, "RESOURCE_NOT_FOUND", "التاجر غير موجود.");
   const plan = await planFor(prisma, input.planCode);
-  const current = await currentOf(prisma, merchantId);
+  const current = await subscriptionAt(prisma, { merchantId, status: "active" });
   const now = new Date();
   const { billing, ...days } = planChangeOutcome(current, plan, input.paymentReceived, now);
   return {
@@ -164,7 +173,7 @@ export async function replaceActiveSubscription(
   await tx.$queryRaw`
     SELECT id FROM merchant_subscriptions
      WHERE merchant_id = ${merchantId}::uuid AND status = 'active' FOR UPDATE`;
-  const current = await currentOf(tx, merchantId);
+  const current = await subscriptionAt(tx, { merchantId, status: "active" });
   if (
     change.expectedSubscriptionId !== undefined &&
     change.expectedSubscriptionId !== (current?.id ?? null)

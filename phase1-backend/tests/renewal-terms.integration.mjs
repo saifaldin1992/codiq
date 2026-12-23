@@ -8,7 +8,9 @@
  *   3. HE HEARS FIRST: one mail per new version, and his screen, say the price and the day. The
  *      screen, the mail, the wallet, the owner's list and the payment read one number;
  *   4. A version published in the last seven days before a due day waits for the one after it;
- *   5. paid days moved to another plan are worth what each was paid under.
+ *   5. paid days moved to another plan are worth what each was paid under;
+ *   6. AFTER THE WEEK OF GRACE a payment begins its own period, on the version published seven days
+ *      or more before it; inside that week it is still the due day's.
  */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -27,6 +29,7 @@ const { server, request, prisma } = await startTestApi(
 );
 const { activePlanForMerchant } = await import("../src/services/entitlement/plans.ts");
 const { queueRenewalNotices } = await import("../src/services/entitlement/renewal-notice.ts");
+const { advanceBillingStates } = await import("../src/services/entitlement/billing.ts");
 const { renderMessage } = await import("../src/notifications/outbox/render.ts");
 const { baghdadDay } = await import("../src/services/store-traffic.service.ts");
 
@@ -51,7 +54,7 @@ try {
   const other = await makePlan("b", OLD);
 
   let n = 0;
-  const merchant = async () => {
+  const merchant = async (planCode = plan.code) => {
     n += 1;
     const store = await merchantWithOneStore(request, prisma, {
       testId,
@@ -64,13 +67,13 @@ try {
     const moved = await request(at, {
       method: "PUT",
       token: owner,
-      body: await planChange(prisma, merchantId, { planCode: plan.code, paymentReceived: true }),
+      body: await planChange(prisma, merchantId, { planCode, paymentReceived: true }),
     });
     assert.equal(moved.status, 200, JSON.stringify(moved.payload));
     const active = () =>
       prisma.merchantSubscription.findFirstOrThrow({ where: { merchantId, status: "active" } });
-    const pay = async (months = 1) => {
-      const body = { requestId: randomUUID(), months };
+    const pay = async (months = 1, paidAt) => {
+      const body = { requestId: randomUUID(), months, paidAt };
       const paid = await request(`${at}/payments`, { method: "POST", token: owner, body });
       assert.equal(paid.status, 201, JSON.stringify(paid.payload));
       return paid.payload.payment;
@@ -211,6 +214,53 @@ try {
     SELECT plan_id, 3, 70000, commission_bps, limits, ${new Date(Date.now() - 2 * DAY)}
       FROM plan_versions WHERE plan_id = ${plan.id}::uuid AND version = 2`;
   assert.equal(await listed(close), 70_000, "one published ten days before the due day does not");
+
+  // ── 6. stopped for ninety days, and the new price is sixty days old ────────
+  /** On a plan whose price rose `days` ago. */
+  const onRaised = async (tag, days) => {
+    const { id, code } = await makePlan(tag, OLD);
+    const who = await merchant(code);
+    await prisma.$executeRaw`
+      INSERT INTO plan_versions
+             (plan_id, version, monthly_price_iqd, commission_bps, limits, created_at)
+      SELECT plan_id, 2, ${NEW}::int, 200, limits || '{"max_products": 900}',
+             ${new Date(Date.now() - days * DAY)}
+        FROM plan_versions WHERE plan_id = ${id}::uuid AND version = 1`;
+    return who;
+  };
+  const [stopped, late] = [await onRaised("c", 60), await onRaised("d", 8)];
+  const suspendedMail = async (who) =>
+    (
+      await prisma.notificationOutbox.findFirstOrThrow({
+        where: {
+          eventType: "subscription.suspended",
+          payload: { path: ["merchantId"], equals: who.merchantId },
+        },
+      })
+    ).payload.monthlyPriceIqd;
+  await stopped.setDue(-90);
+  await late.setDue(-5);
+  await advanceBillingStates();
+  const walletOf = async (who) =>
+    (await request("/merchant/finance/wallet", { token: who.token })).payload.wallet.subscription
+      .dueIqd;
+  const said = async (who) => [
+    (await screen(who)).renewal.monthlyPriceIqd,
+    await walletOf(who),
+    await listed(who),
+  ];
+  assert.deepEqual(await said(stopped), [NEW, NEW, NEW], "one number, on every screen");
+  assert.equal(await suspendedMail(stopped), NEW, "…and in the mail");
+  const withPayment = (await screen(stopped)).renewal.coming;
+  assert.deepEqual([withPayment.from, withPayment.paid], [null, false], "from the day he pays");
+  assert.equal((await stopped.pay(12)).amountIqd, NEW * 10, "a year costs ten months of it");
+  assert.deepEqual(await stopped.termsAt(), newTerms, "…and brings its limits, today");
+
+  assert.deepEqual(await said(late), [OLD, OLD, OLD], "five days late: the price he was due at");
+  const inGrace = new Date(Date.now() - 6 * DAY).toISOString();
+  await late.setDue(-10);
+  assert.deepEqual(await said(late), [NEW, NEW, NEW], "ten days late: a new period");
+  assert.equal((await late.pay(1, inGrace)).amountIqd, OLD, "money that came inside the week");
 
   console.log(JSON.stringify({ suite: "renewal-terms", status: "passed" }));
 } finally {

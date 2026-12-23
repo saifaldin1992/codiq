@@ -41,6 +41,18 @@ const PARCEL = {
   ...deliverySelect,
 } satisfies Prisma.StoreOrderSelect;
 
+/**
+ * An order that goes somewhere. One of digital products alone was placed with no address (ق-318):
+ * no company carries it, so no company holds its money.
+ */
+const TRAVELS = {
+  OR: [
+    { shippingGovernorate: { not: null } },
+    { items: { none: {} } },
+    { items: { some: { OR: [{ productId: null }, { product: { digitalKind: null } }] } } },
+  ],
+} satisfies Prisma.StoreOrderWhereInput;
+
 /** ق-413: the ledger's word that the order was delivered, which a return does not take back. */
 const WAS_DELIVERED = { entryType: "order_completed" } as const;
 const MOVED_PARCEL = {
@@ -94,7 +106,7 @@ function sumCouriers(couriers: CourierReconciliationRow[]) {
  * ق-413 — the orders whose cash is still with whoever delivered them: delivered (a return after it
  * does not take the money back), cash paid at the door, and no word yet from the merchant. It has
  * no window: a parcel of last season is still a debt. A sale at the till and a pick-up at the store
- * put the cash straight in his hands.
+ * put the cash straight in his hands, and digital products are in nobody's.
  */
 function cashOutThere(db: PrismaClient, storeId: string): Prisma.StoreOrderWhereInput {
   return {
@@ -111,6 +123,7 @@ function cashOutThere(db: PrismaClient, storeId: string): Prisma.StoreOrderWhere
         ],
       },
       { OR: cashAtDoorWhere(db.storeOrder.fields) },
+      TRAVELS,
     ],
   };
 }
@@ -199,7 +212,7 @@ async function movement(
     const page = await db.storeOrder.findMany({
       where: {
         storeId,
-        handedOverAt: { gte: from, lte: to },
+        AND: [TRAVELS, { handedOverAt: { gte: from, lte: to } }],
         ...(courier ? { courierName: courier } : {}),
         ...keysetWhere(
           "handedOverAt",

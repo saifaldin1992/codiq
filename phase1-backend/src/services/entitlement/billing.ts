@@ -18,10 +18,10 @@
  */
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
+import { BILLING_GRACE_DAYS } from "../../../../shared/plans/renewal.js";
 import type { DbClient } from "../availability/states.js";
 import { termsOf } from "./terms.js";
 
-export const BILLING_GRACE_DAYS = 7;
 const DAY_MS = 86_400_000;
 const GRACE_MS = BILLING_GRACE_DAYS * DAY_MS;
 
@@ -86,9 +86,13 @@ export async function billingHoldForStore(
  * state per due date: the dedupe key carries the date, and the store-less unique index (ق-185)
  * turns a repeat into nothing — a later lapse, after a payment, is a new date and a new email.
  */
-async function queueBillingMail(tx: Prisma.TransactionClient, subscriptionIds: string[]) {
+async function queueBillingMail(
+  tx: Prisma.TransactionClient,
+  subscriptionIds: string[],
+  now: Date
+) {
   if (subscriptionIds.length === 0) return;
-  const terms = Array.from((await termsOf(tx, subscriptionIds)).values());
+  const terms = Array.from((await termsOf(tx, subscriptionIds, now)).values());
   // The price his payment is recorded at (ق-415).
   const prices = Object.fromEntries(
     terms.map((row) => [row.subscriptionId, row.renewal.monthlyPriceIqd])
@@ -147,7 +151,7 @@ export async function setPaidThrough(
       reason: move.reason ?? (to === "suspended" ? "grace_over" : "payment_due"),
     },
   });
-  if (to !== "current") await queueBillingMail(tx, [subscription.id]);
+  if (to !== "current") await queueBillingMail(tx, [subscription.id], move.now);
 }
 
 /**
@@ -184,7 +188,8 @@ export async function advanceBillingStates(now: Date = new Date()) {
     RETURNING subscription_id, to_state`;
     await queueBillingMail(
       tx,
-      rows.map((row) => row.subscription_id)
+      rows.map((row) => row.subscription_id),
+      now
     );
     return rows;
   });

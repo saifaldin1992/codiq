@@ -9,10 +9,8 @@ import {
 } from "../../auth/platform-permissions.js";
 import { assignMerchantSubscription } from "../../services/entitlement.service.js";
 import { previewPlanChange } from "../../services/entitlement/plan-change.js";
-import {
-  correctSubscriptionPayment,
-  recordSubscriptionPayment,
-} from "../../services/entitlement/subscription-payments.js";
+import { correctSubscriptionPayment } from "../../services/entitlement/payment-correction.js";
+import { recordSubscriptionPayment } from "../../services/entitlement/subscription-payments.js";
 import { parseOrThrow } from "../validate.js";
 import {
   assignMerchantSubscriptionSchema,

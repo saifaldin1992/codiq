@@ -9,7 +9,8 @@
  *   3. WHAT IS HELD HAS NO WINDOW: an order of seventy days ago is in the total and in the list,
  *      and the dates of the screen choose the movement table alone;
  *   4. NO COMPANY NAMED: a delivered order nobody wrote a courier on is a line of its own; a sale
- *      at the till and an order picked up at the store were never in a courier's hands;
+ *      at the till, an order picked up at the store and one of digital products alone were never
+ *      in a courier's hands;
  *   5. ANOTHER STORE sees and marks nothing of it.
  *
  * Run: pnpm courier-cash:test
@@ -175,10 +176,44 @@ try {
     receivedIqd: 53000,
     receivedMethod: "cash",
   });
+  const card = await prisma.product.create({
+    data: {
+      storeId: mine.id,
+      name: "بطاقة",
+      sku: `${testId}-card`,
+      priceIqd: 7000,
+      digitalKind: "content",
+      digitalContent: "النصّ",
+    },
+  });
+  const sold = (product) => ({
+    productId: product?.id ?? null,
+    productName: product?.name ?? "قميص",
+    quantity: 1,
+    unitPriceIqd: 7000,
+    lineTotalIqd: 7000,
+  });
+  const ofCards = { totalIqd: 7000, subtotalIqd: 7000, status: "preparation" };
+  const digital = await makeOrder({ ...ofCards, items: { create: [sold(card)] } });
+  await move(digital, "out_for_delivery", { courierName: COMPANY });
+  await move(digital, "completed");
+  assert.equal(await mark([digital]), 0, "digital products alone: no company brought its cash");
   const both = await report();
+  assert.equal(heldBy(both, COMPANY), 0);
+  const handed = both.couriers.find((row) => row.courierName === COMPANY);
+  assert.deepEqual([handed.handedOver, handed.outstandingIqd], [3, 0], "…nor carried a parcel");
   assert.equal(heldBy(both, null), 53000, "a line with no name; the till and the counter are not");
   assert.equal(both.heldNowIqd, 106000);
   assert.deepEqual(listed(both), [old.orderNumber, unnamed.orderNumber].sort());
+  const mixed = await makeOrder({
+    ...ofCards,
+    status: "completed",
+    totalIqd: 14000,
+    subtotalIqd: 14000,
+    items: { create: [sold(card), sold(null)] },
+  });
+  assert.equal(heldBy(await report(), null), 67000, "one thing to carry brings the courier back");
+  assert.equal(await mark([mixed]), 1);
 
   // ── 5. another store ───────────────────────────────────────────────────────
   assert.deepEqual((await report(other)).heldNow, []);

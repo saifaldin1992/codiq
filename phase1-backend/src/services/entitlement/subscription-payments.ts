@@ -1,6 +1,6 @@
 /**
- * Phase 30 (ق-272), ق-410 — the money of a plan: recorded once, dated, and corrected when it was
- * written by mistake.
+ * Phase 30 (ق-272), ق-410 — the money of a plan: recorded once, and dated. One written by mistake
+ * is taken back in payment-correction.ts.
  *
  * The price is the plan's: of the version the next period begins with, whose limits the payment
  * brings with it (ق-415, terms.ts). Whoever may manage plans records «N months were paid» and the
@@ -20,7 +20,7 @@ import { paymentBase } from "./plan-change.js";
 import { subscriptionTerms } from "./terms.js";
 
 /** Locked: two payments recorded at once must both extend, not both start from the same date. */
-async function lockSubscription(tx: Prisma.TransactionClient, merchantId: string) {
+export async function lockSubscription(tx: Prisma.TransactionClient, merchantId: string) {
   const locked = UUID_PATTERN.test(merchantId)
     ? await tx.$queryRaw<Array<{ id: string }>>`
         SELECT id FROM merchant_subscriptions
@@ -53,6 +53,11 @@ function assertBilled(subscription: { endsAt: Date | null }, monthlyPriceIqd: nu
       "التاجر في شهر التجربة — انقله إلى خطة مدفوعة أولاً ثمّ سجّل الدفعة."
     );
 }
+
+const ownersPrice = (price: number) => {
+  const message = `سعر هذه المدّة ${price} د.ع. مبلغ غيره يسجّله مالك المنصّة وحده.`;
+  return new HttpError(403, "OWNER_ONLY", message);
+};
 
 /**
  * ق-288: what `months` cost. Each whole year paid at once leaves out the plan's free months
@@ -97,17 +102,13 @@ export async function recordSubscriptionPayment(
       select: PAYMENT,
     });
     if (repeated) return { payment: repeated, billing: billingSummary(subscription, now) };
-    const { renewal } = await subscriptionTerms(tx, subscription.id, now);
+    // Of the day the money came: it is the day that says when the period it pays for begins.
+    const paidAt = paymentDate(input.paidAt, now);
+    const { renewal } = await subscriptionTerms(tx, subscription.id, paidAt);
     assertBilled(subscription, renewal.monthlyPriceIqd);
     const price = priceForMonths({ ...subscription.plan, ...renewal }, input.months);
     const amountIqd = input.amountIqd ?? price;
-    if (amountIqd !== price && actor.kind !== "platform_owner")
-      throw new HttpError(
-        403,
-        "OWNER_ONLY",
-        `سعر هذه المدّة ${price} د.ع. مبلغ غيره يسجّله مالك المنصّة وحده.`
-      );
-    const paidAt = paymentDate(input.paidAt, now);
+    if (amountIqd !== price && actor.kind !== "platform_owner") throw ownersPrice(price);
     const before = subscription.paidThrough;
     const base = paymentBase(before, paidAt);
     const anchorDay = (base === before ? subscription.billingAnchorDay : null) ?? base.getUTCDate();
@@ -146,64 +147,5 @@ export async function recordSubscriptionPayment(
       metadata: { planCode: subscription.plan.code, months: input.months, amountIqd },
     });
     return { payment, billing: billingSummary({ paidThrough: after }, now) };
-  });
-}
-
-/**
- * The last payment of the running subscription was written by mistake: it stays in the record with
- * its correction beside it, and the subscription goes back to the date it had before.
- */
-export async function correctSubscriptionPayment(
-  actor: PlatformActor,
-  merchantId: string,
-  paymentId: string,
-  reason: string
-) {
-  return prisma.$transaction(async (tx) => {
-    const subscription = await lockSubscription(tx, merchantId);
-    const payment = UUID_PATTERN.test(paymentId)
-      ? await tx.subscriptionPayment.findFirst({
-          where: { id: paymentId, merchantId },
-          include: { correction: { select: { id: true } } },
-        })
-      : null;
-    if (!payment) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الدفعة غير موجودة.");
-    if (payment.correction)
-      throw new HttpError(409, "PAYMENT_ALREADY_CORRECTED", "هذه الدفعة مُصحَّحة من قبل.");
-    // The dates are a chain: only its last link can be taken off.
-    const last =
-      payment.subscriptionId === subscription.id &&
-      payment.paidThroughAfter.valueOf() === subscription.paidThrough?.valueOf();
-    if (!last)
-      throw new HttpError(
-        409,
-        "PAYMENT_NOT_LAST",
-        "تُصحَّح آخر دفعة على الاشتراك الحالي. صحّح ما بعدها أولاً."
-      );
-    const now = new Date();
-    const paidThrough = payment.paidThroughBefore ?? payment.createdAt;
-    const anchorDay = payment.anchorDayBefore ?? paidThrough.getUTCDate();
-    await tx.subscriptionPaymentCorrection.create({
-      data: {
-        paymentId: payment.id,
-        reason,
-        recordedByLabel: await platformActorLabelFor(tx, actor),
-      },
-    });
-    await setPaidThrough(tx, subscription, {
-      paidThrough,
-      anchorDay,
-      reason: "payment_corrected",
-      now,
-    });
-    await recordPlatformAuditEvent(tx, {
-      entityType: "subscription",
-      entityId: merchantId,
-      entityLabel: subscription.merchant.businessName || subscription.merchant.email,
-      action: "subscription_payment_corrected",
-      actor,
-      metadata: { paymentId: payment.id, amountIqd: payment.amountIqd, reason },
-    });
-    return { billing: billingSummary({ paidThrough }, now) };
   });
 }

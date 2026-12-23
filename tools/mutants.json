@@ -216,6 +216,16 @@
     ]
   },
   {
+    "id": "courier-digital",
+    "why": "the money of an order of digital products alone is asked of a courier",
+    "file": "phase1-backend/src/services/delivery/reconciliation.ts",
+    "find": "      TRAVELS,\n",
+    "replace": "",
+    "suites": [
+      "courier-cash:test"
+    ]
+  },
+  {
     "id": "one-account",
     "why": "the subscription due is left out of the one number",
     "file": "phase1-backend/src/services/merchant-wallet.service.ts",
@@ -273,6 +283,26 @@
     "replace": "continue;",
     "suites": [
       "renewal-terms:test"
+    ]
+  },
+  {
+    "id": "renewal-after-grace",
+    "why": "a stopped store renews at the price of the day it fell due",
+    "file": "phase1-backend/src/services/entitlement/terms.ts",
+    "find": "THEN s.paid_through END`;",
+    "replace": "THEN s.paid_through ELSE s.paid_through END`;",
+    "suites": [
+      "renewal-terms:test"
+    ]
+  },
+  {
+    "id": "correction-moved-days",
+    "why": "a payment taken back after a change of plan leaves its days on the new plan",
+    "file": "phase1-backend/src/services/entitlement/payment-correction.ts",
+    "find": "if (due) await setPaidThrough",
+    "replace": "if (due && current.id === payment.subscription.id) await setPaidThrough",
+    "suites": [
+      "plan-change:test"
     ]
   },
   {

@@ -115,7 +115,8 @@ export function subscriptionSummary(
 }
 
 /**
- * ق-415: what the next payment costs, and the first day the price or the limits will be others.
+ * ق-415: what the next payment costs, and the first day the price or the limits will be others —
+ * a null day is the day of that payment.
  * Null where nothing is due: the free plan, the free month.
  */
 async function renewalView(row: { id: string; paidThrough: Date | null } | null) {

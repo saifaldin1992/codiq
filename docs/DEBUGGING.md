@@ -504,14 +504,14 @@ pnpm market:cart                               # اختبار واحد
 | `PASSWORD_CHANGE_REQUIRED` | 403 | كلمة المرور الحالية اختارها التاجر عند إضافتك. غيّرها من «الأمان» لتتابع — بعدها لا يعرفها غيرك. | auth/merchant-context.ts، auth/merchant-password.ts، auth/staff-permissions.ts |
 | `PASSWORD_REQUIRED` | 422 | اكتب كلمة مرور حسابك لتأكيد الحذف. | modules/customer-erasure/routes.ts |
 | `PASSWORD_UNCHANGED` | 422 | كلمة المرور الجديدة مطابقة للحالية. اختر كلمة مختلفة. | services/password.service.ts |
-| `PAYMENT_ALREADY_CORRECTED` | 409 | هذه الدفعة مُصحَّحة من قبل. | services/entitlement/subscription-payments.ts، services/finance/merchant-payments.ts |
+| `PAYMENT_ALREADY_CORRECTED` | 409 | هذه الدفعة مُصحَّحة من قبل. | services/entitlement/payment-correction.ts، services/finance/merchant-payments.ts |
 | `PAYMENT_AMOUNT_MISMATCH` | 422 | المبلغ في الإشعار لا يطابق الطلب. | modules/market-payments/payments/card.ts |
 | `PAYMENT_LINK_IN_PROGRESS` | 409 | دفعتك السابقة لهذا المتجر قيد الإكمال — انتظر دقائق وستظهر في طلباتك. | modules/market-partner/partner/links.ts |
 | `PAYMENT_LINK_NOT_FOUND` | 404 | رابط الدفع غير موجود. | modules/market-partner/partner/links.ts |
 | `PAYMENT_METHOD_NOT_SUPPORTED` | 422 | الدفع الإلكترونيّ غير متاح الآن. | modules/market-cart/checkout/place.ts، modules/market-payments/payments/card.ts، modules/market-payments/payments/instalments.ts و1 غيرها |
 | `PAYMENT_METHOD_UNAVAILABLE` | 422 | — | services/payment-methods.service.ts |
 | `PAYMENT_NOT_FOUND` | 404 | عملية الدفع غير موجودة. | modules/market-payments/payments/card.ts، modules/market-payments/payments/screens.ts، modules/market-payments/routes.ts |
-| `PAYMENT_NOT_LAST` | 409 | تُصحَّح آخر دفعة على الاشتراك الحالي. صحّح ما بعدها أولاً. | services/entitlement/subscription-payments.ts |
+| `PAYMENT_NOT_LAST` | 409 | تُصحَّح آخر دفعة على الاشتراك. صحّح ما بعدها أولاً. | services/entitlement/payment-correction.ts |
 | `PAYMENT_NOTIFICATION_EMPTY` | 400 | إشعار فارغ. | modules/market-payments/routes.ts |
 | `PAYMENT_PROVIDER_UNAVAILABLE` | 502 | تعذّر الوصول إلى بوابة الدفع — لم يُحتسب أيّ مبلغ وأُلغي الطلب. جرّب مرّة أخرى أو ادفع نقداً. | modules/market-payments/payments/card.ts |
 | `PAYMENT_SIGNATURE_INVALID` | 401 | توقيع الإشعار غير صحيح. | modules/market-payments/payments/card.ts |
@@ -575,7 +575,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و81 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و82 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP) في الحقل «file». | modules/store-export/routes.ts |
