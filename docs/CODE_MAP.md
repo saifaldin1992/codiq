@@ -23,7 +23,7 @@
 | `client/src/lib` | أدوات الواجهة: الطلب الواحد، وقراءة القوائم بالصفحات، ووقت بغداد، والتصدير | 75 | 5031 | components، components/ui، hooks، i18n، shared | client/src، components، components/ui، dashboard، hooks، market، messaging، pages، phase1-backend/tests |
 | `client/src/market` | واجهة السوق للمتسوّق: الصفحات والمكوّنات والسلّة والحساب | 95 | 13956 | components، components/ui، hooks، i18n، lib، messaging، shared | components |
 | `client/src/messaging` | محادثة الرسائل المشتركة بين السوق ولوحة المتجر: الصفحة والبطاقات | 10 | 1144 | components/ui، lib | components، market، pages |
-| `client/src/pages` | الصفحات: لوحة التاجر ولوحة المالك وصفحة المتجر والكاشير — كلّ مسار صفحة | 73 | 10633 | components، components/ui، config، dashboard، hooks، i18n، lib، messaging، shared | client/src، components |
+| `client/src/pages` | الصفحات: لوحة التاجر ولوحة المالك وصفحة المتجر والكاشير — كلّ مسار صفحة | 73 | 10650 | components، components/ui، config، dashboard، hooks، i18n، lib، messaging، shared | client/src، components |
 
 ## الخادم
 

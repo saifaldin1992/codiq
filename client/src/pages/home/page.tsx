@@ -41,11 +41,16 @@ import {
   STEP_NUMERALS,
 } from "./content";
 import { SelectedPlanBadge } from "./SelectedPlanBadge";
-import { ProofNumbers } from "./proof-numbers";
 import { CapabilityMarquee } from "./showcase";
 import { PricingSection } from "./pricing";
 import { FooterBottom } from "./footer-bottom";
-import { LandingFaq, MerchantVoices, ProblemSolution, SignupForm } from "./story-lazy";
+import {
+  LandingFaq,
+  MerchantVoices,
+  ProblemSolution,
+  ProofNumbers,
+  SignupForm,
+} from "./story-lazy";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 

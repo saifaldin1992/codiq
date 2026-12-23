@@ -4,6 +4,7 @@
  */
 import { Suspense, type ComponentProps, type ComponentType } from "react";
 import { lazyPage } from "@/lib/lazy-page";
+import type { ProofNumbers as EagerProofNumbers } from "./proof-numbers";
 import type { SignupForm as EagerSignupForm } from "./signup";
 
 const later = (pick: (story: typeof import("./story")) => ComponentType) => {
@@ -32,6 +33,19 @@ export function SignupForm(props: ComponentProps<typeof EagerSignupForm>) {
   return (
     <Suspense fallback={<div className="min-h-[28rem]" aria-busy="true" />}>
       <LaterSignupForm {...props} />
+    </Suspense>
+  );
+}
+
+/** The numbers read their lists (ق-456); the lists come with them, not with the entry. */
+const LaterProofNumbers = lazyPage(() =>
+  import("./proof-numbers").then((m) => ({ default: m.ProofNumbers }))
+);
+
+export function ProofNumbers(props: ComponentProps<typeof EagerProofNumbers>) {
+  return (
+    <Suspense fallback={<div className="mt-9 min-h-[14rem]" aria-busy="true" />}>
+      <LaterProofNumbers {...props} />
     </Suspense>
   );
 }
