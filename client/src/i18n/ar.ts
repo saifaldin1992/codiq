@@ -60,6 +60,7 @@ import { arPlatformBrands } from "./ar-platform-brands";
 import { arPlatformCustomers } from "./ar-platform-customers";
 import { arPreorder } from "./ar-preorder";
 import { arPrescription } from "./ar-prescription";
+import { arProductForm } from "./ar-product-form";
 import { arProductInsights } from "./ar-product-insights";
 import { arPush } from "./ar-push";
 import { arPushBroadcast } from "./ar-push-broadcast";
@@ -143,6 +144,7 @@ export const ar = {
   ...arPlatformCustomers,
   ...arPreorder,
   ...arPrescription,
+  ...arProductForm,
   ...arProductInsights,
   ...arPush,
   ...arPushBroadcast,

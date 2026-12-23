@@ -6,9 +6,9 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 261,
+  "longLines": 259,
   "oversizeFiles": 71,
-  "longFunctions": 393
+  "longFunctions": 392
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -53,7 +53,7 @@
   },
   "phase1-backend/src/http/errors.ts": {
    "longLines": 2,
-   "oversize": 73,
+   "oversize": 45,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/account-security.ts": {
@@ -68,7 +68,7 @@
   },
   "phase1-backend/src/http/routes/catalog.ts": {
    "longLines": 0,
-   "oversize": 14,
+   "oversize": 13,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/marketing.ts": {
@@ -407,7 +407,7 @@
    "longFunctions": 1
   },
   "phase1-backend/src/notifications/outbox/render.ts": {
-   "longLines": 3,
+   "longLines": 2,
    "oversize": 0,
    "longFunctions": 1
   },
@@ -573,13 +573,13 @@
   },
   "phase1-backend/src/services/pos.service.ts": {
    "longLines": 0,
-   "oversize": 197,
+   "oversize": 177,
    "longFunctions": 2
   },
   "phase1-backend/src/services/product-catalog.service.ts": {
-   "longLines": 3,
-   "oversize": 578,
-   "longFunctions": 3
+   "longLines": 2,
+   "oversize": 469,
+   "longFunctions": 2
   },
   "phase1-backend/src/services/recommendation.service.ts": {
    "longLines": 0,
@@ -613,7 +613,7 @@
   },
   "phase1-backend/src/services/soft-delete/soft-delete.service.ts": {
    "longLines": 0,
-   "oversize": 846,
+   "oversize": 832,
    "longFunctions": 9
   },
   "phase1-backend/src/services/staff.service.ts": {
@@ -1043,7 +1043,7 @@
   },
   "client/src/components/VariantManager.tsx": {
    "longLines": 0,
-   "oversize": 263,
+   "oversize": 246,
    "longFunctions": 4
   },
   "client/src/components/catalog/categories.tsx": {
@@ -1063,7 +1063,7 @@
   },
   "client/src/components/catalog/manager.tsx": {
    "longLines": 1,
-   "oversize": 242,
+   "oversize": 57,
    "longFunctions": 1
   },
   "client/src/components/coupons/manager.tsx": {

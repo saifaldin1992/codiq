@@ -1,5 +1,7 @@
 /** The variant editor's record and draft shapes — split from VariantManager.tsx (size). */
 import type { OptionRow } from "@/components/variants/options-editor";
+import { t } from "@/i18n";
+import { requireWhole } from "@/lib/whole-number";
 
 export type ProductVariantRecord = {
   id: string;
@@ -53,5 +55,21 @@ export function draftFromVariant(variant: ProductVariantRecord): VariantDraft {
     })),
     swatch: variant.swatch ?? null,
     quantityNote: variant.quantityNote ?? "",
+  };
+}
+
+/** What a save sends; a number box left empty is refused by its name (ق-478). */
+export function bodyFromDraft(draft: VariantDraft) {
+  const { name, sku, isActive, swatch, quantityNote } = draft;
+  const rows = draft.options.filter((row) => row.key.trim());
+  return {
+    name,
+    sku,
+    priceIqd: requireWhole(draft.priceIqd, t("variants.formPrice")),
+    lowStockThreshold: requireWhole(draft.lowStockThreshold, t("variants.formThreshold")),
+    isActive,
+    options: Object.fromEntries(rows.map((row) => [row.key.trim(), row.value.trim()])),
+    swatch,
+    quantityNote,
   };
 }

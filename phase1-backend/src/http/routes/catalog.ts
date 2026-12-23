@@ -13,7 +13,6 @@ import {
   validateProductsCsv,
 } from "../../services/csv-transfer.service.js";
 import {
-  addProductImages,
   adjustInventory,
   adjustVariantInventory,
   createCategory,
@@ -26,13 +25,13 @@ import {
   listCategories,
   listProducts,
   listVariants,
-  productImageForStore,
   productInclude,
   productPayload,
   updateCategory,
   updateProduct,
   updateVariant,
 } from "../../services/product-catalog.service.js";
+import { addProductImages, productImageForStore } from "../../services/product-images.service.js";
 import {
   getProductImageBytes,
   productImageConstraints,

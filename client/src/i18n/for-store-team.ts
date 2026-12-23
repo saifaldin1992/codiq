@@ -9,6 +9,7 @@ import { arCustomerPurchases } from "./ar-customer-purchases";
 import { arCustomers } from "./ar-customers";
 import { arDescription } from "./ar-description";
 import { arLanding } from "./ar-landing";
+import { arProductForm } from "./ar-product-form";
 import { arProductInsights } from "./ar-product-insights";
 import { arSale } from "./ar-sale";
 import { arTeam } from "./ar-team";
@@ -24,6 +25,7 @@ addWords(
   arCustomers,
   arDescription,
   arLanding,
+  arProductForm,
   arProductInsights,
   arSale,
   arTeam,

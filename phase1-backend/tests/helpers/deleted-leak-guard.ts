@@ -93,8 +93,10 @@ export const ALLOWLIST: Record<string, string> = {
     "mergeGuestCartIntoCustomer — re-prices a guest line only when variant AND product are active; a trashed one keeps the guest's snapshot price and is refused at checkout. Plan §6.2.",
   "services/storefront/cart.ts:reorderIntoCart":
     "reorder — skips any line whose variant or product is inactive, and a trashed one is inactive by CHECK. Plan §6.2.",
-  "services/storefront/orders.ts:settleStorefrontReservations":
-    "settleStorefrontReservations — settles an ACTIVE reservation, which is itself a hard guard against deleting the product; it must keep working even if the row were somehow trashed, or stock would never be decremented.",
+  "services/product-codes.ts:nextProductCode":
+    "nextProductCode — trashed rows MUST count here (ق-478): a number given again while its first product is in the bin would refuse that product's restore over its own code.",
+  "services/product-codes.ts:nextOptionCode":
+    "nextOptionCode — same reason as nextProductCode: a trashed option keeps the number it had.",
   "services/product-catalog.service.ts:categoryAncestorDepth":
     "categoryAncestorDepth — trashed rows MUST count here. codiq_guard_category_cycle walks the same chain in SQL with no deleted_at filter and holds the per-store advisory lock, so the trigger is the authority; when this walk filtered them out, a move the service allowed was refused by Postgres with 23514 and the merchant saw a bare 500. The price is that a trashed branch keeps spending the depth budget until it is purged or restored — accepted deliberately, because teaching the trigger to skip them would let a restore rebuild a live four-level tree.",
   "services/product-catalog.service.ts:categorySubtreeHeight":

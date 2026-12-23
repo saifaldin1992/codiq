@@ -20,6 +20,7 @@ import type { PermissionCode } from "../../auth/staff-permissions.js";
 import { prisma } from "../../db/prisma.js";
 import { NON_CONSUMING_STATUSES } from "../analytics.service.js";
 import { LIVE, TRASH_RETENTION_DAYS, type TrashEntityType } from "./constants.js";
+import { cartInUse } from "./live-cart.js";
 
 interface DeletePreview {
   entityType: TrashEntityType;
@@ -134,7 +135,7 @@ async function productPreview(
         },
       }),
       prisma.cartItem.count({
-        where: { productId: product.id, storeId, cart: { status: "active" } },
+        where: { productId: product.id, storeId, cart: cartInUse() },
       }),
       prisma.inventoryReservation.count({
         where: { productId: product.id, storeId, status: "active" },

@@ -286,7 +286,7 @@ try {
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-image-crop.png` });
   await merchantPage.getByTestId("crop-apply").click();
   await merchantPage.getByTestId("chosen-image-crop").getByText("مقصوصة").waitFor();
-  await merchantPage.getByRole("button", { name: "إنشاء المنتج" }).click();
+  await merchantPage.getByRole("button", { name: "احفظ كمسودة" }).click();
   await merchantPage.getByText(/حُفظ المنتج مسودّةً/).waitFor();
   const croppedProduct = await prisma.product.findFirstOrThrow({
     where: { storeId: store.id, sku: `CROP-${storeSlug}` },

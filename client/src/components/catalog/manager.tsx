@@ -3,19 +3,12 @@
  * 7, ت-٥);
  * ProductCatalogManager.tsx re-exports what it always exported.
  */
-import { DescriptionField } from "./description-field";
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
-import {
-  type AttributeGroup,
-  cleanAttributes,
-  AttributesEditor,
-} from "@/components/AttributesEditor";
 // PG-2: `window.confirm` could not state a single consequence, could not carry
 // a «تراجع», and could not answer a 409 without throwing the merchant back to
 // square one. The shared sheet does all three (plan §4).
 import { DeletionFlow, SaidLine, useDeletion } from "@/components/DeletionFlow";
-import { ShieldAlert, LoaderCircle, ImagePlus, PackagePlus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ShieldAlert } from "lucide-react";
 import { useListPrefs } from "@/lib/list-prefs";
 import { fetchAllPages, fetchPage, refetchPages } from "@/lib/paged-list";
 import { CatalogProductCard } from "./product-card";
@@ -32,34 +25,19 @@ import {
   MIN_SEARCH_LENGTH,
   api,
   SEARCH_DEBOUNCE_MS,
-  allowedImageTypes,
-  Input,
 } from "./shared";
 import { CategoryManager } from "./categories";
 import { CsvTransferPanel } from "./csv";
-import { ChosenImages } from "./image-crop";
+import { AddProductForm } from "./add-form";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { ProductListSection } from "./product-list";
 import { NO_FILTERS, filtersQuery, type ProductField } from "./list-filters";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
-import { IconTile } from "@/components/ui/icon-tile";
-import { SelectField } from "@/components/ui/field";
-import { Card } from "@/components/ui/card";
+import { t } from "@/i18n";
+import { failureText } from "@/lib/dashboard-api";
 
 const COPY_DETAIL =
   "النسخة تُحفظ كمسودّة غير منشورة، ومخزونها يبدأ من صفر، والصور لا تُنسخ في هذه النسخة الأولى.\nانشريها بنفسك بعد ضبط المخزون والسعر.";
-
-const NEW_PRODUCT = {
-  sku: "",
-  name: "",
-  description: "",
-  priceIqd: "",
-  stockQuantity: "0",
-  lowStockThreshold: "0",
-  categoryId: "",
-  requiresPrescription: false,
-  attributes: [] as AttributeGroup[],
-};
 
 export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string; mode: Mode }) {
   const [products, setProducts] = useState<Product[]>([]);
@@ -78,8 +56,6 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   // PG-2 cleanup: `mode.startsWith("categories")` returns <CategoryManager/> below, so this
   // component's OWN category form and list were unreachable long before this branch. They are
   // gone rather than converted — porting the delete sheet into dead code adds dead code.
-  const [newProduct, setNewProduct] = useState(NEW_PRODUCT);
-  const [files, setFiles] = useState<File[]>([]);
   // MD-1: the unified search links here with `?q=<sku>`, so a product hit lands
   // on that product instead of on the top of an unfiltered catalog. Seeded once
   // at mount and editable afterwards.
@@ -203,56 +179,9 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
     }
   }
 
-  function validateFiles(selected: File[]) {
-    if (selected.length > 8) throw new Error("يمكن رفع 8 صور كحد أقصى لكل منتج.");
-    // ق-238: خمسةَ عشر لا خمسة. الخمسة كانت سقفَ تخزينٍ يرتدي ثوبَ قاعدة رفع،
-    // وهاتفٌ بـ48 ميغابكسل يتجاوزها روتينياً — فيُرفَض التاجر ويستنتج أنّ
-    // المنصّة معطوبة. الخادم يُعيد ترميز ما يصله، فما يُخزَّن ~٥٦٠ كيلو مهما رفع.
-    if (selected.some((file) => !allowedImageTypes.has(file.type) || file.size > 15 * 1024 * 1024))
-      throw new Error("الصور المسموحة هي JPEG أو PNG أو WebP وبحجم لا يتجاوز 15 MB.");
-  }
-
-  async function createProduct(event: React.FormEvent) {
-    event.preventDefault();
-    if (!base) return;
-    try {
-      validateFiles(files);
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "صور المنتج غير صالحة.");
-      return;
-    }
-    setBusy(true);
-    try {
-      const created = await api<{ product: Product }>(`${base}/products`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          ...newProduct,
-          priceIqd: Number(newProduct.priceIqd),
-          stockQuantity: Number(newProduct.stockQuantity),
-          lowStockThreshold: Number(newProduct.lowStockThreshold),
-          categoryId: newProduct.categoryId || null,
-          attributes: cleanAttributes(newProduct.attributes),
-        }),
-      });
-      if (files.length) {
-        const form = new FormData();
-        files.forEach((file) => form.append("images", file));
-        await api(`${base}/products/${created.product.id}/images`, { method: "POST", body: form });
-      }
-      setNewProduct(NEW_PRODUCT);
-      setFiles([]);
-      await refresh();
-      setMessage("حُفظ المنتج مسودّةً — اضغط «نشر» على بطاقته ليظهر للزبائن.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "تعذر إنشاء المنتج.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
+  /** Null once saved; otherwise the reason, which the open form shows beside what was typed. */
   async function saveProduct(product: Product, values: Record<string, unknown>) {
-    if (!base) return;
+    if (!base) return null;
     setBusy(true);
     // ق-243: stock leaves the PATCH. The editor used to resend the quantity it
     // had LOADED on every save, and the server wrote it over the live stock —
@@ -281,13 +210,16 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
       }
       setEditing(null);
       await refresh();
-      setMessage("تم تحديث المنتج.");
+      setMessage(t("productForm.updated"));
+      return null;
     } catch (error) {
       // The refresh on failure is not cosmetic: a 409 STOCK_CHANGED means the
       // number on screen is wrong, and the merchant must see the live one before
-      // he decides again.
-      setMessage(error instanceof Error ? error.message : "تعذر تحديث المنتج.");
-      await refresh();
+      // he decides again. Quiet, so the open form keeps what he typed.
+      const reason = failureText(error, t("productForm.updateFailed"));
+      await refresh(true);
+      setMessage(reason);
+      return reason;
     } finally {
       setBusy(false);
     }
@@ -363,128 +295,8 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         restored="أُعيد العنصر إلى متجرك."
         deactivated="أُخفي المنتج عن الزبائن وبقي في لوحتك."
       />
-      {mode === "add" ? (
-        <Card as="form" look="xl" onSubmit={createProduct} className="space-y-5">
-          <div className="flex items-center gap-3">
-            <IconTile icon={PackagePlus} />
-            <div>
-              <h2 className="font-bold text-codiq-text">إضافة منتج فعلي</h2>
-              <p className="text-xs text-codiq-text-muted">
-                سيُربط المنتج والتصنيف والصور والمخزون بالمتجر الحالي فقط.
-              </p>
-            </div>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              required
-              label="اسم المنتج"
-              value={newProduct.name}
-              onChange={(event) => setNewProduct({ ...newProduct, name: event.target.value })}
-            />
-            <Input
-              required
-              label="SKU"
-              value={newProduct.sku}
-              onChange={(event) => setNewProduct({ ...newProduct, sku: event.target.value })}
-            />
-            <Input
-              required
-              type="number"
-              min="0"
-              label="السعر بالدينار العراقي"
-              value={newProduct.priceIqd}
-              onChange={(event) => setNewProduct({ ...newProduct, priceIqd: event.target.value })}
-            />
-            <Input
-              type="number"
-              min="0"
-              label="كمية المخزون"
-              value={newProduct.stockQuantity}
-              onChange={(event) =>
-                setNewProduct({ ...newProduct, stockQuantity: event.target.value })
-              }
-            />
-            <Input
-              type="number"
-              min="0"
-              label="حد تنبيه المخزون"
-              value={newProduct.lowStockThreshold}
-              onChange={(event) =>
-                setNewProduct({ ...newProduct, lowStockThreshold: event.target.value })
-              }
-            />
-            <label className="block text-right">
-              <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
-                التصنيف
-              </span>
-              <SelectField
-                value={newProduct.categoryId}
-                onChange={(event) =>
-                  setNewProduct({ ...newProduct, categoryId: event.target.value })
-                }
-              >
-                <option value="">بلا تصنيف</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </SelectField>
-            </label>
-          </div>
-          <DescriptionField
-            value={newProduct.description}
-            onChange={(description) => setNewProduct({ ...newProduct, description })}
-            rows={4}
-          />
-          <AttributesEditor
-            value={newProduct.attributes}
-            onChange={(attributes) => setNewProduct({ ...newProduct, attributes })}
-          />
-          <label className="flex items-start gap-3 rounded-2xl border border-codiq-border-strong bg-codiq-surface-sunken p-4 text-right">
-            <input
-              type="checkbox"
-              data-testid="product-requires-prescription"
-              checked={newProduct.requiresPrescription}
-              onChange={(event) =>
-                setNewProduct({ ...newProduct, requiresPrescription: event.target.checked })
-              }
-              className="mt-1 h-4 w-4 accent-codiq-highlight"
-            />
-            <span>
-              <strong className="block text-sm text-codiq-highlight-strong">منتج بوصفة طبية</strong>
-              <span className="mt-1 block text-xs leading-6 text-codiq-text-muted">
-                يطلب المتجر من الزبون رفع صورة الوصفة بعد إنشاء الطلب، ولا يمكن نقل الطلب إلى «قيد
-                المعالجة» قبل اعتمادها.
-              </span>
-            </span>
-          </label>
-          <label className="block rounded-2xl border border-dashed border-codiq-border-strong bg-codiq-surface-sunken p-4 text-right">
-            <span className="mb-2 flex items-center gap-2 text-sm font-bold text-codiq-text-secondary">
-              <ImagePlus className="h-4 w-4" />
-              صور المنتج
-            </span>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
-              className="block w-full text-xs text-codiq-text-muted"
-            />
-            <span className="mt-2 block text-[11px] text-codiq-text-muted">
-              JPEG / PNG / WebP، 5 MB لكل صورة، و8 صور كحد أقصى.
-            </span>
-          </label>
-          <ChosenImages files={files} onChange={setFiles} />
-          <Button disabled={busy} type="submit" className="bg-codiq-accent px-5">
-            {busy ? (
-              <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
-            ) : (
-              <PackagePlus className="ml-2 h-4 w-4" />
-            )}
-            إنشاء المنتج
-          </Button>
-        </Card>
+      {mode === "add" && base ? (
+        <AddProductForm base={base} categories={categories} onSaved={() => void refresh(true)} />
       ) : null}
       {mode === "inventory" && base ? (
         <div className="space-y-3">
@@ -545,7 +357,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
                 onToggleVariants: () =>
                   setVariantsOpen(variantsOpen === product.id ? null : product.id),
               }}
-              onSave={(values) => void saveProduct(product, values)}
+              onSave={(values) => saveProduct(product, values)}
               onCancel={() => setEditing(null)}
               onVariantsChanged={() => void refresh(true)}
             />

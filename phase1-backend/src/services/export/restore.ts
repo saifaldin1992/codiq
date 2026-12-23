@@ -22,7 +22,7 @@ import { assertCapabilityAvailable } from "../availability.service.js";
 import { dbForStore } from "../../db/tenant-router.js";
 import { csvLine, csvUnguardField, parseCsv } from "../csv.js";
 import { commitProductsImport, validateProductsCsv } from "../csv-transfer.service.js";
-import { addProductImages } from "../product-catalog.service.js";
+import { addProductImages } from "../product-images.service.js";
 import { LIVE } from "../soft-delete/constants.js";
 import { detectedImageType } from "../storage/validate.js";
 import { openWorkFile } from "../work/files.js";

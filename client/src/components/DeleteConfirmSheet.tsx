@@ -296,7 +296,7 @@ function consequenceLines(target: DeleteTarget, preview: DeletePreview | null): 
     const inCart = number(effects, "liveCartItems");
     if (inCart && inCart > 0)
       lines.push(
-        "هذا المنتج في سلة زبون نشطة الآن، فستُرفض الإزالة حتى تنتهي تلك السلة — ويبقى «الإخفاء» متاحاً."
+        "هذا المنتج في سلة زبون يتسوّق الآن، فستُرفض الإزالة حتى يمضي يوم بلا حركة على سلته — ويبقى «الإخفاء» متاحاً."
       );
     const reserved = number(effects, "activeReservations");
     if (reserved && reserved > 0)

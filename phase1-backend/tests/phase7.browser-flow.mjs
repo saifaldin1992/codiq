@@ -155,7 +155,7 @@ try {
   await page
     .locator('input[type="file"]')
     .setInputFiles({ name: "ui-product.png", mimeType: "image/png", buffer: png });
-  await page.getByRole("button", { name: "إنشاء المنتج" }).click();
+  await page.getByRole("button", { name: "احفظ كمسودة" }).click();
   // ق-280: a new product is saved as a draft until the merchant presses «نشر».
   await page.getByText("حُفظ المنتج مسودّةً — اضغط «نشر» على بطاقته ليظهر للزبائن.").waitFor();
   await page.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products`);

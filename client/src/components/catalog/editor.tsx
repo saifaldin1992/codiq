@@ -15,6 +15,9 @@ import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { type Product, type Category, Input } from "./shared";
 import { SelectField } from "@/components/ui/field";
+import { Notice } from "@/components/ui/notice";
+import { failureText } from "@/lib/dashboard-api";
+import { requireWhole } from "@/lib/whole-number";
 
 export function ProductEditor({
   product,
@@ -26,7 +29,7 @@ export function ProductEditor({
   product: Product;
   categories: Category[];
   busy: boolean;
-  onSave: (values: Record<string, unknown>) => void;
+  onSave: (values: Record<string, unknown>) => Promise<string | null>;
   onCancel: () => void;
 }) {
   const [name, setName] = useState(product.name);
@@ -51,25 +54,49 @@ export function ProductEditor({
       landingEnabled !== (product.landingEnabled === true) ||
       JSON.stringify(attributes) !== JSON.stringify(product.attributes ?? [])
   );
+  const [failure, setFailure] = useState<string | null>(null);
+  /** A number box left empty is refused by its name: it was never a zero. */
+  async function save() {
+    try {
+      const refused = await onSave({
+        name,
+        description,
+        priceIqd: requireWhole(priceIqd, t("productForm.editPrice")),
+        stockQuantity: requireWhole(quantity, t("productForm.editStock")),
+        lowStockThreshold: requireWhole(threshold, t("productForm.editThreshold")),
+        categoryId: categoryId || null,
+        requiresPrescription,
+        landingEnabled,
+        attributes: cleanAttributes(attributes),
+      });
+      setFailure(refused);
+    } catch (error) {
+      setFailure(failureText(error));
+    }
+  }
   return (
     <div className="mt-4 grid gap-3 rounded-2xl bg-codiq-surface-sunken p-4 sm:grid-cols-2">
-      <Input label="الاسم" value={name} onChange={(event) => setName(event.target.value)} />
       <Input
-        label="السعر"
+        label={t("productForm.editName")}
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+      />
+      <Input
+        label={t("productForm.editPrice")}
         type="number"
         min="0"
         value={priceIqd}
         onChange={(event) => setPriceIqd(event.target.value)}
       />
       <Input
-        label="الكمية"
+        label={t("productForm.editStock")}
         type="number"
         min="0"
         value={quantity}
         onChange={(event) => setQuantity(event.target.value)}
       />
       <Input
-        label="حد التنبيه"
+        label={t("productForm.editThreshold")}
         type="number"
         min="0"
         value={threshold}
@@ -79,9 +106,7 @@ export function ProductEditor({
         <DescriptionField value={description} onChange={setDescription} rows={3} />
       </div>
       <label className="block text-right sm:col-span-2">
-        <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
-          التصنيف
-        </span>
+        <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">التصنيف</span>
         <SelectField value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
           <option value="">بلا تصنيف</option>
           {categories.map((category) => (
@@ -116,25 +141,11 @@ export function ProductEditor({
         </span>
         <span className="text-xs text-codiq-text-muted">{t("landing.product.flagHint")}</span>
       </label>
+      <Notice tone="danger" size="sm" className="sm:col-span-2" testId="product-edit-failure">
+        {failure}
+      </Notice>
       <div className="flex gap-2 sm:col-span-2">
-        <Button
-          disabled={busy}
-          type="button"
-          size="sm"
-          onClick={() =>
-            onSave({
-              name,
-              description,
-              priceIqd: Number(priceIqd),
-              stockQuantity: Number(quantity),
-              lowStockThreshold: Number(threshold),
-              categoryId: categoryId || null,
-              requiresPrescription,
-              landingEnabled,
-              attributes: cleanAttributes(attributes),
-            })
-          }
-        >
+        <Button disabled={busy} type="button" size="sm" onClick={() => void save()}>
           حفظ
         </Button>
         <Button disabled={busy} type="button" variant="outline" size="sm" onClick={onCancel}>

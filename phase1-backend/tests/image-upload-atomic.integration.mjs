@@ -70,7 +70,7 @@ await s3.send(new CreateBucketCommand({ Bucket: bucket }));
 
 const { createApp } = await import("../src/http/app.ts");
 const { prisma } = await import("../src/db/prisma.ts");
-const { imageWriteHooks } = await import("../src/services/product-catalog.service.ts");
+const { imageWriteHooks } = await import("../src/services/product-images.service.ts");
 const { productImageObjectKeys } = await import("../src/services/product-image-storage.service.ts");
 await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
 

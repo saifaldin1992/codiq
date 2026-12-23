@@ -6,6 +6,7 @@
 import type { AttributeGroup } from "@/components/AttributesEditor";
 import type { ProductVariantRecord } from "@/components/variant-draft";
 import { TextField } from "@/components/ui/field";
+import type { ProductPicture } from "@/lib/product-pictures";
 
 export type Category = {
   id: string;
@@ -13,8 +14,6 @@ export type Category = {
   parentCategoryId?: string | null;
   _count?: { products: number };
 };
-
-type Image = { id: string; contentType: string; byteSize: number; sortOrder: number };
 
 export type Product = {
   id: string;
@@ -34,14 +33,11 @@ export type Product = {
   category: { id: string; name: string } | null;
   brand?: { id: string; name: string } | null; // ك-3
   sale?: { percent: number; startsAt: string; endsAt: string } | null; // ك-4
-  images: Image[];
+  images: ProductPicture[];
   variants?: ProductVariantRecord[];
 };
 
 export type Mode = "list" | "add" | "categories" | "inventory" | "import-export";
-
-export const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
-
 
 /**
  * PG-6 (ق-74) — the catalog search is the SERVER's now.
@@ -81,9 +77,7 @@ export function Input({
 }: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   return (
     <label className="block text-right">
-      <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
-        {label}
-      </span>
+      <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">{label}</span>
       <TextField {...props} />
     </label>
   );

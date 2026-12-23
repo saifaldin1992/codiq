@@ -153,7 +153,7 @@ try {
   await merchantPage.getByTestId("description-bullet").click();
   assert.equal(await description.inputValue(), "- قطن مصري\n- خياطة مزدوجة");
   await merchantPage.getByTestId("rich-description").locator("li").nth(1).waitFor();
-  await merchantPage.getByRole("button", { name: "إنشاء المنتج" }).click();
+  await merchantPage.getByRole("button", { name: "احفظ كمسودة" }).click();
   await merchantPage.getByText(/حُفظ المنتج مسودّةً/).waitFor();
   const product = await prisma.product.findFirst({ where: { storeId: store.id, sku: baseSku } });
   assert.ok(product, "product must exist after the add form");

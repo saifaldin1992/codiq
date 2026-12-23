@@ -1,6 +1,9 @@
 /** Variant pickers, the variant colour swatch (ideas study ك-2) and quantity note (ع-9). */
 export const arVariants = {
   "variants.pick": "اختر المتغير",
+  "variants.formPrice": "سعر المتغير (د.ع)",
+  "variants.formStock": "مخزون المتغير",
+  "variants.formThreshold": "حد تنبيه المتغير",
   "variants.price": "{price} د.ع",
   "variants.soldOut": "نفد",
   "variants.swatch": "لون الخيار",

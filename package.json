@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.54.0",
+  "version": "1.55.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -73,6 +73,7 @@
     "phase17:test": "node --import tsx phase1-backend/tests/phase17.finance.integration.ts",
     "checkout-flow:browser": "pnpm build && node --import tsx phase1-backend/tests/checkout-flow.browser-acceptance.mjs",
     "order-page:browser": "pnpm build && node --import tsx phase1-backend/tests/order-page.browser-acceptance.mjs",
+    "product-form:browser": "pnpm build && node --import tsx phase1-backend/tests/product-form.browser-acceptance.mjs",
     "delivery-rates:browser": "pnpm build && node --import tsx phase1-backend/tests/delivery-rates.browser-acceptance.mjs",
     "order-contact:browser": "pnpm build && node --import tsx phase1-backend/tests/order-contact.browser-acceptance.mjs",
     "orders-list:browser": "pnpm build && node --import tsx phase1-backend/tests/orders-list.browser-acceptance.mjs",
@@ -198,6 +199,7 @@
     "digital-codes:test": "tsx phase1-backend/tests/digital-codes.integration.mjs",
     "merchant-indicators:test": "tsx phase1-backend/tests/merchant-indicators.integration.mjs",
     "order-board:test": "tsx phase1-backend/tests/order-board.integration.mjs",
+    "product-form:test": "node --import tsx phase1-backend/tests/product-form.integration.mjs",
     "heard-first-day:test": "node --import tsx phase1-backend/tests/heard-first-day.integration.mjs",
     "delivery-first-day:test": "tsx phase1-backend/tests/delivery-first-day.integration.mjs",
     "order-contact:test": "tsx phase1-backend/tests/order-contact.integration.mjs",

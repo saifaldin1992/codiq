@@ -14,6 +14,7 @@ import { ProductBrandField } from "./brand-field";
 import { ProductCostPanel } from "./cost-panel";
 import { ProductInsightsPanel } from "./insights-panel";
 import { ProductDigitalPanel } from "./digital-panel";
+import { ProductPicturesPanel } from "./pictures-panel";
 import { ProductSalePanel } from "./sale-panel";
 import { ProductEditor } from "./editor";
 import { PreviewLink } from "./preview-link";
@@ -173,7 +174,7 @@ export function CatalogProductCard(props: {
   editing: boolean;
   variantsOpen: boolean;
   actions: Omit<ProductCardActions, "onPublish">;
-  onSave: (values: Record<string, unknown>) => void;
+  onSave: (values: Record<string, unknown>) => Promise<string | null>;
   onCancel: () => void;
   onVariantsChanged: () => void;
 }) {
@@ -190,6 +191,13 @@ export function CatalogProductCard(props: {
             onSave={props.onSave}
             onCancel={props.onCancel}
           />
+          {base ? (
+            <ProductPicturesPanel
+              base={base}
+              product={product}
+              onChanged={props.onVariantsChanged}
+            />
+          ) : null}
           {base ? <ProductBrandField base={base} product={product} /> : null}
           {base ? <ProductSalePanel base={base} product={product} /> : null}
           {base ? <ProductCostPanel base={base} productId={product.id} /> : null}
@@ -202,7 +210,7 @@ export function CatalogProductCard(props: {
             product={product}
             busy={props.busy}
             variantsOpen={props.variantsOpen}
-            actions={{ ...props.actions, onPublish: () => props.onSave({ isActive: true }) }}
+            actions={{ ...props.actions, onPublish: () => void props.onSave({ isActive: true }) }}
           />
           {product.isActive || !base ? null : <PreviewLink base={base} product={product} />}
         </>

@@ -68,6 +68,14 @@ function optionalText(max: number) {
 const INT32_MAX = 2_147_483_647;
 const nonNegativeInteger = z.coerce.number().int().min(0).max(INT32_MAX, "القيمة أكبر من المسموح.");
 
+/** ق-478: a price is written. An empty box, `null` and yes/no are no price at all, never zero. */
+const price = z
+  .union([z.number(), z.string().trim().min(1).transform(Number)])
+  .pipe(z.number().int().min(0).max(INT32_MAX, "القيمة أكبر من المسموح."));
+
+/** ق-478: a code left empty is written by the store itself (services/product-codes.ts). */
+const codeOrNone = optionalText(80);
+
 /**
  * A category reference. `null` and `""` both mean «no category» — the empty
  * string is what a cleared <select> sends — and anything else must be a uuid,
@@ -99,10 +107,10 @@ export const updateCategorySchema = z.object({
 });
 
 export const createProductSchema = z.object({
-  sku: requiredText(80),
+  sku: codeOrNone,
   name: requiredText(240),
   description: optionalText(4000),
-  priceIqd: nonNegativeInteger,
+  priceIqd: price,
   // Absent means zero, exactly as `body.stockQuantity ?? 0` meant it.
   stockQuantity: nonNegativeInteger.default(0),
   lowStockThreshold: nonNegativeInteger.default(0),
@@ -113,6 +121,8 @@ export const createProductSchema = z.object({
   // ق-199: typed attribute groups («النوتة العطرية»: مقدمة/قلب/قاعدة) — validated in the service by
   // the storefront schema.
   attributes: z.unknown().optional(),
+  // ق-478: the same form sent twice is one product.
+  idempotencyKey: z.string().trim().min(8).max(200).optional(),
 });
 
 /**
@@ -147,7 +157,7 @@ export const updateProductSchema = z.object({
   sku: requiredText(80).optional(),
   name: requiredText(240).optional(),
   description: optionalText(4000),
-  priceIqd: nonNegativeInteger.optional(),
+  priceIqd: price.optional(),
   stockQuantity: stockNotOnCatalogPatch,
   lowStockThreshold: nonNegativeInteger.optional(),
   categoryId: categoryReference,
@@ -173,9 +183,9 @@ export const inventoryAdjustmentSchema = z.object({
 });
 
 export const createVariantSchema = z.object({
-  sku: requiredText(80),
+  sku: codeOrNone,
   name: requiredText(240),
-  priceIqd: nonNegativeInteger,
+  priceIqd: price,
   stockQuantity: nonNegativeInteger.default(0),
   lowStockThreshold: nonNegativeInteger.default(0),
   isActive: z.unknown().optional(),
@@ -187,7 +197,7 @@ export const createVariantSchema = z.object({
 export const updateVariantSchema = z.object({
   sku: requiredText(80).optional(),
   name: requiredText(240).optional(),
-  priceIqd: nonNegativeInteger.optional(),
+  priceIqd: price.optional(),
   // ق-243: same door, same refusal — see `stockNotOnCatalogPatch`.
   stockQuantity: stockNotOnCatalogPatch,
   lowStockThreshold: nonNegativeInteger.optional(),

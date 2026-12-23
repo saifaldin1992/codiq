@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 3973,
-  "blocks": 309,
-  "percent": 1.99
+  "duplicatedLines": 3939,
+  "blocks": 305,
+  "percent": 1.93
  },
  "files": {
   "client/src/components/InventoryMovementsPanel.tsx": 9,
@@ -53,10 +53,8 @@
   "phase1-backend/src/services/merchant-monthly-report.service.ts": 8,
   "phase1-backend/src/services/order-notes.service.ts": 14,
   "phase1-backend/src/services/password-reset/request.ts": 22,
-  "phase1-backend/src/services/pos.service.ts": 16,
   "phase1-backend/src/services/product-catalog.service.ts": 8,
   "phase1-backend/src/services/product-review.service.ts": 16,
-  "phase1-backend/src/services/return-inspection.service.ts": 9,
   "phase1-backend/src/services/return-request.service.ts": 10,
   "phase1-backend/src/services/search/postgres-trigram.engine.ts": 18,
   "phase1-backend/src/services/soft-delete/audit-log.service.ts": 8,
@@ -66,7 +64,6 @@
   "phase1-backend/src/services/store-banner.service.ts": 8,
   "phase1-backend/src/services/storefront/cart.ts": 8,
   "phase1-backend/src/services/storefront/catalog.ts": 8,
-  "phase1-backend/src/services/storefront/orders.ts": 9,
   "phase1-backend/src/services/whatsapp-manual.service.ts": 14,
   "phase1-backend/src/services/wishlist.service.ts": 8,
   "phase1-backend/tests/availability.integration.mjs": 24,

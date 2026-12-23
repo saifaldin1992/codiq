@@ -24,6 +24,7 @@ import {
 } from "../services/soft-delete/fk-violations.js";
 import { isMomentaryDatabaseError } from "../db/time-limit.js";
 import { callerMistake } from "./caller-errors.js";
+import { checkRefusal } from "./check-refusals.js";
 import { clientIp } from "./client-ip.js";
 import { malformedIdentifier } from "./malformed-identifier.js";
 
@@ -380,37 +381,8 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
       );
     return conflict("DUPLICATE_IDENTITY", "هذا العنصر موجود بالفعل.");
   }
-  // PG-2: the category tree is guarded in TWO layers — the service walks it in
-  // TypeScript, and `codiq_guard_category_cycle` re-checks it in SQL under a
-  // per-store advisory lock, which is what makes the check race-free. The
-  // trigger is therefore the authority, and any disagreement must reach the
-  // merchant as the 422 that rule ALREADY speaks in Arabic — not as a 500 in
-  // English logged as a server fault. The match is on the trigger's own message
-  // text on purpose: every other 23514 in this schema (`deleted ⇒ inactive`,
-  // `purge_block_requires_deleted`) is a broken invariant that MUST stay a 500.
-  if (isCheckViolation(error) && message.includes("product_categories")) {
-    if (message.includes("would exceed")) {
-      return {
-        status: 422,
-        error: {
-          code: "CATEGORY_DEPTH_EXCEEDED",
-          message: "الحد الأقصى لعمق شجرة التصنيفات هو 3 مستويات.",
-        },
-        mapped: true,
-      };
-    }
-    if (message.includes("cycle") || message.includes("parent chain")) {
-      return {
-        status: 422,
-        error: {
-          code: "INVALID_CATEGORY_PARENT",
-          message:
-            "التصنيف الأب المحدد غير صالح — لا يمكن أن يكون التصنيف تحت أحد تصنيفاته الفرعية.",
-        },
-        mapped: true,
-      };
-    }
-  }
+  const checked = isCheckViolation(error) ? checkRefusal(message) : null;
+  if (checked) return checked;
   // PG-2: a restricting foreign key is a MERCHANT-FACING conflict, not a server
   // fault. Before this branch, deleting a product that sat in a live customer
   // cart produced a bare 500 INTERNAL_ERROR — acceptance criterion 5 broken in

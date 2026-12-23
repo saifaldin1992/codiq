@@ -1237,6 +1237,9 @@ jobs:
       - name: Integration — ق-477 a store hears of its orders and its stock with no setting touched
         run: pnpm heard-first-day:test
 
+      - name: Integration — ق-478 a saved product's pictures, code, price and removal
+        run: pnpm product-form:test
+
       - name: Integration — ع-1 delivery stages the store uses, from a fixed list
         run: pnpm order-stages:test
 
@@ -1664,6 +1667,11 @@ jobs:
       # and one price that switches every governorate on.
       - name: "Browser acceptance — a new store's delivery fees (ق-476)"
         run: pnpm delivery-rates:browser
+
+      # ق-478. A product from an empty form to its pictures in order: a price or nothing, and
+      # what was typed stays when a save does not finish.
+      - name: "Browser acceptance — a product's form and its pictures (ق-478)"
+        run: pnpm product-form:browser
 
       - name: Browser — phase 20A variants UI
         run: pnpm phase20a:browser

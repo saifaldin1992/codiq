@@ -58,6 +58,7 @@ import { platformBrandsModule } from "./platform-brands/index.js";
 import { planSwitchesModule } from "./plan-switches/index.js";
 import { platformLandingModule } from "./platform-landing/index.js";
 import { productSaleModule } from "./product-sale/index.js";
+import { productImagesModule } from "./product-images/index.js";
 import { merchantAttentionModule } from "./merchant-attention/index.js";
 import { orderBoardModule } from "./order-board/index.js";
 import { orderContactModule } from "./order-contact/index.js";
@@ -125,6 +126,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   planSwitchesModule,
   platformLandingModule,
   productSaleModule,
+  productImagesModule,
   deliveryStagesModule,
   customerGroupsModule,
   customerBirthdayModule,

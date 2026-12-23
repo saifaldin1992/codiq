@@ -7,12 +7,6 @@ import { assertWithinPlanLimit } from "./entitlement.service.js";
 import { parseProductAttributes } from "./product-fields.js";
 import { salePayload } from "./product-sale-fields.js";
 import {
-  deleteProductImageObjects,
-  productImageObjectKeys,
-  putProductImage,
-  renderProductImage,
-} from "./product-image-storage.service.js";
-import {
   encodeListCursor,
   keysetWhere,
   pageOf,
@@ -31,6 +25,8 @@ import {
 import { softDelete } from "./soft-delete/soft-delete.service.js";
 import { AT_TILL, refuseOptionOnDigital } from "./digital-codes.js";
 import { applyVariantInventory } from "./variant-inventory.js";
+import { nextOptionCode, nextProductCode, productIdFor, takeCodeTurn } from "./product-codes.js";
+import { cartInUse, emptyIdleCarts } from "./soft-delete/live-cart.js";
 
 export { inventoryWriteHooks } from "./variant-inventory.js";
 
@@ -428,19 +424,37 @@ export async function searchPosProducts(storeId: string, needle: string, limit: 
   return { products: inSearchOrder(page.hits, rows), hasMore: page.hasMore };
 }
 
-export async function createProduct(storeId: string, body: Record<string, unknown>) {
-  const sku = requiredText(body.sku, "sku", 80);
-  const name = requiredText(body.name, "name", 240);
-  const description = optionalText(body.description, "description");
-  const priceIqd = nonNegativeInteger(body.priceIqd, "priceIqd");
-  const stockQuantity = nonNegativeInteger(body.stockQuantity ?? 0, "stockQuantity");
-  const lowStockThreshold = nonNegativeInteger(body.lowStockThreshold ?? 0, "lowStockThreshold");
-  const categoryId = await categoryIdForStore(storeId, body.categoryId);
-  const isActive = body.isActive === true; // ق-280 (owner, أ): a DRAFT unless published now
-  // Phase 20B-1: prescription-required flag (additive; defaults to false).
-  const requiresPrescription = body.requiresPrescription === true;
+/** What the merchant wrote for a new product, read and checked before the transaction opens. */
+async function newProductValues(storeId: string, body: Record<string, unknown>) {
   const attributes = parseProductAttributes(body.attributes);
+  return {
+    name: requiredText(body.name, "name", 240),
+    description: optionalText(body.description, "description"),
+    priceIqd: nonNegativeInteger(body.priceIqd, "priceIqd"),
+    stockQuantity: nonNegativeInteger(body.stockQuantity ?? 0, "stockQuantity"),
+    lowStockThreshold: nonNegativeInteger(body.lowStockThreshold ?? 0, "lowStockThreshold"),
+    categoryId: await categoryIdForStore(storeId, body.categoryId),
+    isActive: body.isActive === true, // ق-280 (owner, أ): a DRAFT unless published now
+    // Phase 20B-1: prescription-required flag (additive; defaults to false).
+    requiresPrescription: body.requiresPrescription === true,
+    ...(attributes === undefined ? {} : { attributes }),
+  };
+}
+
+/**
+ * ق-478: a code left empty is written by the store itself, and the same form sent twice — its
+ * answer lost on the way — is one product: `idempotencyKey` names it.
+ */
+export async function createProduct(storeId: string, body: Record<string, unknown>) {
+  const values = await newProductValues(storeId, body);
+  const written = optionalText(body.sku, "sku", 80);
+  const id = productIdFor(storeId, body.idempotencyKey);
   return prisma.$transaction(async (tx) => {
+    await takeCodeTurn(tx, storeId);
+    const sent = id
+      ? await tx.product.findFirst({ where: { id, storeId, ...LIVE }, include: productInclude })
+      : null;
+    if (sent) return productPayload(sent);
     // Phase 16: product count is a plan entitlement across the merchant's stores.
     const store = await tx.store.findUnique({
       where: { id: storeId },
@@ -448,33 +462,22 @@ export async function createProduct(storeId: string, body: Record<string, unknow
     });
     if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
     await assertWithinPlanLimit(tx, store.merchantId, "max_products");
+    const sku = written ?? (await nextProductCode(tx, storeId));
     // Phase 20A: the products_create_default_variant trigger materializes the
     // implicit default variant (inheriting sku/price/stock/threshold) inside this
     // same transaction, so the product is never observable without a variant.
     const product = await tx.product.create({
-      data: {
-        storeId,
-        sku,
-        name,
-        description,
-        priceIqd,
-        stockQuantity,
-        lowStockThreshold,
-        categoryId,
-        isActive,
-        requiresPrescription,
-        ...(attributes === undefined ? {} : { attributes }),
-      },
+      data: { ...(id ? { id } : {}), storeId, sku, ...values },
       include: productInclude,
     });
     const defaultVariant = product.variants.find((variant) => variant.isDefault);
-    if (stockQuantity > 0)
+    if (values.stockQuantity > 0)
       await tx.inventoryMovement.create({
         data: {
           storeId,
           productId: product.id,
           variantId: defaultVariant?.id ?? null,
-          delta: stockQuantity,
+          delta: values.stockQuantity,
           reason: "initial_stock",
         },
       });
@@ -629,15 +632,17 @@ export async function createVariant(
 ) {
   const product = await scopedProduct(storeId, productId);
   refuseOptionOnDigital(product);
-  const sku = requiredText(body.sku, "sku", 80);
+  const written = optionalText(body.sku, "sku", 80);
   const name = requiredText(body.name, "name", 240);
   const priceIqd = nonNegativeInteger(body.priceIqd, "priceIqd");
   const stockQuantity = nonNegativeInteger(body.stockQuantity ?? 0, "stockQuantity");
   const lowStockThreshold = nonNegativeInteger(body.lowStockThreshold ?? 0, "lowStockThreshold");
   const isActive = body.isActive === undefined ? true : body.isActive === true;
   const options = variantOptions(body.options) ?? {};
-  await assertVariantSkuAvailable(storeId, sku);
+  if (written) await assertVariantSkuAvailable(storeId, written);
   return prisma.$transaction(async (tx) => {
+    await takeCodeTurn(tx, storeId);
+    const sku = written ?? (await nextOptionCode(tx, storeId, product.sku));
     const maxPosition = await tx.productVariant.aggregate({
       where: { productId: product.id, ...LIVE },
       _max: { position: true },
@@ -736,7 +741,9 @@ export async function deleteVariant(storeId: string, productId: string, variantI
       "VARIANT_REFERENCED_BY_ORDER",
       "هذا الخيار مذكور في طلبات سابقة — لا يمكن حذفه. أوقفه بدلاً من ذلك."
     );
-  const usedInCarts = await prisma.cartItem.count({ where: { variantId: variant.id } });
+  const usedInCarts = await prisma.cartItem.count({
+    where: { variantId: variant.id, cart: cartInUse() },
+  });
   if (usedInCarts > 0)
     throw new HttpError(
       409,
@@ -752,6 +759,7 @@ export async function deleteVariant(storeId: string, productId: string, variantI
       select: { cartId: true },
       distinct: ["cartId"],
     });
+    await emptyIdleCarts(tx, { variantId: variant.id, storeId });
     await tx.productVariant.delete({ where: { id: variant.id } });
     if (marketCarts.length)
       await tx.marketCart.updateMany({
@@ -904,124 +912,4 @@ export async function duplicateProduct(storeId: string, productId: string) {
       throw new HttpError(500, "PRODUCT_DUPLICATE_FAILED", "تعذر إنشاء نسخة المنتج.");
     return productPayload(duplicated);
   });
-}
-
-export async function addProductImages(
-  storeId: string,
-  productId: string,
-  files: Express.Multer.File[]
-) {
-  const product = await scopedProduct(storeId, productId);
-  // Phase 16: image storage is a plan entitlement; refuse before any byte is uploaded.
-  const store = await prisma.store.findUnique({
-    where: { id: storeId },
-    select: { merchantId: true },
-  });
-  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
-  // ق-238 — RENDER FIRST, THEN ASK THE METER, THEN UPLOAD.
-  //
-  // The meter used to be charged `file.size`: what the merchant SENT. Since the
-  // platform now re-encodes, that number is roughly twelve times what the bucket
-  // will hold, so a merchant was billed against his plan for bytes that were
-  // never stored — and hit a wall he had not actually reached.
-  //
-  // Rendering before the check keeps phase 16's invariant intact («refuse before
-  // any byte is uploaded») while making the number true. Holding the renders in
-  // memory costs almost nothing: eight cards are ~4 MB, against the source
-  // buffers multer is already holding.
-  const rendered = [];
-  for (const file of files) rendered.push(await renderProductImage(file));
-  const incomingMb = Math.ceil(
-    rendered.reduce((sum, set) => sum + set.totalBytes, 0) / (1024 * 1024)
-  );
-  await assertWithinPlanLimit(
-    prisma,
-    store.merchantId,
-    "max_image_storage_mb",
-    Math.max(1, incomingMb)
-  );
-  const maxSort = product.images.reduce((current, image) => Math.max(current, image.sortOrder), -1);
-  // D-72 — WHOLE OR NOT AT ALL.
-  //
-  // This was a loop of put-then-insert, one file at a time, with no transaction
-  // around the rows and no cleanup around the objects. A failure on the third
-  // file left the first two committed — a half gallery the merchant reconciles
-  // by eye — and a failure on the INSERT after a successful put left an orphan
-  // in the bucket: bytes charged to his plan that no screen shows and no delete
-  // ever reaches.
-  //
-  // Now every set is put first, and the rows are written in ONE transaction.
-  // Anything that fails after the first put deletes what was put — best effort,
-  // like the trash purger, because the database is the record of truth and a
-  // storage hiccup during cleanup must not turn a refused upload into a 500 that
-  // hides the real reason.
-  const uploaded: Awaited<ReturnType<typeof putProductImage>>[] = [];
-  try {
-    for (const set of rendered) uploaded.push(await putProductImage(storeId, product.id, set));
-    const images = await prisma.$transaction(async (tx) => {
-      const created = [];
-      for (let index = 0; index < uploaded.length; index += 1) {
-        created.push(
-          await tx.productImage.create({
-            data: {
-              storeId,
-              productId: product.id,
-              ...uploaded[index]!,
-              sortOrder: maxSort + index + 1,
-            },
-            select: { id: true, contentType: true, byteSize: true, sortOrder: true },
-          })
-        );
-      }
-      if (imageWriteHooks.beforeCommit) await imageWriteHooks.beforeCommit();
-      return created;
-    });
-    // Marketplace M12: the product's fingerprint for «البحث بالصورة», after the commit and off the request.
-    afterImageCommit(product.id);
-    return images;
-  } catch (error) {
-    await deleteProductImageObjects(
-      uploaded.flatMap((image) => productImageObjectKeys(image))
-    ).catch(() => {
-      /* best effort — the error below is the one that matters */
-    });
-    throw error;
-  }
-}
-
-/**
- * The seam D-72's suite fails through: fires inside the transaction after every
- * row is written and before it commits — the worst moment for the database to
- * go away. Production never sets it; same shape as `inventoryWriteHooks`.
- */
-export const imageWriteHooks: { beforeCommit: null | (() => Promise<void>) } = {
-  beforeCommit: null,
-};
-
-/**
- * Marketplace M12 sets this (modules/market-visual) so a new picture is
- * fingerprinted for image search without this service importing the module.
- */
-export const imageCommitListeners: ((productId: string) => void)[] = [];
-function afterImageCommit(productId: string) {
-  for (const listener of imageCommitListeners) {
-    try {
-      listener(productId);
-    } catch {
-      /* a listener never fails an upload */
-    }
-  }
-}
-
-export async function productImageForStore(storeId: string, productId: string, imageId: string) {
-  // PG-2: the image itself has no deleted_at (plan §0 — the alleged "public
-  // image leak" was a fabricated fact); the guard is on the PARENT product, so a
-  // trashed product's images stop being served the instant it is deleted.
-  const image = await prisma.productImage.findFirst({
-    where: { id: imageId, storeId, productId, product: { deletedAt: null } },
-    select: { objectKey: true, contentType: true, variantSet: true },
-  });
-  if (!image)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "صورة المنتج غير موجودة في هذا المتجر.");
-  return image;
 }

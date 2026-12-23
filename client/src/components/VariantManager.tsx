@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Boxes, LoaderCircle, PackageMinus, Pencil, Plus, Power, Trash2 } from "lucide-react";
 import { SwatchDot, SwatchField } from "@/components/variants/swatch";
@@ -8,8 +9,10 @@ import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { iqd } from "@/lib/locale";
+import { requireWhole } from "@/lib/whole-number";
 import { LoadingLine } from "@/components/ui/loading-line";
 import {
+  bodyFromDraft,
   draftFromVariant,
   emptyDraft,
   type ProductVariantRecord,
@@ -42,12 +45,6 @@ async function variantApi<T>(url: string, init?: RequestInit): Promise<T> {
   }
 }
 
-function optionsPayload(rows: VariantDraft["options"]) {
-  return Object.fromEntries(
-    rows.filter((row) => row.key.trim()).map((row) => [row.key.trim(), row.value.trim()])
-  );
-}
-
 function VariantForm({
   draft,
   setDraft,
@@ -78,7 +75,8 @@ function VariantForm({
         onChange={(event) => setDraft({ ...draft, name: event.target.value })}
       />
       <VariantField
-        required
+        required={!includeStock}
+        placeholder={t("productForm.codeAuto")}
         label="SKU المتغير"
         value={draft.sku}
         onChange={(event) => setDraft({ ...draft, sku: event.target.value })}
@@ -87,7 +85,7 @@ function VariantForm({
         required
         type="number"
         min="0"
-        label="سعر المتغير (د.ع)"
+        label={t("variants.formPrice")}
         value={draft.priceIqd}
         onChange={(event) => setDraft({ ...draft, priceIqd: event.target.value })}
       />
@@ -95,7 +93,7 @@ function VariantForm({
         <VariantField
           type="number"
           min="0"
-          label="مخزون المتغير"
+          label={t("variants.formStock")}
           value={draft.stockQuantity}
           onChange={(event) => setDraft({ ...draft, stockQuantity: event.target.value })}
         />
@@ -103,7 +101,7 @@ function VariantForm({
       <VariantField
         type="number"
         min="0"
-        label="حد تنبيه المتغير"
+        label={t("variants.formThreshold")}
         value={draft.lowStockThreshold}
         onChange={(event) => setDraft({ ...draft, lowStockThreshold: event.target.value })}
       />
@@ -267,15 +265,8 @@ export function VariantManager({
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            name: draft.name,
-            sku: draft.sku,
-            priceIqd: Number(draft.priceIqd),
-            stockQuantity: Number(draft.stockQuantity),
-            lowStockThreshold: Number(draft.lowStockThreshold),
-            isActive: draft.isActive,
-            options: optionsPayload(draft.options),
-            swatch: draft.swatch,
-            quantityNote: draft.quantityNote,
+            ...bodyFromDraft(draft),
+            stockQuantity: requireWhole(draft.stockQuantity, t("variants.formStock")),
           }),
         }),
       "تم إنشاء المتغير داخل المنتج الحالي."
@@ -292,16 +283,7 @@ export function VariantManager({
         variantApi(`${variantsUrl}/${variant.id}`, {
           method: "PATCH",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            name: draft.name,
-            sku: draft.sku,
-            priceIqd: Number(draft.priceIqd),
-            lowStockThreshold: Number(draft.lowStockThreshold),
-            isActive: draft.isActive,
-            options: optionsPayload(draft.options),
-            swatch: draft.swatch,
-            quantityNote: draft.quantityNote,
-          }),
+          body: JSON.stringify(bodyFromDraft(draft)),
         }),
       "تم تحديث المتغير."
     );

@@ -101,6 +101,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/platform-status` | — |
 | `modules/product-bundles` | `pnpm bundles:test` |
 | `modules/product-costs` | — |
+| `modules/product-images` | — |
 | `modules/product-insights` | — |
 | `modules/product-previews` | — |
 | `modules/product-sale` | — |
@@ -133,7 +134,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (578)
+## ٥. فهرس رموز الأخطاء (580)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -181,7 +182,7 @@ pnpm market:cart                               # اختبار واحد
 | `CART_NOT_READY` | 422 | — | modules/market-partner/partner/links.ts |
 | `CART_PRICE_CHANGED` | 422 | تغيّر سعر منتج أو أكثر في سلتك. راجع السعر الجديد ثم أكّد الطلب. | modules/market-cart/checkout/place.ts، services/storefront/agreed-price.ts |
 | `CART_VERSION_CONFLICT` | 409 | تغيّرت السلة من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة. | modules/market-cart/checkout/place.ts، services/storefront/checkout.ts |
-| `CATEGORY_DEPTH_EXCEEDED` | 422 | الحد الأقصى لعمق شجرة التصنيفات هو 3 مستويات. | http/errors.ts، modules/market-home/content.service.ts، services/csv-transfer.service.ts و1 غيرها |
+| `CATEGORY_DEPTH_EXCEEDED` | 422 | فئات السوق مستويان فقط: اختر فئة رئيسيّة. | http/check-refusals.ts، modules/market-home/content.service.ts، services/csv-transfer.service.ts و1 غيرها |
 | `CATEGORY_HAS_CHILDREN` | 409 | لا يمكن حذف تصنيف يحتوي على تصنيفات فرعية. احذف الفروع أو انقلها أولاً. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `CATEGORY_IN_USE` | 409 | لا يمكن حذف تصنيف ما زالت له منتجات. انقل منتجاته إلى تصنيف آخر أو احذفها أولاً. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `CATEGORY_NAME_TAKEN` | 409 | — | services/soft-delete/soft-delete.service.ts |
@@ -329,7 +330,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_CANCELLATION_REASON` | 400 | السبب نص غير فارغ. | services/order-self-cancel.service.ts |
 | `INVALID_CART_QUANTITY` | 422 | — | modules/market-cart/cart/rules.ts، services/storefront/cart.ts، services/storefront/shared.ts |
 | `INVALID_CART_VERSION` | 400 | نسخة السلة غير صالحة. حدّث الصفحة ثم أعد المحاولة. | services/storefront/shared.ts |
-| `INVALID_CATEGORY_PARENT` | 422 | التصنيف الأب المحدد غير صالح — لا يمكن أن يكون التصنيف تحت أحد تصنيفاته الفرعية. | http/errors.ts، modules/market-home/content.service.ts، services/product-catalog.service.ts |
+| `INVALID_CATEGORY_PARENT` | 422 | التصنيف الأب المحدد غير صالح. | http/check-refusals.ts، modules/market-home/content.service.ts، services/product-catalog.service.ts |
 | `INVALID_COD_BATCH` | 422 | — | services/delivery/reconciliation.ts |
 | `INVALID_COUPON_CODE` | 400 | رمز الكوبون مطلوب. | services/coupon.service.ts |
 | `INVALID_COVER_IMAGE` | 422 | صورة الغلاف مطلوبة. | modules/market-stores/profile.service.ts |
@@ -561,7 +562,9 @@ pnpm market:cart                               # اختبار واحد
 | `PRODUCT_DUPLICATE_FAILED` | 500 | تعذر إنشاء نسخة المنتج. | services/product-catalog.service.ts |
 | `PRODUCT_HAS_ACTIVE_RESERVATION` | 409 | هذا المنتج عليه حجز مخزون نشط لطلب قائم — لا يمكن إزالته الآن. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `PRODUCT_HAS_OPEN_ORDERS` | 409 | لهذا المنتج طلبات لم تكتمل؛ أكملها أو ألغها ثمّ غيّر ما يسلّمه. | modules/digital-products/service.ts |
-| `PRODUCT_IN_ACTIVE_CART` | 409 | هذا المنتج موجود الآن في سلة زبون نشطة — لا يمكن إزالته أثناء عملية شراء جارية. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
+| `PRODUCT_IMAGES_CHANGED` | 409 | تغيّرت صور المنتج منذ فتحتَ الصفحة. راجعها ثم رتّبها من جديد. | services/product-images.service.ts |
+| `PRODUCT_IMAGES_FULL` | 422 | — | services/product-images.service.ts |
+| `PRODUCT_IN_ACTIVE_CART` | 409 | هذا المنتج في سلة زبون يتسوّق الآن. أخفِه، أو أزِله بعد يوم بلا حركة على تلك السلة. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `PRODUCT_NOT_FOUND` | 404، 422 | المنتج غير موجود في متجرك. | modules/digital-products/service.ts، modules/market-campaigns/campaigns/deals.ts، modules/market-cart/cart/rules.ts و6 غيرها |
 | `PRODUCT_NOT_ON_ORDER` | 422 | أحد المنتجات المُقيَّمة ليس في هذا الطلب. | modules/market-orders/after-sales/shopper.ts |
 | `PRODUCT_SALE_WINDOW` | 422 | — | services/product-sale-fields.ts |
@@ -588,7 +591,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و84 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و85 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP) في الحقل «file». | modules/store-export/routes.ts |

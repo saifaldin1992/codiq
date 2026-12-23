@@ -42,6 +42,7 @@ import {
   type TrashEntityType,
 } from "./constants.js";
 import { reasonForBlockingTable } from "./fk-violations.js";
+import { cartInUse, emptyIdleCarts } from "./live-cart.js";
 import { staffStillEmployed } from "./still-employed.js";
 
 interface SoftDeleteResult {
@@ -187,13 +188,13 @@ async function softDeleteProduct(
     // in the trash carrying the «موجود في سلة زبون» badge. Closing it properly is
     // a BEFORE INSERT trigger on cart_items (backlog PG-2/ع-5), not a comment.
     const inLiveCart = await tx.cartItem.count({
-      where: { productId: product.id, storeId, cart: { status: "active" } },
+      where: { productId: product.id, storeId, cart: cartInUse() },
     });
     if (inLiveCart > 0) {
       throw new HttpError(
         409,
         "PRODUCT_IN_ACTIVE_CART",
-        "هذا المنتج موجود الآن في سلة زبون نشطة — لا يمكن إزالته أثناء عملية شراء جارية.",
+        "هذا المنتج في سلة زبون يتسوّق الآن. أخفِه، أو أزِله بعد يوم بلا حركة على تلك السلة.",
         { hint: "deactivate" }
       );
     }
@@ -264,25 +265,10 @@ async function softDeleteProduct(
     }
 
     // The product is the ONLY one of the four that is emptied out of carts
-    // (plan §1.و exception 1). Live carts were refused above, so what is left
-    // here belongs to expired / merged / converted carts: rows nobody can buy
-    // from, which would otherwise block the purge forever. The version bump
-    // keeps any client holding that cart honest.
-    const staleItems = await tx.cartItem.findMany({
-      where: { productId: product.id, storeId },
-      select: { id: true, cartId: true },
-    });
-    if (staleItems.length) {
-      await tx.cartItem.deleteMany({ where: { productId: product.id, storeId } });
-      // Array.from, not a bare for…of over the Set: the ROOT tsconfig targets
-      // ES5 and `pnpm check` compiles this file too.
-      for (const cartId of Array.from(new Set(staleItems.map((item) => item.cartId)))) {
-        await tx.shoppingCart.update({
-          where: { id: cartId },
-          data: { version: { increment: 1 } },
-        });
-      }
-    }
+    // (plan §1.و exception 1). A cart in use was refused above, so what is left
+    // here is an idle, expired, merged or converted cart (ق-478): a line that
+    // would otherwise hold the purge back forever.
+    await emptyIdleCarts(tx, { productId: product.id, storeId });
     return result("product", product.id, deletedAt);
   });
 }

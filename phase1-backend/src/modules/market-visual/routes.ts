@@ -27,7 +27,7 @@ import {
   lookAlike,
   searchByImage,
 } from "./visual.service.js";
-import { imageCommitListeners } from "../../services/product-catalog.service.js";
+import { imageCommitListeners } from "../../services/product-images.service.js";
 import { imageIndexRunSchema } from "./schema.js";
 
 /** The same number as http/errors.ts names in its «too large» message. */
