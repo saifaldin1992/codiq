@@ -472,6 +472,64 @@ try {
   assert.equal(ruleA.status, 201, JSON.stringify(ruleA.payload));
   assert.equal((await manifestA()).status, 200, "…except the merchant it was rolled out to");
   assert.equal((await manifestB()).status, 423, "B waits");
+
+  // ق-467: a target has one rule, and the last word on it is the one that counts.
+  const say = async (body) => {
+    const answer = await request("/platform/feature-flags/delivery.manifest/rules", {
+      method: "POST",
+      token: ownerToken,
+      body,
+    });
+    assert.equal(answer.status, 201, JSON.stringify(answer.payload));
+    return answer.payload.flag.rules;
+  };
+  const forA = { merchantEmail: `${testId}.a@codiq.test` };
+  const forStoreA = { scope: "store", storeSlug: storeA.slug };
+  assert.deepEqual(
+    (await say({ scope: "merchant", ...forA, enabled: false })).map((rule) => rule.enabled),
+    [false],
+    "the new rule takes the place of the old one"
+  );
+  assert.equal((await manifestA()).status, 423, "opened, then closed: closed");
+  const swapped = await prisma.platformAuditEvent.findFirst({
+    where: { action: "feature_flag_changed", entityLabel: "delivery.manifest" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { metadata: true },
+  });
+  assert.equal(swapped.metadata.enabled, false, "the log says what the rule is now…");
+  assert.equal(swapped.metadata.replaced.id, ruleA.payload.flag.rules[0].id, "…which one left…");
+  assert.equal(swapped.metadata.replaced.enabled, true, "…and what it said");
+  assert.equal((await say({ ...forStoreA, enabled: true })).length, 2, "a store is its own target");
+  assert.equal((await manifestA()).status, 200, "opened for the store");
+  const closeStore = () => say({ ...forStoreA, enabled: false });
+  await Promise.all([closeStore(), closeStore(), closeStore()]);
+  const [ofStore, ...more] = await prisma.featureFlagRule.findMany({
+    where: { flag: { code: "delivery.manifest" }, storeId: storeA.id },
+    select: { id: true, flagId: true },
+  });
+  assert.equal(more.length, 0, "three at once leave one");
+  assert.equal((await manifestA()).status, 423, "closed for the store");
+  await assert.rejects(
+    prisma.featureFlagRule.create({
+      data: {
+        flagId: ofStore.flagId,
+        scope: "beta",
+        merchantId: storeA.merchantId,
+        enabled: true,
+      },
+    }),
+    { code: "P2002" },
+    "the database holds it too: «beta» and «merchant» are one target"
+  );
+  const dropped = await request(`/platform/feature-flags/delivery.manifest/rules/${ofStore.id}`, {
+    method: "DELETE",
+    token: ownerToken,
+  });
+  assert.equal(dropped.status, 200, JSON.stringify(dropped.payload));
+  const [beta] = await say({ scope: "beta", ...forA, enabled: true });
+  assert.equal(beta.scope, "beta", "a trial merchant's rule replaces the merchant's");
+  assert.equal((await manifestA()).status, 200, "open again");
+
   assert.equal(
     (
       await request("/platform/capabilities/delivery.manifest", {

@@ -2525,6 +2525,8 @@ model FeatureFlagRule {
   merchant   Merchant?   @relation(fields: [merchantId], references: [id], onDelete: Cascade)
   store      Store?      @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
+  // ق-467: one rule for each flag, scope and target. The unique index is on expressions, which
+  // Prisma cannot write, so it lives only in migration 20261231995500.
   @@index([flagId], map: "feature_flag_rules_flag_idx")
   @@map("feature_flag_rules")
 }

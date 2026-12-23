@@ -61,7 +61,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
         method: "POST",
         body: JSON.stringify(body),
       });
-      notify("أُضيفت القاعدة.");
+      notify("حُفظت القاعدة.");
       await load();
     } catch (error) {
       notify(error instanceof Error ? error.message : "تعذر إضافة القاعدة.", true);

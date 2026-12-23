@@ -289,6 +289,16 @@
     "expect": "guard-proof.ts"
   },
   {
+    "guard": "server:words",
+    "why": "a box people fill in loses its name",
+    "edit": {
+      "file": "phase1-backend/src/http/box-names.ts",
+      "find": "  policyReturn: \"سياسة الإرجاع والاستبدال\",\n",
+      "replace": ""
+    },
+    "expect": "«policyReturn»"
+  },
+  {
     "guard": "validation:guard",
     "why": "a write route reads its body without a schema",
     "plant": {

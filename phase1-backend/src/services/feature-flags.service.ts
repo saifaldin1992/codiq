@@ -11,6 +11,7 @@
  * Rule precedence, most specific first: store → merchant/beta → plan →
  * percentage (a stable bucket of the merchant id) → global → the flag's
  * default. A flag nobody created returns `null`: «no rollout governs this».
+ * A target has one rule (ق-467): a new one takes the place of the one before it.
  */
 import { createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
@@ -124,6 +125,24 @@ export async function upsertFeatureFlag(
   });
 }
 
+/** ق-467: the rule this target already has leaves; what it said goes to the platform's log. */
+async function takePlaceOf(
+  tx: Prisma.TransactionClient,
+  flagId: string,
+  scope: FlagRuleScope,
+  target: { planId: string | null; merchantId: string | null; storeId: string | null }
+) {
+  // Two rules for one flag at once wait for each other here.
+  await tx.$queryRaw`SELECT 1 FROM feature_flags WHERE id = ${flagId}::uuid FOR UPDATE`;
+  const ofMerchant = scope === "merchant" || scope === "beta";
+  const before = await tx.featureFlagRule.findFirst({
+    where: { flagId, scope: ofMerchant ? { in: ["merchant", "beta"] } : scope, ...target },
+    select: { id: true, scope: true, enabled: true, percentage: true },
+  });
+  if (before) await tx.featureFlagRule.delete({ where: { id: before.id } });
+  return before;
+}
+
 export async function addFeatureFlagRule(
   actor: PlatformActor,
   code: string,
@@ -164,16 +183,14 @@ export async function addFeatureFlagRule(
   return prisma.$transaction(async (tx) => {
     const flag = await tx.featureFlag.findUnique({ where: { code }, select: { id: true } });
     if (!flag) throw new HttpError(404, "FLAG_NOT_FOUND", "العلم المطلوب غير موجود.");
+    const target = {
+      planId: scope === "plan" ? input.planId! : null,
+      merchantId: scope === "merchant" || scope === "beta" ? input.merchantId! : null,
+      storeId: scope === "store" ? input.storeId! : null,
+    };
+    const replaced = await takePlaceOf(tx, flag.id, scope, target);
     const rule = await tx.featureFlagRule.create({
-      data: {
-        flagId: flag.id,
-        scope,
-        enabled,
-        percentage,
-        planId: scope === "plan" ? input.planId! : null,
-        merchantId: scope === "merchant" || scope === "beta" ? input.merchantId! : null,
-        storeId: scope === "store" ? input.storeId! : null,
-      },
+      data: { flagId: flag.id, scope, enabled, percentage, ...target },
       select: { id: true },
     });
     await recordPlatformAuditEvent(tx, {
@@ -184,6 +201,7 @@ export async function addFeatureFlagRule(
       actor,
       metadata: {
         rule: rule.id,
+        replaced,
         scope,
         enabled,
         percentage,

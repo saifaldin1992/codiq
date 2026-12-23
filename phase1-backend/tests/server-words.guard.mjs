@@ -6,13 +6,18 @@
  * The same holds for a rule of a request's shape (ق-458): the sentence written beside the rule, and
  * the one the platform says for a rule that has none — for every way zod can refuse a value.
  *
+ * And the refusal opens with the name of its box (ق-468): a text or a number that a request
+ * accepts has a name in `http/box-names.ts`, or is one of the things in NOBODY_TYPES.
+ *
  * Run: pnpm server:words
  */
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
 import { z } from "zod";
+import { boxName } from "../src/http/box-names.ts";
 import { parseOrThrow } from "../src/http/validate.ts";
+import { typedFields } from "./helpers/typed-fields.mjs";
 
 const ARABIC = /[\u0600-\u06ff]/;
 const files = execFileSync(
@@ -164,14 +169,60 @@ for (const [code, cases] of Object.entries(REFUSED))
         problems.push(`  «${code}» without a sentence of its own: ${sentence}`);
   }
 
-const boxed = (() => {
+/** The whole sentence, box and reason, where each word of it counts. */
+const row = z.object({ rows: z.array(z.object({ value: z.string().max(3) })) });
+const SAID = [
+  [z.object({ customer: z.object({ phone: z.string().min(4) }) }), { customer: {} }].concat(
+    "رقم الهاتف: هذه الخانة مطلوبة."
+  ),
+  [z.object({ compareAtPriceIqd: z.number().positive() }), { compareAtPriceIqd: 0 }].concat(
+    "السعر قبل الخصم: يجب أن يكون أكبر من 0."
+  ),
+  [z.object({ priceIqd: z.number().min(1) }), { priceIqd: 0 }].concat(
+    "السعر: أقلّ من المسموح. الحدّ الأدنى: 1."
+  ),
+  [z.object({ percent: z.number().lt(100) }), { percent: 100 }].concat(
+    "النسبة: يجب أن يكون أقلّ من 100."
+  ),
+  [z.object({ percent: z.number().max(99) }), { percent: 100 }].concat(
+    "النسبة: أكثر من المسموح. الحدّ الأعلى: 99."
+  ),
+  [row, { rows: [{ value: "أحمر" }] }].concat("قيمة المواصفة: أطول من المسموح. أكثر عدد حروف: 3."),
+  [z.object({ codes: z.array(z.string().max(1)) }), { codes: ["١٢"] }].concat(
+    "الرموز: أطول من المسموح. أكثر عدد حروف: 1."
+  ),
+];
+for (const [schema, value, sentence] of SAID) {
+  let said = "nothing";
   try {
-    parseOrThrow(z.object({ customer: z.object({ phone: z.string().min(4) }) }), { customer: {} });
+    parseOrThrow(schema, value);
   } catch (error) {
-    return error.message;
+    said = error.message;
   }
-})();
-if (boxed !== "رقم الهاتف: هذه الخانة مطلوبة.") problems.push(`  the box is not named: ${boxed}`);
+  if (said !== sentence) problems.push(`  «${sentence}» is said as «${said}»`);
+}
+
+/** Texts and numbers a request carries that no one writes in a box: the program puts them there. */
+const NOBODY_TYPES = new Set(
+  [
+    // who and what: the row he pressed on, the role and the state he chose
+    "merchantId orderId parentId ids relatedTo roleCode permissionCode effect decision toStatus",
+    "hidden kind lender paymentMethodCode plan weekday version boostedUntil ambassadorUntil",
+    // what the page read and sends back, so that a change in between is seen
+    "expectedStockQuantity expectedNetPayoutIqd expectedTotalIqd deviceReportedAt idempotencyKey",
+    // the address of a list or a map: what is chosen, where it stands, and how far it goes
+    "cursor limit category collection mall store stores deliverTo",
+    "lat lng latitude longitude south west north east from corridor",
+    // a link that was mailed, a browser that takes notifications, and the mail provider's report
+    "token endpoint p256dh auth type to",
+  ].flatMap((line) => line.split(" "))
+);
+const fields = typedFields(parsed.filter(({ source }) => readsShapes(source)));
+for (const [field, where] of fields)
+  if (!boxName([field]) && !NOBODY_TYPES.has(field))
+    problems.push(`  «${field}» (${where}) has no name in http/box-names.ts`);
+for (const field of NOBODY_TYPES)
+  if (!fields.has(field)) problems.push(`  «${field}» is in NOBODY_TYPES and no request has it`);
 
 if (problems.length) {
   console.error("a person reads this refusal; write it in Arabic:");
