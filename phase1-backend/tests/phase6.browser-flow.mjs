@@ -119,8 +119,11 @@ try {
     throw new Error(
       `Merchant form response ${customerResponse.status()}: ${JSON.stringify(customerPayload)}`
     );
-  await merchantPage.getByRole("status").waitFor();
-  const merchantSuccess = await merchantPage.locator('[role="status"]').textContent();
+  // The form's own line: the dashboard holds a place for a customer's message too (ق-477).
+  const said = merchantPage.getByRole("form").getByRole("status");
+  await said.waitFor();
+  const merchantSuccess = await said.textContent();
+  if (!merchantSuccess?.trim()) throw new Error("The form saved the customer and said nothing.");
   await merchantPage.screenshot({
     path: `${screenshots}/phase6-merchant-browser-success.png`,
     fullPage: true,

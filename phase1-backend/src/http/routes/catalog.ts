@@ -316,7 +316,7 @@ export function registerCatalogRoutes(app: ExpressApp) {
     uploadedRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.products.update");
-      const files = (request.files ?? []) as Express.Multer.File[];
+      const files = Array.isArray(request.files) ? request.files : [];
       if (!files.length)
         throw new HttpError(422, "INVALID_PRODUCT_IMAGE", "أرفق صورة واحدة على الأقل.");
       response
