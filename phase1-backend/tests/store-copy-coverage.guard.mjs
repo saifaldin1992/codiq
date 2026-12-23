@@ -36,6 +36,7 @@ const IN_THE_COPY = {
   OrderStatusEvent: "order_history.csv",
   OrderNote: "order_notes.csv",
   OrderTag: "order_notes.csv",
+  OrderContactMark: "order_notes.csv",
   OrderRating: "order_ratings.csv",
   Shipment: "shipments.csv",
   ReturnRequest: "returns.csv",

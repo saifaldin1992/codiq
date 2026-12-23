@@ -272,6 +272,15 @@ try {
       body: "يتّصل قبل الوصول",
     },
   });
+  await prisma.orderContactMark.create({
+    data: {
+      storeId: a.id,
+      orderId: order.id,
+      mark: "no_answer",
+      actorKind: "merchant",
+      actorId: a.id,
+    },
+  });
   await prisma.storeCourier.create({
     data: { storeId: a.id, name: "مندوب الكرخ", governorates: ["Baghdad"] },
   });
@@ -399,6 +408,7 @@ try {
     ["processing", "preparation", "out_for_delivery", "completed"]
   );
   assert.ok(read("order_notes.csv").includes("يتّصل قبل الوصول"));
+  assert.match(read("order_notes.csv"), /,contact,merchant,no_answer/);
   assert.deepEqual(rows("couriers.csv")[1], "مندوب الكرخ,,Baghdad");
   assert.deepEqual(rows("opening_hours.csv")[1], "6,09:00,22:30");
   assert.deepEqual(rows("saved_replies.csv")[1], "ترحيب,أهلاً، كيف نساعدك؟");

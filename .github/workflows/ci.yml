@@ -1228,6 +1228,9 @@ jobs:
       - name: Integration — ع-2 orders list filters, waybill search and status-tab counts
         run: pnpm order-board:test
 
+      - name: Integration — ق-473 what the customer said when the store asked about an order
+        run: pnpm order-contact:test
+
       - name: Integration — ع-1 delivery stages the store uses, from a fixed list
         run: pnpm order-stages:test
 
@@ -1645,6 +1648,11 @@ jobs:
       # one button for the filters, the right number, and a new order without a reload.
       - name: "Browser acceptance — the merchant's list of orders (ق-472)"
         run: pnpm orders-list:browser
+
+      # ق-473. The merchant asks the customer before packing: the alert, one press on the order,
+      # its record, and the list of those who still have to be called.
+      - name: "Browser acceptance — the customer's word on an order (ق-473)"
+        run: pnpm order-contact:browser
 
       - name: Browser — phase 20A variants UI
         run: pnpm phase20a:browser

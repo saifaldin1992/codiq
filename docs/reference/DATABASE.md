@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**189 جدولاً**، منها **97** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**190 جدولاً**، منها **98** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -92,6 +92,7 @@
 | `notification_outbox` | `NotificationOutbox` | 22 | ✓ | `NotificationEventKind`، `Product`، `ShoppingCart`، `Store`، `StoreOrder` |  |
 | `notification_settings` | `NotificationSettings` | 14 | ✓ | `Store` |  |
 | `notification_unsubscribes` | `NotificationUnsubscribe` | 5 | ✓ | `Store` | PG-3: suppression list for MARKETING mail only, scoped to one store. A shopper who mutes one store's reminders has said nothing about another store, and noth… |
+| `order_contact_marks` | `OrderContactMark` | 8 | ✓ | `Store`، `StoreOrder` | ق-473 — «أكّد ويه الزبون»: what came of each time the store asked the customer about an order. None is rewritten; `isCurrent` stands on the newest (a partial… |
 | `order_handover_codes` | `OrderHandoverCode` | 6 | ✓ | `StoreOrder` | Marketplace M6: four digits the shopper hands over; the store types them to mark the order delivered. |
 | `order_items` | `OrderItem` | 14 |  | `Product`، `ProductVariant`، `StoreOrder` |  |
 | `order_notes` | `OrderNote` | 7 | ✓ | `Store`، `StoreOrder` |  |

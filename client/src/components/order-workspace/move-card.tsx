@@ -90,7 +90,7 @@ export function MoveCard(props: Props) {
   const stopped = order.status === "cancelled" || order.status === "rejected";
   const carried = targets.includes("out_for_delivery") || (order.handedOverAt && !stopped);
   return (
-    <div className="mt-5 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4">
+    <div className="mt-3 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-3 sm:p-4">
       <div className="flex items-center gap-2">
         <Clock3 className="h-4 w-4 text-codiq-accent" />
         <h3 className="text-sm font-bold text-codiq-text-secondary">{t("orderPage.move")}</h3>

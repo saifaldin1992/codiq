@@ -17,7 +17,7 @@ type Read = (cursor: string | null, background?: boolean) => Promise<Page>;
 
 /** Above this the merchant is at the top of the list, and it may grow there. */
 const NEAR_TOP_PX = 240;
-const SHOWS_NEW = ["", "action-needed", "new"];
+const SHOWS_NEW = ["", "action-needed", "unconfirmed", "new"];
 
 function usePages(read: Read) {
   const [orders, setOrders] = useState<Order[]>([]);

@@ -168,6 +168,7 @@ const WITHOUT_KEY = new Map([
   ["maintenance_windows.created_by_id", ACTOR],
   ["merchant_payments.request_id", PRESS],
   ["merchant_settings.updated_by_id", ACTOR],
+  ["order_contact_marks.actor_id", ACTOR],
   ["order_notes.author_id", ACTOR],
   ["order_prescriptions.reviewed_by_id", ACTOR],
   ["order_status_events.actor_id", ACTOR],

@@ -13,6 +13,7 @@
 import { Prisma } from "@prisma/client";
 import { dbForStore } from "../../db/tenant-router.js";
 import { orderForStore } from "../order-lifecycle.service.js";
+import { contactOf, currentMarks } from "./contact-marks.js";
 import { reliabilityForOrder } from "./customer-reliability.js";
 
 type DeliveryRecord = { orders: number; delivered: number; refused: number };
@@ -88,13 +89,18 @@ async function deliveryRecordOf(storeId: string, phone: string | null) {
   return { orders, delivered, refused };
 }
 
-/** ج-12 on the merchant's orders list: each row carries its phone's record (null without one). */
+/**
+ * ج-12 on the merchant's orders list: each row carries its phone's record (null without one), and,
+ * ق-473, what its customer said when asked (null when it waits for no word).
+ */
 export async function withRecords<T extends { orders: { id: string }[] }>(id: string, list: T) {
-  const records = await deliveryRecords(
-    id,
-    list.orders.map((order) => order.id)
-  );
-  const orders = list.orders.map((o) => ({ ...o, deliveryRecord: records.get(o.id) ?? null }));
+  const ids = list.orders.map((order) => order.id);
+  const [records, marks] = await Promise.all([deliveryRecords(id, ids), currentMarks(id, ids)]);
+  const orders = list.orders.map((o) => ({
+    ...o,
+    deliveryRecord: records.get(o.id) ?? null,
+    contactMark: marks.get(o.id) ?? null,
+  }));
   return { ...list, orders };
 }
 
@@ -108,9 +114,10 @@ export async function orderWithRecord(storeId: string, orderId: string, merchant
     orderForStore(storeId, orderId),
     phoneOf(storeId, orderId),
   ]);
-  const [deliveryRecord, reliability] = await Promise.all([
+  const [deliveryRecord, reliability, contact] = await Promise.all([
     deliveryRecordOf(storeId, phone),
     reliabilityForOrder(merchantId, phone),
+    contactOf(storeId, order), // ق-473
   ]);
-  return { ...order, deliveryRecord, reliability };
+  return { ...order, deliveryRecord, reliability, contact };
 }

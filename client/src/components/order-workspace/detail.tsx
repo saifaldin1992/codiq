@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { AboutCard } from "./about-card";
+import { ContactCard } from "./contact-card";
 import { OrderDigitalPanel } from "./digital";
 import { FailedWithRetry } from "./failed-with-retry";
 import { OrderInternalPanel } from "./internal";
@@ -45,10 +46,10 @@ function useOrder(scope: Scope, orderId: string) {
     void load();
   }, [load]);
   const write = useCallback(
-    async (send: () => Promise<{ order: Order }>) => {
+    async (send: () => Promise<{ order: Partial<Order> }>) => {
       try {
         const result = await send();
-        setOrder((current) => ({ ...current, ...result.order }));
+        setOrder((current) => current && { ...current, ...result.order });
         setFailure(null);
         return true;
       } catch (error) {
@@ -79,7 +80,12 @@ export function OrderDetail({ scope, mode, navigate }: Props) {
     <section className="space-y-5">
       <FailedWithRetry words={failure} label={t("orderPage.refresh")} onRetry={() => void load()} />
       <OrderHead order={order} scope={scope} onBack={onBack}>
-        {merchant ? <MoveCard order={order} scope={merchant} write={write} /> : null}
+        {merchant ? (
+          <>
+            <ContactCard order={order} scope={merchant} write={write} />
+            <MoveCard order={order} scope={merchant} write={write} />
+          </>
+        ) : null}
       </OrderHead>
       <PrescriptionCard order={order} scope={scope} onReviewed={load} onFailure={setFailure} />
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
@@ -101,7 +107,7 @@ export function OrderDetail({ scope, mode, navigate }: Props) {
         </>
       ) : null}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
-        <StatusHistory events={order.statusEvents ?? []} />
+        <StatusHistory events={order.statusEvents ?? []} marks={order.contact?.marks} />
         <AboutCard order={order} scope={scope} />
       </div>
     </section>

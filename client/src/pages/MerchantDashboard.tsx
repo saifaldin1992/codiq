@@ -284,11 +284,11 @@ export default function MerchantDashboard() {
     /^\/merchant\/dashboard\/orders(?:\/([^/]+))?(?:\/history)?$/
   );
   const orderSegment = orderRoute?.[1];
-  // The removed status sub-menus keep their deep links: every old URL still
-  // opens the orders workspace with its preset (the chips carry it in-page).
+  // Every old link still opens the orders with its own view (the chips carry it in-page).
   const orderFilters: Record<string, OrderListPreset> = {
     "": { title: "جميع الطلبات" },
     "action-needed": { title: "طلبات بحاجة لإجراء", preset: "action-needed" },
+    unconfirmed: { title: t("shell.attention.unconfirmed"), preset: "unconfirmed" },
     new: { title: "طلبات جديدة", status: "new" },
     processing: { title: "طلبات قيد المعالجة", status: "processing" },
     preparation: { title: "طلبات قيد التجهيز", status: "preparation" },

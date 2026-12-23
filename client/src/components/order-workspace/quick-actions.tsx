@@ -12,10 +12,17 @@ export function QuickActions({ order, storeSlug }: { order: Order; storeSlug: st
   const travels = Boolean(order.shippingAddressLine1) && order.fulfilment !== "pickup";
   const papers: PrintKind[] = travels ? ["label", "invoice"] : ["invoice"];
   return (
-    <div className="mt-4 flex flex-wrap gap-2" data-testid="order-quick-actions">
+    <div
+      className="mt-4 grid auto-cols-fr grid-flow-col gap-2 sm:flex"
+      data-testid="order-quick-actions"
+    >
       {order.recipientPhone ? (
-        <Button asChild size="sm" variant="outline" className="h-11">
-          <a href={`tel:${order.recipientPhone}`} data-testid="order-call">
+        <Button asChild size="sm" variant="outline" className="h-11 px-3">
+          <a
+            href={`tel:${order.recipientPhone}`}
+            data-testid="order-call"
+            aria-label={t("orderPage.call.full")}
+          >
             <Phone className="ml-1.5 h-4 w-4" />
             {t("orderPage.call")}
           </a>
@@ -27,8 +34,9 @@ export function QuickActions({ order, storeSlug }: { order: Order; storeSlug: st
           type="button"
           size="sm"
           variant="outline"
-          className="h-11"
+          className="h-11 px-3"
           data-testid={`order-print-${kind}`}
+          aria-label={t(`orderPage.print.${kind as "label" | "invoice"}.full`)}
           onClick={() => setPrinting(kind)}
         >
           <Printer className="ml-1.5 h-4 w-4" />

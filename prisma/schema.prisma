@@ -462,6 +462,7 @@ model Store {
   marketingSettings         StoreMarketingSettings?
   orderNotes                OrderNote[]
   orderTags                 OrderTag[]
+  orderContactMarks         OrderContactMark[]
   whatsappSends             OrderWhatsappSend[]
   auditEvents               StoreAuditEvent[]
   /// PR-1: customer reset tokens only — a storefront customer is keyed per store.
@@ -1150,6 +1151,7 @@ model StoreOrder {
   // and no storefront/customer query does.
   internalNotes          OrderNote[]
   internalTags           OrderTag[]
+  contactMarks           OrderContactMark[] // ق-473
   // WA-1 (ق-131/ق-139): the manual WhatsApp audit — a RELATION for the same
   // reason the notes are: no storefront/customer query names it, so the
   // recipient phone and message bodies can never ride the customer payload.
@@ -2095,6 +2097,24 @@ model OrderTag {
   // in this schema language and live in the migration only.
   @@index([storeId, tagNormalized], map: "order_tags_store_tag_idx")
   @@map("order_tags")
+}
+
+/// ق-473 — «أكّد ويه الزبون»: what came of each time the store asked the customer about an order.
+/// None is rewritten; `isCurrent` stands on the newest (a partial UNIQUE in the migration).
+model OrderContactMark {
+  id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String     @map("store_id") @db.Uuid
+  orderId   String     @map("order_id") @db.Uuid
+  mark      String     @db.Text
+  isCurrent Boolean    @default(true) @map("is_current")
+  actorKind String     @map("actor_kind") @db.Text
+  actorId   String     @map("actor_id") @db.Uuid
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  store     Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order     StoreOrder @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade, map: "order_contact_marks_order_store_fk")
+
+  @@index([storeId, orderId, createdAt], map: "order_contact_marks_store_order_idx")
+  @@map("order_contact_marks")
 }
 
 /// 19-د: the labels a merchant may not claim as a store slug or subdomain,

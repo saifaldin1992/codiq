@@ -1,9 +1,10 @@
 /**
- * Ideas study ل-1/ل-2 — what is waiting on the store right now, as four numbers the dashboard
+ * Ideas study ل-1/ل-2 — what is waiting on the store right now, as numbers the dashboard
  * shows as dots in the menu and as «يحتاج متابعة» in the top bar. Each number is the same rule
  * as the screen it points to, so a dot never promises what the screen does not show:
  *
  *   orders   — «بحاجة لإجراء»: new and processing orders, and paid ones still owed codes (ق-432)
+ *   unconfirmed — those of them whose customer has not said yes yet (ق-473)
  *   returns  — return requests still «requested»
  *   tickets  — support tickets on the store's turn (open, or in progress after the shopper wrote)
  *   messages — customer conversations with something unread by the store
@@ -13,12 +14,14 @@
  */
 import type { PermissionCode } from "../../auth/staff-permissions.js";
 import { dbForStore } from "../../db/tenant-router.js";
-import { needsAction } from "../../services/orders/status-filter.js";
+import { needsAction, unconfirmed } from "../../services/orders/status-filter.js";
 import { unreadCount } from "../messaging/access.js";
 
 const STORE_TURN = ["open", "in_progress"];
 
-type Attention = Partial<Record<"orders" | "returns" | "tickets" | "messages", number>>;
+type Attention = Partial<
+  Record<"orders" | "unconfirmed" | "returns" | "tickets" | "messages", number>
+>;
 
 export async function storeAttention(
   storeId: string,
@@ -26,14 +29,16 @@ export async function storeAttention(
 ): Promise<Attention> {
   const db = await dbForStore(storeId);
   const seesOrders = permissions.has("orders.view");
-  const [orders, returns, tickets, messages] = await Promise.all([
+  const [orders, unasked, returns, tickets, messages] = await Promise.all([
     seesOrders ? db.storeOrder.count({ where: { storeId, ...needsAction } }) : null,
+    seesOrders ? db.storeOrder.count({ where: { storeId, ...unconfirmed } }) : null,
     seesOrders ? db.returnRequest.count({ where: { storeId, status: "requested" } }) : null,
     seesOrders ? db.supportTicket.count({ where: { storeId, status: { in: STORE_TURN } } }) : null,
     permissions.has("messages.reply") ? unreadCount({ side: "store", storeId }) : null,
   ]);
   const counts: Attention = {};
   if (orders !== null) counts.orders = orders;
+  if (unasked !== null) counts.unconfirmed = unasked;
   if (returns !== null) counts.returns = returns;
   if (tickets !== null) counts.tickets = tickets;
   if (messages !== null) counts.messages = messages;

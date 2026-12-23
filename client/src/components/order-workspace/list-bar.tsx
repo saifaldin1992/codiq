@@ -80,19 +80,22 @@ export function FiltersButton(props: {
   );
 }
 
-const TABS = ["action-needed", "", ...Object.keys(statuses)];
+const TABS = ["action-needed", "unconfirmed", "", ...Object.keys(statuses)];
 
 function tabLabel(value: string) {
   if (value === "action-needed") return t("orders.list.needsAction");
+  if (value === "unconfirmed") return t("orderContact.unconfirmed");
   return value === "" ? t("orders.list.all") : statuses[value as keyof typeof statuses].label;
 }
 
 export function StatusTabs(props: {
+  /** The store's own list: who still has to be called is the store's work, not the platform's. */
+  merchant: boolean;
   chosen: AppliedOrderFilters["status"];
   board: Board | null;
   onChoose: (value: string) => void;
 }) {
-  const { chosen, board, onChoose } = props;
+  const { merchant, chosen, board, onChoose } = props;
   const row = useRef<HTMLDivElement>(null);
   // On a phone the line slides: an old link to «مرتجعة» opens with its tab in sight.
   useEffect(() => {
@@ -106,7 +109,7 @@ export function StatusTabs(props: {
       aria-label={t("orders.list.byStatus")}
       className="relative mt-3 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
     >
-      {TABS.map((value) => {
+      {TABS.filter((value) => merchant || value !== "unconfirmed").map((value) => {
         const count = chipCount(board, value, ACTION_NEEDED_STATUSES);
         return (
           <Chip

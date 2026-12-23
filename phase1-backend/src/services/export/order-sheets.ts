@@ -77,7 +77,7 @@ const history: CopySheet = {
 
 const notes: CopySheet = {
   file: "order_notes.csv",
-  about: "الملاحظات الداخليّة والوسوم على الطلبات",
+  about: "الملاحظات الداخليّة والوسوم على الطلبات، وما قاله الزبون عند التأكيد",
   header: ["order_number", "created_at", "kind", "by", "text"],
   rows: (reading) =>
     eachOrderPage(reading, async (ids, numberOf) => {
@@ -91,6 +91,14 @@ const notes: CopySheet = {
         ]);
       for (const row of await reading.db.orderTag.findMany(inPage(reading, ids)))
         await reading.line([numberOf(row.orderId), row.createdAt, "tag", "", row.tag]);
+      for (const row of await reading.db.orderContactMark.findMany(inPage(reading, ids)))
+        await reading.line([
+          numberOf(row.orderId),
+          row.createdAt,
+          "contact",
+          row.actorKind,
+          row.mark,
+        ]);
     }),
 };
 

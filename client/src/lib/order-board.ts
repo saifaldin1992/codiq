@@ -14,6 +14,7 @@ export type BoardFilters = {
   productId: string;
   variantId: string;
   stage: string; // ع-1: the delivery stage
+  contact: string; // ق-473: what the customer said when asked
 };
 export const EMPTY_BOARD: BoardFilters = {
   governorate: "",
@@ -24,6 +25,7 @@ export const EMPTY_BOARD: BoardFilters = {
   productId: "",
   variantId: "",
   stage: "",
+  contact: "",
 };
 
 /** Adds every chosen finer filter to a list, export or counts query. */

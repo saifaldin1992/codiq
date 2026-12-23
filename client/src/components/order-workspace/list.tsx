@@ -68,6 +68,7 @@ export function OrderList(props: {
           />
         </div>
         <StatusTabs
+          merchant={scope.kind === "merchant"}
           chosen={applied.status}
           board={list.board}
           onChoose={(next) => change({ status: next })}

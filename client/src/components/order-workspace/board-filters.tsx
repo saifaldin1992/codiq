@@ -6,6 +6,7 @@
  */
 import { t } from "@/i18n";
 import { GOVERNORATES } from "@shared/geo/governorates";
+import { CONTACT_MARKS } from "@shared/orders/contact-marks";
 import { EMPTY_BOARD, type BoardFilters } from "@/lib/order-board";
 import { PAYMENT_METHOD_LABEL, type Order } from "./shared";
 import { ProductFilter } from "./product-filter";
@@ -62,7 +63,7 @@ function Choice({
 
 /** The fixed choices, in the order they show. */
 const FIXED: Array<{
-  name: "governorate" | "paymentMethod" | "paymentStatus" | "channel";
+  name: "governorate" | "paymentMethod" | "paymentStatus" | "channel" | "contact";
   label: () => string;
   options: () => Option[];
 }> = [
@@ -91,6 +92,12 @@ const FIXED: Array<{
     label: () => t("orders.board.channel"),
     options: () =>
       CHANNELS.map((code) => ({ value: code, label: t(`orders.board.channel.${code}`) })),
+  },
+  {
+    name: "contact", // ق-473
+    label: () => t("orderContact.filter"),
+    options: () =>
+      CONTACT_MARKS.map((mark) => ({ value: mark, label: t(`orderContact.mark.${mark}`) })),
   },
 ];
 

@@ -9,12 +9,13 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { dashboardApi } from "@/lib/dashboard-api";
 
-type AttentionKey = "orders" | "returns" | "tickets" | "messages";
+type AttentionKey = "orders" | "unconfirmed" | "returns" | "tickets" | "messages";
 export type AttentionCounts = Partial<Record<AttentionKey, number>>;
 
 /** Where each number leads — the screen whose list it counts. */
 export const ATTENTION_PATHS: Record<AttentionKey, string> = {
   orders: "/merchant/dashboard/orders/action-needed",
+  unconfirmed: "/merchant/dashboard/orders/unconfirmed", // ق-473
   returns: "/merchant/dashboard/orders/returns",
   tickets: "/merchant/dashboard/orders/support-tickets",
   messages: "/merchant/dashboard/orders/messages",
@@ -22,14 +23,18 @@ export const ATTENTION_PATHS: Record<AttentionKey, string> = {
 
 export const ATTENTION_KEYS = Object.keys(ATTENTION_PATHS) as AttentionKey[];
 
-/** The number for a menu path, when that path is one of the four. */
+/** The number for a menu path, when that path is one of them. */
 export function attentionForPath(counts: AttentionCounts | null, path: string) {
   const key = ATTENTION_KEYS.find((candidate) => ATTENTION_PATHS[candidate] === path);
   return key ? (counts?.[key] ?? 0) : 0;
 }
 
+/** The unconfirmed are among `orders` already: they are not counted twice. */
 export const attentionTotal = (counts: AttentionCounts | null) =>
-  ATTENTION_KEYS.reduce((sum, key) => sum + (counts?.[key] ?? 0), 0);
+  ATTENTION_KEYS.filter((key) => key !== "unconfirmed").reduce(
+    (sum, key) => sum + (counts?.[key] ?? 0),
+    0
+  );
 
 const held = new Map<string, AttentionCounts | null>();
 const pending = new Map<string, Promise<void>>();

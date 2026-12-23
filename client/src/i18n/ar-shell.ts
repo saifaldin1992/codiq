@@ -7,6 +7,7 @@ export const arShell = {
   "shell.quick.customer": "عميل جديد",
   "shell.attention.title": "يحتاج متابعة",
   "shell.attention.orders": "طلبات بحاجة لإجراء",
+  "shell.attention.unconfirmed": "طلبات لم تُؤكَّد مع الزبون",
   "shell.attention.returns": "طلبات إرجاع",
   "shell.attention.tickets": "تذاكر دعم بانتظارك",
   "shell.attention.messages": "رسائل زبائن غير مقروءة",

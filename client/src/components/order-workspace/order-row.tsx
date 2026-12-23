@@ -7,6 +7,7 @@ import type { ListPrefs } from "@/lib/list-prefs";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { StageBadge } from "./board-filters";
+import { ContactBadge } from "./contact";
 import { DeliveryRecordChip } from "./delivery-record";
 import {
   type Order,
@@ -90,6 +91,7 @@ function OrderSummary({ order, scope, board, view, justArrived }: SummaryProps) 
       <div className="flex flex-wrap items-center gap-2">
         <p className="font-bold text-codiq-text">{order.orderNumber}</p>
         <StatusBadge status={order.status} />
+        <ContactBadge mark={order.contactMark} />
         {justArrived ? <Badge tone="accent">{t("orders.list.arrived.now")}</Badge> : null}
         {order.codesOwed ? <Badge tone="danger">{t("digital.order.codesOwed")}</Badge> : null}
         {view.shows("stage") ? <StageBadge board={board} order={order} /> : null}

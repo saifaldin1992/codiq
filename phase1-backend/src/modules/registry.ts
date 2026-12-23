@@ -60,6 +60,7 @@ import { platformLandingModule } from "./platform-landing/index.js";
 import { productSaleModule } from "./product-sale/index.js";
 import { merchantAttentionModule } from "./merchant-attention/index.js";
 import { orderBoardModule } from "./order-board/index.js";
+import { orderContactModule } from "./order-contact/index.js";
 import { manualOrdersModule } from "./manual-orders/index.js";
 import { landingOrdersModule } from "./landing-orders/index.js";
 import { productBundlesModule } from "./product-bundles/index.js";
@@ -105,6 +106,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   productCostsModule,
   merchantIndicatorsModule,
   orderBoardModule,
+  orderContactModule,
   manualOrdersModule,
   landingOrdersModule,
   productBundlesModule,

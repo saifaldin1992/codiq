@@ -10,5 +10,5 @@ export type OrderListPreset = {
     | "cancelled"
     | "rejected"
     | "returned";
-  preset?: "action-needed";
+  preset?: "action-needed" | "unconfirmed";
 };

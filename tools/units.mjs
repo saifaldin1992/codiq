@@ -84,6 +84,7 @@ export const UNITS = {
   "phase1-backend/src/modules/plan-switches": "ميزات الباقة وقفل ما لا تفتحه (ل-13)",
   "phase1-backend/src/modules/platform-landing": "شهادات التجّار وأرقام الصفحة التعريفيّة (ع-13)",
   "phase1-backend/src/modules/order-board": "عدّادات تبويبات حالة الطلبات تحت الفلاتر المعروضة",
+  "phase1-backend/src/modules/order-contact": "التأكيد مع الزبون قبل التجهيز (ق-473)",
   "phase1-backend/src/modules/merchant-attention": "ما ينتظر المتجر: نقاط القائمة وعدّاد المتابعة",
   "phase1-backend/src/modules/invoice-settings": "مخصِّص الفاتورة: الترويسة والتذييل وما يُطبع",
   "phase1-backend/src/modules/customer-invoice": "فاتورة الزبون: ينزّل فاتورة طلبه من حسابه",

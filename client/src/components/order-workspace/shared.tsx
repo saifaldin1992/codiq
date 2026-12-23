@@ -2,6 +2,7 @@
  * The orders workspace — shared. Split verbatim from OrderWorkspace.tsx (review batch 7, ت-٢);
  * OrderWorkspace.tsx re-exports what it always exported.
  */
+import type { Contact, RowMark } from "./contact";
 import { StatusIcon } from "./status-icon";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime, iqd } from "@/lib/locale";
@@ -60,6 +61,8 @@ export type Order = OrderReceived & {
   trackingNumber: string | null;
   deliveryStage?: string | null; // ع-1: the stage beside the status (list rows)
   codesOwed?: boolean; // ق-432: paid for and still owed codes
+  contactMark?: RowMark; // ق-473: what the customer said (list rows)
+  contact?: Contact; // and the whole record, on the order's page
   deliveryRecord?: DeliveryRecord | null; // ج-12: the phone's record at this store's door
   reliability?: ReliabilityRecord | null; // ق-365: across the platform, top plan only
   handedOverAt: string | null;
@@ -157,18 +160,15 @@ export const bulkFailureLabels: Record<string, string> = {
   PLAN_LIMIT_EXCEEDED: "حدّ الباقة الحالية لا يسمح بإتمام هذا الإجراء.",
 };
 
-/**
- * Menus pass A: a list either presets one status, or the «بحاجة لإجراء»
- * composite (new + processing merged client-side — the API filters one status
- * per request). Chips inside the page set the same filter the nav presets do.
- */
-export type StatusFilter = OrderStatus | "" | "action-needed";
+/** One status, or a view of several: what needs an action, and (ق-473) who has not said yes. */
+type ListPreset = "action-needed" | "unconfirmed";
+export type StatusFilter = OrderStatus | "" | ListPreset;
 
 export type ListMode = {
   kind: "list";
   title: string;
   status?: OrderStatus;
-  preset?: "action-needed";
+  preset?: ListPreset;
 };
 
 export type DetailMode = { kind: "detail"; orderId: string; backPath: string };

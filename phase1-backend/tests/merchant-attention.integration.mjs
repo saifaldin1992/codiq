@@ -3,6 +3,7 @@
  * bar's «يحتاج متابعة», each the same rule as the screen it opens.
  *
  *   orders   — new and processing (not completed); returns — still «requested»;
+ *   unconfirmed — those of them whose customer has not said yes (ق-473);
  *   tickets  — open or in progress (not awaiting the shopper); messages — unread by the store
  *   once the assistant has handed the conversation over, and zero again once the store reads it.
  *
@@ -44,7 +45,8 @@ try {
     assert.equal(answer.status, 200, JSON.stringify(answer.payload));
     return answer.payload.counts;
   };
-  assert.deepEqual(await attention(A.api, A), { orders: 0, returns: 0, tickets: 0, messages: 0 });
+  const nothing = { orders: 0, unconfirmed: 0, returns: 0, tickets: 0, messages: 0 };
+  assert.deepEqual(await attention(A.api, A), nothing);
 
   const marketOrder = await buy(shopper, A); // «new»
   const customer = await prisma.customer.create({
@@ -104,8 +106,8 @@ try {
       body: { body },
     });
 
-  const full = { orders: 2, returns: 1, tickets: 2, messages: 1 };
-  assert.deepEqual(await attention(A.api, A), full, "the owner sees all four");
+  const full = { orders: 2, unconfirmed: 2, returns: 1, tickets: 2, messages: 1 };
+  assert.deepEqual(await attention(A.api, A), full, "the owner sees them all");
   assert.deepEqual(await attention(staffA, A), full, "an employee with messages.reply too");
   const { messages, ...withoutMessages } = full;
   assert.equal(messages, 1);
@@ -118,14 +120,14 @@ try {
   assert.ok([403, 404].includes(foreign.status), `another merchant: ${foreign.status}`);
   assert.deepEqual(
     await attention(A2.api, A2),
-    { orders: 0, returns: 0, tickets: 0, messages: 0 },
+    nothing,
     "the same merchant's other store counts its own"
   );
 
   // Reading it clears the dot; moving an order on lowers the orders count.
   await A.api.request(`/merchant/stores/${A.store.slug}/messages/${conversation}`);
   await prisma.storeOrder.update({ where: { id: processing.id }, data: { status: "preparation" } });
-  assert.deepEqual(await attention(A.api, A), { ...full, orders: 1, messages: 0 });
+  assert.deepEqual(await attention(A.api, A), { ...full, orders: 1, unconfirmed: 1, messages: 0 });
 
   console.log(JSON.stringify({ suite: "merchant-attention", status: "passed" }));
 } finally {

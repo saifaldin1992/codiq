@@ -1,8 +1,9 @@
 /**
  * Ideas study ع-2 — the orders list's own filters beyond status, dates, search and tag:
  * governorate, payment method, payment status, channel (the store's own site, the market, the
- * counter), courier, product, variant and (ع-1) delivery stage. The list, its CSV export and the
- * status-tab counts all read them from here, so the three answer the same question.
+ * counter), courier, product, variant, (ع-1) delivery stage and (ق-473) the customer's word. The
+ * list, its CSV export and the status-tab counts all read them from here, so the three answer the
+ * same question.
  *
  * The search box also finds an order by its waybill number (رقم البوليصة) — an EXACT number on
  * the order or on any of its shipments, beside the order number, name and phone search.
@@ -10,6 +11,7 @@
 import type { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore } from "../../db/tenant-router.js";
+import { CONTACT_MARKS } from "../../../../shared/orders/contact-marks.js";
 import { GOVERNORATES } from "../governorates.js";
 import { UUID_PATTERN } from "../keyset-cursor.js";
 import { orderSearchIds } from "../order-lifecycle.service.js";
@@ -98,6 +100,7 @@ export function orderAttributeFilter(query: Record<string, unknown>): Prisma.Sto
   const courier = text(query.courier, "courier");
   if (courier && courier.length > COURIER_MAX) invalid("courier");
   const stage = oneOf(query.stage, "stage", DELIVERY_STAGE_CODES);
+  const contact = oneOf(query.contact, "contact", CONTACT_MARKS);
   const productId = uuid(query.productId, "productId");
   const variantId = uuid(query.variantId, "variantId");
   const item: Prisma.OrderItemWhereInput = {
@@ -111,6 +114,7 @@ export function orderAttributeFilter(query: Record<string, unknown>): Prisma.Sto
     ...(channel ? channelWhere(channel) : {}),
     ...(courier ? { courierName: { equals: courier, mode: "insensitive" as const } } : {}),
     ...(productId || variantId ? { items: { some: item } } : {}),
+    ...(contact ? { contactMarks: { some: { isCurrent: true, mark: contact } } } : {}), // ق-473
     // `NOT … notIn` rather than `status`: the status tab and the keyset's AND keep their own keys.
     ...(stage ? { deliveryStage: stage, NOT: { status: { notIn: STAGED_STATUSES } } } : {}),
   };
