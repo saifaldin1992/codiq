@@ -67,6 +67,7 @@ import {
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { enqueueLowStockIfCrossed } from "../notifications/notification-outbox.service.js";
+import { AT_TILL } from "./digital-codes.js";
 import { LIVE } from "./soft-delete/constants.js";
 import { domainEvents } from "../events/domain-events.js";
 import { recordPriceDeviations } from "./pos-review-queues.service.js";
@@ -376,9 +377,8 @@ export async function ingestPosTicket(
               .map((line) => line.variantId)
               .filter((id, index, all) => all.indexOf(id) === index);
             const variants = await tx.productVariant.findMany({
-              // LIVE: a variant sitting in the trash bin must not be sellable from
-              // the till — PG-2's leak guard is what caught this query without it.
-              where: { id: { in: variantIds }, storeId, ...LIVE, product: { is: LIVE } },
+              // Nothing from the trash is sold at the till (LIVE), and no codes (AT_TILL).
+              where: { id: { in: variantIds }, storeId, ...LIVE, product: { is: AT_TILL } },
               select: {
                 id: true,
                 productId: true,

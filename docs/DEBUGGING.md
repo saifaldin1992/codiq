@@ -130,7 +130,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (566)
+## ٥. فهرس رموز الأخطاء (570)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -244,7 +244,9 @@ pnpm market:cart                               # اختبار واحد
 | `DEMO_REGISTRATION_DISABLED` | 403 | — | demo/demo-mode.ts |
 | `DEVICE_REVOKED` | 403 | هذا الجهاز أُلغي ربطه. اربط جهازاً جديداً من إعدادات المتجر. | services/pos.service.ts |
 | `DIGITAL_CODE_NOT_FOUND` | 404 | الرمز غير موجود أو بيع. | modules/digital-products/service.ts |
-| `DIGITAL_PRODUCT_HAS_OPTIONS` | 422 | المنتج الرقميّ بخيار واحد؛ احذف الخيارات الأخرى أولاً. | modules/digital-products/service.ts |
+| `DIGITAL_CODE_PROMISED` | 409 | هذا الرمز محجوز لطلب ينتظر التسليم؛ أضف رمزاً بديلاً قبل حذفه. | modules/digital-products/service.ts |
+| `DIGITAL_CODES_CLOSED` | 409 | بيع الرموز الرقميّة غير متاح حالياً. | services/digital-codes.ts |
+| `DIGITAL_PRODUCT_HAS_OPTIONS` | 422 | المنتج الرقميّ بخيار واحد؛ احذف الخيارات الأخرى أولاً. | modules/digital-products/service.ts، services/digital-codes.ts |
 | `DISTRICT_NOT_IN_GOVERNORATE` | 422 | المنطقة المختارة ليست ضمن هذه المحافظة. | modules/market-account/account.service.ts، modules/market-stores/profile.service.ts |
 | `DOMAIN_EXISTS` | 409 | لمتجرك نطاق — احذفه أوّلاً لتضع غيره. | modules/store-domains/service.ts |
 | `DOMAIN_INVALID` | 422 | — | modules/store-domains/service.ts |
@@ -309,7 +311,7 @@ pnpm market:cart                               # اختبار واحد
 | `INSTALMENT_PLAN_EXPIRED` | 422 | انتهت مهلة الرمز — اطلبه من جديد. | modules/market-payments/payments/instalments.ts |
 | `INSTALMENT_PLAN_REQUIRED` | 422 | اختر جهة التقسيط والمدّة أوّلاً. | modules/market-payments/payments/instalments.ts |
 | `INSTALMENT_TERM_INVALID` | 422 | — | modules/market-payments/payments/instalments.ts |
-| `INSUFFICIENT_AVAILABLE_STOCK` | 422 | الكمية المطلوبة من منتج أو أكثر غير متوفرة. راجع السلة. | modules/market-cart/cart/rules.ts، services/return-inspection.service.ts، services/storefront/checkout.ts و1 غيرها |
+| `INSUFFICIENT_AVAILABLE_STOCK` | 422 | الرموز المتوفّرة أقلّ من المطلوب؛ أضف رموزاً ثمّ أكمل الطلب. | modules/market-cart/cart/rules.ts، services/digital-delivery.ts، services/return-inspection.service.ts و2 غيرها |
 | `INSUFFICIENT_LOYALTY_POINTS` | 422 | — | services/loyalty.service.ts |
 | `INTERNAL_ERROR` | 500 | حدث خطأ غير متوقع في الخادم. حاول مرة أخرى بعد قليل. | http/errors.ts، services/order-bulk.service.ts |
 | `INVALID_ABANDONED_CART_WINDOW` | 422 | — | services/abandoned-cart.service.ts |
@@ -472,7 +474,7 @@ pnpm market:cart                               # اختبار واحد
 | `NO_SPINS_LEFT` | 409 | خلصت لفّاتك. لفّة جديدة غداً، أو اكسب لفّات بالتسوّق. | modules/market-wheel/wheel/play.ts |
 | `NOT_A_CODES_PRODUCT` | 422 | اجعل المنتج «رموزاً» قبل رفع الرموز. | modules/digital-products/service.ts |
 | `NOTHING_TO_UPDATE` | 422 | لا يوجد تغيير لتطبيقه. | services/store-banner.service.ts |
-| `ORDER_CLOSED` | 409 | الطلب ملغى؛ لا يُسلَّم شيء. | modules/digital-products/routes.ts |
+| `ORDER_CLOSED` | 409 | الطلب ملغى أو مُرجَع؛ لا يُسلَّم شيء. | modules/digital-products/routes.ts |
 | `ORDER_LIMIT_EXCEEDED` | 422 | منتج أو أكثر يتجاوز الحد المسموح في الطلب الواحد. | modules/market-cart/cart/rules.ts، services/storefront/cart.ts، services/storefront/checkout.ts |
 | `ORDER_NOT_CANCELLABLE` | 409 | بدأ المتجر بتجهيز طلبك، فلم يعد إلغاؤه من هنا ممكناً. تواصل مع المتجر. | modules/market-orders/after-sales/shopper.ts، services/order-self-cancel.service.ts |
 | `ORDER_NOT_FOUND` | 404 | الطلب غير موجود. | modules/digital-products/routes.ts، modules/market-cart/checkout/orders.ts، modules/market-orders/after-sales/shopper.ts و2 غيرها |
@@ -548,6 +550,7 @@ pnpm market:cart                               # اختبار واحد
 | `PRODUCT_ALREADY_PUBLISHED` | 409 | المنتج منشور ويراه الزبائن — شارك رابطه العاديّ بدل رابط المعاينة. | services/product-previews.service.ts |
 | `PRODUCT_DUPLICATE_FAILED` | 500 | تعذر إنشاء نسخة المنتج. | services/product-catalog.service.ts |
 | `PRODUCT_HAS_ACTIVE_RESERVATION` | 409 | هذا المنتج عليه حجز مخزون نشط لطلب قائم — لا يمكن إزالته الآن. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
+| `PRODUCT_HAS_OPEN_ORDERS` | 409 | لهذا المنتج طلبات لم تكتمل؛ أكملها أو ألغها ثمّ غيّر ما يسلّمه. | modules/digital-products/service.ts |
 | `PRODUCT_IN_ACTIVE_CART` | 409 | هذا المنتج موجود الآن في سلة زبون نشطة — لا يمكن إزالته أثناء عملية شراء جارية. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `PRODUCT_NOT_FOUND` | 404، 422 | المنتج غير موجود في متجرك. | modules/digital-products/service.ts، modules/market-campaigns/campaigns/deals.ts، modules/market-cart/cart/rules.ts و6 غيرها |
 | `PRODUCT_NOT_ON_ORDER` | 422 | أحد المنتجات المُقيَّمة ليس في هذا الطلب. | modules/market-orders/after-sales/shopper.ts |
@@ -575,7 +578,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و82 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و83 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP) في الحقل «file». | modules/store-export/routes.ts |
@@ -629,7 +632,8 @@ pnpm market:cart                               # اختبار واحد
 | `STAFF_NOT_FOUND` | 404 | لا موظّف بهذا البريد على المنصّة لدعوته. | services/merchant-team.service.ts |
 | `STAFF_PERMISSION_DENIED` | 403 | النسخة الكاملة لصاحب المتجر وحده. | auth/staff-permissions.ts، modules/store-export/routes.ts، services/soft-delete/soft-delete.service.ts |
 | `STAFF_STORE_CONTEXT_NOT_FOUND` | 404 | ليس لك عضوية نشطة في هذا المتجر. | auth/auth.service.ts، auth/staff-invitation.ts |
-| `STOCK_CHANGED` | 409 | — | services/product-catalog.service.ts |
+| `STOCK_CHANGED` | 409 | — | services/variant-inventory.ts |
+| `STOCK_IS_ITS_CODES` | 422 | مخزون هذا المنتج هو رموزه: أضف رموزاً أو احذف منها. | services/variant-inventory.ts |
 | `STORE_BOUNDARY_DENIED` | 403 | جلستك لمتجر آخر — سجّل الدخول في هذا المتجر. | auth/api-key-actor.ts، auth/staff-permissions.ts، http/shared.ts و1 غيرها |
 | `STORE_BRAND_LIMIT` | 409 | — | modules/store-brands/service.ts |
 | `STORE_BRAND_NAME_TAKEN` | 409 | توجد علامة بهذا الاسم في متجرك. | modules/store-brands/service.ts |

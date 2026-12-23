@@ -20,6 +20,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { SelectField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { arMovementReasons } from "@/i18n/ar-movement-reasons";
 
 type Movement = {
   id: string;
@@ -32,17 +33,6 @@ type Movement = {
   variantName: string | null;
   variantSku: string | null;
   createdAt: string;
-};
-
-/** The reasons the platform writes; a merchant's own adjustment note is shown as he typed it. */
-const REASON_TEXT: Record<string, string> = {
-  initial_stock: "رصيد افتتاحي",
-  pos_sale: "بيع من نقطة البيع",
-  pos_returned_restored: "مرتجع نقطة البيع أُعيد إلى المخزون",
-  storefront_cod_completed: "طلب من المتجر اكتمل",
-  storefront_returned_restored: "مرتجع من المتجر أُعيد إلى المخزون",
-  storefront_returned_written_off: "مرتجع من المتجر شُطب (تالف)",
-  storefront_reservation_expired: "انتهى حجز طلب لم يكتمل",
 };
 
 const numberFormat = new Intl.NumberFormat(LOCALE, { signDisplay: "always" });
@@ -127,10 +117,12 @@ export function InventoryMovementsPanel({
         ) : null}
       </div>
 
-      {failure ? <Notice tone="danger" className="mt-4">{failure}</Notice> : null}
-      {rows === null && !failure ? (
-        <LoadingLine className="mt-4" />
+      {failure ? (
+        <Notice tone="danger" className="mt-4">
+          {failure}
+        </Notice>
       ) : null}
+      {rows === null && !failure ? <LoadingLine className="mt-4" /> : null}
       {rows?.length === 0 ? (
         <p className="mt-4 text-sm text-codiq-text-muted">
           لا حركة بعد{productId ? " على هذا المنتج" : ""}.
@@ -138,10 +130,7 @@ export function InventoryMovementsPanel({
       ) : null}
 
       {rows?.length ? (
-        <ul
-          className="mt-4 divide-y divide-codiq-border"
-          data-testid="inventory-movements-list"
-        >
+        <ul className="mt-4 divide-y divide-codiq-border" data-testid="inventory-movements-list">
           {rows.map((row) => (
             <li
               key={row.id}
@@ -155,7 +144,9 @@ export function InventoryMovementsPanel({
                   sku={row.variantSku ?? row.productSku}
                 />
                 <p className="mt-0.5 text-xs leading-5 text-codiq-text-secondary">
-                  {Object.hasOwn(REASON_TEXT, row.reason) ? REASON_TEXT[row.reason] : row.reason}
+                  {Object.hasOwn(arMovementReasons, row.reason)
+                    ? arMovementReasons[row.reason]
+                    : row.reason}
                 </p>
                 <p className="mt-0.5 text-[11px] text-codiq-text-muted">
                   {dateTime.format(new Date(row.createdAt))}

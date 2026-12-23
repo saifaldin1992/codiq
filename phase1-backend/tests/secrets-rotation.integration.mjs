@@ -59,6 +59,7 @@ const plain = {
   "merchant-totp": "MERCHANTSECRET2345",
   "notification-api-key": "provider-key-of-a-store",
   "webhook-signing-secret": "whsec_of_a_store",
+  "digital-code": "CARD-1234-5678",
 };
 const made = {};
 
@@ -69,7 +70,8 @@ try {
       `UPDATE ${table} SET totp_secret = NULL, totp_enabled_at = NULL`
     );
   await prisma.$executeRawUnsafe("UPDATE notification_settings SET api_key = NULL");
-  await prisma.$executeRawUnsafe("DELETE FROM store_webhooks");
+  for (const table of ["store_webhooks", "digital_deliveries", "digital_codes"])
+    await prisma.$executeRawUnsafe(`DELETE FROM ${table}`);
 
   const sealed = box({ current: FIRST }, "sealSecret", plain);
   const phone = `+96477${String(Date.now()).slice(-8)}`;
@@ -120,6 +122,47 @@ try {
     },
   });
 
+  // A code on sale, and the same code as its buyer received it (ق-426).
+  const product = await prisma.product.create({
+    data: { storeId: made.store.id, sku: testId, name: "بطاقة", priceIqd: 1000 },
+    select: { id: true },
+  });
+  const code = await prisma.digitalCode.create({
+    data: {
+      storeId: made.store.id,
+      productId: product.id,
+      code: sealed["digital-code"],
+      codeKey: "under-the-first-key",
+    },
+    select: { id: true },
+  });
+  const line = { productId: product.id, sku: testId, productName: "بطاقة", quantity: 1 };
+  made.order = await prisma.storeOrder.create({
+    data: {
+      storeId: made.store.id,
+      orderNumber: testId,
+      status: "completed",
+      customerName: "زبون",
+      customerEmail: `${testId}-c@codiq.test`,
+      subtotalIqd: 1000,
+      totalIqd: 1000,
+      items: { create: [{ ...line, unitPriceIqd: 1000, lineTotalIqd: 1000 }] },
+    },
+    select: { id: true, items: { select: { id: true } } },
+  });
+  const delivery = await prisma.digitalDelivery.create({
+    data: {
+      storeId: made.store.id,
+      orderId: made.order.id,
+      orderItemId: made.order.items[0].id,
+      unit: 1,
+      productName: "بطاقة",
+      kind: "code",
+      payload: sealed["digital-code"],
+    },
+    select: { id: true },
+  });
+
   const moved = rotate();
   assert.deepEqual(
     moved.map((row) => [row.column, row.resealed]),
@@ -129,6 +172,8 @@ try {
       ["merchants.totp_secret", 1],
       ["notification_settings.api_key", 1],
       ["store_webhooks.secret_sealed", 1],
+      ["digital_codes.code", 1],
+      ["digital_deliveries.payload", 1],
     ],
     "every column that keeps a secret moves"
   );
@@ -146,11 +191,23 @@ try {
     "webhook-signing-secret": (
       await prisma.storeWebhook.findFirstOrThrow({ where: { storeId: made.store.id } })
     ).secretSealed,
+    "digital-code": (await prisma.digitalCode.findUniqueOrThrow(byId(code))).code,
   };
   assert.deepEqual(
     box({ current: SECOND }, "openSecret", stored),
     plain,
     "each secret opens under the new key alone"
+  );
+  const { payload } = await prisma.digitalDelivery.findUniqueOrThrow(byId(delivery));
+  assert.deepEqual(
+    box({ current: SECOND }, "openSecret", { "digital-code": payload }),
+    { "digital-code": plain["digital-code"] },
+    "and so does the copy its buyer received"
+  );
+  assert.notEqual(
+    (await prisma.digitalCode.findUniqueOrThrow(byId(code))).codeKey,
+    "under-the-first-key",
+    "a code's fingerprint moves with it"
   );
   assert.deepEqual(
     rotate().map((row) => [row.resealed, row.alreadySealed]),
@@ -159,6 +216,7 @@ try {
   );
   console.log(JSON.stringify({ suite: "secrets-rotation", ok: true, columns: moved.length }));
 } finally {
+  if (made.order) await prisma.storeOrder.delete({ where: { id: made.order.id } });
   if (made.merchant) await prisma.store.deleteMany({ where: { merchantId: made.merchant.id } });
   if (made.merchant) await prisma.merchant.delete({ where: { id: made.merchant.id } });
   if (made.staff) await prisma.platformStaff.delete({ where: { id: made.staff.id } });

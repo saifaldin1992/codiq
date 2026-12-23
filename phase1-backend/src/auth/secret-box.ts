@@ -119,7 +119,8 @@ export type StoredSecretPurpose =
   | "platform-staff-totp"
   | "merchant-totp"
   | "notification-api-key"
-  | "webhook-signing-secret";
+  | "webhook-signing-secret"
+  | "digital-code";
 
 export type SecretPurpose = StoredSecretPurpose | LinkPurpose;
 
@@ -315,6 +316,24 @@ export function openSecret(purpose: SecretPurpose, stored: string): string {
       `[secret-box] the authentication tag on a ${purpose} envelope did not verify — the row was altered, or the key is wrong.`
     );
   }
+}
+
+/**
+ * ق-426 — a sealed value reads differently every time it is sealed, so «is this one here already»
+ * is asked of its fingerprint: keyed per purpose and per root, and nothing leads back from it.
+ * The current key's first, then the retiring one's while a rotation is under way.
+ */
+export function secretFingerprints(purpose: StoredSecretPurpose, value: string): string[] {
+  return [CURRENT, PREVIOUS].flatMap((source) =>
+    source
+      ? [
+          crypto
+            .createHmac("sha256", derive(source.root, `codiq:fingerprint:${purpose}`))
+            .update(value, "utf8")
+            .digest("base64url"),
+        ]
+      : []
+  );
 }
 
 /** Sealed already, or written before 19-د and due to be re-sealed. */

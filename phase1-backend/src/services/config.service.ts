@@ -3,7 +3,7 @@
  *
  *   افتراض المنصّة ← الخطّة ← تجاوز التاجر ← إعداد المتجر ← تفضيل الزبون   (01 §14)
  *
- * The settings are a CLOSED registry — `SETTINGS` below — not a key/value bag.
+ * The settings are a CLOSED registry — `SETTINGS` (`config-settings.ts`) — not a key/value bag.
  * Each has a type, a default, the levels that may hold an opinion about it, and
  * a RULE that says how the levels combine:
  *
@@ -34,139 +34,20 @@ import { HttpError } from "../auth/auth.errors.js";
 import { normalizeEmail } from "../auth/identity.js";
 import type { PlatformActor } from "../auth/platform-permissions.js";
 import { prisma } from "../db/prisma.js";
+import { activePlanForMerchant, PLAN_FEATURE_CODES } from "./entitlement.service.js";
 import {
-  activePlanForMerchant,
-  PLAN_FEATURE_CODES,
-  type PlanFeatureCode,
-} from "./entitlement.service.js";
+  CONFIG_LEVELS,
+  SETTINGS,
+  type ConfigLevel,
+  type ConfigRule,
+  type SettingDefinition,
+  type SettingValue,
+} from "./config-settings.js";
 import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 
+export { CONFIG_LEVELS, SETTINGS };
+
 type DbClient = Prisma.TransactionClient | typeof prisma;
-
-export const CONFIG_LEVELS = ["platform", "plan", "merchant", "store", "customer"] as const;
-type ConfigLevel = (typeof CONFIG_LEVELS)[number];
-type ConfigRule = "cap" | "allow" | "pref";
-type SettingValue = number | boolean;
-
-interface SettingDefinition {
-  code: string;
-  label: string;
-  description: string;
-  type: "integer" | "boolean";
-  rule: ConfigRule;
-  default: SettingValue;
-  /** The levels that may hold an opinion; `platform` always may. */
-  levels: readonly ConfigLevel[];
-  /** For `cap` settings the plan speaks through this plan feature (entitlement). */
-  planFeature?: PlanFeatureCode;
-  /** Integer bounds accepted at the platform and merchant levels. */
-  min?: number;
-  max?: number;
-}
-
-export const SETTINGS = [
-  {
-    code: "stores.max",
-    label: "عدد المتاجر",
-    description: "كم متجراً يفتح التاجر — الخطّة تقول، والمنصّة تستطيع أن تضع سقفاً فوق كلّ الخطط.",
-    type: "integer",
-    rule: "cap",
-    default: 3,
-    levels: ["platform", "plan"],
-    planFeature: "max_stores",
-    min: 0,
-    max: 10_000,
-  },
-  {
-    code: "catalog.products_max",
-    label: "عدد المنتجات",
-    description: "سقف المنتجات في المتجر الواحد.",
-    type: "integer",
-    rule: "cap",
-    default: 500,
-    levels: ["platform", "plan"],
-    planFeature: "max_products",
-    min: 0,
-    max: 1_000_000,
-  },
-  {
-    code: "team.staff_max",
-    label: "عدد الموظّفين",
-    description: "سقف حسابات الموظّفين للتاجر.",
-    type: "integer",
-    rule: "cap",
-    default: 5,
-    levels: ["platform", "plan"],
-    planFeature: "max_staff",
-    min: 0,
-    max: 10_000,
-  },
-  {
-    code: "orders.monthly_max",
-    label: "طلبات الشهر",
-    description: "سقف الطلبات المحسوبة في الشهر.",
-    type: "integer",
-    rule: "cap",
-    default: 1_000,
-    levels: ["platform", "plan"],
-    planFeature: "max_monthly_orders",
-    min: 0,
-    max: 10_000_000,
-  },
-  {
-    code: "storage.image_mb_max",
-    label: "مساحة الصور (ميغابايت)",
-    description: "سقف ما يرفعه المتجر من صور.",
-    type: "integer",
-    rule: "cap",
-    default: 500,
-    levels: ["platform", "plan"],
-    planFeature: "max_image_storage_mb",
-    min: 0,
-    max: 1_000_000,
-  },
-  {
-    code: "marketing.daily_cap",
-    label: "رسائل التسويق في اليوم",
-    description:
-      "كم رسالةً تسويقيّة يرسل المتجر في اليوم. المنصّة تضع السقف، والتاجر يضيّقه لكلّ متاجره، والمتجر يضيّقه لنفسه.",
-    type: "integer",
-    rule: "cap",
-    default: 200,
-    levels: ["platform", "merchant", "store"],
-    min: 0,
-    max: 100_000,
-  },
-  {
-    code: "checkout.guest_allowed",
-    label: "إتمام الطلب دون حساب",
-    description:
-      "هل يشتري الزبون دون تسجيل؟ إن أغلقتها المنصّة لم يفتحها تاجر، وإن أغلقها التاجر لم يفتحها متجر.",
-    type: "boolean",
-    rule: "allow",
-    default: true,
-    levels: ["platform", "merchant", "store"],
-  },
-  {
-    code: "loyalty.enabled",
-    label: "نقاط الولاء",
-    description: "هل يكسب الزبون نقاطاً؟ تُغلق من أعلى ولا تُفتح من أسفل.",
-    type: "boolean",
-    rule: "allow",
-    default: true,
-    levels: ["platform", "merchant", "store"],
-  },
-  {
-    code: "marketing.opt_in",
-    label: "الرسائل التسويقيّة للزبون",
-    description:
-      "هل يتلقّى هذا الزبون رسائل المتجر التسويقيّة؟ كلمته الأخيرة له — رابط إلغاء الاشتراك.",
-    type: "boolean",
-    rule: "pref",
-    default: true,
-    levels: ["platform", "customer"],
-  },
-] as const satisfies readonly SettingDefinition[];
 
 type SettingCode = (typeof SETTINGS)[number]["code"];
 export const SETTING_CODES: readonly SettingCode[] = SETTINGS.map((setting) => setting.code);

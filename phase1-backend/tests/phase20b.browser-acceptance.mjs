@@ -27,6 +27,7 @@ import { chromium } from "playwright";
 import sharp from "sharp";
 import { killTree } from "./helpers/child-process.mjs";
 import { startWebServer } from "./helpers/web-server.mjs";
+import { closeCodes, openCodes } from "./helpers/codes-switch.mjs";
 
 const runId = `phase20b-ui-${Date.now().toString(36)}`;
 const port = 3202;
@@ -304,16 +305,30 @@ try {
   await insights.scrollIntoViewIfNeeded();
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-product-insights.png` });
   // Digital products: the same editor makes it «codes» and takes a paste; a repeat is skipped.
+  // ق-426: «codes» waits for the platform's switch, and a paste the server never got stays put.
   const digitalPanel = merchantPage.getByTestId(`digital-panel-${croppedProduct.id}`);
+  await digitalPanel.getByTestId("digital-codes-closed").waitFor();
+  assert.ok(await digitalPanel.getByTestId("digital-kind-codes").isDisabled());
+  await openCodes(prisma);
+  await merchantPage.reload();
+  await merchantPage.getByTestId(`product-edit-CROP-${storeSlug}`).click();
   await digitalPanel.getByTestId("digital-kind-codes").check();
   await digitalPanel.getByTestId("digital-save").click();
   await digitalPanel.getByTestId("digital-message").getByText("حُفظ.").waitFor();
-  await digitalPanel.getByTestId("digital-codes-input").fill("GIFT-1\nGIFT-2\nGIFT-1");
+  const paste = digitalPanel.getByTestId("digital-codes-input");
+  await paste.fill("GIFT-1\nGIFT-2\nGIFT-1");
+  await merchantPage.route("**/digital/codes", (route) => route.fulfill({ status: 503 }), {
+    times: 1,
+  });
+  await digitalPanel.getByTestId("digital-add-codes").click();
+  await digitalPanel.getByTestId("digital-message").getByText("حُفظ.").waitFor({ state: "hidden" });
+  assert.equal(await paste.inputValue(), "GIFT-1\nGIFT-2\nGIFT-1", "a failed paste is kept");
   await digitalPanel.getByTestId("digital-add-codes").click();
   await digitalPanel.getByText("أُضيف 2، وتُخطّي 1 (فارغ أو مكرّر).").waitFor();
   assert.equal(await prisma.digitalCode.count({ where: { productId: croppedProduct.id } }), 2);
   await digitalPanel.scrollIntoViewIfNeeded();
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-digital-codes.png` });
+  await closeCodes(prisma);
 
   // ج-9: the merchant's own words after an order, written in «واجهة المتجر».
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/settings/storefront`);

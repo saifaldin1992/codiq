@@ -13,6 +13,8 @@ import { Card } from "@/components/ui/card";
 
 type Kind = "codes" | "content" | null;
 type Digital = {
+  /** ق-426: selling codes is the platform's switch; what is owed is still delivered. */
+  codesOpen: boolean;
   kind: Kind;
   content: string | null;
   codes: { available: number; delivered: number };
@@ -21,11 +23,30 @@ type Digital = {
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : t("digital.failed");
 
+/** One piece of work at a time, and the sentence it ended with. */
+function useRunner() {
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  /** Says whether the work was done, so a refused paste stays in its box. */
+  async function run(work: () => Promise<string | null>) {
+    setBusy(true);
+    try {
+      setMessage(await work());
+      return true;
+    } catch (error) {
+      setMessage(errorText(error));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+  return { message, busy, run };
+}
+
 function useDigital(base: string, productId: string) {
   const url = `${base}/products/${productId}/digital`;
   const [digital, setDigital] = useState<Digital | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { message, busy, run } = useRunner();
   const reload = useCallback(
     () =>
       dashboardApi<{ digital: Digital }>(url)
@@ -36,16 +57,6 @@ function useDigital(base: string, productId: string) {
   useEffect(() => {
     void reload();
   }, [reload]);
-  async function run(work: () => Promise<string | null>) {
-    setBusy(true);
-    try {
-      setMessage(await work());
-    } catch (error) {
-      setMessage(errorText(error));
-    } finally {
-      setBusy(false);
-    }
-  }
   const save = (kind: Kind, content: string) =>
     run(async () => {
       const body = JSON.stringify({ kind, content: kind === "content" ? content : null });
@@ -97,9 +108,9 @@ function CodesStock({ panel }: { panel: ReturnType<typeof useDigital> }) {
       <Button
         type="button"
         size="sm"
-        disabled={busy || !text.trim()}
+        disabled={busy || !digital.codesOpen || !text.trim()}
         data-testid="digital-add-codes"
-        onClick={() => void panel.addCodes(text).then(() => setText(""))}
+        onClick={() => void panel.addCodes(text).then((done) => done && setText(""))}
       >
         {t("digital.addCodes")}
       </Button>
@@ -139,7 +150,13 @@ const KINDS: {
   { value: "content", key: "digital.kind.content" },
 ];
 
-function KindChooser(props: { productId: string; kind: Kind; onChange: (kind: Kind) => void }) {
+function KindChooser(props: {
+  productId: string;
+  kind: Kind;
+  /** Selling codes is open; closed, only the other two can be chosen. */
+  open: boolean;
+  onChange: (kind: Kind) => void;
+}) {
   return (
     <div className="flex flex-wrap gap-3 text-xs">
       {KINDS.map((option) => (
@@ -149,14 +166,27 @@ function KindChooser(props: { productId: string; kind: Kind; onChange: (kind: Ki
             name={`digital-kind-${props.productId}`}
             data-testid={`digital-kind-${option.value ?? "none"}`}
             checked={props.kind === option.value}
+            disabled={option.value === "codes" && !props.open}
             onChange={() => props.onChange(option.value)}
           />
           {t(option.key)}
         </label>
       ))}
+      {props.open ? null : (
+        <span data-testid="digital-codes-closed" className="text-codiq-text-muted">
+          {t("digital.codesClosed")}
+        </span>
+      )}
     </div>
   );
 }
+
+const PanelHead = () => (
+  <div>
+    <h4 className="text-sm font-bold text-codiq-text">{t("digital.title")}</h4>
+    <p className="mt-1 text-[11px] text-codiq-text-muted">{t("digital.hint")}</p>
+  </div>
+);
 
 export function ProductDigitalPanel({ base, productId }: { base: string; productId: string }) {
   const panel = useDigital(base, productId);
@@ -176,11 +206,8 @@ export function ProductDigitalPanel({ base, productId }: { base: string; product
       data-testid={`digital-panel-${productId}`}
       className="mt-3 space-y-3"
     >
-      <div>
-        <h4 className="text-sm font-bold text-codiq-text">{t("digital.title")}</h4>
-        <p className="mt-1 text-[11px] text-codiq-text-muted">{t("digital.hint")}</p>
-      </div>
-      <KindChooser productId={productId} kind={kind} onChange={setKind} />
+      <PanelHead />
+      <KindChooser productId={productId} kind={kind} open={digital.codesOpen} onChange={setKind} />
       {kind === "content" ? (
         <TextAreaField
           data-testid="digital-content"

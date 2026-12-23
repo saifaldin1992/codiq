@@ -7,37 +7,21 @@
  *   · the order completed — the courier collected the cash (the order state machine);
  *   · the merchant confirming he received the money (the deliver route).
  *
- * Codes are taken oldest first, under `FOR UPDATE SKIP LOCKED`, so two hand-overs at once never
- * give one code twice. A line short of codes is handed what there is; the rest follows the next
- * time it is called, after the merchant uploads more.
+ * The order is locked first and then the product's stock (ق-426), so two hand-overs of one order
+ * hand it over once and two orders never share a code; the database holds both as unique. Codes
+ * go oldest first. A line short of codes is handed what there is; the rest follows the next time
+ * it is called, after the merchant uploads more.
  *
  * The buyer is told by mail with a LINK to his order, never the codes: a code is money, and the
  * outbox row and the mail provider's logs would otherwise hold it for as long as they keep mail.
  */
 import { Prisma } from "@prisma/client";
+import { HttpError } from "../auth/auth.errors.js";
 import { signalOutboxWork } from "../jobs/outbox-signal.js";
+import { openCode, refuseWhileCodesClosed, syncCodeStock, takeCodes } from "./digital-codes.js";
+import { RESERVATION_EXPIRY_RELEASE_REASON } from "./reservation-expiry-job.js";
 
 type Tx = Prisma.TransactionClient;
-
-/** Moves a digital product's ONE option's stock — its codes — with a movement row. */
-export async function moveStock(
-  tx: Tx,
-  storeId: string,
-  product: { id: string; variants: { id: string; isDefault: boolean }[] },
-  delta: number,
-  reason: string
-) {
-  const variant = product.variants.find((row) => row.isDefault) ?? product.variants[0];
-  if (!variant || delta === 0) return;
-  const moved = await tx.productVariant.updateMany({
-    where: { id: variant.id, storeId, ...(delta < 0 ? { stockQuantity: { gte: -delta } } : {}) },
-    data: { stockQuantity: { increment: delta } },
-  });
-  if (moved.count === 1)
-    await tx.inventoryMovement.create({
-      data: { storeId, productId: product.id, variantId: variant.id, delta, reason },
-    });
-}
 
 async function owedLines(tx: Tx, storeId: string, orderId: string) {
   const items = await tx.orderItem.findMany({
@@ -59,6 +43,8 @@ async function owedLines(tx: Tx, storeId: string, orderId: string) {
     select: { id: true, digitalKind: true, digitalContent: true },
   });
   const byId = new Map(products.map((product) => [product.id, product]));
+  // By product, as checkout locks them, so two orders never wait for each other.
+  items.sort((a, b) => (a.productId as string).localeCompare(b.productId as string));
   return items.flatMap((item) => {
     const product = byId.get(item.productId as string);
     if (!product) return [];
@@ -70,7 +56,8 @@ async function owedLines(tx: Tx, storeId: string, orderId: string) {
 
 /**
  * ق-318 — true when every line of the cart is a digital product: nothing travels, so checkout
- * asks no address and charges no delivery. One physical line brings both back.
+ * asks no address and charges no delivery. One physical line brings both back. A cart holding
+ * codes is refused while selling them is closed (ق-426).
  */
 export async function cartIsAllDigital(tx: Tx, variantIds: string[]): Promise<boolean> {
   if (!variantIds.length) return false;
@@ -78,10 +65,9 @@ export async function cartIsAllDigital(tx: Tx, variantIds: string[]): Promise<bo
     where: { id: { in: variantIds }, deletedAt: null },
     select: { product: { select: { digitalKind: true } } },
   });
-  return (
-    variants.length === new Set(variantIds).size &&
-    variants.every((variant) => variant.product.digitalKind !== null)
-  );
+  const kinds = variants.map((variant) => variant.product.digitalKind);
+  if (kinds.includes("codes")) await refuseWhileCodesClosed(tx);
+  return kinds.length === new Set(variantIds).size && kinds.every((kind) => kind !== null);
 }
 
 /** How many things the order still waits for (codes short, or not yet paid). */
@@ -90,44 +76,43 @@ export async function owedCount(tx: Tx, storeId: string, orderId: string) {
   return lines.reduce((sum, line) => sum + line.owed, 0);
 }
 
+const CLOSED = ["cancelled", "rejected", "returned"];
+
+/** The order's status, read under its lock; null when the store has no such order. */
+export async function lockedOrderStatus(tx: Tx, storeId: string, orderId: string) {
+  const [order] = await tx.$queryRaw<{ status: string }[]>`
+    SELECT status FROM store_orders
+     WHERE id = ${orderId}::uuid AND store_id = ${storeId}::uuid FOR UPDATE`;
+  return order ? { status: order.status, closed: CLOSED.includes(order.status) } : null;
+}
+
 /** Hands over what the order is still owed; returns how many things were handed now. */
 export async function deliverOwed(tx: Tx, storeId: string, orderId: string): Promise<number> {
+  const order = await lockedOrderStatus(tx, storeId, orderId);
+  if (!order || order.closed) return 0;
   let handed = 0;
   for (const { item, product, owed } of await owedLines(tx, storeId, orderId)) {
-    const payloads =
-      product.digitalKind === "content"
-        ? [product.digitalContent as string]
-        : await takeCodes(tx, storeId, product.id, orderId, owed);
-    if (payloads.length === 0) continue;
+    const isCode = product.digitalKind === "codes";
+    const things = isCode
+      ? await takeCodes(tx, { storeId, orderId }, product.id, owed)
+      : [{ id: null, payload: product.digitalContent as string }];
+    if (things.length === 0) continue;
     await tx.digitalDelivery.createMany({
-      data: payloads.map((payload) => ({
+      data: things.map((thing, index) => ({
         storeId,
         orderId,
         orderItemId: item.id,
+        unit: item._count.digitalDeliveries + index + 1,
         productName: item.productName,
-        kind: product.digitalKind === "content" ? "content" : "code",
-        payload,
+        kind: isCode ? "code" : "content",
+        codeId: thing.id,
+        payload: thing.payload,
       })),
     });
-    handed += payloads.length;
+    handed += things.length;
   }
   if (handed > 0) await mailBuyer(tx, storeId, orderId);
   return handed;
-}
-
-async function takeCodes(tx: Tx, storeId: string, productId: string, orderId: string, n: number) {
-  const rows = await tx.$queryRaw<{ id: string; code: string }[]>`
-    SELECT id, code FROM digital_codes
-    WHERE store_id = ${storeId}::uuid AND product_id = ${productId}::uuid AND status = 'available'
-    ORDER BY created_at, id
-    LIMIT ${n}
-    FOR UPDATE SKIP LOCKED`;
-  if (rows.length === 0) return [];
-  await tx.digitalCode.updateMany({
-    where: { id: { in: rows.map((row) => row.id) } },
-    data: { status: "delivered", orderId, deliveredAt: new Date() },
-  });
-  return rows.map((row) => row.code);
 }
 
 async function mailBuyer(tx: Tx, storeId: string, orderId: string) {
@@ -164,30 +149,70 @@ async function mailBuyer(tx: Tx, storeId: string, orderId: string) {
 }
 
 /**
- * A cancelled or rejected order gives its reservation back, which returns the units to sale. A
- * code already handed over cannot come back, so the stock it stood for is taken away here.
+ * What a change of the order's status does to its digital lines, before the physical ones settle
+ * (`settleStorefrontReservations`). Returns the products settled here.
+ *
+ *   completed   the money is in: hand over what is owed. A codes product's stock follows its codes;
+ *               an order still short of codes does not complete.
+ *   cancelled, rejected, returned   the units nobody received go back to sale. What was handed over
+ *               is known to its buyer: it never returns to stock and there is nothing to inspect.
  */
-export async function settleDigitalOnCancel(tx: Tx, storeId: string, orderId: string) {
-  const gone = await tx.digitalCode.groupBy({
-    by: ["productId"],
-    where: { storeId, orderId, status: "delivered" },
-    _count: { _all: true },
+export async function settleDigital(tx: Tx, storeId: string, orderId: string, toStatus: string) {
+  const completed = toStatus === "completed";
+  if (!completed && !CLOSED.includes(toStatus)) return [];
+  if (completed) await deliverOwed(tx, storeId, orderId);
+  const reserved = await tx.inventoryReservation.findMany({
+    where: { storeId, orderId, product: { digitalKind: { not: null } } },
+    select: { productId: true, product: { select: { digitalKind: true } } },
+    orderBy: { productId: "asc" },
   });
-  for (const row of gone) {
-    const product = await tx.product.findFirst({
-      where: { id: row.productId, storeId },
-      select: { id: true, variants: { select: { id: true, isDefault: true } } },
-    });
-    if (product)
-      await moveStock(tx, storeId, product, -row._count._all, "digital_delivered_cancelled");
-  }
+  const codes = reserved.filter((row) => row.product.digitalKind === "codes");
+  // A content product's stock is a number the merchant set: a sale and a cancel move it as usual.
+  const settled = (toStatus === "returned" ? reserved : codes).map((row) => row.productId);
+  if (settled.length === 0) return [];
+  const owed = completed ? await owedLines(tx, storeId, orderId) : [];
+  if (owed.length > 0)
+    throw new HttpError(
+      422,
+      "INSUFFICIENT_AVAILABLE_STOCK",
+      "الرموز المتوفّرة أقلّ من المطلوب؛ أضف رموزاً ثمّ أكمل الطلب."
+    );
+  const at = new Date();
+  await tx.inventoryReservation.updateMany({
+    where: {
+      storeId,
+      orderId,
+      productId: { in: settled },
+      OR: [
+        { status: "active" },
+        ...(completed
+          ? [{ status: "released", releaseReason: RESERVATION_EXPIRY_RELEASE_REASON }]
+          : []),
+      ],
+    },
+    data: completed
+      ? { status: "consumed", consumedAt: at }
+      : { status: "released", releaseReason: toStatus, releasedAt: at },
+  });
+  for (const { productId } of codes)
+    await syncCodeStock(
+      tx,
+      storeId,
+      productId,
+      completed ? "digital_codes_sold" : "digital_codes_closed"
+    );
+  return settled;
 }
 
 /** What the buyer of this order has received; nothing before it is paid. */
 export async function receivedItems(db: Tx, storeId: string, orderId: string) {
-  return db.digitalDelivery.findMany({
+  const items = await db.digitalDelivery.findMany({
     where: { storeId, orderId },
     select: { productName: true, kind: true, payload: true, createdAt: true },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   });
+  return items.map((item) => ({
+    ...item,
+    payload: item.kind === "code" ? openCode(item.payload) : item.payload,
+  }));
 }

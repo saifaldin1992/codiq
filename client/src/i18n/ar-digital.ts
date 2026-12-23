@@ -5,6 +5,7 @@ export const arDigital = {
   "digital.kind.none": "منتج عاديّ",
   "digital.kind.codes": "رموز (رمز لكلّ قطعة)",
   "digital.kind.content": "محتوى واحد لكلّ مشترٍ",
+  "digital.codesClosed": "بيع الرموز غير متاح حالياً.",
   "digital.content": "ما يستلمه المشتري (رابط أو نصّ)",
   "digital.save": "حفظ نوع التسليم",
   "digital.saved": "حُفظ.",

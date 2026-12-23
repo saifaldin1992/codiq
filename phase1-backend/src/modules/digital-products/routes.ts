@@ -14,7 +14,12 @@ import {
 import { parseOrThrow } from "../../http/validate.js";
 import { requireShopper } from "../market-account/shopper-auth.js";
 import { ownedOrder } from "../market-orders/after-sales.service.js";
-import { deliverOwed, owedCount, receivedItems } from "../../services/digital-delivery.js";
+import {
+  deliverOwed,
+  lockedOrderStatus,
+  owedCount,
+  receivedItems,
+} from "../../services/digital-delivery.js";
 import { digitalCodesSchema, digitalSettingsSchema } from "./schema.js";
 import { addCodes, digitalSummary, removeCode, setDigital } from "./service.js";
 
@@ -91,13 +96,10 @@ function registerMerchantOrderRoutes(app: Express) {
       if (!isId(orderId)) throw orderMissing();
       const db = await dbForStore(store.id);
       const delivered = await db.$transaction(async (tx) => {
-        const order = await tx.storeOrder.findFirst({
-          where: { id: orderId, storeId: store.id },
-          select: { status: true },
-        });
+        const order = await lockedOrderStatus(tx, store.id, orderId);
         if (!order) throw orderMissing();
-        if (order.status === "cancelled" || order.status === "rejected")
-          throw new HttpError(409, "ORDER_CLOSED", "الطلب ملغى؛ لا يُسلَّم شيء.");
+        if (order.closed)
+          throw new HttpError(409, "ORDER_CLOSED", "الطلب ملغى أو مُرجَع؛ لا يُسلَّم شيء.");
         return deliverOwed(tx, store.id, orderId);
       });
       response.status(200).json({ delivered });

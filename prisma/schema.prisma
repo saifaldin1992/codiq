@@ -4267,19 +4267,22 @@ model ShopperMarketingPush {
 /// Digital products: one uploaded code — `available`, or `delivered` with the order it went to.
 /// The product's single variant carries the codes as stock, so checkout's reservation guards them.
 model DigitalCode {
-  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId     String      @map("store_id") @db.Uuid
-  productId   String      @map("product_id") @db.Uuid
-  code        String      @db.Text
-  status      String      @default("available") @db.Text
-  orderId     String?     @map("order_id") @db.Uuid
-  deliveredAt DateTime?   @map("delivered_at") @db.Timestamptz(6)
-  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  store       Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  product     Product     @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade, map: "digital_codes_product_fk")
-  order       StoreOrder? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String           @map("store_id") @db.Uuid
+  productId   String           @map("product_id") @db.Uuid
+  /// ق-426: sealed (`services/digital-codes.ts`); `codeKey` is its fingerprint, for «here already».
+  code        String           @db.Text
+  codeKey     String?          @map("code_key") @db.Text
+  status      String           @default("available") @db.Text
+  orderId     String?          @map("order_id") @db.Uuid
+  deliveredAt DateTime?        @map("delivered_at") @db.Timestamptz(6)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  store       Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product     Product          @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade, map: "digital_codes_product_fk")
+  order       StoreOrder?      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  delivery    DigitalDelivery?
 
-  @@unique([productId, code], map: "digital_codes_unique")
+  @@unique([productId, codeKey], map: "digital_codes_key_unique")
   @@index([productId, status, createdAt], map: "digital_codes_product_status_idx")
   @@index([orderId], map: "digital_codes_order_idx")
   @@map("digital_codes")
@@ -4287,18 +4290,25 @@ model DigitalCode {
 
 /// Digital products: what a buyer received, as it was handed over (a code, or the content then).
 model DigitalDelivery {
-  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId     String     @map("store_id") @db.Uuid
-  orderId     String     @map("order_id") @db.Uuid
-  orderItemId String     @map("order_item_id") @db.Uuid
-  productName String     @map("product_name") @db.Text
-  kind        String     @db.Text
-  payload     String     @db.Text
-  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  store       Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order       StoreOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  orderItem   OrderItem  @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String       @map("store_id") @db.Uuid
+  orderId     String       @map("order_id") @db.Uuid
+  orderItemId String       @map("order_item_id") @db.Uuid
+  productName String       @map("product_name") @db.Text
+  kind        String       @db.Text
+  /// A code's payload is sealed, as the code is (ق-426).
+  payload     String       @db.Text
+  /// Which unit of the line this is (1, 2, …): a unit is handed over once.
+  unit        Int?
+  /// The code it was; one code is handed over once.
+  codeId      String?      @unique(map: "digital_deliveries_code_once") @map("code_id") @db.Uuid
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  store       Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order       StoreOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItem   OrderItem    @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  code        DigitalCode? @relation(fields: [codeId], references: [id], onDelete: SetNull)
 
+  @@unique([orderItemId, unit], map: "digital_deliveries_unit_once")
   @@index([orderId, createdAt], map: "digital_deliveries_order_idx")
   @@map("digital_deliveries")
 }

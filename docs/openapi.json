@@ -472,7 +472,9 @@
                   "DEMO_READ_ONLY",
                   "DEMO_REGISTRATION_DISABLED",
                   "DEVICE_REVOKED",
+                  "DIGITAL_CODES_CLOSED",
                   "DIGITAL_CODE_NOT_FOUND",
+                  "DIGITAL_CODE_PROMISED",
                   "DIGITAL_PRODUCT_HAS_OPTIONS",
                   "DISTRICT_NOT_IN_GOVERNORATE",
                   "DOMAINS_NOT_CONFIGURED",
@@ -777,6 +779,7 @@
                   "PRODUCT_ALREADY_PUBLISHED",
                   "PRODUCT_DUPLICATE_FAILED",
                   "PRODUCT_HAS_ACTIVE_RESERVATION",
+                  "PRODUCT_HAS_OPEN_ORDERS",
                   "PRODUCT_IN_ACTIVE_CART",
                   "PRODUCT_NOT_FOUND",
                   "PRODUCT_NOT_ON_ORDER",
@@ -859,6 +862,7 @@
                   "STAFF_PERMISSION_DENIED",
                   "STAFF_STORE_CONTEXT_NOT_FOUND",
                   "STOCK_CHANGED",
+                  "STOCK_IS_ITS_CODES",
                   "STORE_BOUNDARY_DENIED",
                   "STORE_BRAND_LIMIT",
                   "STORE_BRAND_NAME_TAKEN",
@@ -13242,6 +13246,19 @@
               "DIGITAL_CODE_NOT_FOUND",
               "PRODUCT_NOT_FOUND",
               "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "`DIGITAL_CODE_PROMISED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "DIGITAL_CODE_PROMISED"
             ]
           },
           "413": {
@@ -35929,6 +35946,19 @@
               "RESOURCE_NOT_FOUND"
             ]
           },
+          "409": {
+            "description": "`PRODUCT_HAS_OPEN_ORDERS`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "PRODUCT_HAS_OPEN_ORDERS"
+            ]
+          },
           "413": {
             "description": "`REQUEST_BODY_TOO_LARGE`",
             "content": {
@@ -36511,7 +36541,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `INVALID_INPUT` · `VALIDATION_FAILED`",
+            "description": "`DIGITAL_PRODUCT_HAS_OPTIONS` · `INVALID_INCIDENT` · `INVALID_INPUT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -36520,6 +36550,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "DIGITAL_PRODUCT_HAS_OPTIONS",
               "INVALID_INCIDENT",
               "INVALID_INPUT",
               "VALIDATION_FAILED"
@@ -84082,6 +84113,19 @@
               "RESOURCE_NOT_FOUND"
             ]
           },
+          "409": {
+            "description": "`DIGITAL_CODES_CLOSED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "DIGITAL_CODES_CLOSED"
+            ]
+          },
           "413": {
             "description": "`REQUEST_BODY_TOO_LARGE`",
             "content": {
@@ -84578,7 +84622,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `STOCK_IS_ITS_CODES` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -84588,6 +84632,7 @@
             },
             "x-codiq-error-codes": [
               "INVALID_INCIDENT",
+              "STOCK_IS_ITS_CODES",
               "VALIDATION_FAILED"
             ]
           },
@@ -84898,7 +84943,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `STOCK_IS_ITS_CODES` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -84908,6 +84953,7 @@
             },
             "x-codiq-error-codes": [
               "INVALID_INCIDENT",
+              "STOCK_IS_ITS_CODES",
               "VALIDATION_FAILED"
             ]
           },
@@ -107511,6 +107557,22 @@
         "الرمز غير موجود أو بيع."
       ]
     },
+    "DIGITAL_CODE_PROMISED": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "هذا الرمز محجوز لطلب ينتظر التسليم؛ أضف رمزاً بديلاً قبل حذفه."
+      ]
+    },
+    "DIGITAL_CODES_CLOSED": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "بيع الرموز الرقميّة غير متاح حالياً."
+      ]
+    },
     "DIGITAL_PRODUCT_HAS_OPTIONS": {
       "statuses": [
         422
@@ -108031,6 +108093,7 @@
         422
       ],
       "messages": [
+        "الرموز المتوفّرة أقلّ من المطلوب؛ أضف رموزاً ثمّ أكمل الطلب.",
         "الكمية المطلوبة من منتج أو أكثر غير متوفرة. راجع السلة.",
         "المخزون الحالي أقل من الكمية المشطوبة — حدّث الشاشة وأعد المحاولة.",
         "المخزون المحجوز لهذا الطلب لم يعد متوفراً."
@@ -109415,7 +109478,7 @@
         409
       ],
       "messages": [
-        "الطلب ملغى؛ لا يُسلَّم شيء."
+        "الطلب ملغى أو مُرجَع؛ لا يُسلَّم شيء."
       ]
     },
     "ORDER_LIMIT_EXCEEDED": {
@@ -110008,6 +110071,14 @@
       ],
       "messages": [
         "هذا المنتج عليه حجز مخزون نشط لطلب قائم — لا يمكن إزالته الآن."
+      ]
+    },
+    "PRODUCT_HAS_OPEN_ORDERS": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "لهذا المنتج طلبات لم تكتمل؛ أكملها أو ألغها ثمّ غيّر ما يسلّمه."
       ]
     },
     "PRODUCT_IN_ACTIVE_CART": {
@@ -110718,6 +110789,14 @@
         409
       ],
       "messages": []
+    },
+    "STOCK_IS_ITS_CODES": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "مخزون هذا المنتج هو رموزه: أضف رموزاً أو احذف منها."
+      ]
     },
     "STORE_BOUNDARY_DENIED": {
       "statuses": [

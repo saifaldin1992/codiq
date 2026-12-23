@@ -454,5 +454,35 @@
     "suites": [
       "customer-erasure:test"
     ]
+  },
+  {
+    "id": "codes-order-lock",
+    "why": "two hand-overs of one order at once are not one after the other",
+    "file": "phase1-backend/src/services/digital-delivery.ts",
+    "find": "WHERE id = ${orderId}::uuid AND store_id = ${storeId}::uuid FOR UPDATE`",
+    "replace": "WHERE id = ${orderId}::uuid AND store_id = ${storeId}::uuid`",
+    "suites": [
+      "digital-codes:test"
+    ]
+  },
+  {
+    "id": "codes-return-stock",
+    "why": "a returned order puts its codes back on sale",
+    "file": "phase1-backend/src/services/digital-delivery.ts",
+    "find": "(toStatus === \"returned\" ? reserved : codes)",
+    "replace": "(toStatus === \"returned\" ? [] : codes)",
+    "suites": [
+      "digital-codes:test"
+    ]
+  },
+  {
+    "id": "codes-lapsed-order",
+    "why": "an order whose reservation lapsed takes a code another order waits for",
+    "file": "phase1-backend/src/services/digital-codes.ts",
+    "find": "const free = holds ? wanted :",
+    "replace": "const free = !holds ? wanted :",
+    "suites": [
+      "digital-codes:test"
+    ]
   }
 ]

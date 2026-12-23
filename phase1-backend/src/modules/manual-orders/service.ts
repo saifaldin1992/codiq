@@ -26,6 +26,7 @@ import { HttpError } from "../../auth/auth.errors.js";
 import { normalizePhone } from "../../auth/identity.js";
 import { withSerializableRetry } from "../../db/serializable-retry.js";
 import { domainEvents } from "../../events/domain-events.js";
+import { refuseWhileCodesClosed } from "../../services/digital-codes.js";
 import { effectiveStoreState } from "../../services/availability.service.js";
 import { assertWithinPlanLimit } from "../../services/entitlement.service.js";
 import { toGovernorateKey } from "../../services/governorates.js";
@@ -88,6 +89,7 @@ interface LockedLine {
   product_name: string;
   usable: boolean;
   is_preorder: boolean;
+  digital_kind: string | null;
   available: number;
   price_iqd: number;
 }
@@ -101,7 +103,7 @@ async function lockLines(tx: Tx, storeId: string, variantIds: string[]) {
   const ids = Prisma.join([...variantIds].sort().map((id) => Prisma.sql`${id}::uuid`));
   const rows = await tx.$queryRaw<LockedLine[]>(Prisma.sql`
     SELECT v.id, v.product_id, v.sku, v.name, v.is_default, p.name AS product_name,
-           (v.is_active AND p.is_active) AS usable, p.is_preorder,
+           (v.is_active AND p.is_active) AS usable, p.is_preorder, p.digital_kind,
            (v.stock_quantity - COALESCE((SELECT SUM(r.quantity) FROM inventory_reservations r
               WHERE r.variant_id = v.id AND r.status = 'active'), 0))::int AS available,
            codiq_live_price(v.product_id, v.price_iqd, now()) AS price_iqd
@@ -111,6 +113,7 @@ async function lockLines(tx: Tx, storeId: string, variantIds: string[]) {
        AND v.deleted_at IS NULL AND p.deleted_at IS NULL
      ORDER BY v.product_id ASC, v.id ASC
        FOR UPDATE OF v, p`);
+  if (rows.some((row) => row.digital_kind === "codes")) await refuseWhileCodesClosed(tx);
   return new Map(rows.map((row) => [row.id, row]));
 }
 type Locked = Awaited<ReturnType<typeof lockLines>>;

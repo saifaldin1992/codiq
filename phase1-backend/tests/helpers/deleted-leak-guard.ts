@@ -105,10 +105,10 @@ export const ALLOWLIST: Record<string, string> = {
     "decideReport (ق-264, spec §٦) — a moderator removing a reported message hides it exactly as its author's own delete does (deleteMessage above): the text goes from both sides, the place and the author stay, and there is no bin, no restore and no purge. The report row keeps the decision; the audit log keeps who made it.",
   "services/soft-delete/soft-delete.service.ts:keptForRecordsIds":
     "keptForRecordsIds(product_category) — asks which products still hold products.category_id, and the answer must be EVERY row, live or trashed, because that is exactly what Postgres' RESTRICT will refuse the purge on. Filtering to either half would predict a purge the database is going to refuse, which is the false countdown this prediction exists to remove.",
+  "services/digital-codes.ts:lockCodeStock":
+    "lockCodeStock (digital products, ق-426) — a codes product's stock is counted from its codes, trashed or not: cancelling or completing an order after the product went to the bin still moves its codes, and a restored product must come back with the number its codes say.",
   "services/digital-delivery.ts:owedLines":
     "owedLines (digital products) — reads the products of an order ALREADY PAID for, to hand over what was bought. A merchant trashing the product afterwards must not take the purchase away from the buyer who paid for it; the read is keyed by the order's own lines, so a trashed product appears only where it was sold.",
-  "services/digital-delivery.ts:settleDigitalOnCancel":
-    "settleDigitalOnCancel (digital products) — a cancelled order released its reservation; the codes it was handed cannot be sold again, so their stock is taken back from the product they came from, trashed or not, or a restored product would sell codes that are gone. Keyed by the order's own delivered codes.",
 };
 
 function isWatchedRead(node: ts.CallExpression): string | null {

@@ -98,7 +98,8 @@ async function candidates(now: Date, batchSize: number): Promise<Candidate[]> {
       // The whole of owner decision 8's «and ONLY for new». Restated inside the
       // transaction under a row lock, because a filter read outside one is a
       // hint, not a guarantee.
-      order: { status: "new" },
+      // An order whose digital goods were handed over is paid for, not abandoned (ق-426).
+      order: { status: "new", digitalDeliveries: { none: {} } },
     },
     select: { id: true, storeId: true, orderId: true, productId: true, variantId: true },
     // Oldest first: the longest-pinned stock is the sale the merchant lost
@@ -125,6 +126,7 @@ async function releaseOne(candidate: Candidate, now: Date): Promise<boolean> {
        WHERE id = ${candidate.orderId}::uuid AND store_id = ${candidate.storeId}::uuid
        FOR UPDATE`;
     if (locked[0]?.status !== "new") return false;
+    if (await tx.digitalDelivery.count({ where: { orderId: candidate.orderId } })) return false;
 
     // THE GUARDED FLIP (ق-140). The count decides everything below it: a
     // concurrent cancel that already flipped this row matches zero here, and

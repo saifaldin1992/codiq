@@ -536,6 +536,8 @@ jobs:
         run: pnpm preorder-cap:test
       - name: "Integration — digital products: codes and content handed over once paid"
         run: pnpm digital-products:test
+      - name: "Integration — codes: closed until opened, sealed, handed over once, the stock is theirs"
+        run: pnpm digital-codes:test
 
       # ق-180. Three ceiling columns built for the owner's hand, with no
       # writer but a test and no screen. The owner's door, the merchant's window.

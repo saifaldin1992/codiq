@@ -1,10 +1,8 @@
 import { Prisma } from "@prisma/client";
 import { productListWhere, type ProductListFilter } from "./catalog-list-filter.js";
 import { fieldLabel } from "./field-labels.js";
-import type { ProductVariant } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
-import { enqueueLowStockIfCrossed } from "../notifications/notification-outbox.service.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
 import { parseProductAttributes } from "./product-fields.js";
 import { salePayload } from "./product-sale-fields.js";
@@ -31,6 +29,10 @@ import {
   variantSwatch,
 } from "./variant-fields.js";
 import { softDelete } from "./soft-delete/soft-delete.service.js";
+import { AT_TILL, refuseOptionOnDigital } from "./digital-codes.js";
+import { applyVariantInventory } from "./variant-inventory.js";
+
+export { inventoryWriteHooks } from "./variant-inventory.js";
 
 const variantOrder = [
   { isDefault: "desc" as const },
@@ -233,6 +235,7 @@ export function productPayload(
     landingEnabled: product.landingEnabled,
     attributes: product.attributes,
     isActive: product.isActive,
+    digitalKind: product.digitalKind, // the till leaves codes out (ق-426)
     isDraft: product.publishedAt === null, // ق-280: never published — «مسودّة» and «نشر»
     category: product.category,
     brand: product.brand,
@@ -401,7 +404,7 @@ export async function searchPosProducts(storeId: string, needle: string, limit: 
   // PG-2 LIVE: a product sitting in the trash bin must never reach a till, or
   // the cashier sells it and mints an order_item that blocks its purge forever.
   const rows = await prisma.product.findMany({
-    where: { id: { in: page.hits.map((hit) => hit.id) }, storeId, ...LIVE },
+    where: { id: { in: page.hits.map((hit) => hit.id) }, storeId, ...LIVE, ...AT_TILL },
     select: {
       id: true,
       sku: true,
@@ -544,94 +547,15 @@ export async function updateProduct(
   });
 }
 
-/**
- * ق-243 — THE ONE DOOR STOCK MOVES THROUGH, AND WHY IT LOCKS THE ROW FIRST.
- *
- * `variant` was read by the caller OUTSIDE this transaction. Computing the
- * movement's delta from `variant.stockQuantity` — which is what this function
- * did — makes the trail lie whenever anything committed in between: a till
- * sale (`updateMany … decrement`), a COD completion, a return-inspection
- * restock. The absolute write still lands, but the delta beside it describes a
- * starting point that no longer existed, and Σ(movements) stops summing to the
- * stock — «phantom stock … undetectable until a physical count», in the words
- * of the reservation-expiry job's own header.
- *
- * So the TRUE current value is read inside the transaction with `FOR UPDATE`.
- * The lock serialises this write against every concurrent decrement (they take
- * row locks too), and the delta is computed from a number that is provably the
- * one the update overwrote. That alone makes the trail honest.
- *
- * `expectedStockQuantity` is the other half — the everyday case, with no race
- * at all: a merchant's tab opened an hour ago says 10, the till sold 3 since,
- * and he saves «12» meaning «two more than I saw». With the expectation the
- * server can tell him the screen is stale (409 STOCK_CHANGED) instead of
- * silently setting 12 over a true 7. Without it — a physical count — the write
- * is absolute by design, and the delta is still true.
- */
-/**
- * A seam for the race, and nothing else. The defect this function closes lives
- * in the gap between the caller's pre-transaction read and the row lock below;
- * a test cannot land a concurrent decrement in that gap by timing, so it lands
- * one HERE. Production never sets it — the same shape as `runPass` on the outbox
- * worker and `exit` on graceful shutdown: one nullable hook, proven by a suite
- * that fails when the read below is replaced with the stale one.
- */
-export const inventoryWriteHooks: { beforeLock: null | (() => Promise<void>) } = {
-  beforeLock: null,
-};
-
-async function applyVariantInventory(
-  storeId: string,
-  productId: string,
-  variant: ProductVariant,
-  body: Record<string, unknown>
-) {
-  const stockQuantity = nonNegativeInteger(body.stockQuantity, "stockQuantity");
-  const reason = requiredText(body.reason, "reason", 120);
-  const expectedStockQuantity = optionalNonNegativeInteger(
+/** What a stock write says: the number, why, and the number the screen showed when it was typed. */
+const stockWrite = (body: Record<string, unknown>) => ({
+  stockQuantity: nonNegativeInteger(body.stockQuantity, "stockQuantity"),
+  reason: requiredText(body.reason, "reason", 120),
+  expectedStockQuantity: optionalNonNegativeInteger(
     body.expectedStockQuantity,
     "expectedStockQuantity"
-  );
-  return prisma.$transaction(async (tx) => {
-    if (inventoryWriteHooks.beforeLock) await inventoryWriteHooks.beforeLock();
-    const locked = await tx.$queryRaw<Array<{ stock_quantity: number }>>`
-      SELECT stock_quantity FROM product_variants
-      WHERE id = ${variant.id}::uuid AND store_id = ${storeId}::uuid AND deleted_at IS NULL
-      FOR UPDATE`;
-    const current = locked[0]?.stock_quantity;
-    if (current === undefined)
-      throw new HttpError(404, "RESOURCE_NOT_FOUND", "خيار المنتج غير موجود في هذا المتجر.");
-    if (expectedStockQuantity !== undefined && expectedStockQuantity !== current) {
-      throw new HttpError(
-        409,
-        "STOCK_CHANGED",
-        `تغيّر المخزون منذ فتح الشاشة: كان ${expectedStockQuantity} وصار ${current}. حدّث الشاشة ثم أعد المحاولة.`
-      );
-    }
-    const updated = await tx.productVariant.update({
-      where: { id: variant.id },
-      data: { stockQuantity },
-      include: { product: { select: { name: true } } },
-    });
-    if (stockQuantity !== current) {
-      await tx.inventoryMovement.create({
-        data: { storeId, productId, variantId: variant.id, delta: stockQuantity - current, reason },
-      });
-      await enqueueLowStockIfCrossed(tx, {
-        storeId,
-        productId,
-        variantId: variant.id,
-        productName: updated.product.name,
-        variantName: updated.name,
-        sku: updated.sku,
-        previousQuantity: current,
-        stockQuantity: updated.stockQuantity,
-        lowStockThreshold: updated.lowStockThreshold,
-      });
-    }
-    return updated;
-  });
-}
+  ),
+});
 
 export async function adjustInventory(
   storeId: string,
@@ -644,7 +568,7 @@ export async function adjustInventory(
   const defaultVariant = existing.variants.find((variant) => variant.isDefault);
   if (!defaultVariant)
     throw new HttpError(404, "RESOURCE_NOT_FOUND", "المنتج غير موجود في هذا المتجر.");
-  await applyVariantInventory(storeId, existing.id, defaultVariant, body);
+  await applyVariantInventory(storeId, existing.id, defaultVariant, stockWrite(body));
   const product = await prisma.product.findFirst({
     where: { id: existing.id, storeId, ...LIVE },
     include: productInclude,
@@ -704,6 +628,7 @@ export async function createVariant(
   body: Record<string, unknown>
 ) {
   const product = await scopedProduct(storeId, productId);
+  refuseOptionOnDigital(product);
   const sku = requiredText(body.sku, "sku", 80);
   const name = requiredText(body.name, "name", 240);
   const priceIqd = nonNegativeInteger(body.priceIqd, "priceIqd");
@@ -788,7 +713,7 @@ export async function adjustVariantInventory(
   body: Record<string, unknown>
 ) {
   const variant = await scopedVariant(storeId, productId, variantId);
-  const updated = await applyVariantInventory(storeId, productId, variant, body);
+  const updated = await applyVariantInventory(storeId, productId, variant, stockWrite(body));
   return variantPayload(updated);
 }
 

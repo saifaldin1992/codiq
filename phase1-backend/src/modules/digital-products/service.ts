@@ -2,9 +2,9 @@
  * Digital products, the merchant's side: what a product hands over, and its stock of codes.
  *
  * A digital product has ONE option (its default variant), and that variant's stock IS its codes:
- * uploading adds stock, removing an unsold code takes it away. So everything the platform already
- * does with stock — the reservation that stops two buyers taking the last unit, the availability
- * the shop shows, the decrement at completion — guards the codes without knowing about them.
+ * uploading adds stock, removing an unsold code takes it away (`services/digital-codes.ts`). So
+ * the reservation that stops two buyers taking the last unit, and the availability the shop shows,
+ * guard the codes without knowing about them.
  * A content product hands the same thing to every buyer; its stock is whatever the merchant sets.
  *
  * A digital product ships free (the `free_delivery` tag, ك-5): an order of digital products alone
@@ -13,7 +13,16 @@
 import type { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore } from "../../db/tenant-router.js";
-import { moveStock } from "../../services/digital-delivery.js";
+import { TERMINAL_ORDER_STATUSES } from "../../../../shared/orders/transitions.js";
+import {
+  codeFingerprints,
+  codesOpen,
+  lockCodeStock,
+  openCode,
+  refuseWhileCodesClosed,
+  sealCode,
+  syncCodeStock,
+} from "../../services/digital-codes.js";
 
 const FREE_DELIVERY_TAG = "free_delivery";
 
@@ -52,11 +61,35 @@ export async function digitalSummary(storeId: string, productId: string) {
     take: 50,
   });
   return {
+    codesOpen: await codesOpen(db),
     kind: product.digitalKind,
     content: product.digitalContent,
     codes: { available: count("available"), delivered: count("delivered") },
-    latestCodes: latest,
+    latestCodes: latest.map((row) => ({ id: row.id, code: openCode(row.code) })),
   };
+}
+
+/** What a product hands over does not change under an order that is still waiting for it. */
+async function changeKind(
+  tx: Prisma.TransactionClient,
+  storeId: string,
+  productId: string,
+  kind: "codes" | "content" | null
+) {
+  if (kind === "codes") await refuseWhileCodesClosed(tx);
+  const waiting = await tx.storeOrder.count({
+    where: {
+      storeId,
+      status: { notIn: [...TERMINAL_ORDER_STATUSES] },
+      items: { some: { productId } },
+    },
+  });
+  if (waiting > 0)
+    throw new HttpError(
+      409,
+      "PRODUCT_HAS_OPEN_ORDERS",
+      "لهذا المنتج طلبات لم تكتمل؛ أكملها أو ألغها ثمّ غيّر ما يسلّمه."
+    );
 }
 
 export async function setDigital(
@@ -66,7 +99,15 @@ export async function setDigital(
 ) {
   const db = await dbForStore(storeId);
   await db.$transaction(async (tx) => {
+    await ownProduct(tx, storeId, productId);
+    // The lock checkout takes: no order is written while the kind changes.
+    await tx.$queryRaw`
+      SELECT id FROM products
+       WHERE id = ${productId}::uuid AND store_id = ${storeId}::uuid AND deleted_at IS NULL
+         FOR UPDATE`;
     const product = await ownProduct(tx, storeId, productId);
+    const changes = input.kind !== product.digitalKind;
+    if (changes) await changeKind(tx, storeId, product.id, input.kind);
     if (input.kind && product.variants.length > 1)
       throw new HttpError(
         422,
@@ -85,6 +126,8 @@ export async function setDigital(
         tags,
       },
     });
+    if (changes && input.kind === "codes")
+      await syncCodeStock(tx, storeId, product.id, "digital_codes_only");
   });
   return digitalSummary(storeId, productId);
 }
@@ -96,35 +139,52 @@ export async function addCodes(storeId: string, productId: string, raw: string[]
     const product = await ownProduct(tx, storeId, productId);
     if (product.digitalKind !== "codes")
       throw new HttpError(422, "NOT_A_CODES_PRODUCT", "اجعل المنتج «رموزاً» قبل رفع الرموز.");
-    const unique = Array.from(new Set(raw.map((code) => code.trim()).filter(Boolean)));
+    await refuseWhileCodesClosed(tx);
+    await lockCodeStock(tx, storeId, product.id);
+    const pasted = Array.from(new Set(raw.map((code) => code.trim()).filter(Boolean))).map(
+      (code) => ({ code, keys: codeFingerprints(product.id, code) })
+    );
+    const known = await tx.digitalCode.findMany({
+      where: { productId: product.id, codeKey: { in: pasted.flatMap((row) => row.keys) } },
+      select: { codeKey: true },
+    });
+    const have = new Set(known.map((row) => row.codeKey));
+    const fresh = pasted.filter((row) => !row.keys.some((key) => have.has(key)));
     // One millisecond apart, so «oldest first» hands them over in the order they were pasted.
     const at = Date.now();
-    const created = await tx.digitalCode.createMany({
-      data: unique.map((code, index) => ({
+    await tx.digitalCode.createMany({
+      data: fresh.map(({ code, keys }, index) => ({
         storeId,
         productId: product.id,
-        code,
+        code: sealCode(code),
+        codeKey: keys[0],
         createdAt: new Date(at + index),
       })),
-      skipDuplicates: true,
     });
-    await moveStock(tx, storeId, product, created.count, "digital_codes_added");
-    return { added: created.count, skipped: raw.length - created.count };
+    await syncCodeStock(tx, storeId, product.id, "digital_codes_added");
+    return { added: fresh.length, skipped: raw.length - fresh.length };
   });
 }
 
-/** Removes one code nobody has bought yet, and the unit of stock it was. */
+/** Removes one code nobody has bought or is waiting for, and the unit of stock it was. */
 export async function removeCode(storeId: string, productId: string, codeId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(codeId))
     throw new HttpError(404, "DIGITAL_CODE_NOT_FOUND", "الرمز غير موجود أو بيع.");
   const db = await dbForStore(storeId);
   await db.$transaction(async (tx) => {
     const product = await ownProduct(tx, storeId, productId);
+    await lockCodeStock(tx, storeId, product.id);
     const removed = await tx.digitalCode.deleteMany({
       where: { id: codeId, storeId, productId: product.id, status: "available" },
     });
     if (removed.count !== 1)
       throw new HttpError(404, "DIGITAL_CODE_NOT_FOUND", "الرمز غير موجود أو بيع.");
-    await moveStock(tx, storeId, product, -1, "digital_code_removed");
+    const { free } = await syncCodeStock(tx, storeId, product.id, "digital_code_removed");
+    if (free < 0)
+      throw new HttpError(
+        409,
+        "DIGITAL_CODE_PROMISED",
+        "هذا الرمز محجوز لطلب ينتظر التسليم؛ أضف رمزاً بديلاً قبل حذفه."
+      );
   });
 }

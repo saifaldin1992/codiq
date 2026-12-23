@@ -19,6 +19,7 @@ import { startTestApi } from "./helpers/json-app.mjs";
 import { storefrontBuyer } from "./helpers/storefront-buyer.mjs";
 import { cookieBrowser } from "./helpers/cookie-browser.mjs";
 import { registerTestShopper } from "./helpers/market-shopper.mjs";
+import { closeCodes, openCodes } from "./helpers/codes-switch.mjs";
 
 const testId = `dig-${Date.now()}`;
 const { prisma, server, base, request } = await startTestApi(
@@ -26,6 +27,7 @@ const { prisma, server, base, request } = await startTestApi(
 );
 
 try {
+  await openCodes(prisma);
   const phone = `+96477${String(Date.now()).slice(-8)}`;
   const password = "DigitalProductsPass!2026";
   const merchant = await merchantWithOneStore(request, prisma, {
@@ -267,6 +269,7 @@ try {
 
   console.log("digital products: codes and content, paid-only hand-over, stock — passed");
 } finally {
+  await closeCodes(prisma);
   server.close();
   await prisma.$disconnect();
 }

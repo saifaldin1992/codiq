@@ -16,6 +16,7 @@
  */
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../src/db/prisma.js";
+import { codeFingerprints, openCode } from "../src/services/digital-codes.js";
 import {
   isSealed,
   openSecret,
@@ -71,12 +72,12 @@ interface Column {
 const PAGE = 500;
 
 /**
- * One column per purpose, and the type refuses a purpose without one.
+ * The columns of every purpose, and the type refuses a purpose without one.
  *
  * No `deletedAt: null` filter, deliberately: a soft-deleted row is still in the dump and its secret
  * is exactly as readable as a live one.
  */
-const COLUMNS: Record<StoredSecretPurpose, Column> = {
+const COLUMNS: Record<StoredSecretPurpose, Column | Column[]> = {
   "platform-owner-totp": {
     column: "platform_owners.totp_secret",
     load: async (id, take) =>
@@ -147,6 +148,44 @@ const COLUMNS: Record<StoredSecretPurpose, Column> = {
     save: (id, was, secretSealed) =>
       prisma.storeWebhook.updateMany({ where: { id, secretSealed: was }, data: { secretSealed } }),
   },
+  // ق-426: a code is known by its fingerprint, which moves to the new key with it.
+  "digital-code": [
+    {
+      column: "digital_codes.code",
+      load: async (id, take) =>
+        (
+          await prisma.digitalCode.findMany({
+            where: { id },
+            select: { id: true, code: true },
+            orderBy: { id: "asc" },
+            take,
+          })
+        ).map((row) => ({ id: row.id, secret: row.code })),
+      save: async (id, was, code) => {
+        const row = await prisma.digitalCode.findUnique({
+          where: { id },
+          select: { productId: true },
+        });
+        if (!row) return; // removed by the merchant meanwhile
+        const [codeKey] = codeFingerprints(row.productId, openCode(code));
+        await prisma.digitalCode.updateMany({ where: { id, code: was }, data: { code, codeKey } });
+      },
+    },
+    {
+      column: "digital_deliveries.payload",
+      load: async (id, take) =>
+        (
+          await prisma.digitalDelivery.findMany({
+            where: { id, kind: "code" },
+            select: { id: true, payload: true },
+            orderBy: { id: "asc" },
+            take,
+          })
+        ).map((row) => ({ id: row.id, secret: row.payload })),
+      save: (id, was, payload) =>
+        prisma.digitalDelivery.updateMany({ where: { id, payload: was }, data: { payload } }),
+    },
+  ],
 };
 
 const FIRST = "00000000-0000-0000-0000-000000000000";
@@ -191,8 +230,9 @@ async function main() {
   }
 
   const outcomes: Outcome[] = [];
-  for (const [purpose, source] of Object.entries(COLUMNS))
-    outcomes.push(await sealColumn(purpose as StoredSecretPurpose, source));
+  for (const [purpose, sources] of Object.entries(COLUMNS))
+    for (const source of [sources].flat())
+      outcomes.push(await sealColumn(purpose as StoredSecretPurpose, source));
 
   console.log(
     JSON.stringify(

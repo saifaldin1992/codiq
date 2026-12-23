@@ -38,8 +38,8 @@
 | `customers` | `Customer` | 18 | ✓ | `CustomerIdentity`، `Shopper`، `Store` |  |
 | `data_cells` | `DataCell` | 9 |  |  | ق-254 / ADR-007: an environment store data can live in. One `shared` cell (the platform's own database) today; a `dedicated` one names the environment variab… |
 | `delivery_rates` | `DeliveryRate` | 9 | ✓ | `Governorate`، `Store` |  |
-| `digital_codes` | `DigitalCode` | 8 | ✓ | `Product`، `Store`، `StoreOrder` | Digital products: one uploaded code — `available`, or `delivered` with the order it went to. The product's single variant carries the codes as stock, so chec… |
-| `digital_deliveries` | `DigitalDelivery` | 8 | ✓ | `OrderItem`، `Store`، `StoreOrder` | Digital products: what a buyer received, as it was handed over (a code, or the content then). |
+| `digital_codes` | `DigitalCode` | 9 | ✓ | `Product`، `Store`، `StoreOrder` | Digital products: one uploaded code — `available`, or `delivered` with the order it went to. The product's single variant carries the codes as stock, so chec… |
+| `digital_deliveries` | `DigitalDelivery` | 10 | ✓ | `DigitalCode`، `OrderItem`، `Store`، `StoreOrder` | Digital products: what a buyer received, as it was handed over (a code, or the content then). |
 | `districts` | `District` | 6 |  | `Governorate` | Marketplace M0: an area inside a governorate (القضاء / المنطقة). |
 | `email_change_requests` | `EmailChangeRequest` | 13 |  |  | ق-417: a change of sign-in address, open until both mailboxes confirm it. |
 | `feature_flag_rules` | `FeatureFlagRule` | 9 | ✓ | `FeatureFlag`، `Merchant`، `Plan`، `Store` |  |

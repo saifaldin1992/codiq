@@ -40,6 +40,7 @@ export type CatalogProduct = {
   sku: string;
   name: string;
   isActive: boolean;
+  digitalKind?: string | null;
   variants: CatalogVariant[];
 };
 
@@ -102,10 +103,10 @@ export function matchesNeedle(product: CatalogProduct, needle: string): boolean 
   );
 }
 
-/** isActive=false is the merchant's explicit «لا يُباع», at both search sources. */
+/** isActive=false is the merchant's explicit «لا يُباع»; codes are sold online alone (ق-426). */
 export function sellableSlice(products: CatalogProduct[]): CatalogProduct[] {
   return products
-    .filter((product) => product.isActive)
+    .filter((product) => product.isActive && product.digitalKind !== "codes")
     .map((product) => ({
       ...product,
       variants: product.variants.filter((variant) => variant.isActive),
