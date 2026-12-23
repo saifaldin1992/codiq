@@ -3,7 +3,8 @@
  * in one ZIP: each kind of thing the CSV a spreadsheet opens, the pictures (images.ts), and a
  * read-me saying what each file is and what is not here. Products and their pictures come back
  * through «استعادة» (restore.ts) — and, since ق-321, the categories, the coupons and the store's
- * settings with them; since ق-429 the delivery rates and the collections.
+ * settings with them; since ق-429 the delivery rates and the collections, and since ق-454 every
+ * detail of a product, its options' costs, its add-ons and the bundles.
  *
  * ق-429: the copy is whole. `tests/store-copy-coverage.guard.mjs` holds every table that belongs
  * to a store to a sheet here, or to a written reason why it stays out.
@@ -67,8 +68,9 @@ function readMe(store: { name: string }, at: Date, sheets: CopySheet[], leftOut:
     ...files.map(([file, about]) => file.padEnd(width) + about),
     "",
     "الملفّات بترميز UTF-8 وتُفتح في Excel أو Google Sheets.",
-    "«استعادة من نسخة» في «استيراد وتصدير» تعيد من هذا الملفّ نفسه المنتجات الناقصة وصورها،",
-    "والتصنيفات والكوبونات والمجموعات الناقصة، وأسعار التوصيل وإعدادات المتجر.",
+    "«استعادة من نسخة» في «استيراد وتصدير» تعيد من هذا الملفّ نفسه المنتجات الناقصة بتفاصيلها",
+    "وكلفها وإضافاتها وصورها، والتصنيفات والكوبونات والمجموعات والحزم الناقصة، وأسعار التوصيل",
+    "وإعدادات المتجر. منتج الرموز يعود موقوفاً ومخزونه صفر، لأنّ الرموز نفسها ليست هنا.",
     "الطلبات والزبائن وما يخصّهم لا تُستعاد: هي هنا للقراءة.",
     "",
     "وليس في النسخة: كلمات السرّ ومفاتيح الربط، والمحادثات، والوصفات الطبّيّة، والرموز الرقميّة،",

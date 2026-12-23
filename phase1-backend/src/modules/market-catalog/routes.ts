@@ -6,6 +6,10 @@
  */
 import type { Express } from "express";
 import { asyncRoute, requireTrustedWriteOrigin } from "../../http/shared.js";
+import {
+  productAddonsSchema,
+  productMarketFieldsSchema,
+} from "../../http/schemas/product-details.schema.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { marketCategoryPage, marketCategoryTree } from "./categories.service.js";
@@ -18,12 +22,7 @@ import {
   storeCategoryMappings,
   updateProductMarketFields,
 } from "./merchant.service.js";
-import {
-  categoryMappingSchema,
-  marketProductQuerySchema,
-  productAddonsSchema,
-  productMarketFieldsSchema,
-} from "./schema.js";
+import { categoryMappingSchema, marketProductQuerySchema } from "./schema.js";
 
 const SHORT_PUBLIC_CACHE = "public, max-age=60, stale-while-revalidate=300";
 

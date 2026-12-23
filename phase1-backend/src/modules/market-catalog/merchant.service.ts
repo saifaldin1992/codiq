@@ -17,7 +17,7 @@ import {
   parseListLimit,
 } from "../../services/list-page.js";
 import { marketCategoryExists, marketCategoryTree } from "./categories.service.js";
-import type { ProductMarketFieldsInput } from "./schema.js";
+import type { ProductMarketFieldsInput } from "../../http/schemas/product-details.schema.js";
 
 export async function storeCategoryMappings(storeId: string) {
   // Bounded: a store's own categories (three levels, a few dozen at most) beside the market tree.

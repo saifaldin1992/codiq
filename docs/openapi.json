@@ -2050,40 +2050,6 @@
           "codes"
         ]
       },
-      "modules.digital-products.schema.digitalSettingsSchema": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "codes",
-                  "content"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "content": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 2000
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
       "modules.email-change.schema.emailChangeConfirmSchema": {
         "type": "object",
         "properties": {
@@ -3018,188 +2984,6 @@
           },
           "limit": {}
         }
-      },
-      "modules.market-catalog.schema.productAddonsSchema": {
-        "type": "object",
-        "properties": {
-          "addons": {
-            "maxItems": 20,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "name": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 80
-                },
-                "priceIqd": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 100000000
-                },
-                "isActive": {
-                  "default": true,
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "name",
-                "priceIqd"
-              ]
-            }
-          }
-        },
-        "required": [
-          "addons"
-        ]
-      },
-      "modules.market-catalog.schema.productMarketFieldsSchema": {
-        "type": "object",
-        "properties": {
-          "marketCategoryId": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "compareAtPriceIqd": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 2147483647
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "condition": {
-            "type": "string",
-            "enum": [
-              "new",
-              "used",
-              "refurbished"
-            ]
-          },
-          "tags": {
-            "maxItems": 7,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "original",
-                "imported",
-                "warranty",
-                "limited_edition",
-                "exclusive",
-                "free_delivery",
-                "free_returns"
-              ]
-            }
-          },
-          "specs": {
-            "maxItems": 30,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 40
-                },
-                "value": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
-                }
-              },
-              "required": [
-                "name",
-                "value"
-              ]
-            }
-          },
-          "isPreorder": {
-            "type": "boolean"
-          },
-          "preorderReleaseOn": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "preorderShipsBy": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "preorderCap": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 100000
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "maxPerOrder": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 99
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "instalmentsEligible": {
-            "type": "boolean"
-          },
-          "instalmentsCashPrice": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "marketCategoryId",
-          "compareAtPriceIqd",
-          "condition",
-          "tags",
-          "specs",
-          "isPreorder",
-          "preorderReleaseOn",
-          "preorderShipsBy",
-          "maxPerOrder"
-        ]
       },
       "modules.market-help.schema.contactHandleSchema": {
         "type": "object",
@@ -7209,6 +6993,222 @@
         },
         "required": [
           "costs"
+        ]
+      },
+      "product-details.digitalSettingsSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "codes",
+                  "content"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "product-details.productAddonsSchema": {
+        "type": "object",
+        "properties": {
+          "addons": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "priceIqd": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000000
+                },
+                "isActive": {
+                  "default": true,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "priceIqd"
+              ]
+            }
+          }
+        },
+        "required": [
+          "addons"
+        ]
+      },
+      "product-details.productMarketFieldsSchema": {
+        "type": "object",
+        "properties": {
+          "marketCategoryId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "compareAtPriceIqd": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "new",
+              "used",
+              "refurbished"
+            ]
+          },
+          "tags": {
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "original",
+                "imported",
+                "warranty",
+                "limited_edition",
+                "exclusive",
+                "free_delivery",
+                "free_returns"
+              ]
+            }
+          },
+          "specs": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              },
+              "required": [
+                "name",
+                "value"
+              ]
+            }
+          },
+          "isPreorder": {
+            "type": "boolean"
+          },
+          "preorderReleaseOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preorderShipsBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preorderCap": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxPerOrder": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "instalmentsEligible": {
+            "type": "boolean"
+          },
+          "instalmentsCashPrice": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "marketCategoryId",
+          "compareAtPriceIqd",
+          "condition",
+          "tags",
+          "specs",
+          "isPreorder",
+          "preorderReleaseOn",
+          "preorderShipsBy",
+          "maxPerOrder"
         ]
       },
       "product-sale.productSaleSchema": {
@@ -36011,7 +36011,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/modules.digital-products.schema.digitalSettingsSchema"
+                "$ref": "#/components/schemas/product-details.digitalSettingsSchema"
               }
             }
           }
@@ -42495,7 +42495,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_LIMIT`",
+            "description": "`INVALID_DATE_FILTER` · `INVALID_LIMIT`",
             "content": {
               "application/json": {
                 "schema": {
@@ -42504,6 +42504,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "INVALID_DATE_FILTER",
               "INVALID_LIMIT"
             ]
           },
@@ -42553,7 +42554,7 @@
             "$ref": "#/components/responses/BodyTooLarge"
           },
           "422": {
-            "description": "`INVALID_INCIDENT`",
+            "description": "`INVALID_DELIVERY_WINDOW` · `INVALID_INCIDENT`",
             "content": {
               "application/json": {
                 "schema": {
@@ -42562,6 +42563,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "INVALID_DELIVERY_WINDOW",
               "INVALID_INCIDENT"
             ]
           },
@@ -83763,9 +83765,10 @@
                   "type": "object",
                   "properties": {
                     "dryRun": {},
-                    "totalRows": {}
-                  },
-                  "description": "يحمل أيضاً مفاتيح من نشرٍ (`...result`) لم يتيسّر تتبّعها من المسار — المفاتيح أعلاه مؤكَّدة، والقائمة ليست حصرية."
+                    "totalRows": {},
+                    "createdProducts": {},
+                    "createdVariants": {}
+                  }
                 }
               }
             }
@@ -103233,7 +103236,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/modules.market-catalog.schema.productMarketFieldsSchema"
+                "$ref": "#/components/schemas/product-details.productMarketFieldsSchema"
               }
             }
           }
@@ -103391,7 +103394,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/modules.market-catalog.schema.productAddonsSchema"
+                "$ref": "#/components/schemas/product-details.productAddonsSchema"
               }
             }
           }

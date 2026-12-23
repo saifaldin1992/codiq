@@ -4,6 +4,9 @@
  */
 import { z } from "zod";
 
+/** The brand chips on the storefront and the select in the editor are short lists. */
+export const STORE_BRANDS_MAX = 100;
+
 export const storeBrandNameSchema = z.object({ name: z.string().trim().min(1).max(60) });
 
 export const brandParamsSchema = z.object({ brandId: z.string().uuid() }).passthrough();

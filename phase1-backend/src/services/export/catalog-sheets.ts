@@ -37,6 +37,7 @@ const productDetails: CopySheet = {
     "attributes_json",
     "market_category",
     "landing_page",
+    "is_active",
   ],
   rows: ({ db, storeId, line }) =>
     eachProduct(
@@ -72,6 +73,7 @@ const productDetails: CopySheet = {
           json(row.attributes),
           row.marketCategory?.slug,
           row.landingEnabled,
+          row.isActive,
         ])
     ),
 };

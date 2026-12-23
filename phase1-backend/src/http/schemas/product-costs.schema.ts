@@ -4,12 +4,11 @@
  */
 import { z } from "zod";
 
-const costIqd = z.number().int().min(0).max(1_000_000_000).nullable();
+export const variantCostSchema = z.number().int().min(0).max(1_000_000_000).nullable();
 
 export const setVariantCostsSchema = z.object({
   costs: z
-    .array(z.object({ variantId: z.string().uuid(), costIqd }))
+    .array(z.object({ variantId: z.string().uuid(), costIqd: variantCostSchema }))
     .min(1)
     .max(100),
 });
-

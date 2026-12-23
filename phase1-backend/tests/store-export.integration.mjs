@@ -16,6 +16,10 @@
  *   9. A picture the copy cannot hold is judged by its row, before it is read; it and one that is
  *      no longer stored are passed over, and the read-me names both.
  *  10. Two copies a day; a copy that failed is not one of them.
+ *  11. ق-454: a product comes back with every detail its sheets have — its options' costs and
+ *      colours and its add-ons too — and the store's bundles after the products. One that sells codes comes
+ *      back stopped with no stock, and the preview says so; so does one whose details the
+ *      product's own screens would refuse.
  *   8. ق-428: nothing of a copy is left on the server's disk once its request ends.
  *
  * Run: pnpm store-export:test
@@ -30,6 +34,7 @@ import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
 import { startTestApi } from "./helpers/json-app.mjs";
 import { cookieBrowser } from "./helpers/cookie-browser.mjs";
 import { ownStaffPassword } from "./helpers/own-staff-password.js";
+import { closeCodes, openCodes } from "./helpers/codes-switch.mjs";
 import { startMotoBucket, TINY_PNG } from "./helpers/moto-bucket.mjs";
 
 const testId = `sexp-${Date.now()}`;
@@ -497,6 +502,242 @@ try {
   const tampered = await restore(b.slug, b.token, doctored, false);
   assert.equal(tampered.status, 422, JSON.stringify(tampered.payload));
   assert.equal((await inB()).length, 1);
+
+  // ---------- 11. a product comes back whole ----------
+  await openCodes(prisma);
+  const c = await storeOf("c", 7);
+  const d = await storeOf("d", 8);
+  await prisma.storeBrand.create({ data: { storeId: d.id, name: "Dijla" } });
+  const others = Array.from({ length: 98 }, (_, n) => ({ storeId: d.id, name: `علامة ${n}` }));
+  await prisma.storeBrand.createMany({ data: others });
+  const cBrand = await prisma.storeBrand.create({ data: { storeId: c.id, name: "dijla" } });
+  const cOther = await prisma.storeBrand.create({ data: { storeId: c.id, name: "الرافدين" } });
+  const hour = 60 * 60 * 1000;
+  const today = Math.floor(Date.now() / 1000) * 1000;
+  const of = (key, name, details) =>
+    prisma.product.create({
+      data: {
+        storeId: c.id,
+        sku: `${testId}-${key}`,
+        name,
+        priceIqd: 20000,
+        stockQuantity: 5,
+        ...details,
+      },
+    });
+  const phoneCategory = await prisma.marketCategory.findFirstOrThrow({ orderBy: { id: "asc" } });
+  await of("FULL", "عطر", {
+    brandId: cBrand.id,
+    tags: ["original", "free_delivery"],
+    condition: "refurbished",
+    compareAtPriceIqd: 30000,
+    salePercent: 25,
+    saleStartsAt: new Date(today - hour),
+    saleEndsAt: new Date(today + 48 * hour),
+    maxPerOrder: 3,
+    specs: [{ name: "الحجم", value: "١٠٠ مل، زجاج" }],
+    attributes: [{ group: "النوتة", rows: [{ key: "مقدّمة", value: "ليمون" }] }],
+    marketCategoryId: phoneCategory.id,
+    landingEnabled: true,
+  });
+  await of("PRE", "هاتف قادم", {
+    brandId: cOther.id,
+    isPreorder: true,
+    preorderReleaseOn: new Date("2027-03-01T00:00:00Z"),
+    preorderShipsBy: new Date("2027-03-10T00:00:00Z"),
+    preorderCap: 40,
+  });
+  await of("FILE", "كتاب رقمي", {
+    digitalKind: "content",
+    digitalContent: "=رابط: https://example.test/book\nالرمز 7",
+  });
+  await of("CODE", "بطاقة شحن", { digitalKind: "codes", tags: ["free_delivery"] });
+  const stopped = await of("STOP", "موقوف", {});
+  await prisma.product.update({ where: { id: stopped.id }, data: { isActive: false } });
+  await of("PAST", "تخفيض انتهى", {
+    salePercent: 10,
+    saleStartsAt: new Date(today - 48 * hour),
+    saleEndsAt: new Date(today - hour),
+  });
+  const full = await prisma.product.findFirstOrThrow({
+    where: { storeId: c.id, name: "عطر" },
+    include: { variants: true },
+  });
+  const large = await prisma.productVariant.create({
+    data: {
+      storeId: c.id,
+      productId: full.id,
+      sku: `${testId}-FULL-L`,
+      name: "كبير",
+      priceIqd: 35000,
+      stockQuantity: 2,
+      position: 1,
+      swatch: "#00aa11",
+      quantityNote: "2×50 مل",
+    },
+  });
+  await prisma.variantCost.createMany({
+    data: [
+      { storeId: c.id, variantId: full.variants[0].id, costIqd: 12000 },
+      { storeId: c.id, variantId: large.id, costIqd: 0 },
+    ],
+  });
+  await prisma.productAddon.createMany({
+    data: [
+      { storeId: c.id, productId: full.id, name: "تغليف", priceIqd: 1000, sortOrder: 0 },
+      {
+        storeId: c.id,
+        productId: full.id,
+        name: "بطاقة",
+        priceIqd: 0,
+        isActive: false,
+        sortOrder: 1,
+      },
+    ],
+  });
+  const card = await prisma.productVariant.findFirstOrThrow({
+    where: { storeId: c.id, sku: `${testId}-CODE` },
+  });
+  const book = await prisma.productVariant.findFirstOrThrow({
+    where: { storeId: c.id, sku: `${testId}-FILE` },
+  });
+  const bundleOf = (name, second) =>
+    prisma.productBundle.create({
+      data: {
+        storeId: c.id,
+        name,
+        description: "وصف، بفاصلة",
+        priceIqd: 40000,
+        items: {
+          create: [
+            { variantId: large.id, quantity: 1, position: 0 },
+            { variantId: second.id, quantity: 2, position: 1 },
+          ],
+        },
+      },
+    });
+  await bundleOf("باقة العطر", book);
+  await bundleOf("باقة الرموز", card);
+  const whole = await download(c.slug, c.token);
+  assert.equal(whole.status, 200, whole.bytes.toString().slice(0, 300));
+  const promise = await restore(d.slug, d.token, whole.bytes, true);
+  assert.equal(promise.status, 200, JSON.stringify(promise.payload));
+  assert.equal(promise.payload.newProducts, 6);
+  assert.deepEqual(promise.payload.codesProducts, ["بطاقة شحن"], "11: the preview names it");
+  assert.deepEqual(promise.payload.detailsRefused, []);
+  assert.equal(promise.payload.newBundles, 2);
+  assert.equal(await prisma.product.count({ where: { storeId: d.id } }), 0);
+  const back = await restore(d.slug, d.token, whole.bytes, false);
+  assert.equal(back.status, 201, JSON.stringify(back.payload));
+  assert.deepEqual([back.payload.createdProducts, back.payload.codesProducts.length], [6, 1]);
+  const detailsIn = async (storeId) => {
+    const products = await prisma.product.findMany({
+      where: { storeId },
+      include: {
+        brand: true,
+        variants: { include: { costs: true }, orderBy: { position: "asc" } },
+        addons: { orderBy: { sortOrder: "asc" } },
+      },
+    });
+    return Object.fromEntries(
+      products.map((row) => [
+        row.sku.slice(testId.length + 1),
+        {
+          brand: row.brand?.name.toLowerCase() ?? null,
+          tags: row.tags,
+          condition: row.condition,
+          compareAt: row.compareAtPriceIqd,
+          sale: [row.salePercent, row.saleStartsAt, row.saleEndsAt],
+          maxPerOrder: row.maxPerOrder,
+          specs: row.specs,
+          attributes: row.attributes,
+          marketCategoryId: row.marketCategoryId,
+          landing: row.landingEnabled,
+          preorder: [row.isPreorder, row.preorderReleaseOn, row.preorderShipsBy, row.preorderCap],
+          digital: [row.digitalKind, row.digitalContent],
+          isActive: row.isActive,
+          stock: row.stockQuantity,
+          options: row.variants.map((option) => [
+            option.stockQuantity,
+            option.isActive,
+            option.costs[0]?.costIqd ?? null,
+            option.swatch,
+            option.quantityNote,
+          ]),
+          addons: row.addons.map((addon) => [addon.name, addon.priceIqd, addon.isActive]),
+        },
+      ])
+    );
+  };
+  const expected = await detailsIn(c.id);
+  expected.CODE = {
+    ...expected.CODE,
+    isActive: false,
+    stock: 0,
+    options: [[0, false, null, null, null]],
+  };
+  expected.PAST.sale = [null, null, null]; // a sale that ended does not come back
+  assert.deepEqual(await detailsIn(d.id), expected, "11: every detail, as it was");
+  assert.deepEqual(
+    (await prisma.storeBrand.findMany({ where: { storeId: d.id } }))
+      .map((row) => row.name)
+      .filter((name) => !name.startsWith("علامة "))
+      .sort(),
+    ["Dijla", "الرافدين"],
+    "11: its own brand where it has one of that name, and a new one where it has none"
+  );
+  assert.deepEqual(
+    [back.payload.createdBundles, back.payload.bundlesFailed],
+    [1, ["باقة الرموز"]],
+    "11: a bundle needs every product of it on sale"
+  );
+  const [bundle] = await prisma.productBundle.findMany({
+    where: { storeId: d.id },
+    include: { items: { include: { variant: true }, orderBy: { position: "asc" } } },
+  });
+  assert.deepEqual(
+    [bundle.name, bundle.description, bundle.priceIqd, bundle.isActive],
+    ["باقة العطر", "وصف، بفاصلة", 40000, true]
+  );
+  assert.deepEqual(
+    bundle.items.map((item) => [item.variant.sku, item.quantity, item.variant.storeId === d.id]),
+    [
+      [`${testId}-FULL-L`, 1, true],
+      [`${testId}-FILE`, 2, true],
+    ]
+  );
+  // A sheet edited by hand: what the product's screens refuse is named, and is not on sale.
+  const twoOptions = (key) =>
+    ["", "-2"]
+      .map(
+        (end) => `${testId}-${key},منتج ${key},${testId}-${key}${end},خيار${end},5000,4,true\r\n`
+      )
+      .join("");
+  const byHand = await zipOf({
+    "products.csv":
+      "product_sku,product_name,variant_sku,variant_name,price_iqd,stock_quantity,is_active\r\n" +
+      ["CHEAP", "TAG", "TWO", "FINE"].map(twoOptions).join(""),
+    "product_details.csv":
+      "product_sku,tags,compare_at_price_iqd,digital_kind,brand\r\n" +
+      `${testId}-CHEAP,,4000,,\r\n${testId}-TAG,rubbish,,,\r\n` +
+      `${testId}-TWO,,,codes,\r\n${testId}-FINE,imported,6000,,علامة زائدة\r\n${testId}-FULL,limited_edition,,,\r\n`,
+  });
+  const partly = await restore(d.slug, d.token, byHand, false);
+  assert.equal(partly.status, 201, JSON.stringify(partly.payload));
+  assert.deepEqual(
+    [partly.payload.createdProducts, partly.payload.detailsRefused, partly.payload.codesProducts],
+    [4, ["منتج CHEAP", "منتج TAG", "منتج TWO"], []]
+  );
+  assert.deepEqual(partly.payload.brandsLeftOut, ["علامة زائدة"], "11: a store keeps a hundred");
+  const now = await detailsIn(d.id);
+  for (const key of ["CHEAP", "TAG", "TWO"])
+    assert.deepEqual([now[key].isActive, now[key].digital], [false, [null, null]], key);
+  assert.deepEqual(
+    [now.FINE.isActive, now.FINE.tags, now.FINE.compareAt],
+    [true, ["imported"], 6000]
+  );
+  assert.deepEqual(now.FULL, expected.FULL, "11: a product the store has is left as it is");
+  await closeCodes(prisma);
 
   // ---------- 4. staff, even with settings.manage: refused ----------
   const staffEmail = `${testId}.staff@codiq.test`;

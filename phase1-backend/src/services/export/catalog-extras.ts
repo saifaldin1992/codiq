@@ -76,7 +76,7 @@ export async function exportCouponsCsv(storeId: string) {
 }
 
 /** A sheet as records keyed by its header, every cell unguarded. */
-function records(data: Buffer | undefined, required: string) {
+export function records(data: Buffer | undefined, required: string) {
   if (!data) return [];
   let table: string[][];
   try {

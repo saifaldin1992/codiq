@@ -25,6 +25,7 @@ import {
   requireTrustedWriteOrigin,
 } from "../../http/shared.js";
 import { savedRepliesSheet } from "../messaging/saved-replies.js";
+import { restoreBundles } from "../product-bundles/restore.js";
 
 const copyUpload = largeUpload({ fileSize: RESTORE_UPLOAD_BYTES, files: 1 });
 
@@ -94,7 +95,9 @@ export function registerStoreExportRoutes(app: Express) {
       if (!copy?.size)
         throw new HttpError(422, "RESTORE_FILE_REQUIRED", "أرفق ملف النسخة (ZIP) في الحقل «file».");
       const dryRun = request.query.dryRun === "true";
-      const result = await copyTurn(() => restoreStoreCopy(store, copy.path, dryRun));
+      const result = await copyTurn(() =>
+        restoreStoreCopy(store, copy.path, { dryRun, restoreBundles })
+      );
       if ("rejected" in result)
         throw new HttpError(
           422,

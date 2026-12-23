@@ -20,7 +20,8 @@ import {
   owedCount,
   receivedItems,
 } from "../../services/digital-delivery.js";
-import { digitalCodesSchema, digitalSettingsSchema } from "./schema.js";
+import { digitalSettingsSchema } from "../../http/schemas/product-details.schema.js";
+import { digitalCodesSchema } from "./schema.js";
 import { addCodes, digitalSummary, removeCode, setDigital } from "./service.js";
 
 const orderMissing = () => new HttpError(404, "ORDER_NOT_FOUND", "الطلب غير موجود.");

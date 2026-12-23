@@ -190,7 +190,7 @@ pnpm market:cart                               # اختبار واحد
 | `COLLECTION_NOT_FOUND` | 404 | المجموعة غير موجودة. | modules/market-home/content.service.ts، modules/market-home/home.service.ts، services/store-collections.service.ts |
 | `COLLECTION_PRODUCT_NOT_FOUND` | 422 | أحد المنتجات المختارة ليس من منتجات متجرك أو حُذف. حدّث الصفحة واختر من جديد. | services/store-collections.service.ts |
 | `COMMON_PASSWORD` | 400 | هذه من أكثر كلمات المرور استعمالاً، وهي أول ما يُجرَّب. اختر شيئاً لا يخمّنه أحد — عبارة قصيرة تذكرها أنت وحدك تكفي. | auth/password-policy.ts |
-| `COMPARE_AT_NOT_ABOVE_PRICE` | 422 | — | modules/market-catalog/merchant.service.ts |
+| `COMPARE_AT_NOT_ABOVE_PRICE` | 422 | — | modules/market-catalog/merchant.service.ts، services/export/product-details.ts |
 | `CONTACT_ALREADY_HANDLED` | 409 | الرسالة غير موجودة أو عولجت مسبقاً. | modules/market-help/help.service.ts |
 | `CONVERSATION_BLOCKED` | 403 | هذه المحادثة محظورة، ولا تُرسل فيها رسائل. | modules/messaging/thread.ts |
 | `CONVERSATION_NOT_CLOSED` | 409 | تُقيَّم المحادثة بعد إغلاقها. | modules/messaging/desk.ts |
@@ -249,7 +249,7 @@ pnpm market:cart                               # اختبار واحد
 | `DIGITAL_CODE_NOT_FOUND` | 404 | الرمز غير موجود أو بيع. | modules/digital-products/service.ts |
 | `DIGITAL_CODE_PROMISED` | 409 | هذا الرمز محجوز لطلب ينتظر التسليم؛ أضف رمزاً بديلاً قبل حذفه. | modules/digital-products/service.ts |
 | `DIGITAL_CODES_CLOSED` | 409 | بيع الرموز الرقميّة غير متاح حالياً. | services/digital-codes.ts |
-| `DIGITAL_PRODUCT_HAS_OPTIONS` | 422 | المنتج الرقميّ بخيار واحد؛ احذف الخيارات الأخرى أولاً. | modules/digital-products/service.ts، services/digital-codes.ts |
+| `DIGITAL_PRODUCT_HAS_OPTIONS` | 422 | المنتج الرقميّ بخيار واحد؛ احذف الخيارات الأخرى أولاً. | modules/digital-products/service.ts، services/digital-codes.ts، services/export/product-details.ts |
 | `DISTRICT_NOT_IN_GOVERNORATE` | 422 | المنطقة المختارة ليست ضمن هذه المحافظة. | modules/market-account/account.service.ts، modules/market-stores/profile.service.ts |
 | `DOMAIN_EXISTS` | 409 | لمتجرك نطاق — احذفه أوّلاً لتضع غيره. | modules/store-domains/service.ts |
 | `DOMAIN_INVALID` | 422 | — | modules/store-domains/service.ts |
@@ -561,7 +561,7 @@ pnpm market:cart                               # اختبار واحد
 | `PRODUCT_IN_ACTIVE_CART` | 409 | هذا المنتج موجود الآن في سلة زبون نشطة — لا يمكن إزالته أثناء عملية شراء جارية. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `PRODUCT_NOT_FOUND` | 404، 422 | المنتج غير موجود في متجرك. | modules/digital-products/service.ts، modules/market-campaigns/campaigns/deals.ts، modules/market-cart/cart/rules.ts و6 غيرها |
 | `PRODUCT_NOT_ON_ORDER` | 422 | أحد المنتجات المُقيَّمة ليس في هذا الطلب. | modules/market-orders/after-sales/shopper.ts |
-| `PRODUCT_SALE_WINDOW` | 422 | — | modules/product-sale/service.ts |
+| `PRODUCT_SALE_WINDOW` | 422 | — | services/product-sale-fields.ts |
 | `PRODUCT_UNAVAILABLE` | 422 | منتج أو أكثر في سلتك لم يعد متوفراً. راجع السلة. | services/storefront/checkout.ts |
 | `PUSH_BROADCAST_WEEKLY` | 429 | إشعار واحد للمتابعين في الأسبوع. | modules/push-notifications/broadcast.ts |
 | `PUSH_ENDPOINT_REFUSED` | 422 | عنوان الإشعارات ليس من خدمة متصفّح معروفة. | modules/push-notifications/subscriptions.ts |

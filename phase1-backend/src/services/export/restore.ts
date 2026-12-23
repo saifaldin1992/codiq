@@ -10,7 +10,8 @@
  *
  * ق-321: the categories and coupons it is missing come back too (catalog-extras.ts), and its
  * settings are set to the copy's (settings-copy.ts) — each through its own screen's rules.
- * ق-429: and its collections and delivery rates.
+ * ق-429: and its collections and delivery rates. ق-454: and each product with every detail
+ * products.csv has no column for (product-details.ts), and its bundles.
  *
  * ق-428: the copy stays on the disk; only the entry being used is in memory.
  *
@@ -26,6 +27,7 @@ import { LIVE } from "../soft-delete/constants.js";
 import { detectedImageType } from "../storage/validate.js";
 import { openWorkFile } from "../work/files.js";
 import { restoreCategories, restoreCollections, restoreCoupons } from "./catalog-extras.js";
+import { planDetails, writeDetails } from "./product-details.js";
 import { restoreSettings } from "./settings-copy.js";
 import { openZip, type ZipReader } from "./unzip.js";
 
@@ -40,6 +42,13 @@ const LIMITS = {
 const IMAGES_PER_PRODUCT = 8;
 
 type Store = { id: string; merchantId: string };
+/** What another module writes back from its own sheet, after the products. */
+type Restorer = (
+  store: Store,
+  data: Buffer | undefined,
+  dryRun: boolean
+) => Promise<{ created: number; failed: string[] }>;
+type Request = { dryRun: boolean; restoreBundles: Restorer };
 
 const notACopy = () =>
   new HttpError(422, "RESTORE_NOT_A_COPY", "هذا الملف ليس نسخة كوديك: لا يحوي products.csv.");
@@ -135,7 +144,7 @@ async function couponsOpen(store: Store) {
 }
 
 /** ق-321 — after the products (which may already create some categories of their own). */
-async function restoreExtras(store: Store, copy: ZipReader, dryRun: boolean) {
+async function restoreExtras(store: Store, copy: ZipReader, { dryRun, restoreBundles }: Request) {
   const categories = await restoreCategories(store.id, await copy.read("categories.csv"), dryRun);
   const coupons = (await couponsOpen(store))
     ? await restoreCoupons(store.id, await copy.read("coupons.csv"), dryRun)
@@ -148,38 +157,42 @@ async function restoreExtras(store: Store, copy: ZipReader, dryRun: boolean) {
     },
     dryRun
   );
+  const bundles = await restoreBundles(store, await copy.read("bundles.csv"), dryRun);
   const settings = await restoreSettings(store, await copy.read("settings.json"), dryRun);
   const counts = dryRun
     ? {
         newCategories: categories.created,
         newCoupons: coupons.created,
         newCollections: collections.created,
+        newBundles: bundles.created,
       }
     : {
         createdCategories: categories.created,
         createdCoupons: coupons.created,
         createdCollections: collections.created,
+        createdBundles: bundles.created,
       };
   return {
     ...counts,
     couponsFailed: coupons.failed,
     collectionsFailed: collections.failed,
+    bundlesFailed: bundles.failed,
     settings: settings.sections,
     settingsRefused: settings.refused,
   };
 }
 
 /** `path`: the uploaded copy, on the disk. */
-export async function restoreStoreCopy(store: Store, path: string, dryRun: boolean) {
+export async function restoreStoreCopy(store: Store, path: string, request: Request) {
   const file = await openWorkFile(path, "read");
   try {
-    return await restoreFrom(store, await openZip(file, LIMITS), dryRun);
+    return await restoreFrom(store, await openZip(file, LIMITS), request);
   } finally {
     await file.close();
   }
 }
 
-async function restoreFrom(store: Store, copy: ZipReader, dryRun: boolean) {
+async function restoreFrom(store: Store, copy: ZipReader, request: Request) {
   const storeId = store.id;
   const products = await copy.read("products.csv");
   if (!products) throw notACopy();
@@ -187,24 +200,34 @@ async function restoreFrom(store: Store, copy: ZipReader, dryRun: boolean) {
   const known = await db.product.findMany({ where: { storeId }, select: { sku: true } });
   const missing = missingProducts(products, new Set(known.map((row) => row.sku)));
   const validation = missing.rows ? await validateProductsCsv(storeId, missing.csv) : null;
+  const sheets = {
+    details: await copy.read("product_details.csv"),
+    options: await copy.read("variant_details.csv"),
+    addons: await copy.read("product_addons.csv"),
+  };
+  const details = planDetails(sheets, validation?.groups ?? []);
   const pictures = await pictureFiles(copy);
   const preview = {
     newProducts: validation?.newProducts ?? 0,
     newVariants: validation?.newVariants ?? 0,
     skippedProducts: missing.skipped,
+    codesProducts: details.codesProducts,
+    detailsRefused: details.detailsRefused,
     errors: validation?.errors ?? [],
   };
-  if (dryRun) {
+  if (request.dryRun) {
     const bare = await galleriesToFill(storeId, pictures);
     const fromNew = Array.from(missing.skus).map((sku) => pictures.get(sku)?.length ?? 0);
     const images = [...bare.map((product) => product.files.length), ...fromNew].reduce(
       (sum, count) => sum + Math.min(count, IMAGES_PER_PRODUCT),
       0
     );
-    return { dryRun: true, ...preview, images, ...(await restoreExtras(store, copy, true)) };
+    return { dryRun: true, ...preview, images, ...(await restoreExtras(store, copy, request)) };
   }
   if (preview.errors.length) return { dryRun: false, ...preview, rejected: true as const };
-  const created = validation ? await commitProductsImport(storeId, validation) : null;
+  const created = validation
+    ? await commitProductsImport(storeId, validation, (tx) => writeDetails(tx, storeId, details))
+    : null;
   const images = await fillGalleries(storeId, copy, pictures);
   return {
     dryRun: false,
@@ -213,6 +236,7 @@ async function restoreFrom(store: Store, copy: ZipReader, dryRun: boolean) {
     createdVariants: created?.createdVariants ?? 0,
     imagesAdded: images.added,
     imagesFailed: images.failed,
-    ...(await restoreExtras(store, copy, false)),
+    brandsLeftOut: details.brandsLeftOut,
+    ...(await restoreExtras(store, copy, request)),
   };
 }

@@ -527,11 +527,14 @@ export async function validateProductsCsv(
 }
 
 /**
- * Commit path: ONE transaction, all-or-nothing. The caller must have verified
- * `validation.errors` is empty. The plan limit is asserted ONCE with the
- * new-products increment (decision §8.9) before any insert.
+ * Commit path: ONE transaction, all-or-nothing; the caller has seen `validation.errors` empty. The
+ * plan limit is asserted ONCE, for the new products, before any insert (§8.9); `alongside` is last.
  */
-export async function commitProductsImport(storeId: string, validation: ImportValidation) {
+export async function commitProductsImport(
+  storeId: string,
+  validation: ImportValidation,
+  alongside?: (tx: Prisma.TransactionClient) => Promise<void>
+) {
   return prisma.$transaction(
     async (tx) => {
       const store = await tx.store.findUnique({
@@ -553,8 +556,6 @@ export async function commitProductsImport(storeId: string, validation: ImportVa
         });
         categoryIds.set(node.key, created.id);
       }
-      let createdProducts = 0;
-      let createdVariants = 0;
       for (const group of validation.groups) {
         const first = group.rows[0]!;
         const leafKey = first.categorySegments
@@ -579,7 +580,6 @@ export async function commitProductsImport(storeId: string, validation: ImportVa
           },
           include: { variants: true },
         });
-        createdProducts += 1;
         const defaultVariant = product.variants.find((variant) => variant.isDefault)!;
         if (
           first.variantSku !== group.productSku ||
@@ -623,7 +623,6 @@ export async function commitProductsImport(storeId: string, validation: ImportVa
             },
           });
           position += 1;
-          createdVariants += 1;
           if (record.stockQuantity > 0)
             await tx.inventoryMovement.create({
               data: {
@@ -636,7 +635,8 @@ export async function commitProductsImport(storeId: string, validation: ImportVa
             });
         }
       }
-      return { createdProducts, createdVariants };
+      await alongside?.(tx);
+      return { createdProducts: validation.newProducts, createdVariants: validation.newVariants };
     },
     { timeout: 120_000, maxWait: 15_000 }
   );

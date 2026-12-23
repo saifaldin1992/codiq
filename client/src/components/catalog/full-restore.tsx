@@ -1,9 +1,9 @@
 /**
  * Ideas study ح-6 — «استعادة من نسخة»: the owner uploads the ZIP the full copy gave him, sees what
  * it would add (the server's dry run), and only then restores. Restore only adds what the store
- * is missing — products and their pictures, since ق-321 categories and coupons, since ق-429
- * collections — sets the store's settings and delivery rates back to the copy's, and never writes
- * orders, customers or the ledger.
+ * is missing — products with their details and pictures, categories, coupons, collections and
+ * bundles (ق-321، ق-429، ق-454) — sets the store's settings and delivery rates back to the copy's,
+ * and never writes orders, customers or the ledger.
  */
 import { useState } from "react";
 import { ArchiveRestore, LoaderCircle } from "lucide-react";
@@ -15,8 +15,12 @@ import { exchange } from "@/lib/net";
 
 type RowError = { row: number; column: string; message: string };
 type Extras = {
+  codesProducts?: string[];
+  detailsRefused?: string[];
+  brandsLeftOut?: string[];
   couponsFailed?: string[];
   collectionsFailed?: string[];
+  bundlesFailed?: string[];
   settings?: string[];
   settingsRefused?: string[];
 };
@@ -28,6 +32,7 @@ type Plan = Extras & {
   newCategories?: number;
   newCoupons?: number;
   newCollections?: number;
+  newBundles?: number;
   errors: RowError[];
 };
 type Done = Extras & {
@@ -37,6 +42,7 @@ type Done = Extras & {
   createdCategories?: number;
   createdCoupons?: number;
   createdCollections?: number;
+  createdBundles?: number;
 };
 
 const SETTING_NAMES: Record<string, string> = {
@@ -55,8 +61,26 @@ const hasWork = (plan: Plan) =>
     plan.newCategories,
     plan.newCoupons,
     plan.newCollections,
+    plan.newBundles,
     plan.settings?.length,
   ].some(Boolean);
+
+/** What does not come back as it was, a sentence for each kind, with the names. */
+function refusals(extras: Extras) {
+  const sentence = (text: string, names: string[] = []) =>
+    names.length ? [fill(text, { names: names.join(words.listSeparator) })] : [];
+  return [
+    ...sentence(words.restoreDetailsRefused, extras.detailsRefused),
+    ...sentence(words.restoreBrandsLeftOut, extras.brandsLeftOut),
+    ...sentence(
+      words.restoreSettingsRefused,
+      extras.settingsRefused?.map((name) => settingNames([name]))
+    ),
+    ...sentence(words.restoreFailedCoupons, extras.couponsFailed),
+    ...sentence(words.restoreFailedCollections, extras.collectionsFailed),
+    ...sentence(words.restoreFailedBundles, extras.bundlesFailed),
+  ];
+}
 
 /** ق-321: what restore does besides products — the counts, and the settings it sets or refuses. */
 function ExtrasLines({
@@ -74,25 +98,18 @@ function ExtrasLines({
       {extras.settings?.length ? (
         <p>{fill(settingsText, { settings: settingNames(extras.settings) })}</p>
       ) : null}
-      {extras.settingsRefused?.length ? (
-        <p className="text-codiq-danger-hover">
-          {fill(words.restoreSettingsRefused, { settings: settingNames(extras.settingsRefused) })}
-        </p>
-      ) : null}
-      {extras.couponsFailed?.length ? (
-        <p className="text-codiq-danger-hover">
-          {fill(words.restoreFailedCoupons, {
-            codes: extras.couponsFailed.join(words.listSeparator),
+      {extras.codesProducts?.length ? (
+        <p className="font-bold" data-testid="restore-codes">
+          {fill(words.restoreCodesProducts, {
+            names: extras.codesProducts.join(words.listSeparator),
           })}
         </p>
       ) : null}
-      {extras.collectionsFailed?.length ? (
-        <p className="text-codiq-danger-hover">
-          {fill(words.restoreFailedCollections, {
-            titles: extras.collectionsFailed.join(words.listSeparator),
-          })}
+      {refusals(extras).map((sentence) => (
+        <p key={sentence} className="text-codiq-danger-hover">
+          {sentence}
         </p>
-      ) : null}
+      ))}
     </>
   );
 }
@@ -151,6 +168,7 @@ function PlanLine({ plan }: { plan: Plan }) {
           categories: plan.newCategories ?? 0,
           coupons: plan.newCoupons ?? 0,
           collections: plan.newCollections ?? 0,
+          bundles: plan.newBundles ?? 0,
         })}
         settingsText={words.restoreSettings}
       />
@@ -170,6 +188,7 @@ function DoneLine({ done }: { done: Done }) {
           categories: done.createdCategories ?? 0,
           coupons: done.createdCoupons ?? 0,
           collections: done.createdCollections ?? 0,
+          bundles: done.createdBundles ?? 0,
         })}
         settingsText={words.restoreDoneSettings}
       />
@@ -263,7 +282,9 @@ export function FullRestorePanel({ storeSlug }: { storeSlug: string }) {
       </div>
       {plan ? <PlanLine plan={plan} /> : null}
       {done ? <DoneLine done={done} /> : null}
-      <Notice tone="danger" size="sm">{failure}</Notice>
+      <Notice tone="danger" size="sm">
+        {failure}
+      </Notice>
     </div>
   );
 }

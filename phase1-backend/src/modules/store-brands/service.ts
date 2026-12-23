@@ -7,11 +7,9 @@
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
+import { STORE_BRANDS_MAX } from "../../http/schemas/store-brands.schema.js";
 import { LIVE } from "../../services/soft-delete/constants.js";
 import { brandsNamedLike, brandView } from "../platform-brands/service.js";
-
-/** The brand chips on the storefront and the select in the editor are short lists. */
-const BRAND_LIMIT = 100;
 
 const brandNotFound = (): never => {
   throw new HttpError(404, "RESOURCE_NOT_FOUND", "العلامة غير موجودة في هذا المتجر.");
@@ -41,7 +39,7 @@ export async function storeBrands(storeId: string) {
       _count: { select: { products: { where: LIVE } } },
     },
     orderBy: [{ name: "asc" }, { id: "asc" }],
-    take: BRAND_LIMIT,
+    take: STORE_BRANDS_MAX,
   });
   const named = await brandsNamedLike(
     brands.filter((brand) => !brand.platformBrand).map((brand) => brand.name)
@@ -61,18 +59,18 @@ export async function storefrontBrands(storeId: string) {
     where: { storeId, products: { some: ON_SALE } },
     select: { id: true, name: true, _count: { select: { products: { where: ON_SALE } } } },
     orderBy: [{ name: "asc" }, { id: "asc" }],
-    take: BRAND_LIMIT,
+    take: STORE_BRANDS_MAX,
   });
   return brands.map(({ _count, ...brand }) => ({ ...brand, productCount: _count.products }));
 }
 
 export async function addStoreBrand(storeId: string, name: string) {
   const db = await dbForStoreWrite(storeId);
-  if ((await db.storeBrand.count({ where: { storeId } })) >= BRAND_LIMIT)
+  if ((await db.storeBrand.count({ where: { storeId } })) >= STORE_BRANDS_MAX)
     throw new HttpError(
       409,
       "STORE_BRAND_LIMIT",
-      `لمتجرك ${BRAND_LIMIT} علامة، وهو الحدّ. احذف علامة لا تستعملها أوّلاً.`
+      `لمتجرك ${STORE_BRANDS_MAX} علامة، وهو الحدّ. احذف علامة لا تستعملها أوّلاً.`
     );
   const brand = await db.storeBrand
     .create({ data: { storeId, name }, select: { id: true, name: true } })
