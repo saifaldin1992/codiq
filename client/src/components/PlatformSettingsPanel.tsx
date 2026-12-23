@@ -6,6 +6,7 @@
 import { RegistrationPolicy } from "@/components/RegistrationPolicy";
 import { PlatformLogoSection } from "@/components/PlatformLogoSection";
 import { EmailComplaintsSection } from "@/components/EmailComplaintsSection";
+import { UndeliveredMailSection } from "@/components/UndeliveredMailSection";
 import { useCallback, useEffect, useState } from "react";
 import { Globe2, Plug2, ServerCog, UserCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -110,6 +111,7 @@ export function PlatformSettingsPanel({ navigate }: { navigate: (path: string) =
     <div className="max-w-[860px] space-y-4">
       <RegistrationPolicySection navigate={navigate} />
       <PlatformLogoSection />
+      <UndeliveredMailSection />
       <EmailComplaintsSection />
       <ScheduledSection
         icon={Globe2}

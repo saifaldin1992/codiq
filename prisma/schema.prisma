@@ -1659,38 +1659,40 @@ model PlatformAuditEvent {
 }
 
 model NotificationOutbox {
-  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// PR-1: NULLABLE since migration 20260905090000. A password-reset mail belongs
   /// to an IDENTITY, not to a store — the platform owner has no store at all, and
   /// attributing a merchant's recovery mail to one of his stores would let that
   /// store's daily cap defer, to tomorrow, a link that expires in 45 minutes.
   /// `notification_outbox_store_scope` names the event types allowed to go
   /// storeless, so the loosening cannot spread by accident.
-  storeId       String?       @map("store_id") @db.Uuid
-  eventType     String        @map("event_type") @db.Text
-  orderId       String?       @map("order_id") @db.Uuid
-  productId     String?       @map("product_id") @db.Uuid
-  cartId        String?       @map("cart_id") @db.Uuid
-  recipientKind String        @map("recipient_kind") @db.Text
-  channel       String        @db.Text
-  recipient     String?       @db.Text
-  payload       Json          @default("{}") @db.JsonB
-  dedupeKey     String?       @map("dedupe_key") @db.Text
+  storeId        String?       @map("store_id") @db.Uuid
+  eventType      String        @map("event_type") @db.Text
+  orderId        String?       @map("order_id") @db.Uuid
+  productId      String?       @map("product_id") @db.Uuid
+  cartId         String?       @map("cart_id") @db.Uuid
+  recipientKind  String        @map("recipient_kind") @db.Text
+  channel        String        @db.Text
+  recipient      String?       @db.Text
+  payload        Json          @default("{}") @db.JsonB
+  dedupeKey      String?       @map("dedupe_key") @db.Text
   /// ق-249: a consumer that reads a v1 payload is never surprised by a v2 field that changed meaning.
-  eventVersion  Int           @default(1) @map("event_version")
-  status        String        @default("pending") @db.Text
-  attemptCount  Int           @default(0) @map("attempt_count")
-  nextAttemptAt DateTime      @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
-  claimToken    String?       @map("claim_token") @db.Text
-  claimedAt     DateTime?     @map("claimed_at") @db.Timestamptz(6)
-  lastOutcome   String?       @map("last_outcome") @db.Text
-  sentAt        DateTime?     @map("sent_at") @db.Timestamptz(6)
-  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
-  store         Store?        @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order         StoreOrder?   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product       Product?      @relation(fields: [productId], references: [id], onDelete: Cascade)
-  cart          ShoppingCart? @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  eventVersion   Int           @default(1) @map("event_version")
+  status         String        @default("pending") @db.Text
+  attemptCount   Int           @default(0) @map("attempt_count")
+  /// ق-427: a message is tried for a day from here; null until its first attempt.
+  firstAttemptAt DateTime?     @map("first_attempt_at") @db.Timestamptz(6)
+  nextAttemptAt  DateTime      @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  claimToken     String?       @map("claim_token") @db.Text
+  claimedAt      DateTime?     @map("claimed_at") @db.Timestamptz(6)
+  lastOutcome    String?       @map("last_outcome") @db.Text
+  sentAt         DateTime?     @map("sent_at") @db.Timestamptz(6)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store          Store?        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order          StoreOrder?   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        Product?      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cart           ShoppingCart? @relation(fields: [cartId], references: [id], onDelete: Cascade)
 
   // PG-3: the event type is a foreign key, so an unclassified notification
   // cannot be enqueued at all — adding one requires saying whether it is

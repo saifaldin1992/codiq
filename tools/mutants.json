@@ -484,5 +484,35 @@
     "suites": [
       "digital-codes:test"
     ]
+  },
+  {
+    "id": "mail-same-key",
+    "why": "a retried message arrives twice when the provider's answer was lost",
+    "file": "phase1-backend/src/notifications/outbox/batch.ts",
+    "find": "key: row.id,",
+    "replace": "key: crypto.randomUUID(),",
+    "suites": [
+      "mail:retry"
+    ]
+  },
+  {
+    "id": "mail-tried-a-day",
+    "why": "a message is given up minutes into an outage",
+    "file": "phase1-backend/src/notifications/outbox/attempts.ts",
+    "find": "OUTBOX_RETRY_WINDOW_MS = 24 * 60 * 60 * 1000",
+    "replace": "OUTBOX_RETRY_WINDOW_MS = 60 * 60 * 1000",
+    "suites": [
+      "mail:retry"
+    ]
+  },
+  {
+    "id": "mail-dead-link",
+    "why": "a mail whose link no longer opens is sent",
+    "file": "phase1-backend/src/notifications/outbox/batch.ts",
+    "find": "if (linkExpired(row, now))",
+    "replace": "if (!linkExpired(row, row.createdAt) && false)",
+    "suites": [
+      "mail:retry"
+    ]
   }
 ]

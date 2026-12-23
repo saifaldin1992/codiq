@@ -3,7 +3,6 @@
  * (review batch 5, ت-١); outbox-worker.ts re-exports what it always exported.
  */
 import crypto from "node:crypto";
-import type { Prisma } from "@prisma/client";
 import { type NotificationProvider, type ProviderResult } from "../notification-provider.js";
 import { prisma } from "../../db/prisma.js";
 import {
@@ -18,12 +17,9 @@ import {
   marketingSentToday,
   unsubscribeUrl,
 } from "../messaging-compliance.service.js";
+import { dayIsOver, failAttempt, giveUp, linkExpired, settle } from "./attempts.js";
 import { renderMessage, replyToFor, withStockForecast } from "./render.js";
 import type { NotificationOutbox } from "@prisma/client";
-
-export const OUTBOX_MAX_ATTEMPTS = 5;
-
-const OUTBOX_BASE_RETRY_SECONDS = 30;
 
 export const STALE_CLAIM_RECOVERY_MS = 5 * 60 * 1000;
 
@@ -37,46 +33,6 @@ export interface OutboxBatchResult {
   skipped: number;
   /** PG-3: held for the store's next daily window. Late, not lost. */
   deferred: number;
-}
-
-/** Ends this worker's hold on a row — only while the hold is still this worker's (ت-٢). */
-async function settle(
-  id: string,
-  claimToken: string,
-  data: Prisma.NotificationOutboxUpdateManyMutationInput
-) {
-  await prisma.notificationOutbox.updateMany({
-    where: { id, claimToken },
-    data: { ...data, claimToken: null, claimedAt: null },
-  });
-}
-
-/** A failed attempt: retried with backoff, dead-lettered once the attempts run out. */
-async function failAttempt(
-  row: { id: string; attemptCount: number },
-  claimToken: string,
-  now: Date,
-  result: OutboxBatchResult,
-  lastOutcome: string
-) {
-  const attemptCount = row.attemptCount + 1;
-  if (attemptCount >= OUTBOX_MAX_ATTEMPTS) {
-    await settle(row.id, claimToken, { status: "dead_letter", attemptCount, lastOutcome });
-    result.deadLettered += 1;
-    return;
-  }
-  const nextAttemptAt = new Date(now.valueOf() + retryDelaySeconds(attemptCount) * 1000);
-  await settle(row.id, claimToken, {
-    status: "retry_scheduled",
-    attemptCount,
-    nextAttemptAt,
-    lastOutcome,
-  });
-  result.retried += 1;
-}
-
-export function retryDelaySeconds(attemptCount: number): number {
-  return OUTBOX_BASE_RETRY_SECONDS * 2 ** Math.max(0, attemptCount - 1);
 }
 
 const EMPTY_RESULT: OutboxBatchResult = {
@@ -158,7 +114,8 @@ export async function processOutboxBatch(
       await processClaimedRow(row, claimToken, provider, now, result);
     } catch (error) {
       const name = error instanceof Error ? error.name : "error";
-      await failAttempt(row, claimToken, now, result, `render_failed:${name}`);
+      const lastOutcome = `render_failed:${name}`;
+      await failAttempt(row, claimToken, now, result, { outcome: lastOutcome });
     }
   }
   return result;
@@ -190,6 +147,9 @@ async function processClaimedRow(
     result.skipped += 1;
     return;
   }
+  if (linkExpired(row, now)) return giveUp(row, claimToken, result, { outcome: "link_expired" });
+  if (dayIsOver(row.firstAttemptAt, now))
+    return giveUp(row, claimToken, result, { outcome: row.lastOutcome ?? "stale_claim_recovered" });
   // ---------------------------------------------------- PG-3 compliance gate
   // Everything below runs BEFORE the provider is touched, so a message that
   // must not go out never reaches it.
@@ -370,7 +330,8 @@ async function processClaimedRow(
   // it is in flight. Every write after this carries the token for the same reason.
   const stillOurs = await prisma.notificationOutbox.updateMany({
     where: { id: row.id, claimToken, status: "processing" },
-    data: { claimedAt: new Date() },
+    // The day a message is tried for starts before the provider hears of it, not after it answers.
+    data: { claimedAt: new Date(), firstAttemptAt: row.firstAttemptAt ?? now },
   });
   if (stillOurs.count !== 1) return;
   let outcome: ProviderResult;
@@ -390,6 +351,7 @@ async function processClaimedRow(
             subject: message.subject,
             body: message.body,
             replyTo: await replyToFor(row),
+            key: row.id, // ق-427: one message, however many times it is tried
           });
   } catch (error) {
     outcome = {
@@ -415,5 +377,5 @@ async function processClaimedRow(
     return;
   }
 
-  await failAttempt(row, claimToken, now, result, outcome.outcome);
+  await failAttempt(row, claimToken, now, result, outcome);
 }

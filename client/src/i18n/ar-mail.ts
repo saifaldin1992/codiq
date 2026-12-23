@@ -1,0 +1,77 @@
+/**
+ * ق-165, ق-427 — the words of a message's journey: what it was about, and why it is late or never
+ * arrived. Read by the store's notification log and the owner's «رسائل لم تصل»; imported by them
+ * directly, so the entry bundle does not carry it. `pnpm outcome:vocabulary` holds every reason the
+ * worker writes to a line in `arMailReasons`.
+ */
+export const arMailEvents: Record<string, string> = {
+  "order.created": "طلب جديد",
+  "order.status_changed": "تغيير حالة طلب",
+  "order.courier_dispatched": "مندوبك في الطريق",
+  "order.digital_delivered": "مشتريات رقميّة جاهزة",
+  low_stock: "مخزون منخفض",
+  "cart.abandoned": "استرداد سلة متروكة",
+  "stock.back_in_stock": "منتج عاد للتوفّر",
+  "message.unread": "رسالة لم تُقرأ",
+  "platform_message.unread": "رسالة من فريق Codiq",
+  "merchant.daily_digest": "الملخّص اليوميّ",
+  "staff.invited": "دعوة موظّف",
+  "merchant_team.invited": "دعوة إلى الفريق الإداريّ",
+  "auth.password_reset": "استعادة كلمة السرّ",
+  "account.email_change": "تغيير بريد الدخول",
+  "account.security_notice": "تنبيه حماية الحساب",
+  "shopper.email_confirm": "تأكيد بريد متسوّق",
+  "trial.ending": "التجربة تنتهي",
+  "subscription.past_due": "اشتراك مستحقّ",
+  "subscription.suspended": "اشتراك متوقّف",
+  "subscription.renewal_terms": "سعر التجديد القادم",
+  "store.domain_failing": "سجلّ نطاق ناقص",
+  "store.domain_released": "انفصل نطاق متجر",
+  "maintenance.scheduled": "صيانة مجدولة",
+  "maintenance.ended": "انتهت الصيانة",
+  "maintenance.cancelled": "أُلغيت الصيانة",
+};
+
+/** `{value}` is what the worker wrote after the colon: a cap, or the provider's own code. */
+export const arMailReasons: Record<string, string> = {
+  daily_cap_deferred: "بلغ المتجر سقفه اليومي للرسائل ({value}) — تُرسل غدًا.",
+  store_daily_cap_deferred: "بلغ المتجر سقفه اليومي للرسائل ({value}) — تُرسل غدًا.",
+  recipient_daily_cap_deferred: "بلغ هذا المستلم سقفه اليومي ({value}) — تُرسل غدًا.",
+  // ق-207: the marketing channel's per-recipient ceiling is terminal, not a deferral.
+  recipient_daily_cap:
+    "بلغ هذا العنوان سقف الرسائل التسويقية اليومي ({value}) على المنصة — لم تُرسل.",
+  recipient_unsubscribed: "المستلم ألغى اشتراكه في الرسائل التسويقية.",
+  marketing_disabled_for_store: "الرسائل التسويقية معطّلة لهذا المتجر.",
+  marketing_without_store: "رسالة تسويقية بلا متجر، فلا يمكن إرفاق رابط إلغاء الاشتراك.",
+  missing_unsubscribe_link: "رسالة تسويقية بلا رابط إلغاء اشتراك، فلم تُرسل.",
+  no_provider_configured: "لا مزوّد بريد مهيّأ على المنصة — راجع مالك المنصة.",
+  no_recipient_address: "لا عنوان للمستلم.",
+  sms_not_configured: "لا مزوّد رسائل نصية مهيّأ على المنصة — راجع مالك المنصة.",
+  link_expired: "انتهت صلاحيّة رابطها قبل أن تُرسل؛ يطلب صاحبها رابطاً جديداً.",
+  provider_threw: "لم يُجب مزوّد البريد.",
+  render_failed: "تعذّر تجهيز الرسالة ({value}).",
+  http_failed: "رفضها مزوّد البريد ({value}).",
+  smtp_failed: "تعذّر الاتصال بخادم البريد ({value}).",
+  stale_claim_recovered: "توقّف العامل أثناء إرسالها.",
+  // Sent: the badge says it already.
+  http_accepted: "",
+  http_accepted_before: "",
+  smtp_accepted: "",
+};
+
+export const arMail = {
+  willRetry: "تُعاد المحاولة وحدها حتى تمضي ٢٤ ساعة.",
+  label: "رسائل لم تصل",
+  title: "ما لم يصل، ولماذا",
+  hint: "كلّ رسالة تُعاد محاولتها وحدها يوماً كاملاً، ولا تصل مرّتين. وما بقي بعد ذلك، أو رفضه المزوّد، يظهر هنا.",
+  resend: "أعد الإرسال",
+  resendAll: "أعد إرسال كلّ ما فشل هذا الأسبوع",
+  confirmAll: "تُرسل من جديد كلّ رسالة فشلت خلال ٧ أيّام ورابطها ما زال صالحاً. تتابع؟",
+  resent: "عادت {count} إلى الإرسال.",
+  resentMore: "عادت {count} إلى الإرسال، وبقي غيرها: اضغط مرّة أخرى.",
+  nothing: "لا رسالة تُعاد.",
+  empty: "وصل كلّ شيء.",
+  loadFailed: "تعذّر تحميل الرسائل.",
+  attempts: "{count} محاولة",
+  account: "حساب على المنصّة",
+};

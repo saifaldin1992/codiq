@@ -89,7 +89,7 @@
 | `merchants` | `Merchant` | 17 |  |  |  |
 | `notification_complaints` | `NotificationComplaint` | 7 | ✓ | `NotificationOutbox`، `Store` |  |
 | `notification_event_kinds` | `NotificationEventKind` | 4 |  |  | PG-3: whether a notification is marketing (needs consent and an unsubscribe path) or operational (about something the recipient already did themselves). |
-| `notification_outbox` | `NotificationOutbox` | 21 | ✓ | `NotificationEventKind`، `Product`، `ShoppingCart`، `Store`، `StoreOrder` |  |
+| `notification_outbox` | `NotificationOutbox` | 22 | ✓ | `NotificationEventKind`، `Product`، `ShoppingCart`، `Store`، `StoreOrder` |  |
 | `notification_settings` | `NotificationSettings` | 14 | ✓ | `Store` |  |
 | `notification_unsubscribes` | `NotificationUnsubscribe` | 5 | ✓ | `Store` | PG-3: suppression list for MARKETING mail only, scoped to one store. A shopper who mutes one store's reminders has said nothing about another store, and noth… |
 | `order_handover_codes` | `OrderHandoverCode` | 6 | ✓ | `StoreOrder` | Marketplace M6: four digits the shopper hands over; the store types them to mark the order delivered. |

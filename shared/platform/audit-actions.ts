@@ -69,5 +69,6 @@ const PLATFORM_AUDIT_ACTIONS = [
   "market_wheel_saved",
   "market_prize_saved",
   "market_win_decided",
+  "mail_resent", // ق-427
 ] as const;
 export type PlatformAuditAction = (typeof PLATFORM_AUDIT_ACTIONS)[number];

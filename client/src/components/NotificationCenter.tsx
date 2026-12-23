@@ -16,6 +16,8 @@ import { SectionLabel } from "@/components/ui/section-label";
 import type { LogRow, Preferences, SettingsView } from "./notification-center-types";
 import { SelectField, TextAreaField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { arMailEvents } from "@/i18n/ar-mail";
+import { mailReason } from "@/lib/mail-reason";
 
 /**
  * WA-1 (ق-131/ق-139): the three manual-WhatsApp occasions. The keys mirror the
@@ -39,71 +41,6 @@ const WHATSAPP_VARIABLES = [
   "{{المبلغ}}",
   "{{رابط_التتبع}}",
 ];
-
-const EVENT_LABELS: Record<string, string> = {
-  "order.created": "طلب جديد",
-  "order.status_changed": "تغيير حالة طلب",
-  low_stock: "مخزون منخفض",
-  "cart.abandoned": "استرداد سلة متروكة",
-  "order.courier_dispatched": "مندوبك في الطريق",
-};
-/**
- * ق-165 — the WHY behind a status the merchant can already see.
- *
- * The outbox worker writes a precise reason on every row — a daily cap, an
- * unsubscribe, a missing provider — and `lastOutcome` was declared in the type
- * above and rendered nowhere. So a merchant whose messages stopped saw the word
- * «إعادة محاولة» and no explanation, for a delay that lasts until tomorrow.
- *
- * Values carrying a number arrive as `key:number` (the cap that was hit).
- * A successful send returns null on purpose: the status badge already says it,
- * and repeating it as prose would bury the rows that need reading.
- */
-function outcomeReason(outcome: string | null): string | null {
-  if (!outcome) return null;
-  const separator = outcome.indexOf(":");
-  const key = separator === -1 ? outcome : outcome.slice(0, separator);
-  const value = separator === -1 ? "" : outcome.slice(separator + 1);
-  switch (key) {
-    case "daily_cap_deferred":
-    case "store_daily_cap_deferred":
-      return `بلغ المتجر سقفه اليومي للرسائل (${value}) — تُرسل غدًا.`;
-    case "recipient_daily_cap_deferred":
-      return `بلغ هذا المستلم سقفه اليومي (${value}) — تُرسل غدًا.`;
-    // ق-207: the marketing channel's per-recipient ceiling is terminal, not a deferral.
-    case "recipient_daily_cap":
-      return `بلغ هذا العنوان سقف الرسائل التسويقية اليومي (${value}) على المنصة — لم تُرسل.`;
-    case "recipient_unsubscribed":
-      return "المستلم ألغى اشتراكه في الرسائل التسويقية.";
-    case "marketing_disabled_for_store":
-      return "الرسائل التسويقية معطّلة لهذا المتجر.";
-    case "marketing_without_store":
-      return "رسالة تسويقية بلا متجر، فلا يمكن إرفاق رابط إلغاء الاشتراك.";
-    case "missing_unsubscribe_link":
-      return "رسالة تسويقية بلا رابط إلغاء اشتراك، فلم تُرسل.";
-    case "no_provider_configured":
-      return "لا مزوّد بريد مهيّأ على المنصة — راجع مالك المنصة.";
-    case "no_recipient_address":
-      return "لا عنوان للمستلم.";
-    case "provider_threw":
-      return "رفض مزوّد البريد الرسالة، وتُعاد المحاولة.";
-    // These two carry the provider's own code after the colon — it is what a
-    // support ticket needs, so it is shown rather than smoothed away.
-    case "http_failed":
-      return `تعذّر الإرسال عبر مزوّد البريد (${value}) وتُعاد المحاولة.`;
-    case "smtp_failed":
-      return `تعذّر الاتصال بخادم البريد (${value}) وتُعاد المحاولة.`;
-    case "sms_not_configured":
-      return "لا مزوّد رسائل نصية مهيّأ على المنصة — راجع مالك المنصة.";
-    case "stale_claim_recovered":
-      return "استُعيدت بعد توقّف العامل، وتُعاد المحاولة.";
-    case "http_accepted":
-    case "smtp_accepted":
-      return null;
-    default:
-      return null;
-  }
-}
 
 const STATUS_LABELS: Record<string, { label: string; className: string }> = {
   pending: { label: "بالانتظار", className: "bg-codiq-accent-soft text-codiq-accent-hover" },
@@ -426,7 +363,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
               >
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-codiq-text">
-                    {EVENT_LABELS[row.eventType] ?? row.eventType}
+                    {arMailEvents[row.eventType] ?? row.eventType}
                     {row.summary.orderNumber ? (
                       <span className="mr-2 text-xs font-semibold text-codiq-accent" dir="ltr">
                         {row.summary.orderNumber}
@@ -446,12 +383,12 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                     ) : null}{" "}
                     · {dateTime.format(new Date(row.createdAt))}
                   </p>
-                  {outcomeReason(row.lastOutcome) ? (
+                  {mailReason(row.lastOutcome, row.status) ? (
                     <p
                       data-testid="notif-reason"
                       className="mt-1 text-[11px] leading-5 text-codiq-text-muted"
                     >
-                      {outcomeReason(row.lastOutcome)}
+                      {mailReason(row.lastOutcome, row.status)}
                     </p>
                   ) : null}
                 </div>

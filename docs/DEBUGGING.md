@@ -95,6 +95,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/platform-customers` | — |
 | `modules/platform-landing` | `pnpm platform-landing:test` |
 | `modules/platform-legal` | — |
+| `modules/platform-mail` | — |
 | `modules/platform-modules` | `pnpm events:test` |
 | `modules/platform-status` | — |
 | `modules/product-bundles` | `pnpm bundles:test` |
@@ -113,7 +114,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-roles` | — |
 | `modules/store-webhooks` | `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm http:mail:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
@@ -130,7 +131,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 
-## ٥. فهرس رموز الأخطاء (570)
+## ٥. فهرس رموز الأخطاء (573)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -438,6 +439,9 @@ pnpm market:cart                               # اختبار واحد
 | `LEGAL_VERSION_CONFLICT` | 409 | حُفظت نسخة أحدث للتوّ، أعد التحميل | modules/platform-legal/service.ts |
 | `LEGAL_VERSION_NOT_FOUND` | 404 | هذه النسخة غير موجودة | modules/platform-legal/service.ts |
 | `LOYALTY_DISABLED` | 422 | برنامج النقاط غير مفعّل في هذا المتجر. | services/loyalty.service.ts |
+| `MAIL_NOT_FAILED` | 409 | هذه الرسالة أُرسلت أو تنتظر الإرسال. | modules/platform-mail/service.ts |
+| `MAIL_NOT_FOUND` | 404 | الرسالة غير موجودة. | modules/platform-mail/service.ts |
+| `MAIL_NOT_RESENDABLE` | 409 | لا تُعاد هذه الرسالة: انتهت صلاحيّة رابطها، أو لم يعد لها عنوان. | modules/platform-mail/service.ts |
 | `MAINTENANCE_WINDOW_NOT_FOUND` | 404 | لا نافذة بهذا المعرّف في هذا المتجر. | services/maintenance.service.ts |
 | `MAINTENANCE_WINDOW_NOT_LIVE` | 409 | هذه النافذة انتهت أو أُلغيت من قبل. | services/maintenance.service.ts |
 | `MAINTENANCE_WINDOW_PLATFORM_OWNED` | 403 | هذه النافذة من المنصّة — تواصل مع الدعم لرفعها. | services/maintenance.service.ts |

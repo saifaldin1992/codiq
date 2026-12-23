@@ -57,4 +57,5 @@ export const arPlatformAudit: Record<PlatformAuditAction, string> = {
   market_wheel_saved: "حُفظت عجلة الجوائز",
   market_prize_saved: "حُفظت جائزة في العجلة",
   market_win_decided: "حُسم أمر جائزة فائز",
+  mail_resent: "أُعيد إرسال رسائل لم تصل",
 };

@@ -14,7 +14,7 @@ import { prisma } from "../src/db/prisma.js";
 import { createApp } from "../src/http/app.js";
 import { enqueueOrderCreated } from "../src/notifications/notification-outbox.service.js";
 import {
-  OUTBOX_MAX_ATTEMPTS,
+  OUTBOX_RETRY_WINDOW_MS,
   processOutboxBatch,
   retryDelaySeconds,
   STALE_CLAIM_RECOVERY_MS,
@@ -551,7 +551,7 @@ try {
   });
   assert.equal(dueBatch.sent, 1, "the retry succeeds once due");
 
-  // Dead letter after OUTBOX_MAX_ATTEMPTS.
+  // ق-427: a dead letter once its day is over (the day itself: mail-retry.integration.mjs).
   const doomedRow = await prisma.notificationOutbox.create({
     data: {
       storeId: storeA.id,
@@ -570,15 +570,13 @@ try {
     },
   });
   fake.failAlways = true;
-  let cursorNow = Date.now();
-  for (let i = 0; i < OUTBOX_MAX_ATTEMPTS; i += 1) {
-    await processOutboxBatch(fake, { batchSize: 10, now: new Date(cursorNow) });
-    cursorNow += retryDelaySeconds(i + 1) * 1000 + 1000;
-  }
+  const firstTry = Date.now();
+  for (const passed of [0, OUTBOX_RETRY_WINDOW_MS - 60_000])
+    await processOutboxBatch(fake, { batchSize: 10, now: new Date(firstTry + passed) });
   fake.failAlways = false;
   const doomed = await prisma.notificationOutbox.findUnique({ where: { id: doomedRow.id } });
   assert.equal(doomed?.status, "dead_letter");
-  assert.equal(doomed?.attemptCount, OUTBOX_MAX_ATTEMPTS);
+  assert.equal(doomed?.attemptCount, 2);
 
   // Two concurrent workers never send the same row twice.
   await prisma.notificationOutbox.createMany({

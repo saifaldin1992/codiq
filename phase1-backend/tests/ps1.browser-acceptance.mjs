@@ -135,6 +135,31 @@ try {
   await ownerPage.getByRole("button", { name: "تسجيل الدخول" }).click();
   await ownerPage.waitForURL("**/platform/dashboard**");
 
+  // ق-427: a message that never arrived is on the owner's settings screen, with its way back.
+  await prisma.notificationOutbox.deleteMany();
+  const lost = await prisma.notificationOutbox.create({
+    data: {
+      eventType: "auth.password_reset",
+      recipientKind: "merchant",
+      channel: "email",
+      recipient: `${runId}.lost@example.com`,
+      status: "dead_letter",
+      attemptCount: 3,
+      lastOutcome: "http_failed:422:validation_error",
+    },
+  });
+  await ownerPage.goto(`${base}/platform/dashboard/platform-settings`);
+  const lostRow = ownerPage.getByTestId(`failed-mail-${lost.id}`);
+  await lostRow.getByText("استعادة كلمة السرّ").waitFor();
+  await lostRow.getByText("رفضها مزوّد البريد (422:validation_error).").waitFor();
+  await ownerPage
+    .getByTestId("undelivered-mail")
+    .screenshot({ path: `${artifactsDir}/ps1-undelivered-mail.png` });
+  await lostRow.getByRole("button", { name: "أعد الإرسال" }).click();
+  await ownerPage.getByText("وصل كلّ شيء.").waitFor();
+  const requeued = await prisma.notificationOutbox.findUniqueOrThrow({ where: { id: lost.id } });
+  assert.notEqual(requeued.status, "dead_letter", "ق-427: the button puts it back in the queue");
+
   await ownerPage.goto(`${base}/platform/dashboard/platform-staff`);
   await ownerPage.getByTestId("platform-team-create-email").fill(staffEmail);
   await ownerPage.getByTestId("platform-team-create-name").fill("محاسب القبول");

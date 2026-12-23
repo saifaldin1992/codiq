@@ -63,6 +63,7 @@ const PLATFORM_AUDIT_ENTITY_TYPES = [
   // ق-424: the market's content (banners, help, brands …), and its prize wheel.
   "market_content",
   "market_wheel",
+  "mail", // ق-427
 ] as const;
 type PlatformAuditEntityType = (typeof PLATFORM_AUDIT_ENTITY_TYPES)[number];
 

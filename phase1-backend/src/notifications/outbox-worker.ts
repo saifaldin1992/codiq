@@ -10,10 +10,6 @@
  * This file re-exports exactly what it exported before, so no importer changes.
  */
 export { renderMessage } from "./outbox/render.js";
-export {
-  OUTBOX_MAX_ATTEMPTS,
-  STALE_CLAIM_RECOVERY_MS,
-  retryDelaySeconds,
-  processOutboxBatch,
-} from "./outbox/batch.js";
+export { OUTBOX_RETRY_WINDOW_MS, retryDelaySeconds } from "./outbox/attempts.js";
+export { STALE_CLAIM_RECOVERY_MS, processOutboxBatch } from "./outbox/batch.js";
 export { startOutboxWorker } from "./outbox/loop.js";

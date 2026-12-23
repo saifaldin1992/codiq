@@ -22,6 +22,12 @@
       "reason": "Ordered by (sku, id), and `products_store_sku_live_key` is UNIQUE on (store_id, sku) WHERE deleted_at IS NULL — the same LIVE predicate this list carries. A unique key means sku already identifies the row, so the id tiebreaker can never break a tie and an index carrying it would be dead weight. Measured 0.116 ms on 40,000 live products in one store."
     },
     {
+      "key": "modules/platform-mail/service.ts#failedMail",
+      "model": "NotificationOutbox",
+      "column": "created_at",
+      "index": "notification_outbox_failed_idx"
+    },
+    {
       "key": "http/routes/orders.ts#sendOrdersForStore",
       "model": "StoreOrder",
       "column": "order_number",

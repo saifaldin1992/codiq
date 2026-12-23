@@ -19,6 +19,11 @@ export interface EmailMessage {
    * every recipient; the outbox worker decides per row. See `supportReplyTo`.
    */
   replyTo?: string;
+  /**
+   * ق-427 — names the message, the same on every attempt: a provider that already took it answers
+   * without sending it again, however the first answer was lost.
+   */
+  key?: string;
 }
 
 export interface SmsMessage {
@@ -30,6 +35,8 @@ export interface ProviderResult {
   ok: boolean;
   /** Short, secret-free summary stored in notification_outbox.last_outcome. */
   outcome: string;
+  /** The provider refused the message itself (an address that does not exist): no retry helps. */
+  final?: boolean;
 }
 
 export interface NotificationProvider {
@@ -176,6 +183,7 @@ export class HttpEmailProvider implements NotificationProvider {
         headers: {
           authorization: `Bearer ${this.settings.apiKey}`,
           "content-type": "application/json",
+          ...(message.key ? { "idempotency-key": message.key } : {}),
         },
         // `reply_to` is omitted entirely when absent — Resend rejects a null.
         body: JSON.stringify({
@@ -188,9 +196,8 @@ export class HttpEmailProvider implements NotificationProvider {
         signal: AbortSignal.timeout(20_000),
       });
       if (response.ok) return { ok: true, outcome: "http_accepted" };
-      // A 4xx is a permanent problem (bad key, unverified sender) and a 5xx is
-      // transient; both are named the same way here because the outbox ladder
-      // already distinguishes them by how many times they recur.
+      // 422 is about this message; everything else — a key, our own sender address, a quota, a
+      // server — is about the channel, and is retried until somebody mends it.
       const name = await response
         .json()
         .then((body: unknown) => {
@@ -198,7 +205,12 @@ export class HttpEmailProvider implements NotificationProvider {
           return typeof named?.name === "string" ? named.name : "error";
         })
         .catch(() => "unreadable_body");
-      return { ok: false, outcome: `http_failed:${response.status}:${name}` };
+      // The key was used, with a body that has moved since (a forecast, a link): it went out then.
+      if (response.status === 409 && name === "invalid_idempotent_request")
+        return { ok: true, outcome: "http_accepted_before" };
+      const outcome = `http_failed:${response.status}:${name}`;
+      const final = response.status === 422 && name !== "invalid_from_address";
+      return { ok: false, outcome, ...(final ? { final } : {}) };
     } catch (error) {
       const code = error instanceof Error ? error.name : "HTTP_ERROR";
       return { ok: false, outcome: `http_failed:${code}` };
@@ -334,14 +346,20 @@ export class SmtpEmailProvider implements NotificationProvider {
         subject: message.subject,
         text: message.body,
         ...(message.replyTo ? { replyTo: message.replyTo } : {}),
+        // SMTP itself has no such key: an inbox knows a repeat by its Message-ID.
+        ...(message.key
+          ? {
+              messageId: `<${message.key}@codiq>`,
+              headers: { "Resend-Idempotency-Key": message.key },
+            }
+          : {}),
       });
       return { ok: true, outcome: "smtp_accepted" };
     } catch (error) {
-      const code =
-        error instanceof Error && "code" in error
-          ? String((error as { code?: unknown }).code)
-          : "SMTP_ERROR";
-      return { ok: false, outcome: `smtp_failed:${code}` };
+      const { code, responseCode } = (error ?? {}) as { code?: unknown; responseCode?: unknown };
+      const refused = code === "EENVELOPE" && Number(responseCode) >= 500;
+      const outcome = `smtp_failed:${code ? String(code) : "SMTP_ERROR"}`;
+      return { ok: false, outcome, ...(refused ? { final: true } : {}) };
     }
   }
 

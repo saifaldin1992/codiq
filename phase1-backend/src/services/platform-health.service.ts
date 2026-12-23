@@ -64,7 +64,7 @@ import type { NotificationProvider } from "../notifications/notification-provide
 import { supportReplyTo } from "../notifications/notification-provider.js";
 
 /** Mirrored by the CHECK constraint on `platform_health_alerts.kind`. */
-type HealthAlertKind = "outbox_dead_letters" | "outbox_stalled";
+type HealthAlertKind = "outbox_dead_letters" | "outbox_stalled" | "outbox_failing";
 
 /**
  * Five minutes. Short enough that a stalled queue is caught inside one delivery
@@ -83,6 +83,12 @@ const STALLED_AFTER_MS = 15 * 60 * 1000;
 /** Dead letters are counted over a day, so one bad hour does not alert forever. */
 const DEAD_LETTER_WINDOW_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * ق-427: a message is tried for a day, so waiting for one to give up is hearing of an outage a day
+ * late. Five refusals in a row take about eight minutes.
+ */
+const FAILING_AFTER_ATTEMPTS = 5;
+
 interface HealthCheck {
   kind: HealthAlertKind;
   failing: boolean;
@@ -91,7 +97,7 @@ interface HealthCheck {
 }
 
 export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
-  const [deadLetters, stalled] = await Promise.all([
+  const [deadLetters, stalled, failing] = await Promise.all([
     prisma.notificationOutbox.count({
       where: {
         status: "dead_letter",
@@ -104,18 +110,26 @@ export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
         nextAttemptAt: { lt: new Date(now.valueOf() - STALLED_AFTER_MS) },
       },
     }),
+    prisma.notificationOutbox.count({
+      where: { status: "retry_scheduled", attemptCount: { gte: FAILING_AFTER_ATTEMPTS } },
+    }),
   ]);
 
   return [
     {
       kind: "outbox_dead_letters",
       failing: deadLetters > 0,
-      detail: `${deadLetters} رسالة استسلمت نهائياً خلال آخر ٢٤ ساعة. كلّ واحدة منها شخصٌ لم تصله رسالته — تأكيد طلب، أو رابط استعادة كلمة سرّ. افحص notification_outbox حيث status = 'dead_letter' واقرأ عمود last_outcome: هو يسمّي سبب الرفض.`,
+      detail: `${deadLetters} رسالة استسلمت نهائياً خلال آخر ٢٤ ساعة. كلّ واحدة منها شخصٌ لم تصله رسالته — تأكيد طلب، أو رابط استعادة كلمة سرّ. سببها وزرّ «أعد الإرسال» في إعدادات المنصّة ← «رسائل لم تصل». وفي قاعدة البيانات: notification_outbox حيث status = 'dead_letter' واقرأ عمود last_outcome: هو يسمّي سبب الرفض.`,
     },
     {
       kind: "outbox_stalled",
       failing: stalled > 0,
       detail: `${stalled} رسالة تجاوز موعد إرسالها بأكثر من ١٥ دقيقة. حلقة الإرسال تعمل كلّ خمس ثوانٍ، فتأخّرٌ بهذا الحجم يعني أنّها متوقّفة أو تفشل في كلّ مرور. افحص سجلّ العامل بحثاً عن job.failed للمهمّة outbox.`,
+    },
+    {
+      kind: "outbox_failing",
+      failing: failing > 0,
+      detail: `${failing} رسالة يرفضها مزوّد البريد منذ دقائق، وتُعاد محاولتها يوماً كاملاً ولا تضيع. السبب عند المزوّد غالباً (مفتاح، نطاق، حصّة، أو توقّف): افتح لوحته. وحين يعود تُرسل وحدها خلال ربع ساعة تقريباً.`,
     },
   ];
 }
@@ -225,4 +239,5 @@ export async function runHealthWatch(
 const ALERT_TITLES: Record<HealthAlertKind, string> = {
   outbox_dead_letters: "رسائل استسلمت نهائياً",
   outbox_stalled: "طابور الرسائل متوقّف",
+  outbox_failing: "مزوّد البريد يرفض الرسائل",
 };

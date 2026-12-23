@@ -20,7 +20,7 @@
  * WHAT THIS ASSERTS
  * ============================================================================
  *
- * Every literal outcome the server can write must be a case the client
+ * Every literal outcome the server can write must be a line the client
  * translates. It fails on the NEXT outcome added to the worker without a
  * matching Arabic sentence — which is the moment the vocabulary would start
  * drifting again, not a day later when a merchant asks why.
@@ -74,19 +74,18 @@ assert.ok(
 );
 
 // ── what the client can say ──────────────────────────────────────────────────
-const centre = readFileSync(
-  path.join(repoRoot, "client/src/components/NotificationCenter.tsx"),
-  "utf8"
-);
-const start = centre.indexOf("function outcomeReason(");
+const words = readFileSync(path.join(repoRoot, "client/src/i18n/ar-mail.ts"), "utf8");
+const start = words.indexOf("export const arMailReasons");
 assert.notEqual(
   start,
   -1,
-  "NotificationCenter must keep `outcomeReason` — if it was renamed, rename it here too"
+  "ar-mail.ts must keep `arMailReasons` — if it was renamed, rename it here"
 );
-const translator = centre.slice(start, centre.indexOf("\n}\n", start));
 const translated = new Set(
-  Array.from(translator.matchAll(/case "([a-z0-9_]+)":/g), (match) => match[1])
+  Array.from(
+    words.slice(start, words.indexOf("\n};\n", start)).matchAll(/^ {2}([a-z0-9_]+):/gm),
+    (match) => match[1]
+  )
 );
 
 // ── they must agree ──────────────────────────────────────────────────────────
@@ -96,9 +95,9 @@ assert.deepEqual(
   untranslated,
   [],
   `الخادم يكتب أسباباً لا تعرفها الواجهة: ${untranslated.join(", ")}\n\n` +
-    `Each of these can appear on a merchant's notification row. Without a case in \`outcomeReason\` he sees a status ` +
+    `Each of these can appear on a merchant's notification row. Without a line in \`arMailReasons\` he sees a status ` +
     `badge and no reason — which for a deferral means a full day of silence he cannot explain. Add the Arabic ` +
-    `sentence beside the others, or return null deliberately if the status badge already says everything.`
+    `sentence beside the others, or an empty one if the status badge already says everything.`
 );
 
 console.log(
