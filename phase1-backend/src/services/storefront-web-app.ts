@@ -6,10 +6,8 @@
  */
 import { prisma } from "../db/prisma.js";
 import { logoUrl } from "./storefront-config.service.js";
+import { STORE_ACCENT } from "../../../shared/storefront/theme.js";
 import type { PublicStoreTheme } from "./storefront-theme.js";
-
-/** The platform's blue — what a store that never chose a colour is drawn in. */
-const DEFAULT_ACCENT = "#1E6FDB";
 
 const XML_ESCAPES: Record<string, string> = {
   "&": "&amp;",
@@ -40,7 +38,7 @@ export async function storeAppFace(storeId: string): Promise<ManifestSource> {
 
 export function storeWebManifest(slug: string, config: ManifestSource) {
   const home = `/store/${encodeURIComponent(slug)}`;
-  const accent = config.theme?.accent ?? DEFAULT_ACCENT;
+  const accent = config.theme?.accent ?? STORE_ACCENT;
   const logo = config.logoUrl ? [{ src: config.logoUrl, sizes: "any", purpose: "any" }] : [];
   return {
     name: config.name,
@@ -60,7 +58,7 @@ export function storeWebManifest(slug: string, config: ManifestSource) {
 }
 
 export function storeIconSvg(config: Pick<ManifestSource, "name" | "theme">): string {
-  const accent = config.theme?.accent ?? DEFAULT_ACCENT;
+  const accent = config.theme?.accent ?? STORE_ACCENT;
   const letter = escapeXml(Array.from(config.name.trim())[0] ?? "?");
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">` +

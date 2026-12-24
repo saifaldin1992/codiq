@@ -7,7 +7,8 @@
  *   3. Night is derived, not copied: a pale tint by day is a deep tint by night.
  *   4. A malformed colour gives nothing to draw.
  *   5. Every ready look names a colour the rule accepts and a font the list knows.
- *   6. The platform's accent named here is the one the stylesheet draws.
+ *   6. The colour of a store that chose none is the one its stylesheet draws, and it is the
+ *      stores' own (ق-482): the platform's stylesheet is not read for it.
  *
  * Run: pnpm store-theme:unit
  */
@@ -15,7 +16,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const theme = await import("../../shared/storefront/theme.ts");
 const { storePalette, contrastWithWhite, STORE_THEME_PRESETS, STORE_FONTS } = theme;
-const { HEX_COLOUR, PLATFORM_ACCENT } = theme;
+const { HEX_COLOUR, STORE_ACCENT } = theme;
 
 const hue = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -64,8 +65,8 @@ for (const preset of STORE_THEME_PRESETS) {
   if (preset.accent !== null) assert.ok(storePalette(preset.accent), preset.key);
 }
 
-// 6. the platform's accent, as the stylesheet has it
-const css = readFileSync(new URL("../../client/src/index.css", import.meta.url), "utf8");
-assert.equal(css.match(/--codiq-accent:\s*(#[0-9a-f]{6});/i)?.[1].toLowerCase(), PLATFORM_ACCENT);
+// 6. the store's own colour, as the stores' stylesheet has it
+const css = readFileSync(new URL("../../client/src/theme-store.css", import.meta.url), "utf8");
+assert.equal(css.match(/--codiq-accent:\s*(#[0-9a-f]{6});/i)?.[1].toLowerCase(), STORE_ACCENT);
 
 console.log(JSON.stringify({ suite: "store-theme-unit", status: "passed" }));

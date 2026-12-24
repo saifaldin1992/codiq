@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
 
 /**
- * The storefront speaks the platform's tokens — the owner's instruction is
- * Codiq's identity with the reference's arrangement. Aliased once here so
- * every storefront component can keep saying `--storefront-*`.
+ * The storefront speaks the same roles as the platform, with the stores' own values
+ * (theme-store.css, ق-482). Aliased once here so every storefront component can keep
+ * saying `--storefront-*`.
  */
 export const storefrontVariables = {
   "--storefront-canvas": "var(--codiq-canvas)",

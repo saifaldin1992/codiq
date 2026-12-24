@@ -4,8 +4,12 @@
  *   1. every day colour token has a night twin, except the brand mark and the scrim;
  *   2. every text/background pair the screens rely on clears its WCAG floor at night;
  *   3. surfaces really are dark and ink really is light (the rule turned them over);
- *   4. client/src/theme-night.css is exactly what the rule gives today;
- *   5. every text/background pair the CODE writes clears its floor by day and at night (ق-370).
+ *   4. the night file is exactly what the rule gives today;
+ *   5. every text/background pair the CODE writes clears its floor by day and at night (ق-370);
+ *   6. the stores have a value of their own for every role of the platform's (ق-482), so none
+ *      reaches a store page from index.css — except Codiq's mark, which is Codiq's everywhere.
+ *
+ * 1 to 5 hold for both palettes: the platform's and the stores'.
  *
  * Run: pnpm night:test
  */
@@ -16,6 +20,7 @@ import ts from "typescript";
 import {
   KEEP,
   PAIRS,
+  PALETTES,
   contrast,
   dayPalette,
   nightCss,
@@ -23,38 +28,50 @@ import {
   oklchToRgb,
 } from "../../tools/night-palette.mjs";
 
-const css = readFileSync("client/src/index.css", "utf8");
-const day = dayPalette(css);
-const night = nightPalette(day);
+const blockOf = ({ from, day }) =>
+  (day.exec(readFileSync(from, "utf8"))?.[1] ?? "").replace(/\/\*[\s\S]*?\*\//g, "");
+const namesIn = (palette) => [...blockOf(palette).matchAll(/(--[a-z0-9-]+):/g)].map(([, n]) => n);
 
-const rootNames = [
-  ...(/:root\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "").matchAll(/(--codiq-[a-z-]+):\s*#/g),
-].map((match) => match[1]);
-const kept = [...KEEP];
-for (const name of rootNames) {
-  if (kept.includes(name)) assert.ok(!night.has(name), `${name} is never re-coloured at night`);
-  else assert.ok(night.has(name), `${name} has a night colour`);
-}
-
-const rgb = (name) => oklchToRgb(night.get(name).lch);
-for (const [fg, backgrounds, floor] of PAIRS)
-  for (const bg of backgrounds) {
-    const ratio = contrast(rgb(fg), rgb(bg));
-    assert.ok(ratio >= floor, `${fg} on ${bg} at night: ${ratio.toFixed(2)} < ${floor}`);
+const drawn = PALETTES.map((palette) => {
+  const day = dayPalette(palette);
+  const night = nightPalette(day);
+  assert.ok(day.size > 40, `${palette.from}: the day palette was read`);
+  const hexes = [...blockOf(palette).matchAll(/(--codiq-[a-z-]+):\s*#/g)].map(([, name]) => name);
+  for (const name of hexes) {
+    if (KEEP.has(name)) assert.ok(!night.has(name), `${name} is never re-coloured at night`);
+    else assert.ok(night.has(name), `${name} has a night colour`);
   }
 
-const L = (name) => night.get(name).lch[0];
-assert.ok(L("--codiq-surface") < 0.3 && L("--codiq-canvas") < 0.3, "night surfaces are dark");
-assert.ok(L("--codiq-text") > 0.8, "night ink is light");
-assert.ok(
-  Math.abs(night.get("--codiq-accent").lch[2] - day.get("--codiq-accent").lch[2]) < 1,
-  "the hue is kept: the accent is still the brand blue"
-);
+  const rgb = (name) => oklchToRgb(night.get(name).lch);
+  for (const [fg, backgrounds, floor] of PAIRS)
+    for (const bg of backgrounds) {
+      const ratio = contrast(rgb(fg), rgb(bg));
+      assert.ok(ratio >= floor, `${fg} on ${bg} at night: ${ratio.toFixed(2)} < ${floor}`);
+    }
 
-assert.equal(
-  readFileSync("client/src/theme-night.css", "utf8"),
-  nightCss(css),
-  "theme-night.css is stale — run node tools/night-palette.mjs"
+  const L = (name) => night.get(name).lch[0];
+  assert.ok(L("--codiq-surface") < 0.3 && L("--codiq-canvas") < 0.3, "night surfaces are dark");
+  assert.ok(L("--codiq-text") > 0.8, "night ink is light");
+  assert.ok(
+    Math.abs(night.get("--codiq-accent").lch[2] - day.get("--codiq-accent").lch[2]) < 1,
+    "the hue is kept: the accent is still the same colour"
+  );
+  assert.equal(
+    readFileSync(palette.out, "utf8"),
+    nightCss(palette),
+    `${palette.out} is stale — run node tools/night-palette.mjs`
+  );
+  return { from: palette.from, day, night };
+});
+const [{ day }] = drawn;
+
+// 6. ق-482: a role the stores do not own would follow Codiq's colours.
+const MARK = ["coin", "ink", "spark", "well"].map((part) => `--codiq-brand-${part}`);
+const [platforms, stores] = PALETTES.map(namesIn);
+assert.deepEqual(
+  platforms.filter((name) => !stores.includes(name)).sort(),
+  [...MARK].sort(),
+  "a role of index.css has no line in theme-store.css"
 );
 
 // 5. ق-370: what the screens actually pair. A class string that sets both a text colour (a role, or
@@ -123,19 +140,18 @@ for (const file of tsx.filter(Boolean)) {
     }
   }
 }
-const colourOf = (palette, name) => oklchToRgb((palette.get(name) ?? day.get(name)).lch);
 const weak = [];
 for (const [key, where] of screenPairs) {
   const [fg, , bg] = key.split(" ");
   const floor = SHAPES.has(fg.slice(11)) ? 3 : 4.5;
-  for (const [when, palette] of [
-    ["day", day],
-    ["night", night],
-  ]) {
-    const text = fg === "text-white" ? WHITE : colourOf(palette, `--codiq-${fg.slice(11)}`);
-    const ratio = contrast(text, colourOf(palette, roleOf(bg)));
-    if (ratio < floor) weak.push(`${when}: ${key} ${ratio.toFixed(2)} < ${floor} (${where[0]})`);
-  }
+  for (const palette of drawn)
+    for (const when of ["day", "night"]) {
+      const colourOf = (name) => oklchToRgb((palette[when].get(name) ?? palette.day.get(name)).lch);
+      const text = fg === "text-white" ? WHITE : colourOf(`--codiq-${fg.slice(11)}`);
+      const ratio = contrast(text, colourOf(roleOf(bg)));
+      if (ratio < floor)
+        weak.push(`${palette.from}, ${when}: ${key} ${ratio.toFixed(2)} < ${floor} (${where[0]})`);
+    }
 }
 assert.deepEqual(weak, [], `text the screens cannot read:\n  ${weak.join("\n  ")}`);
 
@@ -143,7 +159,7 @@ console.log(
   JSON.stringify({
     suite: "night-palette",
     status: "passed",
-    colours: night.size,
+    colours: drawn.map(({ night }) => night.size),
     pairs: PAIRS.reduce((n, [, bgs]) => n + bgs.length, 0),
     screenPairs: screenPairs.size,
   })

@@ -12,7 +12,7 @@ import {
   STORE_FONTS,
   STORE_THEME_PRESETS,
   storePalette,
-  PLATFORM_ACCENT,
+  STORE_ACCENT,
   type StoreFont,
 } from "@shared/storefront/theme";
 import { arStoreTheme } from "@/i18n/ar-store-theme";
@@ -44,7 +44,7 @@ function Presets({ pick }: { pick: (accent: string | null, font: StoreFont) => v
             <span
               aria-hidden
               className="h-4 w-4 rounded-full"
-              style={{ background: preset.accent ?? PLATFORM_ACCENT }}
+              style={{ background: preset.accent ?? STORE_ACCENT }}
             />
             {arStoreTheme[`preset.${preset.key}`]}
           </Button>
@@ -64,12 +64,12 @@ function ColourField({ accent, set }: { accent: string | null; set: (v: string |
           type="color"
           data-testid="theme-colour"
           aria-label={arStoreTheme.colour}
-          value={accent ?? PLATFORM_ACCENT}
+          value={accent ?? STORE_ACCENT}
           onChange={(event) => set(event.target.value.toLowerCase())}
           className="h-10 w-14 cursor-pointer rounded-lg border border-codiq-border bg-codiq-surface"
         />
         <code dir="ltr" className="text-xs text-codiq-text-secondary">
-          {accent ?? PLATFORM_ACCENT}
+          {accent ?? STORE_ACCENT}
         </code>
         <Chip on={accent === null} onClick={() => set(null)}>
           {arStoreTheme.platformColour}

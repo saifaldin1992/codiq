@@ -1,0 +1,76 @@
+/* ق-482 — the colours, corners and font of the merchants' stores: their own, fixed here.
+ *
+ * Codiq's colours live in index.css and may change; what a store looks like does not follow them
+ * (ق-453, 1). A store page carries `store-colours` on <html> (lib/store-colours.ts), and inside a
+ * dashboard the same class marks what belongs to the store: the preview of its look, its invoice.
+ * The colour a merchant picks is drawn above these (lib/store-theme.ts).
+ *
+ * Every role of index.css has its line here, by day; `pnpm night:test` refuses a role without
+ * one. Not here: the four colours of Codiq's own mark, which stay Codiq's wherever it is drawn.
+ * Night is theme-store-night.css, made from this file by `node tools/night-palette.mjs`. */
+:root.store-colours,
+.store-colours {
+  --font-sans:
+    "Inter", "Rubik", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --codiq-canvas: #f4f7fb;
+  --codiq-surface: #ffffff;
+  --codiq-surface-sunken: #f7f9fc;
+  --codiq-text: #1e2d45;
+  --codiq-text-secondary: #53617a;
+  --codiq-text-muted: #637084;
+  --codiq-border: #e7ecf4;
+  --codiq-border-strong: #dce5f1;
+  --codiq-accent: #1e6fdb;
+  --codiq-accent-hover: #155fc4;
+  --codiq-accent-strong: #123a6b;
+  --codiq-accent-soft: #eaf2ff;
+  --codiq-accent-on-soft: #155fc4;
+  --codiq-accent-tint: #c9d9f0;
+  --codiq-on-fill: #ffffff;
+  --codiq-success: #287453;
+  --codiq-success-soft: #ecf8f1;
+  --codiq-danger: #b62e3f;
+  --codiq-danger-soft: #fff0f1;
+  --codiq-danger-border: #e4c7ce;
+  --codiq-danger-hover: #9e2836;
+  --codiq-success-hover: #1f5c41;
+  --codiq-warning: #93601f;
+  --codiq-warning-soft: #fff6e7;
+  --codiq-warning-border: #f0dcb4;
+  --codiq-rating: #e8a31c;
+  --codiq-rating-empty: #c9d3e0;
+  --codiq-favourite: #d8556f;
+  --codiq-negative: #a45268;
+  --codiq-negative-icon: #b0788a;
+  --codiq-neutral-soft: #f1f4f9;
+  --codiq-success-border: #d3ebdc;
+  --codiq-danger-on-soft: #b44b40;
+  --codiq-highlight: #6955b7;
+  --codiq-highlight-strong: #4b3e7e;
+  --codiq-highlight-soft: #f2effa;
+  --codiq-scrim: #0b1a2f;
+  --codiq-brand-deep: #123a6b;
+  --codiq-deep-positive: #a7f3d0;
+  --codiq-deep-caution: #fef3c7;
+  --radius: 1.15rem;
+  --codiq-button-radius: 9999px;
+  --background: oklch(0.973 0.008 251);
+  --foreground: oklch(0.25 0.03 259);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.03 259);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.25 0.03 259);
+  --primary: oklch(0.515 0.178 258);
+  --primary-foreground: oklch(0.985 0.005 260);
+  --secondary: oklch(0.95 0.016 252);
+  --secondary-foreground: oklch(0.31 0.04 259);
+  --muted: oklch(0.956 0.009 251);
+  --muted-foreground: oklch(0.56 0.03 259);
+  --accent: oklch(0.93 0.024 254);
+  --accent-foreground: oklch(0.34 0.08 258);
+  --destructive: oklch(0.59 0.22 27);
+  --destructive-foreground: oklch(0.985 0.005 260);
+  --border: oklch(0.91 0.013 251);
+  --input: oklch(0.91 0.013 251);
+  --ring: oklch(0.515 0.178 258);
+}

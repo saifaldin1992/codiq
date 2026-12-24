@@ -3,6 +3,9 @@
 @import "tw-animate-css";
 /* ق-283: the night palette, generated from :root below by tools/night-palette.mjs. */
 @import "./theme-night.css";
+/* ق-482: the stores' own colours, day and night, whatever Codiq's become. */
+@import "./theme-store.css";
+@import "./theme-store-night.css";
 
 @custom-variant dark (&:is(.dark *));
 

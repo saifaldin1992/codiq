@@ -1813,6 +1813,9 @@ jobs:
       - name: "Browser — the day/night switch, remembered and following the device (ق-283)"
         run: node --import tsx phase1-backend/tests/theme-toggle.browser-acceptance.mjs
 
+      - name: "Browser — a store's look is its own, whatever Codiq's colours become (ق-482)"
+        run: node --import tsx phase1-backend/tests/store-colours.browser-acceptance.mjs
+
       - name: "Browser — phase 33 a draft's preview link: seen, not bought, then dead (ق-281)"
         run: node --import tsx phase1-backend/tests/product-preview.browser-acceptance.mjs
 

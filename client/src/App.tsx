@@ -19,6 +19,7 @@ import { useRetries } from "./lib/connection";
 import { useDocumentTitle } from "@/lib/document-title";
 import { lazyPage } from "./lib/lazy-page";
 import { exchange } from "./lib/net";
+import { useStoreColours } from "./lib/store-colours";
 
 /**
  * ق-137: «اريد الصفحة التعريفية تفتح بسرعة لا تتأخر بالتحميل». Only Home —
@@ -97,6 +98,7 @@ function HiddenInDemo({ children }: { children: React.ReactNode }) {
 function Router() {
   useHostStorefrontRedirect();
   useDocumentTitle();
+  useStoreColours();
   const retries = useRetries();
   return (
     <>

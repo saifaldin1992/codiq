@@ -18,12 +18,12 @@ export function paletteDeclarations(accent: string | undefined | null, time: "da
     .join(" ");
 }
 
-/** The colours by day and by night, and the font — above the platform's own palette. */
+/** The colours by day and by night, and the font — above the stores' own palette (ق-482). */
 export function themeStylesheet(theme: { accent?: string; font?: StoreFont }) {
   const font = theme.font ? `--font-sans: ${fontStack(theme.font)};` : "";
   return [
-    `html:root:not(.dark) { ${paletteDeclarations(theme.accent, "day")} ${font} }`,
-    `html:root.dark { ${paletteDeclarations(theme.accent, "night")} ${font} }`,
+    `html:root.store-colours:not(.dark) { ${paletteDeclarations(theme.accent, "day")} ${font} }`,
+    `html:root.store-colours.dark { ${paletteDeclarations(theme.accent, "night")} ${font} }`,
   ].join("\n");
 }
 
