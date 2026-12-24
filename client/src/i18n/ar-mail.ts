@@ -28,6 +28,8 @@ export const arMailEvents: Record<string, string> = {
   "subscription.past_due": "اشتراك مستحقّ",
   "subscription.suspended": "اشتراك متوقّف",
   "subscription.renewal_terms": "سعر التجديد القادم",
+  "subscription.orders_near": "طلبات الشهر قاربت الحد",
+  "subscription.orders_reached": "طلبات الشهر وصلت الحد",
   "store.domain_failing": "سجلّ دومين ناقص",
   "store.domain_released": "انفصل دومين متجر",
   "maintenance.scheduled": "صيانة مجدولة",

@@ -14,6 +14,7 @@ const ROUTE_TITLES: [RegExp, string][] = [
   [/^\/merchant(\/|$)/, t("title.merchant")],
   [/^\/staff(\/|$)/, t("title.staff")],
   [/^\/signup(\/|$)/, t("title.signup")],
+  [/^\/pricing$/, t("title.pricing")],
   [/^\/market(\/|$)/, t("title.market")],
 ];
 const DEFAULT_TITLE = t("title.default");

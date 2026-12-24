@@ -6,8 +6,17 @@
 import { useEffect, useState } from "react";
 import { Timer } from "lucide-react";
 import { t } from "@/i18n";
-import { timeLeft } from "@/lib/product-sale";
 import { Badge } from "@/components/ui/badge";
+
+/** Days, hours and minutes until `endsAt` (never negative). */
+function timeLeft(endsAt: string, now: number) {
+  const minutes = Math.max(0, Math.floor((new Date(endsAt).getTime() - now) / 60_000));
+  return {
+    days: Math.floor(minutes / 1440),
+    hours: Math.floor((minutes % 1440) / 60),
+    minutes: minutes % 60,
+  };
+}
 
 export function SaleCountdown({ endsAt }: { endsAt?: string | null }) {
   const [now, setNow] = useState(() => Date.now());

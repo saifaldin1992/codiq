@@ -69,6 +69,7 @@ import { arOwnerHome } from "./ar-owner-home";
 import { arOwnerPlans } from "./ar-owner-plans";
 import { arPicker } from "./ar-picker";
 import { arPlanGate } from "./ar-plan-gate";
+import { arPlans } from "./ar-plans";
 import { arPlatformActs } from "./ar-platform-acts";
 import { arPlatformBrands } from "./ar-platform-brands";
 import { arPlatformCustomers } from "./ar-platform-customers";
@@ -173,6 +174,7 @@ export const ar = {
   ...arOwnerPlans,
   ...arPicker,
   ...arPlanGate,
+  ...arPlans,
   ...arPlatformActs,
   ...arPlatformBrands,
   ...arPlatformCustomers,

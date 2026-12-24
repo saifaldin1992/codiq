@@ -18,6 +18,7 @@ import {
 } from "./states.js";
 import { parseInstant } from "./overrides.js";
 import { billingHoldForStore, merchantBilling } from "../entitlement/billing.js";
+import { orderLimitNotice } from "../entitlement/order-limit.js";
 
 // ─────────────────────────────────────────────────────────── store status
 interface StoreStatusView {
@@ -293,16 +294,24 @@ export function publicStoreAvailability(
 
 /**
  * ق-250: what the merchant's dashboard shows above everything — running and upcoming maintenance,
- * and open incidents.
+ * open incidents, a late payment, and a month nearly full.
  */
-export async function merchantAvailabilityNotices(merchantId: string, storeId: string) {
+export async function merchantAvailabilityNotices(
+  merchantId: string,
+  storeId: string,
+  /** The month's orders are counted over every store he has, so only who sees them all is told. */
+  everyStore: boolean
+) {
   const now = new Date();
-  const [maintenance, incidents, billing] = await Promise.all([
+  const [maintenance, incidents, billing, orderLimit] = await Promise.all([
     maintenanceNoticesFor({ merchantId, storeId }, now),
     loadOpenIncidents(),
     merchantBilling(merchantId),
+    everyStore ? orderLimitNotice(merchantId, now) : null,
   ]);
   return {
+    // ق-504: null while the month has room for more orders.
+    orderLimit,
     // Phase 30: null while paid up; otherwise the banner says he is late or held (ق-269).
     billing: billing.state === "current" ? null : billing,
     maintenance: maintenance.map((window) => ({

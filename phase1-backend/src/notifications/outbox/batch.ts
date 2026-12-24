@@ -353,6 +353,7 @@ async function processClaimedRow(
             to: row.recipient,
             subject: message.subject,
             body: message.body,
+            html: message.html,
             replyTo: await replyToFor(row),
             unsubscribe,
             key: row.id, // ق-427: one message, however many times it is tried

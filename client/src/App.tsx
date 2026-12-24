@@ -49,6 +49,7 @@ const StatusPage = lazyPage(() => import("./pages/StatusPage"));
 const PasswordResetRequest = lazyPage(() => import("./pages/PasswordResetRequest"));
 const PasswordResetConsume = lazyPage(() => import("./pages/PasswordResetConsume"));
 const ConfirmEmailChange = lazyPage(() => import("./pages/ConfirmEmailChange"));
+const PricesPage = lazyPage(() => import("./pages/PricesPage"));
 const SignupPage = lazyPage(() => import("./pages/SignupPage"));
 const SignupReadyPage = lazyPage(() => import("./pages/SignupReadyPage"));
 const StorefrontWrapper = lazyPage(() => import("./pages/StorefrontWrapper"));
@@ -117,6 +118,7 @@ function Router() {
           <Route path={"/unsubscribe/:token"} component={UnsubscribePage} />
           <Route path={"/legal/:slug"} component={LegalPage} />
           <Route path={"/status"} component={StatusPage} />
+          <Route path={"/pricing"} component={PricesPage} />
           <Route path={"/signup"} component={SignupPage} />
           <Route path={"/signup/ready/:storeSlug"} component={SignupReadyPage} />
           {/* PR-1 «استعادة كلمة السر». Four mount points, two components.

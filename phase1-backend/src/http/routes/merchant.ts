@@ -328,10 +328,11 @@ export function registerMerchantRoutes(app: Express) {
   app.get(
     "/merchant/stores/:storeSlug/availability/notices",
     asyncRoute(async (request, response) => {
-      const { store } = await requireStoreActor(request, "orders.view");
+      const { store, actor } = await requireStoreActor(request, "orders.view");
+      const all = actsForEveryStore(actor);
       response.status(200).json({
         storeSlug: store.slug,
-        ...(await merchantAvailabilityNotices(store.merchantId, store.id)),
+        ...(await merchantAvailabilityNotices(store.merchantId, store.id, all)),
       });
     })
   );

@@ -7,9 +7,11 @@
  * closes before reading, and the next call from a customer lands on him. It
  * disappears by itself when the window ends or the incident is resolved.
  */
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { CircleAlert, Clock3, Wrench } from "lucide-react";
 import { FromTo } from "@/components/FromTo";
+import type { OrderLimit } from "@/components/plans/OrderLimitNotice";
+import { lazyScreen } from "@/lib/lazy-page";
 import { dayFormat } from "@/lib/locale";
 import { optional } from "@/lib/net";
 
@@ -42,7 +44,14 @@ type Notices = {
   maintenance: MaintenanceNotice[];
   incidents: IncidentNotice[];
   billing?: BillingNotice;
+  /** ق-504: null while his orders are far from the month's limit. */
+  orderLimit?: OrderLimit | null;
 };
+
+const OrderLimitNotice = lazyScreen(
+  () => import("@/components/plans/OrderLimitNotice"),
+  "OrderLimitNotice"
+);
 
 /** Late or held: he is told plainly, and told that paying brings the store back as it was. */
 function BillingBanner({ billing }: { billing: NonNullable<BillingNotice> }) {
@@ -105,19 +114,19 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
     };
   }, [storeSlug]);
 
-  if (
-    !notices ||
-    (notices.maintenance.length === 0 && notices.incidents.length === 0 && !notices.billing)
-  )
-    return null;
+  if (!notices) return null;
+  const { maintenance, incidents, billing, orderLimit } = notices;
+  if (!maintenance.length && !incidents.length && !billing && !orderLimit) return null;
 
   return (
-    <div
-      className="mx-5 mt-5 space-y-2 sm:mx-8 lg:mx-10"
-      data-testid="availability-banner"
-    >
-      {notices.billing ? <BillingBanner billing={notices.billing} /> : null}
-      {notices.incidents.map((incident) => (
+    <div className="mx-5 mt-5 space-y-2 sm:mx-8 lg:mx-10" data-testid="availability-banner">
+      {billing ? <BillingBanner billing={billing} /> : null}
+      {orderLimit && storeSlug ? (
+        <Suspense fallback={null}>
+          <OrderLimitNotice limit={orderLimit} storeSlug={storeSlug} />
+        </Suspense>
+      ) : null}
+      {incidents.map((incident) => (
         <div
           key={incident.id}
           role="status"
@@ -143,7 +152,7 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
           </div>
         </div>
       ))}
-      {notices.maintenance.map((row) => (
+      {maintenance.map((row) => (
         <div
           key={row.id}
           role="status"

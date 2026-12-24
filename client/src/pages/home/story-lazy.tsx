@@ -4,6 +4,7 @@
  */
 import { Suspense, type ComponentProps, type ComponentType } from "react";
 import { lazyPage } from "@/lib/lazy-page";
+import type { PricingSection as EagerPricingSection } from "./pricing";
 import type { ProofNumbers as EagerProofNumbers } from "./proof-numbers";
 import type { LandingFaq as EagerLandingFaq } from "./story";
 
@@ -42,6 +43,19 @@ export function ProofNumbers(props: ComponentProps<typeof EagerProofNumbers>) {
   return (
     <Suspense fallback={<div className="mt-9 min-h-[14rem]" aria-busy="true" />}>
       <LaterProofNumbers {...props} />
+    </Suspense>
+  );
+}
+
+/** The prices come with their own words and cards; the section that holds their place is there. */
+const LaterPricing = lazyPage(() =>
+  import("./pricing").then((m) => ({ default: m.PricingSection }))
+);
+
+export function PricingSection(props: ComponentProps<typeof EagerPricingSection>) {
+  return (
+    <Suspense fallback={null}>
+      <LaterPricing {...props} />
     </Suspense>
   );
 }

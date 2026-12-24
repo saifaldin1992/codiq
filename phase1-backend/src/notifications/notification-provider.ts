@@ -9,25 +9,8 @@ import dns from "node:dns/promises";
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 import { demoModeFromEnv } from "../config.js";
+import type { EmailMessage } from "./email-message.js";
 import { comeBack, unsubscribeHeaders } from "./mail-headers.js";
-
-export interface EmailMessage {
-  to: string;
-  subject: string;
-  body: string;
-  /**
-   * ق-184 — where a reply goes. Optional because it is NOT the same answer for
-   * every recipient; the outbox worker decides per row. See `supportReplyTo`.
-   */
-  replyTo?: string;
-  /**
-   * ق-427 — names the message, the same on every attempt: a provider that already took it answers
-   * without sending it again, however the first answer was lost.
-   */
-  key?: string;
-  /** Marketing only: the address that stops it, for the inbox's own button. */
-  unsubscribe?: string;
-}
 
 export interface SmsMessage {
   to: string;
@@ -196,6 +179,7 @@ export class HttpEmailProvider implements NotificationProvider {
           to: [message.to],
           subject: message.subject,
           text: message.body,
+          ...(message.html ? { html: message.html } : {}),
           ...(message.replyTo ? { reply_to: [message.replyTo] } : {}),
           ...(message.unsubscribe ? { headers: unsubscribeHeaders(message.unsubscribe) } : {}),
         }),
@@ -351,6 +335,7 @@ export class SmtpEmailProvider implements NotificationProvider {
         to: message.to,
         subject: message.subject,
         text: message.body,
+        ...(message.html ? { html: message.html } : {}),
         ...(message.replyTo ? { replyTo: message.replyTo } : {}),
         // SMTP itself has no such key: an inbox knows a repeat by its Message-ID.
         ...(message.key ? { messageId: `<${message.key}@codiq>` } : {}),

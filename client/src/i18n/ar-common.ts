@@ -10,10 +10,5 @@ export const arCommon = {
   "count.of": "{n} من {max}",
   "count.percent": "{n}٪",
   "copy.link": "نُسخ الرابط.",
-  "pricing.month.one": "شهر",
-  "pricing.month.two": "شهران",
-  "pricing.month.few": "أشهر",
-  "pricing.month.many": "شهرًا",
-  "pricing.freeMonths": "{months} مجاناً",
   "storefront.request.failed": "تعذر إتمام الطلب.",
 } as const;

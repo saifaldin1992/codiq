@@ -89,6 +89,8 @@ Codiq مبنيّة على React 19 وTailwind 4 ومكوّنات Radix، بثل�
 - **أيقونات الأقسام:** `sectionIcon("house")` من `ui/section-icon.tsx`، مملوءة من Phosphor. اسم جديد يُضاف هناك ثمّ
   `pnpm section:icons`. وبقيّة الأيقونات من lucide.
 - **زرّ في الشريط العلويّ:** يأخذ `ON_BAR` من `dashboard-shell/on-bar.ts` فيُقرأ على شريط الهاتف الأزرق.
+- **بريد المنصّة إلى التاجر:** شكله `notifications/mail-layout.ts` وحده، وشعاره `client/public/codiq-mail-logo.png`
+  يرسمه `pnpm share:picture` من الملفّ الرسميّ الصغير بضعف قياسه (ق-504).
 - **صورة الرابط:** `client/public/codiq-share.png` يرسمها `pnpm share:picture`؛ لصفحات كودك وحدها.
 
 ## الاتّجاه والتخطيط

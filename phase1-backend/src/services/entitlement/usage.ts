@@ -16,7 +16,7 @@ import {
 import { effectiveLimit } from "./platform-cap.js";
 import { BAGHDAD_OFFSET_MS } from "../store-traffic.service.js";
 
-function monthStartBaghdad(now = new Date()): Date {
+export function monthStartBaghdad(now = new Date()): Date {
   // Review 3, ٤٧: Baghdad's month, as on every merchant screen — a UTC month began at 03:00
   // on the 1st, so a store at its limit stayed shut three hours into the new month.
   const local = new Date(now.valueOf() + BAGHDAD_OFFSET_MS);
@@ -37,13 +37,17 @@ function monthStartBaghdad(now = new Date()): Date {
  * only this merchant's orders, and only his own checkouts can collide — the ones the quota is
  * about.
  */
-async function monthlyOrderCount(client: DbClient, merchantId: string): Promise<number> {
+export async function monthlyOrderCount(
+  client: DbClient,
+  merchantId: string,
+  now = new Date()
+): Promise<number> {
   const stores = await client.store.findMany({ where: { merchantId }, select: { id: true } });
   if (stores.length === 0) return 0;
   return client.storeOrder.count({
     where: {
       storeId: { in: stores.map((store) => store.id) },
-      createdAt: { gte: monthStartBaghdad() },
+      createdAt: { gte: monthStartBaghdad(now) },
       source: { not: "pos" },
       status: { notIn: [...QUOTA_EXEMPT_STATUSES] },
     },

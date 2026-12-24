@@ -1,210 +1,72 @@
 /**
- * codiq phase 16 — merchant subscription view: current plan and live usage
- * against every server-enforced limit. Approved addition (2026-08-26):
- * upgrade/downgrade requests filed from here into the owner's review queue.
+ * ق-504 — «باقتي واشتراكي»: his plan and what he has used of it, the plan after it, every plan side
+ * by side, and the request for another one, which waits for the platform's owner (phase 16).
  */
-import { useCallback, useEffect, useState } from "react";
-import { ArrowUpCircle, BadgeCheck, Gauge } from "lucide-react";
-import { PlanComparison, type ComparedPlan } from "@/components/PlanComparison";
-import { RefreshButton } from "@/components/RefreshButton";
-import { RenewalTerms, type Renewal } from "@/components/account/RenewalTerms";
-import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/ui/notice";
-import { iqd, LOCALE } from "@/lib/locale";
-import { LoadingLine } from "@/components/ui/loading-line";
+import "@/i18n/for-plans"; // first: its words
+import { useEffect, useState } from "react";
+import { MyPlanCard, type MyPlan } from "@/components/plans/MyPlanCard";
+import { NextPlan } from "@/components/plans/NextPlan";
+import { PlanMove } from "@/components/plans/PlanMove";
+import { PlanTable } from "@/components/plans/PlanTable";
+import { type PlanRequest, usePlanRequest } from "@/components/plans/use-plan-request";
 import { Card } from "@/components/ui/card";
-import { SectionLabel } from "@/components/ui/section-label";
-import { dashboardApi } from "@/lib/dashboard-api";
-import { optional } from "@/lib/net";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { NotRead } from "@/components/ui/not-read";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { t } from "@/i18n";
+import { optional } from "@/lib/net";
+import type { PublicPlan } from "@/lib/offer";
+import { nextPlan } from "@shared/plans/order-limit";
 
-type Entitlement = { feature: string; label: string; limit: number; used: number };
-type View = {
-  plan: { code: string; name: string; monthlyPriceIqd: number; version?: number | null };
-  subscription?: { endsAt: string | null; isTrial: boolean; daysLeft: number | null };
-  renewal: Renewal | null;
-  entitlements: Entitlement[];
-};
-const dayFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: "long" });
-type PublicPlan = ComparedPlan;
+/** The plans on sale; without them the page still says what he has. */
+function useSoldPlans() {
+  const [plans, setPlans] = useState<PublicPlan[]>([]);
+  useEffect(() => {
+    void optional<{ plans?: PublicPlan[] }>("/api/public/plans").then((answer) =>
+      setPlans(answer?.plans ?? [])
+    );
+  }, []);
+  return plans;
+}
 
+function ChangePlan(props: { plans: PublicPlan[]; mine: MyPlan["plan"]; ask: PlanRequest }) {
+  if (props.plans.length === 0) return null;
+  return (
+    <Card className="space-y-3">
+      <h2 className="text-lg font-bold text-codiq-text">{t("plans.change")}</h2>
+      <p className="text-sm leading-7 text-codiq-text-secondary">{t("plans.change.hint")}</p>
+      <div className="flex flex-wrap items-start gap-3">
+        {props.plans.map((plan) => (
+          <div key={plan.code}>
+            <PlanMove plan={plan} mine={props.mine} ask={props.ask} />
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
 
 export function SubscriptionPanel() {
-  const [view, setView] = useState<View | null>(null);
-  const [plans, setPlans] = useState<PublicPlan[]>([]);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [requestNotice, setRequestNotice] = useState<string | null>(null);
-  const [requestFailure, setRequestFailure] = useState<string | null>(null);
-  const [requestBusy, setRequestBusy] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      setView(await dashboardApi<View>("/api/merchant/subscription"));
-      setFailure(null);
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-      setView(null);
-    }
-    // The plan list is auxiliary; the panel stays functional without it.
-    const list = await optional<{ plans: PublicPlan[] }>("/api/public/plans");
-    if (list) setPlans(list.plans ?? []);
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  async function requestPlanChange(planCode: string) {
-    setRequestBusy(true);
-    setRequestNotice(null);
-    setRequestFailure(null);
-    try {
-      await dashboardApi("/api/merchant/subscription/upgrade-request", {
-        method: "POST",
-        body: JSON.stringify({ planCode }),
-      });
-      setRequestNotice("أُرسل طلبك وسيراجعه فريق المنصة.");
-    } catch (error) {
-      setRequestFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-    } finally {
-      setRequestBusy(false);
-    }
-  }
-
+  const { view, reload, unread } = usePanelRead<MyPlan>("/api/merchant/subscription");
+  const plans = useSoldPlans();
+  const ask = usePlanRequest();
+  if (unread) return <NotRead why={unread} onRetry={() => void reload()} />;
+  if (!view) return <LoadingLine />;
+  const orders = view.entitlements.find((row) => row.feature === "max_monthly_orders");
+  const next = nextPlan(plans, {
+    monthlyPriceIqd: view.plan.monthlyPriceIqd,
+    orders: orders?.limit ?? 0,
+    used: orders?.used ?? 0,
+  });
+  const others = plans.filter((plan) => plan.code !== view.plan.code && plan.code !== next?.code);
   return (
-    <div className="max-w-[860px] space-y-5">
-      <Card look="xl">
-        <div className="mb-5 flex items-center justify-between">
-          <SectionLabel icon={Gauge}>اشتراكك واستهلاكك الفعلي</SectionLabel>
-          <RefreshButton onClick={() => void load()} />
-        </div>
-        <Notice tone="danger">{failure}</Notice>
-        {view === null && !failure ? (
-          <LoadingLine />
-        ) : null}
-        {view ? (
-          <>
-            <div
-              data-testid="subscription-plan"
-              className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-codiq-accent-soft px-5 py-4"
-            >
-              <div className="flex items-center gap-3">
-                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-surface text-codiq-accent shadow-sm">
-                  <BadgeCheck className="h-5 w-5" />
-                </div>
-                <div>
-                  {/* ق-181: a trial is NAMED — a merchant used to read a paid plan's name and
-                      its monthly price with no word that the month was free or when it ended. */}
-                  <p className="text-lg font-bold text-codiq-text">
-                    {view.subscription?.isTrial ? (
-                      <>تجربة مجانية على باقة «{view.plan.name}»</>
-                    ) : (
-                      <>باقة «{view.plan.name}»</>
-                    )}
-                  </p>
-                  {view.subscription?.isTrial && view.subscription.endsAt ? (
-                    <p
-                      className="text-xs text-codiq-text-muted"
-                      data-testid="subscription-trial"
-                    >
-                      مجاناً حتى {dayFormat.format(new Date(view.subscription.endsAt))} — يبقى{" "}
-                      <strong>{view.subscription.daysLeft}</strong> يوماً. بعدها تنتقل تلقائياً إلى
-                      الباقة المجانية ما لم تطلب ترقية.
-                    </p>
-                  ) : (
-                    <p className="text-xs text-codiq-text-secondary">
-                      {view.plan.monthlyPriceIqd === 0
-                        ? "مجانية"
-                        : `${iqd(view.plan.monthlyPriceIqd)} شهرياً`}
-                      {view.plan.version ? (
-                        <span data-testid="subscription-plan-version">
-                          {" "}
-                          · الإصدار {view.plan.version} — شروطك ثابتة حتى التجديد
-                        </span>
-                      ) : null}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <p className="text-xs font-semibold text-codiq-text-secondary">
-                اطلب الترقية أو التخفيض من الأزرار أدناه — تصبح الحدود الجديدة نافذة فور موافقة
-                إدارة المنصة.
-              </p>
-            </div>
-            {view.renewal ? (
-              <RenewalTerms renewal={view.renewal} priceNow={view.plan.monthlyPriceIqd} />
-            ) : null}
-            <PlanComparison plans={plans} currentCode={view.plan.code} />
-            {plans.some((plan) => plan.code !== view.plan.code) ? (
-              <div className="mb-6 rounded-2xl border border-codiq-border bg-codiq-surface-sunken px-5 py-4">
-                <p className="mb-3 flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
-                  <ArrowUpCircle className="h-4 w-4 text-codiq-accent" /> تغيير الباقة
-                  (بموافقة إدارة المنصة)
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {plans
-                    .filter((plan) => plan.code !== view.plan.code)
-                    .map((plan) => (
-                      <Button
-                        key={plan.code}
-                        data-testid={`plan-request-${plan.code}`}
-                        disabled={requestBusy}
-                        onClick={() => void requestPlanChange(plan.code)}
-                        size="sm"
-                        variant="outline"
-                        className="border-codiq-border-strong text-codiq-accent hover:bg-codiq-accent-soft"
-                      >
-                        {plan.monthlyPriceIqd > view.plan.monthlyPriceIqd
-                          ? `طلب ترقية إلى «${plan.name}»`
-                          : `طلب تخفيض إلى «${plan.name}»`}
-                      </Button>
-                    ))}
-                </div>
-                <Notice tone="success" size="sm" className="mt-3" testId="upgrade-request-notice">
-                    {requestNotice}
-                  </Notice>
-                <Notice tone="danger" size="sm" className="mt-3" testId="upgrade-request-error">
-                    {requestFailure}
-                  </Notice>
-              </div>
-            ) : null}
-            <div className="space-y-4">
-              {view.entitlements.map((entitlement) => {
-                const ratio =
-                  entitlement.limit > 0 ? Math.min(1, entitlement.used / entitlement.limit) : 1;
-                const nearLimit = ratio >= 0.8;
-                return (
-                  <div key={entitlement.feature} data-testid={`entitlement-${entitlement.feature}`}>
-                    <div className="mb-1.5 flex items-center justify-between text-sm">
-                      <span className="font-semibold text-codiq-text">{entitlement.label}</span>
-                      <span
-                        className={`font-bold ${nearLimit ? "text-codiq-danger" : "text-codiq-text-secondary"}`}
-                      >
-                        {t("count.of", { n: entitlement.used, max: entitlement.limit })}
-                      </span>
-                    </div>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-codiq-neutral-soft">
-                      <div
-                        className={`h-full rounded-full transition-all ${nearLimit ? "bg-codiq-danger" : "bg-codiq-accent"}`}
-                        style={{ width: `${Math.round(ratio * 100)}%` }}
-                      />
-                    </div>
-                    {/* ق-243: the bar used to read 200/200 with no way to know that the
-                        orders the merchant himself rejected were inside the number. */}
-                    {entitlement.feature === "max_monthly_orders" ? (
-                      <p
-                        data-testid="entitlement-orders-rule"
-                        className="mt-1 text-xs text-codiq-text-muted"
-                      >
-                        لا تُحسب الطلبات الملغاة والمرفوضة ضمن طلبات الشهر.
-                      </p>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-          </>
-        ) : null}
-      </Card>
+    <div className="max-w-5xl space-y-5">
+      <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
+        <MyPlanCard mine={view} onRefresh={() => void reload()} />
+        {next ? <NextPlan plan={next} mine={view.plan} ask={ask} /> : null}
+      </div>
+      {plans.length > 1 ? <PlanTable plans={plans} marked={view.plan.code} prices /> : null}
+      <ChangePlan plans={others} mine={view.plan} ask={ask} />
     </div>
   );
 }

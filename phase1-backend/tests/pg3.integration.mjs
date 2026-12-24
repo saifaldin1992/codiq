@@ -252,6 +252,8 @@ try {
       "subscription.past_due": "operational",
       "subscription.suspended": "operational",
       "subscription.renewal_terms": "operational",
+      "subscription.orders_near": "operational",
+      "subscription.orders_reached": "operational",
       "identity.waiting": "operational",
     },
     "every event type in use carries an explicit kind"

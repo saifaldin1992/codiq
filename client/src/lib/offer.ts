@@ -5,8 +5,30 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { t } from "@/i18n";
+import { num } from "@/lib/locale";
 import { optional } from "@/lib/net";
-import { countedNoun, LIMIT_LABELS, type LoadState, type PublicPlan } from "@/pages/home/content";
+import { type CountedNoun, countedNoun } from "@shared/text/counted-noun";
+
+export type PublicPlan = {
+  code: string;
+  name: string;
+  monthlyPriceIqd: number;
+  commissionPercent: number;
+  /** The owner's «توصية المنصة» pick — server-enforced to at most one plan. */
+  isRecommended: boolean;
+  /** The plan `subscribeMerchantToDefaultPlan` really assigns at registration. */
+  isDefault: boolean;
+  limits: Record<string, number>;
+  /** ل-13: the features the plan opens (bundles, custom roles…); absent on an old answer. */
+  switches?: Record<string, boolean>;
+  /** ق-288: twelve months at the plan's annual rate (some months free). */
+  annualPriceIqd: number;
+  /** How many of those twelve months the owner gives away. */
+  annualMonthsFree: number;
+};
+
+/** Three real states — «failed» is what the swallowed `.catch()` used to hide. */
+export type LoadState = "loading" | "ready" | "failed";
 
 export type Offer = {
   plans: PublicPlan[];
@@ -34,27 +56,36 @@ export function useOffer() {
   return { offer, state, load };
 }
 
-function counted(count: number, forms: Parameters<typeof countedNoun>[1]) {
-  const { number, noun } = countedNoun(count, forms);
+/** «٦ منتجات»: a count with its noun, in the page's digits. */
+export function counted(count: number, forms: CountedNoun) {
+  const { number, noun } = countedNoun(count, forms, num);
   return number ? `${number} ${noun}` : noun;
 }
 
-const orderForms = () => ({
-  one: t("offer.order.one"),
-  two: t("offer.order.two"),
-  few: t("offer.order.few"),
-  many: t("offer.order.many"),
-});
+export const countedOrders = (count: number) =>
+  counted(count, {
+    one: t("offer.order.one"),
+    two: t("offer.order.two"),
+    few: t("offer.order.few"),
+    many: t("offer.order.many"),
+  });
+
+export const countedProducts = (count: number) =>
+  counted(count, {
+    one: t("offer.product.one"),
+    two: t("offer.product.two"),
+    few: t("offer.product.few"),
+    many: t("offer.product.many"),
+  });
 
 /** «المجانية: ٦ منتجات و٩ طلبات» — the default plan's own numbers. */
 function defaultPlanLine({ plans, trial }: Offer): OfferFact | null {
   const plan = plans.find((one) => one.isDefault);
-  const forms = LIMIT_LABELS.find(([key]) => key === "max_products");
-  if (!plan || !forms) return null;
+  if (!plan) return null;
   const params = {
     plan: plan.name,
-    products: counted(plan.limits.max_products ?? 0, forms[1]),
-    orders: counted(plan.limits.max_monthly_orders ?? 0, orderForms()),
+    products: countedProducts(plan.limits.max_products ?? 0),
+    orders: countedOrders(plan.limits.max_monthly_orders ?? 0),
   };
   return { key: "after", rest: trial ? t("offer.after", params) : t("offer.start", params) };
 }

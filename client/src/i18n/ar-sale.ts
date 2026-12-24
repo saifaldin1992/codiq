@@ -1,4 +1,7 @@
-/** The scheduled sale (ideas study ك-4): the merchant's panel and the storefront's countdown. */
+/**
+ * The scheduled sale (ideas study ك-4): the merchant's panel. A shopper's countdown is
+ * in ar-storefront.ts.
+ */
 export const arSale = {
   "sale.title": "خصم مجدول",
   "sale.percent": "نسبة الخصم ٪",
@@ -13,8 +16,4 @@ export const arSale = {
   "sale.running": "خصم {percent}٪ يعمل الآن حتى {to}.",
   "sale.scheduled": "خصم {percent}٪ يبدأ {from} وينتهي {to}.",
   "sale.ended": "انتهى خصم {percent}٪ في {to}؛ السعر عاد كما كان.",
-  "sale.countdown": "ينتهي العرض خلال",
-  "sale.days": "{count} يوم",
-  "sale.hours": "{count} ساعة",
-  "sale.minutes": "{count} دقيقة",
 };

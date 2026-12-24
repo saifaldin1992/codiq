@@ -401,7 +401,7 @@ try {
     await merchant.screenshot({ path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR}/plan-gate.png` });
   }
   await gate.getByTestId("plan-gate-upgrade").click();
-  await merchant.getByTestId("plan-switch-row-bundles").waitFor();
+  await merchant.getByTestId("plan-row-bundles").waitFor();
   summary.planGate = true;
 
   // ── ع-13: a published testimonial reaches the landing page, beside the questions ──

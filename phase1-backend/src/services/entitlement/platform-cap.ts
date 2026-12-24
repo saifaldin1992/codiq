@@ -14,7 +14,10 @@ const PLATFORM_CAP_SETTING: Record<PlanFeatureCode, string> = {
   max_image_storage_mb: "storage.image_mb_max",
 };
 
-async function platformCapFor(client: DbClient, feature: PlanFeatureCode): Promise<number | null> {
+export async function platformCapFor(
+  client: DbClient,
+  feature: PlanFeatureCode
+): Promise<number | null> {
   const row = await client.platformSetting.findUnique({
     where: { key: `config.${PLATFORM_CAP_SETTING[feature]}` },
     select: { value: true },

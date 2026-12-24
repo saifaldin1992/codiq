@@ -253,7 +253,7 @@ try {
   assert.equal(await suspendedMail(stopped), NEW, "…and in the mail");
   const withPayment = (await screen(stopped)).renewal.coming;
   assert.deepEqual([withPayment.from, withPayment.paid], [null, false], "from the day he pays");
-  assert.equal((await stopped.pay(12)).amountIqd, NEW * 10, "a year costs ten months of it");
+  assert.equal((await stopped.pay(12)).amountIqd, NEW * 9, "a year costs nine months of it (ق-390)");
   assert.deepEqual(await stopped.termsAt(), newTerms, "…and brings its limits, today");
 
   assert.deepEqual(await said(late), [OLD, OLD, OLD], "five days late: the price he was due at");

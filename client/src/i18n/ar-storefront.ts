@@ -41,4 +41,8 @@ export const arStorefront = {
   "storefront.title.addresses": "عناويني",
   "storefront.title.preferences": "تفضيلاتي",
   "storefront.title.messages": "راسل المتجر",
+  "sale.countdown": "ينتهي العرض خلال",
+  "sale.days": "{count} يوم",
+  "sale.hours": "{count} ساعة",
+  "sale.minutes": "{count} دقيقة",
 };

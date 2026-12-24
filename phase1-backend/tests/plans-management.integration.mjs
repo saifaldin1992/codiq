@@ -216,25 +216,25 @@ try {
     "the free plan is the one registration really assigns"
   );
 
-  // ق-288: two months free by default; the owner edits it per plan, 0–11.
-  assert.equal(publicNewPlan.annualMonthsFree, 2);
-  assert.equal(publicNewPlan.annualPriceIqd, 400000);
+  // ق-503: three months free by default; the owner edits it per plan, 0–11.
+  assert.equal(publicNewPlan.annualMonthsFree, 3);
+  assert.equal(publicNewPlan.annualPriceIqd, 360000);
   const badMonths = await request(`/platform/plans/${createdPlanId}`, {
     method: "PATCH",
     headers: bearer(tokenOwner),
     body: JSON.stringify({ annualMonthsFree: 12 }),
   });
   assert.equal(badMonths.status, 422);
-  const threeFree = await request(`/platform/plans/${createdPlanId}`, {
+  const twoFree = await request(`/platform/plans/${createdPlanId}`, {
     method: "PATCH",
     headers: bearer(tokenOwner),
-    body: JSON.stringify({ annualMonthsFree: 3 }),
+    body: JSON.stringify({ annualMonthsFree: 2 }),
   });
-  assert.equal(threeFree.status, 200);
+  assert.equal(twoFree.status, 200);
   const annualAfter = (await request("/public/plans")).body.plans.find(
     (plan) => plan.id === undefined && plan.code === publicNewPlan.code
   );
-  assert.equal(annualAfter.annualPriceIqd, 360000);
+  assert.equal(annualAfter.annualPriceIqd, 400000);
 
   // Only one plan may carry «توصية المنصة»: recommending a second clears the first
   // inside the same transaction, and the partial unique index backs it up.

@@ -296,10 +296,10 @@ try {
   const after = (await activeSub(late.merchantId)).paidThrough;
   const extended = Math.round((after.valueOf() - before.valueOf()) / DAY);
   assert.ok(extended >= 28 && extended <= 31, `early payment adds to the due date (${extended})`);
-  // ق-288: a whole year paid at once leaves out the plan's free months — two by default.
+  // ق-390: a whole year paid at once leaves out the plan's free months — three by default.
   const year = await pay(late.merchantId, { months: 12 });
   assert.equal(year.status, 201, JSON.stringify(year.payload));
-  assert.equal(year.payload.payment.amountIqd, 400000, "a year of growth = ten months (ق-288)");
+  assert.equal(year.payload.payment.amountIqd, 360000, "a year of growth = nine months (ق-390)");
 
   // ق-347: a due date on the 31st stays on the 31st. Clamped to 28 February, it used to stay on
   // the 28th from then on — every later month paid in full and delivered three days short.

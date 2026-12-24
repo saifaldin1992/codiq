@@ -1,5 +1,5 @@
+import type { EmailMessage } from "../../src/notifications/email-message.js";
 import type {
-  EmailMessage,
   NotificationProvider,
   ProviderResult,
   SmsMessage,
@@ -13,6 +13,7 @@ export class FakeNotificationProvider implements NotificationProvider {
     to: string;
     subject?: string;
     body: string;
+    html?: string;
     replyTo?: string;
     unsubscribe?: string;
   }> = [];
@@ -37,6 +38,7 @@ export class FakeNotificationProvider implements NotificationProvider {
       to: message.to,
       subject: message.subject,
       body: message.body,
+      ...(message.html ? { html: message.html } : {}),
       replyTo: message.replyTo,
       unsubscribe: message.unsubscribe,
     });

@@ -48,6 +48,7 @@ import {
 } from "./trial-expiry-scanner.js";
 import { RESTOCK_SCAN_INTERVAL_MS, scanRestocks } from "./restock-scanner.js";
 import { advanceBillingStates, BILLING_SCAN_INTERVAL_MS } from "../services/entitlement/billing.js";
+import { queueOrderLimitMails } from "../services/entitlement/order-limit.js";
 import { queueRenewalNotices } from "../services/entitlement/renewal-notice.js";
 import { startOutboxWorker } from "./outbox-worker.js";
 import { logger } from "../logging/logger.js";
@@ -141,6 +142,7 @@ const JOBS: ScheduledJob[] = [
     run: async () => ({
       ...(await advanceBillingStates()),
       renewalNotices: await queueRenewalNotices(),
+      orderLimitMails: await queueOrderLimitMails(),
     }),
   },
   // ق-250: maintenance windows start and end on the CLOCK at read time; this job only

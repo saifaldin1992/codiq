@@ -19,10 +19,7 @@ import {
   useReveal,
   scrollBehaviour,
 } from "@/lib/landing-motion";
-import { dashboardApi, failureText } from "@/lib/dashboard-api";
-import { optional } from "@/lib/net";
 import { offerFacts, useOffer } from "@/lib/offer";
-import { notifyDone } from "@/lib/notify";
 import { StorefrontPanel, PermissionsPanel } from "@/components/landing/PanelDiagram";
 import { OrderRail } from "@/components/landing/OrderRail";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -32,7 +29,6 @@ import { UpcomingPayments } from "./upcoming-payments";
 import { LayoutGrid, ArrowLeft, Check, Banknote } from "lucide-react";
 import { DeviceShowcase } from "@/components/landing/DeviceShowcase";
 import {
-  type PublicPlan,
   STORY_BEATS,
   STOREFRONT_CAPABILITIES,
   PILLARS,
@@ -41,9 +37,14 @@ import {
   STEP_NUMERALS,
 } from "./content";
 import { CapabilityMarquee } from "./showcase";
-import { PricingSection } from "./pricing";
 import { FooterBottom } from "./footer-bottom";
-import { LandingFaq, MerchantVoices, ProblemSolution, ProofNumbers } from "./story-lazy";
+import {
+  LandingFaq,
+  MerchantVoices,
+  PricingSection,
+  ProblemSolution,
+  ProofNumbers,
+} from "./story-lazy";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { OfferFacts } from "@/components/signup/OfferFacts";
@@ -54,8 +55,6 @@ export default function Home() {
   // A request that fails is said on the page, with a way to ask again.
   const { offer, state: plansState, load: loadPlans } = useOffer();
   const { plans } = offer;
-  // Cheap session probe: 200 → a logged-in merchant (upgrade CTA), 401 → visitor (signup CTA).
-  const [merchantSession, setMerchantSession] = useState<{ planCode: string } | null>(null);
   /**
    * PC-1 — the footer's contact details, owner-editable since 2026-09-04.
    *
@@ -66,8 +65,6 @@ export default function Home() {
    * answers he never learns that anything was meant to happen.
    */
   const [contact, setContact] = useState<PlatformContact>(PLATFORM_CONTACT_FALLBACK);
-  const [ctaBusy, setCtaBusy] = useState(false);
-  const [ctaFailure, setCtaFailure] = useState<{ plan: string; text: string } | null>(null);
   const navElevated = useScrolledPast(6);
   // ONE DeviceShowcase instance, chosen at mount (ق-137) — never two mounts
   // with one hidden by CSS. The same query picks the product-story structure:
@@ -89,16 +86,8 @@ export default function Home() {
   const howRail = useReveal<HTMLDivElement>();
 
   useEffect(() => {
-    // The session probe stays silent on purpose: a visitor is the expected case,
-    // and a failed probe simply means «render the signup CTA» — nothing to report.
-    void optional<{ plan?: { code?: string } }>("/api/merchant/subscription").then((body) => {
-      if (body?.plan?.code) setMerchantSession({ planCode: body.plan.code });
-    });
-  }, []);
-
-  useEffect(() => {
-    // Silent for the same reason the probe above is: the page already holds a
-    // correct answer, so there is nothing here to report to a visitor.
+    // Silent: the page already holds a correct answer, so there is nothing here to
+    // report to a visitor.
     void fetchPlatformContact().then((published) => {
       if (published) setContact(published);
     });
@@ -117,21 +106,6 @@ export default function Home() {
   }
 
   const signUp = () => navigate("/signup");
-
-  async function requestUpgradeAsMerchant(plan: PublicPlan) {
-    setCtaBusy(true);
-    setCtaFailure(null);
-    try {
-      const body = JSON.stringify({ planCode: plan.code });
-      await dashboardApi("/api/merchant/subscription/upgrade-request", { method: "POST", body });
-      notifyDone("أُرسل طلبك وسيراجعه فريق المنصة.");
-    } catch (error) {
-      // ق-285: the failure stays under the button that caused it.
-      setCtaFailure({ plan: plan.code, text: failureText(error) });
-    } finally {
-      setCtaBusy(false);
-    }
-  }
 
   /** One story beat's text block — shared by the theater and the stacked layout. */
   const beatText = (index: number) => (
@@ -478,16 +452,9 @@ export default function Home() {
       </section>
 
       {/* 7 ---------------------------------------------------------------- pricing */}
-      <PricingSection
-        offer={offer}
-        plansState={plansState}
-        onRetryPlans={() => void loadPlans()}
-        merchantSession={merchantSession}
-        ctaBusy={ctaBusy}
-        ctaFailure={ctaFailure}
-        onChoose={(plan) => navigate(`/signup?plan=${encodeURIComponent(plan.code)}`)}
-        onUpgrade={(plan) => void requestUpgradeAsMerchant(plan)}
-      />
+      <section id="pricing" className="mx-auto min-h-[40rem] max-w-6xl px-5 pt-24 lg:pt-32">
+        <PricingSection offer={offer} state={plansState} onRetry={() => void loadPlans()} />
+      </section>
 
       <LandingFaq offer={offer} />
       {/* 8 ------------------------------------------------ closing CTA */}

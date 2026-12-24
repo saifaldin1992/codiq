@@ -1085,6 +1085,9 @@ jobs:
       - name: "Integration — ق-415: a renewal's price and limits are one version, said beforehand"
         run: pnpm renewal-terms:test
 
+      - name: "Integration — ق-504: the month's orders nearly used, then used: a line and a mail each"
+        run: pnpm order-limit:test
+
       - name: "Integration — ق-409: the merchant's balance and every payment between him and Codiq"
         run: pnpm merchant-account:test
 
@@ -1838,6 +1841,9 @@ jobs:
 
       - name: "Browser — an upgrade refusal stays under its button, a success is a toast (ق-285)"
         run: node --import tsx phase1-backend/tests/toasts.browser-acceptance.mjs
+
+      - name: "Browser — the prices page, and the notice before the month's orders end (ق-503, ق-504)"
+        run: node --import tsx phase1-backend/tests/plans.browser-acceptance.mjs
 
       - name: "Browser — the day/night switch, remembered and following the device (ق-283)"
         run: node --import tsx phase1-backend/tests/theme-toggle.browser-acceptance.mjs
