@@ -868,21 +868,6 @@ a[href] {
   transform: scaleX(1);
 }
 
-/* ---- nav late CTA -------------------------------------------------------- */
-.cq-nav-cta {
-  opacity: 0;
-  transform: translateY(-4px);
-  transition:
-    opacity 300ms ease,
-    transform 300ms ease;
-  pointer-events: none;
-}
-.cq-nav-cta[data-shown="true"] {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-
 /* ---- off-screen animation parking ---------------------------------------
  * The page carries 44 infinite animations. Left alone they keep the compositor
  * busy for the whole visit even when their block is far above the viewport,
@@ -995,10 +980,6 @@ a[href] {
   .cq-steprail__rule {
     transform: scaleX(1) !important;
     transition: none !important;
-  }
-  .cq-nav-cta {
-    transition: none !important;
-    transform: none !important;
   }
   /* Pricing + FAQ: state stays real, only the tweening goes away. */
   .cq-billing__option,

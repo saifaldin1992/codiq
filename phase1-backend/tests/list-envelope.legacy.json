@@ -220,6 +220,10 @@
   "public.ts": {
     "unpaginated": [
       {
+        "route": "GET /public/store-links/:slug",
+        "reason": "ONE ANSWER — whether one link is free, and at most one like it (ق-501). The stores read behind it are at most two for each of eight names."
+      },
+      {
         "route": "GET /public/contact",
         "reason": "NOT A LIST — the same three contact fields, unauthenticated and edge-cached."
       },

@@ -106,49 +106,43 @@ export const LIMIT_LABELS: [string, CountedNoun][] = [
   ],
 ];
 
-/**
- * The pillars ledger — the old 8-card tools grid compressed to four ruled
- * lines (Linear-style: type and a hairline, no icons, no cards). Every claim
- * here survived word-for-word from the audited FEATURES/TRUST_FACTS copy; the
- * isolation line still describes the mechanisms that actually exist (scoped
- * queries + composite keys + isolation suites), never row-level security.
- */
+/** What every store has, in four ruled lines. */
 export const PILLARS = [
   {
-    title: "عزل متاجر يفرضه الخادم",
-    text: "كل استعلام يُقيَّد برقم متجرك على الخادم، ومفاتيح مركّبة في القاعدة تمنع ربط أي سجل بمتجر آخر — وتغطيه اختبارات عزل قبل كل إصدار.",
+    title: "متجرك لك وحدك",
+    text: "طلباتك وزبائنك ومنتجاتك لا يراها متجر آخر، ولا يدخلها إلا من تسمح له.",
   },
   {
-    title: "مالية شفافة",
-    text: "سجل مالي غير قابل للتلاعب، عمولات معلنة لكل باقة، وقيد العمولة يُكتب في نفس معاملة اكتمال الطلب.",
+    title: "حساب واضح",
+    text: "كل مبلغ له سطر بتاريخه وسببه، لا يُمحى ولا يُعدّل، فتعرف ما لك وما عليك.",
   },
   {
-    title: "إشعارات موثوقة",
-    text: "كل طلب وتغيير حالة وانخفاض مخزون يسجَّل في نفس معاملة العملية ثم يُرسل بإعادة محاولات تلقائية.",
+    title: "لا يفوتك طلب",
+    text: "يصلك خبر الطلب الجديد والمنتج الذي قاربت كميته على النفاد. وإذا لم يصل الخبر أعدنا إرساله.",
   },
   {
-    title: "أدوات نمو جاهزة",
-    text: "استيراد وتصدير CSV محمي من حقن الصيغ، تقارير قمع وإيراد وسلات متروكة، وبكسلات Meta وTikTok وGA4 لكل متجر.",
+    title: "أدوات تكبر معك",
+    text: "ترفع منتجاتك كلها بملف واحد، وترى من أين يأتي زوّارك وأين يتركون السلة، وتقيس إعلاناتك على فيسبوك وتيك توك وكوكل.",
   },
 ];
 
-/** Four honest steps — each one maps to a screen that exists today. */
+/** Four steps, each one a screen that exists today. */
 export const STEPS = [
   {
-    title: "أنشئ حسابك ومتجرك",
-    text: "استمارة واحدة تُنشئ حسابك التاجر ومتجرك الأول ورابطه الفرعي — بلا بطاقة ائتمان.",
+    title: "أنشئ متجرك",
+    text: "ست خانات تكتبها من هاتفك، ويصير لك متجر برابطه. بلا بطاقة.",
   },
   {
-    title: "ارفع منتجاتك",
-    text: "أضف المنتجات وخياراتها وتصنيفاتها يدوياً، أو استورد منتجاتك كلّها بملف CSV.",
+    title: "أضف منتجاتك",
+    text: "صورة واسم وسعر، ومعها القياسات والألوان. أو ارفعها كلها بملف واحد.",
   },
   {
     title: "شارك رابط متجرك",
-    text: "اضبط المحافظات التي تخدمها وسعر التوصيل لكل واحدة، ثم انشر رابط متجرك الجاهز للبيع.",
+    text: "حدّد المحافظات وسعر التوصيل لكل واحدة، ثم ضع الرابط في صفحتك وإعلانك.",
   },
   {
-    title: "استقبل الطلبات وحصّل",
-    text: "تابع الطلب عبر حالاته، أرسل الإشعارات، واقرأ مستحقاتك وعمولتك في سجل مالي واضح.",
+    title: "استقبل الطلبات",
+    text: "تؤكد الطلب مع زبونك وتجهزه وترسله، وتعرف ما وصلك من نقد التوصيل.",
   },
 ];
 
@@ -158,9 +152,9 @@ export const STEP_NUMERALS = ["٠١", "٠٢", "٠٣", "٠٤"];
 export const STOREFRONT_CAPABILITIES = [
   "صفحة المنتجات",
   "قياسات وألوان",
-  "سلة بحجز مخزون",
-  "إتمام الطلب بالدفع عند الاستلام",
-  "حساب زبون وسجل طلباته",
+  "سلة تحجز الكمية",
+  "الدفع عند الاستلام",
+  "حساب للزبون وطلباته السابقة",
   "عناوين محفوظة",
   "توصيل حسب المحافظة",
   "كوبونات خصم",
@@ -177,19 +171,10 @@ export const UPCOMING_PAYMENTS = [
   { name: "المحافظ العراقية", icon: Wallet },
 ];
 
-/**
- * Verifiable statements — each traced to the file that implements it.
- * The isolation line names the four mechanisms that actually exist
- * (phase5.tenancy.integration.ts proves them end to end: a cross-store slug is
- * refused 403 STORE_BOUNDARY_DENIED and a cross-store id 404 RESOURCE_NOT_FOUND).
- * The ledger line stays as written — `ledger_entries_immutable` and
- * `settlements_immutable` in migration 20260825190000 are real database triggers.
- */
+/** Two of the pillars, in a line each, beside the numbers. */
 export const TRUST_FACTS = [
-  "عزل المتاجر يفرضه الخادم: جلسات منفصلة ومفاتيح مركّبة، وتغطيه اختبارات عزل قبل كل إصدار",
-  "سجل مالي إضافي فقط — القاعدة ترفض تعديل القيود أو حذفها",
-  "قيد العمولة يُكتب في نفس معاملة اكتمال الطلب",
-  "إرجاع الطلب خلال ١٥ يوماً يعكس العمولة تلقائياً",
+  "لا يرى متجر بيانات متجر آخر.",
+  "كل مبلغ يُسجّل مرة واحدة، ولا يُعدّل ولا يُحذف.",
 ];
 
 /** The merchant's own menu: only built screens are in it. A section still shut is left out. */
@@ -199,21 +184,21 @@ export const liveDashboardMenus = () =>
     .flatMap((group) => [group, ...group.entries])
     .map((place) => t(place.word));
 
-/** The three product-story beats — copy carried over verbatim from the audited showcase rows. */
+/** The three product-story beats. */
 export const STORY_BEATS = [
   {
-    eyebrow: "٠١ · واجهة المتجر",
+    eyebrow: "٠١ · متجرك",
     title: "رابط جاهز للبيع منذ لحظة التسجيل",
-    text: "يُنشأ لمتجرك رابط فرعي خاص به فور التسجيل: منتجات بالعربية، صفحة منتج بخياراته، سلة تحجز المخزون، وإتمام طلب دون أي إعداد إضافي.",
+    text: "منتجاتك بصورها وأسعارها وقياساتها وألوانها، وسلة، وطلب بالدفع عند الاستلام. تضع الرابط في صفحتك وإعلانك ويطلب الزبون منه.",
   },
   {
-    eyebrow: "٠٢ · دورة حياة الطلب",
-    title: "من «جديدة» إلى «مكتملة» بانتقالات محكومة",
-    text: "الطلب لا يقفز بين الحالات: كل انتقال يتحقق منه الخادم، ويكتب حركته المخزنية وإشعاره وقيده المالي في نفس المعاملة — فلا يبقى نصف عملية معلّقاً.",
+    eyebrow: "٠٢ · الطلب",
+    title: "تعرف أين وصل كل طلب",
+    text: "يبدأ الطلب «جديداً» وتنقله خطوة خطوة حتى يكتمل. الكمية تنقص من مخزونك وحدها، وزبونك يتابع طلبه من متجرك.",
   },
   {
     eyebrow: "٠٣ · لوحة التحكم",
     title: "فريقك يعمل، وأنت تقرر ما يراه",
-    text: "أضف موظفيك بأدوار جاهزة ثم اسمح أو امنع كل صلاحية على حدة. الخادم يعيد حساب الصلاحيات في كل طلب حساس — إخفاء زر في الواجهة ليس حماية.",
+    text: "تضيف موظفيك وتختار لكل واحد ما يراه وما يغيّره: الطلبات أو المنتجات أو الأرقام. وما لم تسمح به لا يُفتح له.",
   },
 ];

@@ -425,7 +425,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_STAFF_ROLE` | 422 | الأدوار المتاحة: مدير متجر أو موظف متجر. | auth/staff-permissions.ts |
 | `INVALID_STORE_IDENTIFIER` | 400 | رابط المتجر مطلوب. | services/store-bootstrap.service.ts |
 | `INVALID_STORE_NAME` | 422 | اسم المتجر يجب أن يتكون من حرفين إلى 120 حرفاً. | services/manual-provisioning.service.ts، services/merchant-store.service.ts، services/registration.service.ts |
-| `INVALID_STORE_SLUG` | 422 | رابط المتجر مطلوب. | services/merchant-store.service.ts، services/registration.service.ts |
+| `INVALID_STORE_SLUG` | 422 | رابط المتجر مطلوب. | services/merchant-store.service.ts، services/registration.service.ts، services/store-link.ts |
 | `INVALID_STORE_STATUS` | 422 | المنصّة توقف المتجر (suspended) أو تعيده (active). | services/availability/store-status.ts |
 | `INVALID_TICKET` | 422 | إجمالي التذكرة يتجاوز الحدّ الأقصى المسموح — قسّم البيعة. | services/pos.service.ts |
 | `INVALID_TICKET_LINE` | 422 | سطر بيع غير صالح: الكمية عدد موجب والسعر عدد صحيح غير سالب. | services/pos.service.ts |

@@ -6,7 +6,7 @@
  *      leaves the section out.
  *   2. Twelve at most: the thirteenth is refused by name.
  *   3. The live numbers are null below their floor and the real count above it — never a small
- *      number on the page.
+ *      number on the page. An order counts once it is completed (ق-501).
  *   4. Only the platform writes them: no session and a merchant's session are both refused.
  *
  * Run: pnpm platform-landing:test
@@ -39,6 +39,29 @@ try {
     assert.equal(seen.status, 200, JSON.stringify(seen.payload));
     return seen.payload;
   };
+
+  const store = await merchantWithOneStore(request, prisma, {
+    testId,
+    tag: "m",
+    phone: `+96478${String(Date.now()).slice(-8)}`,
+    password: "PlatformLanding!2026",
+  });
+  // A thousand customers' orders, one of them not finished: read first, as the counts are kept.
+  const { deliveredOrders: floor } = LIVE_FLOORS;
+  const before = await prisma.storeOrder.count({ where: { status: "completed" } });
+  await prisma.storeOrder.createMany({
+    data: Array.from({ length: floor + 1 }, (_, i) => ({
+      storeId: store.id,
+      orderNumber: String(1001 + i),
+      status: i === 0 ? "out_for_delivery" : "completed",
+      source: "storefront",
+      customerName: "زبون",
+      shippingGovernorate: "Baghdad",
+      totalIqd: 1000,
+      subtotalIqd: 1000,
+    })),
+  });
+  assert.equal((await visitorSees()).numbers.deliveredOrders, before + floor);
 
   // ---------- 1. only the published words reach a visitor ----------
   const draft = await write(words(1));
@@ -87,17 +110,12 @@ try {
   // ---------- 4. the platform's alone ----------
   const anonymous = await request("/platform/testimonials", { method: "POST", body: words(3) });
   assert.ok([401, 403].includes(anonymous.status), String(anonymous.status));
-  const store = await merchantWithOneStore(request, prisma, {
-    testId,
-    tag: "m",
-    phone: `+96478${String(Date.now()).slice(-8)}`,
-    password: "PlatformLanding!2026",
-  });
   const merchant = await request("/platform/testimonials", { token: store.token });
   assert.ok([401, 403].includes(merchant.status), String(merchant.status));
 
   console.log(JSON.stringify({ suite: "platform-landing", status: "passed" }));
 } finally {
+  await prisma.storeOrder.deleteMany({ where: { store: { slug: `${testId}-m` } } }).catch(() => {});
   await prisma.platformTestimonial
     .deleteMany({ where: { authorName: { startsWith: testId } } })
     .catch(() => {});

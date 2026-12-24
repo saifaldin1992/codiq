@@ -1441,11 +1441,6 @@
    "oversize": 0,
    "longFunctions": 1
   },
-  "client/src/pages/EngineeringArchitectureDashboard.tsx": {
-   "longLines": 2,
-   "oversize": 260,
-   "longFunctions": 2
-  },
   "client/src/pages/MerchantDashboard.tsx": {
    "longLines": 2,
    "oversize": 153,
@@ -1515,11 +1510,6 @@
    "longLines": 0,
    "oversize": 0,
    "longFunctions": 2
-  },
-  "client/src/pages/home/signup.tsx": {
-   "longLines": 1,
-   "oversize": 0,
-   "longFunctions": 1
   },
   "client/src/pages/till/use-cart.ts": {
    "longLines": 0,

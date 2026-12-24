@@ -47,6 +47,8 @@ import {
 import { merchantConfigView, setMerchantSetting } from "../../services/config.service.js";
 import { listSearchQuerySchema } from "../schemas/search.schema.js";
 import { paginationQuerySchema } from "../schemas/list.schema.js";
+import { signupAnswersSchema } from "../schemas/registration.schema.js";
+import { saveSignupAnswers } from "../../services/signup-survey.js";
 import { parseOrThrow } from "../validate.js";
 import {
   asyncRoute,
@@ -225,6 +227,16 @@ export function registerMerchantRoutes(app: Express) {
       response
         .status(200)
         .json({ store: await renameMerchantStore(store.id, { name }, store.slug) });
+    })
+  );
+  // ق-501: the three questions asked after sign-up. The merchant's own words about his trade.
+  app.put(
+    "/merchant/stores/:storeSlug/signup-answers",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const store = await requireMerchantStore(request);
+      const input = parseOrThrow(signupAnswersSchema, request.body ?? {});
+      response.status(200).json({ answers: await saveSignupAnswers(store, input) });
     })
   );
   // ---------- MD-1: «وضع الإجازة». A dedicated pair of endpoints behind

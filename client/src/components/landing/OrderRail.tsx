@@ -16,11 +16,11 @@ import { delayStyle } from "@/lib/landing-motion";
 
 /** Forward path — `new → processing → preparation → out_for_delivery → completed`. */
 const STAGES = [
-  { label: "جديدة", note: "الطلب يصل بالدفع عند الاستلام ويُحجز مخزونه فوراً" },
-  { label: "قيد المعالجة", note: "تأكيد الطلب مع الزبون قبل التجهيز" },
-  { label: "قيد التجهيز", note: "تجهيز البنود وخصم المخزون بحركة مسجّلة" },
-  { label: "قيد التوصيل", note: "إشعار «مندوبك في الطريق» يخرج من طابور الإرسال" },
-  { label: "مكتملة", note: "تُحتسب العمولة في الدفتر المالي في نفس المعاملة" },
+  { label: "جديدة", note: "يصلك الطلب، وتُحجز كميته من مخزونك" },
+  { label: "قيد المعالجة", note: "تؤكده مع الزبون" },
+  { label: "قيد التجهيز", note: "تجمع ما فيه وتغلّفه" },
+  { label: "قيد التوصيل", note: "استلمته شركة التوصيل" },
+  { label: "مكتملة", note: "وصل إلى زبونك" },
 ] as const;
 
 /** Terminal states the same machine accepts — shown so the diagram stays truthful. */
@@ -37,9 +37,7 @@ export function OrderRail({ active }: { active: boolean }) {
             </span>
             <div className="cq-rail__body">
               <p className="text-[15px] font-bold text-codiq-text">{stage.label}</p>
-              <p className="mt-1 text-[13px] leading-6 text-codiq-text-secondary">
-                {stage.note}
-              </p>
+              <p className="mt-1 text-[13px] leading-6 text-codiq-text-secondary">{stage.note}</p>
             </div>
           </li>
         ))}

@@ -46,7 +46,7 @@ const KIND_COPY = {
     identityName: "identifier",
     identityType: "text",
     identityHint: "مثال: name@example.com أو 07XXXXXXXXX",
-    signUp: { label: "إنشاء حساب جديد", href: "/#signup" },
+    signUp: { label: "أنشئ متجرك", href: "/signup" },
   },
   staff: {
     title: "دخول موظف المتجر",

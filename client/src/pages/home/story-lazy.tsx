@@ -5,7 +5,7 @@
 import { Suspense, type ComponentProps, type ComponentType } from "react";
 import { lazyPage } from "@/lib/lazy-page";
 import type { ProofNumbers as EagerProofNumbers } from "./proof-numbers";
-import type { SignupForm as EagerSignupForm } from "./signup";
+import type { LandingFaq as EagerLandingFaq } from "./story";
 
 const later = (pick: (story: typeof import("./story")) => ComponentType) => {
   const Section = lazyPage(() => import("./story").then((story) => ({ default: pick(story) })));
@@ -20,19 +20,15 @@ const later = (pick: (story: typeof import("./story")) => ComponentType) => {
 
 export const ProblemSolution = later((story) => story.ProblemSolution);
 export const MerchantVoices = later((story) => story.MerchantVoices);
-export const LandingFaq = later((story) => story.LandingFaq);
 
-/**
- * The signup form is the page's last section, and with its password meter it was the largest
- * piece of the entry chunk still below the fold (س-5 tipped the budget by 14 bytes). It loads the
- * same way; the box keeps its height so the footer does not jump when it arrives.
- */
-const LaterSignupForm = lazyPage(() => import("./signup").then((m) => ({ default: m.SignupForm })));
+const LaterLandingFaq = lazyPage(() =>
+  import("./story").then((story) => ({ default: story.LandingFaq }))
+);
 
-export function SignupForm(props: ComponentProps<typeof EagerSignupForm>) {
+export function LandingFaq(props: ComponentProps<typeof EagerLandingFaq>) {
   return (
-    <Suspense fallback={<div className="min-h-[28rem]" aria-busy="true" />}>
-      <LaterSignupForm {...props} />
+    <Suspense fallback={null}>
+      <LaterLandingFaq {...props} />
     </Suspense>
   );
 }

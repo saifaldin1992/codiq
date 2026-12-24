@@ -49,9 +49,8 @@ const StatusPage = lazyPage(() => import("./pages/StatusPage"));
 const PasswordResetRequest = lazyPage(() => import("./pages/PasswordResetRequest"));
 const PasswordResetConsume = lazyPage(() => import("./pages/PasswordResetConsume"));
 const ConfirmEmailChange = lazyPage(() => import("./pages/ConfirmEmailChange"));
-const EngineeringArchitectureDashboard = lazyPage(
-  () => import("./pages/EngineeringArchitectureDashboard")
-);
+const SignupPage = lazyPage(() => import("./pages/SignupPage"));
+const SignupReadyPage = lazyPage(() => import("./pages/SignupReadyPage"));
 const StorefrontWrapper = lazyPage(() => import("./pages/StorefrontWrapper"));
 /* Marketplace (docs/MARKETPLACE_PLAN.md): the shopper app, its own chunk. */
 const MarketApp = lazyPage(() => import("./market/MarketApp"));
@@ -118,6 +117,8 @@ function Router() {
           <Route path={"/unsubscribe/:token"} component={UnsubscribePage} />
           <Route path={"/legal/:slug"} component={LegalPage} />
           <Route path={"/status"} component={StatusPage} />
+          <Route path={"/signup"} component={SignupPage} />
+          <Route path={"/signup/ready/:storeSlug"} component={SignupReadyPage} />
           {/* PR-1 «استعادة كلمة السر». Four mount points, two components.
           The reset pages are session-less by nature — a person who cannot sign
           in must not meet a screen that assumes he did — so they sit outside
@@ -138,7 +139,6 @@ function Router() {
             path={"/store/:storeSlug/account/reset-password"}
             component={PasswordResetConsume}
           />
-          <Route path={"/engineering/architecture"} component={EngineeringArchitectureDashboard} />
           {/* P27-7: the guest-entry link the owner sends to prospects. Inert outside
           the demo environment — the server never registers /api/public/demo-login there. */}
           <Route path={"/demo"} component={DemoEntryPage} />

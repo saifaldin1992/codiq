@@ -3,7 +3,7 @@
  * Home.tsx re-exports what it always exported.
  */
 import { useLocation } from "wouter";
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   type PlatformContact,
   PLATFORM_CONTACT_FALLBACK,
@@ -21,6 +21,7 @@ import {
 } from "@/lib/landing-motion";
 import { dashboardApi, failureText } from "@/lib/dashboard-api";
 import { optional } from "@/lib/net";
+import { offerFacts, useOffer } from "@/lib/offer";
 import { notifyDone } from "@/lib/notify";
 import { StorefrontPanel, PermissionsPanel } from "@/components/landing/PanelDiagram";
 import { OrderRail } from "@/components/landing/OrderRail";
@@ -32,7 +33,6 @@ import { LayoutGrid, ArrowLeft, Check, Banknote } from "lucide-react";
 import { DeviceShowcase } from "@/components/landing/DeviceShowcase";
 import {
   type PublicPlan,
-  type LoadState,
   STORY_BEATS,
   STOREFRONT_CAPABILITIES,
   PILLARS,
@@ -40,25 +40,20 @@ import {
   STEPS,
   STEP_NUMERALS,
 } from "./content";
-import { SelectedPlanBadge } from "./SelectedPlanBadge";
 import { CapabilityMarquee } from "./showcase";
 import { PricingSection } from "./pricing";
 import { FooterBottom } from "./footer-bottom";
-import {
-  LandingFaq,
-  MerchantVoices,
-  ProblemSolution,
-  ProofNumbers,
-  SignupForm,
-} from "./story-lazy";
+import { LandingFaq, MerchantVoices, ProblemSolution, ProofNumbers } from "./story-lazy";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { OfferFacts } from "@/components/signup/OfferFacts";
+import { t } from "@/i18n";
 
 export default function Home() {
   const [, navigate] = useLocation();
-  const [plans, setPlans] = useState<PublicPlan[]>([]);
-  const [plansState, setPlansState] = useState<LoadState>("loading");
-  const [selectedPlan, setSelectedPlan] = useState<PublicPlan | null>(null);
+  // A request that fails is said on the page, with a way to ask again.
+  const { offer, state: plansState, load: loadPlans } = useOffer();
+  const { plans } = offer;
   // Cheap session probe: 200 → a logged-in merchant (upgrade CTA), 401 → visitor (signup CTA).
   const [merchantSession, setMerchantSession] = useState<{ planCode: string } | null>(null);
   /**
@@ -74,9 +69,6 @@ export default function Home() {
   const [ctaBusy, setCtaBusy] = useState(false);
   const [ctaFailure, setCtaFailure] = useState<{ plan: string; text: string } | null>(null);
   const navElevated = useScrolledPast(6);
-  // The nav's own «ابدأ مجاناً» appears only after the hero's CTA pair has
-  // scrolled away — before that it would duplicate a button already on screen.
-  const navCtaShown = useScrolledPast(480);
   // ONE DeviceShowcase instance, chosen at mount (ق-137) — never two mounts
   // with one hidden by CSS. The same query picks the product-story structure:
   // the sticky theater needs a wide viewport AND motion; everyone else gets
@@ -95,23 +87,6 @@ export default function Home() {
   const activeStage = beat3.revealed ? 2 : beat2.revealed ? 1 : 0;
   const beats = [beat1, beat2, beat3];
   const howRail = useReveal<HTMLDivElement>();
-
-  /**
-   * The plans request now REPORTS its failures. It used to end in
-   * `.catch(() => undefined)`, so an unreachable `/api/public/plans` left the
-   * pricing grid spinning «جارٍ تحميل الخطط…» forever and the trust band showing
-   * «—%», with nothing on screen to retry.
-   */
-  const loadPlans = useCallback(async () => {
-    setPlansState("loading");
-    const body = await optional<{ plans?: PublicPlan[] }>("/api/public/plans");
-    setPlans(body?.plans ?? []);
-    setPlansState(body ? "ready" : "failed");
-  }, []);
-
-  useEffect(() => {
-    void loadPlans();
-  }, [loadPlans]);
 
   useEffect(() => {
     // The session probe stays silent on purpose: a visitor is the expected case,
@@ -135,24 +110,13 @@ export default function Home() {
     [plans]
   );
 
-  /**
-   * The plan the server really assigns at registration (`DEFAULT_PLAN_CODE`,
-   * flagged `isDefault` by the plans API) — not `plans[0]`, which only guessed
-   * from sort order and would mislabel the signup CTA the moment the owner
-   * re-ordered the grid.
-   */
-  const defaultPlan = useMemo(() => plans.find((plan) => plan.isDefault) ?? null, [plans]);
-
   function scrollToSection(id: string) {
     // `behavior` is resolved at click time from the live media query: passing
     // "smooth" here would override the CSS reduced-motion opt-out entirely.
     document.getElementById(id)?.scrollIntoView({ behavior: scrollBehaviour() });
   }
 
-  function choosePlanAsVisitor(plan: PublicPlan) {
-    setSelectedPlan(plan);
-    scrollToSection("signup");
-  }
+  const signUp = () => navigate("/signup");
 
   async function requestUpgradeAsMerchant(plan: PublicPlan) {
     setCtaBusy(true);
@@ -229,16 +193,8 @@ export default function Home() {
       >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2.5 sm:px-5 sm:py-4">
           <BrandLogo className="h-8 sm:h-10" />
-          {/*
-            Four destinations need ~298px of intrinsic width, but a 320px phone
-            leaves only ~240px in this row — and the old fix (a horizontal
-            scroller with `scrollbar-width: none`) pushed «لوحة المنصة» outside
-            the container with NO visible affordance to reach it. 360px handsets
-            are the most common in Iraq, so nothing here may depend on a hidden
-            scroll. The row wraps instead: below `sm` it becomes a second full
-            line, so every target keeps its accessible name and its own tap area
-            at 320px, and nothing is ever clipped.
-          */}
+          {/* Nothing here may need a hidden scroll: at 320px the row wraps, and every target
+              keeps its own tap area. */}
           <nav
             aria-label="روابط المنصة"
             className="flex w-full flex-wrap items-center justify-end gap-x-0.5 gap-y-1 text-sm font-semibold sm:w-auto sm:flex-nowrap sm:gap-2"
@@ -258,29 +214,14 @@ export default function Home() {
               onClick={() => navigate("/merchant/login")}
               className="h-9 shrink-0 px-1.5 text-[12px] text-codiq-text-secondary sm:h-10 sm:px-3 sm:text-sm"
             >
-              دخول التاجر
+              {t("landing.haveAccount")}
             </Button>
-            {/* Explicit white fill: measured on the page's own canvas colour the brand
-                blue lands at 4.49:1 — one hundredth under AA. On white it is
-                4.83:1, and a solid outline button reads better in the bar anyway. */}
             <Button
-              onClick={() => navigate("/platform/login")}
-              variant="outline"
-              className="cq-cta--ghost h-9 shrink-0 border-codiq-border-strong bg-codiq-surface px-1.5 text-[12px] text-codiq-accent sm:h-10 sm:px-3 sm:text-sm"
+              onClick={signUp}
+              data-testid="nav-signup"
+              className="cq-cta h-9 shrink-0 bg-codiq-accent px-3 text-[12px] font-bold text-codiq-on-fill hover:bg-codiq-accent-hover sm:h-10 sm:text-sm"
             >
-              لوحة المنصة
-            </Button>
-            {/* The late CTA (Shopify pattern): «ابدأ مجاناً» stays reachable from
-                anywhere once the hero's own pair has scrolled away. Hidden below
-                `sm` — the wrapped two-line bar has no room for a fourth target. */}
-            <Button
-              onClick={() => scrollToSection("signup")}
-              data-shown={navCtaShown ? "true" : "false"}
-              aria-hidden={navCtaShown ? undefined : "true"}
-              tabIndex={navCtaShown ? undefined : -1}
-              className="cq-nav-cta cq-cta hidden h-9 shrink-0 bg-codiq-accent px-3 text-[12px] font-bold text-codiq-on-fill hover:bg-codiq-accent-hover sm:inline-flex sm:h-10 sm:text-sm"
-            >
-              ابدأ مجاناً
+              {t("landing.create")}
             </Button>
           </nav>
         </div>
@@ -316,15 +257,15 @@ export default function Home() {
           </Reveal>
           <Reveal delay={170}>
             <p className="mx-auto mt-5 max-w-2xl text-[15px] leading-8 text-codiq-text-secondary sm:text-[17px] sm:leading-9">
-              كل ما تحتاجه لتبيع في العراق — من رفع أول منتج حتى تحصيل ثمنه — في منصة واحدة
-              بالعربية: متاجر متعددة، فريق بصلاحيات دقيقة، إشعارات موثوقة، ومالية شفافة بسجل غير
-              قابل للتلاعب.
+              تضيف منتجاتك وتشارك رابط متجرك، فتصلك الطلبات في لوحة واحدة باسم الزبون ورقمه وعنوانه،
+              ويدفع لك عند الاستلام.
             </p>
           </Reveal>
           <Reveal delay={250}>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Button
-                onClick={() => scrollToSection("signup")}
+                onClick={signUp}
+                data-testid="hero-signup"
                 className="cq-cta bg-codiq-accent px-8 py-6 text-base font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
               >
                 ابدأ مجاناً <ArrowLeft className="mr-2 h-5 w-5" />
@@ -340,7 +281,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={320}>
             <p className="mt-6 text-[13px] font-semibold leading-7 text-codiq-text-muted">
-              بلا بطاقة ائتمان · واجهة عربية كاملة RTL · الدفع عند الاستلام جاهز من أول يوم
+              بلا بطاقة · كل شيء بالعربية · الدفع عند الاستلام من أول يوم
             </p>
           </Reveal>
           {/* The product, HUGE, as the hero's only imagery — Apple's product-page
@@ -364,7 +305,7 @@ export default function Home() {
               متجر أمام زبونك. لوحة تحكم خلفه.
             </h2>
             <p className="mt-4 text-[15px] leading-8 text-codiq-text-secondary">
-              وبينهما دورة حياة طلب واحدة يفرضها الخادم على الجميع — لا استثناءات ولا حالات مخفية.
+              زبونك يطلب من هاتفه، وأنت ترى الطلب في لوحتك وتتابعه حتى يصل إليه.
             </p>
           </Reveal>
 
@@ -409,10 +350,10 @@ export default function Home() {
       <section className="mx-auto max-w-4xl px-5 pt-20 lg:pt-28">
         <Reveal className="mx-auto max-w-2xl text-center">
           <h2 className="text-[1.8rem] font-bold text-codiq-text sm:text-[2.5rem]">
-            يفرضها الخادم. لا الواجهة.
+            متجرك محفوظ، وأرقامك واضحة.
           </h2>
           <p className="mt-4 text-[15px] leading-8 text-codiq-text-secondary">
-            أربع ركائز تعمل تحت كل شاشة تراها في اللوحة.
+            أربعة أشياء تجدها في كل متجر على كودك.
           </p>
         </Reveal>
         <div className="mt-12">
@@ -437,12 +378,15 @@ export default function Home() {
           <div>
             <Reveal>
               <h2 className="text-[1.6rem] font-bold text-codiq-text sm:text-[2.1rem]">
-                أرقام من داخل المنصة، لا من إعلان.
+                كودك بالأرقام
               </h2>
             </Reveal>
-            <ProofNumbers lowestCommission={lowestCommission} />
+            <ProofNumbers
+              lowestCommission={lowestCommission}
+              sameForAll={plans.every((plan) => plan.commissionPercent === lowestCommission)}
+            />
             <ul className="mt-9 grid gap-3 border-t border-codiq-neutral-soft pt-7">
-              {TRUST_FACTS.slice(0, 2).map((fact, index) => (
+              {TRUST_FACTS.map((fact, index) => (
                 <Reveal
                   as="li"
                   key={fact}
@@ -489,10 +433,10 @@ export default function Home() {
       <section id="how" className="mx-auto max-w-6xl px-5 pt-20 lg:pt-28">
         <Reveal className="mx-auto max-w-2xl text-center">
           <h2 className="text-[1.8rem] font-bold text-codiq-text sm:text-[2.5rem]">
-            من التسجيل إلى أول طلب. جلسة واحدة.
+            من التسجيل إلى أول طلب.
           </h2>
           <p className="mt-4 text-[15px] leading-8 text-codiq-text-secondary">
-            كل خطوة منها شاشة موجودة اليوم في المنصة.
+            أربع خطوات، كلها من هاتفك.
           </p>
         </Reveal>
         <div
@@ -522,12 +466,7 @@ export default function Home() {
                     {step.text}
                   </p>
                   {index === STEPS.length - 1 ? (
-                    <Button
-                      variant="text"
-                      type="button"
-                      onClick={() => scrollToSection("signup")}
-                      className="mt-3"
-                    >
+                    <Button variant="text" type="button" onClick={signUp} className="mt-3">
                       ابدأ الآن <ArrowLeft className="h-4 w-4" />
                     </Button>
                   ) : null}
@@ -540,42 +479,35 @@ export default function Home() {
 
       {/* 7 ---------------------------------------------------------------- pricing */}
       <PricingSection
-        plans={plans}
+        offer={offer}
         plansState={plansState}
         onRetryPlans={() => void loadPlans()}
         merchantSession={merchantSession}
         ctaBusy={ctaBusy}
         ctaFailure={ctaFailure}
-        onChoose={choosePlanAsVisitor}
+        onChoose={(plan) => navigate(`/signup?plan=${encodeURIComponent(plan.code)}`)}
         onUpgrade={(plan) => void requestUpgradeAsMerchant(plan)}
       />
 
-      <LandingFaq />
-      {/* 8 ------------------------------------------------ closing CTA + registration */}
+      <LandingFaq offer={offer} />
+      {/* 8 ------------------------------------------------ closing CTA */}
       <section id="signup" className="relative mt-20 overflow-hidden lg:mt-28">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_80%_at_50%_0%,color-mix(in_srgb,var(--codiq-accent-fill)_16%,transparent),color-mix(in_srgb,var(--codiq-accent-fill)_0%,transparent))]"
         />
         <div className="relative mx-auto max-w-3xl px-5 py-20">
-          <Reveal className="text-center">
-            <h2 className="text-[1.9rem] font-bold leading-[1.35] text-codiq-text sm:text-[2.6rem]">
-              ابدأ تجارتك اليوم.
-            </h2>
-            <p className="mx-auto mt-4 max-w-lg text-[15px] leading-8 text-codiq-text-secondary">
-              أنشئ حسابك ومتجرك الأول في خطوة واحدة — تبدأ على الباقة المجانية وتستطيع الترقية متى
-              شئت.
-            </p>
-          </Reveal>
-          <Reveal delay={100} className="mt-10">
-            <Card look="xl">
-              <h3 className="text-xl font-bold text-codiq-text">سجّل تاجراً جديداً</h3>
-              {selectedPlan ? (
-                <SelectedPlanBadge name={selectedPlan.name} onClear={() => setSelectedPlan(null)} />
-              ) : null}
-              <div className="mt-6">
-                <SignupForm defaultPlan={defaultPlan} selectedPlan={selectedPlan} />
+          <Reveal>
+            <Card look="xl" className="text-center">
+              <h2 className="text-[1.9rem] font-bold leading-[1.35] text-codiq-text sm:text-[2.6rem]">
+                ابدأ تجارتك اليوم.
+              </h2>
+              <div className="mx-auto my-8 w-fit text-codiq-text-secondary">
+                <OfferFacts facts={offerFacts(offer)} on="card" />
               </div>
+              <Button size="lg" onClick={signUp} data-testid="closing-signup">
+                {t("landing.create")}
+              </Button>
             </Card>
           </Reveal>
         </div>

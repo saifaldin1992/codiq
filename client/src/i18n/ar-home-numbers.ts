@@ -1,7 +1,8 @@
-/** The home page's numbers from inside the platform (pages/home/proof-numbers.tsx). */
+/** The home page's four numbers (pages/home/proof-numbers.tsx). */
 export const arHomeNumbers = {
-  governorates: "محافظةً عراقيةً مهيأةً لأسعار التوصيل في كل متجر جديد",
-  statuses: "حالات في دورة حياة الطلب بانتقالات يفرضها الخادم",
-  permissions: "صلاحيةً دقيقةً تُمنح أو تُمنع لكل موظف على حدة",
-  commission: "أقل عمولة معلنة على الطلبات المكتملة — تُقرأ الآن من باقات المنصة",
+  governorates: "محافظةً يصلها توصيلك، بالسعر الذي تحدده لكل واحدة",
+  statuses: "حالات تعرف منها أين وصل كل طلب",
+  permissions: "صلاحيةً تعطيها لكل موظف أو تمنعها عنه",
+  commission: "عمولة على طلبات متجرك في كل باقة",
+  lowestCommission: "أقل عمولة على طلبات متجرك بين الباقات",
 } as const;

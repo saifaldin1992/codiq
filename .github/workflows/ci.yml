@@ -1360,6 +1360,12 @@ jobs:
       - name: Integration — ع-14 the survey before signup, prefilled and shown to the owner
         run: pnpm signup-survey:test
 
+      - name: "Integration — ق-501 signing up: straight in, the three questions, a free link"
+        run: pnpm signup:test
+
+      - name: Unit — ق-501 a store link written from the store's name
+        run: pnpm store-link-name:test
+
       - name: Integration — ع-11 the merchant's profile, read and edited in place
         run: pnpm merchant-profile:test
 
@@ -1697,6 +1703,9 @@ jobs:
 
       - name: Browser — a new merchant from an empty store to his example order, and «ساعدني» on every screen
         run: node --import tsx phase1-backend/tests/start-path.browser-acceptance.mjs
+
+      - name: "Browser — ق-501 a merchant signs up from his phone and reaches his dashboard"
+        run: node --import tsx phase1-backend/tests/signup.browser-acceptance.mjs
 
       # ق-479. From a return to the shelf: asked first, then the way to the inspection; and an
       # option's stock is never written over a sale made since it was shown.

@@ -128,17 +128,13 @@ try {
     "PC-1: …and WhatsApp is built from that number rather than kept as a second copy"
   );
 
-  await landingPage.getByTestId("signup-business").fill("تاجر قبول 17");
+  await landingPage.getByTestId("closing-signup").click();
   await landingPage.getByTestId("signup-store-name").fill("متجر قبول 17");
   await landingPage.getByTestId("signup-store-slug").fill(storeSlug);
   await landingPage.getByTestId("signup-owner-name").fill("صاحب متجر القبول");
   await landingPage.getByTestId("signup-phone").fill("07709000017");
   await landingPage.getByTestId("signup-email").fill(merchantEmail);
   await landingPage.getByTestId("signup-password").fill(merchantPassword);
-  // ع-14: the optional survey above the fields — its answers ride along with the registration.
-  await landingPage.getByTestId("survey-business-type").selectOption("عطور");
-  await landingPage.getByTestId("survey-channel-instagram").check({ force: true });
-  await landingPage.getByTestId("survey-orders-1-50").check({ force: true });
   const signupResponsePromise = landingPage.waitForResponse(
     (response) =>
       response.url().endsWith("/api/public/merchants/register") &&
@@ -151,6 +147,12 @@ try {
     "landing signup must create the merchant"
   );
   await landingPage.getByTestId("signup-success").waitFor();
+  // ع-14, ق-501: the three questions come once he is inside, and lead to his dashboard.
+  await landingPage.getByTestId("survey-business-type").selectOption("عطور");
+  await landingPage.getByTestId("survey-channel-instagram").check({ force: true });
+  await landingPage.getByTestId("survey-orders-1-50").check({ force: true });
+  await landingPage.getByTestId("signup-enter").click();
+  await landingPage.waitForURL(`**/merchant/stores/${storeSlug}/dashboard`);
   const surveyed = await prisma.store.findUnique({
     where: { slug: storeSlug },
     select: { businessType: true, merchant: { select: { signupChannels: true } } },

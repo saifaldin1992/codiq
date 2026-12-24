@@ -1,6 +1,7 @@
-/** The registration form on the first page, which arrives after the page itself. */
+/** «أنشئ متجرك» and the page after it. */
 import { addWords } from "./index";
 import { arBusinessType } from "./ar-business-type";
+import { arSignup } from "./ar-signup";
 import { arSignupSurvey } from "./ar-signup-survey";
 
-addWords(arBusinessType, arSignupSurvey);
+addWords(arBusinessType, arSignup, arSignupSurvey);

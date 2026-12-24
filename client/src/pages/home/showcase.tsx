@@ -75,7 +75,7 @@ export function CapabilityMarquee() {
     <div className="mt-6">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[13px] font-semibold text-codiq-text-muted">
-          قوائم تعمل اليوم في لوحة التاجر — مولّدة من مصدر التنقل نفسه:
+          من قوائم لوحتك:
         </p>
         <Button
           variant="outline"

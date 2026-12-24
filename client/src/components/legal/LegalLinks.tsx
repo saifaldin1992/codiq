@@ -34,16 +34,18 @@ export function LegalLinks({ className = "" }: { className?: string }) {
 
 /**
  * The line under a sign-up or sign-in button: what continuing means, with the texts one tap
- * away. It informs; it does not block (a checkbox would be a product decision).
+ * away. It informs; it does not block (a checkbox would be a product decision). `merchantLead`:
+ * the opening words on a merchant's form, whose own terms come first.
  */
-export function LegalConsentNote({ merchant = false }: { merchant?: boolean }) {
+export function LegalConsentNote({ merchantLead }: { merchantLead?: string }) {
   return (
     <p
       className="text-center text-xs leading-6 text-codiq-text-secondary"
       data-testid="legal-consent-note"
     >
-      بالمتابعة فإنك توافق على <LegalLink slug={merchant ? "merchant-terms" : "terms"} />
-      {merchant ? (
+      {merchantLead ?? "بالمتابعة فإنك توافق على"}{" "}
+      <LegalLink slug={merchantLead ? "merchant-terms" : "terms"} />
+      {merchantLead ? (
         <>
           {" "}
           و<LegalLink slug="terms" />

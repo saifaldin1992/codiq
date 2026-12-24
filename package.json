@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.68.0",
+  "version": "1.69.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -33,7 +33,7 @@
     "net:unit": "tsx phase1-backend/tests/net.unit.mjs",
     "offline:browser": "pnpm build && tsx phase1-backend/tests/offline.browser-acceptance.mjs",
     "probes:production": "vitest run --config vitest.probes.config.ts",
-    "backend:vitest": "vitest run --config vitest.backend.config.ts phase1-backend/tests/pg2.no-deleted-leak.test.ts phase1-backend/tests/database-url-resolution.test.ts phase1-backend/tests/engineering-roadmap-data.test.ts",
+    "backend:vitest": "vitest run --config vitest.backend.config.ts phase1-backend/tests/pg2.no-deleted-leak.test.ts phase1-backend/tests/database-url-resolution.test.ts",
     "price:label": "tsx phase1-backend/tests/price-label.unit.mjs",
     "rich-description:test": "tsx phase1-backend/tests/rich-description.unit.mjs",
     "market-early-tap:unit": "tsx phase1-backend/tests/market-early-tap.unit.mjs",
@@ -254,6 +254,9 @@
     "variant-swatch:test": "tsx phase1-backend/tests/variant-swatch.integration.mjs",
     "variant-quantity-note:test": "tsx phase1-backend/tests/variant-quantity-note.integration.mjs",
     "signup-survey:test": "tsx phase1-backend/tests/signup-survey.integration.mjs",
+    "signup:test": "tsx phase1-backend/tests/signup.integration.mjs",
+    "signup:browser": "pnpm build && node --import tsx phase1-backend/tests/signup.browser-acceptance.mjs",
+    "store-link-name:test": "tsx phase1-backend/tests/store-link-name.unit.mjs",
     "merchant-profile:test": "tsx phase1-backend/tests/merchant-profile.integration.mjs",
     "custom-roles:test": "tsx phase1-backend/tests/custom-roles.integration.mjs",
     "md3:test": "tsx phase1-backend/tests/md3.integration.mjs",

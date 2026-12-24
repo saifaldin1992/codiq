@@ -9,12 +9,13 @@ import { Reveal } from "@/components/landing/Reveal";
 import { arHomeStory } from "@/i18n/ar-home-story";
 import { useLanding } from "@/lib/landing";
 import { numberFormat } from "@/lib/locale";
+import { type Offer, offerText } from "@/lib/offer";
 import { Card } from "@/components/ui/card";
 
 /** The sections' own table (lazy, with them); keys checked against it like t()'s. */
 const t = (key: keyof typeof arHomeStory): string => arHomeStory[key];
 const PROBLEMS = [1, 2, 3] as const;
-const FAQ = ["card", "cod", "online", "team", "domain", "market"] as const;
+const FAQ = ["card", "commission", "cod", "online", "team", "domain", "market"] as const;
 const H2 = "text-[1.8rem] font-bold text-codiq-text sm:text-[2.5rem]";
 
 export function ProblemSolution() {
@@ -113,7 +114,17 @@ export function MerchantVoices() {
   );
 }
 
-export function LandingFaq() {
+/** What he pays, in the words and the numbers of today's plans (ق-501). */
+function answerOf(key: (typeof FAQ)[number], offer: Offer) {
+  const said = {
+    card: offerText(offer, "trial", "after"),
+    commission: offerText(offer, "commission") || t("home.faq.commission.onPlan"),
+  };
+  const answer = t(`home.faq.${key}.a`);
+  return key in said ? answer.replace("{offer}", said[key as keyof typeof said]).trim() : answer;
+}
+
+export function LandingFaq({ offer }: { offer: Offer }) {
   return (
     <section data-testid="home-faq" className="mx-auto max-w-3xl px-5 pt-20 lg:pt-28">
       <h2 className={`${H2} text-center`}>{t("home.faq.title")}</h2>
@@ -124,7 +135,7 @@ export function LandingFaq() {
               {t(`home.faq.${key}.q`)}
             </summary>
             <p className="mt-3 text-[14px] leading-7 text-codiq-text-secondary">
-              {t(`home.faq.${key}.a`)}
+              {answerOf(key, offer)}
             </p>
           </details>
         ))}

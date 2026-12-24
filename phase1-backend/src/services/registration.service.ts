@@ -9,10 +9,12 @@ import { assertPhoneIsFree } from "../auth/auth.service.js";
 import { EMAIL_TAKEN_ON_PLATFORM, HttpError } from "../auth/auth.errors.js";
 import {
   createPasswordHash,
+  createTypedSession,
   normalizeEmail,
   normalizeIraqiMobile,
   normalizeOwnerName,
 } from "../auth/identity.js";
+import { merchantLanding } from "../auth/merchant-landing.js";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import {
@@ -24,7 +26,11 @@ import {
 } from "./list-page.js";
 import type { PlatformActor } from "../auth/platform-permissions.js";
 import { recordPlatformAuditEvent } from "./platform-audit.service.js";
-import { DEFAULT_PLAN_CODE, subscribeMerchantToDefaultPlan } from "./entitlement.service.js";
+import {
+  DEFAULT_PLAN_CODE,
+  subscribeMerchantToDefaultPlan,
+  TRIAL_PLAN_CODE,
+} from "./entitlement.service.js";
 import { priceForMonths } from "./entitlement/subscription-payments.js";
 import { switchesFrom } from "./entitlement/plans.js";
 import { assertStoreSlugNotReserved } from "./reserved-slugs.js";
@@ -76,7 +82,8 @@ export async function setSelfRegistrationMode(actor: PlatformActor, body: Record
  * meets. The typeof branches stay for callers other than that route.
  */
 export async function registerMerchantWithStore(input: {
-  businessName: unknown;
+  /** ق-501: the form does not ask for it; left out, it is the store's own name. */
+  businessName?: unknown;
   email: unknown;
   password: unknown;
   storeName: unknown;
@@ -88,7 +95,11 @@ export async function registerMerchantWithStore(input: {
   monthlyOrders?: unknown;
 }) {
   const { businessType, ...survey } = signupSurvey(input); // ع-14
-  if (typeof input.businessName !== "string" || input.businessName.trim().length < 2) {
+  const trade = input.businessName ?? input.storeName;
+  if (
+    input.businessName !== undefined &&
+    (typeof input.businessName !== "string" || input.businessName.trim().length < 2)
+  ) {
     throw new HttpError(
       400,
       "INVALID_BUSINESS_NAME",
@@ -131,7 +142,7 @@ export async function registerMerchantWithStore(input: {
   const approved = mode === "auto";
   const slug = input.storeSlug;
   const storeName = input.storeName.trim();
-  const businessName = input.businessName.trim();
+  const businessName = String(trade).trim();
 
   const result = await prisma.$transaction(async (tx) => {
     const occupiedSlug = await tx.store.findUnique({ where: { slug }, select: { id: true } });
@@ -174,6 +185,21 @@ export async function registerMerchantWithStore(input: {
   });
   const { id: _storeId, ...store } = result.store;
   return { ...result, store, approvalStatus: approved ? "approved" : "pending", mode };
+}
+
+type SignUp = Parameters<typeof registerMerchantWithStore>[0];
+
+/**
+ * ق-501 — the sign-up form's answer. An approved merchant is let straight in: the route sets the
+ * session made here, and he never types again what he has just typed. One who waits for the owner's
+ * decision gets no session.
+ */
+export async function signUpMerchant(input: SignUp) {
+  const made = await registerMerchantWithStore(input);
+  if (made.approvalStatus !== "approved") return { answer: made, accessToken: null };
+  const { storeId, path } = await merchantLanding(made.merchant.id);
+  const accessToken = await createTypedSession("merchant", made.merchant.id, storeId);
+  return { answer: { ...made, redirectTo: path }, accessToken };
 }
 
 /** The cursor's list kind. One per list, so a cursor cannot cross lists. */
@@ -317,7 +343,7 @@ export async function publicPlans() {
       features: { select: { featureCode: true, limitValue: true } },
     },
   });
-  return plans.map((plan) => ({
+  const offered = plans.map((plan) => ({
     code: plan.code,
     name: plan.name,
     monthlyPriceIqd: plan.monthlyPriceIqd,
@@ -335,4 +361,11 @@ export async function publicPlans() {
       plan.features.map((feature) => [feature.featureCode, feature.limitValue])
     ),
   }));
+  // ق-501: the plan of the free month `subscribeMerchantToDefaultPlan` starts him with; null while
+  // it is not offered, when he starts on the default one.
+  const trial = offered.find((plan) => plan.code === TRIAL_PLAN_CODE);
+  return {
+    plans: offered,
+    trial: trial ? { planCode: trial.code, planName: trial.name } : null,
+  };
 }

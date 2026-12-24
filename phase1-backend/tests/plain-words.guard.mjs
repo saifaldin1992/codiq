@@ -20,7 +20,6 @@ import { oldNames, plainWordProblems } from "./helpers/plain-words.mjs";
 
 const NOT_A_SCREEN = [
   [/http\/openapi\.document\.ts$/, "generated from the texts read here"],
-  [/Engineering|lib\/engineering-/, "the engineering board, read by engineers alone"],
   [/modules\/messaging\/assistant\.ts$/, "words a customer may type to the assistant"],
   [/src\/config\/(environment|session|database)-/, "the server's own log at start"],
 ];

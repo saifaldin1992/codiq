@@ -4,7 +4,7 @@
  * This is the form a STRANGER fills, the one endpoint on the platform anybody
  * may POST to, so the schema is written for the failure a stranger actually
  * meets: an empty box. And an empty box arrives as `""`, not as a missing key —
- * which is why this schema asserts the seven fields are STRINGS and leaves every
+ * which is why this schema asserts the fields are STRINGS and leaves every
  * format rule where its Arabic sentence already lives.
  *
  * DELIBERATELY LOOSE, the platform-staff.schema.ts idiom. Each of the seven owns
@@ -27,16 +27,24 @@
  */
 import { z } from "zod";
 
+/** ع-14: the optional survey — its lists are the service's to enforce (signup-survey.ts). */
+const survey = {
+  businessType: z.unknown().optional(),
+  salesChannels: z.unknown().optional(),
+  monthlyOrders: z.unknown().optional(),
+};
+
 export const registerMerchantSchema = z.object({
-  businessName: z.string(),
+  // ق-501: the form does not ask for it; left out, the store's name stands for it.
+  businessName: z.string().optional(),
   storeName: z.string(),
   storeSlug: z.string(),
   ownerName: z.string(),
   phone: z.string(),
   email: z.string(),
   password: z.string(),
-  // ع-14: the optional survey — its lists are the service's to enforce (signup-survey.ts).
-  businessType: z.unknown().optional(),
-  salesChannels: z.unknown().optional(),
-  monthlyOrders: z.unknown().optional(),
+  ...survey,
 });
+
+/** ق-501: the three questions, answered after the store is made. */
+export const signupAnswersSchema = z.object(survey);

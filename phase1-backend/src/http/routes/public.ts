@@ -8,7 +8,8 @@ import {
   recordUnsubscribe,
   verifyUnsubscribeToken,
 } from "../../notifications/messaging-compliance.service.js";
-import { publicPlans, registerMerchantWithStore } from "../../services/registration.service.js";
+import { publicPlans, signUpMerchant } from "../../services/registration.service.js";
+import { storeLinkState } from "../../services/store-link.js";
 import { storeForHost } from "../../services/store-host.service.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import { registerMerchantSchema } from "../schemas/registration.schema.js";
@@ -113,7 +114,7 @@ export function registerPublicRoutes(app: Express) {
     asyncRoute(async (_request, response) => {
       const offered = await publicPlans();
       cachePublicStorefront(response);
-      response.status(200).json({ plans: offered });
+      response.status(200).json(offered);
     })
   );
   app.get(
@@ -135,7 +136,23 @@ export function registerPublicRoutes(app: Express) {
         windowMs: 10 * 60 * 1000,
       });
       const input = parseOrThrow(registerMerchantSchema, request.body ?? {});
-      response.status(201).json(await registerMerchantWithStore(input));
+      const { answer, accessToken } = await signUpMerchant(input);
+      if (accessToken) setWebSession(response, accessToken);
+      response.status(201).json(answer);
+    })
+  );
+  // ق-501: the sign-up form asks as he types whether the link is free, and for one like it if not.
+  app.get(
+    "/public/store-links/:slug",
+    asyncRoute(async (request, response) => {
+      await consumeStorefrontRateLimit({
+        scope: "store_link_check",
+        rawKey: clientIp(request),
+        limit: 240,
+        windowMs: 10 * 60 * 1000,
+      });
+      response.setHeader("cache-control", "no-store");
+      response.status(200).json(await storeLinkState(request.params.slug));
     })
   );
 

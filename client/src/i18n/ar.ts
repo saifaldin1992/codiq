@@ -56,6 +56,7 @@ import { arMerchantPages } from "./ar-merchant-pages";
 import { arMerchantProfile } from "./ar-merchant-profile";
 import { arNet } from "./ar-net";
 import { arNotFound } from "./ar-not-found";
+import { arOffer } from "./ar-offer";
 import { arOnboarding } from "./ar-onboarding";
 import { arOrderForm } from "./ar-order-form";
 import { arOrderContact } from "./ar-order-contact";
@@ -88,6 +89,7 @@ import { arReturns } from "./ar-returns";
 import { arSale } from "./ar-sale";
 import { arSecretOnce } from "./ar-secret-once";
 import { arShell } from "./ar-shell";
+import { arSignup } from "./ar-signup";
 import { arSignupSurvey } from "./ar-signup-survey";
 import { arStatus } from "./ar-status";
 import { arStoreHelp } from "./ar-store-help";
@@ -158,6 +160,7 @@ export const ar = {
   ...arMerchantProfile,
   ...arNet,
   ...arNotFound,
+  ...arOffer,
   ...arOnboarding,
   ...arOrderForm,
   ...arOrderContact,
@@ -190,6 +193,7 @@ export const ar = {
   ...arSale,
   ...arSecretOnce,
   ...arShell,
+  ...arSignup,
   ...arSignupSurvey,
   ...arStatus,
   ...arStoreHelp,

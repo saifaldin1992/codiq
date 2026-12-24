@@ -78,7 +78,7 @@ async function liveCounts() {
   const db = dbForPlatformDesk();
   const [stores, deliveredOrders] = await Promise.all([
     db.store.count({ where: { status: "active" } }),
-    db.storeOrder.count({ where: { status: "delivered" } }),
+    db.storeOrder.count({ where: { status: "completed" } }),
   ]);
   counted = { at: now, stores, deliveredOrders };
   return counted;

@@ -41,11 +41,12 @@ function useStatus() {
   const [status, setStatus] = useState<Status | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(() => {
-    // a degraded platform answers 503 with the same body
+    // a degraded platform answers 503 with the same body; an error's own body is not a status
     exchange<Status | null>("/api/public/status", { background: true }).then(
       ({ payload }) => {
-        setFailed(!payload);
-        if (payload) setStatus(payload);
+        const said = Array.isArray(payload?.components);
+        setFailed(!said);
+        if (said) setStatus(payload);
       },
       () => setFailed(true)
     );

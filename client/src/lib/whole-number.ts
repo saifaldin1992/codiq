@@ -6,7 +6,7 @@
  */
 
 /** Arabic-Indic (٠-٩) and Eastern Arabic-Indic (۰-۹) keyboards type these. */
-function toAsciiDigits(text: string): string {
+export function toAsciiDigits(text: string): string {
   return text
     .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0));

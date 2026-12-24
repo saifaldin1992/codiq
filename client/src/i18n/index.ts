@@ -16,6 +16,7 @@ import { arLoading } from "./ar-loading";
 import { arMerchantMenu } from "./ar-merchant-menu";
 import { arNet } from "./ar-net";
 import { arNotFound } from "./ar-not-found";
+import { arOffer } from "./ar-offer";
 import { arTitles } from "./ar-titles";
 
 const words: Record<string, string> = {
@@ -26,6 +27,7 @@ const words: Record<string, string> = {
   ...arMerchantMenu,
   ...arNet,
   ...arNotFound,
+  ...arOffer,
   ...arTitles,
 };
 

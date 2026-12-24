@@ -25,12 +25,13 @@ import {
   countedNoun,
   freeMonthsLabel,
 } from "./content";
+import { type Offer, offerText } from "@/lib/offer";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
 /** Live pricing. Every testid and the session-aware CTA behaviour are unchanged. */
 export function PricingSection({
-  plans,
+  offer,
   plansState,
   onRetryPlans,
   merchantSession,
@@ -39,7 +40,7 @@ export function PricingSection({
   onChoose,
   onUpgrade,
 }: {
-  plans: PublicPlan[];
+  offer: Offer;
   plansState: LoadState;
   onRetryPlans: () => void;
   merchantSession: { planCode: string } | null;
@@ -49,6 +50,7 @@ export function PricingSection({
   onChoose: (plan: PublicPlan) => void;
   onUpgrade: (plan: PublicPlan) => void;
 }) {
+  const { plans } = offer;
   // «سنوي» lights up only once the API publishes a real annual figure (ق-288).
   const [billing, setBilling] = useState<BillingCycle>("monthly");
   const annualAvailable = plans.some((plan) => plan.annualPriceIqd > 0);
@@ -61,8 +63,7 @@ export function PricingSection({
           باقات واضحة. بلا مفاجآت.
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-[15px] leading-8 text-codiq-text-secondary">
-          تبدأ مجاناً وترقّي حين تنمو مبيعاتك. بلا عمولة على طلبات متجرك، والحدود تُفرض بعدالة على
-          الخادم.
+          {offerText(offer, "trial", "commission")}
         </p>
       </Reveal>
 
@@ -118,8 +119,7 @@ export function PricingSection({
               تعذّر تحميل باقات الأسعار
             </p>
             <p className="mt-2 text-[13px] leading-7 text-codiq-danger-on-soft">
-              قد يكون الاتصال بالإنترنت منقطعاً أو الخادم مشغولاً. الأسعار تُقرأ مباشرة من المنصة،
-              فلا نعرض لك أرقاماً مخزّنة قد تكون قديمة.
+              قد يكون الإنترنت منقطعاً. أعد المحاولة لترى أسعار اليوم.
             </p>
             <Button
               data-testid="plans-retry"
@@ -286,8 +286,7 @@ export function PricingSection({
       </div>
       <Reveal delay={120}>
         <p className="mt-6 text-center text-xs leading-7 text-codiq-text-muted">
-          الأسعار والحدود تُقرأ مباشرة من باقات المنصة لحظة فتح الصفحة، وتُفرض على الخادم لا على
-          الواجهة.
+          هذه أسعار اليوم، وتطلب باقة أكبر متى شئت من لوحتك.
         </p>
       </Reveal>
     </section>

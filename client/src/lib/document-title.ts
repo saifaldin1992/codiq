@@ -13,7 +13,7 @@ const ROUTE_TITLES: [RegExp, string][] = [
   [/^\/platform(\/|$)/, t("title.owner")],
   [/^\/merchant(\/|$)/, t("title.merchant")],
   [/^\/staff(\/|$)/, t("title.staff")],
-  [/^\/engineering(\/|$)/, t("title.engineering")],
+  [/^\/signup(\/|$)/, t("title.signup")],
   [/^\/market(\/|$)/, t("title.market")],
 ];
 const DEFAULT_TITLE = t("title.default");
