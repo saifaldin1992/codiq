@@ -18,6 +18,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { readBaseline } from "./baseline.mjs";
 
 const WINDOW = 8;
 const ROOTS = [
@@ -162,7 +163,7 @@ if (mode === "--report") {
   );
   process.exit(0);
 }
-const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")) : null;
+const baseline = readBaseline(BASELINE);
 if (mode === "--write") {
   if (
     baseline &&

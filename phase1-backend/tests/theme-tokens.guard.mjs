@@ -70,9 +70,9 @@ function walk(dir, wanted) {
 /** The colours a stylesheet writes outside a palette: a file of one, or index.css's `:root`. */
 function rawInStyles(relative, source) {
   if (PALETTES.has(relative)) return [];
-  const rules = source
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(relative === "index.css" ? /:root \{[^}]*--codiq-canvas:[^}]*\}/ : /$^/, "");
+  const plain = source.replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules =
+    relative === "index.css" ? plain.replace(/:root \{[^}]*--codiq-canvas:[^}]*\}/, "") : plain;
   return rules.match(/#[0-9a-f]{3,8}\b(?=[^{}]*;)|(?<!-)\b(?:rgba?|hsla?|oklch)\(\s*[\d.]/gi) ?? [];
 }
 

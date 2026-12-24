@@ -31,6 +31,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { builtinModules } from "node:module";
 import { dirname, join, normalize, relative } from "node:path";
 import ts from "typescript";
+import { readBaseline } from "./baseline.mjs";
 
 const ROOT = process.cwd();
 const SOURCE_ROOTS = [
@@ -281,11 +282,7 @@ for (const dir of ["client/src", "client"]) {
     for (const match of readFileSync(join(dir, name), "utf8").matchAll(
       /(?:@(?:import|plugin)\s+|\burl\()["']([^"'./:#][^"':]*)["']/g
     ))
-      bare.add(
-        match[1].startsWith("@")
-          ? match[1].split("/").slice(0, 2).join("/")
-          : match[1].split("/")[0]
-      );
+      bare.add(packageName(match[1]));
   }
 }
 const allDeps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
@@ -356,7 +353,7 @@ if (mode === "--report") {
   );
   process.exit(0);
 }
-const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")) : null;
+const baseline = readBaseline(BASELINE);
 if (mode === "--write") {
   if (
     baseline &&

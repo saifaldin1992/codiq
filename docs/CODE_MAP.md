@@ -147,4 +147,4 @@
 | `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 226 | 14877 | — | — |
 | `server` | العمليّتان في الحاوية: الخادم وعامل الإشعارات | 2 | 445 | config، db، events، http، jobs، logging، observability، services | — |
 | `shared` | ما يتشاركه البرنامجان: كلّ قاعدةٍ يطبّقانها معاً، مكتوبةٌ مرّةً واحدة | 21 | 1104 | — | components، config، i18n، lib، market، pages، auth، http/schemas، modules/digital-products، modules/market-account، modules/market-cart، modules/market-stores، modules/order-contact، services، services/entitlement، services/orders، services/storefront، phase1-backend/tests |
-| `tools` | أدوات المراجعة: الشكل، والتكرار، وغير المستعمل، والمدقّق، والتقرير، وهذه الخريطة | 22 | 2801 | — | phase1-backend/tests |
+| `tools` | أدوات المراجعة: الشكل، والتكرار، وغير المستعمل، والمدقّق، والتقرير، وهذه الخريطة | 23 | 2810 | — | phase1-backend/tests |

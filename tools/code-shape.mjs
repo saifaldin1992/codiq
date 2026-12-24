@@ -21,6 +21,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from "
 import { join, relative } from "node:path";
 import ts from "typescript";
 import { unbreakable } from "./line-exception.mjs";
+import { readBaseline } from "./baseline.mjs";
 
 export const LIMITS = { line: 100, backendFile: 400, uiFile: 300, fn: 60 };
 const ROOTS = [
@@ -109,7 +110,7 @@ if (mode === "--report") {
   );
   process.exit(0);
 }
-const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")) : null;
+const baseline = readBaseline(BASELINE);
 if (mode === "--write") {
   if (baseline) {
     const worse = Object.entries(now).filter(([path, row]) => {
