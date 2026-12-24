@@ -8,6 +8,8 @@ import { FromTo } from "@/components/FromTo";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useState, useCallback, useEffect } from "react";
 import { CalendarClock, LoaderCircle } from "lucide-react";
+import { DateField } from "@/components/ui/date-field";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { type WindowView, api, label, toIso } from "./shared";
 import { PHASE_LABELS, SCOPE_LABELS, phaseTone } from "./shared";
@@ -93,6 +95,7 @@ export function MaintenanceTab({
     }
   }
   async function cancel(id: string) {
+    if (!(await askFirst("maintenance"))) return;
     try {
       await api(`/api/platform/maintenance-windows/${encodeURIComponent(id)}`, {
         method: "DELETE",
@@ -168,7 +171,7 @@ export function MaintenanceTab({
           />
           <label className="block">
             <span className={label}>من</span>
-            <TextField
+            <DateField
               type="datetime-local"
               value={form.startsAt}
               onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
@@ -177,7 +180,7 @@ export function MaintenanceTab({
           </label>
           <label className="block">
             <span className={label}>إلى</span>
-            <TextField
+            <DateField
               type="datetime-local"
               value={form.endsAt}
               onChange={(e) => setForm({ ...form, endsAt: e.target.value })}

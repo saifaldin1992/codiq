@@ -1,4 +1,5 @@
 import { BrandLogo } from "@/components/BrandLogo";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { invalidatePlatformBrand, usePlatformBrand } from "@/hooks/usePlatformBrand";
@@ -102,7 +103,7 @@ export function PlatformLogoSection() {
                 variant="outline"
                 data-testid="platform-logo-revert"
                 disabled={busy !== null}
-                onClick={() => void send("DELETE")}
+                onClick={async () => (await askFirst("platformLogo")) && void send("DELETE")}
               >
                 <RotateCcw className="ml-1 h-4 w-4" />
                 {busy === "revert" ? "جارٍ…" : "العودة إلى الافتراضي"}

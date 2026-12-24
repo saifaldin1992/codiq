@@ -11,7 +11,6 @@ export const arBrands = {
   "brands.save": "حفظ",
   "brands.cancel": "إلغاء",
   "brands.delete": "حذف",
-  "brands.confirmDelete": "تأكيد الحذف — تبقى منتجاتها بلا علامة",
   "brands.added": "أُضيفت العلامة.",
   "brands.renamed": "حُفظ اسم العلامة.",
   "brands.deleted": "حُذفت العلامة وبقيت منتجاتها.",

@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Palette, ShoppingBag, Trash2, Upload } from "lucide-react";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { label, SaveRow } from "./fields";
@@ -44,6 +45,7 @@ export function IdentityCard({
     }
   }
   async function removeLogo() {
+    if (!(await askFirst("storeLogo"))) return;
     setLogoBusy(true);
     setLogoError(null);
     try {

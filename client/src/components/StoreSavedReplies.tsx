@@ -37,7 +37,7 @@ export function useSavedReplies(storeSlug: string) {
         return false;
       });
   const remove = async (reply: SavedReply) => {
-    const sure = await askConfirm(words.askDeleteSaved.replace("{title}", reply.title), {
+    const sure = await askConfirm(words.askDeleteSaved.replace("{title}", () => reply.title), {
       confirmLabel: words.confirmDeleteSaved,
       destructive: true,
     });

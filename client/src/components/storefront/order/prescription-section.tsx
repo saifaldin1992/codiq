@@ -1,6 +1,7 @@
 /** Phase 20B-1 — the prescription an order needs, uploaded after checkout (moved verbatim). */
 import { useState } from "react";
 import { FileHeart, UploadCloud } from "lucide-react";
+import { FileField } from "@/components/ui/file-field";
 import { Button } from "@/components/ui/button";
 import { PrescriptionPicture } from "@/components/PrescriptionPicture";
 import { t } from "@/i18n";
@@ -25,12 +26,11 @@ function UploadControls(props: {
 }) {
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3">
-      <input
-        type="file"
+      <FileField
+        aria-label={t("prescription.upload")}
         accept="image/jpeg,image/png,image/webp"
         data-testid="prescription-file-input"
         onChange={(event) => props.onFile(event.target.files?.[0] ?? null)}
-        className="block text-xs"
       />
       <Button
         type="button"

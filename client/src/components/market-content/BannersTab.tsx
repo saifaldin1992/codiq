@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ImagePlus } from "lucide-react";
 import { SaveRow } from "@/components/platform-market-content-parts";
+import { DateField } from "@/components/ui/date-field";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { askDelete } from "@/components/ui/confirm-dialog";
@@ -160,7 +161,7 @@ export function BannersTab({ report }: { report: Report }) {
           </div>
           <label className="space-y-1 text-xs">
             <span>يبدأ (اختياريّ)</span>
-            <TextField
+            <DateField
               type="datetime-local"
               value={draft.startsAt}
               onChange={(event) => setDraft({ ...draft, startsAt: event.target.value })}
@@ -168,7 +169,7 @@ export function BannersTab({ report }: { report: Report }) {
           </label>
           <label className="space-y-1 text-xs">
             <span>ينتهي (اختياريّ)</span>
-            <TextField
+            <DateField
               type="datetime-local"
               value={draft.endsAt}
               onChange={(event) => setDraft({ ...draft, endsAt: event.target.value })}

@@ -23,6 +23,7 @@ import { LOCALE } from "@/lib/locale";
 import { BrandLogo } from "@/components/BrandLogo";
 import { PageBoundary } from "@/components/ErrorBoundary";
 import { useWebManifest } from "@/lib/web-manifest";
+import { boxLook } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { sectionIcon } from "@/components/ui/section-icon";
 
@@ -113,7 +114,7 @@ export function MarketShell({ children }: { children: ReactNode }) {
             </Button>
           </div>
           <form onSubmit={submitSearch} role="search">
-            <label className="flex items-center gap-2 rounded-2xl bg-codiq-surface-sunken px-3 py-2.5">
+            <label className={`${boxLook} flex items-center gap-2 rounded-2xl bg-codiq-surface-sunken px-3 py-2.5`}>
               <Search className="h-4 w-4 text-codiq-text-muted" />
               <input
                 value={query}

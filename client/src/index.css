@@ -774,6 +774,15 @@ a[href] {
   opacity: 1;
 }
 
+/* ق-492: under the Arabic day of a DateField, the browser's own text and button are not seen. */
+.cq-day {
+  color: transparent;
+}
+.cq-day::-webkit-datetime-edit,
+.cq-day::-webkit-calendar-picker-indicator {
+  opacity: 0;
+}
+
 /* ---- capability marquee ------------------------------------------------ */
 /* `overflow: hidden` clips the track but does NOT stop it contributing its
    max-content width to the grid track above it, which blew the page out to
@@ -787,11 +796,20 @@ a[href] {
   -webkit-mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
   mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
 }
+/* ق-491: the words twice over, each half as wide as the strip or wider. They travel towards the
+   right, the way an Arabic line is read, and the second half follows the first: no empty side. */
 .cq-marquee__track {
   display: flex;
   width: max-content;
-  gap: 0.65rem;
+  min-width: 200%;
   animation: cq-marquee 46s linear infinite;
+}
+.cq-marquee__track > * {
+  display: flex;
+  flex: 1 0 auto;
+  justify-content: space-around;
+  gap: 0.65rem;
+  padding-inline-end: 0.65rem;
 }
 @media (hover: hover) {
   .cq-marquee:hover .cq-marquee__track {
@@ -809,7 +827,7 @@ a[href] {
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(50%, 0, 0);
   }
 }
 
@@ -919,9 +937,15 @@ a[href] {
   }
   .cq-marquee__track {
     animation: none !important;
-    transform: none !important;
+    width: auto;
+    min-width: 0;
+  }
+  .cq-marquee__track > * {
+    flex: 1 1 0;
     flex-wrap: wrap;
-    width: 100%;
+  }
+  .cq-marquee [data-copy] {
+    display: none;
   }
   .cq-motif-drift,
   .cq-motif-pulse,

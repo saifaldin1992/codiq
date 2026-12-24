@@ -328,6 +328,7 @@ try {
     .first()
     .getByTestId("merchant-reel-delete")
     .click();
+  await merchant.getByTestId("confirm-accept").click(); // ق-491
   await merchant.getByTestId("merchant-reels-notice").filter({ hasText: "حُذف" }).waitFor();
   await page.goto(`${base}/market/reels/${reel.id}`);
   await page.getByTestId("market-reel-gone").waitFor();

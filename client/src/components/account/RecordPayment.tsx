@@ -4,6 +4,7 @@
  * the same `requestId`; changing a field makes it another payment.
  */
 import { useState, type ReactNode } from "react";
+import { DateField } from "@/components/ui/date-field";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
@@ -49,12 +50,11 @@ export function PaymentMethodField(props: {
 
 export function PaidOnField(props: { disabled?: boolean }) {
   return (
-    <TextField
+    <DateField
       name="paidOn"
       type="date"
       aria-label={say("paidOn")}
       fieldSize="sm"
-      className="w-auto"
       max={baghdadToday()}
       defaultValue={baghdadToday()}
       disabled={props.disabled}

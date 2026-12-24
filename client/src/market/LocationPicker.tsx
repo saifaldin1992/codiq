@@ -8,6 +8,7 @@ import { ChevronLeft, MapPin, Search, X } from "lucide-react";
 import { loadMarketGeography, type MarketGeography } from "./market-api";
 import type { MarketLocation } from "./market-location";
 import { normalizeArabicV2 as normalizeForSearch } from "@shared/search/arabic-normalize";
+import { boxLook } from "@/components/ui/field";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import { Button } from "@/components/ui/button";
@@ -114,7 +115,9 @@ export function LocationPicker({ current, onPick, onClose }: Props) {
             {governorate.name} — اختر المنطقة
           </p>
         ) : null}
-        <label className="mb-3 flex items-center gap-2 rounded-2xl bg-codiq-surface-sunken px-3 py-2.5">
+        <label
+          className={`${boxLook} mb-3 flex items-center gap-2 rounded-2xl bg-codiq-surface-sunken px-3 py-2.5`}
+        >
           <Search className="h-4 w-4 text-codiq-text-muted" />
           <input
             value={query}

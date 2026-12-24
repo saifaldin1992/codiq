@@ -9,13 +9,12 @@
  * House idioms (the shortfalls-card family): server-computed rows the client
  * never re-derives (no reservation-status branching here — `stockDeducted`
  * is the server's word), rows leave the list by SERVER reload never splice,
- * and the destructive act (any write-off) confirms by SECOND CLICK with a 3s
- * disarm and a 500ms read-guard — the house explicitly rejects
- * window.confirm for destructive acts.
+ * and the destructive act (any write-off) asks first, naming how many pieces (ق-491).
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, PackageCheck, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi } from "@/lib/dashboard-api";
@@ -56,9 +55,6 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [damaged, setDamaged] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
-  const [armed, setArmed] = useState<string | null>(null);
-  const armTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const armedAt = useRef(0);
 
   const load = useCallback(
     async (cursor?: string) => {
@@ -93,15 +89,6 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
     return parsed;
   }
 
-  function arm(rowId: string) {
-    if (armTimer.current) clearTimeout(armTimer.current);
-    setArmed(rowId);
-    // A double-click lands its second click ~150ms after the first — the
-    // question only counts as asked once it could actually be read.
-    armedAt.current = Date.now();
-    armTimer.current = setTimeout(() => setArmed(null), 3000);
-  }
-
   // ق-168: سبب الإتلاف. الخادم يقبله منذ RI-1 — المخطط يحدّه بخمسمئة حرف
   // والخدمة تشذّبه وتخزّنه في «ثلاثي التدقيق» — ولم يكن للشاشة حقلٌ يكتبه.
   // إتلاف بضاعةٍ مالٌ ضائع؛ سببه أوّل ما يُسأل عنه بعد شهر.
@@ -113,16 +100,8 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
       setFailure("كمية التالف يجب أن تكون رقماً صحيحاً بين صفر وكمية المرتجع.");
       return;
     }
-    // Any write-off is an irreversible stock loss → second-click confirm.
-    if (writeOffQty > 0) {
-      if (armed !== row.id) {
-        arm(row.id);
-        return;
-      }
-      if (Date.now() - armedAt.current < 500) return;
-    }
-    if (armTimer.current) clearTimeout(armTimer.current);
-    setArmed(null);
+    // Any write-off is an irreversible stock loss.
+    if (writeOffQty > 0 && !(await askFirst("writeOff", piecesPhrase(writeOffQty)))) return;
     setBusy(row.id);
     setFailure(null);
     try {
@@ -235,10 +214,9 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                       min={0}
                       max={row.quantity}
                       value={damaged[row.id] ?? "0"}
-                      onChange={(event) => {
-                        setDamaged((current) => ({ ...current, [row.id]: event.target.value }));
-                        setArmed(null);
-                      }}
+                      onChange={(event) =>
+                        setDamaged((current) => ({ ...current, [row.id]: event.target.value }))
+                      }
                       className="w-24"
                     />
                   </label>
@@ -254,10 +232,9 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                         maxLength={500}
                         placeholder="مكسور · منتهي الصلاحية · مفتوح"
                         value={reason[row.id] ?? ""}
-                        onChange={(event) => {
-                          setReason((current) => ({ ...current, [row.id]: event.target.value }));
-                          setArmed(null);
-                        }}
+                        onChange={(event) =>
+                          setReason((current) => ({ ...current, [row.id]: event.target.value }))
+                        }
                       />
                     </label>
                   ) : null}
@@ -271,14 +248,18 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                         : undefined
                     }
                     onClick={() => void resolve(row)}
-                    className={`${armed === row.id ? "bg-codiq-danger hover:bg-codiq-danger" : writeOffQty > 0 ? "bg-codiq-warning hover:bg-codiq-warning" : "bg-codiq-success hover:bg-codiq-success"}`}
+                    className={
+                      writeOffQty > 0
+                        ? "bg-codiq-warning hover:bg-codiq-warning"
+                        : "bg-codiq-success hover:bg-codiq-success"
+                    }
                   >
                     {busy === row.id ? (
                       <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
                     ) : (
                       <PackageCheck className="ml-2 h-4 w-4" />
                     )}
-                    {armed === row.id ? "متأكد؟ اضغط ثانية" : resolveLabel(row)}
+                    {resolveLabel(row)}
                   </Button>
                   {trashedBlocked ? (
                     <p className="text-[11px] leading-5 text-codiq-danger">

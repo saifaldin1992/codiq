@@ -37,7 +37,7 @@ function ReviewsRail({ title, reviews }: { title: string; reviews: StoreReview[]
   return (
     <section data-testid="home-reviews" className="space-y-5" aria-label={title}>
       <SectionTitle title={title} />
-      <Carousel opts={{ direction: "rtl", align: "start", dragFree: true }}>
+      <Carousel opts={{ align: "start", dragFree: true }}>
         <CarouselContent className="-ml-3">
           {reviews.map((review) => (
             <CarouselItem key={review.id} className="basis-[85%] pl-3 sm:basis-1/2 lg:basis-1/3">
@@ -206,8 +206,8 @@ export default function StorefrontHomePage() {
                       href={`/store/${slug}/categories/${node.category.id}`}
                       className="flex h-full items-center justify-between gap-3 rounded-[20px] border border-[var(--storefront-border)] bg-[var(--storefront-surface)] px-4 py-4 transition hover:border-[var(--storefront-accent)] hover:shadow-sm"
                     >
-                      <span className="flex items-center gap-2.5">
-                        <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--storefront-accent-soft)] text-codiq-accent-on-soft">
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--storefront-accent-soft)] text-codiq-accent-on-soft">
                           <FolderTree className="h-4 w-4" />
                         </span>
                         <span>

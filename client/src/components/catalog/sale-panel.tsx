@@ -3,8 +3,10 @@
  * an end. It saves on its own endpoint (like the brand and the cost beside it) and says what the
  * shopper will pay; when the end passes the price comes back by itself, nothing to undo.
  */
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { Percent } from "lucide-react";
+import { DateField } from "@/components/ui/date-field";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time";
@@ -24,7 +26,7 @@ const HOUR = 60 * 60 * 1000;
 type Props = {
   /** The catalog's API base, `/api/merchant/stores/<slug>/catalog`. */
   base: string;
-  product: { id: string; priceIqd: number; sale?: ProductSale | null };
+  product: { id: string; name: string; priceIqd: number; sale?: ProductSale | null };
 };
 
 function useSaleForm({ base, product }: Props) {
@@ -60,7 +62,9 @@ function useSaleForm({ base, product }: Props) {
         endsAt: fromBaghdadInput(endsAt),
       })
     );
-  const clear = () => run(() => deleteProductSale(url));
+  const clear = async () => {
+    if (await askFirst("sale", product.name)) await run(() => deleteProductSale(url));
+  };
   const fields = { percent, setPercent, startsAt, setStartsAt, endsAt, setEndsAt };
   return { sale, fields, busy, failure, save, clear };
 }
@@ -92,16 +96,19 @@ function SaleInput(props: {
   value: string;
   set: (value: string) => void;
 }) {
+  const field = {
+    "data-testid": `product-sale-${props.id}`,
+    value: props.value,
+    onChange: (event: ChangeEvent<HTMLInputElement>) => props.set(event.target.value),
+  };
   return (
     <label className="text-xs text-codiq-text-muted">
       {t(LABELS[props.id])}
-      <TextField
-        data-testid={`product-sale-${props.id}`}
-        type={props.type ?? "datetime-local"}
-        {...(props.type ? { min: 1, max: 90 } : {})}
-        value={props.value}
-        onChange={(event) => props.set(event.target.value)}
-      />
+      {props.type ? (
+        <TextField {...field} type="number" min={1} max={90} />
+      ) : (
+        <DateField {...field} type="datetime-local" />
+      )}
     </label>
   );
 }

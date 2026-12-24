@@ -1651,7 +1651,7 @@ try {
   );
 
   assert.ok(
-    workspaceSource.includes("orders-bulk-confirm"),
+    workspaceSource.includes("askTerminal(bulkStatus, chosen.length)"),
     "the bulk bar carries the irreversible-action confirmation"
   );
   assert.ok(

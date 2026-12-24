@@ -11,6 +11,7 @@ import { clearRecentSearches, readRecentSearches, rememberSearch } from "../mark
 import { ProductBrowser } from "../components/ProductBrowser";
 import { PhotoPickerButton } from "../components/PhotoPickerButton";
 import { setPendingPhoto } from "../market-photo";
+import { boxLook } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -77,7 +78,7 @@ export function MarketSearchPage() {
         role="search"
         className="relative"
       >
-        <Card as="label" look="sm soft" className="flex items-center gap-2">
+        <Card as="label" look="sm soft" className={`${boxLook} flex items-center gap-2`}>
           <Search className="h-4 w-4 text-codiq-text-muted" />
           <input
             value={draft}

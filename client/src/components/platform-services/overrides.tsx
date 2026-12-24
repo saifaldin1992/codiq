@@ -6,6 +6,8 @@
 import { TargetField } from "@/components/platform-maintenance/target-fields";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useState, useCallback, useEffect } from "react";
+import { DateField } from "@/components/ui/date-field";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle, ShieldOff } from "lucide-react";
 import { type Override, api, label, stateTone } from "./shared";
@@ -100,7 +102,8 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
       setSaving(false);
     }
   }
-  async function revoke(id: string) {
+  async function revoke(id: string, service: string) {
+    if (!(await askFirst("serviceOverride", service))) return;
     try {
       await api(`/api/platform/availability/overrides/${encodeURIComponent(id)}`, {
         method: "DELETE",
@@ -184,7 +187,7 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
           </label>
           <label className="block">
             <span className={label}>من (اختياريّ)</span>
-            <TextField
+            <DateField
               type="datetime-local"
               value={form.startsAt}
               onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
@@ -192,7 +195,7 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
           </label>
           <label className="block">
             <span className={label}>إلى (اختياريّ)</span>
-            <TextField
+            <DateField
               type="datetime-local"
               value={form.endsAt}
               onChange={(e) => setForm({ ...form, endsAt: e.target.value })}
@@ -252,7 +255,7 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => void revoke(row.id)}
+                  onClick={() => void revoke(row.id, row.subject.name)}
                   data-testid="override-revoke"
                 >
                   إلغاء

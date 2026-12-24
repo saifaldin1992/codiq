@@ -4,8 +4,10 @@ import { t } from "@/i18n";
 import { ReturnKindPicker, type ReturnKind } from "@/components/returns/ReturnKindPicker";
 import { LoaderCircle, RotateCcw, Star, XCircle } from "lucide-react";
 import { accountCall } from "../market-shopper";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { loadAfterSalesOptions } from "./after-sales-options";
 import type { AfterSalesOptions, Reason } from "./order-after-sales-types";
 import { TextAreaField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -39,17 +41,6 @@ export type AfterSales = {
     createdAt: string;
   } | null;
 };
-
-let optionsRequest: Promise<AfterSalesOptions> | null = null;
-function loadAfterSalesOptions() {
-  optionsRequest ??= accountCall<AfterSalesOptions>("/api/market/after-sales/options").catch(
-    (error) => {
-      optionsRequest = null;
-      throw error;
-    }
-  );
-  return optionsRequest;
-}
 
 function Failure({ text }: { text: string | null }) {
   return text ? (
@@ -503,7 +494,7 @@ export function ReturnOrder({
             variant="outline"
             type="button"
             disabled={busy}
-            onClick={() => void call({ method: "DELETE" })}
+            onClick={async () => (await askFirst("returnRequest")) && call({ method: "DELETE" })}
             className="w-full"
             data-testid="market-return-withdraw"
           >

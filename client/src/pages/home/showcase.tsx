@@ -96,14 +96,17 @@ export function CapabilityMarquee() {
         data-cq-onscreen={visible ? "true" : "false"}
       >
         <div className="cq-marquee__track py-1">
-          {[...menus, ...menus].map((label, index) => (
-            <span
-              key={`${label}-${index}`}
-              aria-hidden={index >= menus.length ? "true" : undefined}
-              className="shrink-0 rounded-full border border-codiq-accent-soft bg-codiq-surface px-3.5 py-1.5 text-[12.5px] font-semibold whitespace-nowrap text-codiq-text-secondary"
-            >
-              {label}
-            </span>
+          {[0, 1].map((half) => (
+            <div key={half} data-copy={half || undefined} aria-hidden={half ? "true" : undefined}>
+              {menus.map((label) => (
+                <span
+                  key={label}
+                  className="shrink-0 rounded-full border border-codiq-accent-soft bg-codiq-surface px-3.5 py-1.5 text-[12.5px] font-semibold whitespace-nowrap text-codiq-text-secondary"
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
           ))}
         </div>
       </div>

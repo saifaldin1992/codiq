@@ -12,8 +12,9 @@ import "@/i18n/for-customer-account"; // first: its words
 import { SignInFirst } from "@/components/storefront/sign-in-first";
 import { useDeliveryAreas } from "@/components/storefront/use-delivery-areas";
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, LoaderCircle, MapPin, Pencil, Plus, Star, Trash2, X } from "lucide-react";
+import { LoaderCircle, MapPin, Pencil, Plus, Star, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { AddressForm, emptyAddress, type AddressDraft } from "@/components/AddressForm";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
@@ -38,7 +39,6 @@ export default function CustomerAddressesPage() {
   const [addresses, setAddresses] = useState<Address[] | null>(null);
   const where = useDeliveryAreas(slug, Boolean(customer));
   const [editing, setEditing] = useState<Editing>(null);
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -58,7 +58,6 @@ export default function CustomerAddressesPage() {
   }, [customer, load]);
 
   function startEdit(address: Address) {
-    setConfirmDelete(null);
     setEditing({
       id: address.id,
       isDefault: address.isDefault,
@@ -112,11 +111,11 @@ export default function CustomerAddressesPage() {
   }
 
   async function remove(address: Address) {
+    if (!(await askFirst("address", address.fullAddress))) return;
     setBusy(true);
     setFailure(null);
     try {
       await storefrontApi.deleteAddress(slug, address.id);
-      setConfirmDelete(null);
       setNotice("حُذف العنوان.");
       await load();
     } catch (error) {
@@ -147,8 +146,7 @@ export default function CustomerAddressesPage() {
             type="button"
             data-testid="address-add"
             onClick={() => {
-              setConfirmDelete(null);
-              setEditing({ id: "new", draft: emptyAddress, isDefault: false });
+                      setEditing({ id: "new", draft: emptyAddress, isDefault: false });
             }}
             className="h-11 font-bold"
           >
@@ -280,53 +278,23 @@ export default function CustomerAddressesPage() {
                     <Pencil className="ml-1 h-3.5 w-3.5" />
                     تعديل
                   </Button>
-                  {confirmDelete === address.id ? (
-                    <>
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={busy}
-                        data-testid="address-delete-confirm"
-                        onClick={() => void remove(address)}
-                        className="bg-codiq-danger text-xs font-bold text-codiq-on-fill hover:bg-codiq-danger"
-                      >
-                        تأكيد الحذف
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setConfirmDelete(null)}
-                        className="text-xs"
-                      >
-                        إلغاء
-                      </Button>
-                    </>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      disabled={busy}
-                      data-testid="address-delete"
-                      onClick={() => {
-                        setEditing(null);
-                        setConfirmDelete(address.id);
-                      }}
-                      className="text-xs font-bold text-codiq-danger"
-                    >
-                      <Trash2 className="ml-1 h-3.5 w-3.5" />
-                      حذف
-                    </Button>
-                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={busy}
+                    data-testid="address-delete"
+                    onClick={() => {
+                      setEditing(null);
+                      void remove(address);
+                    }}
+                    className="text-xs font-bold text-codiq-danger"
+                  >
+                    <Trash2 className="ml-1 h-3.5 w-3.5" />
+                    حذف
+                  </Button>
                 </div>
               </div>
-              {confirmDelete === address.id ? (
-                <p role="alert" className="mt-3 flex items-center gap-2 text-xs text-codiq-danger">
-                  <CircleAlert className="h-4 w-4 shrink-0" />
-                  يُحذف العنوان من حسابك ولا يمسّ طلباتك السابقة.
-                </p>
-              ) : null}
             </li>
           ))}
         </ul>

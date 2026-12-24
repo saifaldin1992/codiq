@@ -16,7 +16,6 @@ export const arPlatformBrands = {
   "platformBrands.save": "حفظ",
   "platformBrands.cancel": "إلغاء",
   "platformBrands.delete": "حذف",
-  "platformBrands.confirmDelete": "تأكيد الحذف",
   "platformBrands.empty": "لا توجد علامات بعد.",
   "platformBrands.more": "المزيد",
   "platformBrands.failed": "تعذّر حفظ العلامة.",

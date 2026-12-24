@@ -39,7 +39,7 @@ import {
 import { loadMarketGeography, marketGet, type MarketGeography } from "../market-api";
 import { writeMarketLocation } from "../market-location";
 import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
-import { askDelete } from "@/components/ui/confirm-dialog";
+import { askDelete, askFirst } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { copyAndNotify } from "@/lib/notify";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -340,7 +340,7 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
             <Button
               variant="text"
               type="button"
-              onClick={() => void removePicture()}
+              onClick={async () => (await askFirst("myPhoto")) && removePicture()}
               className="text-codiq-danger"
             >
               حذف

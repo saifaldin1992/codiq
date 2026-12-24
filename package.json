@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.64.0",
+  "version": "1.65.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -468,6 +468,7 @@
     "market:partner:browser": "pnpm build && node --import tsx phase1-backend/tests/market-partner.browser-acceptance.mjs",
     "security:pass": "pnpm build && node --import tsx phase1-backend/tests/security-pass.acceptance.mjs",
     "market:foundation": "tsx phase1-backend/tests/market-foundation.integration.mjs",
+    "arabic-controls:browser": "pnpm build && node --import tsx phase1-backend/tests/arabic-controls.browser-acceptance.mjs",
     "market:shell:browser": "pnpm build && node --import tsx phase1-backend/tests/market-shell.browser-acceptance.mjs",
     "events:test": "node --import tsx phase1-backend/tests/domain-events.integration.mjs",
     "screens:guard": "tsx phase1-backend/tests/merchant-screens.guard.mjs"

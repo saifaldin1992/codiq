@@ -3,6 +3,7 @@
  * and words; the words now come from the catalog (i18n/ar-coupons.ts).
  */
 import { LoaderCircle, TicketPercent } from "lucide-react";
+import { DateField } from "@/components/ui/date-field";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { type CouponKind, type Draft, COUPON_KINDS, Field, kindLabels } from "./shared";
@@ -133,7 +134,7 @@ function CouponFields({ draft, setDraft }: DraftProps) {
       {numberField(t("coupon.form.maxUsesPerCustomer"), "maxUsesPerCustomer", "1")}
       {(["startsAt", "endsAt"] as const).map((field) => (
         <Field key={field} label={t(`coupon.form.${field}`)}>
-          <TextField type="date" value={draft[field]} onChange={set(field)} />
+          <DateField type="date" value={draft[field]} onChange={set(field)} />
         </Field>
       ))}
     </div>

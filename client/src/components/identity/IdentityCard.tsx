@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { BadgeCheck, IdCard } from "lucide-react";
+import { FileField } from "@/components/ui/file-field";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { dayFormat } from "@/lib/locale";
@@ -106,9 +107,8 @@ function DraftFields({ draft, edit }: { draft: Draft; edit: (patch: Partial<Draf
       </label>
       <label className={`${LABEL} sm:col-span-2`}>
         {t("identity.image")}
-        <TextField
+        <FileField
           data-testid="identity-image"
-          type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={(event) => edit({ image: event.target.files?.[0] ?? null })}
         />

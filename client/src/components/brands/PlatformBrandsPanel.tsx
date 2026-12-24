@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { ImageUp, Pencil, Tags, Trash2 } from "lucide-react";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { notifyDone } from "@/lib/notify";
@@ -109,7 +110,6 @@ function BrandForm({ initial, label, onSubmit, onCancel }: FormProps) {
 type Act = ReturnType<typeof usePlatformBrands>["act"];
 
 function BrandActions({ brand, act, edit }: { brand: OwnerBrand; act: Act; edit: () => void }) {
-  const [confirming, setConfirming] = useState(false);
   return (
     <div className="flex flex-wrap gap-2">
       <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-codiq-border-strong px-3 py-1.5 text-xs font-bold text-codiq-text">
@@ -135,14 +135,13 @@ function BrandActions({ brand, act, edit }: { brand: OwnerBrand; act: Act; edit:
         size="sm"
         variant="outline"
         className="text-codiq-danger"
-        onClick={() =>
-          confirming
-            ? void act(() => deletePlatformBrand(brand.id), t("platformBrands.deleted"))
-            : setConfirming(true)
-        }
+        onClick={async () => {
+          if (await askFirst("platformBrand", brand.name))
+            void act(() => deletePlatformBrand(brand.id), t("platformBrands.deleted"));
+        }}
       >
         <Trash2 className="ml-1 h-3.5 w-3.5" />
-        {confirming ? t("platformBrands.confirmDelete") : t("platformBrands.delete")}
+        {t("platformBrands.delete")}
       </Button>
     </div>
   );

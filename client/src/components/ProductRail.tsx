@@ -2,9 +2,7 @@
  * ق-203 — a titled horizontal rail of product cards with arrows and «عرض الكل».
  *
  * ONE component for the three home sections (and the product page's siblings),
- * over the already-installed embla carousel. The shell forces `dir="rtl"` and
- * embla is LTR-first, so `direction: "rtl"` is passed explicitly — without it
- * the «التالي» arrow scrolls backwards.
+ * over the already-installed embla carousel.
  */
 import { Link } from "wouter";
 import { ArrowLeft } from "lucide-react";
@@ -17,6 +15,9 @@ import {
 } from "@/components/ui/carousel";
 import { ProductCard } from "@/components/ProductCard";
 import type { StorefrontProduct } from "@/lib/storefront-api";
+
+/** Beside the products, half on them; a phone moves the rail with a finger. */
+const ARROW = "absolute top-1/2 hidden -translate-y-1/2 bg-codiq-surface md:flex";
 
 export function SectionTitle({
   title,
@@ -70,7 +71,7 @@ export function ProductRail({
   return (
     <section data-testid={testId} className="space-y-5" aria-label={title}>
       <SectionTitle title={title} href={href} />
-      <Carousel opts={{ direction: "rtl", align: "start", dragFree: true }} className="px-1">
+      <Carousel opts={{ align: "start", dragFree: true }} className="px-1">
         <CarouselContent className="-ml-3">
           {products.map((product) => (
             <CarouselItem
@@ -88,8 +89,8 @@ export function ProductRail({
         </CarouselContent>
         {products.length > 4 ? (
           <>
-            <CarouselPrevious className="-left-3 hidden md:flex" />
-            <CarouselNext className="-right-3 hidden md:flex" />
+            <CarouselPrevious className={`${ARROW} -right-3`} />
+            <CarouselNext className={`${ARROW} -left-3`} />
           </>
         ) : null}
       </Carousel>

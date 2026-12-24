@@ -7,6 +7,7 @@ import {
   SavedRow,
   SaveRow,
 } from "@/components/platform-market-content-parts";
+import { DateField } from "@/components/ui/date-field";
 import { Card } from "@/components/ui/card";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { SelectField, TextField } from "@/components/ui/field";
@@ -164,7 +165,7 @@ export function CollectionsTab({ report }: { report: Report }) {
           />
           <label className="space-y-1 text-xs">
             <span>يبدأ</span>
-            <TextField
+            <DateField
               type="datetime-local"
               value={draft.startsAt}
               onChange={(event) => setDraft({ ...draft, startsAt: event.target.value })}
@@ -172,7 +173,7 @@ export function CollectionsTab({ report }: { report: Report }) {
           </label>
           <label className="space-y-1 text-xs">
             <span>ينتهي (يظهر عدّاد تنازليّ)</span>
-            <TextField
+            <DateField
               type="datetime-local"
               value={draft.endsAt}
               onChange={(event) => setDraft({ ...draft, endsAt: event.target.value })}

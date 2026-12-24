@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Link, useParams } from "wouter";
 import { ChevronLeft, Search } from "lucide-react";
 import { ProductBrowser } from "../components/ProductBrowser";
+import { boxLook } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 
 export function MarketStoreProductsPage() {
@@ -25,7 +26,7 @@ export function MarketStoreProductsPage() {
         }}
         role="search"
       >
-        <Card as="label" look="sm soft" className="flex items-center gap-2">
+        <Card as="label" look="sm soft" className={`${boxLook} flex items-center gap-2`}>
           <Search className="h-4 w-4 text-codiq-text-muted" />
           <input
             value={draft}

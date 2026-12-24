@@ -6,9 +6,9 @@
  */
 import { FileDown } from "lucide-react";
 import { CourierName, type CourierRow } from "@/components/delivery-courier";
+import { DateField } from "@/components/ui/date-field";
 import { buttonLook } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { TextField } from "@/components/ui/field";
 import { cashText as say } from "@/lib/delivery-cash";
 import { iqd, numberFormat } from "@/lib/locale";
 import type { DeliveryReport } from "./types";
@@ -32,7 +32,7 @@ function Days(props: { filter: MovementFilter; onFilter: (next: MovementFilter) 
       {(["from", "to"] as const).map((edge) => (
         <label className="block" key={edge}>
           <span className="mb-1.5 block text-xs font-bold text-codiq-text-muted">{say(edge)}</span>
-          <TextField
+          <DateField
             type="date"
             value={props.filter[edge]}
             onChange={(event) => props.onFilter({ ...props.filter, [edge]: event.target.value })}

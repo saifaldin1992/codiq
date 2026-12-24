@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import { BusinessTypeOptions } from "@/components/BusinessTypeOptions";
 import { dashboardCall as call } from "@/lib/dashboard-api";
+import { DateField } from "@/components/ui/date-field";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -98,6 +100,8 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
       setBusy(null);
     }
   };
+  const drop = (what: "listing" | "cover", said: string) =>
+    run(what, () => call<Profile>(`${base}/${what}`, { method: "DELETE" }), said);
 
   if (!base) return <p className="text-sm text-codiq-text-muted">اختر متجراً أولاً.</p>;
   if (!data || !draft)
@@ -221,13 +225,11 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
             <Button
               variant="outline"
               disabled={busy !== null}
-              onClick={() =>
-                void run(
-                  "leave",
-                  () => call<Profile>(`${base}/listing`, { method: "DELETE" }),
-                  data.listing.status === "pending" ? "سُحب طلبك." : "أُخفي متجرك من السوق."
-                )
-              }
+              onClick={async () => {
+                const pending = data.listing.status === "pending";
+                if (!pending && !(await askFirst("leaveMarket"))) return;
+                void drop("listing", pending ? "سُحب طلبك." : "أُخفي متجرك من السوق.");
+              }}
               data-testid="market-leave"
             >
               {data.listing.status === "pending" ? "اسحب الطلب" : "أخفِ متجري من السوق"}
@@ -355,8 +357,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
                 </label>
                 {day.opensAt !== null ? (
                   <>
-                    <TextField
-                      className="w-auto"
+                    <DateField
                       type="time"
                       value={day.opensAt}
                       onChange={(event) => setDay(day.weekday, { opensAt: event.target.value })}
@@ -364,8 +365,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
                       aria-label={`فتح ${WEEKDAYS[day.weekday]}`}
                     />
                     <span className="text-codiq-text-muted">إلى</span>
-                    <TextField
-                      className="w-auto"
+                    <DateField
                       type="time"
                       value={day.closesAt ?? ""}
                       onChange={(event) => setDay(day.weekday, { closesAt: event.target.value })}
@@ -411,13 +411,9 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
           {data.profile.coverUrl ? (
             <Button
               variant="outline"
-              onClick={() =>
-                void run(
-                  "cover",
-                  () => call<Profile>(`${base}/cover`, { method: "DELETE" }),
-                  "حُذفت صورة الغلاف."
-                )
-              }
+              onClick={async () => {
+                if (await askFirst("storeCover")) void drop("cover", "حُذفت صورة الغلاف.");
+              }}
             >
               <Trash2 className="h-4 w-4" /> حذف
             </Button>

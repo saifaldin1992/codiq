@@ -1864,6 +1864,9 @@ jobs:
       - name: Browser — marketplace partner app (in from the partner, linked account, pay through a link)
         run: node --import tsx phase1-backend/tests/market-partner.browser-acceptance.mjs
 
+      - name: Browser — Arabic controls at 360 px (switches, arrows, menu, announcement, the question before a deletion, day and file fields)
+        run: node --import tsx phase1-backend/tests/arabic-controls.browser-acceptance.mjs
+
       - name: Security pass — the production build as an attacker meets it (https, files, headers, CORS, CSRF, cookies, errors, SQL, XSS, uploads, prices, admin, coupon guessing, hashing, database TLS)
         run: node --import tsx phase1-backend/tests/security-pass.acceptance.mjs
 

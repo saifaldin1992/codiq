@@ -5,11 +5,15 @@
  * One dialog is mounted once, in App, as <ConfirmHost />. Any screen asks with
  * `await askConfirm(...)` or `await askText(...)` — a promise, so a call site
  * changes one word and keeps its shape, and a screen does not have to mount
- * anything. The dialog traps focus, closes on Escape (which answers «no») but
+ * anything. `askFirst("reel")` is the question for a listed act that cannot be taken back
+ * (ق-491, i18n/ar-ask-first.ts); its words load with the dialog.
+ *
+ * The dialog traps focus, closes on Escape (which answers «no») but
  * not on a click outside, and returns focus to the button that opened it.
  */
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { t } from "@/i18n";
+import type { AskFirst } from "@/i18n/ar-ask-first";
 import { readAnswered, readUnanswered } from "@/lib/connection";
 import { arrive } from "@/lib/lazy-page";
 
@@ -29,7 +33,9 @@ type Options = {
   detail?: string;
 };
 export type Request = Options & {
+  /** The words, or which of the listed questions it is and the name of the thing in it. */
   message: string;
+  about?: AskFirst;
   /** Set when the dialog asks for a line of text (the old `window.prompt`). */
   field?: true;
   answer: (value: boolean | string | null) => void;
@@ -61,6 +67,11 @@ export function askConfirm(message: string, options: Options = {}): Promise<bool
 /** A delete or removal: the button names the act and is red. */
 export function askDelete(message: string, confirmLabel = t("common.delete")): Promise<boolean> {
   return askConfirm(message, { confirmLabel, destructive: true });
+}
+
+/** ق-491: one of the listed questions, on the thing called `name`. */
+export function askFirst(about: AskFirst, name = ""): Promise<boolean> {
+  return ask({ about, message: name, destructive: true }) as Promise<boolean>;
 }
 
 /** Ask for a line of text. Resolves the text, or null when the person cancels. */
@@ -104,7 +115,7 @@ export function ConfirmHost() {
   if (asked === 0) return null;
   return (
     <Suspense fallback={null}>
-      <ConfirmView request={request} text={text} setText={setText} asked={asked} close={close} />
+      <ConfirmView request={request} text={text} setText={setText} turn={asked} close={close} />
     </Suspense>
   );
 }

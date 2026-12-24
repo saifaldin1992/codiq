@@ -6,6 +6,7 @@
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Plus, Star, Trash2 } from "lucide-react";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { SupportTicketsWorkspace } from "@/components/SupportTicketsWorkspace";
 import { dashboardApi as call } from "@/lib/dashboard-api";
@@ -109,6 +110,9 @@ function HelpTab({ report }: { report: Report }) {
   }, [load]);
   const run = (action: () => Promise<unknown>, done: string) =>
     runReported(report, load, action, done);
+  const drop = async (about: "helpSection" | "helpArticle", name: string, path: string) =>
+    (await askFirst(about, name)) &&
+    run(() => call(`/api/platform/market/help/${path}`, { method: "DELETE" }), "تم الحذف.");
   if (!sections)
     return (
       <LoadingLine />
@@ -279,13 +283,7 @@ function HelpTab({ report }: { report: Report }) {
                   variant="outline"
                   aria-label="حذف القسم"
                   onClick={() =>
-                    void run(
-                      () =>
-                        call(`/api/platform/market/help/sections/${section.id}`, {
-                          method: "DELETE",
-                        }),
-                      "حُذف القسم."
-                    )
+                    void drop("helpSection", section.title, `sections/${section.id}`)
                   }
                 >
                   <Trash2 className="h-4 w-4" />
@@ -325,13 +323,7 @@ function HelpTab({ report }: { report: Report }) {
                   type="button"
                   aria-label="حذف السؤال"
                   onClick={() =>
-                    void run(
-                      () =>
-                        call(`/api/platform/market/help/articles/${article.id}`, {
-                          method: "DELETE",
-                        }),
-                      "حُذف السؤال."
-                    )
+                    void drop("helpArticle", article.question, `articles/${article.id}`)
                   }
                   className="text-codiq-danger"
                 >

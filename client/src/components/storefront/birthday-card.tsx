@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { Cake } from "lucide-react";
+import { DateField } from "@/components/ui/date-field";
 import { t } from "@/i18n";
 import { baghdadToday } from "@/lib/baghdad-time";
 import { birthdayApi } from "@/lib/customer-birthday";
@@ -12,9 +13,6 @@ import { errorMessage } from "@/lib/storefront-api";
 const BUTTON =
   "rounded-xl px-4 py-2 text-sm font-bold disabled:opacity-50 " +
   "bg-[var(--storefront-accent)] text-codiq-on-fill hover:bg-[var(--storefront-accent-hover)]";
-const FIELD =
-  "h-10 rounded-xl border border-[var(--storefront-border)] bg-transparent px-3 text-sm " +
-  "text-[var(--storefront-text)]";
 const CLEAR = "text-sm font-bold text-[var(--storefront-muted)] underline disabled:opacity-50";
 
 /** The saved date, the one being typed, and the save — read once from the server. */
@@ -65,15 +63,13 @@ export function BirthdayCard({ slug }: { slug: string }) {
       </label>
       <p className="mt-1 text-xs text-[var(--storefront-muted)]">{t("birthday.hint")}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <input
+        <DateField
           id="birthday-input"
           type="date"
-          dir="ltr"
           value={value}
           max={baghdadToday()}
           min="1900-01-01"
           onChange={(event) => setValue(event.target.value)}
-          className={FIELD}
         />
         <button
           type="button"

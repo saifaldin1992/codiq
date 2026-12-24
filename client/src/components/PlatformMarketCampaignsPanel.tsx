@@ -5,11 +5,12 @@
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
+import { DateField } from "@/components/ui/date-field";
 import { Button } from "@/components/ui/button";
 import { baghdadDayOf, fromBaghdadInput } from "@/lib/baghdad-time"; // ت-١
 import { fetchAllPages } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
-import { askText } from "@/components/ui/confirm-dialog";
+import { askFirst, askText } from "@/components/ui/confirm-dialog";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
@@ -167,7 +168,7 @@ export function PlatformMarketCampaignsPanel() {
               </label>
               <label className="space-y-1 text-xs text-codiq-text-secondary">
                 تبدأ
-                <TextField
+                <DateField
                   type="datetime-local"
                   value={draft.startsAt}
                   onChange={(event) => setDraft({ ...draft, startsAt: event.target.value })}
@@ -176,7 +177,7 @@ export function PlatformMarketCampaignsPanel() {
               </label>
               <label className="space-y-1 text-xs text-codiq-text-secondary">
                 تنتهي
-                <TextField
+                <DateField
                   type="datetime-local"
                   value={draft.endsAt}
                   onChange={(event) => setDraft({ ...draft, endsAt: event.target.value })}
@@ -383,15 +384,11 @@ function CampaignEditor({
                 variant="text"
                 type="button"
                 aria-label="حذف الساعة"
-                onClick={() =>
-                  void run(
-                    () =>
-                      call(`/api/platform/market/campaigns/${id}/slots/${row.id}`, {
-                        method: "DELETE",
-                      }),
-                    "حُذفت الساعة."
-                  )
-                }
+                onClick={async () => {
+                  const url = `/api/platform/market/campaigns/${id}/slots/${row.id}`;
+                  if (await askFirst("campaignHour"))
+                    void run(() => call(url, { method: "DELETE" }), "حُذفت الساعة.");
+                }}
                 className="text-codiq-danger"
               >
                 <Trash2 className="h-4 w-4" />
@@ -405,14 +402,14 @@ function CampaignEditor({
             onChange={(event) => setSlot({ ...slot, title: event.target.value })}
             placeholder="العنوان (اختياريّ)"
           />
-          <TextField
+          <DateField
             aria-label={t("fieldName.slotStarts")}
             type="datetime-local"
             value={slot.startsAt}
             onChange={(event) => setSlot({ ...slot, startsAt: event.target.value })}
             data-testid="slot-starts"
           />
-          <TextField
+          <DateField
             aria-label={t("fieldName.slotEnds")}
             type="datetime-local"
             value={slot.endsAt}
@@ -445,7 +442,7 @@ function CampaignEditor({
         <h3 className="font-bold text-codiq-text">جدول الأيام</h3>
         {days.map((day, index) => (
           <div key={index} className="grid gap-2 sm:grid-cols-[160px_1fr_1fr_auto]">
-            <TextField
+            <DateField
               aria-label={t("fieldName.campaignDay", { n: index + 1 })}
               type="date"
               value={day.day}

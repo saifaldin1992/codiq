@@ -26,7 +26,7 @@ import { BusinessTypeOptions } from "@/components/BusinessTypeOptions";
 import { t } from "@/i18n";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
-import { SelectField } from "@/components/ui/field";
+import { boxLook, SelectField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -109,7 +109,7 @@ export function MarketStoresPage() {
         <FollowedStoresTile />
       </div>
 
-      <Card as="label" look="sm soft" className="flex items-center gap-2">
+      <Card as="label" look="sm soft" className={`${boxLook} flex items-center gap-2`}>
         <Search className="h-4 w-4 text-codiq-text-muted" />
         <input
           value={query}

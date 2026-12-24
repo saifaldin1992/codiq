@@ -688,6 +688,7 @@ try {
   await override.waitFor();
   assert.doesNotMatch(await override.innerText(), /delivery/, "the feature by its name");
   await override.getByTestId("override-revoke").click();
+  await ownerPage.getByTestId("confirm-accept").click();
   await override.waitFor({ state: "detached" });
   await ownerPage.goto(`${base}/platform/dashboard/maintenance`);
   await ownerPage.getByTestId("window-affects").selectOption({ label: "الكاشير: كلها" });

@@ -1,6 +1,9 @@
 /**
  * ق-314 — the confirm dialog's face, split from confirm-dialog.tsx and loaded on the first
- * question (the host there keeps the promise API and the state). Behaviour unchanged.
+ * question (the host there keeps the promise API and the state).
+ *
+ * ق-491: before an act that cannot be taken back the question waits on «إلغاء», so a second Enter
+ * or a hurried press does nothing.
  */
 import {
   Dialog,
@@ -11,26 +14,36 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
+import { arAskFirst } from "@/i18n/ar-ask-first";
 import type { Request } from "./confirm-dialog";
 
+/** A listed question becomes its words, with the name of the thing in them. */
+function inWords(request: Request | null): Request | null {
+  if (!request?.about) return request;
+  const { ask, detail, yes } = arAskFirst[request.about];
+  const message = ask.replace("{name}", () => request.message);
+  return { ...request, message, detail, confirmLabel: yes };
+}
+
 export default function ConfirmView({
-  request,
+  request: asked,
   text,
   setText,
-  asked,
+  turn,
   close,
 }: {
   request: Request | null;
   text: string;
   setText: (value: string) => void;
-  asked: number;
+  turn: number;
   close: (value: boolean | string | null) => void;
 }) {
+  const request = inWords(asked);
   const no = request?.field ? null : false;
   const yes = request?.field ? text.trim() : true;
 
   return (
-    <Dialog key={asked} open={request !== null} onOpenChange={(open) => !open && close(no)}>
+    <Dialog key={turn} open={request !== null} onOpenChange={(open) => !open && close(no)}>
       <DialogContent
         data-testid="confirm-dialog"
         showCloseButton={false}
@@ -77,7 +90,7 @@ function ConfirmButtons({
       <Button
         type="submit"
         data-testid="confirm-accept"
-        autoFocus={!request?.field}
+        autoFocus={!request?.field && !request?.destructive}
         disabled={Boolean(request?.field) && !text.trim()}
         className={
           request?.destructive
@@ -91,6 +104,7 @@ function ConfirmButtons({
         type="button"
         variant="outline"
         data-testid="confirm-cancel"
+        autoFocus={request?.destructive && !request.field}
         onClick={onCancel}
       >
         {request?.cancelLabel ?? t("common.cancel")}

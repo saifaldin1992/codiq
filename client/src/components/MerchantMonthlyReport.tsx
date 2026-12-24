@@ -18,6 +18,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
+import { DateField } from "@/components/ui/date-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -139,12 +140,12 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
         <div className="flex items-end gap-2">
           <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
             <span>الشهر</span>
-            <Input
+            <DateField
+              as={Input}
               type="month"
               value={month}
               onChange={(event) => setMonth(event.target.value)}
               className="h-9"
-              dir="ltr"
             />
           </label>
           <Button

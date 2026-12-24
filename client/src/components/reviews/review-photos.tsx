@@ -8,6 +8,7 @@ import { ImagePlus, LoaderCircle, X } from "lucide-react";
 import { storefrontRequest } from "@/lib/storefront-api";
 import { numberFormat } from "@/lib/locale";
 import { arReviewPhotos as words } from "@/i18n/ar-review-photos";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 
 export type ReviewPhoto = { id: string };
@@ -98,8 +99,10 @@ export function ReviewPhotos(props: {
     const url = `${base(slug)}/products/${encodeURIComponent(productId)}/reviews/mine/photos`;
     void run(url, { method: "POST", body: form }, words.uploadFailed);
   };
-  const remove = (id: string) =>
-    void run(`${base(slug)}/reviews/mine/photos/${id}`, { method: "DELETE" }, words.removeFailed);
+  const remove = async (id: string) => {
+    if (!(await askFirst("myPhoto"))) return;
+    await run(`${base(slug)}/reviews/mine/photos/${id}`, { method: "DELETE" }, words.removeFailed);
+  };
 
   if (!photos.length && !mine) return null;
   const room = mine && photos.length < MAX;
@@ -111,7 +114,7 @@ export function ReviewPhotos(props: {
             key={photo.id}
             {...{ slug, photo, busy }}
             n={index + 1}
-            onRemove={mine ? () => remove(photo.id) : undefined}
+            onRemove={mine ? () => void remove(photo.id) : undefined}
           />
         ))}
         {room ? <AddTile busy={busy} onFile={add} /> : null}

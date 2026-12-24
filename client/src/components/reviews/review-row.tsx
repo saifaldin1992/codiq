@@ -3,8 +3,8 @@
  * vanished row makes the count above disagree with the screen, and the platform promises the
  * merchant can hide words but not scores.
  */
-import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { arProductReviews as words } from "@/i18n/ar-product-reviews";
 import { LOCALE } from "@/lib/locale";
@@ -17,47 +17,20 @@ const day = (value: string) =>
     new Date(value)
   );
 
-/** ق-175: two taps to withdraw — a stray tap on a phone does not erase what he wrote. */
+/** ق-175: it asks before withdrawing — a stray tap on a phone does not erase what he wrote. */
 function Withdraw({ busy, onWithdraw }: { busy: boolean; onWithdraw: () => void }) {
-  const [asking, setAsking] = useState(false);
-  if (!asking)
-    return (
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        disabled={busy}
-        data-testid="review-withdraw"
-        className="mt-2 h-8 text-[12px] font-bold text-[var(--storefront-muted)]"
-        onClick={() => setAsking(true)}
-      >
-        {words.withdraw}
-      </Button>
-    );
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2">
-      <span className="text-[12px] text-[var(--storefront-muted)]">{words.withdrawAsk}</span>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        disabled={busy}
-        data-testid="review-withdraw-confirm"
-        className="h-8 text-[12px] font-bold text-codiq-danger"
-        onClick={onWithdraw}
-      >
-        {words.withdrawYes}
-      </Button>
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        className="h-8 text-[12px]"
-        onClick={() => setAsking(false)}
-      >
-        {words.withdrawNo}
-      </Button>
-    </div>
+    <Button
+      type="button"
+      size="sm"
+      variant="ghost"
+      disabled={busy}
+      data-testid="review-withdraw"
+      className="mt-2 h-8 text-[12px] font-bold text-[var(--storefront-muted)]"
+      onClick={async () => (await askFirst("myReview")) && onWithdraw()}
+    >
+      {words.withdraw}
+    </Button>
   );
 }
 

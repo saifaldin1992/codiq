@@ -198,6 +198,7 @@ try {
     "what was typed is stored as Baghdad time"
   );
   await merchantPage.getByTestId("product-sale-clear").click();
+  await merchantPage.getByTestId("confirm-accept").click(); // ق-491
   await merchantPage.getByTestId("product-sale-state").waitFor({ state: "detached" });
   const cleared = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });
   assert.equal(cleared.salePercent, null, "and cleared it");

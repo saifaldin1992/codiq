@@ -5,6 +5,7 @@
  */
 import { useState } from "react";
 import { ShieldAlert, FileUp, LoaderCircle, FileDown } from "lucide-react";
+import { FileField } from "@/components/ui/file-field";
 import { Button, buttonLook } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { apiError } from "./shared";
@@ -103,8 +104,8 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
           </div>
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <input
-            type="file"
+          <FileField
+            aria-label="ملف المنتجات"
             accept=".csv,text/csv"
             data-testid="csv-file-input"
             onChange={(event) => {
@@ -113,7 +114,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
               setResult(null);
               setFailure(null);
             }}
-            className="block text-xs text-codiq-text-muted"
+            className="w-auto max-w-full"
           />
           <Button
             type="button"

@@ -1,5 +1,5 @@
 /** The merchant home's «from — to»: two dates, each kept on its own side of the other. */
-import { TextField } from "@/components/ui/field";
+import { DateField } from "@/components/ui/date-field";
 import { t } from "@/i18n";
 
 export function DateRangeForm(props: {
@@ -29,12 +29,12 @@ export function DateRangeForm(props: {
           className="flex items-center gap-1.5 text-xs font-bold text-codiq-text-secondary"
         >
           {label}
-          <TextField
+          <DateField
             type="date"
             {...day}
             onChange={(event) => set(event.target.value)}
             fieldSize="sm"
-            className="w-auto font-semibold"
+            className="font-semibold"
           />
         </label>
       ))}

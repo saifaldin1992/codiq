@@ -24,7 +24,7 @@ import { Link, useLocation, useSearch } from "wouter";
 import { Button, buttonLook } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
-import { TextAreaField, TextField } from "@/components/ui/field";
+import { boxLook, TextAreaField, TextField } from "@/components/ui/field";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import { dayTime, num } from "@/lib/locale";
@@ -302,7 +302,7 @@ export function MarketHelpPage() {
         }}
         role="search"
       >
-        <Card as="label" look="sm soft" className="flex items-center gap-2">
+        <Card as="label" look="sm soft" className={`${boxLook} flex items-center gap-2`}>
           <Search className="h-4 w-4 text-codiq-text-muted" />
           <input
             value={query}

@@ -15,7 +15,6 @@ export const arCustomers = {
   "customers.groups.rename": "إعادة التسمية",
   "customers.groups.save": "حفظ",
   "customers.groups.delete": "حذف",
-  "customers.groups.deleteConfirm": "تأكيد الحذف (يبقى الزبائن)",
   "customers.groups.created": "أُنشئت المجموعة.",
   "customers.groups.renamed": "تغيّر اسم المجموعة.",
   "customers.groups.deleted": "حُذفت المجموعة، وبقي عملاؤها في متجرك.",

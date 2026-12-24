@@ -24,6 +24,9 @@ type Size = { fieldSize?: keyof typeof SIZES };
 export const fieldLook = (size: keyof typeof SIZES = "md", className?: string) =>
   cn(LOOK, SIZES[size], className);
 
+/** The box around a bare search field, so it answers when someone is writing in it (ق-491). */
+export const boxLook = "focus-within:ring-2 focus-within:ring-codiq-accent";
+
 export function TextField({ fieldSize, className, ...rest }: ComponentProps<"input"> & Size) {
   return <input className={fieldLook(fieldSize, className)} {...rest} />;
 }

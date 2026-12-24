@@ -7,6 +7,7 @@
  */
 import { useState } from "react";
 import { ArchiveRestore, LoaderCircle } from "lucide-react";
+import { FileField } from "@/components/ui/file-field";
 import { Button } from "@/components/ui/button";
 import { arStoreExport as words } from "@/i18n/ar-store-export";
 import { Notice } from "@/components/ui/notice";
@@ -248,12 +249,11 @@ export function FullRestorePanel({ storeSlug }: { storeSlug: string }) {
       <p className="text-xs leading-6 text-codiq-text-muted">{words.restoreBody}</p>
       <label className="block text-xs font-bold text-codiq-text-secondary">
         {words.restoreFile}
-        <input
-          type="file"
+        <FileField
           accept=".zip,application/zip"
           data-testid="restore-file"
           onChange={(event) => pick(event.target.files?.[0] ?? null)}
-          className="mt-1 block w-full text-xs"
+          className="mt-1"
         />
       </label>
       <div className="flex flex-wrap gap-2">

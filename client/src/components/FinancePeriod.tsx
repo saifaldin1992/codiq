@@ -2,6 +2,7 @@
 import { arSharedPieces as words } from "@/i18n/ar-shared-pieces";
 import type { ReactNode } from "react";
 import { RefreshButton } from "@/components/RefreshButton";
+import { DateField } from "@/components/ui/date-field";
 import { Input } from "@/components/ui/input";
 import type { useMonthToDate } from "@/lib/baghdad-time";
 
@@ -9,12 +10,12 @@ function Day(props: { label: string; value: string; onPick: (day: string) => voi
   return (
     <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
       <span>{props.label}</span>
-      <Input
+      <DateField
+        as={Input}
         type="date"
         value={props.value}
         onChange={(event) => props.onPick(event.target.value)}
         className="h-9"
-        dir="ltr"
       />
     </label>
   );

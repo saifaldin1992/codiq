@@ -5,6 +5,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { BadgeCheck, Pencil, Plus, Trash2 } from "lucide-react";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import {
@@ -101,7 +102,6 @@ type LineProps = {
 
 function BrandLine({ brand, onRename, onDelete, market }: LineProps) {
   const [draft, setDraft] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
   if (draft !== null)
     return (
       <li className="flex flex-wrap items-center gap-2 py-3">
@@ -146,10 +146,10 @@ function BrandLine({ brand, onRename, onDelete, market }: LineProps) {
         variant="outline"
         data-testid="brand-delete"
         className="text-codiq-danger"
-        onClick={async () => (confirming ? void (await onDelete()) : setConfirming(true))}
+        onClick={async () => (await askFirst("brand", brand.name)) && void onDelete()}
       >
         <Trash2 className="ml-1 h-3.5 w-3.5" />
-        {confirming ? t("brands.confirmDelete") : t("brands.delete")}
+        {t("brands.delete")}
       </Button>
     </li>
   );

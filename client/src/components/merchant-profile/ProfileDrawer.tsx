@@ -36,7 +36,7 @@ export function ProfileDrawer({ onSecurity }: { onSecurity: () => void }) {
         data-testid="profile-drawer"
         className="w-[320px] p-0 sm:w-[380px]"
       >
-        <SheetHeader className="border-b border-codiq-border py-4 pl-5 pr-12 text-right">
+        <SheetHeader className="border-b border-codiq-border py-4 ps-5 pe-10 text-right">
           <SheetTitle className="text-base font-black text-codiq-text">
             {t("profile.title")}
           </SheetTitle>

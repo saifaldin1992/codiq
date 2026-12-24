@@ -255,7 +255,7 @@ try {
     "two saved addresses before the delete"
   );
   await pageA.getByTestId("address-delete").nth(1).click();
-  await pageA.getByTestId("address-delete-confirm").click();
+  await pageA.getByTestId("confirm-accept").click();
   await pageA.getByText("عنوان مؤقت").waitFor({ state: "detached" });
   assert.equal(
     await pageA.getByTestId("address-card").count(),

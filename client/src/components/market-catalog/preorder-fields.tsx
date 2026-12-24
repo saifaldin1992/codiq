@@ -1,3 +1,4 @@
+import { DateField } from "@/components/ui/date-field";
 import { TextField } from "@/components/ui/field";
 import { t } from "@/i18n";
 
@@ -22,7 +23,7 @@ export function PreorderFields({
     <div className="grid gap-2 sm:grid-cols-2">
       <label className="space-y-1 text-xs">
         <span>{t("preorder.releaseOn")}</span>
-        <TextField
+        <DateField
           type="date"
           value={draft.preorderReleaseOn ?? ""}
           onChange={(event) => set({ preorderReleaseOn: event.target.value || null })}
@@ -30,7 +31,7 @@ export function PreorderFields({
       </label>
       <label className="space-y-1 text-xs">
         <span>{t("preorder.shipsBy")}</span>
-        <TextField
+        <DateField
           type="date"
           value={draft.preorderShipsBy ?? ""}
           onChange={(event) => set({ preorderShipsBy: event.target.value || null })}

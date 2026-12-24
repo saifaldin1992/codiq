@@ -171,7 +171,7 @@ export function PlatformStoresDirectory() {
                   <Badge tone="accent"><BadgeCheck className="h-3 w-3" />موثّق</Badge>
                 ) : null}
               </div>
-              <p className="mt-1 truncate text-xs text-codiq-text-muted">
+              <p className="mt-1 break-words text-xs text-codiq-text-muted">
                 <span dir="ltr">/store/{store.slug}</span> · {store.merchant.businessName} ·{" "}
                 <span dir="ltr">{store.merchant.email}</span> ·{" "}
                 <span data-testid="platform-store-environment">

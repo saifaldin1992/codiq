@@ -4,6 +4,7 @@
  */
 import { useState, useCallback, useEffect } from "react";
 import { Palmtree, LoaderCircle } from "lucide-react";
+import { DateField } from "@/components/ui/date-field";
 import { Button } from "@/components/ui/button";
 import { apiJson } from "./shared";
 import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time";
@@ -11,7 +12,7 @@ import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { Badge } from "@/components/ui/badge";
 import { LoadingLine } from "@/components/ui/loading-line";
-import { TextAreaField, TextField } from "@/components/ui/field";
+import { TextAreaField } from "@/components/ui/field";
 
 /**
  * ق-249 (المرحلة 29) — «حالة المتجر»: the MD-1 vacation switch grew into the
@@ -168,7 +169,7 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
           {status === "maintenance" ? (
             <label className="mt-3 block text-xs font-bold text-codiq-text-secondary">
               موعد العودة (اختياريّ)
-              <TextField
+              <DateField
                 type="datetime-local"
                 data-testid="store-status-until"
                 value={until}

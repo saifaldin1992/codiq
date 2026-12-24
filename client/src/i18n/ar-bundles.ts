@@ -21,7 +21,6 @@ export const arBundles = {
   "bundles.cancel": "إلغاء",
   "bundles.edit": "تعديل",
   "bundles.delete": "حذف",
-  "bundles.confirmDelete": "تأكيد الحذف",
   "bundles.copyLink": "نسخ الرابط",
   "bundles.hidden": "مخفيّة",
   "bundles.unavailable": "فيها منتج غير معروض — لا تظهر للزبائن",

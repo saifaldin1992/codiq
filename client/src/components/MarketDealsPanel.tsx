@@ -6,6 +6,7 @@
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Zap } from "lucide-react";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { fetchAllPages } from "@/lib/paged-list";
@@ -107,6 +108,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
     }
   }
   async function withdraw(deal: Deal) {
+    if (!(await askFirst("deal", deal.product.name))) return;
     try {
       await call(`/api/merchant/stores/${slug}/market-deals/${deal.id}`, { method: "DELETE" });
       setNotice("سُحب العرض.");

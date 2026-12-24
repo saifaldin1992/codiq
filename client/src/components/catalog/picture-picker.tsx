@@ -2,6 +2,7 @@
 import { ImagePlus } from "lucide-react";
 import { t } from "@/i18n";
 import { PICTURE_MB, PICTURE_TYPES, PICTURES_MAX } from "@/lib/product-pictures";
+import { FileField } from "@/components/ui/file-field";
 import { ChosenImages } from "./image-crop";
 
 export function PicturePicker(props: {
@@ -16,8 +17,7 @@ export function PicturePicker(props: {
           <ImagePlus className="h-4 w-4" />
           {props.label}
         </span>
-        <input
-          type="file"
+        <FileField
           accept={PICTURE_TYPES}
           multiple
           data-testid="product-pictures-input"
@@ -25,7 +25,6 @@ export function PicturePicker(props: {
             props.onChange([...props.files, ...Array.from(event.target.files ?? [])]);
             event.target.value = ""; // a phone picks one at a time; a dropped one may come back
           }}
-          className="block w-full text-xs text-codiq-text-muted"
         />
         <span className="mt-2 block text-[11px] text-codiq-text-muted">
           {t("productForm.picturesLimit", { mb: PICTURE_MB, max: PICTURES_MAX })}

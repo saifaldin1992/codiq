@@ -5,6 +5,7 @@
  */
 import { useState } from "react";
 import { Boxes, Link2, Pencil, Plus, Trash2 } from "lucide-react";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import {
@@ -102,7 +103,6 @@ function BundleStatus({ bundle }: { bundle: StoreBundle }) {
 }
 
 function BundleLine({ storeSlug, bundle, onEdit, onDelete }: LineProps) {
-  const [confirming, setConfirming] = useState(false);
   const link = `${window.location.origin}${bundlePagePath(storeSlug, bundle.id)}`;
   return (
     <li
@@ -144,10 +144,10 @@ function BundleLine({ storeSlug, bundle, onEdit, onDelete }: LineProps) {
         variant="outline"
         data-testid="bundle-delete"
         className="text-codiq-danger"
-        onClick={async () => (confirming ? void (await onDelete()) : setConfirming(true))}
+        onClick={async () => (await askFirst("bundle", bundle.name)) && void onDelete()}
       >
         <Trash2 className="ml-1 h-3.5 w-3.5" />
-        {confirming ? t("bundles.confirmDelete") : t("bundles.delete")}
+        {t("bundles.delete")}
       </Button>
     </li>
   );

@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { Link2, Search } from "lucide-react";
+import { boxLook } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { searchPlatformBrands, type PlatformBrandRef, type StoreBrand } from "@/lib/store-brands";
@@ -34,7 +35,9 @@ function BrandSearch({ storeBase, link }: { storeBase: string; link: Link }) {
   }, [q, storeBase]);
   return (
     <div className="mt-2 space-y-2">
-      <label className="flex items-center gap-2 rounded-xl border border-codiq-border-strong px-3 py-1.5">
+      <label
+        className={`${boxLook} flex items-center gap-2 rounded-xl border border-codiq-border-strong px-3 py-1.5`}
+      >
         <Search className="h-3.5 w-3.5 text-codiq-text-muted" />
         <input
           data-testid="platform-brand-search"

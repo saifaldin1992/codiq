@@ -14,6 +14,7 @@ import { accountCall, setShopper } from "../market-shopper";
 import { refreshCart } from "../market-cart";
 import type { Shopper } from "../market-shopper";
 import { iqd, LOCALE } from "@/lib/locale";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
@@ -71,27 +72,26 @@ export function MarketPartnerEnterPage() {
   );
 }
 
-export function PartnerLinkCard() {
+/** The shopper's link with the partner: undefined while it is read, null when there is none. */
+function usePartnerLink() {
   const [link, setLink] = useState<PartnerLink | undefined>(undefined);
+  const ask = (init?: RequestInit) =>
+    accountCall<{ partner: PartnerLink }>("/api/market/me/partner", init).then((body) =>
+      setLink(body.partner)
+    );
   useEffect(() => {
-    void accountCall<{ partner: PartnerLink }>("/api/market/me/partner")
-      .then((body) => setLink(body.partner))
-      .catch(() => setLink(null));
+    void ask().catch(() => setLink(null));
   }, []);
+  const unlink = async (name: string) => {
+    if (!(await askFirst("partnerLink", name))) return;
+    await ask({ method: "DELETE" }).catch(() => undefined); // the card stays as it was
+  };
+  return { link, unlink };
+}
+
+export function PartnerLinkCard() {
+  const { link, unlink } = usePartnerLink();
   if (!link) return null;
-  async function unlink() {
-    try {
-      setLink(
-        (
-          await accountCall<{ partner: PartnerLink }>("/api/market/me/partner", {
-            method: "DELETE",
-          })
-        ).partner
-      );
-    } catch {
-      /* the card stays as it was */
-    }
-  }
   return (
     <Card
       as="section"
@@ -121,7 +121,7 @@ export function PartnerLinkCard() {
         <Button
           variant="text"
           type="button"
-          onClick={() => void unlink()}
+          onClick={() => void unlink(link.name)}
           className="text-codiq-danger"
           data-testid="market-partner-unlink"
         >

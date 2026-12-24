@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { marketHref } from "../market-links";
+import { SlideDots } from "@/components/ui/slide-dots";
 import { optional } from "@/lib/net";
 
 export type MarketBanner = {
@@ -110,16 +111,7 @@ export function BannerCarousel({ banners, testId }: { banners: MarketBanner[]; t
           );
         })}
       </div>
-      {banners.length > 1 ? (
-        <div className="flex justify-center gap-1.5" aria-hidden="true">
-          {banners.map((banner, at) => (
-            <span
-              key={banner.id}
-              className={`h-1.5 rounded-full transition-all ${at === index ? "w-5 bg-codiq-accent" : "w-1.5 bg-codiq-border-strong"}`}
-            />
-          ))}
-        </div>
-      ) : null}
+      {banners.length > 1 ? <SlideDots count={banners.length} at={index} /> : null}
     </section>
   );
 }

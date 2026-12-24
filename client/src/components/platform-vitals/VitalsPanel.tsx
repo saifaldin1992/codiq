@@ -2,6 +2,7 @@
  * ق-327 — «سرعة الصفحات»: the 75th percentile of each speed metric, per kind of page and class
  * of device, from real visitors over the days the owner picks — judged by Google's own lines.
  */
+import "@/i18n/for-vitals"; // first: its words
 import { useEffect, useState } from "react";
 import { Gauge } from "lucide-react";
 import { t } from "@/i18n";

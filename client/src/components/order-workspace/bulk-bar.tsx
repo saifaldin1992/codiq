@@ -8,11 +8,10 @@ import { type PrintKind, OrderPrintSheet } from "@/components/OrderPrintSheet";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { t } from "@/i18n";
 import { numberFormat } from "@/lib/locale";
 import { BulkStatusSelect } from "./bulk-status-select";
-import { BULK_ORDER_LIMIT, bulkFailureLabels, statuses, type BulkSummary } from "./shared";
+import { BULK_ORDER_LIMIT, bulkFailureLabels, type BulkSummary } from "./shared";
 import type { Bulk } from "./use-bulk";
 
 const PAPERS: PrintKind[] = ["label", "invoice", "picking"];
@@ -27,7 +26,6 @@ export function BulkBar({ bulk, storeSlug }: { bulk: Bulk; storeSlug: string }) 
     >
       {bulk.chosen.length ? <Actions bulk={bulk} storeSlug={storeSlug} /> : null}
       {bulk.summary ? <Outcome summary={bulk.summary} /> : null}
-      <AskFirst bulk={bulk} />
     </Card>
   );
 }
@@ -46,7 +44,7 @@ function Actions({ bulk, storeSlug }: { bulk: Bulk; storeSlug: string }) {
           size="sm"
           data-testid="orders-bulk-run"
           disabled={!bulk.ready}
-          onClick={bulk.request}
+          onClick={() => void bulk.request()}
         >
           <Running className={bulk.busy ? "animate-spin" : undefined} />
           {t("orders.bulk.run")}
@@ -123,53 +121,5 @@ function Outcome({ summary }: { summary: BulkSummary }) {
           ))}
       </ul>
     </div>
-  );
-}
-
-/** Rendered only for a target there is no way back from; it says how many orders it closes. */
-function AskFirst({ bulk }: { bulk: Bulk }) {
-  const { confirming, back, run } = bulk.asking;
-  return (
-    <Dialog open={confirming !== null} onOpenChange={(open) => (open ? undefined : back())}>
-      <DialogContent className="sm:max-w-md" data-testid="orders-bulk-confirm">
-        <DialogTitle className="text-base font-bold text-codiq-danger-hover">
-          {t("orders.bulk.confirmTitle")}
-        </DialogTitle>
-        {confirming ? (
-          <DialogDescription className="text-sm leading-7 text-codiq-text-secondary">
-            {t("orders.bulk.confirm.before")}{" "}
-            <span
-              data-testid="orders-bulk-confirm-count"
-              className="font-bold text-codiq-danger-hover"
-            >
-              {numberFormat.format(bulk.chosen.length)}
-            </span>{" "}
-            {t("orders.bulk.confirm.after", { status: statuses[confirming].label })}{" "}
-            {t("orders.bulk.terminal")}
-          </DialogDescription>
-        ) : null}
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            data-testid="orders-bulk-confirm-cancel"
-            onClick={back}
-          >
-            {t("orders.bulk.back")}
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="destructive"
-            data-testid="orders-bulk-confirm-run"
-            disabled={bulk.busy}
-            onClick={run}
-          >
-            {t("orders.bulk.confirmRun")}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
   );
 }

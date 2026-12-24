@@ -155,7 +155,7 @@
 | الحارس | الأمر | القاعدة |
 |---|---|---|
 | `theme-tokens` | `pnpm theme:guard` | لا لونَ خامّ: لا `#RRGGBB` ولا `rgba(…)` في شاشة، ولا في CSS خارج لوحات الألوان (ق-485) |
-| `native-dialogs` | `pnpm dialogs:guard` | لا `window.confirm`/`alert`/`prompt` في الواجهة — نافذة التطبيق بدلها |
+| `native-dialogs` | `pnpm dialogs:guard` | لا `window.confirm`/`alert`/`prompt` في الواجهة — نافذة التطبيق بدلها؛ وكلّ حذفٍ يسأل أوّلاً، ولا زرّ يصير هو السؤال (ق-491) |
 | `notify` | `pnpm notify:guard` | ق-285: التأكيد السريع رسالة منبثقة عبر `lib/notify.ts` وحدها، ولا رسالة خطأ منبثقة أبداً، والنسخ إلى الحافظة يمرّ بـ`copyAndNotify` |
 | `night-palette` | `pnpm night:test` | ق-283: ألوان الليل مشتقّة بقاعدة واحدة (`tools/night-palette.mjs`)، لكلّ لون نهاري نظيره، وكلّ زوج نصّ/خلفية فوق حدّ التباين، و`theme-night.css` مطابق لما تعطيه القاعدة. والقواعد نفسها على ألوان المتاجر (`theme-store.css`)، وفيها سطر لكلّ دور في `index.css` (ق-482). وألوان كودك هي ألوان دليل الهويّة، والشعارات والأيقونات في الواجهة نسخ مطابقة لـ`docs/brand` (ق-485) |
 | `dashboard-api` | `pnpm dashboard-api:guard` | لا نسخة محلية من نداء الـAPI ولا صنف خطأ خاص في الشاشات — `lib/dashboard-api.ts` وحده (D-52) |
@@ -170,7 +170,7 @@
 | `locale-literal` | `pnpm locale:guard` | التواريخ والأرقام بـ`LOCALE` من `lib/locale.ts` لا `"ar-IQ"` حرفياً، والمال والأيّام بـ`iqd()` و`day()` |
 | `i18n-literal` | `pnpm i18n:guard` | لا نصّ عربي جديد داخل الكود — الكتالوج `client/src/i18n` و`t()` (بوابة المرحلة 22 الأولى، سقّاطة) |
 | `word-surfaces` | `pnpm words:guard` | كلّ صفحة تجلب مع شيفرتها كلماتِها هي (`client/src/i18n/for-*.ts`)، والمشترك وحده مع الصفحة الأولى: لا كلمة تُطلب ولم تُجلَب، ولا ملفّ كلماتٍ يُجلب بلا شاشة، ولا كلمة لا يطلبها أحد (ق-446) |
-| `ui-conventions` | `pnpm ui:guard` | قرارات واجهةٍ يسهل كسرها ويصعب ملاحظتها |
+| `ui-conventions` | `pnpm ui:guard` | قرارات واجهةٍ يسهل كسرها ويصعب ملاحظتها، ومنها حقل اليوم والملف بالعربية (ق-492) |
 | `copy-tone` | `pnpm tone:test` | المنصّة تخاطب التاجر بالمذكَّر (ق-96) |
 | `plain-words` | `pnpm plain-words:guard` | اسم واحد لكلّ شيء (زبون، باقة، الكاشير، المفضلة، الدومين…)، واسم المنصّة «كودك» في كلّ نصّ عربي (ق-489)، ولا كلمة مبرمجين ولا رمز إنجليزيّ في شاشة، والسوق بالفصحى وحدها. الكلمات في `phase1-backend/tests/helpers/plain-words.mjs` (ق-487) |
 | `brand-name` | `pnpm brand:guard` | الاسم يُكتب `Codiq` (ق-161) |

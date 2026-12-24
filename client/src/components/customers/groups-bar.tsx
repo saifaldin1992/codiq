@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Tags, Trash2 } from "lucide-react";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import {
@@ -203,7 +204,7 @@ function GroupLine({ group, busy, onRename, onDelete }: LineProps) {
           {t("customers.groups.save")}
         </Button>
       )}
-      <DeleteButton busy={busy} onDelete={onDelete} />
+      <DeleteButton name={group.name} busy={busy} onDelete={onDelete} />
     </div>
   );
 }
@@ -239,9 +240,8 @@ function NewGroupForm(props: { busy: boolean; onCreate: (name: string) => Promis
   );
 }
 
-/** Two taps: the first only asks, and says the customers stay. */
-function DeleteButton(props: { busy: boolean; onDelete: () => Promise<boolean> }) {
-  const [confirming, setConfirming] = useState(false);
+/** Asks first, and says the customers stay. */
+function DeleteButton(props: { name: string; busy: boolean; onDelete: () => Promise<boolean> }) {
   return (
     <Button
       type="button"
@@ -249,16 +249,12 @@ function DeleteButton(props: { busy: boolean; onDelete: () => Promise<boolean> }
       variant="ghost"
       disabled={props.busy}
       onClick={async () => {
-        if (!confirming) {
-          setConfirming(true);
-          return;
-        }
-        if (!(await props.onDelete())) setConfirming(false);
+        if (await askFirst("group", props.name)) await props.onDelete();
       }}
       className="h-7 px-2 text-codiq-danger"
     >
       <Trash2 className="ml-1 h-3 w-3" />
-      {confirming ? t("customers.groups.deleteConfirm") : t("customers.groups.delete")}
+      {t("customers.groups.delete")}
     </Button>
   );
 }

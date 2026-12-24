@@ -4,6 +4,7 @@
  * whether it holds a market account. A search by phone or internal number, a CSV of the same
  * rows, and a row's internal number opens it in full.
  */
+import "@/i18n/for-platform-customers"; // first: its words
 import { useCallback, useEffect, useState } from "react";
 import { Download, Search } from "lucide-react";
 import { t } from "@/i18n";

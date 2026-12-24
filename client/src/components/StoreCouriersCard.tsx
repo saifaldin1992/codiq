@@ -4,6 +4,7 @@
  * never rewrites a parcel he already carried (modules/store-couriers).
  */
 import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
@@ -59,7 +60,10 @@ function useCouriers(storeSlug: string) {
       },
       t(draft.id ? "couriers.updated" : "couriers.added")
     );
-  const remove = (id: string) => act(`${url}/${id}`, { method: "DELETE" }, t("couriers.removed"));
+  const remove = async (id: string, name: string) => {
+    if (await askFirst("courier", name))
+      await act(`${url}/${id}`, { method: "DELETE" }, t("couriers.removed"));
+  };
   return { couriers, failure, save, remove };
 }
 
@@ -78,7 +82,7 @@ export function StoreCouriersCard({ storeSlug }: { storeSlug: string }) {
       <CourierList
         couriers={couriers}
         onEdit={(row) => setDraft({ ...row, phone: row.phone ?? "" })}
-        onRemove={(id) => void remove(id)}
+        onRemove={(row) => void remove(row.id, row.name)}
       />
       <CourierForm draft={draft} setDraft={setDraft} onSubmit={submit} />
       <Notice tone="danger" className="mt-3">{failure}</Notice>
@@ -93,7 +97,7 @@ function CourierList({
 }: {
   couriers: Courier[];
   onEdit: (row: Courier) => void;
-  onRemove: (id: string) => void;
+  onRemove: (row: Courier) => void;
 }) {
   if (!couriers.length)
     return <p className="mb-4 text-sm text-codiq-text-muted">{t("couriers.empty")}</p>;
@@ -119,7 +123,7 @@ function CourierList({
             <Button type="button" size="sm" variant="outline" onClick={() => onEdit(row)}>
               {t("couriers.edit")}
             </Button>
-            <Button type="button" size="sm" variant="ghost" onClick={() => onRemove(row.id)}>
+            <Button type="button" size="sm" variant="ghost" onClick={() => onRemove(row)}>
               {t("couriers.remove")}
             </Button>
           </div>

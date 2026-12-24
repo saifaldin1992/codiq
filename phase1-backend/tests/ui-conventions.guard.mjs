@@ -33,12 +33,16 @@
  * `<TextField>` / `<SelectField>` / `<TextAreaField>`; since **ق-382** a card is `<Card>`, a button
  * `<Button>` and a choice in a row `<Chip>`. `helpers/hand-made-shapes.mjs` finds copies.
  *
+ * **ق-492** — a day and a file are chosen in Arabic: `<DateField>` and `<FileField>` alone hold
+ * the browser's own fields (`helpers/arabic-fields.mjs`).
+ *
  * **ق-385** — a button does not choose its own corners (`helpers/own-corners.mjs`).
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { foreignFields } from "./helpers/arabic-fields.mjs";
 import { handMadeShapes } from "./helpers/hand-made-shapes.mjs";
 import { ownCorners } from "./helpers/own-corners.mjs";
 
@@ -242,6 +246,22 @@ if (corners.length) {
   console.error(
     `ق-385: ${corners.length} button(s) with corners of their own. Drop the class: the shape is ` +
       `--codiq-button-radius, one value for all:\n  ${corners.join("\n  ")}`
+  );
+  process.exitCode = 1;
+}
+
+const FIELD_OWNERS = new Set([`${LIBRARY}date-field.tsx`, `${LIBRARY}file-field.tsx`]);
+const foreign = sourceFiles(CLIENT)
+  .filter((file) => file.endsWith(".tsx") && !FIELD_OWNERS.has(relative(repoRoot, file)))
+  .flatMap((file) => {
+    const text = readFileSync(file, "utf8");
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+    return foreignFields(source).map((v) => `${relative(repoRoot, file)}:${v.line} — ${v.text}`);
+  });
+if (foreign.length) {
+  console.error(
+    `ق-492: ${foreign.length} field(s) in the browser's language, not Arabic:\n  ` +
+      foreign.join("\n  ")
   );
   process.exitCode = 1;
 }

@@ -9,6 +9,24 @@
     "expect": "guard-proof.tsx"
   },
   {
+    "guard": "dialogs:guard",
+    "why": "a screen deletes without asking first (ق-491)",
+    "plant": {
+      "file": "client/src/components/guard-proof.tsx",
+      "text": "export const drop = () => fetch(\"/api/x\", { method: \"DELETE\" });\n"
+    },
+    "expect": "guard-proof.tsx: 1 deletions, 0 questions"
+  },
+  {
+    "guard": "dialogs:guard",
+    "why": "a button turns itself into the question (ق-491)",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const again = (setArmed: (id: string) => void) => setArmed(\"x\");\n"
+    },
+    "expect": "guard-proof.tsx"
+  },
+  {
     "guard": "direction:guard",
     "why": "a component sets dir=\"rtl\" again",
     "plant": {
@@ -178,6 +196,24 @@
       "text": "export const A = () => <input type=\"password\" />;\n"
     },
     "expect": "guard-proof.tsx"
+  },
+  {
+    "guard": "ui:guard",
+    "why": "a day is chosen in the browser's language (ق-492)",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const A = () => <input type=\"date\" />;\n"
+    },
+    "expect": "guard-proof.tsx:1 — <input type=\"date\">"
+  },
+  {
+    "guard": "ui:guard",
+    "why": "a file is chosen in the browser's language (ق-492)",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const A = () => <input type=\"file\" className=\"block\" />;\n"
+    },
+    "expect": "guard-proof.tsx:1 — <input type=\"file\">"
   },
   {
     "guard": "deps:guard",

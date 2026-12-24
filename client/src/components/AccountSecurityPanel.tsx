@@ -24,6 +24,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, LogOut, MonitorSmartphone, ShieldCheck } from "lucide-react";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordStrengthMeter } from "@/components/ui/password-strength-meter";
@@ -325,11 +326,12 @@ function SessionsCard() {
               variant="outline"
               disabled={busy !== null}
               data-testid="revoke-others"
-              onClick={() =>
-                act("others", () =>
-                  dashboardApi("/api/auth/sessions/revoke-others", { method: "POST" })
-                )
-              }
+              onClick={async () => {
+                if (await askFirst("otherSessions"))
+                  void act("others", () =>
+                    dashboardApi("/api/auth/sessions/revoke-others", { method: "POST" })
+                  );
+              }}
               className="mt-6 gap-2"
             >
               <LogOut className="h-4 w-4" />

@@ -12,6 +12,8 @@ import {
   Upload,
 } from "lucide-react";
 import { dashboardCall as call } from "@/lib/dashboard-api";
+import { FileField } from "@/components/ui/file-field";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { fetchAllPages, fetchPage } from "@/lib/paged-list";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -102,6 +104,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
     }
   }
   async function remove(reel: Reel) {
+    if (!(await askFirst("reel"))) return;
     try {
       await call(`/api/merchant/stores/${slug}/market-reels/${reel.id}`, { method: "DELETE" });
       setNotice("حُذف الفيديو.");
@@ -134,10 +137,9 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
         </p>
         <label className="block text-xs font-bold text-codiq-text">
           الفيديو
-          <TextField
+          <FileField
             ref={videoInput}
             name="video"
-            type="file"
             accept="video/mp4,video/webm,video/quicktime"
             required
             data-testid="merchant-reels-video"
@@ -152,14 +154,15 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
             className="sr-only"
             data-testid="merchant-reels-camera"
             onChange={(event) => {
-              if (videoInput.current && event.target.files?.length)
-                videoInput.current.files = event.target.files;
+              if (!videoInput.current || !event.target.files?.length) return;
+              videoInput.current.files = event.target.files;
+              videoInput.current.dispatchEvent(new Event("change", { bubbles: true }));
             }}
           />
         </label>
         <label className="block text-xs font-bold text-codiq-text">
           صورة الغلاف (اختياريّة)
-          <TextField name="poster" type="file" accept="image/png,image/jpeg,image/webp" />
+          <FileField name="poster" accept="image/png,image/jpeg,image/webp" />
         </label>
         <label className="block text-xs font-bold text-codiq-text">
           وصف قصير

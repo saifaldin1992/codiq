@@ -14,7 +14,7 @@ export const LOCALE = "ar-IQ";
 /** Plain grouped numbers: 1٬250٬000. */
 export const numberFormat = new Intl.NumberFormat(LOCALE);
 
-/** A day and a time: «٩ كانون الأول ٢٠٢٦، ٣:٠٥ م». */
+/** A day and a time: «٠٩/١٢/٢٠٢٦، ٣:٠٥ م». */
 export const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
   dateStyle: "medium",
   timeStyle: "short",

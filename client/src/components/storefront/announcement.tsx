@@ -17,14 +17,22 @@ export function AnnouncementStrip({ text }: { text: string }) {
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-1.5 text-[13px] font-semibold sm:px-6">
         <div className="cq-marquee min-w-0 flex-1" data-cq-playing={playing ? "true" : "false"}>
           <div className="cq-marquee__track">
-            {Array.from({ length: 8 }, (_, index) => (
-              <span
-                key={index}
-                className="whitespace-nowrap px-6"
-                aria-hidden={index > 0 ? "true" : undefined}
-              >
-                {text}
-              </span>
+            {[0, 1].map((half) => (
+              <div key={half} data-copy={half || undefined}>
+                {Array.from({ length: 4 }, (_, index) => {
+                  const copy = half + index > 0;
+                  return (
+                    <span
+                      key={index}
+                      className={copy ? "whitespace-nowrap px-6" : "px-6"}
+                      data-copy={copy || undefined}
+                      aria-hidden={copy || undefined}
+                    >
+                      {text}
+                    </span>
+                  );
+                })}
+              </div>
             ))}
           </div>
         </div>

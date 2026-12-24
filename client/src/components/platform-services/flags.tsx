@@ -4,6 +4,7 @@
  * PlatformServicesPanel.tsx re-exports what it always exported.
  */
 import { useState, useCallback, useEffect } from "react";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Flag, ToggleLeft } from "lucide-react";
 import { type FeatureFlag, api, label, stateTone } from "./shared";
@@ -73,6 +74,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
     }
   }
   async function removeRule(flag: string, ruleId: string) {
+    if (!(await askFirst("flagRule"))) return;
     try {
       await api(
         `/api/platform/feature-flags/${encodeURIComponent(flag)}/rules/${encodeURIComponent(ruleId)}`,

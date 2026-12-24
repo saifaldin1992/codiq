@@ -5,13 +5,15 @@
 import { useState, useEffect } from "react";
 import { Palmtree } from "lucide-react";
 import { FromTo } from "@/components/FromTo";
+import { DateField } from "@/components/ui/date-field";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { apiJson } from "./shared";
 import { STATUS_MESSAGE_MAX_LENGTH } from "./status";
 import { fromBaghdadInput } from "@/lib/baghdad-time";
 import { fetchAllPages } from "@/lib/paged-list";
 import { Notice } from "@/components/ui/notice";
-import { TextAreaField, TextField } from "@/components/ui/field";
+import { TextAreaField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 
 /**
@@ -79,6 +81,7 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
     }
   }
   async function cancel(id: string) {
+    if (!(await askFirst("storeMaintenance"))) return;
     setFailure(null);
     setNotice(null);
     try {
@@ -107,7 +110,7 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <label className="block text-xs font-bold text-codiq-text-secondary">
           من
-          <TextField
+          <DateField
             type="datetime-local"
             data-testid="store-window-starts"
             value={form.startsAt}
@@ -117,7 +120,7 @@ export function StoreMaintenanceWindows({ storeSlug }: { storeSlug: string }) {
         </label>
         <label className="block text-xs font-bold text-codiq-text-secondary">
           إلى
-          <TextField
+          <DateField
             type="datetime-local"
             data-testid="store-window-ends"
             value={form.endsAt}

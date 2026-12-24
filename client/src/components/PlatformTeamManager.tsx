@@ -5,7 +5,7 @@
  */
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { t } from "@/i18n";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { KeyRound, LoaderCircle, ScrollText, UserMinus, UserPlus, UsersRound } from "lucide-react";
 import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import {
   teamErrorText,
   type PermissionOverride,
 } from "@/components/TeamShared";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 import { Notice } from "@/components/ui/notice";
@@ -148,18 +149,6 @@ export function PlatformTeamManager() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
-  // Confirm-on-second-click: `armed` names the destructive button that is the question
-  // ("remove:<id>" or "totp:<id>"). The timer forgets it after 3s; a click under 500ms
-  // after arming is a double-click, not an answer.
-  const [armed, setArmed] = useState<string | null>(null);
-  const armTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const armedAt = useRef(0);
-  useEffect(
-    () => () => {
-      if (armTimer.current) clearTimeout(armTimer.current);
-    },
-    []
-  );
   const teamUrl = "/api/platform/staff/team";
 
   const load = useCallback(async () => {
@@ -192,18 +181,18 @@ export function PlatformTeamManager() {
     }
   }
 
-  function arm(key: string) {
-    if (armTimer.current) clearTimeout(armTimer.current);
-    setArmed(key);
-    armedAt.current = Date.now();
-    armTimer.current = setTimeout(() => setArmed(null), 3000);
+  /** Both end the member's sessions at once: asked first, then done. */
+  async function resetTotp(member: StaffMember) {
+    if (!(await askFirst("teamTotp", member.displayName))) return;
+    await run(async () => {
+      await api(`${teamUrl}/${member.id}/totp/reset`, { method: "POST" });
+    }, "أُعيد ضبط المصادقة الثنائية وأُبطلت جلساته — سيُلزم بالتفعيل من جديد عند دخوله التالي.");
   }
-
-  async function fireArmed(key: string, action: () => Promise<void>, successNotice: string) {
-    if (Date.now() - armedAt.current < 500) return;
-    if (armTimer.current) clearTimeout(armTimer.current);
-    setArmed(null);
-    await run(action, successNotice);
+  async function removeMember(member: StaffMember) {
+    if (!(await askFirst("teamMember", member.displayName))) return;
+    await run(async () => {
+      await api(`${teamUrl}/${member.id}`, { method: "DELETE" });
+    }, "أُزيل العضو من الطاقم وأُبطلت جلساته.");
   }
 
   async function submitCreate(event: React.FormEvent<HTMLFormElement>) {
@@ -378,54 +367,22 @@ export function PlatformTeamManager() {
                     variant="ghost"
                     disabled={busy}
                     data-testid="platform-team-totp-reset"
-                    className={
-                      armed === `totp:${member.id}`
-                        ? "font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
-                        : "text-codiq-text-secondary"
-                    }
-                    onClick={() =>
-                      armed === `totp:${member.id}`
-                        ? void fireArmed(
-                            `totp:${member.id}`,
-                            async () => {
-                              await api(`${teamUrl}/${member.id}/totp/reset`, {
-                                method: "POST",
-                              });
-                            },
-                            "أُعيد ضبط المصادقة الثنائية وأُبطلت جلساته — سيُلزم بالتفعيل من جديد عند دخوله التالي."
-                          )
-                        : arm(`totp:${member.id}`)
-                    }
+                    className="text-codiq-text-secondary"
+                    onClick={() => void resetTotp(member)}
                   >
                     <KeyRound className="ml-1 h-3.5 w-3.5" />
-                    {armed === `totp:${member.id}`
-                      ? "متأكد؟ اضغط ثانية"
-                      : "إعادة ضبط المصادقة الثنائية"}
+                    إعادة ضبط المصادقة الثنائية
                   </Button>
                   <Button
                     size="sm"
                     variant="ghost"
                     disabled={busy}
                     data-testid="platform-team-remove"
-                    className={
-                      armed === `remove:${member.id}`
-                        ? "font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
-                        : "text-codiq-text-secondary"
-                    }
-                    onClick={() =>
-                      armed === `remove:${member.id}`
-                        ? void fireArmed(
-                            `remove:${member.id}`,
-                            async () => {
-                              await api(`${teamUrl}/${member.id}`, { method: "DELETE" });
-                            },
-                            "أُزيل العضو من الطاقم وأُبطلت جلساته."
-                          )
-                        : arm(`remove:${member.id}`)
-                    }
+                    className="text-codiq-text-secondary"
+                    onClick={() => void removeMember(member)}
                   >
                     <UserMinus className="ml-1 h-3.5 w-3.5" />
-                    {armed === `remove:${member.id}` ? "متأكد؟ اضغط ثانية" : "إزالة من الطاقم"}
+                    إزالة من الطاقم
                   </Button>
                   <Button
                     size="sm"

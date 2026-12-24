@@ -7,10 +7,8 @@ import { arOwnerForms } from "./ar-owner-forms";
 import { arOwnerMenu } from "./ar-owner-menu";
 import { arOwnerPlans } from "./ar-owner-plans";
 import { arPlatformBrands } from "./ar-platform-brands";
-import { arPlatformCustomers } from "./ar-platform-customers";
 import { arSignupSurvey } from "./ar-signup-survey";
 import { arTestimonials } from "./ar-testimonials";
-import { arVitals } from "./ar-vitals";
 
 addWords(
   arIdentity,
@@ -19,8 +17,6 @@ addWords(
   arOwnerMenu,
   arOwnerPlans,
   arPlatformBrands,
-  arPlatformCustomers,
   arSignupSurvey,
-  arTestimonials,
-  arVitals
+  arTestimonials
 );

@@ -10,12 +10,7 @@
  * device by the four-letter code, so «هذا الجهاز أُلغي يوم كذا» must remain a
  * checkable fact — history, not garbage. The server never deletes them either.
  *
- * REVOKE CONFIRMS ON A SECOND CLICK, not with confirm(). A browser dialog
- * steals focus, reads in the browser's language, and trains people to click
- * through it. The button itself becomes the question («متأكد؟ اضغط ثانية») and
- * forgets the question after three seconds — the cost of a stray click is
- * three seconds of a red button, and the cost of a real revoke is two clicks
- * on the same spot.
+ * REVOKING ASKS FIRST, in the platform's own window (ق-491), and names the device.
  *
  * PERMISSIONS ARE THE SERVER'S, asymmetric on purpose: listing devices needs
  * only `pos.sell`, pairing/revoking need `settings.manage`, the shortfall
@@ -27,7 +22,7 @@
  * cannot read it does not see the card at all — it is not an error he caused,
  * and an empty red box would only tell him there is something he may not see.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   BadgeCheck,
   LoaderCircle,
@@ -37,6 +32,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -116,18 +112,6 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [label, setLabel] = useState("");
   const [paired, setPaired] = useState<{ label: string; deviceShort: string } | null>(null);
-  // Confirm-on-second-click: `armed` names the one device whose revoke button
-  // is currently the question. The timer forgets the question after 3s.
-  const [armed, setArmed] = useState<string | null>(null);
-  const armTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const armedAt = useRef(0);
-  useEffect(
-    () => () => {
-      if (armTimer.current) clearTimeout(armTimer.current);
-    },
-    []
-  );
-
   const load = useCallback(async () => {
     try {
       const body = await dashboardApi<{ devices?: PosDevice[] }>(`${base}/devices`);
@@ -163,24 +147,12 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
     }
   }
 
-  function armRevoke(deviceId: string) {
-    if (armTimer.current) clearTimeout(armTimer.current);
-    setArmed(deviceId);
-    // A double-click lands its second click ~150ms after the first — before a
-    // person can possibly have read «متأكد؟». The question only counts as
-    // asked once it has been on screen long enough to read.
-    armedAt.current = Date.now();
-    armTimer.current = setTimeout(() => setArmed(null), 3000);
-  }
-
-  async function revoke(deviceId: string) {
-    if (Date.now() - armedAt.current < 500) return;
-    if (armTimer.current) clearTimeout(armTimer.current);
-    setArmed(null);
-    setBusy(deviceId);
+  async function revoke(device: PosDevice) {
+    if (!(await askFirst("till", device.label))) return;
+    setBusy(device.id);
     setFailure(null);
     try {
-      await dashboardApi(`${base}/devices/${encodeURIComponent(deviceId)}/revoke`, {
+      await dashboardApi(`${base}/devices/${encodeURIComponent(device.id)}/revoke`, {
         method: "POST",
       });
       await load();
@@ -297,19 +269,11 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
                       size="sm"
                       disabled={busy === device.id}
                       data-testid={`pos-revoke-${device.deviceShort}`}
-                      className={
-                        armed === device.id
-                          ? "shrink-0 font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
-                          : "shrink-0 text-codiq-text-muted"
-                      }
-                      onClick={() =>
-                        armed === device.id ? void revoke(device.id) : armRevoke(device.id)
-                      }
+                      className="shrink-0 text-codiq-text-muted"
+                      onClick={() => void revoke(device)}
                     >
                       {busy === device.id ? (
                         <LoaderCircle className="h-4 w-4 animate-spin" />
-                      ) : armed === device.id ? (
-                        "متأكد؟ اضغط ثانية"
                       ) : (
                         "إلغاء الربط"
                       )}

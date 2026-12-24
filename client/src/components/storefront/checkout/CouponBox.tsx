@@ -39,7 +39,7 @@ export function CouponBox({ order }: { order: OrderView }) {
             value={couponDraft}
             onChange={(event) => setCouponDraft(event.target.value)}
             placeholder="أدخل رمز الكوبون"
-            className="h-10 min-w-0 flex-1 rounded-xl border-0 bg-white/90 px-3 text-sm text-codiq-text outline-none placeholder:text-codiq-text-muted"
+            className="h-10 min-w-0 flex-1 rounded-xl border-0 bg-white/90 px-3 text-sm text-codiq-text outline-none placeholder:text-codiq-text-muted focus:ring-4 focus:ring-codiq-accent-soft"
           />
           <Button
             type="button"
