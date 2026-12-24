@@ -32,7 +32,7 @@ try {
   const { page } = desk;
 
   await page.getByRole("button", { name: "التسويق" }).first().click();
-  await page.getByRole("button", { name: "إشعار للمتابعين" }).first().click();
+  await page.getByRole("button", { name: "إشعار المتابعين" }).first().click();
   await page.waitForURL((url) => url.pathname.endsWith("/marketing/push"));
   await page.getByTestId("push-broadcast").waitFor();
   await page.getByText("إشعار واحد في الأسبوع", { exact: false }).waitFor();

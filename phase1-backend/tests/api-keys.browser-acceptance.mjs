@@ -7,7 +7,7 @@
  */
 import assert from "node:assert/strict";
 import { killTree } from "./helpers/child-process.mjs";
-import { merchantDesk, openSettingsScreen } from "./helpers/browser-session.mjs";
+import { merchantDesk, openFromMenu } from "./helpers/browser-session.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
 
@@ -23,7 +23,7 @@ try {
   ({ browser } = desk);
   const { page, store } = desk;
 
-  await openSettingsScreen(page, "مفاتيح API", "/settings/api-keys", "api-keys");
+  await openFromMenu(page, "الإعدادات", "الربط والتكامل", "/settings/api-keys", "api-keys");
   await page.getByText("لا مفاتيح بعد.").waitFor();
   await page.getByTestId("api-key-name").fill("برنامج المخزن");
   await page.getByTestId("api-key-create").click();

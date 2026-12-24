@@ -42,10 +42,10 @@ import { arMarketingChoice } from "./ar-marketing-choice";
 import { arMarketMap } from "./ar-market-map";
 import { arMarketPieces } from "./ar-market-pieces";
 import { arMarketProfile } from "./ar-market-profile";
-import { arMarketingNav } from "./ar-marketing-nav";
 import { arMerchantCards } from "./ar-merchant-cards";
+import { arMerchantMenu } from "./ar-merchant-menu";
+import { arMerchantPages } from "./ar-merchant-pages";
 import { arMerchantProfile } from "./ar-merchant-profile";
-import { arNav } from "./ar-nav";
 import { arNet } from "./ar-net";
 import { arNotFound } from "./ar-not-found";
 import { arOnboarding } from "./ar-onboarding";
@@ -54,7 +54,7 @@ import { arOrderContact } from "./ar-order-contact";
 import { arOrderList } from "./ar-order-list";
 import { arOrderPage } from "./ar-order-page";
 import { arOrders } from "./ar-orders";
-import { arOwnerNav } from "./ar-owner-nav";
+import { arOwnerMenu } from "./ar-owner-menu";
 import { arOwnerForms } from "./ar-owner-forms";
 import { arOwnerPlans } from "./ar-owner-plans";
 import { arPicker } from "./ar-picker";
@@ -73,7 +73,6 @@ import { arReturnQueue } from "./ar-return-queue";
 import { arReturns } from "./ar-returns";
 import { arSale } from "./ar-sale";
 import { arSecretOnce } from "./ar-secret-once";
-import { arSettingsNav } from "./ar-settings-nav";
 import { arShell } from "./ar-shell";
 import { arSignupSurvey } from "./ar-signup-survey";
 import { arStatus } from "./ar-status";
@@ -130,10 +129,10 @@ export const ar = {
   ...arMarketMap,
   ...arMarketPieces,
   ...arMarketProfile,
-  ...arMarketingNav,
   ...arMerchantCards,
+  ...arMerchantMenu,
+  ...arMerchantPages,
   ...arMerchantProfile,
-  ...arNav,
   ...arNet,
   ...arNotFound,
   ...arOnboarding,
@@ -142,7 +141,7 @@ export const ar = {
   ...arOrderList,
   ...arOrderPage,
   ...arOrders,
-  ...arOwnerNav,
+  ...arOwnerMenu,
   ...arOwnerForms,
   ...arOwnerPlans,
   ...arPicker,
@@ -161,7 +160,6 @@ export const ar = {
   ...arReturns,
   ...arSale,
   ...arSecretOnce,
-  ...arSettingsNav,
   ...arShell,
   ...arSignupSurvey,
   ...arStatus,

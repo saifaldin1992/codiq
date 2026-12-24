@@ -75,7 +75,7 @@ try {
 
   // ---------- 1. its own group in the owner's menu ----------
   await page.getByRole("button", { name: "الزبائن", exact: true }).first().click();
-  await page.getByRole("button", { name: "زبائن المنصّة" }).first().click();
+  await page.getByRole("button", { name: "كلّ الزبائن" }).first().click();
   await page.waitForURL((url) => url.pathname === "/platform/dashboard/customers");
   await page.getByTestId("platform-customers").waitFor();
   summary.menu = true;

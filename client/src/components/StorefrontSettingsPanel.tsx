@@ -1,14 +1,15 @@
 /**
- * ق-199/ق-198/ق-204/ق-210/ق-211/م-2 — «واجهة المتجر»: the ONE screen where a merchant shapes
- * what his shoppers see. Identity, the colour and font, the announcement strip, the large slides
- * in BOTH placements, the home sections, contact, social handles, the written policies, his own
- * footer pages, and whether a stranger may buy without an account. Every field is a key in the
- * storefront's `public-config`, and the storefront-config guard holds the two lists equal.
+ * ق-199/ق-198/ق-204/ق-210/ق-211/م-2 — where a merchant shapes what his shoppers see, on the two
+ * pages ق-407 names. «شكل المتجر»: identity, the colour and font, the announcement strip, the
+ * large slides in BOTH placements, the home sections, contact, social handles, and whether a
+ * stranger may buy without an account. «الصفحات والسياسات»: the written policies and his own
+ * footer pages. Every field is a key in the storefront's `public-config`, and the
+ * storefront-config guard holds the two lists equal.
  *
  * Each card saves on its own: the server reads an absent field as «leave it», so a merchant who
  * only fixes his phone number sends only that. ج-9 added «رسالة بعد الطلب» (OrderThanksCard).
  */
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { AnnouncementCard } from "./storefront-settings/AnnouncementCard";
@@ -24,7 +25,14 @@ import { SectionsCard } from "./storefront-settings/SectionsCard";
 import { SocialCard } from "./storefront-settings/SocialCard";
 import { ThemeCard } from "./storefront-settings/ThemeCard";
 
-export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
+type CardProps = { settings: Settings; base: string; onSaved: (next: Settings) => void };
+
+function StoreSettings(props: {
+  storeSlug?: string;
+  testId: string;
+  cards: (card: CardProps, storeSlug: string) => ReactNode;
+}) {
+  const { storeSlug } = props;
   const [settings, setSettings] = useState<Settings | null>(null);
   const [error, setError] = useState<string | null>(null);
   const base = storeSlug
@@ -62,7 +70,7 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
       ? `${window.location.origin}/store/${storeSlug}`
       : `/store/${storeSlug}`;
   return (
-    <div className="max-w-[960px] space-y-5" data-testid="storefront-settings">
+    <div className="max-w-[960px] space-y-5" data-testid={props.testId}>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-codiq-border bg-codiq-accent-soft px-5 py-4">
         <p className="text-sm leading-6 text-codiq-text-secondary">
           كل ما تحفظه هنا يظهر في متجرك فوراً. افتحه في تبويب آخر وقارن.
@@ -77,17 +85,42 @@ export function StorefrontSettingsPanel({ storeSlug }: { storeSlug?: string }) {
           افتح المتجر
         </a>
       </div>
-      <IdentityCard settings={settings} base={base} onSaved={setSettings} />
-      <ThemeCard settings={settings} base={base} onSaved={setSettings} />
-      <AnnouncementCard settings={settings} base={base} onSaved={setSettings} />
-      <OrderThanksCard settings={settings} base={base} onSaved={setSettings} />
-      <BannersCard storeSlug={storeSlug} />
-      <SectionsCard settings={settings} base={base} onSaved={setSettings} />
-      <ContactCard settings={settings} base={base} onSaved={setSettings} />
-      <SocialCard settings={settings} base={base} onSaved={setSettings} />
-      <PoliciesCard settings={settings} base={base} onSaved={setSettings} />
-      <PagesCard settings={settings} base={base} onSaved={setSettings} />
-      <ReachCards settings={settings} base={base} onSaved={setSettings} />
+      {props.cards({ settings, base, onSaved: setSettings }, storeSlug)}
     </div>
   );
 }
+
+/** «شكل المتجر». */
+export const StorefrontSettingsPanel = ({ storeSlug }: { storeSlug?: string }) => (
+  <StoreSettings
+    storeSlug={storeSlug}
+    testId="storefront-settings"
+    cards={(card, slug) => (
+      <>
+        <IdentityCard {...card} />
+        <ThemeCard {...card} />
+        <AnnouncementCard {...card} />
+        <OrderThanksCard {...card} />
+        <BannersCard storeSlug={slug} />
+        <SectionsCard {...card} />
+        <ContactCard {...card} />
+        <SocialCard {...card} />
+        <ReachCards {...card} />
+      </>
+    )}
+  />
+);
+
+/** «الصفحات والسياسات». */
+export const StorePagesPanel = ({ storeSlug }: { storeSlug?: string }) => (
+  <StoreSettings
+    storeSlug={storeSlug}
+    testId="store-pages"
+    cards={(card) => (
+      <>
+        <PoliciesCard {...card} />
+        <PagesCard {...card} />
+      </>
+    )}
+  />
+);

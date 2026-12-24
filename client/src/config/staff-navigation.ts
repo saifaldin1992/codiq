@@ -1,10 +1,10 @@
 /**
- * The store-staff shell's navigation (moved out of ./navigation, which Home.tsx imports eagerly:
+ * The store-staff shell's navigation (kept out of the menus the first page reads:
  * only the lazy staff page needs this). Each entry carries the permission that gates it; the
  * filter is presentation only — the server's resolver stays the sole authority.
  */
 import { sectionIcon, type SectionIcon } from "@/components/ui/section-icon";
-import type { StorePermissionCode } from "./navigation";
+import type { StorePermissionCode } from "./store-permission-codes";
 
 type StaffNavEntry = {
   id: string;
@@ -101,7 +101,7 @@ const staffNavEntries: StaffNavEntry[] = [
   },
   {
     id: "activity",
-    label: "سجل النشاط",
+    label: "سجلّ الحركات",
     icon: sectionIcon("clock-counter-clockwise"),
     segment: "activity",
     permission: "catalog.audit.view",

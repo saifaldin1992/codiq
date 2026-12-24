@@ -1,37 +1,33 @@
 /**
  * Design reminder — codiq phase 2: calm Samsung One UI surfaces, RTL-first hierarchy,
- * one open primary accordion section, and placeholder-only content with no real data.
+ * one open primary accordion section.
  */
 import "@/i18n/for-owner"; // first: its words
 import type { OrderListPreset } from "@/lib/order-list-preset";
-import { BadgeCheck, FileText, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardFrame, DashboardGate, MenuHead } from "@/components/dashboard-shell/frame";
+import { MenuLeave } from "@/components/dashboard-shell/menu-leave";
 import { NavGroups } from "@/components/dashboard-shell/nav-groups";
 import { MenuIdentity } from "@/components/dashboard-shell/staff-parts";
 import { MissingPage } from "@/components/dashboard-shell/missing-page";
 import { PageHead } from "@/components/dashboard-shell/page-head";
-import { dashboardPage, type DashboardPage } from "@/dashboard/page-names";
+import { PhoneBar } from "@/components/dashboard-shell/phone-bar";
+import { ViewTabs } from "@/components/dashboard-shell/view-tabs";
+import { dashboardPage, tabsAt } from "@/dashboard/menu-places";
 import { PageBoundary } from "@/components/ErrorBoundary";
+import { ownerHome, ownerMenu, ownerMoved, ownerRoadmap } from "@/config/owner-nav";
 import { t } from "@/i18n";
+import type { MessageKey } from "@/i18n/ar";
 import { signOut } from "@/lib/sign-out";
 import { OwnerHome } from "@/components/OwnerHome";
 import { OWNER_SCREENS } from "./owner-screens";
-// Phase 14: the sidebar consumes the central navigation source only — no local nav tree.
-import {
-  comingSoonLabel,
-  ownerDashboardPath as dashboardPath,
-  ownerNavGroups as navGroups,
-  ownerPrimaryEntry as primaryEntry,
-} from "@/config/navigation";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { Card } from "@/components/ui/card";
-import { IconTile } from "@/components/ui/icon-tile";
-import { Badge } from "@/components/ui/badge";
+import { sectionIcon } from "@/components/ui/section-icon";
 import { exchange } from "@/lib/net";
 import {
   AccountSecurityPanel,
+  AllSections,
   ManualMerchantForm,
   MerchantsDirectory,
   OrderWorkspace,
@@ -40,17 +36,36 @@ import {
   PlatformSettingsPanel,
 } from "@/dashboard/shell-panels";
 
-const pageIndex = new Map<string, DashboardPage>([
-  [primaryEntry.path, { label: primaryEntry.label, group: "Codiq", status: primaryEntry.status }],
-  ...navGroups.flatMap((group) =>
-    group.entries.map(
-      (entry) =>
-        [entry.path, { label: entry.label, group: group.label, status: entry.status }] as const
-    )
-  ),
-]);
+const HOME = sectionIcon("house");
+const iconOf = (id: string) => ownerMenu.groups.find((group) => group.id === id)?.icon ?? HOME;
+function detailOf(page: { id: string; missing: boolean }, address: string) {
+  if (page.missing) return t("notFound.body");
+  if (address === ownerRoadmap) return t("shell.comingBody");
+  return t(`ownerHint.${page.id}` as MessageKey);
+}
+/** ق-407: the bar at the foot of the phone. */
+const BAR = [
+  { word: "ownerMenu.home", icon: HOME, path: ownerHome, group: "home" },
+  {
+    word: "ownerMenu.barMerchants",
+    icon: iconOf("merchants"),
+    path: "/platform/dashboard/merchants",
+    group: "merchants",
+  },
+  {
+    word: "ownerMenu.messages",
+    icon: iconOf("messages"),
+    path: "/platform/dashboard/messages",
+    group: "messages",
+  },
+  {
+    word: "ownerMenu.barMonitoring",
+    icon: iconOf("monitoring"),
+    path: "/platform/dashboard/audit",
+    group: "monitoring",
+  },
+] as const;
 
-const SIGN_OUT = "/platform/dashboard/account/sign-out";
 /** Opened for the merchants' money: their head is small on a phone. */
 const MONEY_PAGES = new Set([
   "/platform/dashboard/commissions",
@@ -61,43 +76,40 @@ const HEAD_LIGHT = {
   backgroundImage: "linear-gradient(110deg, var(--codiq-surface) 40%, var(--codiq-accent-soft))",
 };
 
-function detailOf(page: DashboardPage & { missing: boolean }, orders: boolean, byHand: boolean) {
-  if (byHand)
-    return "إنشاء يدوي فعلي مقيد بجلسة مالك المنصة، وينشئ التاجر النشط ومتجره الأول ضمن معاملة واحدة.";
-  if (orders) return "إشراف عالمي للقراءة فقط على طلبات المتاجر، من دون أي إجراء لتغيير الحالة.";
-  if (comingSoonLabel(page.status)) return t("shell.notBuilt");
-  if (page.missing) return t("notFound.body");
-  return "صفحة فعلية تقرأ من الخادم مباشرة ضمن حدود جلسة مالك المنصة.";
-}
-
 function OwnerMenu(props: {
   location: string;
   navigate: (path: string) => void;
   close: () => void;
 }) {
-  // «تسجيل الخروج» is an act, not a page: the entry has a path and no destination.
-  const go = (path: string) => {
-    if (path === SIGN_OUT) void signOut().then(() => props.navigate("/platform/login"));
-    else props.navigate(path);
-    props.close();
-  };
+  const { navigate, close } = props;
+  async function logout() {
+    await signOut();
+    close();
+    navigate("/platform/login");
+  }
   return (
     <div className="flex h-full flex-col">
-      <MenuHead caption="لوحة مالك المنصة" aside={<ThemeToggle className="mr-auto" />} />
+      <MenuHead caption={t("ownerMenu.caption")} />
       <NavGroups
-        label="التنقل الرئيسي"
-        home={primaryEntry}
-        groups={navGroups}
+        label={t("ownerMenu.label")}
+        home={ownerMenu.home}
+        groups={ownerMenu.groups}
         location={props.location}
-        onNavigate={go}
+        onNavigate={(path) => {
+          navigate(path);
+          close();
+        }}
       />
-      <MenuIdentity name="مالك المنصة" role="وصول كامل للمنصة" />
+      <MenuIdentity name={t("ownerMenu.name")} role={t("ownerMenu.role")} />
+      <MenuLeave onLogout={() => void logout()} className="mx-3 mb-3" />
     </div>
   );
 }
 
 export default function OwnerDashboard() {
-  const [location, navigate] = useLocation();
+  const [address, navigate] = useLocation();
+  const location = ownerMoved[address] ?? address;
+  const [sectionsOpen, setSectionsOpen] = useState(false);
   // ق-171: this shell drew itself for ANYONE who typed the URL. Every screen's
   // own request was refused by the server, so nothing leaked — but a staff
   // member landed on the owner's chrome, and a signed-out visitor on an empty
@@ -128,8 +140,8 @@ export default function OwnerDashboard() {
   // The removed status sub-menus keep their deep links: every old URL still
   // opens the orders workspace with its preset (the chips carry it in-page).
   const orderFilters: Record<string, OrderListPreset> = {
-    "": { title: "جميع الطلبات" },
-    "action-needed": { title: "طلبات بحاجة لإجراء", preset: "action-needed" },
+    "": { title: t("ownerMenu.allOrders") },
+    "action-needed": { title: t("ownerMenu.actionNeeded"), preset: "action-needed" },
     processing: { title: "طلبات قيد المعالجة", status: "processing" },
     fulfillment: { title: "طلبات قيد التنفيذ", status: "preparation" },
     "out-for-delivery": { title: "طلبات قيد التوصيل", status: "out_for_delivery" },
@@ -138,18 +150,16 @@ export default function OwnerDashboard() {
     returned: { title: "طلبات مرتجعة", status: "returned" },
     returns: { title: "طلبات مرتجعة", status: "returned" },
   };
-  const orderMode =
-    orderRoute && orderSegment !== "delivery" && orderSegment !== "reports"
-      ? orderFilters[orderSegment ?? ""]
-        ? { kind: "list" as const, ...orderFilters[orderSegment ?? ""] }
-        : {
-            kind: "detail" as const,
-            orderId: orderSegment!,
-            backPath: "/platform/dashboard/orders",
-          }
-      : null;
-  const currentPage = dashboardPage(pageIndex, location, orderMode, "لوحة المالك");
-  const comingSoon = comingSoonLabel(currentPage.status);
+  const orderMode = orderRoute
+    ? orderFilters[orderSegment ?? ""]
+      ? { kind: "list" as const, ...orderFilters[orderSegment ?? ""] }
+      : {
+          kind: "detail" as const,
+          orderId: orderSegment!,
+          backPath: "/platform/dashboard/orders",
+        }
+    : null;
+  const page = dashboardPage(ownerMenu, location, orderMode);
   const SimpleScreen = OWNER_SCREENS[location];
 
   if (gate === "checking") {
@@ -164,15 +174,24 @@ export default function OwnerDashboard() {
     <DashboardFrame
       widthClass="w-[310px]"
       menu={(close) => <OwnerMenu location={location} navigate={navigate} close={close} />}
-      actions={
-        <div className="hidden items-center gap-2 rounded-full bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-muted shadow-sm lg:flex">
-          <BadgeCheck className="h-4 w-4 text-codiq-accent" /> منصة Codiq
-        </div>
+      actions={null}
+      foot={
+        <PhoneBar places={BAR} here={page.id} go={navigate} onMore={() => setSectionsOpen(true)} />
       }
     >
+      {sectionsOpen ? (
+        <Suspense>
+          <AllSections
+            groups={ownerMenu.groups}
+            onClose={() => setSectionsOpen(false)}
+            go={navigate}
+          />
+        </Suspense>
+      ) : null}
       <PageHead
-        page={currentPage}
-        detail={detailOf(currentPage, Boolean(orderMode), isManualMerchantPage)}
+        page={page}
+        detail={detailOf(page, location)}
+        icon={iconOf(page.id)}
         background={HEAD_LIGHT}
         small={MONEY_PAGES.has(location)}
       />
@@ -187,6 +206,12 @@ export default function OwnerDashboard() {
               about 505px to work with. The merchant dashboard has never done this;
               its real screens render at full width and only its PLACEHOLDER keeps a
               card. The owner dashboard now matches it. */}
+        <ViewTabs
+          tabs={tabsAt(ownerMenu, location)}
+          location={location}
+          hrefOf={(path) => path}
+          navigate={navigate}
+        />
         {orderMode ? (
           <OrderWorkspace
             key={location}
@@ -194,7 +219,7 @@ export default function OwnerDashboard() {
             mode={orderMode}
             navigate={navigate}
           />
-        ) : location === dashboardPath ? (
+        ) : location === ownerHome ? (
           <OwnerHome navigate={navigate} />
         ) : SimpleScreen ? (
           <SimpleScreen />
@@ -228,21 +253,8 @@ export default function OwnerDashboard() {
             <h2 className="mb-5 text-xl font-bold text-codiq-text">إنشاء تاجر نشط ومتجره الأول</h2>
             <ManualMerchantForm />
           </Card>
-        ) : currentPage.missing ? (
-          <MissingPage goHome={() => navigate(dashboardPath)} />
         ) : (
-          <Card look="xl" className="max-w-[760px]">
-            <IconTile icon={Sparkles} className="mb-5" />
-            <p className="text-lg font-bold text-codiq-text">
-              {`مساحة ${currentPage.label} قادمة ضمن الخطة`}
-            </p>
-            <p className="mt-2 max-w-sm text-sm leading-7 text-codiq-text-muted">
-              {t("shell.notBuilt")}
-            </p>
-            <Badge tone="neutral" size="lg" className="mt-6">
-              <FileText className="h-3.5 w-3.5" /> {comingSoon ?? "قيد البناء"}
-            </Badge>
-          </Card>
+          <MissingPage goHome={() => navigate(ownerHome)} />
         )}
       </PageBoundary>
     </DashboardFrame>

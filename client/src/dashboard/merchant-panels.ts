@@ -12,6 +12,7 @@ export const AccountSecurityPanel = lazyScreen(
   () => import("@/components/AccountSecurityPanel"),
   "AccountSecurityPanel"
 );
+export const ActivityLog = lazyScreen(() => import("@/components/ActivityLog"), "ActivityLog");
 export const ApiKeysPanel = lazyScreen(
   () => import("@/components/api-keys/ApiKeysPanel"),
   "ApiKeysPanel"
@@ -19,6 +20,10 @@ export const ApiKeysPanel = lazyScreen(
 export const CouponsManager = lazyScreen(
   () => import("@/components/CouponsManager"),
   "CouponsManager"
+);
+export const CustomerGroupsScreen = lazyScreen(
+  () => import("@/components/customers/groups-bar"),
+  "CustomerGroupsScreen"
 );
 export const CustomerReliabilityPanel = lazyScreen(
   () => import("@/components/reliability/CustomerReliabilityPanel"),
@@ -76,6 +81,10 @@ export const MarketDealsPanel = lazyScreen(
   () => import("@/components/MarketDealsPanel"),
   "MarketDealsPanel"
 );
+export const MarketingIntegrationsPanel = lazyScreen(
+  () => import("@/components/MarketingIntegrationsPanel"),
+  "MarketingIntegrationsPanel"
+);
 export const MarketProfilePanel = lazyScreen(
   () => import("@/components/MarketProfilePanel"),
   "MarketProfilePanel"
@@ -83,10 +92,6 @@ export const MarketProfilePanel = lazyScreen(
 export const MarketReelsPanel = lazyScreen(
   () => import("@/components/MarketReelsPanel"),
   "MarketReelsPanel"
-);
-export const MarketingIntegrationsPanel = lazyScreen(
-  () => import("@/components/MarketingIntegrationsPanel"),
-  "MarketingIntegrationsPanel"
 );
 export const MerchantAnalytics = lazyScreen(
   () => import("@/components/MerchantAnalytics"),
@@ -166,21 +171,25 @@ export const StoreCouriersCard = lazyScreen(
   () => import("@/components/StoreCouriersCard"),
   "StoreCouriersCard"
 );
-export const StoreMessagesWorkspace = lazyScreen(
-  () => import("@/components/StoreMessagesWorkspace"),
-  "StoreMessagesWorkspace"
-);
-export const StoreTeamManager = lazyScreen(
-  () => import("@/components/StoreTeamManager"),
-  "StoreTeamManager"
-);
 export const StorefrontSettingsPanel = lazyScreen(
   () => import("@/components/StorefrontSettingsPanel"),
   "StorefrontSettingsPanel"
 );
+export const StoreMessagesWorkspace = lazyScreen(
+  () => import("@/components/StoreMessagesWorkspace"),
+  "StoreMessagesWorkspace"
+);
+export const StorePagesPanel = lazyScreen(
+  () => import("@/components/StorefrontSettingsPanel"),
+  "StorePagesPanel"
+);
 export const StoresManager = lazyScreen(
   () => import("@/components/StoresManager"),
   "StoresManager"
+);
+export const StoreTeamManager = lazyScreen(
+  () => import("@/components/StoreTeamManager"),
+  "StoreTeamManager"
 );
 export const SubscriptionPanel = lazyScreen(
   () => import("@/components/SubscriptionPanel"),

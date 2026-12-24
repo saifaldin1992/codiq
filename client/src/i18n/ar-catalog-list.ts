@@ -1,5 +1,6 @@
 /** Ideas study ل-10 — the merchant's products list: its count, search, filters and card fields. */
 export const arCatalogList = {
+  "catalog.nothingLow": "لا توجد تنبيهات نفاد أو انخفاض مخزون حاليًا.",
   "catalogList.count": "{count} منتج في المتجر الحالي",
   "catalogList.countQuery": "{count} منتج يطابق «{query}» في كامل المتجر",
   "catalogList.countFiltered": "{count} منتج يطابق التصفية في كامل المتجر",

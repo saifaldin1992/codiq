@@ -150,8 +150,8 @@ async function screenNotArrived(context) {
   await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
   const menu = page.getByRole("navigation", { name: "تنقل لوحة التاجر" });
   await page.route("**/*", (route) => route.abort("internetdisconnected"));
-  await menu.getByRole("button", { name: "الإعدادات" }).click();
   await menu.getByRole("button", { name: "التوصيل", exact: true }).click();
+  await menu.getByRole("button", { name: "أسعار المحافظات", exact: true }).click();
   const missing = page.getByTestId("page-not-arrived");
   await missing.first().waitFor();
   await page.waitForTimeout(500);

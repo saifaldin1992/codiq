@@ -82,7 +82,7 @@ function CustomerInvoiceSheet({
   orderId: string;
   onClose: () => void;
 }) {
-  const modal = useModal(t("invoice"), onClose);
+  const modal = useModal(t("invoice.customer.open"), onClose);
   const { answer, failure } = useCustomerInvoice(storeSlug, orderId);
   usePrintOnly();
   return createPortal(
@@ -94,7 +94,7 @@ function CustomerInvoiceSheet({
     >
       <div className="mx-auto my-6 max-w-[820px] rounded-3xl bg-codiq-surface p-5 shadow-xl print:my-0 print:max-w-none print:rounded-none print:p-0 print:shadow-none">
         <div className="mb-4 flex items-center justify-between gap-3 print:hidden">
-          <p className="text-sm font-bold text-codiq-accent-strong">{t("invoice")}</p>
+          <p className="text-sm font-bold text-codiq-accent-strong">{t("invoice.customer.open")}</p>
           <div className="flex gap-2">
             <Button size="sm" variant="ghost" onClick={onClose}>
               {t("invoice.customer.close")}

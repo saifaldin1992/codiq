@@ -1,44 +1,36 @@
 /**
  * The merchant's side menu: the store switcher, the grouped pages with their counters (ل-2) and
- * capability states (ق-251), the one roadmap row, his profile and the way out.
+ * capability states (ق-251), «شنو الجاي», his profile and the way out.
  */
 import type { ReactNode } from "react";
-import { LogOut } from "lucide-react";
 import { MenuHead } from "@/components/dashboard-shell/frame";
+import { MenuLeave } from "@/components/dashboard-shell/menu-leave";
 import { NavGroups, NavRow } from "@/components/dashboard-shell/nav-groups";
 import { ProfileDrawer } from "@/components/merchant-profile/ProfileDrawer";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import {
-  comingSoonLabel,
-  merchantNavGroups,
-  merchantPrimaryEntry,
-  merchantRoadmap,
-  merchantRoadmapEntry,
-  type NavEntry,
-} from "@/config/navigation";
+import { merchantRoadmap } from "@/config/merchant-coming";
+import { merchantMenu } from "@/config/merchant-nav";
+import type { NavEntry } from "@/config/nav-types";
 import { t } from "@/i18n";
 import { signOut } from "@/lib/sign-out";
-import { attentionForPath, useStoreAttention } from "@/lib/store-attention";
-import { useNavAvailability } from "./nav-availability";
+import { attentionForPath, type AttentionCounts } from "@/lib/store-attention";
+import type { useStoreMenu } from "./store-menu";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { sectionIcon } from "@/components/ui/section-icon";
 
 const ROADMAP = sectionIcon("sparkle");
 
 export function MerchantMenu(props: {
+  menu: ReturnType<typeof useStoreMenu>;
+  attention: AttentionCounts | null;
   location: string;
   /** Opens a page of the store on screen. */
   go: (path: string) => void;
   /** To the login page, once signed out. */
   leave: () => void;
   close: () => void;
-  storeSlug?: string;
   switcher: ReactNode;
 }) {
-  const availability = useNavAvailability(props.storeSlug);
-  const attention = useStoreAttention(props.storeSlug, props.location);
-  const waiting = (entry: NavEntry) => attentionForPath(attention, entry.path);
+  const waiting = (entry: NavEntry) => attentionForPath(props.attention, entry.path);
   const open = (path: string) => {
     props.go(path);
     props.close();
@@ -51,19 +43,17 @@ export function MerchantMenu(props: {
   const mark = (entry: NavEntry) => {
     const count = waiting(entry);
     if (count > 0) return <Waiting path={entry.path} count={count} />;
-    if (comingSoonLabel(entry.status) || !entry.capability) return null;
-    const state = availability?.[entry.capability];
+    const state = entry.capability && props.menu.availability[entry.capability];
     if (!state || state.state === "AVAILABLE") return null;
-    return <Unavailable capability={entry.capability} label={state.label} />;
+    return <Unavailable capability={entry.capability!} label={state.label} />;
   };
-  const roadmapOpen = props.location === merchantRoadmapEntry.path;
   return (
     <div className="flex h-full flex-col">
       <MenuHead caption={t("shell.merchant.caption")}>{props.switcher}</MenuHead>
       <NavGroups
         label={t("shell.merchant.menu")}
-        home={merchantPrimaryEntry}
-        groups={merchantNavGroups}
+        home={merchantMenu.home}
+        groups={props.menu.groups}
         location={props.location}
         onNavigate={open}
         mark={mark}
@@ -73,43 +63,17 @@ export function MerchantMenu(props: {
           ) : null
         }
       >
-        {/* One row for everything scheduled, so no «soon» badge sits among working screens. */}
         <NavRow
           icon={ROADMAP}
-          label={merchantRoadmapEntry.label}
-          active={roadmapOpen}
-          onClick={() => open(merchantRoadmapEntry.path)}
-          className="mt-2"
-        >
-          <Badge tone="neutral" size="sm" className="ms-auto">
-            {merchantRoadmap.length}
-          </Badge>
-        </NavRow>
+          label={t("menu.coming")}
+          active={props.location === merchantRoadmap}
+          onClick={() => open(merchantRoadmap)}
+          className="mt-4"
+        />
       </NavGroups>
-      <MenuFoot
-        onSecurity={() => open("/merchant/dashboard/account/security")}
-        onLogout={() => void logout()}
-      />
-    </div>
-  );
-}
-
-function MenuFoot(props: { onSecurity: () => void; onLogout: () => void }) {
-  return (
-    <div className="m-3 rounded-[20px] bg-codiq-canvas p-3.5">
-      <ProfileDrawer onSecurity={props.onSecurity} />
-      <div className="mt-3 flex gap-2">
-        <ThemeToggle />
-        <Button
-          variant="outline"
-          size="xs"
-          type="button"
-          onClick={props.onLogout}
-          className="flex-1"
-        >
-          <LogOut className="h-4 w-4" />
-          {t("shell.signOut.full")}
-        </Button>
+      <div className="m-3 rounded-[20px] bg-codiq-canvas p-3.5">
+        <ProfileDrawer onSecurity={() => open("/merchant/dashboard/account/security")} />
+        <MenuLeave onLogout={() => void logout()} className="mt-3" />
       </div>
     </div>
   );

@@ -5,7 +5,7 @@
 import { useReveal, useCountUp, delayStyle, useInViewport } from "@/lib/landing-motion";
 import { useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { decimalMoney, money, LIVE_DASHBOARD_MENUS } from "./content";
+import { decimalMoney, liveDashboardMenus, money } from "./content";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -70,6 +70,7 @@ export function StatCounter({
 export function CapabilityMarquee() {
   const [playing, setPlaying] = useState(true);
   const { ref, visible } = useInViewport<HTMLDivElement>();
+  const menus = liveDashboardMenus();
   return (
     <div className="mt-6">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -95,10 +96,10 @@ export function CapabilityMarquee() {
         data-cq-onscreen={visible ? "true" : "false"}
       >
         <div className="cq-marquee__track py-1">
-          {[...LIVE_DASHBOARD_MENUS, ...LIVE_DASHBOARD_MENUS].map((label, index) => (
+          {[...menus, ...menus].map((label, index) => (
             <span
               key={`${label}-${index}`}
-              aria-hidden={index >= LIVE_DASHBOARD_MENUS.length ? "true" : undefined}
+              aria-hidden={index >= menus.length ? "true" : undefined}
               className="shrink-0 rounded-full border border-codiq-accent-soft bg-codiq-surface px-3.5 py-1.5 text-[12.5px] font-semibold whitespace-nowrap text-codiq-text-secondary"
             >
               {label}

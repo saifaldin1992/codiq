@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { StorePermissionCode } from "@/config/navigation";
+import type { StorePermissionCode } from "@/config/store-permission-codes";
 import { lazyScreen } from "@/lib/lazy-page";
 
 const ActivityLog = lazyScreen(() => import("@/components/ActivityLog"), "ActivityLog");

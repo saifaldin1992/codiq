@@ -16,8 +16,7 @@ import { fileURLToPath } from "node:url";
 const repoRoot = new URL("../../", import.meta.url);
 const read = (file) => readFileSync(fileURLToPath(new URL(file, repoRoot)), "utf8");
 
-const navigation =
-  read("client/src/config/navigation.ts") + read("client/src/config/merchant-settings-nav.ts");
+const navigation = read("client/src/config/merchant-nav.ts");
 // The merchant screens are mounted from the screen registry, not from MerchantDashboard.tsx itself.
 const dashboard = read("client/src/dashboard/merchant-screens.tsx");
 assert.ok(

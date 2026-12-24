@@ -27,7 +27,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 import { SectionLabel } from "@/components/ui/section-label";
-import type { StorePermissionCode } from "@/config/navigation";
+import type { StorePermissionCode } from "@/config/store-permission-codes";
 import { useStoreRoles } from "@/lib/store-roles";
 import { PERMISSION_LABELS } from "../config/store-permission-labels";
 import { LoginLinkRow } from "./team/LoginLinkRow";

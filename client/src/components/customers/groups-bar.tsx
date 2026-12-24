@@ -92,6 +92,16 @@ export function GroupsBar({ storeSlug, groups, selected, onSelect, onChanged }: 
   );
 }
 
+/** «مجاميع الزبائن» (ق-407): the same manager, on a page of its own. */
+export function CustomerGroupsScreen({ storeSlug }: { storeSlug: string }) {
+  const { groups, reload } = useCustomerGroups(storeSlug);
+  return (
+    <div className="max-w-[760px]" data-testid="customer-groups">
+      <GroupsManager storeSlug={storeSlug} groups={groups} onChanged={() => void reload()} />
+    </div>
+  );
+}
+
 type ManagerProps = {
   storeSlug: string;
   groups: CustomerGroup[];

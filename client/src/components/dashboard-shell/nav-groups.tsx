@@ -1,45 +1,28 @@
 /**
  * The grouped side menu the owner and the merchant share: home, then groups of which one is open
- * at a time. The merchant's extra marks (a counter, a capability's state) come in through `mark`
- * and `groupMark`.
+ * at a time, under the headings the menu gives them. The merchant's extra marks (a counter, a
+ * capability's state) come in through `mark` and `groupMark`.
  */
-import { useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { comingSoonLabel, type NavEntry, type NavGroup } from "@/config/navigation";
+import type { NavEntry, NavGroup, NavView } from "@/config/nav-types";
 import { sectionIcon, type SectionIcon } from "@/components/ui/section-icon";
+import { placeOf } from "@/dashboard/menu-places";
+import { t } from "@/i18n";
 import { menuRowClass } from "./menu-row";
-import { Badge } from "@/components/ui/badge";
 
 const HOME = sectionIcon("house");
 
 type Marks = {
-  /** Shown at the row's end in place of the usual badge or dot; null keeps those. */
+  /** Shown at the row's end in place of the open page's dot; null keeps the dot. */
   mark?: (entry: NavEntry) => ReactNode;
   groupMark?: (group: NavGroup) => ReactNode;
 };
-
-/** `home` is a prefix of every page, so it is active only when it is the page itself. */
-function matches(location: string, path: string, home: string) {
-  return location === path || (path !== home && location.startsWith(`${path}/`));
-}
-
-/**
- * The one group holding the current page: the entry whose path says the most about it. «نقد
- * التوصيل» lives under `/orders/` and is the finance group's, not the orders'.
- */
-function groupOfPage(groups: NavGroup[], location: string, home: string): string {
-  let best = { id: "", length: 0 };
-  for (const { id, entries } of groups)
-    for (const { path } of entries)
-      if (path.length > best.length && matches(location, path, home))
-        best = { id, length: path.length };
-  return best.id;
-}
 
 /** `?open=` names a group; otherwise the group holding the current page. */
 function firstOpenGroup(groups: NavGroup[], holding: string): string {
@@ -47,46 +30,78 @@ function firstOpenGroup(groups: NavGroup[], holding: string): string {
   return asked && groups.some((group) => group.id === asked) ? asked : holding;
 }
 
+/** When the menu is longer than the screen, it opens at the row of the page on screen. */
+function useRowInSight(location: string) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const box = ref.current;
+    const row = box?.querySelector("[aria-current]");
+    if (!row || !box) return;
+    const past = row.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
+    if (past > 0) box.scrollTop += past + box.clientHeight / 3;
+  }, [location]);
+  return ref;
+}
+
 export function NavGroups(
   props: Marks & {
     label: string;
-    home: NavEntry;
+    home: NavView;
     groups: NavGroup[];
     location: string;
     onNavigate: (path: string) => void;
-    /** Rows after the groups (the merchant's roadmap). */
+    /** Rows after the groups (the merchant's «شنو الجاي»). */
     children?: ReactNode;
   }
 ) {
   const { groups, home, location, onNavigate } = props;
-  const holding = groupOfPage(groups, location, home.path);
-  const [open, setOpen] = useState(() => firstOpenGroup(groups, holding));
+  const here = placeOf(groups, location);
+  const [open, setOpen] = useState(() => firstOpenGroup(groups, here?.group.id ?? ""));
+  const box = useRowInSight(location);
   return (
-    <nav aria-label={props.label} className="codiq-scroll flex-1 overflow-y-auto px-3 py-4">
+    <nav
+      ref={box}
+      aria-label={props.label}
+      className="codiq-scroll flex-1 overflow-y-auto px-3 py-4"
+    >
+      <PartName>{t(groups[0].part)}</PartName>
       <NavRow
         icon={HOME}
-        label={home.label}
+        label={t(home.word)}
         active={location === home.path}
         onClick={() => onNavigate(home.path)}
-        className="mb-2"
+        className="mb-1"
       />
       <Accordion
         type="single"
         collapsible
         value={open}
         onValueChange={setOpen}
-        className="space-y-2"
+        className="space-y-1"
       >
-        {groups.map((group) => (
-          <NavGroupItem
-            key={group.id}
-            group={group}
-            location={location}
-            onNavigate={onNavigate}
-            holdsPage={group.id === holding}
-            mark={props.mark}
-            groupMark={props.groupMark}
-          />
+        {groups.map((group, at) => (
+          <Fragment key={group.id}>
+            {at > 0 && groups[at - 1].part !== group.part ? (
+              <PartName>{t(group.part)}</PartName>
+            ) : null}
+            {group.path ? (
+              <NavRow
+                icon={group.icon}
+                label={t(group.word)}
+                active={false}
+                onClick={() => onNavigate(group.path!)}
+                className=""
+              />
+            ) : (
+              <NavGroupItem
+                group={group}
+                onNavigate={onNavigate}
+                open={here?.group === group ? here.entry : null}
+                mark={props.mark}
+                groupMark={props.groupMark}
+              />
+            )}
+          </Fragment>
         ))}
       </Accordion>
       {props.children}
@@ -94,14 +109,21 @@ export function NavGroups(
   );
 }
 
-/** A top-level row that is a page itself: home, the roadmap. */
+function PartName({ children }: { children: ReactNode }) {
+  return (
+    <p className="px-3.5 pb-1.5 pt-4 text-[11px] first:pt-0 font-bold text-codiq-text-muted">
+      {children}
+    </p>
+  );
+}
+
+/** A top-level row that is a page itself: home, the till, «شنو الجاي». */
 export function NavRow(props: {
   icon: SectionIcon;
   label: string;
   active: boolean;
   onClick: () => void;
   className: string;
-  children?: ReactNode;
 }) {
   const Icon = props.icon;
   return (
@@ -113,7 +135,6 @@ export function NavRow(props: {
     >
       <Icon className="h-5 w-5 shrink-0" />
       <span>{props.label}</span>
-      {props.children}
     </button>
   );
 }
@@ -121,24 +142,24 @@ export function NavRow(props: {
 function NavGroupItem(
   props: Marks & {
     group: NavGroup;
-    location: string;
     onNavigate: (path: string) => void;
-    holdsPage: boolean;
+    /** The entry holding the page on screen, when it is one of this group's. */
+    open: NavEntry | null;
   }
 ) {
   const { group } = props;
   const Icon = group.icon;
-  const tone = props.holdsPage
+  const tone = props.open
     ? "bg-codiq-neutral-soft text-codiq-accent-hover"
     : "text-codiq-text-secondary hover:bg-codiq-canvas";
   return (
     <AccordionItem value={group.id} className="border-0">
       <AccordionTrigger
-        className={`group rounded-2xl px-3.5 py-3 text-right no-underline hover:no-underline ${tone}`}
+        className={`group rounded-2xl px-3.5 py-2.5 text-right no-underline hover:no-underline ${tone}`}
       >
         <span className="flex items-center gap-3 text-sm font-semibold">
           <Icon className="h-5 w-5 shrink-0" />
-          {group.label}
+          {t(group.word)}
           {props.groupMark?.(group)}
         </span>
       </AccordionTrigger>
@@ -148,7 +169,7 @@ function NavGroupItem(
             <NavLeaf
               key={entry.path}
               entry={entry}
-              active={props.location === entry.path}
+              active={entry === props.open}
               onNavigate={props.onNavigate}
               mark={props.mark?.(entry)}
             />
@@ -172,8 +193,9 @@ function NavLeaf(props: {
 }) {
   const { entry, active } = props;
   const tone = active
-    ? "bg-codiq-surface font-bold text-codiq-accent shadow-sm"
+    ? "bg-codiq-surface font-bold text-codiq-accent shadow-sm dark:bg-codiq-accent-soft"
     : "font-medium text-codiq-text-muted hover:bg-codiq-surface hover:text-codiq-text";
+  const dot = active ? <span className="h-1.5 w-1.5 rounded-full bg-codiq-accent" /> : null;
   return (
     <button
       type="button"
@@ -181,21 +203,8 @@ function NavLeaf(props: {
       className={`${LEAF} ${tone}`}
       aria-current={active ? "page" : undefined}
     >
-      <span>{entry.label}</span>
-      {props.mark ?? <LeafEnd soon={comingSoonLabel(entry.status)} active={active} />}
+      <span>{t(entry.word)}</span>
+      {props.mark ?? dot}
     </button>
-  );
-}
-
-function LeafEnd({ soon, active }: { soon: string | null; active: boolean }) {
-  if (soon) return <SoonBadge>{soon}</SoonBadge>;
-  return active ? <span className="h-1.5 w-1.5 rounded-full bg-codiq-accent" /> : null;
-}
-
-function SoonBadge({ children }: { children: ReactNode }) {
-  return (
-    <Badge tone="neutral" size="sm">
-      {children}
-    </Badge>
   );
 }

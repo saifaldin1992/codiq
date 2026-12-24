@@ -3,7 +3,7 @@
  * Home.tsx re-exports what it always exported.
  */
 import { CreditCard, Smartphone, Wallet } from "lucide-react";
-import { merchantNavGroups } from "@/config/navigation";
+import { merchantMenu } from "@/config/merchant-nav";
 import { LOCALE } from "@/lib/locale";
 import { t } from "@/i18n";
 
@@ -189,14 +189,12 @@ export const TRUST_FACTS = [
   "إرجاع الطلب خلال ١٥ يوماً يعكس العمولة تلقائياً",
 ];
 
-/** Generated from the single navigation source of truth: only shipped menus appear. */
-export const LIVE_DASHBOARD_MENUS = Array.from(
-  new Set(
-    merchantNavGroups.flatMap((group) =>
-      group.entries.filter((entry) => entry.status === "implemented").map((entry) => entry.label)
-    )
-  )
-);
+/** The merchant's own menu: only built screens are in it. A section still shut is left out. */
+export const liveDashboardMenus = () =>
+  merchantMenu.groups
+    .filter((group) => group.needs !== "market")
+    .flatMap((group) => [group, ...group.entries])
+    .map((place) => t(place.word));
 
 /** The three product-story beats — copy carried over verbatim from the audited showcase rows. */
 export const STORY_BEATS = [

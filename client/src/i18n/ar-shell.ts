@@ -3,9 +3,14 @@ export const arShell = {
   "shell.search": "بحث شامل",
   "shell.quick.title": "إنشاء سريع",
   "shell.sections.title": "كلّ الأقسام",
-  "shell.sections.hint": "كلّ شاشات اللوحة في مكان واحد، مجمّعةً كما في القائمة الجانبيّة.",
+  "shell.sections.hint": "كلّ شاشات اللوحة في مكان واحد، مرتّبة كما في القائمة.",
   "shell.quick.product": "منتج جديد",
-  "shell.quick.customer": "عميل جديد",
+  "shell.quick.order": "طلب يدويّ جديد",
+  "shell.quick.customer": "زبون جديد",
+  "shell.phoneBar": "الأقسام اليوميّة",
+  "shell.more": "المزيد",
+  "shell.comingBody": "شاشات لم تُبنَ بعد. كلّ واحدة تظهر في قسمها من القائمة حين تجهز.",
+  "shell.roadmap": "قريباً",
   "shell.attention.title": "يحتاج متابعة",
   "shell.attention.orders": "طلبات بحاجة لإجراء",
   "shell.attention.unconfirmed": "طلبات لم تُؤكَّد مع الزبون",
@@ -22,5 +27,5 @@ export const arShell = {
   "shell.merchant.menu": "تنقل لوحة التاجر",
   "shell.staff.permissionsHint":
     "صلاحياتك محسوبة على الخادم من الدور والاستثناءات المعتمدة؛ الواجهة تعرض فقط ولا تقرر.",
-  "shell.settingsTabs": "أقسام الإعدادات",
+  "shell.viewTabs": "شاشات هذا القسم",
 } as const;

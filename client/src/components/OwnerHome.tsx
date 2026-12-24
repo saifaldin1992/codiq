@@ -4,15 +4,12 @@ import { Notice } from "@/components/ui/notice";
 import {
   Activity,
   ArrowLeft,
-  ClipboardList,
   Clock,
-  ServerCog,
   ShieldCheck,
   Store,
   TrendingDown,
   TrendingUp,
   UserCheck,
-  Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { t } from "@/i18n";
@@ -114,29 +111,6 @@ function Metric({
       </p>
       {children ? <div className="mt-1.5">{children}</div> : null}
     </Card>
-  );
-}
-
-function Scheduled({
-  icon: Icon,
-  title,
-  detail,
-}: {
-  icon: typeof ServerCog;
-  title: string;
-  detail: string;
-}) {
-  return (
-    <div className="rounded-[20px] border border-dashed border-codiq-border-strong bg-codiq-surface-sunken p-5">
-      <div className="flex items-center gap-2 text-codiq-text-secondary">
-        <Icon className="h-4 w-4" />
-        <p className="text-sm font-bold text-codiq-text">{title}</p>
-        <span className="rounded-full bg-codiq-surface px-2 py-0.5 text-[10px] font-bold text-codiq-text-muted">
-          قريباً
-        </span>
-      </div>
-      <p className="mt-2 text-[13px] leading-6 text-codiq-text-muted">{detail}</p>
-    </div>
   );
 }
 
@@ -276,26 +250,6 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
       <section>
         <PlatformPulse />
       </section>
-      {/* 3 — the parts with no honest data source yet, named rather than blank. */}
-      <section>
-        <SectionLabel icon={ClipboardList}>
-          
-          ما لم يُبنَ بعد
-        </SectionLabel>
-        <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          <Scheduled
-            icon={ServerCog}
-            title="الصحة التشغيلية"
-            detail="رسائل عالقة في الصندوق الصادر وعمليات وصلت الحرف الميت."
-          />
-          <Scheduled
-            icon={Users}
-            title="آخر الأحداث عبر المتاجر"
-            detail="سجل النشاط موجود لكل متجر، وهنا يُجمع لك من المتاجر كلها."
-          />
-        </div>
-      </section>
-
       <p className="flex items-center gap-1.5 text-[11px] text-codiq-text-muted">
         <Store className="h-3 w-3" />
         كل رقم أعلاه مجموع من قاعدة البيانات كاملةً، لا عدّ صفحة واحدة في المتصفح.

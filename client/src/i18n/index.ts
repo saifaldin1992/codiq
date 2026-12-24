@@ -12,12 +12,9 @@ import { arCommon } from "./ar-common";
 import { arCrash } from "./ar-crash";
 import { arHomePayments } from "./ar-home-payments";
 import { arLoading } from "./ar-loading";
-import { arMarketingNav } from "./ar-marketing-nav";
-import { arNav } from "./ar-nav";
+import { arMerchantMenu } from "./ar-merchant-menu";
 import { arNet } from "./ar-net";
 import { arNotFound } from "./ar-not-found";
-import { arOwnerNav } from "./ar-owner-nav";
-import { arSettingsNav } from "./ar-settings-nav";
 import { arTitles } from "./ar-titles";
 
 const words: Record<string, string> = {
@@ -25,12 +22,9 @@ const words: Record<string, string> = {
   ...arCrash,
   ...arHomePayments,
   ...arLoading,
-  ...arMarketingNav,
-  ...arNav,
+  ...arMerchantMenu,
   ...arNet,
   ...arNotFound,
-  ...arOwnerNav,
-  ...arSettingsNav,
   ...arTitles,
 };
 

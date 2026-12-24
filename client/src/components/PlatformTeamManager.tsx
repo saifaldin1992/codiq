@@ -103,7 +103,7 @@ export function AuditTimeline() {
 
   return (
     <Card look="xl">
-      <SectionLabel icon={ScrollText} className="mb-2">سجل التدقيق</SectionLabel>
+      <SectionLabel icon={ScrollText} className="mb-2">سجلّ الحركات</SectionLabel>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">من فعل ماذا، وعلى أي كيان</h2>
       <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
         سجل إلحاقي لا يُعدَّل ولا يُحذف — كل إجراء لمالك المنصة أو لعضو من الطاقم يُقيَّد هنا لحظة
@@ -143,7 +143,6 @@ export function AuditTimeline() {
 }
 
 export function PlatformTeamManager() {
-  const [tab, setTab] = useState<"team" | "audit">("team");
   const [team, setTeam] = useState<StaffMember[] | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -227,277 +226,253 @@ export function PlatformTeamManager() {
 
   return (
     <div className="max-w-[1030px] space-y-5">
-      <div className="flex items-center gap-2">
-        <Button
-          variant={tab === "team" ? "default" : "outline"}
-          size="sm"
-          onClick={() => setTab("team")}
-        >
-          الطاقم
-        </Button>
-        <Button
-          variant={tab === "audit" ? "default" : "outline"}
-          size="sm"
-          data-testid="platform-audit-tab"
-          onClick={() => setTab("audit")}
-        >
-          سجل التدقيق
-        </Button>
-      </div>
-
-      {tab === "audit" ? (
-        <AuditTimeline />
-      ) : (
-        <>
-          <Card look="xl">
-            <SectionLabel icon={UserPlus} className="mb-2">إنشاء عضو بكلمة مرور مؤقتة</SectionLabel>
-            <h2 className="mb-5 text-xl font-bold text-codiq-text">إضافة عضو إلى طاقم المنصة</h2>
-            <form onSubmit={submitCreate} className="grid gap-4 sm:grid-cols-2">
-              <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
-                <span>البريد الإلكتروني</span>
-                <Input
-                  data-testid="platform-team-create-email"
-                  name="email"
-                  type="email"
-                  required
-                />
-              </label>
-              <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
-                <span>الاسم الظاهر</span>
-                <Input
-                  data-testid="platform-team-create-name"
-                  name="displayName"
-                  required
-                  minLength={2}
-                />
-              </label>
-              <div className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
-                <label htmlFor="platform-team-create-password-field">
-                  كلمة مرور مؤقتة (8 خانات فأكثر)
-                </label>
-                <PasswordInputWithMeter
-                  id="platform-team-create-password-field"
-                  data-testid="platform-team-create-password"
-                  name="temporaryPassword"
-                  required
-                  minLength={8}
-                />
-              </div>
-              <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
-                <span>الدور</span>
-                <SelectField
-                  data-testid="platform-team-create-role"
-                  name="roleCode"
-                  required
-                  defaultValue="registrations_admin"
-                >
-                  <option value="registrations_admin">{ROLE_LABELS.registrations_admin}</option>
-                  <option value="accountant">{ROLE_LABELS.accountant}</option>
-                  <option value="supervisor">{ROLE_LABELS.supervisor}</option>
-                </SelectField>
-              </label>
-              <div className="sm:col-span-2">
-                <Button
-                  data-testid="platform-team-create-submit"
-                  disabled={busy}
-                >
-                  {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "إنشاء العضو"}
-                </Button>
-              </div>
-            </form>
-          </Card>
-
-          <Card look="xl">
-            <div className="mb-5 flex items-center justify-between">
-              <SectionLabel icon={UsersRound}>أعضاء الطاقم</SectionLabel>
-              <RefreshButton onClick={() => void load()} />
-            </div>
-            <Notice tone="danger" className="mb-4" testId="platform-team-error">{failure}</Notice>
-            <LoginLinkRow
-              path="/platform/staff/login"
-              label="رابط دخول الطاقم:"
-              copied="نُسخ رابط الدخول — أرسله لعضو الطاقم."
-              testId="platform-team-copy-login-link"
+      <Card look="xl">
+        <SectionLabel icon={UserPlus} className="mb-2">إنشاء عضو بكلمة مرور مؤقتة</SectionLabel>
+        <h2 className="mb-5 text-xl font-bold text-codiq-text">إضافة عضو إلى طاقم المنصة</h2>
+        <form onSubmit={submitCreate} className="grid gap-4 sm:grid-cols-2">
+          <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
+            <span>البريد الإلكتروني</span>
+            <Input
+              data-testid="platform-team-create-email"
+              name="email"
+              type="email"
+              required
             />
-            <Notice tone="success" className="mb-4" testId="platform-team-notice">
-                {notice}
-              </Notice>
-            {team === null && !failure ? (
-              <LoadingLine />
-            ) : null}
-            {team?.length === 0 ? (
-              <p className="text-sm text-codiq-text-muted">
-                لا أعضاء بعد؛ أنشئ أول عضو من النموذج أعلاه.
-              </p>
-            ) : null}
-            <div className="space-y-3">
-              {team?.map((member) => (
-                <Card
-                  look="sm line"
-                  key={member.id}
-                  data-testid={`platform-team-row-${member.email}`}
-                  className={member.isActive ? "" : SUSPENDED}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-codiq-text">
-                        {member.displayName}
-                      </p>
-                      <p className="truncate text-xs text-codiq-text-muted" dir="ltr">
-                        {member.email}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <SelectField
-                        aria-label={t("fieldName.memberRole", { name: member.displayName })}
-                        data-testid="platform-team-role-select"
-                        fieldSize="sm"
-                        className="w-auto font-semibold"
-                        value={member.roleCode}
-                        disabled={busy}
-                        onChange={(event) =>
-                          void run(async () => {
-                            await api(`${teamUrl}/${member.id}`, {
-                              method: "PATCH",
-                              body: JSON.stringify({ roleCode: event.target.value }),
-                            });
-                          }, "تغيّر الدور — الصلاحيات تُحسم من جديد مع كل طلب.")
-                        }
-                      >
-                        <option value="registrations_admin">
-                          {ROLE_LABELS.registrations_admin}
-                        </option>
-                        <option value="accountant">{ROLE_LABELS.accountant}</option>
-                        <option value="supervisor">{ROLE_LABELS.supervisor}</option>
-                      </SelectField>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={busy}
-                        data-testid="platform-team-active-toggle"
-                        className={
-                          member.isActive
-                            ? "border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
-                            : "border-codiq-border text-codiq-success hover:bg-codiq-success-soft"
-                        }
-                        onClick={() =>
-                          void run(
+          </label>
+          <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
+            <span>الاسم الظاهر</span>
+            <Input
+              data-testid="platform-team-create-name"
+              name="displayName"
+              required
+              minLength={2}
+            />
+          </label>
+          <div className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
+            <label htmlFor="platform-team-create-password-field">
+              كلمة مرور مؤقتة (8 خانات فأكثر)
+            </label>
+            <PasswordInputWithMeter
+              id="platform-team-create-password-field"
+              data-testid="platform-team-create-password"
+              name="temporaryPassword"
+              required
+              minLength={8}
+            />
+          </div>
+          <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
+            <span>الدور</span>
+            <SelectField
+              data-testid="platform-team-create-role"
+              name="roleCode"
+              required
+              defaultValue="registrations_admin"
+            >
+              <option value="registrations_admin">{ROLE_LABELS.registrations_admin}</option>
+              <option value="accountant">{ROLE_LABELS.accountant}</option>
+              <option value="supervisor">{ROLE_LABELS.supervisor}</option>
+            </SelectField>
+          </label>
+          <div className="sm:col-span-2">
+            <Button
+              data-testid="platform-team-create-submit"
+              disabled={busy}
+            >
+              {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "إنشاء العضو"}
+            </Button>
+          </div>
+        </form>
+      </Card>
+
+      <Card look="xl">
+        <div className="mb-5 flex items-center justify-between">
+          <SectionLabel icon={UsersRound}>أعضاء الطاقم</SectionLabel>
+          <RefreshButton onClick={() => void load()} />
+        </div>
+        <Notice tone="danger" className="mb-4" testId="platform-team-error">{failure}</Notice>
+        <LoginLinkRow
+          path="/platform/staff/login"
+          label="رابط دخول الطاقم:"
+          copied="نُسخ رابط الدخول — أرسله لعضو الطاقم."
+          testId="platform-team-copy-login-link"
+        />
+        <Notice tone="success" className="mb-4" testId="platform-team-notice">
+            {notice}
+          </Notice>
+        {team === null && !failure ? (
+          <LoadingLine />
+        ) : null}
+        {team?.length === 0 ? (
+          <p className="text-sm text-codiq-text-muted">
+            لا أعضاء بعد؛ أنشئ أول عضو من النموذج أعلاه.
+          </p>
+        ) : null}
+        <div className="space-y-3">
+          {team?.map((member) => (
+            <Card
+              look="sm line"
+              key={member.id}
+              data-testid={`platform-team-row-${member.email}`}
+              className={member.isActive ? "" : SUSPENDED}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-codiq-text">
+                    {member.displayName}
+                  </p>
+                  <p className="truncate text-xs text-codiq-text-muted" dir="ltr">
+                    {member.email}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <SelectField
+                    aria-label={t("fieldName.memberRole", { name: member.displayName })}
+                    data-testid="platform-team-role-select"
+                    fieldSize="sm"
+                    className="w-auto font-semibold"
+                    value={member.roleCode}
+                    disabled={busy}
+                    onChange={(event) =>
+                      void run(async () => {
+                        await api(`${teamUrl}/${member.id}`, {
+                          method: "PATCH",
+                          body: JSON.stringify({ roleCode: event.target.value }),
+                        });
+                      }, "تغيّر الدور — الصلاحيات تُحسم من جديد مع كل طلب.")
+                    }
+                  >
+                    <option value="registrations_admin">
+                      {ROLE_LABELS.registrations_admin}
+                    </option>
+                    <option value="accountant">{ROLE_LABELS.accountant}</option>
+                    <option value="supervisor">{ROLE_LABELS.supervisor}</option>
+                  </SelectField>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy}
+                    data-testid="platform-team-active-toggle"
+                    className={
+                      member.isActive
+                        ? "border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+                        : "border-codiq-border text-codiq-success hover:bg-codiq-success-soft"
+                    }
+                    onClick={() =>
+                      void run(
+                        async () => {
+                          await api(`${teamUrl}/${member.id}`, {
+                            method: "PATCH",
+                            body: JSON.stringify({ isActive: !member.isActive }),
+                          });
+                        },
+                        member.isActive
+                          ? "أُوقفت العضوية وجلساتها تُرفض فوراً. العضو يبقى في القائمة."
+                          : "أُعيد تفعيل العضوية."
+                      )
+                    }
+                  >
+                    {member.isActive ? "إيقاف" : "تفعيل"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={busy}
+                    data-testid="platform-team-totp-reset"
+                    className={
+                      armed === `totp:${member.id}`
+                        ? "font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
+                        : "text-codiq-text-secondary"
+                    }
+                    onClick={() =>
+                      armed === `totp:${member.id}`
+                        ? void fireArmed(
+                            `totp:${member.id}`,
                             async () => {
-                              await api(`${teamUrl}/${member.id}`, {
-                                method: "PATCH",
-                                body: JSON.stringify({ isActive: !member.isActive }),
+                              await api(`${teamUrl}/${member.id}/totp/reset`, {
+                                method: "POST",
                               });
                             },
-                            member.isActive
-                              ? "أُوقفت العضوية وجلساتها تُرفض فوراً. العضو يبقى في القائمة."
-                              : "أُعيد تفعيل العضوية."
+                            "أُعيد ضبط المصادقة الثنائية وأُبطلت جلساته — سيُلزم بالتفعيل من جديد عند دخوله التالي."
                           )
-                        }
-                      >
-                        {member.isActive ? "إيقاف" : "تفعيل"}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={busy}
-                        data-testid="platform-team-totp-reset"
-                        className={
-                          armed === `totp:${member.id}`
-                            ? "font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
-                            : "text-codiq-text-secondary"
-                        }
-                        onClick={() =>
-                          armed === `totp:${member.id}`
-                            ? void fireArmed(
-                                `totp:${member.id}`,
-                                async () => {
-                                  await api(`${teamUrl}/${member.id}/totp/reset`, {
-                                    method: "POST",
-                                  });
-                                },
-                                "أُعيد ضبط المصادقة الثنائية وأُبطلت جلساته — سيُلزم بالتفعيل من جديد عند دخوله التالي."
-                              )
-                            : arm(`totp:${member.id}`)
-                        }
-                      >
-                        <KeyRound className="ml-1 h-3.5 w-3.5" />
-                        {armed === `totp:${member.id}`
-                          ? "متأكد؟ اضغط ثانية"
-                          : "إعادة ضبط المصادقة الثنائية"}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={busy}
-                        data-testid="platform-team-remove"
-                        className={
-                          armed === `remove:${member.id}`
-                            ? "font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
-                            : "text-codiq-text-secondary"
-                        }
-                        onClick={() =>
-                          armed === `remove:${member.id}`
-                            ? void fireArmed(
-                                `remove:${member.id}`,
-                                async () => {
-                                  await api(`${teamUrl}/${member.id}`, { method: "DELETE" });
-                                },
-                                "أُزيل العضو من الطاقم وأُبطلت جلساته."
-                              )
-                            : arm(`remove:${member.id}`)
-                        }
-                      >
-                        <UserMinus className="ml-1 h-3.5 w-3.5" />
-                        {armed === `remove:${member.id}` ? "متأكد؟ اضغط ثانية" : "إزالة من الطاقم"}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-codiq-text-secondary"
-                        onClick={() => setExpanded(expanded === member.id ? null : member.id)}
-                      >
-                        {expanded === member.id ? "إخفاء الصلاحيات" : "الصلاحيات"}
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    <Badge tone="accent">{ROLE_LABELS[member.roleCode]}</Badge>
-                    <Badge tone={member.isActive ? "success" : "danger"}>
-                      {member.isActive ? "نشطة" : "موقوفة"}
-                    </Badge>
-                    <Badge tone={member.totpEnrolled ? "success" : "warning"}>
-                      {member.totpEnrolled ? "مفعّل" : "بانتظار التفعيل"}
-                    </Badge>
-                    {member.permissions.map((permission) => (
-                      <Badge key={permission} tone="neutral">
-                        {PERMISSION_LABELS[permission as PlatformPermissionCode] ?? permission}
-                      </Badge>
-                    ))}
-                  </div>
-                  {expanded === member.id ? (
-                    <PermissionOverridesEditor
-                      codes={PERMISSION_CODES}
-                      labels={PERMISSION_LABELS}
-                      overrides={member.overrides}
-                      testIdPrefix="platform-"
-                      saveClassName="mt-3 rounded-xl"
-                      busy={busy}
-                      onSave={(overrides) =>
-                        run(async () => {
-                          await api(`${teamUrl}/${member.id}/overrides`, {
-                            method: "PUT",
-                            body: JSON.stringify({ overrides }),
-                          });
-                        }, "حُفظت استثناءات الصلاحيات — تسري من الطلب التالي دون إبطال الجلسة.")
-                      }
-                    />
-                  ) : null}
-                </Card>
-              ))}
-            </div>
-          </Card>
-        </>
-      )}
+                        : arm(`totp:${member.id}`)
+                    }
+                  >
+                    <KeyRound className="ml-1 h-3.5 w-3.5" />
+                    {armed === `totp:${member.id}`
+                      ? "متأكد؟ اضغط ثانية"
+                      : "إعادة ضبط المصادقة الثنائية"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={busy}
+                    data-testid="platform-team-remove"
+                    className={
+                      armed === `remove:${member.id}`
+                        ? "font-bold text-codiq-danger hover:bg-codiq-danger-soft hover:text-codiq-danger"
+                        : "text-codiq-text-secondary"
+                    }
+                    onClick={() =>
+                      armed === `remove:${member.id}`
+                        ? void fireArmed(
+                            `remove:${member.id}`,
+                            async () => {
+                              await api(`${teamUrl}/${member.id}`, { method: "DELETE" });
+                            },
+                            "أُزيل العضو من الطاقم وأُبطلت جلساته."
+                          )
+                        : arm(`remove:${member.id}`)
+                    }
+                  >
+                    <UserMinus className="ml-1 h-3.5 w-3.5" />
+                    {armed === `remove:${member.id}` ? "متأكد؟ اضغط ثانية" : "إزالة من الطاقم"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-codiq-text-secondary"
+                    onClick={() => setExpanded(expanded === member.id ? null : member.id)}
+                  >
+                    {expanded === member.id ? "إخفاء الصلاحيات" : "الصلاحيات"}
+                  </Button>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <Badge tone="accent">{ROLE_LABELS[member.roleCode]}</Badge>
+                <Badge tone={member.isActive ? "success" : "danger"}>
+                  {member.isActive ? "نشطة" : "موقوفة"}
+                </Badge>
+                <Badge tone={member.totpEnrolled ? "success" : "warning"}>
+                  {member.totpEnrolled ? "مفعّل" : "بانتظار التفعيل"}
+                </Badge>
+                {member.permissions.map((permission) => (
+                  <Badge key={permission} tone="neutral">
+                    {PERMISSION_LABELS[permission as PlatformPermissionCode] ?? permission}
+                  </Badge>
+                ))}
+              </div>
+              {expanded === member.id ? (
+                <PermissionOverridesEditor
+                  codes={PERMISSION_CODES}
+                  labels={PERMISSION_LABELS}
+                  overrides={member.overrides}
+                  testIdPrefix="platform-"
+                  saveClassName="mt-3 rounded-xl"
+                  busy={busy}
+                  onSave={(overrides) =>
+                    run(async () => {
+                      await api(`${teamUrl}/${member.id}/overrides`, {
+                        method: "PUT",
+                        body: JSON.stringify({ overrides }),
+                      });
+                    }, "حُفظت استثناءات الصلاحيات — تسري من الطلب التالي دون إبطال الجلسة.")
+                  }
+                />
+              ) : null}
+            </Card>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }

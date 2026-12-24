@@ -1,21 +1,18 @@
 /**
  * codiq menus pass A — «إعدادات المنصة»: one settings home hosting what exists
- * today (the merchant self-registration policy over the live endpoints) plus
- * honestly phase-badged sections for what is scheduled.
+ * today, the merchant self-registration policy over the live endpoints first.
+ * What is not built is on «شنو الجاي» (ق-407), never here.
  */
 import { RegistrationPolicy } from "@/components/RegistrationPolicy";
 import { PlatformLogoSection } from "@/components/PlatformLogoSection";
 import { EmailComplaintsSection } from "@/components/EmailComplaintsSection";
 import { UndeliveredMailSection } from "@/components/UndeliveredMailSection";
 import { useCallback, useEffect, useState } from "react";
-import { Globe2, Plug2, ServerCog, UserCheck } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { UserCheck } from "lucide-react";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
-import { IconTile } from "@/components/ui/icon-tile";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -77,31 +74,6 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
   );
 }
 
-function ScheduledSection({
-  icon: Icon,
-  title,
-  detail,
-}: {
-  icon: LucideIcon;
-  title: string;
-  detail: string;
-}) {
-  return (
-    <div className="rounded-[26px] border border-dashed border-codiq-border-strong bg-codiq-surface-sunken p-6">
-      <div className="flex items-start gap-3.5">
-        <IconTile icon={Icon} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-bold text-codiq-text">{title}</p>
-            <Badge tone="neutral">قريباً</Badge>
-          </div>
-          <p className="mt-1.5 text-xs leading-6 text-codiq-text-muted">{detail}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function PlatformSettingsPanel({ navigate }: { navigate: (path: string) => void }) {
   return (
     <div className="max-w-[860px] space-y-4">
@@ -109,21 +81,6 @@ export function PlatformSettingsPanel({ navigate }: { navigate: (path: string) =
       <PlatformLogoSection />
       <UndeliveredMailSection />
       <EmailComplaintsSection />
-      <ScheduledSection
-        icon={Globe2}
-        title="النطاقات والروابط"
-        detail="إدارة النطاقات المخصصة للمتاجر من الواجهة مع توثيق DNS."
-      />
-      <ScheduledSection
-        icon={Plug2}
-        title="التكاملات"
-        detail="Webhooks ومزودو الخدمات الخارجيون على مستوى المنصة."
-      />
-      <ScheduledSection
-        icon={ServerCog}
-        title="النظام والصيانة"
-        detail="لوحة صحة المنصة: الخادم وقاعدة البيانات والتخزين والأخطاء."
-      />
     </div>
   );
 }

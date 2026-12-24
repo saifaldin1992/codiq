@@ -12,11 +12,9 @@ import { ShieldAlert } from "lucide-react";
 import { useListPrefs } from "@/lib/list-prefs";
 import { fetchAllPages, fetchPage, refetchPages } from "@/lib/paged-list";
 import { CatalogProductCard } from "./product-card";
-import { VariantInventoryPanel } from "@/components/VariantManager";
 import { ProductShareCard } from "@/components/ProductShareCard";
-import { ReturnInspectionCard } from "@/components/ReturnInspectionCard";
-import { ReturnInspectionHistory } from "@/components/ReturnInspectionHistory";
 import { InventoryMovementsPanel } from "@/components/InventoryMovementsPanel";
+import { InventorySection } from "./inventory";
 import {
   type Mode,
   type Product,
@@ -299,29 +297,13 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         <AddProductForm base={base} categories={categories} onSaved={() => void refresh(true)} />
       ) : null}
       {mode === "inventory" && base ? (
-        <div className="space-y-3">
-          {/* RI-1: the returns-inspection queue lives on the INVENTORY screen — the goods decision
-        is inventory authority; staff gating rides the screen's own inventory.update. */}
-          <ReturnInspectionCard storeSlug={storeSlug} />
-          <ReturnInspectionHistory storeSlug={storeSlug} />
-          {lowStock.map((product) => (
-            <VariantInventoryPanel
-              key={product.id}
-              base={base}
-              product={{ id: product.id, name: product.name, variants: product.variants ?? [] }}
-              onChanged={() => void refresh(true)}
-            />
-          ))}
-          {!lowStock.length ? (
-            <div className="rounded-[24px] bg-codiq-success-soft p-6 text-sm text-codiq-success">
-              لا توجد تنبيهات نفاد أو انخفاض مخزون حاليًا.
-            </div>
-          ) : null}
-          <InventoryMovementsPanel
-            storeSlug={storeSlug}
-            products={products.map((product) => ({ id: product.id, name: product.name }))}
-          />
-        </div>
+        <InventorySection storeSlug={storeSlug} base={base} low={lowStock} refresh={refresh} />
+      ) : null}
+      {mode === "movements" ? (
+        <InventoryMovementsPanel
+          storeSlug={storeSlug}
+          products={products.map((product) => ({ id: product.id, name: product.name }))}
+        />
       ) : null}
       {mode === "list" ? (
         <ProductListSection

@@ -107,7 +107,7 @@ export function ApiKeysPanel({ storeSlug }: { storeSlug?: string }) {
   return (
     <Card as="section" look="lg soft" className="space-y-4" data-testid="api-keys">
       <h2 className="flex items-center gap-2 text-lg font-black text-codiq-text">
-        <KeyRound className="h-5 w-5 text-codiq-accent" /> {t("apiKeys.title")}
+        <KeyRound className="h-5 w-5 text-codiq-accent" /> {t("menu.apiKeys")}
       </h2>
       <p className="text-sm leading-6 text-codiq-text-secondary">{t("apiKeys.intro")}</p>
       <p className="text-xs text-codiq-text-muted">

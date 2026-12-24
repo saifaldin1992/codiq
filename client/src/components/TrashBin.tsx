@@ -1,5 +1,6 @@
 /**
- * PG-2 (plan §4) — سلة المحذوفات: four entity tabs plus the activity log.
+ * PG-2 (plan §4) — سلة المحذوفات: one tab for each kind of thing. What was done to
+ * each, by whom, is «سجلّ الحركات», a page of its own (ق-486).
  * Three things on this screen are load-bearing and easy to get wrong.
  *
  * 1. `deletedAt` is a MANDATORY discriminator on every row, not decoration.
@@ -19,7 +20,6 @@ import {
   AlertTriangle,
   Archive,
   CircleAlert,
-  History,
   LoaderCircle,
   RotateCcw,
   ShieldAlert,
@@ -27,7 +27,6 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ActivityLog } from "@/components/ActivityLog";
 import {
   DAY_FORMS,
   ENTITY_TAB_LABEL,
@@ -52,8 +51,6 @@ import { Chip } from "@/components/ui/chip";
 
 const TAB_ORDER: TrashEntityType[] = ["product", "product_category", "coupon", "staff_membership"];
 
-type TabId = TrashEntityType | "activity";
-
 /**
  * ح-3 — `catalog.trash.view` is the entry fee, not the whole price: a coupon row
  * also answers to `settings.manage` and a team seat to `team.manage`. The server
@@ -65,18 +62,12 @@ const TAB_GOVERNING_PERMISSION: Partial<Record<TrashEntityType, string>> = {
   staff_membership: "team.manage",
 };
 
-function visibleTabs(permissions?: readonly string[]): Array<{ id: TabId; label: string }> {
+function visibleTabs(permissions?: readonly string[]) {
   const entities = TAB_ORDER.filter((entityType) => {
     const governing = TAB_GOVERNING_PERMISSION[entityType];
     return !governing || !permissions || permissions.includes(governing);
   });
-  return [
-    ...entities.map((entityType) => ({
-      id: entityType as TabId,
-      label: ENTITY_TAB_LABEL[entityType],
-    })),
-    { id: "activity" as TabId, label: "سجل النشاط" },
-  ];
+  return entities.map((entityType) => ({ id: entityType, label: ENTITY_TAB_LABEL[entityType] }));
 }
 
 interface TrashRow {
@@ -173,7 +164,7 @@ export function TrashBin({
   storeSlug?: string;
   permissions?: readonly string[];
 }) {
-  const [tab, setTab] = useState<TabId>("product");
+  const [tab, setTab] = useState<TrashEntityType>("product");
   const [rows, setRows] = useState<TrashRow[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -241,7 +232,7 @@ export function TrashBin({
   }, [rows, cursor]);
 
   const visible = useMemo(
-    () => (tab === "activity" ? [] : (rows ?? []).filter((row) => row.entityType === tab)),
+    () => (rows ?? []).filter((row) => row.entityType === tab),
     [rows, tab]
   );
 
@@ -318,13 +309,12 @@ export function TrashBin({
                   setNotice(null);
                 }}
               >
-                {entry.id === "activity" ? <History className="ml-1.5 inline h-3.5 w-3.5" /> : null}
                 {entry.label}
-                {entry.id === "activity" || !counts ? null : (
+                {counts ? (
                   <span className="mr-1.5 text-[11px] font-bold">
-                    {ar(counts.get(entry.id as TrashEntityType) ?? 0)}
+                    {ar(counts.get(entry.id) ?? 0)}
                   </span>
-                )}
+                ) : null}
               </Chip>
             );
           })}
@@ -340,55 +330,51 @@ export function TrashBin({
         tabIndex={0}
         className="outline-none"
       >
-        {tab === "activity" ? (
-          <ActivityLog storeSlug={storeSlug} />
-        ) : (
-          <div className="space-y-3">
-            {loading ? (
-              <LoadingSkeleton label="جارٍ تحميل سلة المحذوفات…" boxed />
-            ) : null}
-            {failure ? (
-              <div
-                data-testid="trash-error"
-                className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
-              >
-                <CircleAlert className="mb-3 h-5 w-5" />
-                {failure}
-              </div>
-            ) : null}
-            {!loading && !failure && !visible.length ? (
-              <Card look="xl" className="text-sm text-codiq-text-muted">
-                {cursor
-                  ? "لا شيء في هذا القسم ضمن ما حُمّل حتى الآن — حمّل المزيد للمتابعة."
-                  : "لا شيء في هذا القسم من سلة المحذوفات."}
-              </Card>
-            ) : null}
-            {visible.map((row) => (
-              <TrashRowCard
-                key={`${row.entityType}:${row.id}`}
-                row={row}
-                storeSlug={storeSlug}
-                onRestored={(message) => {
-                  setNotice(message);
-                  reload();
-                }}
-              />
-            ))}
-            {cursor && !loading ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={loadingMore}
-                data-testid="trash-load-more"
-                onClick={() => void load(cursor)}
-              >
-                {loadingMore ? <LoaderCircle className="ml-2 h-4 w-4 animate-spin" /> : null}حمّل
-                المزيد
-              </Button>
-            ) : null}
-          </div>
-        )}
+        <div className="space-y-3">
+          {loading ? (
+            <LoadingSkeleton label="جارٍ تحميل سلة المحذوفات…" boxed />
+          ) : null}
+          {failure ? (
+            <div
+              data-testid="trash-error"
+              className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
+            >
+              <CircleAlert className="mb-3 h-5 w-5" />
+              {failure}
+            </div>
+          ) : null}
+          {!loading && !failure && !visible.length ? (
+            <Card look="xl" className="text-sm text-codiq-text-muted">
+              {cursor
+                ? "لا شيء في هذا القسم ضمن ما حُمّل حتى الآن — حمّل المزيد للمتابعة."
+                : "لا شيء في هذا القسم من سلة المحذوفات."}
+            </Card>
+          ) : null}
+          {visible.map((row) => (
+            <TrashRowCard
+              key={`${row.entityType}:${row.id}`}
+              row={row}
+              storeSlug={storeSlug}
+              onRestored={(message) => {
+                setNotice(message);
+                reload();
+              }}
+            />
+          ))}
+          {cursor && !loading ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={loadingMore}
+              data-testid="trash-load-more"
+              onClick={() => void load(cursor)}
+            >
+              {loadingMore ? <LoaderCircle className="ml-2 h-4 w-4 animate-spin" /> : null}حمّل
+              المزيد
+            </Button>
+          ) : null}
+        </div>
       </div>
     </div>
   );

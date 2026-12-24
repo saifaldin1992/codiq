@@ -1,8 +1,8 @@
 /**
  * ق-365 in a real browser — «موثوقيّة الزبون» and the return reason.
  *
- *   1. The menu has its own group, «موثوقيّة الزبون»; on a plan that does not open it the screen
- *      stays, greyed under «ترقية».
+ *   1. The menu does not list it before the lawyer's answer (ق-407); at its address, on a plan
+ *      that does not open it, the screen stays, greyed under «ترقية».
  *   2. On the top plan the merchant types a phone (07…) and sees its percentage and level.
  *   3. The order's page carries the same card beside an order from that phone.
  *   4. «نقل إلى مرتجعة» asks for a reason from the list first; the order comes back with it.
@@ -26,10 +26,11 @@ try {
   ({ browser } = desk);
   const { page, store } = desk;
 
-  // ---------- 1. its own menu; shut on this plan ----------
-  await page.getByRole("button", { name: "موثوقيّة الزبون" }).first().click();
-  await page.getByRole("button", { name: "فحص رقم الزبون" }).first().click();
-  await page.waitForURL((url) => url.pathname.endsWith("/reliability"));
+  // ---------- 1. not in the menu; shut on this plan ----------
+  await page.getByRole("button", { name: "الزبائن", exact: true }).first().click();
+  await page.getByRole("button", { name: "كلّ الزبائن" }).first().waitFor();
+  assert.equal(await page.getByRole("button", { name: "فحص رقم الزبون" }).count(), 0);
+  await page.goto(`${base}/merchant/stores/${store.slug}/dashboard/reliability`);
   await page.getByTestId("plan-gate-customer_reliability").waitFor();
   summary.gated = true;
 

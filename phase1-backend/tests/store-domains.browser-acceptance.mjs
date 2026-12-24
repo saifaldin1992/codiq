@@ -13,7 +13,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
-import { merchantDesk, openSettingsScreen } from "./helpers/browser-session.mjs";
+import { merchantDesk, openFromMenu } from "./helpers/browser-session.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
 
@@ -40,7 +40,7 @@ try {
   ({ browser } = desk);
   const { page, store } = desk;
 
-  await openSettingsScreen(page, "نطاقك الخاصّ", "/settings/domain", "domain");
+  await openFromMenu(page, "متجري", "الدومين", "/settings/domain", "domain");
   await page.getByLabel("النطاق").fill(`HTTPS://${hostname.toUpperCase()}/`);
   await page.getByRole("button", { name: "اربط النطاق" }).click();
   const records = page.getByTestId("domain-records");

@@ -149,7 +149,7 @@ try {
     await page.waitForLoadState("networkidle");
     return page.locator("body").innerText();
   };
-  const movements = await words("products/inventory");
+  const movements = await words("products/movements");
   assert.match(movements, /رصيد افتتاحي/, "inventory: the opening stock says so in Arabic");
   assert.doesNotMatch(movements, /initial_stock/, "inventory: no reason code");
   assert.doesNotMatch(

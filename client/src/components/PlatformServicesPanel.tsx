@@ -18,4 +18,8 @@
  * 7, ت-٣).
  * This file re-exports exactly what it exported before, so no importer changes.
  */
-export { PlatformServicesPanel } from "./platform-services/panel";
+export {
+  OwnerAvailability,
+  OwnerMaintenance,
+  PlatformServicesPanel,
+} from "./platform-services/panel";

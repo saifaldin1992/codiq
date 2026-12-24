@@ -66,17 +66,11 @@ for (const { who, file } of SHELLS) {
   // correct — his session belongs to one store.
   const calls = /\bsignOut\(\)/.test(source) || /\.logout\(/.test(source);
 
-  // …and a person must be able to cause it. The five shells express that in
-  // three legitimately different ways — a handler on a button, a menu item, or
-  // a navigation entry the shell intercepts as an ACT rather than a page — so
-  // any ONE of these counts. Deliberately loose: the defect this exists to
+  // …and a person must be able to cause it: a handler on a button or on a menu
+  // item. Deliberately loose: the defect this exists to
   // catch is a shell with NO way out at all, and a narrow regex that fails on
   // a shell which merely writes it differently is a guard nobody trusts.
-  const clickable =
-    /on(?:Click|Select|Logout)=\{[^}]*logout/.test(source) ||
-    // the owner's menu entry; the helper's own import path must not count as a button
-    // (nor the words «تسجيل الخروج», which a comment can carry)
-    /account\/sign-out/.test(source);
+  const clickable = /on(?:Click|Select|Logout)=\{[^}]*logout/.test(source);
 
   if (!calls || !clickable) missing.push({ who, file, calls, clickable });
   else checked.push(who);

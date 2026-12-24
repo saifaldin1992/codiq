@@ -28,7 +28,7 @@ const box = "rounded-xl border border-codiq-border p-3";
 const num = (value: number) => value.toLocaleString("en-US");
 const pct = (value: number | null) => (value === null ? "—" : `${Math.round(value * 100)}٪`);
 const score = (value: number | null) => (value === null ? "—" : `${value} / 5`);
-const OFF = "متوقّف: لا مفتاح ANTHROPIC_API_KEY على الخادم — المساعد بالقواعد والأزرار وحده.";
+const OFF = "متوقّف: لم يُربط المساعد الذكيّ بعد — يجيب بالقواعد والأزرار وحدها.";
 
 function RatingCard({ title, side }: { title: string; side: Side }) {
   return (

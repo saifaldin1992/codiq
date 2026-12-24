@@ -1,5 +1,5 @@
 /** What each store permission is called on the team screen and on the staff member's own. */
-import type { StorePermissionCode } from "@/config/navigation";
+import type { StorePermissionCode } from "@/config/store-permission-codes";
 
 export const PERMISSION_LABELS: Record<StorePermissionCode, string> = {
   "catalog.products.view": "عرض المنتجات",

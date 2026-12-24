@@ -13,6 +13,34 @@ export const FinanceCenter = lazyScreen(
   () => import("@/components/FinanceCenter"),
   "FinanceCenter"
 );
+export const OwnerAssistant = lazyScreen(
+  () => import("@/components/platform-messages/PlatformMessagesPanel"),
+  "OwnerAssistant"
+);
+export const OwnerAvailability = lazyScreen(
+  () => import("@/components/PlatformServicesPanel"),
+  "OwnerAvailability"
+);
+export const OwnerBroadcasts = lazyScreen(
+  () => import("@/components/platform-messages/PlatformMessagesPanel"),
+  "OwnerBroadcasts"
+);
+export const OwnerDesk = lazyScreen(
+  () => import("@/components/platform-messages/PlatformMessagesPanel"),
+  "OwnerDesk"
+);
+export const OwnerEscalations = lazyScreen(
+  () => import("@/components/platform-messages/PlatformMessagesPanel"),
+  "OwnerEscalations"
+);
+export const OwnerMaintenance = lazyScreen(
+  () => import("@/components/PlatformServicesPanel"),
+  "OwnerMaintenance"
+);
+export const OwnerReports = lazyScreen(
+  () => import("@/components/platform-messages/PlatformMessagesPanel"),
+  "OwnerReports"
+);
 export const PlansManager = lazyScreen(() => import("@/components/PlansManager"), "PlansManager");
 export const PlansScreen = lazyScreen(() => import("@/components/PlansScreen"), "PlansScreen");
 export const PlatformBrandsPanel = lazyScreen(
@@ -75,10 +103,6 @@ export const PlatformMarketWheelPanel = lazyScreen(
   () => import("@/components/PlatformMarketWheelPanel"),
   "PlatformMarketWheelPanel"
 );
-export const PlatformMessagesPanel = lazyScreen(
-  () => import("@/components/platform-messages/PlatformMessagesPanel"),
-  "PlatformMessagesPanel"
-);
 export const PlatformModulesPanel = lazyScreen(
   () => import("@/components/PlatformModulesPanel"),
   "PlatformModulesPanel"
@@ -86,10 +110,6 @@ export const PlatformModulesPanel = lazyScreen(
 export const PlatformPulse = lazyScreen(
   () => import("@/components/PlatformPulse"),
   "PlatformPulse"
-);
-export const PlatformServicesPanel = lazyScreen(
-  () => import("@/components/PlatformServicesPanel"),
-  "PlatformServicesPanel"
 );
 export const PlatformStoresDirectory = lazyScreen(
   () => import("@/components/PlatformStoresDirectory"),
@@ -107,6 +127,7 @@ export const RegistrationCenter = lazyScreen(
   () => import("@/components/RegistrationCenter"),
   "RegistrationCenter"
 );
+export const RoadmapPanel = lazyScreen(() => import("@/components/RoadmapPanel"), "RoadmapPanel");
 export const SubscriptionsManager = lazyScreen(
   () => import("@/components/SubscriptionsManager"),
   "SubscriptionsManager"

@@ -8,6 +8,10 @@ export const AccountSecurityPanel = lazyScreen(
   () => import("@/components/AccountSecurityPanel"),
   "AccountSecurityPanel"
 );
+export const AllSections = lazyScreen(
+  () => import("@/components/dashboard-shell/all-sections"),
+  "AllSections"
+);
 export const ManualMerchantForm = lazyScreen(
   () => import("@/components/ManualMerchantForm"),
   "ManualMerchantForm"

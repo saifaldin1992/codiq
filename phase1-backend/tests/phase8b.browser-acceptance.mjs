@@ -375,7 +375,8 @@ try {
     () => document.querySelector('[data-testid="delivery-stage-postponed"]')?.checked === true
   );
 
-  // ج-10: the store's own couriers — kept on the shipping screen, offered first at handover.
+  // ج-10: the store's own couriers — a page of their own (ق-407), offered first at handover.
+  await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/settings/couriers`);
   const couriersCard = merchantPage.getByTestId("store-couriers-card");
   const courierRows = couriersCard.getByTestId("courier-row");
   await couriersCard.getByLabel("اسم المندوب").fill("مندوب الكرخ");
@@ -395,13 +396,15 @@ try {
   });
 
   // ل-4: every settings screen carries the tab row of all of them; a tab keeps the store.
-  const settingsTabs = merchantPage.getByRole("navigation", { name: "أقسام الإعدادات" });
-  assert.equal(await settingsTabs.locator('[aria-current="page"]').textContent(), "التوصيل");
+  await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/settings/pos`);
+  const settingsTabs = merchantPage.getByRole("navigation", { name: "شاشات هذا القسم" });
+  const here = settingsTabs.locator('[aria-current="page"]');
+  assert.equal(await here.textContent(), "تفعيل الكاشير");
   await settingsTabs.getByRole("link", { name: "الدفع", exact: true }).click();
   await merchantPage.waitForURL(
     `${base}/merchant/stores/${storeA.slug}/dashboard/settings/payments`
   );
-  await settingsTabs.locator('[aria-current="page"]', { hasText: "الدفع" }).waitFor();
+  await here.filter({ hasText: "الدفع" }).waitFor();
   const desktop = merchantPage.viewportSize();
   await merchantPage.setViewportSize({ width: 390, height: 800 });
   assert.ok(
@@ -411,7 +414,7 @@ try {
   await merchantPage.setViewportSize(desktop);
 
   // ج-8: the invoice customizer redraws its preview as the merchant types, and keeps the choice.
-  await settingsTabs.getByRole("link", { name: "الفاتورة", exact: true }).click();
+  await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/settings/invoice`);
   const preview = merchantPage.getByTestId("invoice");
   await merchantPage.getByLabel("سطر تحت الترويسة").fill("شكراً لتسوّقك معنا");
   await preview.getByText("شكراً لتسوّقك معنا").waitFor();
@@ -525,13 +528,13 @@ try {
   });
   await sections
     .getByTestId("all-sections-entry")
-    .filter({ hasText: /^جميع الطلبات$/ })
+    .filter({ hasText: /^كلّ الطلبات$/ })
     .click();
   await merchantPage.waitForURL(/\/dashboard\/orders$/);
   await sections.waitFor({ state: "detached" });
 
   // ل-1/ل-2: «يحتاج متابعة» in the top bar lists what waits and leads to it; the menu's badge
-  // on «بحاجة لإجراء» shows the same number.
+  // on «يحتاج متابعة» shows the same number.
   await merchantPage.getByTestId("top-attention").click();
   const waiting = merchantPage.getByRole("menuitem", { name: /طلبات بحاجة لإجراء/ });
   const waitingCount = (await waiting.locator("span").textContent())?.trim();

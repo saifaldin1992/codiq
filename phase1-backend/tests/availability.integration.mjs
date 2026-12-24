@@ -228,6 +228,40 @@ try {
   );
   summary.catalogue = { services: 8, whatsapp: "coming_soon" };
 
+  // ── ق-486: which of its sections the merchant's menu may list ───────────────
+  const menuOf = async () =>
+    (await request(`${merchantA}/services`, { token: tokenA })).payload.menu;
+  const device = { label: "كاشير ١", deviceShort: "MENU1" };
+  assert.equal((await menuOf()).till, false, "no paired device: no till in the menu");
+  await prisma.posDevice.create({ data: { ...device, storeId: storeB.id } });
+  assert.equal((await menuOf()).till, false, "…another store's device is not this store's");
+  const paired = await prisma.posDevice.create({ data: { ...device, storeId: storeA.id } });
+  assert.equal((await menuOf()).till, true, "a paired device lists the till");
+  await prisma.posDevice.update({ where: { id: paired.id }, data: { revokedAt: new Date() } });
+  assert.equal((await menuOf()).till, false, "a revoked one takes it away");
+  const verified = { status: "active", identityVerifiedAt: { not: null } };
+  const verify = (count) =>
+    prisma.store.createMany({
+      data: Array.from({ length: count }, (_, at) => ({
+        merchantId: storeB.merchantId,
+        name: "متجر موثّق",
+        slug: `${testId}-v${count}-${at}`,
+        defaultSubdomain: `${testId}-v${count}-${at}`,
+        status: "active",
+        identityVerifiedAt: new Date(),
+        identityDocumentKind: "national_id",
+      })),
+    });
+  const missing = 8 - (await prisma.store.count({ where: verified })); // the database may be shared
+  if (missing >= 0) {
+    await verify(missing);
+    assert.equal((await menuOf()).market, false, "eight verified stores: the market is shut");
+    await verify(missing + 1);
+  }
+  assert.equal((await menuOf()).market, true, "the ninth opens it, for every store");
+  await prisma.store.deleteMany({ where: { slug: { startsWith: `${testId}-v` } } });
+  summary.menu = "till with a paired device, market with nine verified stores";
+
   // ============================================================
   // 2. An owner switch closes the door for everyone — and says so.
   // ============================================================

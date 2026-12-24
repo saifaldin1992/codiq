@@ -141,7 +141,7 @@
 | `duplicate-code` | `pnpm duplicates:guard` | سقّاطة التكرار: لا يزيد عدد الأسطر المكرّرة في أيّ ملفّ (نوافذ من ٨ أسطر) |
 | `login-counter` | `pnpm login:counter:guard` | حزمةٌ تفرّغ الجداول تُفرّغ عدّاد الدخول أيضاً |
 | `ledger-sign` | `pnpm ledger:sign` | قاعدة إشارة الدفتر — والّلغم تحتها |
-| `merchant-screens` | `pnpm screens:guard` | كلّ عنصرٍ «implemented» في قائمة التاجر يفتح شاشةً حقيقيّة من `client/src/dashboard/merchant-screens.tsx` — لا طريقاً مسدوداً إلى «قريباً» |
+| `merchant-screens` | `pnpm screens:guard` | قائمتا التاجر والمالك وشاشاتهما (ق-486): كلّ مدخل يفتح شاشة مبنيّة، وكلّ شاشة لها مكان واحد، وما لم يُبنَ في «شنو الجاي» وحدها، والعنوان القديم يفتح شاشة موجودة |
 | `backup-recovery` | `pnpm backup:guard` | أدوات التعافي من الكارثة (٢٤-ج) |
 | `store-copy-coverage` | `pnpm store-copy:coverage` | كلّ جدول لمتجر له ورقة في نسخته الكاملة، أو اسم في قائمة المتروك مع سببه (ق-429) |
 | `public-bytes-cache` | `pnpm imagecache:guard` | كلّ مسارٍ عامّ يبثّ بايتاتٍ مخزَّنة يسمّي سياسة تخزين (ق-238) |

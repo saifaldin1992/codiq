@@ -36,6 +36,7 @@ import {
   merchantAvailabilityNotices,
   merchantServicesView,
   setStoreStatusByMerchant,
+  storeMenuNeeds,
   storeStatus,
 } from "../../services/availability.service.js";
 import {
@@ -260,6 +261,7 @@ export function registerMerchantRoutes(app: Express) {
       response.status(200).json({
         storeSlug: store.slug,
         services: await merchantServicesView(store.merchantId, store.id),
+        menu: await storeMenuNeeds(store.id),
       });
     })
   );

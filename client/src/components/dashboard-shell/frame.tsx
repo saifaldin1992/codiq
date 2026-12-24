@@ -28,6 +28,8 @@ export function DashboardFrame(props: {
   /** Drawn twice, beside the page and in the drawer; `close` shuts the drawer after a choice. */
   menu: (close: () => void) => ReactNode;
   actions: ReactNode;
+  /** The bar at the foot of a phone, where the dashboard has one: the page ends above it. */
+  foot?: ReactNode;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -38,7 +40,7 @@ export function DashboardFrame(props: {
       <MobileDrawer open={open} onClose={close} widthClass={props.widthClass}>
         {props.menu(close)}
       </MobileDrawer>
-      <main className="min-h-screen min-w-0 flex-1">
+      <main className={`min-h-screen min-w-0 flex-1 ${props.foot ? "max-lg:pb-24" : ""}`}>
         <header className={HEAD}>
           <Button
             variant="ghost"
@@ -54,6 +56,7 @@ export function DashboardFrame(props: {
         </header>
         {props.children}
       </main>
+      {props.foot}
     </div>
   );
 }
@@ -66,13 +69,10 @@ export function DashboardGate({ children }: { children: ReactNode }) {
 }
 
 /** The menu's head: the logo, and whose menu it is. */
-export function MenuHead(props: { caption: string; aside?: ReactNode; children?: ReactNode }) {
+export function MenuHead(props: { caption: string; children?: ReactNode }) {
   return (
     <div className="border-b border-codiq-border px-5 pb-4 pt-5">
-      <div className="flex items-center gap-3">
-        <BrandLogo className="h-10" />
-        {props.aside}
-      </div>
+      <BrandLogo className="h-10" />
       <p className="mt-2.5 text-xs font-medium text-codiq-text-muted">{props.caption}</p>
       {props.children}
     </div>

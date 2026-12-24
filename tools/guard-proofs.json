@@ -265,7 +265,7 @@
     "why": "the loyalty screen loses its menu entry",
     "expect": "navigation entry",
     "edit": {
-      "file": "client/src/config/merchant-settings-nav.ts",
+      "file": "client/src/config/merchant-nav.ts",
       "find": "\"/merchant/dashboard/settings/loyalty\"",
       "replace": "\"/merchant/dashboard/settings/points\""
     }
@@ -443,7 +443,7 @@
   },
   {
     "guard": "screens:guard",
-    "why": "a menu entry marked implemented has no screen",
+    "why": "a place in the menu has no screen",
     "edit": {
       "file": "client/src/dashboard/merchant-screens.tsx",
       "find": "  \"/merchant/dashboard/customers/abandoned-carts\": ",

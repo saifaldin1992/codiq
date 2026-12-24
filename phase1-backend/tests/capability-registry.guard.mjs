@@ -164,17 +164,17 @@ for (const key of Object.keys(legacy.unregistered)) {
 }
 
 // ── 4. ق-251: the merchant's menu names capabilities for its availability badges — each must be seeded ──
-// The roadmap list moved to its own file (ق-279); both are the merchant's menu.
-const navigation = ["navigation.ts", "merchant-roadmap.ts"]
-  .map((file) => readFileSync(path.join(ROOT, "client", "src", "config", file), "utf8"))
-  .join("\n");
+const navigation = readFileSync(
+  path.join(ROOT, "client", "src", "config", "merchant-nav.ts"),
+  "utf8"
+);
 const navCodes = [...navigation.matchAll(/capability: "([a-z0-9_]+\.[a-z0-9_]+)"/g)].map(
   (m) => m[1]
 );
 for (const code of navCodes) {
   if (!seeded.has(code))
     failures.push(
-      `client/src/config/navigation.ts names «${code}» as a menu entry's capability, which the catalogue migration never seeds — the badge would never light.`
+      `client/src/config/merchant-nav.ts names «${code}» as a menu entry's capability, which the catalogue migration never seeds — the badge would never light.`
     );
 }
 

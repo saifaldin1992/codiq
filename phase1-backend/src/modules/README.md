@@ -96,7 +96,7 @@ export function registerOrderWebhookRoutes(app: Express) {
 
 ## ٤. الشاشة
 
-- **لوحة التاجر:** أضف السطر في `client/src/dashboard/merchant-screens.tsx` وعنصر القائمة في `client/src/config/navigation.ts`.
+- **لوحة التاجر:** أضف السطر في `client/src/dashboard/merchant-screens.tsx` وعنصر القائمة في `client/src/config/merchant-nav.ts`.
   `screens:guard` يرفض عنصر قائمة «implemented» بلا شاشة.
 - **لوحة المالك:** في `OwnerDashboard.tsx` (لم تُحوَّل بعد إلى جدول) + `ownerNavGroups`.
 

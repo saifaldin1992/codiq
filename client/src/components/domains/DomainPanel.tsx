@@ -78,7 +78,7 @@ export function DomainPanel({ storeSlug }: { storeSlug?: string }) {
   return (
     <Card as="section" look="lg soft" className="space-y-4" data-testid="domain">
       <h2 className="flex items-center gap-2 text-lg font-black text-codiq-text">
-        <Globe className="h-5 w-5 text-codiq-accent" /> {t("domains.title")}
+        <Globe className="h-5 w-5 text-codiq-accent" /> {t("menu.domain")}
       </h2>
       <p className="text-sm leading-6 text-codiq-text-secondary">{t("domains.intro")}</p>
       <Notice tone="danger">{hooks.failure}</Notice>

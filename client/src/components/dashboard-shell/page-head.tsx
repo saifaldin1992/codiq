@@ -40,9 +40,13 @@ export function PageHead(props: {
           <div
             className={`mb-2 flex items-center gap-2 text-xs font-semibold text-codiq-text-muted ${roomy}`}
           >
-            <span>{page.group}</span>
-            <ChevronLeft className="h-3.5 w-3.5" />
-            <span className="text-codiq-accent">{page.label}</span>
+            {page.group ? (
+              <>
+                <span>{page.group}</span>
+                <ChevronLeft className="h-3.5 w-3.5" />
+                <span className="text-codiq-accent">{page.label}</span>
+              </>
+            ) : null}
           </div>
           <h1
             className={`font-bold text-codiq-text sm:text-[34px] ${small ? "text-lg" : "text-3xl"}`}

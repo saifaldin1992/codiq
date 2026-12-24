@@ -11,6 +11,7 @@ import {
 import { CodOutstandingCard } from "@/components/CodOutstandingCard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { t } from "@/i18n";
 import type { HomeView } from "./merchant-home";
 
 /** The side column: the couriers' cash, the store's address, and the settings. */
@@ -67,10 +68,10 @@ function HomeSettings({ view: { navigate, dashboard } }: { view: HomeView }) {
       </p>
       <ul className="mt-3 space-y-1 text-sm">
         {[
-          ["/settings/storefront", "واجهة المتجر", LayoutTemplate],
-          ["/settings/payments", "وسائل الدفع", Banknote],
-          ["/settings/shipping", "التوصيل", Truck],
-          ["/settings/integrations", "التكاملات والبكسلات", Copy],
+          ["/settings/storefront", t("menu.look"), LayoutTemplate],
+          ["/settings/payments", t("menu.payments"), Banknote],
+          ["/settings/shipping", t("menu.rates"), Truck],
+          ["/settings/integrations", t("menu.pixels"), Copy],
         ].map(([path, label, Icon]) => (
           <li key={path as string}>
             <button

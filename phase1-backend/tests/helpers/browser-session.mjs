@@ -117,9 +117,9 @@ export async function merchantDesk(prisma, registerMerchantDirect, base, runId) 
   return { ...merchant, browser: opened.browser, errors: opened.errors, page };
 }
 
-/** A screen under «الإعدادات», opened from the sidebar; waits for its URL and its testid. */
-export async function openSettingsScreen(page, label, pathEnd, testId) {
-  await page.getByRole("button", { name: "الإعدادات" }).first().click();
+/** A screen opened from the sidebar, under `section`; waits for its URL and its testid. */
+export async function openFromMenu(page, section, label, pathEnd, testId) {
+  await page.getByRole("button", { name: section, exact: true }).first().click();
   const entry = page.getByRole("button", { name: label }).first();
   await entry.waitFor();
   // The group slides open: a click while it moves can land on the entry beside this one.

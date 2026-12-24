@@ -144,7 +144,7 @@ try {
   );
   const crashes = [];
   merchant.on("pageerror", (error) => crashes.push(String(error)));
-  await merchant.goto(`${base}/merchant/stores/${runId}/dashboard/products/inventory`);
+  await merchant.goto(`${base}/merchant/stores/${runId}/dashboard/products/movements`);
   await merchant.getByText("__proto__").waitFor({ timeout: 15000 });
   assert.deepEqual(crashes, [], "a note that names a prototype key is shown as typed");
 

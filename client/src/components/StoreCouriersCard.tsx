@@ -72,7 +72,7 @@ export function StoreCouriersCard({ storeSlug }: { storeSlug: string }) {
     if (await save(draft)) setDraft(EMPTY);
   }
   return (
-    <Card as="section" look="xl" data-testid="store-couriers-card" className="mt-6">
+    <Card as="section" look="xl" data-testid="store-couriers-card">
       <h2 className="mb-1 text-xl font-bold text-codiq-text">{t("couriers.title")}</h2>
       <p className="mb-5 text-sm leading-6 text-codiq-text-muted">{t("couriers.body")}</p>
       <CourierList

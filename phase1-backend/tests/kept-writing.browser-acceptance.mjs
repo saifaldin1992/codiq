@@ -90,25 +90,28 @@ async function step(name, work) {
 
 async function theStorefront({ page, id, open, refused, saved, holds, shot }) {
   await open("/settings/storefront");
-  const pages = id("storefront-pages");
-  await id("add-custom-page").click();
-  const title = pages.getByPlaceholder("من نحن");
-  const body = pages.getByPlaceholder("اكتب صفحتك هنا");
-  await title.fill("من نحن");
-  await pages.getByPlaceholder("about-us").fill("about-us");
-  await body.fill("نبيع القمصان منذ سنين.");
   const newest = id("storefront-sections").getByLabel("عنوان أحدث المنتجات");
   await newest.fill("وصل الآن");
   const announcement = id("storefront-announcement");
   await announcement.getByRole("textbox").fill("توصيل مجاني");
   await saved(/\/storefront$/, announcement.getByRole("button", { name: "حفظ" }));
-  await holds(body, "نبيع القمصان منذ سنين.", "another card's save leaves the page being written");
-  await holds(newest, "وصل الآن", "…and the section's title");
+  await holds(newest, "وصل الآن", "another card's save leaves the section's title being written");
+
+  await open("/settings/pages");
+  const pages = id("storefront-pages");
+  await id("add-custom-page").click();
+  const body = pages.getByPlaceholder("اكتب صفحتك هنا");
+  await pages.getByPlaceholder("من نحن").fill("من نحن");
+  await pages.getByPlaceholder("about-us").fill("about-us");
+  await body.fill("نبيع القمصان منذ سنين.");
+  const policies = id("storefront-policies");
+  const returns = policies.getByRole("textbox").first();
+  await returns.fill("الإرجاع خلال أسبوع");
   await refused(pages, pages.getByRole("button", { name: "حفظ الصفحات" }));
   await holds(body, "نبيع القمصان منذ سنين.", "a refused save leaves the page as written");
   await shot("kept-pages");
   await saved(/\/storefront$/, pages.getByRole("button", { name: "حفظ الصفحات" }));
-  await holds(newest, "وصل الآن", "the pages saved, the sections still being written");
+  await holds(returns, "الإرجاع خلال أسبوع", "the pages saved, the policy still being written");
   await page.reload();
   await holds(pages.getByPlaceholder("من نحن"), "من نحن", "the page is saved");
 }
@@ -334,7 +337,7 @@ async function theWheel({ page, id, open, holds }, prizeId) {
 
 async function theCaps({ page, id, open, refused, holds }) {
   await open("/stores");
-  await page.getByRole("button", { name: "التوثيق" }).first().click();
+  await page.locator("main").getByRole("button", { name: "التوثيق" }).first().click();
   const cap = id("caps-marketingDailyCap");
   await cap.fill("");
   assert.ok(await id("caps-save").isDisabled(), "an emptied cap does not stop the messages");

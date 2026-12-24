@@ -54,7 +54,7 @@ function Intro() {
   return (
     <>
       <h2 className="flex items-center gap-2 text-lg font-black text-codiq-text">
-        <WebhookIcon className="h-5 w-5 text-codiq-accent" /> {t("webhooks.title")}
+        <WebhookIcon className="h-5 w-5 text-codiq-accent" /> {t("menu.webhooks")}
       </h2>
       <p className="text-sm leading-6 text-codiq-text-secondary">{t("webhooks.intro")}</p>
       <p className="text-xs leading-5 text-codiq-text-muted">

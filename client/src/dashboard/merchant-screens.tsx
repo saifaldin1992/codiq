@@ -2,24 +2,22 @@
  * THE MERCHANT DASHBOARD'S SCREENS — path → screen, in one table.
  *
  * This replaces a single nested ternary (31 paths, one 6,500-character line) in
- * MerchantDashboard.tsx. To add a screen: add its entry here and its menu item in
- * `config/navigation.ts`. Nothing in MerchantDashboard.tsx changes.
- *
- * Generated from the previous ternary branch by branch, so every path renders
- * exactly what it rendered before. A path listed twice («A || B») maps both keys
- * to the same screen.
+ * MerchantDashboard.tsx. To add a screen: add its entry here and its place in the menu,
+ * `config/merchant-nav.ts`. Nothing in MerchantDashboard.tsx changes, and `pnpm screens:guard`
+ * refuses one without the other. An older address is one line in `config/merchant-coming.ts`.
  */
-import type { ReactNode } from "react";
-import { sectionIcon } from "@/components/ui/section-icon";
-import { isSettingsPath, SettingsTabs } from "@/components/merchant-shell/settings-tabs";
+import type { ComponentProps, ReactNode } from "react";
 import { PlanGate } from "@/components/plans/PlanGate";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
+import { merchantComing } from "@/config/merchant-coming";
 import {
   AbandonedCartsPanel,
   AccountSecurityPanel,
+  ActivityLog,
   ApiKeysPanel,
   CouponsManager,
+  CustomerGroupsScreen,
   CustomerReliabilityPanel,
   CustomersDirectory,
   DeliveryCenter,
@@ -48,15 +46,18 @@ import {
   MerchantTotpCard,
   NotificationCenter,
   PosDevicesPanel,
+  ProductCatalogManager,
   PushBroadcastPanel,
   ReturnsQueue,
   ReviewModeration,
+  RoadmapPanel,
   StockForecastPanel,
   StoreBrandsManager,
   StoreBundlesManager,
   StoreCollectionsPanel,
   StoreCouriersCard,
   StoreMessagesWorkspace,
+  StorePagesPanel,
   StoreTeamManager,
   StorefrontSettingsPanel,
   StoresManager,
@@ -101,7 +102,28 @@ export const ORDER_SCREENS = new Set([
   "team",
 ]);
 
+const products =
+  (mode: ComponentProps<typeof ProductCatalogManager>["mode"]): MerchantScreen =>
+  ({ storeSlug }) => <ProductCatalogManager storeSlug={storeSlug} mode={mode} />;
+
 const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
+  "/merchant/dashboard/roadmap": () => <RoadmapPanel parts={merchantComing} />,
+  "/merchant/dashboard/products": products("list"),
+  "/merchant/dashboard/products/add": products("add"),
+  "/merchant/dashboard/products/categories": products("categories"),
+  "/merchant/dashboard/products/inventory": products("inventory"),
+  "/merchant/dashboard/products/movements": products("movements"),
+  "/merchant/dashboard/products/import-export": products("import-export"),
+  "/merchant/dashboard/customers/groups": inStore(({ storeSlug }) => (
+    <CustomerGroupsScreen storeSlug={storeSlug ?? ""} />
+  )),
+  "/merchant/dashboard/settings/couriers": inStore(({ storeSlug }) => (
+    <StoreCouriersCard storeSlug={storeSlug ?? ""} />
+  )),
+  "/merchant/dashboard/settings/pages": ({ storeSlug }) => (
+    <StorePagesPanel storeSlug={storeSlug} />
+  ),
+  "/merchant/dashboard/settings/activity": ({ storeSlug }) => <ActivityLog storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/storefront": ({ storeSlug }) => (
     <StorefrontSettingsPanel storeSlug={storeSlug} />
   ),
@@ -119,9 +141,6 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   ),
   "/merchant/dashboard/settings/services": ({ storeSlug }) => (
     <MerchantServicesPanel storeSlug={storeSlug} />
-  ),
-  "/merchant/dashboard/stores/manage": ({ storeSlug, navigate }) => (
-    <StoresManager mode="manage" storeSlug={storeSlug} navigate={navigate} />
   ),
   "/merchant/dashboard/settings/store": ({ storeSlug, navigate }) => (
     <StoresManager mode="manage" storeSlug={storeSlug} navigate={navigate} />
@@ -179,14 +198,10 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/settings/notifications": ({ storeSlug }) => (
     <NotificationCenter storeSlug={storeSlug} />
   ),
-  "/merchant/dashboard/account/notifications": ({ storeSlug }) => (
-    <NotificationCenter storeSlug={storeSlug} />
-  ),
   "/merchant/dashboard/settings/shipping": ({ storeSlug }) => (
     <>
       <DeliveryRatesManager storeSlug={storeSlug} />
       {storeSlug ? <DeliveryStagesCard storeSlug={storeSlug} /> : null}
-      {storeSlug ? <StoreCouriersCard storeSlug={storeSlug} /> : null}
       {storeSlug ? <LateDaysCard storeSlug={storeSlug} /> : null}
     </>
   ),
@@ -271,36 +286,5 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
 };
 
 /** The screen for a canonical dashboard path, or null when the path has no screen of its own. */
-export function merchantScreenFor(path: string, context: MerchantScreenContext): ReactNode | null {
-  const screen = MERCHANT_SCREENS[path];
-  if (!screen) return null;
-  if (!isSettingsPath(path)) return screen(context);
-  // ل-4: a settings screen sits under the tab row of all the settings screens.
-  return (
-    <>
-      <SettingsTabs path={path} storeSlug={context.storeSlug} navigate={context.navigate} />
-      {screen(context)}
-    </>
-  );
-}
-
-/**
- * The page header for the «الطلبات» menu group. The three message screens sit in that
- * group but are conversations, not order handling, so each says what it is.
- */
-const MESSAGE_PAGES: Record<string, string> = {
-  "رسائل الزبائن": "محادثات زبائن هذا المتجر: ردّ عليها، وأنهِها، واقرأ تقييمهم لها.",
-  "رسائل Codiq": "خيط متجرك مع فريق Codiq، وما يبثّه الفريق إلى التجّار.",
-  "رسائل الفريق": "غرفة فريق المتجر، ورسائلك الفرديّة مع كلّ زميل.",
-};
-const MESSAGES = sectionIcon("chat-circle-dots");
-const ORDERS = sectionIcon("receipt");
-export function orderGroupPresentation(label: string) {
-  const messages = MESSAGE_PAGES[label];
-  if (messages) return { icon: MESSAGES, eyebrow: "الرسائل", detail: messages };
-  return {
-    icon: ORDERS,
-    eyebrow: "سير الطلبات",
-    detail: "طلبات متجرك من وصولها حتى التسليم، وكلّ خطوة منها محفوظة بوقتها.",
-  };
-}
+export const merchantScreenFor = (path: string, context: MerchantScreenContext) =>
+  MERCHANT_SCREENS[path]?.(context) ?? null;

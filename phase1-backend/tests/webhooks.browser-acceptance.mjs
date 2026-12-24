@@ -8,7 +8,7 @@
  */
 import assert from "node:assert/strict";
 import { killTree } from "./helpers/child-process.mjs";
-import { merchantDesk, openSettingsScreen } from "./helpers/browser-session.mjs";
+import { merchantDesk, openFromMenu } from "./helpers/browser-session.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
 
@@ -25,7 +25,9 @@ try {
   ({ browser } = desk);
   const { page, store } = desk;
 
-  await openSettingsScreen(page, "روابط Webhooks", "/settings/webhooks", "webhooks");
+  const beside = ["الربط والتكامل", "/settings/api-keys", "api-keys"]; // the first of two tabs
+  await openFromMenu(page, "الإعدادات", ...beside);
+  await page.getByRole("link", { name: "روابط الإشعار" }).click();
   await page.getByText("لا روابط بعد.").waitFor();
   await page.getByTestId("webhook-url").fill(address);
   await page.getByTestId("webhook-event-order.status_changed").check();

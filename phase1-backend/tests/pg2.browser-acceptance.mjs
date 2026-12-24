@@ -533,15 +533,13 @@ try {
     "and the removal really happened"
   );
 
-  // The activity log tab.
+  // The activity log, on its own page (ق-486).
   await captureAcrossWidths(context, page, "activity", async (target) => {
-    await target.goto(`${base}/merchant/stores/${slug}/dashboard/settings/trash`);
-    await target.getByTestId("trash-tab-activity").click();
+    await target.goto(`${base}/merchant/stores/${slug}/dashboard/settings/activity`);
     await target.getByTestId("activity-timeline").waitFor();
   });
   // ع-4: an item's name narrows the log to that item alone, and «عرض الكلّ» brings the rest back.
-  await page.goto(`${base}/merchant/stores/${slug}/dashboard/settings/trash`);
-  await page.getByTestId("trash-tab-activity").click();
+  await page.goto(`${base}/merchant/stores/${slug}/dashboard/settings/activity`);
   await page.getByTestId("activity-timeline").waitFor();
   const allLines = await page.getByTestId("activity-entry").count();
   const firstLink = page.getByTestId("activity-entity-link").first();

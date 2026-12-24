@@ -1,10 +1,8 @@
 /**
  * codiq المرحلة 19-ب — the navigation source for the platform-staff shell.
  *
- * A SEPARATE module from ./navigation for one measured reason: Home.tsx imports
- * that module eagerly, so its runtime bytes ship in the landing's entry chunk
- * (ق-137 keeps that chunk frozen). This file is imported only by the lazy
- * platform-staff pages, so it rides their chunk and the entry stays unchanged.
+ * A SEPARATE module from the other menus: it is imported only by the lazy platform-staff pages,
+ * so it rides their chunk and the first page's stays unchanged (ق-137).
  * The PlatformPermissionCode type lives in ./platform-permission-labels beside the names
  * the team screen shows for it.
  */
@@ -151,7 +149,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   },
   {
     id: "audit",
-    label: "سجل التدقيق",
+    label: "سجلّ الحركات",
     icon: sectionIcon("clock-counter-clockwise"),
     segment: "audit",
     permission: "audit.view",

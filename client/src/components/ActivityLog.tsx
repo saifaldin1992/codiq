@@ -1,5 +1,5 @@
 /**
- * PG-2 (plan §4) — «سجل النشاط»: the merchant's own «من فعل ماذا» timeline,
+ * PG-2 (plan §4) — «سجلّ الحركات»: the merchant's own «من فعل ماذا» timeline,
  * read from `store_audit_events` through `GET …/audit-events`.
  * Two deliberate choices.
  *
@@ -111,7 +111,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
         className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
       >
         <ShieldAlert className="mb-3 h-6 w-6" />
-        افتح لوحة التاجر عبر مسار متجر محدد قبل فتح سجل النشاط.
+        افتح لوحة التاجر عبر مسار متجر محدد قبل فتح سجلّ الحركات.
       </div>
     );
   }
@@ -122,7 +122,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
         <div className="flex items-start gap-3">
           <IconTile icon={History} tone="neutral" />
           <div>
-            <h2 className="font-bold text-codiq-text">سجل النشاط</h2>
+            <h2 className="font-bold text-codiq-text">سجلّ الحركات</h2>
             <p className="mt-1 max-w-xl text-xs leading-6 text-codiq-text-muted">
               من أزال ماذا ومتى، ومن استعاده. السجل لا يُعدَّل ولا يُحذف، ويبقى بعد تنقية العنصر
               نفسه.
@@ -168,7 +168,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
 
       {loading ? (
         <LoadingLine className="mt-6 text-codiq-text-secondary">
-          جارٍ تحميل سجل النشاط…
+          جارٍ تحميل سجلّ الحركات…
         </LoadingLine>
       ) : null}
 
