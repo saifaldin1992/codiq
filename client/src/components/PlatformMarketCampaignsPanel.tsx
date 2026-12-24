@@ -9,14 +9,17 @@ import { DateField } from "@/components/ui/date-field";
 import { Button } from "@/components/ui/button";
 import { baghdadDayOf, fromBaghdadInput } from "@/lib/baghdad-time"; // ت-١
 import { fetchAllPages } from "@/lib/paged-list";
-import { dashboardApi as call } from "@/lib/dashboard-api";
+import { useAct } from "@/hooks/useAct";
+import { usePanelRead } from "@/hooks/usePanelRead";
+import { dashboardApi as call, failureText } from "@/lib/dashboard-api";
 import { askFirst, askText } from "@/components/ui/confirm-dialog";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { LOCALE } from "@/lib/locale";
+import { LOCALE, num } from "@/lib/locale";
 import { type Report, runReported } from "@/lib/run-reported";
 import { useTyped } from "@/lib/use-typed";
 
@@ -62,7 +65,8 @@ const when = (iso: string) =>
   });
 
 export function PlatformMarketCampaignsPanel() {
-  const [rows, setRows] = useState<CampaignRow[] | null>(null);
+  const read = usePanelRead<CampaignRow[]>("/api/platform/market/campaigns", "campaigns");
+  const { view: rows, reload: load } = read;
   const [openId, setOpenId] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -74,18 +78,6 @@ export function PlatformMarketCampaignsPanel() {
     endsAt: "",
     minPercent: 10,
   });
-  const load = useCallback(async () => {
-    try {
-      setRows(
-        (await call<{ campaigns: CampaignRow[] }>("/api/platform/market/campaigns")).campaigns
-      );
-    } catch (error) {
-      setFailure((error as Error).message);
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
   const report = {
     ok: (text: string) => {
       setNotice(text);
@@ -96,8 +88,9 @@ export function PlatformMarketCampaignsPanel() {
       setNotice(null);
     },
   };
-  async function create() {
-    try {
+  const { busy, act } = useAct(report.fail);
+  const create = () =>
+    act(async () => {
       const made = await call<{ campaign: { id: string } }>("/api/platform/market/campaigns", {
         method: "POST",
         body: JSON.stringify({
@@ -111,10 +104,7 @@ export function PlatformMarketCampaignsPanel() {
       report.ok("أُنشئت الحملة (غير منشورة بعد).");
       setOpenId(made.campaign.id);
       await load();
-    } catch (error) {
-      report.fail((error as Error).message);
-    }
-  }
+    });
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-campaigns">
       <Notice tone="danger" testId="market-campaigns-error">{failure}</Notice>
@@ -186,7 +176,7 @@ export function PlatformMarketCampaignsPanel() {
               </label>
             </div>
             <Button
-              disabled={!draft.title || !draft.slug || !draft.startsAt || !draft.endsAt}
+              disabled={busy || !draft.title || !draft.slug || !draft.startsAt || !draft.endsAt}
               onClick={() => void create()}
               data-testid="campaign-new-create"
             >
@@ -194,7 +184,10 @@ export function PlatformMarketCampaignsPanel() {
             </Button>
           </Card>
           <Card as="section" className="space-y-3">
-            {!rows ? <LoadingSkeleton /> : rows.length === 0 ? (
+            {read.unread ? <NotRead why={read.unread} onRetry={() => void load()} /> : null}
+            {!rows ? (
+              read.unread ? null : <LoadingSkeleton />
+            ) : rows.length === 0 ? (
               <p className="text-sm text-codiq-text-muted">لا حملات بعد.</p>
             ) : (
               <ul className="divide-y divide-codiq-border">
@@ -209,13 +202,13 @@ export function PlatformMarketCampaignsPanel() {
                       <span>
                         <span className="block font-bold text-codiq-text">{row.title}</span>
                         <span className="text-xs text-codiq-text-muted">
-                          {when(row.startsAt)} — {when(row.endsAt)} · {row.slots} ساعة · {row.days}{" "}
-                          يوم
+                          {when(row.startsAt)} — {when(row.endsAt)} · {num(row.slots)} ساعة ·{" "}
+                          {num(row.days)} يوم
                         </span>
                       </span>
                       <span className="flex gap-2 text-xs font-bold">
                         {row.pendingDeals ? (
-                          <Badge tone="warning" size="sm">{row.pendingDeals}عرض بانتظارك</Badge>
+                          <Badge tone="warning" size="sm">{num(row.pendingDeals)} عرض بانتظارك</Badge>
                         ) : null}
                         <Badge tone={row.isPublished ? "success" : "neutral"} size="sm">
                           {row.isPublished ? "منشورة" : "مسودّة"}
@@ -248,22 +241,26 @@ function CampaignEditor({
   const [days, setDays] = useTyped(
     (detail?.days ?? []).map(({ day, title, note }) => ({ day, title, note: note ?? "" }))
   );
+  const [unread, setUnread] = useState<string | null>(null);
   const load = useCallback(async () => {
     try {
       const body = await call<Detail>(`/api/platform/market/campaigns/${id}`);
       setDetail(body);
       const dealsUrl = `/api/platform/market/campaigns/${id}/deals?status=pending`;
       setDeals(await fetchAllPages<Deal>(dealsUrl, "deals")); // ت-٤: every page, not the first
+      setUnread(null);
     } catch (error) {
-      report.fail((error as Error).message);
+      setUnread(failureText(error));
     }
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id]);
   useEffect(() => {
     void load();
   }, [load]);
+  const { busy, act } = useAct(report.fail);
   const run = (action: () => Promise<unknown>, done: string) =>
-    runReported(report, load, action, done);
-  if (!detail) return <LoadingSkeleton />;
+    act(() => runReported(report, load, action, done));
+  if (!detail)
+    return unread ? <NotRead why={unread} onRetry={() => void load()} /> : <LoadingSkeleton />;
   const c = detail.campaign;
   const body = (patch: Partial<typeof c>) =>
     JSON.stringify({
@@ -281,12 +278,13 @@ function CampaignEditor({
       <Button variant="text" type="button" onClick={onBack} className="text-sm">
         <ArrowRight className="h-4 w-4" /> كلّ الحملات
       </Button>
+      {unread ? <NotRead why={unread} onRetry={() => void load()} /> : null}
       <Card as="section" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-lg font-bold text-codiq-text">{c.title}</h3>
             <p className="text-xs text-codiq-text-muted">
-              {when(c.startsAt)} — {when(c.endsAt)} · أقلّ خصم {c.minPercent}% ·{" "}
+              {when(c.startsAt)} — {when(c.endsAt)} · أقلّ خصم {num(c.minPercent)}٪ ·{" "}
               <a
                 href={`/market/campaign/${c.slug}`}
                 target="_blank"
@@ -299,6 +297,7 @@ function CampaignEditor({
           </div>
           <Button
             variant={c.isPublished ? "outline" : "default"}
+            disabled={busy}
             onClick={() =>
               void run(
                 () =>
@@ -327,12 +326,13 @@ function CampaignEditor({
                 className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
               >
                 <span>
-                  {deal.product.store.name}: {deal.product.name} — خصم {deal.percentOff}% ·{" "}
+                  {deal.product.store.name}: {deal.product.name} — خصم {num(deal.percentOff)}٪ ·{" "}
                   {deal.slot.title ?? "ساعة"} {when(deal.slot.startsAt)}
                 </span>
                 <span className="flex gap-2">
                   <Button
                     size="sm"
+                    disabled={busy}
                     onClick={() =>
                       void run(
                         () =>
@@ -350,6 +350,7 @@ function CampaignEditor({
                   <Button
                     size="sm"
                     variant="outline"
+                    disabled={busy}
                     onClick={async () => {
                       const note = await askText("سبب الرفض (يراه المتجر)");
                       if (note)
@@ -377,8 +378,9 @@ function CampaignEditor({
           {detail.slots.map((row) => (
             <li key={row.id} className="flex items-center justify-between gap-2 py-2 text-sm">
               <span>
-                {row.title ?? "عرض"} — {when(row.startsAt)} إلى {when(row.endsAt)} · {row.approved}{" "}
-                معتمد · {row.pending} بانتظار
+                {row.title ?? "عرض"} — {when(row.startsAt)} إلى {when(row.endsAt)} ·{" "}
+                {num(row.approved)}{" "}
+                معتمد · {num(row.pending)} بانتظار
               </span>
               <Button
                 variant="text"
@@ -417,7 +419,7 @@ function CampaignEditor({
             data-testid="slot-ends"
           />
           <Button
-            disabled={!slot.startsAt || !slot.endsAt}
+            disabled={busy || !slot.startsAt || !slot.endsAt}
             onClick={() =>
               void run(
                 () =>
@@ -493,7 +495,7 @@ function CampaignEditor({
             <Plus className="h-4 w-4" /> يوم
           </Button>
           <Button
-            disabled={days.some((day) => !day.title.trim())}
+            disabled={busy || days.some((day) => !day.title.trim())}
             onClick={() =>
               void run(
                 () =>

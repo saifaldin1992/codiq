@@ -4,7 +4,8 @@
  */
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { t } from "@/i18n";
-import { useState, useCallback, useEffect } from "react";
+import { askReach } from "@/lib/ask-reach";
+import { useState } from "react";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type IncidentView, api, label, severityTone, STATUS_OPTIONS } from "./shared";
@@ -14,14 +15,14 @@ import {
   useServices,
 } from "@/components/platform-services/subject-picker";
 import { SelectField, TextField } from "@/components/ui/field";
+import { NotRead } from "@/components/ui/not-read";
+import { usePaged } from "@/messaging/usePaged";
 import { Badge } from "@/components/ui/badge";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { LOCALE } from "@/lib/locale";
 
 export function IncidentsTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
   const services = useServices();
-  const [incidents, setIncidents] = useState<IncidentView[] | null>(null);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
@@ -35,29 +36,15 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
     Record<string, { status: IncidentView["status"]; message: string }>
   >({});
 
-  const load = useCallback(
-    async (cursor?: string | null) => {
-      try {
-        const page = await api<{ incidents: IncidentView[]; nextCursor: string | null }>(
-          `/api/platform/incidents?open=${open ? "true" : "false"}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
-        );
-        setIncidents((current) =>
-          cursor && current ? [...current, ...page.incidents] : page.incidents
-        );
-        setNextCursor(page.nextCursor);
-      } catch (error) {
-        notify(error instanceof Error ? error.message : "تعذر تحميل الحوادث.", true);
-      }
-    },
-    [open, notify]
-  );
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const list = usePaged<IncidentView>(`/api/platform/incidents?open=${open}`, "incidents");
+  const { rows: incidents, reload: load } = list;
 
   async function submit() {
     setSaving(true);
     try {
+      // ق-496: every merchant reads it in his dashboard.
+      const question = t("reach.incident", { name: form.title });
+      if (!(await askReach(question, t("reach.incidentYes")))) return;
       await api("/api/platform/incidents", {
         method: "POST",
         body: JSON.stringify({
@@ -190,8 +177,9 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
             {open ? "أظهر المحلولة أيضاً" : "المفتوحة فقط"}
           </Button>
         </div>
+        {list.failure ? <NotRead why={list.failure} onRetry={() => void load()} /> : null}
         {!incidents ? (
-          <LoadingLine />
+          list.failure ? null : <LoadingLine />
         ) : incidents.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">لا حادثَ مفتوحاً — كلّ شيء يعمل.</p>
         ) : (
@@ -291,9 +279,9 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
           </ul>
         )}
         <LoadMoreButton
-          cursor={nextCursor}
-          busy={false}
-          onLoad={(after) => void load(after)}
+          cursor={list.nextCursor}
+          busy={list.busy}
+          onLoad={() => void list.more()}
         />
       </div>
     </div>

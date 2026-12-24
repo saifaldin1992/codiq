@@ -22,7 +22,7 @@ import {
   updateCoupon,
   wallet,
 } from "./rewards.service.js";
-import { couponSchema, couponStoresSchema, redeemSchema } from "./schema.js";
+import { couponSchema, couponStoresSchema, newCouponSchema, redeemSchema } from "./schema.js";
 
 /** Coupons and prizes are the platform's own money: nobody holds them for the owner. */
 const ownerActor = ({ subjectId }: { subjectId: string }) => ({
@@ -100,7 +100,7 @@ export function registerMarketRewardsRoutes(app: Express) {
       const actor = ownerActor(await requirePlatformOwner(request));
       response
         .status(201)
-        .json(await createCoupon(actor, parseOrThrow(couponSchema, request.body ?? {})));
+        .json(await createCoupon(actor, parseOrThrow(newCouponSchema, request.body ?? {})));
     })
   );
   app.put(

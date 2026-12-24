@@ -3,10 +3,9 @@
  * the UI never computes authorization locally. Mirrors StoreTeamManager's
  * structure, not its classes: this file is born on var(--codiq-*) tokens.
  */
-import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { KeyRound, LoaderCircle, ScrollText, UserMinus, UserPlus, UsersRound } from "lucide-react";
+import { KeyRound, LoaderCircle, UserMinus, UserPlus, UsersRound } from "lucide-react";
 import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,9 +23,6 @@ import {
   ROLE_LABELS,
   type PlatformPermissionCode,
 } from "@/config/platform-permission-labels";
-import { arPlatformAudit } from "@/i18n/ar-platform-audit";
-import type { PlatformAuditAction } from "@shared/platform/audit-actions";
-import { dateTimeFormat as when } from "@/lib/locale";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
@@ -47,101 +43,12 @@ type StaffMember = {
   permissions: string[];
   totpEnrolled: boolean;
 };
-type AuditEvent = {
-  id: string;
-  entityType: string;
-  entityId: string;
-  entityLabel: string;
-  action: PlatformAuditAction;
-  actorKind: string;
-  actorId: string | null;
-  actorLabel: string;
-  metadata: unknown;
-  createdAt: string;
-};
 
 const PERMISSION_CODES = Object.keys(PERMISSION_LABELS) as PlatformPermissionCode[];
-const ACTOR_LABELS: Record<string, string> = {
-  platform_owner: "مالك المنصة",
-  platform_staff: "طاقم المنصة",
-};
-
 const errorText = (error: unknown) =>
   teamErrorText(error, {
     PLATFORM_PERMISSION_DENIED: "لا تملك صلاحية إدارة طاقم المنصة.",
   });
-
-function formatWhen(value: string): string {
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.valueOf()) ? "—" : when.format(parsed);
-}
-
-export function AuditTimeline() {
-  const [events, setEvents] = useState<AuditEvent[] | null>(null);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const loadPage = useCallback(async (after: string | null) => {
-    setBusy(true);
-    setFailure(null);
-    try {
-      const result = await api<{ events: AuditEvent[]; nextCursor: string | null }>(
-        `/api/platform/audit-events?limit=30${after ? `&cursor=${encodeURIComponent(after)}` : ""}`
-      );
-      setEvents((previous) => (after ? (previous ?? []).concat(result.events) : result.events));
-      setCursor(result.nextCursor);
-    } catch (error) {
-      setFailure(errorText(error));
-    } finally {
-      setBusy(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadPage(null);
-  }, [loadPage]);
-
-  return (
-    <Card look="xl">
-      <SectionLabel icon={ScrollText} className="mb-2">سجلّ الحركات</SectionLabel>
-      <h2 className="mb-1 text-xl font-bold text-codiq-text">من فعل ماذا، وعلى أي كيان</h2>
-      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
-        سجل إلحاقي لا يُعدَّل ولا يُحذف — كل إجراء لمالك المنصة أو لعضو من الطاقم يُقيَّد هنا لحظة
-        وقوعه.
-      </p>
-      <Notice tone="danger" className="mb-4">{failure}</Notice>
-      {events === null && !failure ? (
-        <LoadingLine />
-      ) : null}
-      {events?.length === 0 ? (
-        <p className="text-sm text-codiq-text-muted">لا أحداث بعد.</p>
-      ) : null}
-      <ul className="space-y-3" data-testid="platform-audit-list">
-        {events?.map((event) => (
-          <li key={event.id} className="rounded-2xl border border-codiq-border px-4 py-3">
-            <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-codiq-text">
-              <span>{arPlatformAudit[event.action] ?? event.action}</span>
-              <Badge tone="neutral" size="sm">{event.entityLabel || event.entityType}</Badge>
-            </p>
-            <p className="mt-1 text-xs text-codiq-text-muted">
-              بواسطة {event.actorLabel || ACTOR_LABELS[event.actorKind] || event.actorKind}
-              {event.actorLabel
-                ? ` (${ACTOR_LABELS[event.actorKind] ?? event.actorKind})`
-                : ""} · {formatWhen(event.createdAt)}
-            </p>
-          </li>
-        ))}
-      </ul>
-      <LoadMoreButton
-        cursor={cursor}
-        busy={busy}
-        onLoad={(after) => void loadPage(after)}
-        testId="platform-audit-more"
-      />
-    </Card>
-  );
-}
 
 export function PlatformTeamManager() {
   const [team, setTeam] = useState<StaffMember[] | null>(null);

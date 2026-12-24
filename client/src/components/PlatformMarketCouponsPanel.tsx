@@ -2,8 +2,9 @@
  * «كوبونات المنصّة والنقاط» — the owner's market coupons (the platform pays
  * them: the store is still paid in full) and what the programme costs.
  */
+import "@/i18n/for-platform-rewards"; // first: its words
 import { t } from "@/i18n";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi as call } from "@/lib/dashboard-api";
@@ -12,27 +13,12 @@ import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { iqd, num } from "@/lib/locale";
+import { CouponRow, type PlatformCoupon as Coupon } from "@/components/market-coupons/coupon-row";
+import { StoresPicker } from "@/components/platform-target";
+import { NotRead, PanelNotRead } from "@/components/ui/not-read";
+import { useAct } from "@/hooks/useAct";
+import { usePanelRead } from "@/hooks/usePanelRead";
 
-type Coupon = {
-  id: string;
-  code: string;
-  title: string;
-  kind: "percent" | "fixed";
-  percentOff: number | null;
-  amountOffIqd: number | null;
-  maxDiscountIqd: number | null;
-  minSubtotalIqd: number;
-  startsAt: string;
-  endsAt: string;
-  totalLimit: number | null;
-  issuedCount: number;
-  pointsCost: number;
-  allStores: boolean;
-  isActive: boolean;
-  stores: number;
-  used: number;
-  description: string | null;
-};
 type Report = {
   platformDiscountIqd: number;
   pointsOutstanding: number;
@@ -49,33 +35,31 @@ const EMPTY = {
   days: 30,
   totalLimit: "",
   pointsCost: "0",
-  storeSlugs: "",
+  allStores: true,
+  stores: [] as { value: string; name: string }[],
 };
 
 export function PlatformMarketCouponsPanel() {
-  const [coupons, setCoupons] = useState<Coupon[] | null>(null);
-  const [report, setReport] = useState<Report | null>(null);
+  const list = usePanelRead<Coupon[]>("/api/platform/market/coupons", "coupons");
+  const costs = usePanelRead<Report>("/api/platform/market/rewards/report");
+  const { view: coupons } = list;
+  const { view: report } = costs;
   const [draft, setDraft] = useState(EMPTY);
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const load = useCallback(async () => {
-    try {
-      setCoupons((await call<{ coupons: Coupon[] }>("/api/platform/market/coupons")).coupons);
-      setReport(await call<Report>("/api/platform/market/rewards/report"));
-    } catch (error) {
-      setFailure((error as Error).message);
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const { busy, act } = useAct((why) => {
+    setFailure(why);
+    setNotice(null);
+  });
+  const load = () => Promise.all([list.reload(), costs.reload()]);
+  const said = (words: string) => {
+    setNotice(words);
+    setFailure(null);
+  };
   const body = (coupon: Coupon, patch: Partial<Coupon>) => JSON.stringify({ ...coupon, ...patch });
-  async function create() {
-    const slugs = draft.storeSlugs
-      .split(/[\s,،]+/)
-      .map((slug) => slug.trim())
-      .filter(Boolean);
-    try {
+  /** The coupon and the stores it works in are one act (ق-498). */
+  const create = () =>
+    act(async () => {
       const made = await call<{ coupon: Coupon }>("/api/platform/market/coupons", {
         method: "POST",
         body: JSON.stringify({
@@ -90,35 +74,34 @@ export function PlatformMarketCouponsPanel() {
           endsAt: new Date(Date.now() + draft.days * 86_400_000).toISOString(),
           totalLimit: draft.totalLimit ? Number(draft.totalLimit) : null,
           pointsCost: Number(draft.pointsCost) || 0,
-          allStores: slugs.length === 0,
+          allStores: draft.allStores,
+          storeSlugs: draft.allStores ? [] : draft.stores.map((store) => store.value),
           isActive: true,
         }),
       });
-      if (slugs.length)
-        await call(`/api/platform/market/coupons/${made.coupon.id}/stores`, {
-          method: "PUT",
-          body: JSON.stringify({ storeSlugs: slugs }),
-        });
-      setNotice(`أُنشئ الكوبون ${made.coupon.code}.`);
-      setFailure(null);
+      said(`أُنشئ الكوبون ${made.coupon.code}.`);
       setDraft(EMPTY);
       await load();
-    } catch (error) {
-      setFailure((error as Error).message);
-      setNotice(null);
-    }
-  }
-  async function toggle(coupon: Coupon) {
-    try {
+    });
+  const saveStores = (coupon: Coupon, storeSlugs: string[]) =>
+    act(async () => {
+      await call(`/api/platform/market/coupons/${coupon.id}/stores`, {
+        method: "PUT",
+        body: JSON.stringify({ storeSlugs }),
+      });
+      said(t("platformCoupon.storesSaved", { code: coupon.code }));
+      await load();
+    });
+  const toggle = (coupon: Coupon) =>
+    act(async () => {
       await call(`/api/platform/market/coupons/${coupon.id}`, {
         method: "PUT",
         body: body(coupon, { isActive: !coupon.isActive }),
       });
       await load();
-    } catch (error) {
-      setFailure((error as Error).message);
-    }
-  }
+    });
+  const placed = draft.allStores || draft.stores.length > 0;
+  const ready = Boolean(draft.code && draft.title && draft.value) && placed;
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-coupons">
       {report ? (
@@ -136,6 +119,11 @@ export function PlatformMarketCouponsPanel() {
           ))}
         </section>
       ) : null}
+      <PanelNotRead
+        of="ما تحمّلته المنصّة"
+        why={costs.unread}
+        onRetry={costs.reload}
+      />
       <Notice tone="danger" testId="market-coupons-admin-error">{failure}</Notice>
       <Notice tone="success" testId="market-coupons-admin-notice">{notice}</Notice>
       <Card as="section" className="space-y-3">
@@ -223,14 +211,24 @@ export function PlatformMarketCouponsPanel() {
             />
           </label>
         </div>
-        <TextField
-          value={draft.storeSlugs}
-          onChange={(event) => setDraft({ ...draft, storeSlugs: event.target.value })}
-          placeholder="متاجر محدّدة (أرقامها، فارغ = كلّ المتاجر)"
-          dir="ltr"
-        />
+        <SelectField
+          aria-label={t("platformCoupon.where")}
+          value={draft.allStores ? "all" : "some"}
+          onChange={(event) => setDraft({ ...draft, allStores: event.target.value === "all" })}
+          data-testid="coupon-new-where"
+        >
+          <option value="all">{t("platformCoupon.everywhere")}</option>
+          <option value="some">{t("platformCoupon.some")}</option>
+        </SelectField>
+        {draft.allStores ? null : (
+          <StoresPicker
+            stores={draft.stores}
+            onChange={(stores) => setDraft({ ...draft, stores })}
+            testId="coupon-new-store"
+          />
+        )}
         <Button
-          disabled={!draft.code || !draft.title || !draft.value}
+          disabled={busy || !ready}
           onClick={() => void create()}
           data-testid="coupon-new-create"
         >
@@ -238,35 +236,19 @@ export function PlatformMarketCouponsPanel() {
         </Button>
       </Card>
       <Card as="section" className="space-y-3">
-        {!coupons ? <LoadingSkeleton /> : coupons.length === 0 ? (
+        {list.unread ? <NotRead why={list.unread} onRetry={() => void list.reload()} /> : null}
+        {!coupons ? list.unread ? null : <LoadingSkeleton /> : coupons.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">لا كوبونات بعد.</p>
         ) : (
           <ul className="divide-y divide-codiq-border">
             {coupons.map((coupon) => (
-              <li
+              <CouponRow
                 key={coupon.id}
-                className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
-                data-testid={`coupon-admin-${coupon.code}`}
-              >
-                <span>
-                  <span className="font-mono font-bold" dir="ltr">
-                    {coupon.code}
-                  </span>{" "}
-                  — {coupon.title}
-                  <span className="block text-xs text-codiq-text-muted">
-                    {coupon.kind === "percent"
-                      ? `${coupon.percentOff}%`
-                      : iqd(coupon.amountOffIqd ?? 0)}
-                    {coupon.pointsCost ? ` · ${coupon.pointsCost} نقطة` : ""} · وُزّع{" "}
-                    {coupon.issuedCount}
-                    {coupon.totalLimit ? ` من ${coupon.totalLimit}` : ""} · استُخدم {coupon.used}
-                    {coupon.allStores ? "" : ` · ${coupon.stores} متجر`}
-                  </span>
-                </span>
-                <Button size="sm" variant="outline" onClick={() => void toggle(coupon)}>
-                  {coupon.isActive ? "إيقاف" : "تفعيل"}
-                </Button>
-              </li>
+                coupon={coupon}
+                busy={busy}
+                onToggle={() => void toggle(coupon)}
+                onStores={(storeSlugs) => saveStores(coupon, storeSlugs)}
+              />
             ))}
           </ul>
         )}

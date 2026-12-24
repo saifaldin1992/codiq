@@ -49,10 +49,10 @@ import {
   readPlatformContact,
   updatePlatformContact,
 } from "../../services/platform-contact.service.js";
-import { platformOverview } from "../../services/platform-overview.service.js";
 import { platformPulse, pulseCohort } from "../../services/platform-pulse.service.js";
 import { parseOrThrow } from "../validate.js";
-import { paginationQuerySchema } from "../schemas/list.schema.js";
+import { directoryQuerySchema, paginationQuerySchema } from "../schemas/list.schema.js";
+import { registerPlatformReachRoutes } from "./platform-reach.js";
 import { registerSubscriptionBillingRoutes } from "./subscription-billing.js";
 import { registerMerchantAccountRoutes } from "./merchant-account.js";
 import { requireMerchantContext } from "../../auth/merchant-context.js";
@@ -65,6 +65,7 @@ import {
   settlementPreviewQuerySchema,
   createUpgradeRequestSchema,
   decideMerchantApprovalSchema,
+  registrationQuerySchema,
   setMerchantSuspensionSchema,
   setRegistrationModeSchema,
   updatePlanSchema,
@@ -116,22 +117,13 @@ function refuseOwnerOnlyPlanFields(
 }
 
 export function registerPlatformRoutes(app: Express) {
-  // P27-13 (ق-101) — one aggregate call for the owner's home page. It replaces
-  // three list-and-count-in-the-browser fetches, one of which («عدد التجار») was
-  // silently wrong the moment the platform outgrew a single page of merchants.
-  //
+  registerPlatformReachRoutes(app); // ق-496, ق-498
   // 19-ب guard swaps throughout this file: `requirePlatformActor` admits the
   // owner exactly as `requirePlatformOwner` did (same touch, same claims), and
   // additionally admits platform staff holding the named permission. Routes
   // that KEEP `requirePlatformOwner` (plan archive/unarchive, verification PUT)
   // are owner-only on purpose — no code exists that grants them.
-  app.get(
-    "/platform/overview",
-    asyncRoute(async (request, response) => {
-      await requirePlatformActor(request, "overview.view");
-      response.status(200).json({ overview: await platformOverview(request.query.days) });
-    })
-  );
+
   // PG-7 (ق-75) — business health. «نشط» means SOLD, and the endpoint ships its
   // own definitions so the interface can state them out loud (ق-10).
   app.get(
@@ -251,8 +243,8 @@ export function registerPlatformRoutes(app: Express) {
     "/platform/merchants",
     asyncRoute(async (request, response) => {
       await requirePlatformActor(request, "merchants.manage");
-      const { limit, cursor } = parseOrThrow(paginationQuerySchema, request.query);
-      response.status(200).json(await listMerchantsWithPlans(limit, cursor));
+      const { limit, cursor, q } = parseOrThrow(directoryQuerySchema, request.query);
+      response.status(200).json(await listMerchantsWithPlans(limit, cursor, q));
     })
   );
   app.get(
@@ -394,10 +386,7 @@ export function registerPlatformRoutes(app: Express) {
       const { actor } = await requirePlatformActor(request, "finance.settle");
       const body = parseOrThrow(createReturnAdjustmentSchema, request.body ?? {});
       response.status(201).json({
-        entry: await createManualReturnAdjustment(actor, {
-          orderId: body.orderId,
-          note: body.note,
-        }),
+        entry: await createManualReturnAdjustment(actor, body),
       });
     })
   );
@@ -457,8 +446,8 @@ export function registerPlatformRoutes(app: Express) {
     "/platform/merchants/registration-requests",
     asyncRoute(async (request, response) => {
       await requirePlatformActor(request, "registrations.approve");
-      const { limit, cursor } = parseOrThrow(paginationQuerySchema, request.query);
-      response.status(200).json(await listRegistrationRequests(limit, cursor));
+      const { limit, cursor, status } = parseOrThrow(registrationQuerySchema, request.query);
+      response.status(200).json(await listRegistrationRequests(status, limit, cursor));
     })
   );
   app.post(
@@ -497,7 +486,8 @@ export function registerPlatformRoutes(app: Express) {
     "/platform/stores",
     asyncRoute(async (request, response) => {
       await requirePlatformActor(request, "merchants.manage");
-      response.status(200).json(await listPlatformStores(request.query));
+      const query = parseOrThrow(directoryQuerySchema, request.query);
+      response.status(200).json(await listPlatformStores(query));
     })
   );
   // Approved addition (2026-08-26): full plan management — create + archive

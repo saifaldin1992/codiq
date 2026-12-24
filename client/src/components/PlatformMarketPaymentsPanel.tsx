@@ -4,11 +4,12 @@
  * when the TEST providers are on, and when online payment is off.
  */
 import { useCallback, useEffect, useState } from "react";
-import { dashboardCall as call } from "@/lib/dashboard-api";
+import { dashboardCall as call, failureText } from "@/lib/dashboard-api";
 import { Button } from "@/components/ui/button";
 import { iqd, LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
-import { Notice } from "@/components/ui/notice";
+import { NotRead } from "@/components/ui/not-read";
+import { useLatestRequest } from "@/hooks/useLatestRequest";
 
 type Payment = {
   id: string;
@@ -39,20 +40,24 @@ export function PlatformMarketPaymentsPanel() {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState<Page | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const begin = useLatestRequest();
   const load = useCallback(
     async (cursor?: string) => {
+      const isCurrent = begin();
       try {
         const next = await call<Page>(
           `/api/platform/market/payments?limit=30${status ? `&status=${status}` : ""}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
         );
+        if (!isCurrent()) return;
+        setFailure(null);
         setPage((current) =>
           cursor && current ? { ...next, payments: [...current.payments, ...next.payments] } : next
         );
       } catch (error) {
-        setFailure((error as Error).message);
+        if (isCurrent()) setFailure(failureText(error));
       }
     },
-    [status]
+    [status, begin]
   );
   useEffect(() => {
     setPage(null);
@@ -60,7 +65,7 @@ export function PlatformMarketPaymentsPanel() {
   }, [load]);
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-payments">
-      <Notice tone="danger">{failure}</Notice>
+      {failure ? <NotRead why={failure} onRetry={() => void load()} /> : null}
       {page?.mode === "fake" ? (
         <p
           className="rounded-2xl bg-codiq-warning-soft px-4 py-3 text-sm font-semibold text-codiq-warning"
@@ -87,7 +92,9 @@ export function PlatformMarketPaymentsPanel() {
           </Button>
         ))}
       </div>
-      {!page ? <LoadingSkeleton /> : !page.payments.length ? (
+      {!page ? (
+        failure ? null : <LoadingSkeleton />
+      ) : !page.payments.length ? (
         <p className="text-sm text-codiq-text-muted">لا مدفوعات هنا.</p>
       ) : (
         <div className="overflow-x-auto rounded-[24px] border border-codiq-border bg-codiq-surface">

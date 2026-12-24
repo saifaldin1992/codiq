@@ -4,27 +4,29 @@
  */
 import { FinancePeriod } from "@/components/FinancePeriod";
 import { useCallback, useEffect, useState } from "react";
-import { Banknote, Scale } from "lucide-react";
+import { Banknote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
-import { Input } from "@/components/ui/input";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { baghdadDayOf as dateOnly, useMonthToDate } from "@/lib/baghdad-time";
 import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
 import { netDue, receivedCard } from "./finance-received";
 import { MerchantPayments } from "@/components/account/MerchantPayments";
+import { ReturnAdjustment } from "@/components/account/ReturnAdjustment";
 import { SettleForm } from "@/components/account/SettleForm";
 import { SettlementRow } from "@/components/account/SettlementRow";
 import { accountText, balanceText, type SettledPeriod } from "@/lib/account";
-import { dashboardApi } from "@/lib/dashboard-api";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
+import { usePlatformMay } from "@/lib/platform-may";
 import type {
   Totals,
   MerchantRow,
   Report,
   SettlementPreview,
 } from "./finance-center-types";
-import { iqd, numberFormat as money } from "@/lib/locale";
+import { iqd, num, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
@@ -83,8 +85,8 @@ export function FinanceCenter() {
     nextCursor: string | null;
   } | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [adjustOrderId, setAdjustOrderId] = useState("");
   const [paymentsOf, setPaymentsOf] = useState<string | null>(null);
+  const canSettle = usePlatformMay()("finance.settle");
 
   const latest = useLatestOnly();
   const load = useCallback(async () => {
@@ -95,7 +97,7 @@ export function FinanceCenter() {
       setReport(result);
       setFailure(null);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+      setFailure(failureText(error));
       setReport(null);
     }
   }, [latest, from, to]);
@@ -142,7 +144,7 @@ export function FinanceCenter() {
       );
       setPreview(result.preview);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+      setFailure(failureText(error));
       setSettleFor(null);
     }
   }
@@ -174,7 +176,7 @@ export function FinanceCenter() {
       setSettleFor(null);
       setPreview(null);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+      setFailure(failureText(error));
     } finally {
       setBusy(false);
     }
@@ -196,28 +198,10 @@ export function FinanceCenter() {
             : result.settlements,
         nextCursor: result.nextCursor,
       }));
+    } catch (error) {
+      setFailure(failureText(error));
     } finally {
       setLoadingMore(false);
-    }
-  }
-
-  async function adjust() {
-    if (!adjustOrderId.trim()) return;
-    setBusy(true);
-    setNotice(null);
-    setFailure(null);
-    try {
-      await api("/api/platform/finance/adjustments", {
-        method: "POST",
-        body: JSON.stringify({ orderId: adjustOrderId.trim(), note: "تسوية إرجاع خارج النافذة" }),
-      });
-      setNotice("سُجّل الإرجاع المتأخر.");
-      setAdjustOrderId("");
-      await load();
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -232,7 +216,11 @@ export function FinanceCenter() {
           </SectionLabel>
         }
       />
-      <Notice tone="danger">{failure}</Notice>
+      {report || !failure ? (
+        <Notice tone="danger">{failure}</Notice>
+      ) : (
+        <NotRead why={failure} onRetry={() => void load()} />
+      )}
       <Notice tone="success" testId="finance-notice">{notice}</Notice>
       {report === null && !failure ? <LoadingLine /> : null}
       {report ? (
@@ -281,7 +269,9 @@ export function FinanceCenter() {
                         tone={merchant.deliveryToSubtotalBps > 10000 ? "danger" : "neutral"}
                         title="نسبة أجور التوصيل إلى المبيعات في هذه الفترة"
                       >
-                        توصيل/مبيعات: {(merchant.deliveryToSubtotalBps / 100).toFixed(1)}%
+                        {accountText("deliveryShare", {
+                          n: num(Math.round(merchant.deliveryToSubtotalBps / 10) / 10),
+                        })}
                       </Badge>
                     )}
                     <Button
@@ -305,6 +295,7 @@ export function FinanceCenter() {
                     >
                       {accountText("payments")}
                     </Button>
+                    {canSettle ? (
                     <Button
                       data-testid={`finance-settle-${merchant.email}`}
                       size="sm"
@@ -314,6 +305,7 @@ export function FinanceCenter() {
                     >
                       تسوية الفترة
                     </Button>
+                    ) : null}
                   </div>
                 </div>
                 {settleFor?.merchantId === merchant.merchantId ? (
@@ -330,7 +322,7 @@ export function FinanceCenter() {
                 {paymentsOf === merchant.merchantId ? (
                   <MerchantPayments
                     merchantId={merchant.merchantId}
-                    balanceIqd={merchant.openingBalanceIqd}
+                    balanceIqd={canSettle ? merchant.openingBalanceIqd : undefined}
                     onChanged={(message) => {
                       setNotice(message);
                       void load();
@@ -361,31 +353,14 @@ export function FinanceCenter() {
         </>
       ) : null}
 
-      <div className="rounded-[24px] border border-codiq-border bg-codiq-surface-sunken p-5">
-        <p className="mb-3 flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
-          <Scale className="h-4 w-4 text-codiq-accent" /> تسوية إرجاع خارج نافذة الـ15
-          يوماً (تسجيل يدوي لا يُعدَّل)
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            data-testid="finance-adjust-order"
-            value={adjustOrderId}
-            onChange={(event) => setAdjustOrderId(event.target.value)}
-            placeholder={accountText("adjustOrder")}
-            className="h-9 flex-1"
-            dir="ltr"
-          />
-          <Button
-            data-testid="finance-adjust-submit"
-            size="sm"
-            disabled={busy || !adjustOrderId.trim()}
-            onClick={() => void adjust()}
-            className="bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
-          >
-            سجّل الإرجاع
-          </Button>
-        </div>
-      </div>
+      {canSettle ? (
+        <ReturnAdjustment
+          onDone={(said) => {
+            setNotice(said);
+            void load();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

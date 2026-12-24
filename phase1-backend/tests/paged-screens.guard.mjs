@@ -36,6 +36,10 @@ const INTENTIONAL_FIRST_PAGE = new Map([
     "«سجل آخر الإشعارات» — the screen promises the latest 25, not the history",
   ],
   [
+    "client/src/components/PlatformMarketWheelPanel.tsx",
+    "one shopper's spins for support: the screen says these are the last fifty",
+  ],
+  [
     "client/src/components/market-content/CollectionsTab.tsx",
     "the product picker shows the top ten matches of what the owner typed",
   ],
@@ -158,7 +162,8 @@ for (const file of files) {
   const source = fs.readFileSync(file, "utf8");
   const relative = path.relative(ROOT, file);
   if (INTENTIONAL_FIRST_PAGE.has(relative)) continue;
-  const follows = ["nextCursor", "@/lib/paged-list", "components/MoreButton"];
+  // `DirectoryRows` draws the «تحميل المزيد» of the list it is given.
+  const follows = ["nextCursor", "@/lib/paged-list", "components/MoreButton", "<DirectoryRows"];
   if (follows.some((mark) => source.includes(mark))) continue;
   for (const called of calledPaths(source)) {
     const parts = called.split("/");

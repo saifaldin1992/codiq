@@ -44,3 +44,9 @@ export const paginationQuerySchema = z.object({
   limit: listLimitSchema,
   cursor: listCursorSchema,
 });
+
+/** ق-498: words typed over a directory; absent, or only spaces, is the whole of it. */
+export const searchWordsSchema = z.string().trim().max(120, "كلمات البحث أطول من ١٢٠ حرفاً.");
+export const directoryQuerySchema = paginationQuerySchema.extend({
+  q: searchWordsSchema.optional(),
+});

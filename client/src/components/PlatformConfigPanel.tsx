@@ -5,12 +5,16 @@
  * permissions. No free key/value: what is not in the registry cannot be typed.
  */
 import { t } from "@/i18n";
-import { useCallback, useEffect, useState } from "react";
+import { askReach } from "@/lib/ask-reach";
+import { useState } from "react";
 import { LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi as api } from "@/lib/dashboard-api";
 import { SelectField, TextField } from "@/components/ui/field";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { NotRead } from "@/components/ui/not-read";
+import { usePanelRead } from "@/hooks/usePanelRead";
+import { num } from "@/lib/locale";
 
 type Setting = {
   code: string;
@@ -34,28 +38,28 @@ const valueText = (setting: Pick<Setting, "type">, value: number | boolean | nul
       ? value
         ? "مسموح"
         : "غير مسموح"
-      : String(value);
+      : num(Number(value));
 
 export function ConfigTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
-  const [settings, setSettings] = useState<Setting[] | null>(null);
+  const read = usePanelRead<Setting[]>("/api/platform/config", "settings");
+  const { view: settings, reload: load } = read;
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    try {
-      setSettings((await api<{ settings: Setting[] }>("/api/platform/config")).settings);
-    } catch (error) {
-      notify(error instanceof Error ? error.message : "تعذر تحميل الحدود.", true);
-    }
-  }, [notify]);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  /** ق-496: a value here is every merchant's: it asks, and says how many it reaches. */
+  const agreed = (setting: Setting, value: number | boolean | null) =>
+    value === null
+      ? askReach(t("reach.configClear", { name: setting.label }), t("reach.configClearYes"))
+      : askReach(
+          t("reach.config", { name: setting.label, value: valueText(setting, value) }),
+          t("reach.configYes")
+        );
 
   async function save(setting: Setting, raw: string | null) {
     setBusy(setting.code);
     try {
       const value = raw === null ? null : setting.type === "boolean" ? raw === "true" : Number(raw);
+      if (!(await agreed(setting, value))) return;
       await api(`/api/platform/config/${encodeURIComponent(setting.code)}`, {
         method: "PUT",
         body: JSON.stringify({ value }),
@@ -83,7 +87,8 @@ export function ConfigTab({ notify }: { notify: (message: string, failed?: boole
         المنصّة ← الباقة ← التاجر ← المتجر ← الزبون. ما تكتبه هنا يغلب كلّ الباقات؛ اتركه فارغاً
         ليبقى كما هو.
       </p>
-      {!settings ? (
+      {read.unread ? <NotRead why={read.unread} onRetry={() => void load()} /> : null}
+      {read.unread ? null : !settings ? (
         <LoadingLine />
       ) : (
         <ul className="divide-y divide-codiq-border rounded-[20px] border border-codiq-border">
@@ -94,15 +99,7 @@ export function ConfigTab({ notify }: { notify: (message: string, failed?: boole
               data-testid={`platform-config-${setting.code}`}
             >
               <div className="min-w-0">
-                <p className="text-sm font-bold text-codiq-text">
-                  {setting.label}{" "}
-                  <span
-                    className="mr-1 text-xs font-semibold text-codiq-text-muted"
-                    dir="ltr"
-                  >
-                    {setting.code}
-                  </span>
-                </p>
+                <p className="text-sm font-bold text-codiq-text">{setting.label}</p>
                 <p className="mt-0.5 text-xs leading-5 text-codiq-text-muted">
                   {setting.description}
                 </p>

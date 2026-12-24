@@ -11,10 +11,11 @@ import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle, ShieldOff } from "lucide-react";
 import { type Override, api, label, stateTone } from "./shared";
-import { SubjectSelect, useServices } from "./subject-picker";
+import { askReach } from "@/lib/ask-reach";
+import { SubjectSelect, subjectName, useServices } from "./subject-picker";
 import { t } from "@/i18n";
 import { fromBaghdadInput } from "@/lib/baghdad-time";
-import { LOCALE } from "@/lib/locale";
+import { dayTime } from "@/lib/locale";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -75,9 +76,23 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
     void load();
   }, [load]);
 
+  /** ق-496: on the whole platform it reaches every merchant, so it asks and says how many. */
+  const agreed = () =>
+    form.scope !== "platform" ||
+    askReach(
+      t("reach.override", {
+        name: subjectName(services, form.subjectCode),
+        state: OVERRIDE_LABELS[form.state as keyof typeof OVERRIDE_LABELS],
+      }),
+      t("reach.overrideYes")
+    );
+  const targeted =
+    form.scope === "platform" || (form.scope === "store" ? form.storeSlug : form.merchantEmail);
+
   async function submit() {
     setSaving(true);
     try {
+      if (!(await agreed())) return;
       const body: Record<string, unknown> = {
         scope: form.scope,
         state: form.state,
@@ -205,7 +220,7 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
         <Button
           type="button"
           size="sm"
-          disabled={saving || !form.subjectCode || form.reason.trim().length < 3}
+          disabled={saving || !targeted || !form.subjectCode || form.reason.trim().length < 3}
           onClick={() => void submit()}
           className="mt-3 bg-codiq-accent hover:bg-codiq-accent-hover"
           data-testid="override-submit"
@@ -248,7 +263,7 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
                         ? `التاجر ${row.merchant?.businessName ?? ""} (${row.merchant?.email ?? ""})`
                         : `المتجر ${row.store?.name ?? ""} (${row.store?.slug ?? ""})`}{" "}
                     · {row.reason}
-                    {row.endsAt ? ` · حتى ${new Date(row.endsAt).toLocaleString(LOCALE)}` : ""}
+                    {row.endsAt ? ` · حتى ${dayTime(row.endsAt)}` : ""}
                   </p>
                 </div>
                 <Button

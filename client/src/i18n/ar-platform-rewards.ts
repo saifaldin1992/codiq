@@ -1,0 +1,22 @@
+/** The platform's market coupons and its prize wheel, on the owner's screens. */
+export const arPlatformRewards = {
+  "platformCoupon.points": "{n} نقطة",
+  "platformCoupon.given": "وُزّع {n}",
+  "platformCoupon.givenOf": "وُزّع {n} من {max}",
+  "platformCoupon.used": "استُخدم {n}",
+  "platformCoupon.stores": "المتاجر",
+  "platformCoupon.saveStores": "حفظ المتاجر",
+  "platformCoupon.pause": "إيقاف",
+  "platformCoupon.resume": "تفعيل",
+  "platformCoupon.where": "أين يعمل",
+  "platformCoupon.everywhere": "كل المتاجر",
+  "platformCoupon.some": "متاجر أختارها",
+  "platformCoupon.storesSaved": "حُفظت متاجر الكوبون {code}.",
+  "wheelQueue.title": "جوائز للإرسال",
+  "wheelQueue.none": "لا جوائز بانتظار الإرسال.",
+  "wheelQueue.delivered": "وصلت",
+  "wheelQueue.cancel": "إلغاء",
+  "wheelQueue.why": "سبب الإلغاء (يراه المتسوق)",
+  "wheelQueue.saidDelivered": "عُلّمت كمستلَمة.",
+  "wheelQueue.saidCancelled": "أُلغيت الجائزة وعادت للمخزون.",
+};

@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BadgeCheck, Check, LoaderCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { LOCALE, numberFormat as number } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -16,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { TextAreaField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { usePlatformMay } from "@/lib/platform-may";
 
 type Evidence = {
   code: string;
@@ -55,6 +57,7 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
   const [state, setState] = useState<Verification | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const isOwner = usePlatformMay()("owner");
   const [failure, setFailure] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -99,14 +102,8 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
     }
   }
 
-  if (failure && !state)
-    return (
-      <Notice tone="danger">{failure}</Notice>
-    );
-  if (!state)
-    return (
-      <LoadingLine />
-    );
+  if (failure && !state) return <NotRead why={failure} onRetry={() => void load()} />;
+  if (!state) return <LoadingLine />;
 
   return (
     <Card as="section" look="lg soft" className="space-y-4">
@@ -175,63 +172,67 @@ export function StoreVerificationPanel({ storeSlug }: { storeSlug: string }) {
           : "لا يستوفي المتجر كل المعايير بعد. تستطيع التوثيق رغم ذلك إن كان لديك سبب خارج الأرقام."}
       </p>
 
-      <label className="block space-y-1">
-        <span className="text-[11px] font-bold text-codiq-text-secondary">
-          ملاحظة (اختيارية، حتى 500 حرف)
-        </span>
-        <TextAreaField
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          maxLength={500}
-          rows={2}
-          placeholder="مثال: زيارة ميدانية وتحقق من السجل التجاري"
-        />
-        {/* Said before he types it, not after: the note travels to the merchant. */}
-        <span className="block text-[11px] text-codiq-text-muted">
-          تظهر هذه الملاحظة للتاجر في سجل متجره. لا تضع فيها ما لا تريده أن يقرأه.
-        </span>
-      </label>
+      {isOwner ? (
+        <>
+          <label className="block space-y-1">
+            <span className="text-[11px] font-bold text-codiq-text-secondary">
+              ملاحظة (اختيارية، حتى 500 حرف)
+            </span>
+            <TextAreaField
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              maxLength={500}
+              rows={2}
+              placeholder="مثال: زيارة ميدانية وتحقق من السجل التجاري"
+            />
+            {/* Said before he types it, not after: the note travels to the merchant. */}
+            <span className="block text-[11px] text-codiq-text-muted">
+              تظهر هذه الملاحظة للتاجر في سجل متجره. لا تضع فيها ما لا تريده أن يقرأه.
+            </span>
+          </label>
 
-      <Notice tone="danger">{failure}</Notice>
+          <Notice tone="danger">{failure}</Notice>
 
-      <div className="flex flex-wrap gap-2">
-        {state.verified ? (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={() => void decide(false)}
-            className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
-          >
-            {busy ? <LoaderCircle className="ml-1 h-4 w-4 animate-spin" /> : null}سحب التوثيق
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            disabled={busy}
-            onClick={() => void decide(true)}
-            className="bg-codiq-accent hover:bg-codiq-accent-hover"
-          >
-            {busy ? (
-              <LoaderCircle className="ml-1 h-4 w-4 animate-spin" />
+          <div className="flex flex-wrap gap-2">
+            {state.verified ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void decide(false)}
+                className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
+              >
+                {busy ? <LoaderCircle className="ml-1 h-4 w-4 animate-spin" /> : null}سحب التوثيق
+              </Button>
             ) : (
-              <BadgeCheck className="ml-1 h-4 w-4" />
+              <Button
+                type="button"
+                disabled={busy}
+                onClick={() => void decide(true)}
+                className="bg-codiq-accent hover:bg-codiq-accent-hover"
+              >
+                {busy ? (
+                  <LoaderCircle className="ml-1 h-4 w-4 animate-spin" />
+                ) : (
+                  <BadgeCheck className="ml-1 h-4 w-4" />
+                )}
+                منح التوثيق
+              </Button>
             )}
-            منح التوثيق
-          </Button>
-        )}
-        {state.verified ? (
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => void decide(true)}
-            className="text-codiq-text-secondary"
-          >
-            تحديث الملاحظة
-          </Button>
-        ) : null}
-      </div>
+            {state.verified ? (
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={busy}
+                onClick={() => void decide(true)}
+                className="text-codiq-text-secondary"
+              >
+                تحديث الملاحظة
+              </Button>
+            ) : null}
+          </div>
+        </>
+      ) : null}
     </Card>
   );
 }

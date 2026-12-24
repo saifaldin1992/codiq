@@ -12,9 +12,14 @@ import {
   encodeListCursor,
 } from "../list-page.js";
 import { prisma } from "../../db/prisma.js";
+import { searchedIds } from "../platform-search.js";
 import type { PlatformActor } from "../../auth/platform-permissions.js";
 import { HttpError } from "../../auth/auth.errors.js";
-import { recordPlatformAuditEvent, platformActorLabelFor } from "../platform-audit.service.js";
+import {
+  planFacts,
+  platformActorLabelFor,
+  recordPlatformAuditEvent,
+} from "../platform-audit.service.js";
 import { subscriptionSummary, merchantEntitlementsView } from "./subscribe.js";
 import { activePlanForMerchant } from "./plans.js";
 import { billingSummary } from "./billing.js";
@@ -26,40 +31,45 @@ const MERCHANTS_KIND = "platform.merchants";
 
 const UPGRADE_REQUESTS_KIND = "platform.upgrade-requests";
 
+const DIRECTORY_ROW = {
+  id: true,
+  email: true,
+  businessName: true,
+  isActive: true,
+  approvalStatus: true,
+  createdAt: true,
+  // ق-167: written by every creation path, read by nothing until now.
+  ownerName: true,
+  phoneNormalized: true,
+  subscriptions: {
+    where: { status: "active" },
+    orderBy: { startedAt: "desc" },
+    take: 1,
+    select: {
+      id: true,
+      plan: { select: { code: true, name: true } },
+      startedAt: true,
+      endsAt: true,
+      paidThrough: true,
+    },
+  },
+  _count: { select: { stores: true } },
+} satisfies Prisma.MerchantSelect;
+
 /**
  * D-74: this took NO ARGUMENTS and returned every merchant on the platform, so
  * the owner's directory grew one row per signup forever and the query had no
  * ceiling at all. Newest first now, which is also the order the directory is
  * read in — the newest merchant is the one being looked for.
  */
-export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unknown) {
+export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unknown, words = "") {
   const limit = parseListLimit(rawLimit);
   const cursor = await readListCursor(MERCHANTS_KIND, rawCursor);
   const rows = await prisma.merchant.findMany({
-    where: { ...keysetWhere("createdAt", "desc", cursor) },
-    select: {
-      id: true,
-      email: true,
-      businessName: true,
-      isActive: true,
-      createdAt: true,
-      // ق-167: written by every creation path, read by nothing until now.
-      ownerName: true,
-      phoneNormalized: true,
-      subscriptions: {
-        where: { status: "active" },
-        orderBy: { startedAt: "desc" },
-        take: 1,
-        select: {
-          id: true,
-          plan: { select: { code: true, name: true } },
-          startedAt: true,
-          endsAt: true,
-          paidThrough: true,
-        },
-      },
-      _count: { select: { stores: true } },
-    },
+    where: words
+      ? { id: { in: await searchedIds("merchants", words, cursor, limit + 1) } }
+      : keysetWhere("createdAt", "desc", cursor),
+    select: DIRECTORY_ROW,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit + 1,
   });
@@ -77,6 +87,8 @@ export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unk
     ownerName: merchant.ownerName,
     phone: merchant.phoneNormalized,
     isActive: merchant.isActive,
+    // ق-498: a request not decided yet, or refused, is not a stopped merchant.
+    approvalStatus: merchant.approvalStatus,
     storeCount: merchant._count.stores,
     plan: merchant.subscriptions[0]?.plan ?? null,
     subscribedAt: merchant.subscriptions[0]?.startedAt ?? null,
@@ -144,7 +156,7 @@ export async function assignMerchantSubscription(
         actor,
         metadata: {
           merchantId,
-          planCode: body.planCode,
+          ...planFacts({ code: body.planCode, name: plan.name }),
           paymentReceived: body.paymentReceived === true,
         },
       });
@@ -269,6 +281,21 @@ async function applyApprovedPlan(
   await replaceActiveSubscription(tx, merchantId, planId, change);
 }
 
+/** Claimed in one conditional write: of two decisions at the same moment, the second is told so. */
+async function claimUpgradeRequest(
+  tx: Prisma.TransactionClient,
+  requestId: string,
+  status: "approved" | "rejected"
+) {
+  // An approval and a rejection at the same moment both passed the «pending» read before it, and
+  // the request could end «rejected» over a changed subscription (review batch 4, ت-٣).
+  const claimed = await tx.planUpgradeRequest.updateMany({
+    where: { id: requestId, status: "pending" },
+    data: { status },
+  });
+  if (claimed.count !== 1) throw new HttpError(409, "ALREADY_DECIDED", "هذا الطلب محسوم بالفعل.");
+}
+
 export async function decideUpgradeRequest(
   requestId: string,
   actor: PlatformActor,
@@ -282,21 +309,14 @@ export async function decideUpgradeRequest(
       status: true,
       merchantId: true,
       merchant: { select: { businessName: true, email: true } },
-      requestedPlan: { select: { id: true, isActive: true, code: true } },
+      requestedPlan: { select: { id: true, isActive: true, code: true, name: true } },
     },
   });
   if (!request) throw new HttpError(404, "RESOURCE_NOT_FOUND", "طلب الترقية غير موجود.");
   if (request.status !== "pending")
     throw new HttpError(409, "ALREADY_DECIDED", "هذا الطلب محسوم بالفعل.");
   return prisma.$transaction(async (tx) => {
-    // Claimed first, in one conditional write: an approval and a rejection at the same moment
-    // both passed the «pending» read above, and the request could end «rejected» over a changed
-    // subscription (review batch 4, ت-٣). The loser is told it is already decided.
-    const claimed = await tx.planUpgradeRequest.updateMany({
-      where: { id: requestId, status: "pending" },
-      data: { status: action === "approve" ? "approved" : "rejected" },
-    });
-    if (claimed.count !== 1) throw new HttpError(409, "ALREADY_DECIDED", "هذا الطلب محسوم بالفعل.");
+    await claimUpgradeRequest(tx, requestId, action === "approve" ? "approved" : "rejected");
     if (action === "approve")
       await applyApprovedPlan(tx, request.merchantId, request.requestedPlan.id, {
         ...changeAnswer(options),
@@ -320,7 +340,7 @@ export async function decideUpgradeRequest(
       entityLabel: request.merchant.businessName || request.merchant.email,
       action: "upgrade_request_decided",
       actor,
-      metadata: { decision: action, planCode: request.requestedPlan.code },
+      metadata: { decision: action, ...planFacts(request.requestedPlan) },
     });
     return decided;
   });

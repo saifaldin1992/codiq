@@ -11,8 +11,9 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { LegalText } from "@/components/legal/LegalText";
 import { LEGAL_PAGES, legalPath, type LegalDocument, type LegalKind } from "@/lib/legal-pages";
 import { askConfirm } from "@/components/ui/confirm-dialog";
-import { LOCALE } from "@/lib/locale";
+import { LOCALE, num } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { TextAreaField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -92,7 +93,7 @@ export function PlatformLegalPanel() {
           setKind(next);
         }}
       />
-      <Notice tone="danger">{error}</Notice>
+      {error ? <NotRead why={error} onRetry={() => void load()} /> : null}
       {!docs ? (
         error ? null : (
           <LoadingSkeleton />
@@ -137,7 +138,7 @@ function usePublish(kind: LegalKind, onPublished: () => Promise<void>) {
         body: JSON.stringify({ title, body }),
       });
       setPublished(saved);
-      setNotice({ ok: true, text: `نُشرت النسخة ${saved.version}.` });
+      setNotice({ ok: true, text: `نُشرت النسخة ${num(saved.version)}.` });
       await onPublished();
     } catch (caught) {
       setNotice({ ok: false, text: (caught as Error).message });
@@ -213,7 +214,7 @@ function VersionList({ slug, versions }: { slug: string; versions: Version[] }) 
                 rel="noreferrer"
                 className="font-bold text-codiq-accent"
               >
-                النسخة {row.version}
+                النسخة {num(row.version)}
               </a>
               <p className="mt-0.5">{dateText(row.publishedAt)}</p>
               <p>{row.authorLabel}</p>
@@ -235,7 +236,7 @@ function EditorStatus({ current, slug }: { current: LegalDocument; slug: Slug })
       <span>
         {current.isDefault
           ? "يُعرض الآن النص المبدئي — لم تُنشر أي نسخة بعد."
-          : `المنشور الآن: النسخة ${current.version}`}
+          : `المنشور الآن: النسخة ${num(current.version)}`}
       </span>
       <a
         href={legalPath(slug)}
@@ -295,7 +296,7 @@ function BodyField(props: { body: string; preview: boolean; onChange: (body: str
       )}
       <p className="text-xs leading-6 text-codiq-text-muted">
         سطر يبدأ بـ «## » عنوان قسم، و«- » بند في قائمة، والنص بين ** ** يظهر عريضاً.
-        {unfilled ? ` بقي ${unfilled} موضعاً بين [ ] لم يُملأ.` : ""}
+        {unfilled ? ` بقي ${num(unfilled)} موضعاً بين [ ] لم يُملأ.` : ""}
       </p>
     </>
   );

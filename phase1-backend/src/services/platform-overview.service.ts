@@ -23,11 +23,8 @@
  */
 import { baghdadDay, baghdadDayBounds } from "./store-traffic.service.js";
 import { prisma } from "../db/prisma.js";
-import { dbForPlatformDesk } from "../db/tenant-router.js";
 
 interface PlatformOverview {
-  /** Rows that are waiting on a decision by the owner, each with somewhere to go. */
-  awaiting: { key: string; count: number; href: string }[];
   scale: { merchants: number; activeMerchants: number; stores: number; activeStores: number };
   commerce: {
     period: { from: Date; to: Date };
@@ -58,50 +55,20 @@ export async function platformOverview(
   // Review batch 4 (owner decision): «today» is Baghdad's day, as on every merchant screen.
   const todayStart = baghdadDayBounds(baghdadDay(now)).from;
 
-  const [
-    pendingRegistrations,
-    pendingUpgrades,
-    pendingIdentities,
-    merchants,
-    activeMerchants,
-    stores,
-    activeStores,
-    ordersToday,
-    current,
-    previous,
-  ] = await Promise.all([
-    prisma.merchant.count({ where: { approvalStatus: "pending" } }),
-    prisma.planUpgradeRequest.count({ where: { status: "pending" } }),
-    dbForPlatformDesk().storeIdentityRequest.count({ where: { status: "pending" } }),
-    prisma.merchant.count(),
-    prisma.merchant.count({ where: { isActive: true, approvalStatus: "approved" } }),
-    prisma.store.count(),
-    prisma.store.count({ where: { isActive: true } }),
-    prisma.storeOrder.count({
-      where: { createdAt: { gte: todayStart }, status: { notIn: NON_CONSUMING } },
-    }),
-    signedLedgerTotals({ gte: from, lte: to }),
-    signedLedgerTotals({ gte: previousFrom, lt: previousTo }),
-  ]);
+  const [merchants, activeMerchants, stores, activeStores, ordersToday, current, previous] =
+    await Promise.all([
+      prisma.merchant.count(),
+      prisma.merchant.count({ where: { isActive: true, approvalStatus: "approved" } }),
+      prisma.store.count(),
+      prisma.store.count({ where: { isActive: true } }),
+      prisma.storeOrder.count({
+        where: { createdAt: { gte: todayStart }, status: { notIn: NON_CONSUMING } },
+      }),
+      signedLedgerTotals({ gte: from, lte: to }),
+      signedLedgerTotals({ gte: previousFrom, lt: previousTo }),
+    ]);
 
   return {
-    awaiting: [
-      {
-        key: "registration_requests",
-        count: pendingRegistrations,
-        href: "/platform/dashboard/merchants/registration-requests",
-      },
-      {
-        key: "upgrade_requests",
-        count: pendingUpgrades,
-        href: "/platform/dashboard/upgrade-requests",
-      },
-      {
-        key: "identity_requests",
-        count: pendingIdentities,
-        href: "/platform/dashboard/identity",
-      },
-    ],
     scale: { merchants, activeMerchants, stores, activeStores },
     commerce: {
       period: { from, to },

@@ -31,6 +31,7 @@
  *     rejected a 600-character note would refuse what the platform accepts today.
  */
 import { z } from "zod";
+import { paginationQuerySchema, searchWordsSchema } from "./list.schema.js";
 import { ACCOUNT_PAYMENT_METHODS } from "../../services/finance/payment-methods.js";
 import {
   PLAN_CODE_PATTERN,
@@ -241,7 +242,8 @@ export const settlementPreviewQuerySchema = z.object({
  * The manual reversal of a late return — real money, so the id is asserted before anything is read.
  */
 export const createReturnAdjustmentSchema = z.object({
-  orderId: z.string("orderId مطلوب."),
+  storeSlug: z.string("اختر المتجر.").trim().min(1, "اختر المتجر.").max(120),
+  orderNumber: z.string("اكتب رقم الطلب.").trim().min(1, "اكتب رقم الطلب.").max(120),
   note: z.unknown().optional(),
 });
 
@@ -250,8 +252,15 @@ export const setRegistrationModeSchema = z.object({
   mode: z.enum(["auto", "manual"], { error: "mode يجب أن يكون auto أو manual." }),
 });
 
+/** ق-497: the queue, or — asked for by name — the refused ones, to take a refusal back. */
+export const registrationQuerySchema = paginationQuerySchema.extend({
+  status: z.enum(["pending", "rejected"]).default("pending"),
+});
+
 export const decideMerchantApprovalSchema = z.object({
-  action: z.enum(["approve", "reject"], { error: "action يجب أن يكون approve أو reject." }),
+  action: z.enum(["approve", "reject", "reopen"], {
+    error: "action يجب أن يكون approve أو reject أو reopen.",
+  }),
 });
 
 /**
@@ -286,4 +295,16 @@ export const updatePlatformContactSchema = z.object({
   email: z.string("بريد التواصل مطلوب."),
   phone: z.string("رقم التواصل مطلوب."),
   whatsapp: z.string("رقم واتساب يجب أن يكون نصاً.").nullable().optional(),
+});
+
+/** ق-496: the audience an act is about to reach. */
+export const platformReachQuerySchema = z.object({
+  plan: z.string().trim().max(60).optional(),
+  governorate: z.string().trim().max(60).optional(),
+});
+
+/** ق-498: whom an act is for, found by name. */
+export const platformTargetsQuerySchema = z.object({
+  kind: z.enum(["merchant", "store"]),
+  q: searchWordsSchema.min(1, "اكتب اسم المتجر أو التاجر."),
 });

@@ -4,7 +4,7 @@
  * person the server does not open it to (403) there is nothing to say: the panel is not his.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useLatestOnly } from "@/hooks/useLatestRequest";
+import { useLatestRequest } from "@/hooks/useLatestRequest";
 import { dashboardApi, DashboardApiError, failureText } from "@/lib/dashboard-api";
 
 const notHis = (error: unknown) => error instanceof DashboardApiError && error.status === 403;
@@ -14,19 +14,23 @@ export function usePanelRead<View>(url: string, key?: string) {
   const [view, setView] = useState<View | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const shown = useRef<string | null>(null);
-  const latest = useLatestOnly();
+  const begin = useLatestRequest();
   const reload = useCallback(async () => {
+    // Whoever awaits this is always answered, also when a newer reading took its place.
+    const isCurrent = begin();
     try {
-      const answer = await latest(dashboardApi<Record<string, View>>(url));
+      const answer = await dashboardApi<Record<string, View>>(url);
+      if (!isCurrent()) return;
       shown.current = url;
       setView(key ? answer[key] : (answer as View));
       setFailure(null);
     } catch (error) {
+      if (!isCurrent()) return;
       // Read again after an act, what is on the screen stays; of another address, it goes.
       if (shown.current !== url) setView(null);
       setFailure(notHis(error) ? null : failureText(error));
     }
-  }, [url, key, latest]);
+  }, [url, key, begin]);
   useEffect(() => {
     void reload();
   }, [reload]);

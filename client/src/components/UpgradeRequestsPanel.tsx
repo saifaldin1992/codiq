@@ -8,14 +8,15 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowUpCircle, Check, X } from "lucide-react";
 import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
-import { dashboardApi as api } from "@/lib/dashboard-api";
+import { dashboardApi as api, failureText } from "@/lib/dashboard-api";
 import type { PaymentMethod } from "@/lib/account";
 import { confirmPlanChange } from "@/lib/plan-change";
 import { accountText } from "@/lib/account";
 import { PaymentReceivedToggle } from "@/components/SubscriptionBilling";
-import { dateTimeFormat as dateFormat, iqd } from "@/lib/locale";
+import { dayTime, iqd, num } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
@@ -93,8 +94,8 @@ function RequestCard({
       ) : null}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[11px] text-codiq-text-muted">
-          أُرسل: {dateFormat.format(new Date(request.createdAt))}
-          {request.decidedAt ? ` · حُسم: ${dateFormat.format(new Date(request.decidedAt))}` : ""}
+          أُرسل: {dayTime(request.createdAt)}
+          {request.decidedAt ? ` · حُسم: ${dayTime(request.decidedAt)}` : ""}
         </p>
         {request.status === "pending" ? (
           <div className="flex items-center gap-2">
@@ -157,7 +158,7 @@ export function UpgradeRequestsPanel() {
       setPendingCount(result.pendingCount);
       setFailure(null);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+      setFailure(failureText(error));
       if (!cursor) setRequests(null);
     } finally {
       setLoadingMore(false);
@@ -197,7 +198,7 @@ export function UpgradeRequestsPanel() {
       );
       await load();
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+      setFailure(failureText(error));
     } finally {
       setBusy(false);
     }
@@ -214,9 +215,13 @@ export function UpgradeRequestsPanel() {
         </SectionLabel>
         <RefreshButton onClick={() => void load()} />
       </div>
-      <Notice tone="danger" testId="upgrade-requests-error">
+      {requests || !failure ? (
+        <Notice tone="danger" testId="upgrade-requests-error">
           {failure}
         </Notice>
+      ) : (
+        <NotRead why={failure} onRetry={() => void load()} testId="upgrade-requests-error" />
+      )}
       <Notice tone="success" testId="upgrade-requests-notice">
           {notice}
         </Notice>
@@ -230,7 +235,7 @@ export function UpgradeRequestsPanel() {
       ) : null}
       {requests !== null && pendingCount > pending.length ? (
         <p className="text-xs font-semibold text-[color:var(--codiq-text-muted)]">
-          {pendingCount} طلباً قيد المراجعة — بعضها خارج الصفحة المعروضة.
+          {num(pendingCount)} طلباً قيد المراجعة — بعضها خارج الصفحة المعروضة.
         </p>
       ) : null}
       <div className="space-y-2">

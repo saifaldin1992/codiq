@@ -15,6 +15,7 @@
 - `GET /market/wheel/wins`
 - `POST /market/wheel/wins/:winId/claim`
 - `PUT /platform/market/wheel-prizes/:prizeId`
+- `GET /platform/market/wheel-wins`
 - `POST /platform/market/wheel-wins/:winId/status`
 - `GET /platform/market/wheel/support`
 - `GET /platform/market/wheels`
@@ -22,7 +23,6 @@
 - `PUT /platform/market/wheels/:wheelId`
 - `POST /platform/market/wheels/:wheelId/prizes`
 - `GET /platform/market/wheels/:wheelId/report`
-- `GET /platform/market/wheels/:wheelId/wins`
 
 ## الجداول (9)
 

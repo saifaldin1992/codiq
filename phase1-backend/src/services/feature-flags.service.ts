@@ -129,6 +129,15 @@ export async function upsertFeatureFlag(
   });
 }
 
+async function flagNamed(tx: Prisma.TransactionClient, code: string) {
+  const flag = await tx.featureFlag.findUnique({
+    where: { code },
+    select: { id: true, description: true },
+  });
+  if (!flag) throw new HttpError(404, "FLAG_NOT_FOUND", "العلم المطلوب غير موجود.");
+  return flag;
+}
+
 /** ق-467: the rule this target already has leaves; what it said goes to the platform's log. */
 async function takePlaceOf(
   tx: Prisma.TransactionClient,
@@ -185,8 +194,7 @@ export async function addFeatureFlagRule(
   if (scope === "store" && !input.storeId)
     throw new HttpError(422, "INVALID_FLAG_RULE", "قاعدة المتجر تحتاج المتجر.");
   return prisma.$transaction(async (tx) => {
-    const flag = await tx.featureFlag.findUnique({ where: { code }, select: { id: true } });
-    if (!flag) throw new HttpError(404, "FLAG_NOT_FOUND", "العلم المطلوب غير موجود.");
+    const flag = await flagNamed(tx, code);
     const target = {
       planId: scope === "plan" ? input.planId! : null,
       merchantId: scope === "merchant" || scope === "beta" ? input.merchantId! : null,
@@ -204,6 +212,7 @@ export async function addFeatureFlagRule(
       action: "feature_flag_changed",
       actor,
       metadata: {
+        description: flag.description,
         rule: rule.id,
         replaced,
         scope,
@@ -221,8 +230,7 @@ export async function addFeatureFlagRule(
 
 export async function removeFeatureFlagRule(actor: PlatformActor, code: string, ruleId: string) {
   return prisma.$transaction(async (tx) => {
-    const flag = await tx.featureFlag.findUnique({ where: { code }, select: { id: true } });
-    if (!flag) throw new HttpError(404, "FLAG_NOT_FOUND", "العلم المطلوب غير موجود.");
+    const flag = await flagNamed(tx, code);
     const deleted = await tx.featureFlagRule.deleteMany({ where: { id: ruleId, flagId: flag.id } });
     if (deleted.count === 0)
       throw new HttpError(404, "FLAG_RULE_NOT_FOUND", "القاعدة المطلوبة غير موجودة.");
@@ -232,7 +240,7 @@ export async function removeFeatureFlagRule(actor: PlatformActor, code: string, 
       entityLabel: code,
       action: "feature_flag_changed",
       actor,
-      metadata: { removedRule: ruleId },
+      metadata: { description: flag.description, removedRule: ruleId },
     });
     const fresh = await tx.featureFlag.findUniqueOrThrow({ where: { code }, select: flagSelect });
     return flagView(fresh);

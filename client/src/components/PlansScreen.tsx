@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PlansManager } from "@/components/PlansManager";
 import { AnnualMonthsCard } from "@/components/AnnualMonthsCard";
+import { askReach } from "@/lib/ask-reach";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { bpsAsPercent, percentToBps } from "@/lib/percent";
 import { notifyDone } from "@/lib/notify";
 import { t } from "@/i18n";
 import { Notice } from "@/components/ui/notice";
@@ -17,14 +19,6 @@ import { Card } from "@/components/ui/card";
 const WIDE = "max-w-[1030px]";
 
 const URL = "/api/platform/market/commission";
-
-/** «2.5» → 250 basis points; anything outside 0–30% or finer than 0.01% is refused. */
-function percentToBps(text: string): number | null {
-  const value = Number(text.trim().replace(",", "."));
-  if (!text.trim() || !Number.isFinite(value) || value < 0 || value > 30) return null;
-  const bps = Math.round(value * 100);
-  return Math.abs(bps - value * 100) < 1e-6 ? bps : null;
-}
 
 function CommissionForm({
   percent,
@@ -78,7 +72,7 @@ function MarketCommissionCard() {
 
   useEffect(() => {
     dashboardApi<{ commissionBps: number }>(URL)
-      .then((result) => setPercent(String(result.commissionBps / 100)))
+      .then((result) => setPercent(bpsAsPercent(result.commissionBps)))
       .catch(() => setFailure(t("marketCommission.loadFailed")));
   }, []);
 
@@ -87,6 +81,9 @@ function MarketCommissionCard() {
     if (commissionBps === null) return setFailure(t("marketCommission.invalid"));
     setBusy(true);
     try {
+      // ق-496: the rate of every store in the market.
+      const question = t("reach.commission", { percent: commissionBps / 100 });
+      if (!(await askReach(question, t("reach.commissionYes")))) return;
       const result = await dashboardApi<{ commissionBps: number }>(URL, {
         method: "PUT",
         body: JSON.stringify({ commissionBps }),

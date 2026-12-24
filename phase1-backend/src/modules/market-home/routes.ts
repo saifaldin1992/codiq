@@ -33,35 +33,33 @@ import {
 import {
   createBanner,
   createCategory,
-  createCollection,
-  createMall,
   deleteBanner,
-  deleteCollection,
-  deleteMall,
   listBanners,
   listCategoriesForOwner,
-  listCollections,
   listHomeSections,
-  listMalls,
   replaceHomeSections,
   setBannerImage,
-  setCollectionItems,
-  setMallStores,
   updateBanner,
   updateCategory,
+} from "./content.service.js";
+import {
+  createCollection,
+  createMall,
+  deleteCollection,
+  deleteMall,
+  listCollections,
+  listMalls,
   updateCollection,
   updateMall,
-} from "./content.service.js";
+} from "./lists.service.js";
 import {
   bannerEventSchema,
   bannerSchema,
   categoryCreateSchema,
   categoryUpdateSchema,
-  collectionItemsSchema,
   collectionSchema,
   homeSectionsSchema,
   mallSchema,
-  mallStoresSchema,
 } from "./schema.js";
 
 const SHORT_PUBLIC_CACHE = "public, max-age=60, stale-while-revalidate=300";
@@ -226,21 +224,6 @@ export function registerMarketHomeRoutes(app: Express) {
       response.status(200).json(await deleteCollection(request.params.collectionId));
     })
   );
-  app.put(
-    "/platform/market/collections/:collectionId/items",
-    asyncRoute(async (request, response) => {
-      requireTrustedWriteOrigin(request);
-      await owner(request);
-      response
-        .status(200)
-        .json(
-          await setCollectionItems(
-            request.params.collectionId,
-            parseOrThrow(collectionItemsSchema, request.body ?? {}).productIds
-          )
-        );
-    })
-  );
 
   app.get(
     "/platform/market/malls",
@@ -275,21 +258,6 @@ export function registerMarketHomeRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       await owner(request);
       response.status(200).json(await deleteMall(request.params.mallId));
-    })
-  );
-  app.put(
-    "/platform/market/malls/:mallId/stores",
-    asyncRoute(async (request, response) => {
-      requireTrustedWriteOrigin(request);
-      await owner(request);
-      response
-        .status(200)
-        .json(
-          await setMallStores(
-            request.params.mallId,
-            parseOrThrow(mallStoresSchema, request.body ?? {}).storeSlugs
-          )
-        );
     })
   );
 

@@ -2,17 +2,26 @@
  * ق-288: per plan, how many of an annual subscription's twelve months are free.
  * Editing it changes the price of future annual payments only — no new plan version.
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CalendarRange } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { dashboardApi } from "@/lib/dashboard-api";
+import { usePanelRead } from "@/hooks/usePanelRead";
+import { askReach } from "@/lib/ask-reach";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
+import { wholeNumber } from "@/lib/whole-number";
 import { t } from "@/i18n";
-import { Notice } from "@/components/ui/notice";
+import { NotRead } from "@/components/ui/not-read";
 import { Card } from "@/components/ui/card";
 
-type PlanRow = { id: string; name: string; annualMonthsFree: number; isActive: boolean };
+type PlanRow = {
+  id: string;
+  code: string;
+  name: string;
+  annualMonthsFree: number;
+  isActive: boolean;
+};
 
 function MonthsRow({ plan }: { plan: PlanRow }) {
   const [months, setMonths] = useState(String(plan.annualMonthsFree));
@@ -20,12 +29,14 @@ function MonthsRow({ plan }: { plan: PlanRow }) {
   const [busy, setBusy] = useState(false);
 
   async function save() {
-    const value = Number(months.trim());
-    if (!months.trim() || !Number.isInteger(value) || value < 0 || value > 11) {
+    const value = wholeNumber(months);
+    if (value === null || value > 11) {
       return setFailure(t("annualMonths.invalid"));
     }
     setBusy(true);
     try {
+      const ask = t("reach.annual", { plan: plan.name, n: value });
+      if (!(await askReach(ask, t("reach.annualYes"), { plan: plan.code }))) return;
       await dashboardApi(`/api/platform/plans/${plan.id}`, {
         method: "PATCH",
         body: JSON.stringify({ annualMonthsFree: value }),
@@ -33,7 +44,7 @@ function MonthsRow({ plan }: { plan: PlanRow }) {
       setFailure(null);
       notifyDone(t("annualMonths.saved", { plan: plan.name, months: value }));
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : t("annualMonths.invalid"));
+      setFailure(failureText(error));
     } finally {
       setBusy(false);
     }
@@ -62,14 +73,8 @@ function MonthsRow({ plan }: { plan: PlanRow }) {
 }
 
 export function AnnualMonthsCard() {
-  const [plans, setPlans] = useState<PlanRow[] | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-
-  useEffect(() => {
-    dashboardApi<{ plans: PlanRow[] }>("/api/platform/plans")
-      .then((result) => setPlans(result.plans.filter((plan) => plan.isActive)))
-      .catch(() => setFailure(t("annualMonths.loadFailed")));
-  }, []);
+  const read = usePanelRead<PlanRow[]>("/api/platform/plans", "plans");
+  const plans = (read.view ?? []).filter((plan) => plan.isActive);
 
   return (
     <Card as="section" look="lg soft" data-testid="annual-months-card" className="max-w-[1030px]">
@@ -77,9 +82,9 @@ export function AnnualMonthsCard() {
         <CalendarRange className="h-4 w-4 text-codiq-accent" /> {t("annualMonths.title")}
       </h3>
       <p className="mt-1 text-xs leading-6 text-codiq-text-secondary">{t("annualMonths.hint")}</p>
-      <Notice tone="danger" size="sm" className="mt-2">{failure}</Notice>
+      {read.unread ? <NotRead why={read.unread} onRetry={() => void read.reload()} /> : null}
       <ul className="mt-3 space-y-2">
-        {(plans ?? []).map((plan) => (
+        {plans.map((plan) => (
           <MonthsRow key={plan.id} plan={plan} />
         ))}
       </ul>

@@ -1,5 +1,5 @@
 /** «محتوى السوق» — scheduled banners, with their views and taps. */
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { ImagePlus } from "lucide-react";
 import { SaveRow } from "@/components/platform-market-content-parts";
 import { DateField } from "@/components/ui/date-field";
@@ -8,6 +8,9 @@ import { Card } from "@/components/ui/card";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { SelectField, TextField } from "@/components/ui/field";
 import { DeleteButton } from "@/components/ui/icon-button";
+import { NotRead } from "@/components/ui/not-read";
+import { useAct } from "@/hooks/useAct";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { t } from "@/i18n";
 import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time";
 import { dashboardCall as call } from "@/lib/dashboard-api";
@@ -47,19 +50,10 @@ const EMPTY_BANNER = {
 };
 
 export function BannersTab({ report }: { report: Report }) {
-  const [rows, setRows] = useState<Banner[] | null>(null);
+  const read = usePanelRead<Banner[]>("/api/platform/market/banners", "banners");
+  const { view: rows, reload: load } = read;
+  const { busy, act } = useAct(report.fail);
   const [draft, setDraft] = useState<typeof EMPTY_BANNER & { id?: string }>(EMPTY_BANNER);
-  const load = useCallback(
-    () =>
-      call<{ banners: Banner[] }>("/api/platform/market/banners")
-        .then((body) => setRows(body.banners))
-        .catch((error: Error) => report.fail(error.message)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  );
-  useEffect(() => {
-    void load();
-  }, [load]);
   const save = async () => {
     const body = JSON.stringify({
       placement: draft.placement,
@@ -73,7 +67,7 @@ export function BannersTab({ report }: { report: Report }) {
       isActive: draft.isActive,
       isAd: draft.isAd,
     });
-    try {
+    await act(async () => {
       await call(
         draft.id ? `/api/platform/market/banners/${draft.id}` : "/api/platform/market/banners",
         { method: draft.id ? "PUT" : "POST", body }
@@ -81,31 +75,25 @@ export function BannersTab({ report }: { report: Report }) {
       report.ok(draft.id ? "حُدّث البنر." : "أُضيف البنر.");
       setDraft(EMPTY_BANNER);
       await load();
-    } catch (error) {
-      report.fail((error as Error).message);
-    }
+    });
   };
   const upload = async (id: string, file: File | undefined) => {
     if (!file) return;
     const form = new FormData();
     form.append("image", file);
-    try {
+    await act(async () => {
       await call(`/api/platform/market/banners/${id}/image`, { method: "POST", body: form });
       report.ok("رُفعت الصورة.");
       await load();
-    } catch (error) {
-      report.fail((error as Error).message);
-    }
+    });
   };
   const remove = async (id: string) => {
     if (!(await askDelete("حذف البنر نهائياً؟"))) return;
-    try {
+    await act(async () => {
       await call(`/api/platform/market/banners/${id}`, { method: "DELETE" });
       report.ok("حُذف البنر.");
       await load();
-    } catch (error) {
-      report.fail((error as Error).message);
-    }
+    });
   };
   return (
     <div className="space-y-4" data-testid="market-content-banners">
@@ -194,13 +182,14 @@ export function BannersTab({ report }: { report: Report }) {
         </div>
         <SaveRow
           editing={Boolean(draft.id)}
-          disabled={!draft.title.trim()}
+          disabled={busy || !draft.title.trim()}
           onSave={() => void save()}
           onCancel={() => setDraft(EMPTY_BANNER)}
           label={draft.id ? "حفظ" : "إضافة"}
           testId="banner-save"
         />
       </Card>
+      {read.unread ? <NotRead why={read.unread} onRetry={() => void load()} /> : null}
       <ul className="space-y-2">
         {rows?.map((row) => (
           <Card
@@ -239,8 +228,8 @@ export function BannersTab({ report }: { report: Report }) {
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
-                className="hidden"
                 onChange={(event) => void upload(row.id, event.target.files?.[0])}
+                className="sr-only"
               />
             </label>
             <Button

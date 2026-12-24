@@ -3,8 +3,8 @@
  *
  *   anyone   /market/wheel · /market/wheel/board
  *   shopper  /market/wheel/spin · /market/wheel/wins(/:winId/claim) · /market/wheel/spins
- *   owner    /platform/market/wheels(/:wheelId(/prizes|/report|/wins)) · /platform/market/wheel-prizes/:prizeId
- *            /platform/market/wheel-wins/:winId/status · /platform/market/wheel/support   (the owner alone)
+ *   owner    /platform/market/wheels(/:wheelId(/prizes|/report)) · /platform/market/wheel-prizes/:prizeId
+ *            /platform/market/wheel-wins(/:winId/status) · /platform/market/wheel/support   (the owner alone)
  */
 import type { Express } from "express";
 import { asyncRoute, requirePlatformOwner, requireTrustedWriteOrigin } from "../../http/shared.js";
@@ -181,13 +181,11 @@ export function registerMarketWheelRoutes(app: Express) {
     })
   );
   app.get(
-    "/platform/market/wheels/:wheelId/wins",
+    "/platform/market/wheel-wins",
     asyncRoute(async (request, response) => {
       await requirePlatformOwner(request);
       const query = parseOrThrow(queueQuerySchema, request.query ?? {});
-      response
-        .status(200)
-        .json(await winsQueue(request.params.wheelId, query.status, query.cursor, query.limit));
+      response.status(200).json(await winsQueue(query.status, query.cursor, query.limit));
     })
   );
   app.post(

@@ -335,9 +335,18 @@ try {
     ).payload.error.code,
     "WIN_ALREADY_CLAIMED"
   );
-  const queue = (await owner.request(`/platform/market/wheels/${wheel.id}/wins?status=shipping`))
-    .payload.wins;
-  assert.equal(queue[0].address.addressLine, "شارع ٢٠", "the owner knows where to send it");
+  // ق-498: a newer wheel does not put away what this one still owes.
+  const {
+    id: _id,
+    createdAt: _at,
+    updatedAt: _on,
+    ...same
+  } = await prisma.marketWheel.findUniqueOrThrow({ where: { id: wheel.id } });
+  const newer = { ...same, slug: `${testId}-newer`, isOpen: false };
+  created.wheels.push((await prisma.marketWheel.create({ data: newer })).id);
+  const queue = (await owner.request("/platform/market/wheel-wins?status=shipping")).payload.wins;
+  const owed = queue.find((win) => win.id === giftWin.id);
+  assert.equal(owed.address.addressLine, "شارع ٢٠", "the owner knows where to send it");
   assert.equal(
     (
       await owner.request(`/platform/market/wheel-wins/${giftWin.id}/status`, {

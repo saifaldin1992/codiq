@@ -1,20 +1,23 @@
+import "@/i18n/for-owner-home"; // first: its words
 import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/ui/notice";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { NotRead } from "@/components/ui/not-read";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import {
   Activity,
   ArrowLeft,
   Info,
   TrendingUp,
-  UserMinus,
   UserPlus,
   Users,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { numberFormat as money } from "@/lib/locale";
+import { useState } from "react";
+import { num } from "@/lib/locale";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Card } from "@/components/ui/card";
-import { dashboardApi } from "@/lib/dashboard-api";
+import { usePanelRead } from "@/hooks/usePanelRead";
+import { t } from "@/i18n";
+import { usePaged } from "@/messaging/usePaged";
 
 /**
  * PG-7 (ق-75) — business health.
@@ -36,10 +39,7 @@ interface Pulse {
   fastestGrowing: { storeId: string; storeName: string; current: number; previous: number }[];
 }
 
-interface Cohort {
-  kind: string;
-  merchants: { id: string; businessName: string; email: string }[];
-}
+type Merchant = { id: string; businessName: string; email: string };
 
 const WINDOWS = [7, 30, 90] as const;
 
@@ -51,7 +51,8 @@ function Figure({
   onOpen,
 }: {
   label: string;
-  value: number;
+  /** Undefined until it is read. */
+  value: number | undefined;
   tone: "good" | "warn" | "bad" | "plain";
   hint: string;
   onOpen?: () => void;
@@ -65,7 +66,9 @@ function Figure({
   return (
     <div className={`rounded-[20px] border p-5 ${colours}`}>
       <p className="text-[12px] font-semibold opacity-80">{label}</p>
-      <p className="mt-1.5 font-display text-2xl font-extrabold">{money.format(value)}</p>
+      <p className="mt-1.5 font-display text-2xl font-extrabold">
+        {value === undefined ? "—" : num(value)}
+      </p>
       <p className="mt-1.5 text-[11px] leading-5 opacity-75">{hint}</p>
       {onOpen ? (
         <Button
@@ -81,48 +84,68 @@ function Figure({
   );
 }
 
-export function PlatformPulse() {
-  const [days, setDays] = useState<number>(7);
-  const [pulse, setPulse] = useState<Pulse | null>(null);
-  const [cohort, setCohort] = useState<Cohort | null>(null);
-  // 20-2: «مَن هم هؤلاء التجار تحديداً» is the PG-7 acceptance criterion, and it
-  // used to answer with the first hundred names and no sign there were more.
-  const [cohortCursor, setCohortCursor] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
+/** 20-2: «مَن هم هؤلاء التجار تحديداً», page after page. */
+function PulseCohort(props: { kind: string; days: number; onClose: () => void }) {
+  const query = new URLSearchParams({ days: String(props.days), limit: "50" });
+  const list = usePaged<Merchant>(`/api/platform/pulse/${props.kind}?${query}`, "merchants");
+  const { rows, nextCursor, failure } = list;
+  return (
+    <div
+      className="rounded-[20px] border border-codiq-border-strong bg-codiq-canvas p-5"
+      data-testid="pulse-cohort"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex items-center gap-1.5 text-sm font-bold text-codiq-text-secondary">
+          <Users className="h-4 w-4" />
+          {rows
+            ? t(nextCursor ? "owner.cohortShown" : "owner.cohortAll", { n: rows.length })
+            : null}
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="h-8 text-codiq-text-muted"
+          onClick={props.onClose}
+        >
+          {t("owner.close")}
+        </Button>
+      </div>
+      {failure ? <NotRead why={failure} onRetry={() => void list.reload()} /> : null}
+      {!rows && !failure ? <LoadingLine /> : null}
+      {rows?.length === 0 ? (
+        <p className="mt-2 text-[13px] text-codiq-text-muted">{t("owner.cohortNone")}</p>
+      ) : null}
+      <ul className="mt-3 space-y-1.5">
+        {rows?.map((merchant) => (
+          <Card
+            as="li"
+            look="sm soft"
+            key={merchant.id}
+            className="flex flex-wrap items-center justify-between gap-2 text-[13px]"
+          >
+            <span className="font-bold text-codiq-text">{merchant.businessName}</span>
+            <span dir="ltr" className="text-[12px] text-codiq-text-muted">
+              {merchant.email}
+            </span>
+          </Card>
+        ))}
+      </ul>
+      <LoadMoreButton
+        cursor={nextCursor}
+        busy={list.busy}
+        onLoad={() => void list.more()}
+        testId="pulse-cohort-more"
+      />
+    </div>
+  );
+}
 
-  useEffect(() => {
-    let alive = true;
-    setCohort(null);
-    setFailure(null);
-    dashboardApi<{ pulse: Pulse }>(`/api/platform/pulse?days=${days}`).then(
-      (payload) => alive && setPulse(payload.pulse),
-      (cause: Error) => alive && setFailure(cause.message)
-    );
-    return () => {
-      alive = false;
-    };
-  }, [days]);
-
-  async function openCohort(kind: string, cursor?: string) {
-    setFailure(null);
-    if (cursor) setLoadingMore(true);
-    try {
-      const query = new URLSearchParams({ days: String(days), limit: "50" });
-      if (cursor) query.set("cursor", cursor);
-      const next = await dashboardApi<Cohort & { nextCursor: string | null }>(
-        `/api/platform/pulse/${kind}?${query.toString()}`
-      );
-      setCohort((current) =>
-        cursor && current ? { ...next, merchants: [...current.merchants, ...next.merchants] } : next
-      );
-      setCohortCursor(next.nextCursor);
-    } catch (cause) {
-      setFailure(cause instanceof Error ? cause.message : "تعذّر فتح القائمة.");
-    } finally {
-      setLoadingMore(false);
-    }
-  }
+/** One period's figures. Until they are read — or when they can't be — each is «—», never 0. */
+function PulseOf({ days }: { days: number }) {
+  const [cohort, setCohort] = useState<string | null>(null);
+  const read = usePanelRead<Pulse>(`/api/platform/pulse?days=${days}`, "pulse");
+  const pulse = read.view;
 
   const conversionRate =
     pulse && pulse.conversion.registered > 0
@@ -130,58 +153,36 @@ export function PlatformPulse() {
       : null;
 
   return (
-    <div className="space-y-5" data-testid="platform-pulse">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <SectionLabel icon={Activity}>
-          
-          صحة المنصة
-        </SectionLabel>
-        <div className="flex gap-1.5">
-          {WINDOWS.map((option) => (
-            <Button
-              key={option}
-              type="button"
-              size="sm"
-              variant={days === option ? "default" : "outline"}
-              data-testid={`pulse-window-${option}`}
-              onClick={() => setDays(option)}
-              className={`h-8 px-3 text-[12px] ${days === option ? "bg-codiq-accent hover:bg-codiq-accent-hover" : ""}`}
-            >
-              {option} يوماً
-            </Button>
-          ))}
-        </div>
-      </div>
-
-      <Notice tone="danger">{failure}</Notice>
+    <>
+      {read.unread ? <NotRead why={read.unread} onRetry={() => void read.reload()} /> : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Figure
           label="تجار نشطون"
-          value={pulse?.active ?? 0}
+          value={pulse?.active}
           tone="good"
           hint={pulse?.definitions.active ?? ""}
-          onOpen={() => void openCohort("active")}
+          onOpen={() => setCohort("active")}
         />
         <Figure
-          label="⚠️ متوقفون"
-          value={pulse?.stalledCount ?? 0}
+          label="متوقفون"
+          value={pulse?.stalledCount}
           tone="bad"
           hint={pulse?.definitions.stalled ?? ""}
-          onOpen={() => void openCohort("stalled")}
+          onOpen={() => setCohort("stalled")}
         />
         <Figure
           label="دخل ولم يبع"
-          value={pulse?.signedInWithoutSelling ?? 0}
+          value={pulse?.signedInWithoutSelling}
           tone="warn"
           hint="فتح لوحته خلال المدة ولم يُسجَّل له أي بيع. هذا إنذار مبكر قبل التوقف."
         />
         <Figure
           label="لم يبدأ بعد"
-          value={pulse?.neverSoldCount ?? 0}
+          value={pulse?.neverSoldCount}
           tone="plain"
           hint={pulse?.definitions.neverSold ?? ""}
-          onOpen={() => void openCohort("never_sold")}
+          onOpen={() => setCohort("never_sold")}
         />
       </div>
 
@@ -192,13 +193,13 @@ export function PlatformPulse() {
             من التسجيل إلى أول طلب
           </p>
           <p className="mt-2 font-display text-2xl font-extrabold text-codiq-text">
-            {conversionRate === null ? "—" : `${money.format(conversionRate)}٪`}
+            {conversionRate === null ? "—" : `${num(conversionRate)}٪`}
           </p>
           <p className="mt-1.5 text-[11px] leading-5 text-codiq-text-muted">
             {pulse
               ? pulse.conversion.registered === 0
                 ? "لا تسجيلات جديدة خلال المدة — فلا نسبة تُحسب."
-                : `${money.format(pulse.conversion.reachedFirstOrder)} من ${money.format(pulse.conversion.registered)} تاجراً سجّلوا خلال المدة وصلوا إلى أول طلب.`
+                : `${num(pulse.conversion.reachedFirstOrder)} من ${num(pulse.conversion.registered)} تاجراً سجّلوا خلال المدة وصلوا إلى أول طلب.`
               : ""}
           </p>
         </Card>
@@ -220,7 +221,7 @@ export function PlatformPulse() {
                     {store.storeName}
                   </span>
                   <span className="shrink-0 font-semibold text-codiq-success">
-                    {money.format(store.previous)} ← {money.format(store.current)} طلباً
+                    {num(store.previous)} ← {num(store.current)} طلباً
                   </span>
                 </li>
               ))}
@@ -230,53 +231,35 @@ export function PlatformPulse() {
       </div>
 
       {cohort ? (
-        <div
-          className="rounded-[20px] border border-codiq-border-strong bg-codiq-canvas p-5"
-          data-testid="pulse-cohort"
-        >
-          <div className="flex items-center justify-between gap-3">
-            <p className="flex items-center gap-1.5 text-sm font-bold text-codiq-text-secondary">
-              <Users className="h-4 w-4" />
-              {cohort.merchants.length} تاجراً{cohortCursor ? " معروضاً" : ""}
-            </p>
+        <PulseCohort key={cohort} kind={cohort} days={days} onClose={() => setCohort(null)} />
+      ) : null}
+    </>
+  );
+}
+
+export function PlatformPulse() {
+  const [days, setDays] = useState<number>(7);
+  return (
+    <div className="space-y-5" data-testid="platform-pulse">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SectionLabel icon={Activity}>صحة المنصة</SectionLabel>
+        <div className="flex flex-wrap gap-1.5">
+          {WINDOWS.map((option) => (
             <Button
+              key={option}
               type="button"
               size="sm"
-              variant="ghost"
-              className="h-8 text-codiq-text-muted"
-              onClick={() => setCohort(null)}
+              variant={days === option ? "default" : "outline"}
+              data-testid={`pulse-window-${option}`}
+              onClick={() => setDays(option)}
+              className={`h-8 px-3 text-[12px] ${days === option ? "bg-codiq-accent hover:bg-codiq-accent-hover" : ""}`}
             >
-              إغلاق
+              {t(`owner.last.${option}`)}
             </Button>
-          </div>
-          {cohort.merchants.length === 0 ? (
-            <p className="mt-2 text-[13px] text-codiq-text-muted">لا أحد في هذه الفئة الآن.</p>
-          ) : (
-            <ul className="mt-3 space-y-1.5">
-              {cohort.merchants.map((merchant) => (
-                <Card
-                  as="li"
-                  look="sm soft"
-                  key={merchant.id}
-                  className="flex flex-wrap items-center justify-between gap-2 text-[13px]"
-                >
-                  <span className="font-bold text-codiq-text">{merchant.businessName}</span>
-                  <span dir="ltr" className="text-[12px] text-codiq-text-muted">
-                    {merchant.email}
-                  </span>
-                </Card>
-              ))}
-            </ul>
-          )}
-          <LoadMoreButton
-            cursor={cohortCursor}
-            busy={loadingMore}
-            onLoad={(cursor) => void openCohort(cohort.kind, cursor)}
-            testId="pulse-cohort-more"
-          />
+          ))}
         </div>
-      ) : null}
-
+      </div>
+      <PulseOf key={days} days={days} />
       <p className="flex items-start gap-1.5 text-[11px] leading-5 text-codiq-text-muted">
         <Info className="mt-0.5 h-3 w-3 shrink-0" />
         الأرقام محسوبة بهذه التعريفات نفسها.

@@ -99,6 +99,12 @@ export async function platformActorLabelFor(
   return staff?.displayName || staff?.email || "طاقم المنصة";
 }
 
+/** What the log keeps of a plan: its name as it was then, for whoever reads it later (ق-498). */
+export const planFacts = (plan: { code: string; name: string }) => ({
+  planCode: plan.code,
+  planName: plan.name,
+});
+
 /** Writes the event inside the caller's transaction and returns its id. */
 export async function recordPlatformAuditEvent(
   tx: Prisma.TransactionClient,

@@ -1,353 +1,99 @@
 /**
- * codiq menus pass A — owner merchants directory («التجار», absorbing «إدارة التجار»).
- * Reads GET /platform/merchants and cross-references the pending registration
- * queue: pending merchants expose approve/reject (the only decision the
- * approval endpoint accepts), decided merchants show their live active state.
- * Financial history is append-only by design, so there is no delete here.
+ * codiq menus pass A — the platform's merchants directory («التجار»), newest first, searched over
+ * all of them (ق-498). A pending registration is decided here too; an approved merchant is stopped
+ * with a reason and let back (ق-225). Financial history is append-only, so there is no delete.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import "@/i18n/for-platform-directories"; // first: its words
+import { useState } from "react";
+import { UsersRound } from "lucide-react";
 import {
-  CreditCard,
-  LoaderCircle,
-  Search,
-  ShieldCheck,
-  ShieldOff,
-  Store,
-  UsersRound,
-} from "lucide-react";
-import { RefreshButton } from "@/components/RefreshButton";
-import { Button } from "@/components/ui/button";
+  type DirectoryMerchant,
+  type MerchantActs,
+  MerchantRow,
+} from "@/components/platform-directories/merchant-row";
+import {
+  DirectoryHead,
+  DirectoryRows,
+  DirectorySearch,
+} from "@/components/platform-directories/parts";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
-import { LoadMoreButton } from "@/components/LoadMoreButton";
-import { dashboardApi as api } from "@/lib/dashboard-api";
-import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
-import { Badge } from "@/components/ui/badge";
-import { TextField } from "@/components/ui/field";
-import { Card } from "@/components/ui/card";
-import { EmptyLine } from "@/components/ui/empty-state";
+import { useAct } from "@/hooks/useAct";
+import { usePausedWords } from "@/hooks/usePausedWords";
+import { t } from "@/i18n";
+import { dashboardApi as api } from "@/lib/dashboard-api";
+import { usePaged } from "@/messaging/usePaged";
 
-type MerchantRow = {
-  id: string;
-  email: string;
-  businessName: string;
-  ownerName: string | null;
-  phone: string | null;
-  isActive: boolean;
-  storeCount: number;
-  plan: { code: string; name: string } | null;
-};
-type RegistrationRequest = { id: string };
-
-export function MerchantsDirectory({ navigate }: { navigate: (path: string) => void }) {
-  const [merchants, setMerchants] = useState<MerchantRow[] | null>(null);
-  // D-74: a keyset page, newest first, never every merchant on the platform.
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
+/** What is done to a merchant, each said once it is done. */
+function useMerchantActs(reload: () => Promise<unknown>) {
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  // ق-225: which row is asking for a suspension reason, and what has been typed.
-  const [suspendingId, setSuspendingId] = useState<string | null>(null);
-  const [suspendReason, setSuspendReason] = useState("");
-
-  const load = useCallback(async (cursor?: string) => {
-    if (cursor) setLoadingMore(true);
-    try {
-      const query = new URLSearchParams({ limit: "50" });
-      if (cursor) query.set("cursor", cursor);
-      const [merchantsResult, requestsResult] = await Promise.all([
-        api<{ merchants: MerchantRow[]; nextCursor: string | null }>(
-          `/api/platform/merchants?${query.toString()}`
-        ),
-        api<{ requests: RegistrationRequest[]; nextCursor: string | null }>(
-          "/api/platform/merchants/registration-requests?limit=100"
-        ),
-      ]);
-      setMerchants((current) =>
-        cursor ? [...(current ?? []), ...merchantsResult.merchants] : merchantsResult.merchants
-      );
-      setNextCursor(merchantsResult.nextCursor);
-      // The pending set is only used to badge a row that is already on screen,
-      // so it follows the same page window rather than the whole queue.
-      setPendingIds((current) => {
-        const next = cursor ? new Set(current) : new Set<string>();
-        for (const request of requestsResult.requests) next.add(request.id);
-        return next;
-      });
+  const { busy, act } = useAct(setFailure);
+  const send = (url: string, body: unknown, said: string) =>
+    act(async () => {
+      setNotice(null);
       setFailure(null);
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-      if (!cursor) setMerchants(null);
-    } finally {
-      setLoadingMore(false);
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
+      await api(url, { method: "POST", body: JSON.stringify(body) });
+      setNotice(said);
+      await reload();
+    });
+  const acts: Omit<MerchantActs, "openSubscriptions"> = {
+    busy,
+    suspend: ({ id, businessName: name }, suspended, reason) =>
+      send(
+        `/api/platform/merchants/${id}/suspension`,
+        { suspended, reason },
+        t(suspended ? "directory.merchantStopped" : "directory.merchantResumed", { name })
+      ),
+    decide: async ({ id, businessName: name }: DirectoryMerchant, action) => {
+      if (action === "reject" && !(await askFirst("registrationReject", name))) return;
+      const said = action === "approve" ? "registrations.approved" : "registrations.refused";
+      await send(`/api/platform/merchants/${id}/approval`, { action }, t(said, { name }));
+    },
+  };
+  return { acts, failure, notice };
+}
 
-  /**
-   * ق-225 — stopping a merchant the platform has already approved.
-   *
-   * The approve/reject pair above only ever reached a PENDING registration; an
-   * approved merchant could not be stopped from any screen, which in a
-   * cash-on-delivery market is the whole trust-and-safety response missing. The
-   * reason is required by the server and asked for here rather than in a
-   * `window.prompt`, because it is read months later in the audit log by someone
-   * deciding whether to lift the suspension.
-   */
-  async function setSuspension(merchant: MerchantRow, suspended: boolean) {
-    setBusyId(merchant.id);
-    setNotice(null);
-    setFailure(null);
-    try {
-      await api(`/api/platform/merchants/${merchant.id}/suspension`, {
-        method: "POST",
-        body: JSON.stringify({ suspended, reason: suspendReason.trim() }),
-      });
-      setNotice(
-        suspended
-          ? `أُوقف «${merchant.businessName}»: متاجره مغلقة أمام الزبائن وجلساته وجلسات موظفيه أُنهيت. سجلّاته المالية كما هي.`
-          : `رُفع الإيقاف عن «${merchant.businessName}» — وعاد كلّ متجر كما كان قبله.`
-      );
-      setSuspendingId(null);
-      setSuspendReason("");
-      await load();
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-    } finally {
-      setBusyId(null);
-    }
-  }
-
-  async function decide(merchant: MerchantRow, action: "approve" | "reject") {
-    setBusyId(merchant.id);
-    setNotice(null);
-    setFailure(null);
-    try {
-      await api(`/api/platform/merchants/${merchant.id}/approval`, {
-        method: "POST",
-        body: JSON.stringify({ action }),
-      });
-      setNotice(
-        action === "approve"
-          ? `تم تفعيل «${merchant.businessName}» ومتاجره.`
-          : `أُوقف طلب «${merchant.businessName}».`
-      );
-      await load();
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-    } finally {
-      setBusyId(null);
-    }
-  }
-
-  const filtered = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    if (!needle || !merchants) return merchants ?? [];
-    return merchants.filter(
-      (merchant) =>
-        merchant.businessName.toLowerCase().includes(needle) ||
-        merchant.email.toLowerCase().includes(needle)
-    );
-  }, [merchants, search]);
-
-  function statusBadge(merchant: MerchantRow) {
-    if (pendingIds.has(merchant.id)) return <Badge tone="warning">بانتظار الموافقة</Badge>;
-    return merchant.isActive ? (
-      <Badge tone="success">نشط</Badge>
-    ) : (
-      <Badge tone="danger">موقوف</Badge>
-    );
-  }
-
+export function MerchantsDirectory(props: {
+  navigate: (path: string) => void;
+  /** The dashboard it stands in: a member of the platform's team stays inside his own (ق-171). */
+  base: string;
+}) {
+  const [typed, setTyped] = useState("");
+  const words = usePausedWords(typed);
+  const list = usePaged<DirectoryMerchant>(
+    `/api/platform/merchants?${new URLSearchParams({ limit: "50", q: words })}`,
+    "merchants"
+  );
+  const { acts, failure, notice } = useMerchantActs(list.reload);
   return (
     <div className="max-w-[1030px] space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <SectionLabel icon={UsersRound}>
-          دليل التجار — التفعيل والإيقاف وإدارة الاشتراك من مكان
-          واحد
-        </SectionLabel>
-        <RefreshButton onClick={() => void load()} />
-      </div>
-      <div className="relative max-w-md">
-        <Search className="absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
-        <TextField
-          aria-label="البحث في التجار"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="بحث ضمن المعروض بالاسم أو البريد…"
-          className="pr-9 pl-3"
-        />
-      </div>
+      <DirectoryHead
+        title={<SectionLabel icon={UsersRound}>{t("directory.merchants")}</SectionLabel>}
+        onRefresh={list.reload}
+      />
+      <DirectorySearch
+        words={typed}
+        onWords={setTyped}
+        hint={t("directory.findMerchant")}
+        testId="merchants-search"
+      />
       <Notice tone="danger">{failure}</Notice>
       <Notice tone="success">{notice}</Notice>
-      {merchants === null && !failure ? <LoadingLine /> : null}
-      {merchants !== null && filtered.length === 0 ? (
-        <EmptyLine>لا يوجد تجار مطابقون.</EmptyLine>
-      ) : null}
-      <div className="space-y-2">
-        {filtered.map((merchant) => {
-          const pending = pendingIds.has(merchant.id);
-          return (
-            <Card
-              look="sm"
-              key={merchant.id}
-              className="flex flex-wrap items-center justify-between gap-3"
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate text-sm font-bold text-codiq-text">
-                    {merchant.businessName}
-                  </p>
-                  {statusBadge(merchant)}
-                </div>
-                <p className="mt-1 truncate text-xs text-codiq-text-muted" dir="ltr">
-                  {merchant.email}
-                </p>
-                {merchant.ownerName || merchant.phone ? (
-                  <p
-                    data-testid={`merchant-contact-${merchant.email}`}
-                    className="mt-0.5 truncate text-xs text-codiq-text-secondary"
-                  >
-                    {merchant.ownerName ?? "—"}
-                    {merchant.phone ? (
-                      <>
-                        {" "}
-                        · <span dir="ltr">{merchant.phone}</span>
-                      </>
-                    ) : null}
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="neutral">
-                  <Store className="h-3 w-3" /> متاجر: {merchant.storeCount}
-                </Badge>
-                <Badge tone="accent">{merchant.plan?.name ?? "بلا باقة"}</Badge>
-                {pending ? (
-                  <>
-                    <Button
-                      size="sm"
-                      disabled={busyId !== null}
-                      onClick={() => void decide(merchant, "approve")}
-                      className="bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
-                    >
-                      {busyId === merchant.id ? (
-                        <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
-                      ) : null}
-                      تفعيل
-                    </Button>
-                    <Button
-                      size="sm"
-                      disabled={busyId !== null}
-                      variant="outline"
-                      onClick={() => void decide(merchant, "reject")}
-                      className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
-                    >
-                      إيقاف
-                    </Button>
-                  </>
-                ) : merchant.isActive ? (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    data-testid={`merchant-suspend-${merchant.id}`}
-                    disabled={busyId !== null}
-                    onClick={() => {
-                      setSuspendingId(suspendingId === merchant.id ? null : merchant.id);
-                      setSuspendReason("");
-                    }}
-                    className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
-                  >
-                    <ShieldOff className="ml-1 h-3.5 w-3.5" /> إيقاف التاجر
-                  </Button>
-                ) : (
-                  <Button
-                    size="sm"
-                    data-testid={`merchant-resume-${merchant.id}`}
-                    disabled={busyId !== null}
-                    onClick={() => void setSuspension(merchant, false)}
-                    className="bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
-                  >
-                    {busyId === merchant.id ? (
-                      <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <ShieldCheck className="ml-1 h-3.5 w-3.5" />
-                    )}{" "}
-                    رفع الإيقاف
-                  </Button>
-                )}
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => navigate("/platform/dashboard/subscriptions")}
-                  className="border-codiq-border-strong text-codiq-accent"
-                >
-                  <CreditCard className="ml-1 h-3.5 w-3.5" /> إدارة الاشتراك
-                </Button>
-              </div>
-              {suspendingId === merchant.id ? (
-                <div className="flex w-full flex-wrap items-end gap-2 rounded-2xl bg-codiq-danger-soft p-3">
-                  <label className="flex-1 space-y-1 text-xs font-bold text-codiq-text-secondary">
-                    سبب الإيقاف{" "}
-                    <span className="font-semibold text-codiq-text-muted">
-                      (يُقرأ لاحقاً في سجلّ التدقيق وعند رفع الإيقاف)
-                    </span>
-                    <TextField
-                      autoFocus
-                      value={suspendReason}
-                      onChange={(event) => setSuspendReason(event.target.value)}
-                      maxLength={300}
-                      placeholder="مثال: طلبات لا تصل الزبائن — بلاغان"
-                      fieldSize="sm"
-                    />
-                  </label>
-                  <Button
-                    size="sm"
-                    data-testid={`merchant-suspend-confirm-${merchant.id}`}
-                    disabled={busyId !== null || suspendReason.trim().length < 3}
-                    onClick={() => void setSuspension(merchant, true)}
-                    className="bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
-                  >
-                    {busyId === merchant.id ? (
-                      <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
-                    ) : null}
-                    تأكيد الإيقاف
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={busyId !== null}
-                    onClick={() => setSuspendingId(null)}
-                    className="text-codiq-text-secondary"
-                  >
-                    إلغاء
-                  </Button>
-                  <p className="w-full text-[11px] leading-5 text-codiq-text-secondary">
-                    الإيقاف يُغلق متاجره أمام الزبائن وينهي جلساته وجلسات موظفيه فوراً. طلباته
-                    وقيوده المالية ورصيده لا تُمسّ — الإيقاف بوّابةٌ على التصرّف لا على السجلّ.
-                  </p>
-                </div>
-              ) : null}
-            </Card>
-          );
-        })}
-      </div>
-      <LoadMoreButton
-        cursor={nextCursor}
-        busy={loadingMore}
-        onLoad={(cursor) => void load(cursor)}
-        testId="merchants-more"
-      />
-      <p className="text-xs leading-6 text-codiq-text-muted">
-        الحذف النهائي غير متاح بتصميم النظام المالي (سجل لا يُعدَّل ولا يُحذف). طلبٌ معلّق يُحسم
-        بالتفعيل أو الرفض، وتاجرٌ مُفعّل يُوقَف بسببٍ مكتوب ويُرفع عنه الإيقاف من الزرّ نفسه (ق-225)
-        — وكل قرارٍ منها سطرٌ في سجلّ تدقيق المنصّة.
-      </p>
+      <DirectoryRows list={list} none={t("directory.noMerchant")} testId="merchants">
+        {(merchant) => (
+          <MerchantRow
+            key={merchant.id}
+            merchant={merchant}
+            acts={{
+              ...acts,
+              openSubscriptions: () => props.navigate(`${props.base}/subscriptions`),
+            }}
+          />
+        )}
+      </DirectoryRows>
+      <p className="text-xs leading-6 text-codiq-text-muted">{t("directory.merchantsNote")}</p>
     </div>
   );
 }

@@ -206,7 +206,7 @@ for (const [schema, value, sentence] of SAID) {
 const NOBODY_TYPES = new Set(
   [
     // who and what: the row he pressed on, the role and the state he chose
-    "merchantId orderId parentId ids relatedTo roleCode permissionCode effect decision toStatus",
+    "merchantId parentId ids relatedTo roleCode permissionCode effect decision toStatus",
     "hidden kind lender paymentMethodCode plan weekday version boostedUntil ambassadorUntil",
     // what the page read and sends back, so that a change in between is seen
     "expectedStockQuantity expectedNetPayoutIqd expectedTotalIqd deviceReportedAt idempotencyKey",

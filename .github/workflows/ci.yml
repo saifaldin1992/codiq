@@ -1145,6 +1145,9 @@ jobs:
       - name: "Integration — 19-ب (ق-143) platform staff: identity, permissions, audit"
         run: pnpm ps1:test
 
+      - name: "Integration — the platform's directories, targets and queues (ق-496, ق-497, ق-498)"
+        run: pnpm platform-directory:test
+
       - name: "Integration — PC-1 platform contact and the owner's sign-in email (review batch 12)"
         run: pnpm pc1:test
 
@@ -1871,6 +1874,9 @@ jobs:
 
       - name: Browser — the merchant's dashboard at 360 px (reports, coupons, bundles, products file, share image, one save per press) and an employee's own buttons
         run: node --import tsx phase1-backend/tests/merchant-desk.browser-acceptance.mjs
+
+      - name: Browser — the platform owner's desk (ق-496, ق-497, ق-498)
+        run: node --import tsx phase1-backend/tests/owner-desk.browser-acceptance.mjs
 
       - name: Security pass — the production build as an attacker meets it (https, files, headers, CORS, CSRF, cookies, errors, SQL, XSS, uploads, prices, admin, coupon guessing, hashing, database TLS)
         run: node --import tsx phase1-backend/tests/security-pass.acceptance.mjs

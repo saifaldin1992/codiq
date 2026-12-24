@@ -11,8 +11,6 @@ export const arSharedPieces = {
   edit: "تعديل",
   delete: "حذف",
   remove: "إزالة",
-  merchantEmail: "بريد التاجر",
-  storeSlug: "رابط المتجر",
   policyAuto: "تفعيل تلقائي",
   policyManual: "بموافقتي أولاً",
   policyAutoMeans: "كل تسجيل جديد يُفعّل متجره فوراً على الباقة المجانية.",

@@ -7,12 +7,11 @@
  * «read by 12 of 40» keeps meaning what it said. Nobody replies to an announcement; a merchant who
  * wants to answer writes to the platform from his store's conversation.
  */
-import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import type { PlatformActor } from "../../auth/platform-permissions.js";
 import { recordPlatformAuditEvent } from "../../services/platform-audit.service.js";
-import { GOVERNORATE_KEYS } from "../../services/governorates.js";
+import { assertAudience, audienceSql, type Audience } from "../../services/merchant-audience.js";
 import {
   cursorDate,
   decodeListCursor,
@@ -24,35 +23,6 @@ import { isUuid } from "./access.js";
 
 const SENT_KIND = "platform-broadcasts";
 const INBOX_KIND = "merchant-broadcasts";
-
-type Audience = { plan?: string; governorate?: string };
-
-async function assertAudience({ plan, governorate }: Audience) {
-  if (governorate && !GOVERNORATE_KEYS.includes(governorate))
-    throw new HttpError(422, "UNKNOWN_GOVERNORATE", "المحافظة غير معروفة.");
-  if (plan && !(await prisma.plan.findUnique({ where: { code: plan }, select: { id: true } })))
-    throw new HttpError(422, "UNKNOWN_PLAN", "الباقة غير موجودة.");
-}
-
-/** Every active, approved merchant in the segment — the same SQL counts and delivers. */
-function audienceSql({ plan, governorate }: Audience) {
-  return Prisma.sql`
-    SELECT m.id FROM merchants m
-    WHERE m.is_active AND m.approval_status = 'approved'
-      ${
-        plan
-          ? Prisma.sql`AND EXISTS (SELECT 1 FROM merchant_subscriptions s
-          JOIN plans p ON p.id = s.plan_id
-          WHERE s.merchant_id = m.id AND s.status = 'active' AND p.code = ${plan})`
-          : Prisma.empty
-      }
-      ${
-        governorate
-          ? Prisma.sql`AND EXISTS (SELECT 1 FROM stores st
-          WHERE st.merchant_id = m.id AND st.governorate_key = ${governorate})`
-          : Prisma.empty
-      }`;
-}
 
 export async function sendBroadcast(
   actor: PlatformActor,

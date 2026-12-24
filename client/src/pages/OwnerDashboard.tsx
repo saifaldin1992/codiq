@@ -224,7 +224,7 @@ export default function OwnerDashboard() {
         ) : SimpleScreen ? (
           <SimpleScreen />
         ) : location === "/platform/dashboard/merchants" ? (
-          <MerchantsDirectory navigate={navigate} />
+          <MerchantsDirectory navigate={navigate} base="/platform/dashboard" />
         ) : location === "/platform/dashboard/platform-settings" ? (
           <PlatformSettingsPanel navigate={navigate} />
         ) : location === "/platform/dashboard/account/security" ? (

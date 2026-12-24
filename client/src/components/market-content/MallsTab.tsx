@@ -1,5 +1,5 @@
 /** «محتوى السوق» — malls, and the stores in each. */
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import {
   FinderField,
   FoundList,
@@ -7,10 +7,16 @@ import {
   SavedRow,
   SaveRow,
 } from "@/components/platform-market-content-parts";
+import { PlaceFields } from "./place-fields";
 import { Card } from "@/components/ui/card";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { TextField } from "@/components/ui/field";
+import { NotRead } from "@/components/ui/not-read";
+import { useAct } from "@/hooks/useAct";
+import { usePanelRead } from "@/hooks/usePanelRead";
+import { t } from "@/i18n";
 import { dashboardCall as call } from "@/lib/dashboard-api";
+import { requireWhole } from "@/lib/whole-number";
 import { removeRow, type Report } from "./kit";
 
 type MallRow = {
@@ -23,36 +29,28 @@ type MallRow = {
   stores: { slug: string; name: string; listed: boolean }[];
 };
 
-const EMPTY_MALL = { slug: "", name: "", description: "", isActive: true };
+const EMPTY_MALL = { slug: "", name: "", description: "", sortOrder: "0", isActive: true };
 
 export function MallsTab({ report }: { report: Report }) {
-  const [rows, setRows] = useState<MallRow[] | null>(null);
+  const read = usePanelRead<MallRow[]>("/api/platform/market/malls", "malls");
+  const { view: rows, reload: load } = read;
+  const { busy, act } = useAct(report.fail);
   const [draft, setDraft] = useState<typeof EMPTY_MALL & { id?: string }>(EMPTY_MALL);
   const [stores, setStores] = useState<{ slug: string; name: string }[]>([]);
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<{ slug: string; name: string }[]>([]);
-  const load = useCallback(
-    () =>
-      call<{ malls: MallRow[] }>("/api/platform/market/malls")
-        .then((body) => setRows(body.malls))
-        .catch((error: Error) => report.fail(error.message)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  );
-  useEffect(() => {
-    void load();
-  }, [load]);
   const search = () => {
     if (query.trim())
       call<{ stores: { slug: string; name: string }[] }>(
         `/api/market/stores?q=${encodeURIComponent(query.trim())}&limit=10`
       )
         .then((body) => setFound(body.stores))
-        .catch(() => setFound([]));
+        .catch((error: Error) => report.fail(error.message));
   };
-  const save = async () => {
-    try {
-      const saved = await call<{ mall: MallRow }>(
+  /** The mall and its stores are one act: both are saved, or neither. */
+  const save = () =>
+    act(async () => {
+      await call(
         draft.id ? `/api/platform/market/malls/${draft.id}` : "/api/platform/market/malls",
         {
           method: draft.id ? "PUT" : "POST",
@@ -60,23 +58,17 @@ export function MallsTab({ report }: { report: Report }) {
             slug: draft.slug.trim(),
             name: draft.name,
             description: draft.description.trim() || null,
-            sortOrder: 0,
+            sortOrder: requireWhole(draft.sortOrder, t("marketContent.order")),
             isActive: draft.isActive,
+            storeSlugs: stores.map((store) => store.slug),
           }),
         }
       );
-      await call(`/api/platform/market/malls/${saved.mall.id}/stores`, {
-        method: "PUT",
-        body: JSON.stringify({ storeSlugs: stores.map((store) => store.slug) }),
-      });
       report.ok("حُفظ المول.");
       setDraft(EMPTY_MALL);
       setStores([]);
       await load();
-    } catch (error) {
-      report.fail((error as Error).message);
-    }
-  };
+    });
   return (
     <div className="space-y-4" data-testid="market-content-malls">
       <Card as="section" className="space-y-3">
@@ -101,6 +93,12 @@ export function MallsTab({ report }: { report: Report }) {
             placeholder="وصف (اختياريّ)"
             className="sm:col-span-2"
           />
+          <PlaceFields
+            sortOrder={draft.sortOrder}
+            isActive={draft.isActive}
+            onChange={(change) => setDraft({ ...draft, ...change })}
+            testPrefix="mall"
+          />
         </div>
         <FinderField
           value={query}
@@ -121,14 +119,16 @@ export function MallsTab({ report }: { report: Report }) {
         <PickedList picked={stores} keyOf={(store) => store.slug} onChange={setStores} />
         <SaveRow
           editing={Boolean(draft.id)}
-          disabled={!draft.name.trim() || !draft.slug.trim()}
+          disabled={busy || !draft.name.trim() || !draft.slug.trim()}
           onSave={() => void save()}
           onCancel={() => {
             setDraft(EMPTY_MALL);
             setStores([]);
           }}
+          testId="mall-save"
         />
       </Card>
+      {read.unread ? <NotRead why={read.unread} onRetry={() => void load()} /> : null}
       <ul className="space-y-2">
         {rows?.map((row) => (
           <SavedRow
@@ -136,10 +136,13 @@ export function MallsTab({ report }: { report: Report }) {
             title={row.name}
             detail={
               <>
-                {row.stores.length} متجر
+                {t("marketContent.stores", { n: row.stores.length })}
                 {row.stores.some((store) => !store.listed)
-                  ? ` · ${row.stores.filter((store) => !store.listed).length} خارج السوق لا تظهر`
+                  ? ` · ${t("marketContent.unlisted", {
+                      n: row.stores.filter((store) => !store.listed).length,
+                    })}`
                   : ""}
+                {row.isActive ? "" : ` · ${t("marketContent.hidden")}`}
               </>
             }
             onEdit={() => {
@@ -148,6 +151,7 @@ export function MallsTab({ report }: { report: Report }) {
                 slug: row.slug,
                 name: row.name,
                 description: row.description ?? "",
+                sortOrder: String(row.sortOrder),
                 isActive: row.isActive,
               });
               setStores(row.stores.map(({ slug, name }) => ({ slug, name })));

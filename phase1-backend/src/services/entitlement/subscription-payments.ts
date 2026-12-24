@@ -14,7 +14,11 @@ import { prisma } from "../../db/prisma.js";
 import { paymentDate } from "../finance/merchant-payments.js";
 import type { AccountPaymentMethod } from "../finance/payment-methods.js";
 import { UUID_PATTERN } from "../keyset-cursor.js";
-import { platformActorLabelFor, recordPlatformAuditEvent } from "../platform-audit.service.js";
+import {
+  planFacts,
+  platformActorLabelFor,
+  recordPlatformAuditEvent,
+} from "../platform-audit.service.js";
 import { addMonths, billingSummary, setPaidThrough } from "./billing.js";
 import { paymentBase } from "./plan-change.js";
 import { subscriptionTerms } from "./terms.js";
@@ -37,7 +41,7 @@ export async function lockSubscription(tx: Prisma.TransactionClient, merchantId:
       paidThrough: true,
       billingState: true,
       billingAnchorDay: true,
-      plan: { select: { code: true, annualMonthsFree: true } },
+      plan: { select: { code: true, name: true, annualMonthsFree: true } },
       merchant: { select: { businessName: true, email: true } },
     },
   });
@@ -144,7 +148,7 @@ export async function recordSubscriptionPayment(
       entityLabel: subscription.merchant.businessName || subscription.merchant.email,
       action: "subscription_payment_recorded",
       actor,
-      metadata: { planCode: subscription.plan.code, months: input.months, amountIqd },
+      metadata: { ...planFacts(subscription.plan), months: input.months, amountIqd },
     });
     return { payment, billing: billingSummary({ paidThrough: after }, now) };
   });

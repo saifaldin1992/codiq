@@ -2,13 +2,16 @@
  * «عجلة الجوائز» — the owner's wheel: settings, prizes with weights and stock
  * (shown only here), prizes to send, and a shopper's log for support.
  */
+import "@/i18n/for-platform-rewards"; // first: its words
 import { t } from "@/i18n";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { fetchAllPages } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
-import { askText } from "@/components/ui/confirm-dialog";
+import { NotRead, PanelNotRead } from "@/components/ui/not-read";
+import { PrizeQueue } from "@/components/market-wheel/prize-queue";
+import { useAct } from "@/hooks/useAct";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
@@ -44,19 +47,6 @@ type Wheel = {
   claimDays: number;
   prizes: Prize[];
 };
-type QueueWin = {
-  id: string;
-  statusLabel: string;
-  status: string;
-  prize: { label: string };
-  shopper: { name: string | null; phone: string | null };
-  address: {
-    recipientName: string;
-    phoneNormalized: string;
-    addressLine: string;
-    district: { nameAr: string };
-  } | null;
-};
 type Coupon = { id: string; code: string; title: string };
 const NEW_PRIZE = {
   label: "",
@@ -73,55 +63,57 @@ const KIND: Record<string, string> = {
   physical: "جائزة عينيّة",
 };
 
+type Spun = { spins: number; wins: Record<string, number> };
+
+/** How it goes, counted again after every act on the wheel. */
+function WheelReport({ wheel }: { wheel: Wheel }) {
+  const read = usePanelRead<Spun>(`/api/platform/market/wheels/${wheel.id}/report`);
+  const { view: report, reload } = read;
+  const counted = useRef(wheel);
+  useEffect(() => {
+    if (counted.current === wheel) return;
+    counted.current = wheel;
+    void reload();
+  }, [wheel, reload]);
+  if (!report) return <PanelNotRead of={wheel.title} why={read.unread} onRetry={read.reload} />;
+  return (
+      <p
+        className="text-sm font-semibold text-codiq-text"
+        data-testid="wheel-report"
+      >
+        {num(report.spins)} لفّة ·{" "}
+        {num(Object.values(report.wins).reduce((sum, count) => sum + count, 0))}{" "}
+        فوز ({num(report.wins.pending ?? 0)} بانتظار الاستلام،{" "}
+        {num(report.wins.shipping ?? 0)} بالطريق)
+      </p>
+  );
+}
+
 export function PlatformMarketWheelPanel() {
-  const [wheels, setWheels] = useState<Wheel[] | null>(null);
-  const [coupons, setCoupons] = useState<Coupon[]>([]);
-  const [queue, setQueue] = useState<QueueWin[]>([]);
+  const read = usePanelRead<Wheel[]>("/api/platform/market/wheels", "wheels");
+  const offered = usePanelRead<Coupon[]>("/api/platform/market/coupons", "coupons");
+  const wheels = read.view;
+  const coupons = offered.view ?? [];
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [prize, setPrize] = useState(NEW_PRIZE);
   const [phone, setPhone] = useState("");
-  const [report, setReport] = useState<{ spins: number; wins: Record<string, number> } | null>(
-    null
-  );
   const [support, setSupport] = useState<{
     shopper: { fullName: string | null };
     spins: { id: string; prizeLabel: string; at: string }[];
   } | null>(null);
   const wheel = wheels?.[0] ?? null;
-  const load = useCallback(async () => {
-    try {
-      const body = await call<{ wheels: Wheel[] }>("/api/platform/market/wheels");
-      setWheels(body.wheels);
-      if (body.wheels[0]) {
-        // Review batch 7, ت-٤: every page of the shipping queue — page one hid the rest.
-        const queueUrl = `/api/platform/market/wheels/${body.wheels[0].id}/wins?status=shipping`;
-        setQueue(await fetchAllPages<QueueWin>(queueUrl, "wins"));
-        setReport(
-          await call<{ spins: number; wins: Record<string, number> }>(
-            `/api/platform/market/wheels/${body.wheels[0].id}/report`
-          )
-        );
-      }
-      setCoupons((await call<{ coupons: Coupon[] }>("/api/platform/market/coupons")).coupons);
-    } catch (error) {
-      setFailure((error as Error).message);
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
-  async function run(action: () => Promise<unknown>, text: string) {
-    try {
+  const { busy, act } = useAct((why) => {
+    setFailure(why);
+    setNotice(null);
+  });
+  const run = (action: () => Promise<unknown>, text: string) =>
+    act(async () => {
       await action();
       setNotice(text);
       setFailure(null);
-      await load();
-    } catch (error) {
-      setFailure((error as Error).message);
-      setNotice(null);
-    }
-  }
+      await read.reload();
+    });
   const settings = (patch: Partial<Wheel>, fresh = false) => {
     const base = (fresh ? null : wheel) ?? {
       slug: "wheel",
@@ -140,6 +132,7 @@ export function PlatformMarketWheelPanel() {
     const { id: _id, prizes: _prizes, ...rest } = full;
     return JSON.stringify(rest);
   };
+  if (read.unread) return <NotRead why={read.unread} onRetry={() => void read.reload()} />;
   if (!wheels) return <LoadingSkeleton />;
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-wheel">
@@ -152,6 +145,7 @@ export function PlatformMarketWheelPanel() {
           </p>
           <Button
             variant={wheel ? "outline" : "default"}
+            disabled={busy}
             onClick={() =>
               void run(
                 () =>
@@ -168,6 +162,7 @@ export function PlatformMarketWheelPanel() {
           </Button>
         </div>
       </Card>
+      <PrizeQueue busy={busy} run={run} />
       {!wheel ? null : (
         <>
           <Card as="section" className="space-y-3">
@@ -175,6 +170,7 @@ export function PlatformMarketWheelPanel() {
               <h3 className="font-bold text-codiq-text">{wheel.title}</h3>
               <Button
                 variant={wheel.isOpen ? "outline" : "default"}
+                disabled={busy}
                 onClick={() =>
                   void run(
                     () =>
@@ -190,22 +186,12 @@ export function PlatformMarketWheelPanel() {
                 {wheel.isOpen ? "تسكير العجلة" : "فتح العجلة"}
               </Button>
             </div>
-            {report ? (
-              <p
-                className="text-sm font-semibold text-codiq-text"
-                data-testid="wheel-report"
-              >
-                {num(report.spins)} لفّة ·{" "}
-                {num(Object.values(report.wins).reduce((sum, count) => sum + count, 0))}{" "}
-                فوز ({num(report.wins.pending ?? 0)} بانتظار الاستلام،{" "}
-                {num(report.wins.shipping ?? 0)} بالطريق)
-              </p>
-            ) : null}
+            <WheelReport wheel={wheel} />
             <p className="text-xs text-codiq-text-muted">
-              لفّات يوميّة {wheel.dailyFreeSpins} · لفّة إضافيّة لكلّ{" "}
+              لفّات يوميّة {num(wheel.dailyFreeSpins)} · لفّة إضافيّة لكلّ{" "}
               {iqd(wheel.iqdPerExtraSpin)} (حتّى{" "}
-              {wheel.maxExtraSpinsPerOrder} للطلب) · أقصى فوز {wheel.maxWinsPerShopper} · مهلة
-              الاستلام {wheel.claimDays} يوم
+              {num(wheel.maxExtraSpinsPerOrder)} للطلب) · أقصى فوز{" "}
+              {num(wheel.maxWinsPerShopper)} · مهلة الاستلام {num(wheel.claimDays)} يوم
             </p>
           </Card>
           <Card as="section" className="space-y-3" data-testid="wheel-prizes">
@@ -249,16 +235,19 @@ export function PlatformMarketWheelPanel() {
                         />
                       </td>
                       <td>
-                        {row.isActive ? `${Math.round((row.weight / total) * 1000) / 10}%` : "—"}
+                        {row.isActive
+                          ? t("count.percent", { n: Math.round((row.weight / total) * 1000) / 10 })
+                          : "—"}
                       </td>
                       <td>
-                        {row.wonCount}
-                        {row.stock !== null ? ` / ${row.stock}` : ""}
+                        {num(row.wonCount)}
+                        {row.stock !== null ? ` / ${num(row.stock)}` : ""}
                       </td>
                       <td>
                         <Button
                           size="xs"
                           variant="outline"
+                          disabled={busy}
                           onClick={() =>
                             void run(
                               () =>
@@ -341,7 +330,7 @@ export function PlatformMarketWheelPanel() {
                 <span />
               )}
               <Button
-                disabled={!prize.label}
+                disabled={busy || !prize.label}
                 onClick={() =>
                   void run(
                     () =>
@@ -366,65 +355,8 @@ export function PlatformMarketWheelPanel() {
               </Button>
             </div>
           </Card>
-          <Card as="section" className="space-y-3" data-testid="wheel-queue">
-            <h3 className="font-bold text-codiq-text">جوائز للإرسال</h3>
-            {queue.length === 0 ? (
-              <p className="text-sm text-codiq-text-muted">لا جوائز بانتظار الإرسال.</p>
-            ) : (
-              <ul className="divide-y divide-codiq-border">
-                {queue.map((win) => (
-                  <li
-                    key={win.id}
-                    className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
-                  >
-                    <span>
-                      {win.prize.label} —{" "}
-                      {win.address
-                        ? `${win.address.recipientName}، ${win.address.district.nameAr}، ${win.address.addressLine}`
-                        : (win.shopper.phone ?? win.shopper.name)}
-                    </span>
-                    <span className="flex gap-2">
-                      <Button
-                        size="sm"
-                        onClick={() =>
-                          void run(
-                            () =>
-                              call(`/api/platform/market/wheel-wins/${win.id}/status`, {
-                                method: "POST",
-                                body: JSON.stringify({ status: "delivered" }),
-                              }),
-                            "عُلّمت كمستلَمة."
-                          )
-                        }
-                      >
-                        وصلت
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={async () => {
-                          const note = await askText("سبب الإلغاء (يراه المتسوّق)");
-                          if (note)
-                            void run(
-                              () =>
-                                call(`/api/platform/market/wheel-wins/${win.id}/status`, {
-                                  method: "POST",
-                                  body: JSON.stringify({ status: "cancelled", note }),
-                                }),
-                              "أُلغيت الجائزة وعادت للمخزون."
-                            );
-                        }}
-                      >
-                        إلغاء
-                      </Button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
           <Card as="section" className="space-y-3">
-            <h3 className="font-bold text-codiq-text">سجلّ متسوّق (للدعم)</h3>
+            <h3 className="font-bold text-codiq-text">سجلّ متسوّق (للدعم) — آخر 50 لفّة</h3>
             <div className="flex gap-2">
               <TextField
                 value={phone}

@@ -684,6 +684,7 @@ try {
   await ownerPage.getByTestId("override-state").selectOption("AVAILABLE");
   await ownerPage.getByTestId("override-reason").fill("تجربة الاختيار بالاسم");
   await ownerPage.getByTestId("override-submit").click();
+  await ownerPage.getByTestId("confirm-accept").click();
   const override = ownerPage.getByTestId("override-row").filter({ hasText: "بيان الشحنات" });
   await override.waitFor();
   assert.doesNotMatch(await override.innerText(), /delivery/, "the feature by its name");

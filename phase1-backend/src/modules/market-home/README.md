@@ -6,7 +6,7 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (25)
+## المسارات (23)
 
 - `POST /market/banners/:bannerId/events`
 - `GET /market/banners/:bannerId/image`
@@ -25,18 +25,16 @@
 - `POST /platform/market/collections`
 - `PUT /platform/market/collections/:collectionId`
 - `DELETE /platform/market/collections/:collectionId`
-- `PUT /platform/market/collections/:collectionId/items`
 - `GET /platform/market/home-sections`
 - `PUT /platform/market/home-sections`
 - `GET /platform/market/malls`
 - `POST /platform/market/malls`
 - `PUT /platform/market/malls/:mallId`
 - `DELETE /platform/market/malls/:mallId`
-- `PUT /platform/market/malls/:mallId/stores`
 
-## الجداول (10)
+## الجداول (8)
 
-`market_banners`، `market_categories`، `market_collection_items`، `market_collections`، `market_home_sections`، `market_mall_stores`، `market_malls`، `merchants`، `products`، `stores`
+`market_banners`، `market_categories`، `market_collections`، `market_home_sections`، `market_mall_stores`، `market_malls`، `merchants`، `stores`
 
 ## الاختبارات
 
@@ -47,5 +45,5 @@
 ## أين تُضاف ميزة
 
 - مسار جديد: `routes.ts` (الجلسة والصلاحيّة أوّلاً)، وجسمه مخطّط zod في `schema.ts`.
-- منطقه: ملفّ `*.service.ts` في أعلى الوحدة — `content.service.ts`، `home.service.ts`. وحدةٌ أخرى تصل إليه من هنا فقط (`pnpm deps:guard`).
+- منطقه: ملفّ `*.service.ts` في أعلى الوحدة — `content.service.ts`، `home.service.ts`، `lists.service.ts`. وحدةٌ أخرى تصل إليه من هنا فقط (`pnpm deps:guard`).
 - اختبار يفشل قبل وينجح بعد، يُشغَّل في CI (`pnpm ci:wiring`).

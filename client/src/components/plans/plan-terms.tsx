@@ -4,6 +4,7 @@
  * nothing of a feature leaves it open, so only an unticked box writes "0".
  */
 import { t } from "@/i18n";
+import { percentToBps } from "@/lib/percent";
 import { requireWhole } from "@/lib/whole-number";
 import { PLAN_SWITCHES } from "@/lib/plan-switches";
 import { OPT_IN_SWITCHES, type PlanSwitchCode } from "@shared/plans/switches";
@@ -23,8 +24,24 @@ export const LIMIT_LABELS: Record<string, () => string> = {
 const label = (key: string) =>
   LIMIT_LABELS[key]?.() ?? t(`planGate.feature.${key as (typeof PLAN_SWITCHES)[number]}`);
 
-export const limitsAsText = (limits: Record<string, number>): Record<string, string> =>
+const limitsAsText = (limits: Record<string, number>): Record<string, string> =>
   Object.fromEntries(Object.entries(limits).map(([key, value]) => [key, String(value)]));
+
+/** ق-498: a plan's terms as they are in force: its counted limits and what it really opens. */
+export const termsAsText = (plan: {
+  limits: Record<string, number>;
+  switches: Record<string, boolean>;
+}): Record<string, string> => ({
+  ...limitsAsText(plan.limits),
+  ...Object.fromEntries(Object.entries(plan.switches).map(([code, on]) => [code, on ? "1" : "0"])),
+});
+
+/** «2.5» → 250; a rate no plan can carry is said by the field's name. */
+export function commissionBps(text: string) {
+  const bps = percentToBps(text, 100);
+  if (bps === null) throw new Error(t("planTerms.commissionInvalid"));
+  return bps;
+}
 
 /** A new plan's form before the owner types anything (moved from PlansManager.tsx, size). */
 export const EMPTY_PLAN_DRAFT = {

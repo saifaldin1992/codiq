@@ -11,8 +11,11 @@ import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, Gauge, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
-import { wholeNumber } from "@/lib/whole-number";
+import { num } from "@/lib/locale";
+import { usePlatformMay } from "@/lib/platform-may";
+import { integerPart, wholeNumber } from "@/lib/whole-number";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { NotRead } from "@/components/ui/not-read";
 import { TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 
@@ -59,6 +62,7 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const isOwner = usePlatformMay()("owner");
   const url = `/api/platform/stores/${encodeURIComponent(storeSlug)}/messaging-caps`;
 
   const load = useCallback(async () => {
@@ -109,7 +113,8 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
     }
   }
 
-  if (!caps && !failure)
+  if (!caps && failure) return <NotRead why={failure} onRetry={() => void load()} />;
+  if (!caps)
     return (
       <LoadingLine className="mt-3 text-xs">جارٍ تحميل سقوف الرسائل…</LoadingLine>
     );
@@ -129,47 +134,48 @@ export function StoreMessagingCapsPanel({ storeSlug }: { storeSlug: string }) {
           {failure}
         </p>
       ) : null}
-      {caps ? (
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          {FIELDS.map((field) => (
-            <label key={field.key} className="space-y-1">
-              <span className="block text-xs font-bold text-codiq-text-secondary">
-                {field.label}
-              </span>
-              <TextField
-                inputMode="numeric"
-                data-testid={`caps-${field.key}`}
-                value={draft[field.key]}
-                onChange={(event) => {
-                  setDraft((current) => ({
-                    ...current,
-                    [field.key]: event.target.value.replace(/\D/g, ""),
-                  }));
-                  setNotice(null);
-                }}
-              />
-              <span className="block text-[11px] leading-4 text-codiq-text-muted">
-                {field.hint} ({field.min}–{field.max})
-              </span>
-            </label>
-          ))}
-        </div>
-      ) : null}
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        {FIELDS.map((field) => (
+          <label key={field.key} className="space-y-1">
+            <span className="block text-xs font-bold text-codiq-text-secondary">
+              {field.label}
+            </span>
+            <TextField
+              inputMode="numeric"
+              data-testid={`caps-${field.key}`}
+              value={draft[field.key]}
+              disabled={!isOwner}
+              onChange={(event) => {
+                setDraft((current) => ({
+                  ...current,
+                  [field.key]: integerPart(event.target.value).replace(/\D/g, ""),
+                }));
+                setNotice(null);
+              }}
+            />
+            <span className="block text-[11px] leading-4 text-codiq-text-muted">
+              {field.hint} ({num(field.min)}–{num(field.max)})
+            </span>
+          </label>
+        ))}
+      </div>
       {notice ? (
         <p role="status" className="mt-3 text-xs font-bold text-codiq-success">
           {notice}
         </p>
       ) : null}
-      <Button
-        type="button"
-        size="sm"
-        data-testid="caps-save"
-        disabled={busy || !valid || !dirty}
-        onClick={() => void save()}
-        className="mt-3 h-9 px-4 text-xs font-bold"
-      >
-        {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "حفظ السقوف"}
-      </Button>
+      {isOwner ? (
+        <Button
+          type="button"
+          size="sm"
+          data-testid="caps-save"
+          disabled={busy || !valid || !dirty}
+          onClick={() => void save()}
+          className="mt-3 h-9 px-4 text-xs font-bold"
+        >
+          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : "حفظ السقوف"}
+        </Button>
+      ) : null}
     </Card>
   );
 }

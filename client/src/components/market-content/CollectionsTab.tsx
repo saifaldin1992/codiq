@@ -1,5 +1,5 @@
 /** «محتوى السوق» — collections and discount events, with the products picked for each. */
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import {
   FinderField,
   FoundList,
@@ -7,14 +7,19 @@ import {
   SavedRow,
   SaveRow,
 } from "@/components/platform-market-content-parts";
+import { PlaceFields } from "./place-fields";
 import { DateField } from "@/components/ui/date-field";
 import { Card } from "@/components/ui/card";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { SelectField, TextField } from "@/components/ui/field";
+import { NotRead } from "@/components/ui/not-read";
+import { useAct } from "@/hooks/useAct";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { t } from "@/i18n";
 import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time";
 import { dashboardCall as call } from "@/lib/dashboard-api";
 import { dayTime } from "@/lib/locale";
+import { requireWhole } from "@/lib/whole-number";
 import { removeRow, type Report } from "./kit";
 
 type CollectionRow = {
@@ -33,7 +38,7 @@ type CollectionRow = {
 
 type Found = { id: string; name: string; store: { name: string } };
 
-function ProductPicker({ onPick }: { onPick: (product: Found) => void }) {
+function ProductPicker({ report, onPick }: { report: Report; onPick: (product: Found) => void }) {
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<Found[]>([]);
   const search = () => {
@@ -42,7 +47,7 @@ function ProductPicker({ onPick }: { onPick: (product: Found) => void }) {
         `/api/market/products?q=${encodeURIComponent(query.trim())}&limit=10`
       )
         .then((body) => setFound(body.products))
-        .catch(() => setFound([]));
+        .catch((error: Error) => report.fail(error.message));
   };
   return (
     <div className="space-y-2">
@@ -72,55 +77,42 @@ const EMPTY_COLLECTION = {
   headline: "",
   startsAt: "",
   endsAt: "",
+  sortOrder: "0",
   isActive: true,
 };
 
 export function CollectionsTab({ report }: { report: Report }) {
-  const [rows, setRows] = useState<CollectionRow[] | null>(null);
+  const read = usePanelRead<CollectionRow[]>("/api/platform/market/collections", "collections");
+  const { view: rows, reload: load } = read;
+  const { busy, act } = useAct(report.fail);
   const [draft, setDraft] = useState<typeof EMPTY_COLLECTION & { id?: string }>(EMPTY_COLLECTION);
   const [items, setItems] = useState<{ productId: string; name: string }[]>([]);
-  const load = useCallback(
-    () =>
-      call<{ collections: CollectionRow[] }>("/api/platform/market/collections")
-        .then((body) => setRows(body.collections))
-        .catch((error: Error) => report.fail(error.message)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  );
-  useEffect(() => {
-    void load();
-  }, [load]);
-  const save = async () => {
-    const body = JSON.stringify({
-      slug: draft.slug.trim(),
-      kind: draft.kind,
-      title: draft.title,
-      subtitle: draft.subtitle.trim() || null,
-      headlineDiscountPercent: draft.headline ? Number(draft.headline) : null,
-      startsAt: draft.startsAt ? fromBaghdadInput(draft.startsAt) : null,
-      endsAt: draft.endsAt ? fromBaghdadInput(draft.endsAt) : null,
-      sortOrder: 0,
-      isActive: draft.isActive,
-    });
-    try {
-      const saved = await call<{ collection: CollectionRow }>(
+  /** The collection and its products are one act: both are saved, or neither. */
+  const save = () =>
+    act(async () => {
+      const body = JSON.stringify({
+        slug: draft.slug.trim(),
+        kind: draft.kind,
+        title: draft.title,
+        subtitle: draft.subtitle.trim() || null,
+        headlineDiscountPercent: draft.headline ? Number(draft.headline) : null,
+        startsAt: draft.startsAt ? fromBaghdadInput(draft.startsAt) : null,
+        endsAt: draft.endsAt ? fromBaghdadInput(draft.endsAt) : null,
+        sortOrder: requireWhole(draft.sortOrder, t("marketContent.order")),
+        isActive: draft.isActive,
+        productIds: items.map((item) => item.productId),
+      });
+      await call(
         draft.id
           ? `/api/platform/market/collections/${draft.id}`
           : "/api/platform/market/collections",
         { method: draft.id ? "PUT" : "POST", body }
       );
-      await call(`/api/platform/market/collections/${saved.collection.id}/items`, {
-        method: "PUT",
-        body: JSON.stringify({ productIds: items.map((item) => item.productId) }),
-      });
       report.ok("حُفظت المجموعة.");
       setDraft(EMPTY_COLLECTION);
       setItems([]);
       await load();
-    } catch (error) {
-      report.fail((error as Error).message);
-    }
-  };
+    });
   return (
     <div className="space-y-4" data-testid="market-content-collections">
       <Card as="section" className="space-y-3">
@@ -179,8 +171,15 @@ export function CollectionsTab({ report }: { report: Report }) {
               onChange={(event) => setDraft({ ...draft, endsAt: event.target.value })}
             />
           </label>
+          <PlaceFields
+            sortOrder={draft.sortOrder}
+            isActive={draft.isActive}
+            onChange={(change) => setDraft({ ...draft, ...change })}
+            testPrefix="collection"
+          />
         </div>
         <ProductPicker
+          report={report}
           onPick={(product) =>
             setItems(
               items.some((item) => item.productId === product.id)
@@ -197,7 +196,7 @@ export function CollectionsTab({ report }: { report: Report }) {
         />
         <SaveRow
           editing={Boolean(draft.id)}
-          disabled={!draft.title.trim() || !draft.slug.trim()}
+          disabled={busy || !draft.title.trim() || !draft.slug.trim()}
           onSave={() => void save()}
           onCancel={() => {
             setDraft(EMPTY_COLLECTION);
@@ -206,6 +205,7 @@ export function CollectionsTab({ report }: { report: Report }) {
           testId="collection-save"
         />
       </Card>
+      {read.unread ? <NotRead why={read.unread} onRetry={() => void load()} /> : null}
       <ul className="space-y-2">
         {rows?.map((row) => (
           <SavedRow
@@ -220,9 +220,10 @@ export function CollectionsTab({ report }: { report: Report }) {
             }
             detail={
               <>
-                {row.kind === "discount" ? "خصومات" : "مجموعة"} · {row.items.length} منتج
+                {row.kind === "discount" ? "خصومات" : "مجموعة"} ·{" "}
+                {t("marketContent.products", { n: row.items.length })}
                 {row.endsAt ? ` · حتى ${dayTime(row.endsAt)}` : ""}
-                {row.isActive ? "" : " · مطفأة"}
+                {row.isActive ? "" : ` · ${t("marketContent.hidden")}`}
               </>
             }
             link={
@@ -245,6 +246,7 @@ export function CollectionsTab({ report }: { report: Report }) {
                 headline: row.headlineDiscountPercent?.toString() ?? "",
                 startsAt: toBaghdadInput(row.startsAt),
                 endsAt: toBaghdadInput(row.endsAt),
+                sortOrder: String(row.sortOrder),
                 isActive: row.isActive,
               });
               setItems(row.items.map(({ productId, name }) => ({ productId, name })));

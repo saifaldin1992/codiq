@@ -1,7 +1,7 @@
 /**
  * «رسائل التجّار ← المتاجر» — the platform's one desk with every store (ر-ب): who waits on whom,
- * a store's conversation, and a new one opened by the store's address. The team shares the desk;
- * the store reads «فريق Codiq».
+ * a store's conversation, and a new one opened with the store found by its name. The team shares
+ * the desk; the store reads «فريق Codiq».
  */
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
@@ -13,7 +13,9 @@ import { useInbox } from "@/messaging/useInbox";
 import { usePlainThread } from "@/messaging/usePlainThread";
 import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
-import { TextAreaField, TextField } from "@/components/ui/field";
+import { TextAreaField } from "@/components/ui/field";
+import { type Target, TargetPicker } from "@/components/platform-target";
+import { useAct } from "@/hooks/useAct";
 
 type DeskThread = {
   id: string;
@@ -63,27 +65,23 @@ function OpenThread({ id, onBack }: { id: string; onBack: () => void }) {
 }
 
 function NewThread({ onOpened }: { onOpened: (id: string) => void }) {
-  const [storeSlug, setStoreSlug] = useState("");
+  const [store, setStore] = useState<Target | null>(null);
   const [body, setBody] = useState("");
   const [failure, setFailure] = useState<string | null>(null);
+  const { busy, act } = useAct(setFailure);
   const start = () =>
-    void call<{ thread: { id: string } }>("/api/platform/messages/threads", {
-      method: "POST",
-      body: JSON.stringify({ storeSlug: storeSlug.trim(), body: body.trim() }),
-    })
-      .then((result) => onOpened(result.thread.id))
-      .catch((error: Error) => setFailure(error.message));
+    act(async () => {
+      setFailure(null);
+      const result = await call<{ thread: { id: string } }>("/api/platform/messages/threads", {
+        method: "POST",
+        body: JSON.stringify({ storeSlug: store?.value, body: body.trim() }),
+      });
+      onOpened(result.thread.id);
+    });
   return (
     <details className="space-y-2" data-testid="desk-new">
       <summary className="cursor-pointer text-sm font-black">راسل متجراً</summary>
-      <TextField
-        value={storeSlug}
-        onChange={(event) => setStoreSlug(event.target.value)}
-        placeholder="رابط المتجر"
-        aria-label="رابط المتجر"
-        dir="ltr"
-        data-testid="desk-new-store"
-      />
+      <TargetPicker kind="store" target={store} onChange={setStore} testId="desk-new-store" />
       <TextAreaField
         value={body}
         onChange={(event) => setBody(event.target.value)}
@@ -92,7 +90,7 @@ function NewThread({ onOpened }: { onOpened: (id: string) => void }) {
         aria-label="الرسالة"
         data-testid="desk-new-body"
       />
-      <Button size="sm" disabled={!storeSlug.trim() || !body.trim()} onClick={start}>
+      <Button size="sm" disabled={busy || !store || !body.trim()} onClick={() => void start()}>
         إرسال
       </Button>
       <Notice tone="danger">{failure}</Notice>

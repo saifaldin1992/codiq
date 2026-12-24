@@ -57,12 +57,17 @@ function sources(directory, extension) {
   return found;
 }
 
-/** One function body: from its `export async function` line to the next `export`. */
+/**
+ * One function: from its line to its closing brace, with the columns it takes from a select
+ * written once for several readings (`select: NAME`).
+ */
 function functionBody(source, name) {
-  const start = source.indexOf(`export async function ${name}(`);
+  const start = source.indexOf(`async function ${name}(`);
   if (start === -1) return null;
-  const next = source.indexOf("\nexport ", start + 1);
-  return source.slice(start, next === -1 ? source.length : next);
+  const body = source.slice(start, source.indexOf("\n}\n", start));
+  const shared = /select: ([A-Z][A-Z_]+)\b/.exec(body)?.[1];
+  const from = shared ? source.indexOf(`\nconst ${shared} = {`) : -1;
+  return from === -1 ? body : body + source.slice(from, source.indexOf("\n}", from));
 }
 
 const clientText = sources(path.join(repoRoot, "client/src"), /\.tsx?$/)
@@ -70,7 +75,8 @@ const clientText = sources(path.join(repoRoot, "client/src"), /\.tsx?$/)
   .join("\n");
 
 const READERS = [
-  { file: "registration.service.ts", fn: "listRegistrationRequests" },
+  { file: "registration.service.ts", fn: "pendingRequests" },
+  { file: "registration.service.ts", fn: "refusedRequests" },
   { file: "entitlement/merchants.ts", fn: "listMerchantsWithPlans" },
 ];
 

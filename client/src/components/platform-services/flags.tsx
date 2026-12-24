@@ -3,14 +3,19 @@
  * (review batch 7, ت-٣);
  * PlatformServicesPanel.tsx re-exports what it always exported.
  */
-import { useState, useCallback, useEffect } from "react";
+import { useState } from "react";
 import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Flag, ToggleLeft } from "lucide-react";
 import { type FeatureFlag, api, label, stateTone } from "./shared";
 import { SubjectSelect, subjectName, useServices } from "./subject-picker";
-import { PlanSelect, usePlanNames } from "./plan-select";
+import { PlanSelect, planName, usePlanNames } from "./plan-select";
 import { t } from "@/i18n";
+import { type Target, TargetPicker } from "@/components/platform-target";
+import { NotRead } from "@/components/ui/not-read";
+import { useAct } from "@/hooks/useAct";
+import { usePanelRead } from "@/hooks/usePanelRead";
+import { askReach } from "@/lib/ask-reach";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -21,7 +26,10 @@ const shownAs = (flag: { enabledDefault: boolean }) =>
 export function FlagsTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
   const services = useServices();
   const plans = usePlanNames();
-  const [flags, setFlags] = useState<FeatureFlag[] | null>(null);
+  const read = usePanelRead<FeatureFlag[]>("/api/platform/feature-flags", "flags");
+  const { view: flags, reload: load } = read;
+  const { busy, act } = useAct((why) => notify(why, true));
+  const [target, setTarget] = useState<Target | null>(null);
   const [code, setCode] = useState("");
   const [description, setDescription] = useState("");
   const [rule, setRule] = useState({
@@ -31,19 +39,28 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
     percentage: "10",
     enabled: true,
   });
-  const load = useCallback(async () => {
-    try {
-      setFlags((await api<{ flags: FeatureFlag[] }>("/api/platform/feature-flags")).flags);
-    } catch (error) {
-      notify(error instanceof Error ? error.message : "تعذر تحميل القائمة.", true);
-    }
-  }, [notify]);
-  useEffect(() => {
-    void load();
-  }, [load]);
 
-  async function createFlag() {
-    try {
+  /** ق-496: whom a rule reaches when it is not for one merchant or one store. */
+  const wide = () => {
+    if (rule.scope === "global") return { who: t("reach.everyone"), audience: {} };
+    if (rule.scope === "percentage") {
+      const share = Number(rule.percentage);
+      return { who: t("reach.ruleShare", { n: share }), audience: { share } };
+    }
+    if (rule.scope !== "plan") return null;
+    const name = planName(plans, rule.target);
+    return { who: t("reach.rulePlan", { name }), audience: { plan: rule.target } };
+  };
+  const agreed = () => {
+    const reach = wide();
+    if (!reach) return true;
+    const words = rule.enabled ? "reach.ruleOpen" : "reach.ruleClose";
+    const question = t(words, { name: subjectName(services, rule.flag), who: reach.who });
+    return askReach(question, t("reach.ruleYes"), reach.audience);
+  };
+
+  const createFlag = () =>
+    act(async () => {
       await api(`/api/platform/feature-flags/${encodeURIComponent(code.trim())}`, {
         method: "PUT",
         body: JSON.stringify({ description, enabledDefault: false }),
@@ -52,15 +69,13 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
       setCode("");
       setDescription("");
       await load();
-    } catch (error) {
-      notify(error instanceof Error ? error.message : "تعذرت إضافة الميزة.", true);
-    }
-  }
-  async function addRule() {
-    try {
+    });
+  const addRule = () =>
+    act(async () => {
+      if (!(await agreed())) return;
       const body: Record<string, unknown> = { scope: rule.scope, enabled: rule.enabled };
-      if (rule.scope === "merchant" || rule.scope === "beta") body.merchantEmail = rule.target;
-      if (rule.scope === "store") body.storeSlug = rule.target;
+      if (rule.scope === "merchant" || rule.scope === "beta") body.merchantEmail = target?.value;
+      if (rule.scope === "store") body.storeSlug = target?.value;
       if (rule.scope === "plan") body.planCode = rule.target;
       if (rule.scope === "percentage") body.percentage = Number(rule.percentage);
       await api(`/api/platform/feature-flags/${encodeURIComponent(rule.flag)}/rules`, {
@@ -68,24 +83,23 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
         body: JSON.stringify(body),
       });
       notify("حُفظت القاعدة.");
+      setTarget(null);
       await load();
-    } catch (error) {
-      notify(error instanceof Error ? error.message : "تعذر إضافة القاعدة.", true);
-    }
-  }
-  async function removeRule(flag: string, ruleId: string) {
-    if (!(await askFirst("flagRule"))) return;
-    try {
+    });
+  const chosen = () => {
+    if (rule.scope === "plan") return Boolean(rule.target);
+    return rule.scope === "global" || rule.scope === "percentage" || Boolean(target);
+  };
+  const removeRule = (flag: string, ruleId: string) =>
+    act(async () => {
+      if (!(await askFirst("flagRule"))) return;
       await api(
         `/api/platform/feature-flags/${encodeURIComponent(flag)}/rules/${encodeURIComponent(ruleId)}`,
         { method: "DELETE" }
       );
       notify("حُذفت القاعدة.");
       await load();
-    } catch (error) {
-      notify(error instanceof Error ? error.message : "تعذر الحذف.", true);
-    }
-  }
+    });
 
   return (
     <div className="space-y-5" data-testid="flags-tab">
@@ -107,7 +121,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
           type="button"
           size="sm"
           className="self-end bg-codiq-accent hover:bg-codiq-accent-hover"
-          disabled={!code.trim()}
+          disabled={busy || !code.trim()}
           onClick={() => void createFlag()}
           data-testid="flag-create"
         >
@@ -135,7 +149,10 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
           <span className={label}>على من</span>
           <SelectField
             value={rule.scope}
-            onChange={(e) => setRule({ ...rule, scope: e.target.value, target: "" })}
+            onChange={(e) => {
+              setRule({ ...rule, scope: e.target.value, target: "" });
+              setTarget(null);
+            }}
             data-testid="rule-scope"
           >
             <option value="merchant">تاجر</option>
@@ -160,13 +177,11 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
         ) : rule.scope === "global" ? (
           <div />
         ) : (
-          <label className="block">
+          <div>
             <span className={label}>
-              {rule.scope === "store"
-                ? "رابط المتجر"
-                : rule.scope === "plan"
-                  ? t("subjects.plan")
-                  : "بريد التاجر"}
+              {rule.scope === "plan"
+                ? t("subjects.plan")
+                : t(rule.scope === "store" ? "target.store" : "target.merchant")}
             </span>
             {rule.scope === "plan" ? (
               <PlanSelect
@@ -177,14 +192,14 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
                 testId="rule-plan"
               />
             ) : (
-              <TextField
-                value={rule.target}
-                onChange={(e) => setRule({ ...rule, target: e.target.value })}
-                dir="ltr"
-                data-testid="rule-target"
+              <TargetPicker
+                kind={rule.scope === "store" ? "store" : "merchant"}
+                target={target}
+                onChange={setTarget}
+                testId="rule-target"
               />
             )}
-          </label>
+          </div>
         )}
         <label className="flex items-end gap-2 pb-2 text-sm font-bold text-codiq-text-secondary">
           <input
@@ -199,7 +214,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
           type="button"
           size="sm"
           className="self-end bg-codiq-accent hover:bg-codiq-accent-hover"
-          disabled={!rule.flag}
+          disabled={busy || !rule.flag || !chosen()}
           onClick={() => void addRule()}
           data-testid="rule-add"
         >
@@ -207,7 +222,8 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
           أضف قاعدة
         </Button>
       </div>
-      {!flags ? (
+      {read.unread ? <NotRead why={read.unread} onRetry={() => void load()} /> : null}
+      {read.unread ? null : !flags ? (
         <LoadingLine />
       ) : flags.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">
@@ -237,7 +253,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
                       {r.scope === "global"
                         ? "الجميع"
                         : r.scope === "percentage"
-                          ? `${r.percentage}% من التجّار`
+                          ? t("reach.ruleShare", { n: r.percentage ?? 0 })
                           : r.scope === "plan"
                             ? `باقة ${r.plan?.name ?? ""}`
                             : r.scope === "store"
@@ -249,6 +265,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
                       variant="text"
                       type="button"
                       className="underline text-codiq-danger"
+                      disabled={busy}
                       onClick={() => void removeRule(flag.code, r.id)}
                     >
                       حذف

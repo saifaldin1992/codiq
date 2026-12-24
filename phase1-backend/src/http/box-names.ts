@@ -118,6 +118,7 @@ const BOXES: Readonly<Record<string, string>> = {
   note: "الملاحظة",
   openingHours: "أوقات الدوام",
   opensAt: "وقت الفتح",
+  orderNumber: "رقم الطلب",
   operationalDailyCap: "الرسائل التشغيليّة في اليوم",
   operationalRecipientDailyCap: "الرسائل للمستلم الواحد في اليوم",
   orderThanksText: "نصّ الرسالة",

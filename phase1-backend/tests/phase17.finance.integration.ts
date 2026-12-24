@@ -300,14 +300,14 @@ try {
   const manualAdjustment = await request("/platform/finance/adjustments", {
     method: "POST",
     headers: bearer(tokenOwner),
-    body: JSON.stringify({ orderId: lateOrder.id, note: "إرجاع متأخر موثق" }),
+    body: JSON.stringify({ storeSlug, orderNumber: "P17-LATE-0001", note: "إرجاع متأخر موثق" }),
   });
   assert.equal(manualAdjustment.status, 201, JSON.stringify(manualAdjustment.body));
   assert.equal(manualAdjustment.body.entry.entryType, "manual_adjustment");
   const duplicateAdjustment = await request("/platform/finance/adjustments", {
     method: "POST",
     headers: bearer(tokenOwner),
-    body: JSON.stringify({ orderId: lateOrder.id }),
+    body: JSON.stringify({ storeSlug, orderNumber: "#P17-LATE-0001" }),
   });
   assert.equal(duplicateAdjustment.status, 409);
   // Review batch 2, م-١٠: the same reversal sent twice AT ONCE (a double click) — both used to
@@ -318,7 +318,7 @@ try {
       request("/platform/finance/adjustments", {
         method: "POST",
         headers: bearer(tokenOwner),
-        body: JSON.stringify({ orderId: twinOrder.id }),
+        body: JSON.stringify({ storeSlug, orderNumber: twinOrder.orderNumber }),
       })
     )
   );

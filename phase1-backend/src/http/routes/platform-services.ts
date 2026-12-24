@@ -10,7 +10,10 @@
  */
 import type { Express } from "express";
 import { HttpError } from "../../auth/auth.errors.js";
-import { requirePlatformActor } from "../../auth/platform-permissions.js";
+import {
+  requirePlatformActor,
+  requirePlatformActorOfAny,
+} from "../../auth/platform-permissions.js";
 import { prisma } from "../../db/prisma.js";
 import {
   listAvailabilityOverrides,
@@ -96,7 +99,8 @@ export function registerPlatformServicesRoutes(app: Express) {
   app.get(
     "/platform/services",
     asyncRoute(async (request, response) => {
-      await requirePlatformActor(request, "services.manage");
+      // Whoever switches one off for a store has to choose it here (ق-498).
+      await requirePlatformActorOfAny(request, ["services.manage", "availability.manage"]);
       response.status(200).json({ services: await listServiceCatalogue() });
     })
   );

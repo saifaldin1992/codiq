@@ -5,6 +5,7 @@
 import { arActivity } from "./ar-activity";
 import { arAnalytics } from "./ar-analytics";
 import { arApiKeys } from "./ar-api-keys";
+import { arAuditFacts } from "./ar-audit-facts";
 import { arBirthday } from "./ar-birthday";
 import { arBrands } from "./ar-brands";
 import { arBundles } from "./ar-bundles";
@@ -58,11 +59,15 @@ import { arOrderPage } from "./ar-order-page";
 import { arOrders } from "./ar-orders";
 import { arOwnerMenu } from "./ar-owner-menu";
 import { arOwnerForms } from "./ar-owner-forms";
+import { arOwnerHome } from "./ar-owner-home";
 import { arOwnerPlans } from "./ar-owner-plans";
 import { arPicker } from "./ar-picker";
 import { arPlanGate } from "./ar-plan-gate";
+import { arPlatformActs } from "./ar-platform-acts";
 import { arPlatformBrands } from "./ar-platform-brands";
 import { arPlatformCustomers } from "./ar-platform-customers";
+import { arPlatformDirectories } from "./ar-platform-directories";
+import { arPlatformRewards } from "./ar-platform-rewards";
 import { arPreorder } from "./ar-preorder";
 import { arPrescription } from "./ar-prescription";
 import { arProductForm } from "./ar-product-form";
@@ -71,6 +76,7 @@ import { arProductSheet } from "./ar-product-sheet";
 import { arPush } from "./ar-push";
 import { arPushBroadcast } from "./ar-push-broadcast";
 import { arReelFilters } from "./ar-reel-filters";
+import { arRegistrations } from "./ar-registrations";
 import { arReliability } from "./ar-reliability";
 import { arReturnQueue } from "./ar-return-queue";
 import { arReturns } from "./ar-returns";
@@ -96,6 +102,7 @@ export const ar = {
   ...arActivity,
   ...arAnalytics,
   ...arApiKeys,
+  ...arAuditFacts,
   ...arBirthday,
   ...arBrands,
   ...arBundles,
@@ -149,11 +156,15 @@ export const ar = {
   ...arOrders,
   ...arOwnerMenu,
   ...arOwnerForms,
+  ...arOwnerHome,
   ...arOwnerPlans,
   ...arPicker,
   ...arPlanGate,
+  ...arPlatformActs,
   ...arPlatformBrands,
   ...arPlatformCustomers,
+  ...arPlatformDirectories,
+  ...arPlatformRewards,
   ...arPreorder,
   ...arPrescription,
   ...arProductForm,
@@ -162,6 +173,7 @@ export const ar = {
   ...arPush,
   ...arPushBroadcast,
   ...arReelFilters,
+  ...arRegistrations,
   ...arReliability,
   ...arReturnQueue,
   ...arReturns,

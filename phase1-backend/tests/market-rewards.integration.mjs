@@ -167,20 +167,30 @@ try {
     percentOff: 20,
     maxDiscountIqd: 6000,
   });
-  const onlyB = await make({
+  const forB = {
     code: `B${tag}`,
     title: "٣٠٠٠ دينار في متجر ب",
     kind: "fixed",
     amountOffIqd: 3000,
     allStores: false,
-  });
+  };
+  // ق-498: a coupon for some stores is made with them, never without.
+  for (const storeSlugs of [undefined, [], [B.store.slug, "no-such-store-anywhere"]])
+    assert.equal(
+      (
+        await owner.request("/platform/market/coupons", {
+          method: "POST",
+          body: { ...window, ...forB, storeSlugs },
+        })
+      ).status,
+      422
+    );
+  const onlyB = await make({ ...forB, storeSlugs: [B.store.slug] });
+  const listedB = (await owner.request("/platform/market/coupons")).payload.coupons.find(
+    (coupon) => coupon.id === onlyB.id
+  );
   assert.deepEqual(
-    (
-      await owner.request(`/platform/market/coupons/${onlyB.id}/stores`, {
-        method: "PUT",
-        body: { storeSlugs: [B.store.slug] },
-      })
-    ).payload.storeSlugs,
+    listedB.stores.map((store) => store.slug),
     [B.store.slug]
   );
   const forPoints = await make({

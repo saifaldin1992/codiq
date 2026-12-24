@@ -12,6 +12,7 @@ import {
   parseListLimit,
   readListCursor,
 } from "./list-page.js";
+import { searchedIds } from "./platform-search.js";
 
 type PlatformStoreRow = {
   id: string;
@@ -35,9 +36,11 @@ type PlatformStoreRow = {
 /** The cursor's list kind. One per list, so a cursor cannot cross lists. */
 const PLATFORM_STORES_KIND = "platform.stores";
 
-export async function listPlatformStores(
-  query: Record<string, unknown>
-): Promise<{ stores: PlatformStoreRow[]; nextCursor: string | null }> {
+export async function listPlatformStores(query: {
+  limit?: unknown;
+  cursor?: unknown;
+  q?: string;
+}): Promise<{ stores: PlatformStoreRow[]; nextCursor: string | null }> {
   const limit = parseListLimit(query.limit);
   // 20-2: opaque `(createdAt, id)` keyset. There is no tenant to scope a cursor
   // to here — this list IS the platform owner's view of every store — and with
@@ -49,7 +52,9 @@ export async function listPlatformStores(
     },
   });
   const rows = await prisma.store.findMany({
-    where: { ...keysetWhere("createdAt", "desc", cursor) },
+    where: query.q
+      ? { id: { in: await searchedIds("stores", query.q, cursor, limit + 1) } }
+      : keysetWhere("createdAt", "desc", cursor),
     // MD-6: `verifiedAt` rides along so the owner sees at a glance which stores
     // carry the badge, without a request per row.
     select: {

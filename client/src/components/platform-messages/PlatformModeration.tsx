@@ -11,6 +11,10 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { PlainThread, type PlainMessage } from "@/messaging/PlainThread";
 import { usePaged } from "@/messaging/usePaged";
 import { usePlainThread } from "@/messaging/usePlainThread";
+import { askFirst } from "@/components/ui/confirm-dialog";
+import { Notice } from "@/components/ui/notice";
+import { NotRead } from "@/components/ui/not-read";
+import { useAct } from "@/hooks/useAct";
 
 type Report = {
   id: string;
@@ -42,13 +46,22 @@ const box = "rounded-xl border border-codiq-border p-3";
 
 export function ReportsQueue() {
   const list = usePaged<Report>("/api/platform/messages/reports?status=open", "reports");
+  const [failure, setFailure] = useState<string | null>(null);
+  const { busy, act } = useAct(setFailure);
   const decide = (id: string, decision: "remove" | "dismiss") =>
-    void call(`/api/platform/messages/reports/${encodeURIComponent(id)}/decision`, {
-      method: "POST",
-      body: JSON.stringify({ decision }),
-    }).then(() => list.reload());
+    void act(async () => {
+      setFailure(null);
+      if (decision === "remove" && !(await askFirst("reportedMessage"))) return;
+      await call(`/api/platform/messages/reports/${encodeURIComponent(id)}/decision`, {
+        method: "POST",
+        body: JSON.stringify({ decision }),
+      });
+      await list.reload();
+    });
   return (
     <div className="space-y-2" data-testid="reports-queue">
+      <Notice tone="danger">{failure}</Notice>
+      {list.failure ? <NotRead why={list.failure} onRetry={() => void list.reload()} /> : null}
       {list.rows?.length === 0 ? <p className="text-sm">لا بلاغات مفتوحة.</p> : null}
       {list.rows?.map((report) => (
         <div key={report.id} className={box} data-testid="report-row">
@@ -60,10 +73,20 @@ export function ReportsQueue() {
             <b>{AUTHORS[report.message.authorKind]}:</b> {report.message.body}
           </p>
           <div className="mt-2 flex gap-2">
-            <Button size="sm" variant="destructive" onClick={() => decide(report.id, "remove")}>
+            <Button
+              size="sm"
+              variant="destructive"
+              disabled={busy}
+              onClick={() => decide(report.id, "remove")}
+            >
               احذف الرسالة
             </Button>
-            <Button size="sm" variant="outline" onClick={() => decide(report.id, "dismiss")}>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() => decide(report.id, "dismiss")}
+            >
               لا مخالفة
             </Button>
           </div>
@@ -84,7 +107,12 @@ function EscalatedThread({ id, onBack }: { id: string; onBack: () => void }) {
   const url = `/api/platform/messages/escalations/${encodeURIComponent(id)}`;
   const thread = usePlainThread<Opened>(url, false); // each reading is written in the audit log
   const { page, fail } = thread;
-  const resolve = () => void call(`${url}/resolve`, { method: "POST" }).then(onBack).catch(fail);
+  const { busy, act } = useAct((why) => fail(new Error(why)));
+  const resolve = () =>
+    void act(async () => {
+      await call(`${url}/resolve`, { method: "POST" });
+      onBack();
+    });
   const messages = thread.messages.map((m) => ({ ...m, author: AUTHORS[m.authorKind] }));
   return (
     <div className="space-y-3" data-testid="escalated-thread">
@@ -92,7 +120,13 @@ function EscalatedThread({ id, onBack }: { id: string; onBack: () => void }) {
         <Button variant="ghost" onClick={onBack} className="gap-1 px-0">
           <ArrowRight className="h-4 w-4" /> المرفوعة
         </Button>
-        <Button size="sm" variant="outline" onClick={resolve} data-testid="escalation-resolve">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy}
+          onClick={resolve}
+          data-testid="escalation-resolve"
+        >
           أنهِ المتابعة
         </Button>
       </div>
@@ -124,6 +158,7 @@ export function EscalationsQueue() {
       <p className="text-xs text-codiq-text-muted">
         فتح محادثة مرفوعة يُسجَّل في سجلّ التدقيق باسمك، وكذلك كلّ ردّ وإنهاء.
       </p>
+      {list.failure ? <NotRead why={list.failure} onRetry={() => void list.reload()} /> : null}
       {list.rows?.length === 0 ? <p className="text-sm">لا محادثات مرفوعة.</p> : null}
       {list.rows?.map((row) => (
         <button

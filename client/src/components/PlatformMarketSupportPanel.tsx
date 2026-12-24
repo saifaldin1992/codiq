@@ -4,7 +4,7 @@
  * «تمّت المعالجة»; and what shoppers think of the app.
  */
 import { t } from "@/i18n";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Plus, Star, Trash2 } from "lucide-react";
 import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -13,12 +13,16 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { NotRead } from "@/components/ui/not-read";
+import { useAct } from "@/hooks/useAct";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Chip, ChipTabs } from "@/components/ui/chip";
 import { day, dayTime, num } from "@/lib/locale";
 import { type Report, runReported } from "@/lib/run-reported";
 import { useTyped } from "@/lib/use-typed";
+import { usePaged } from "@/messaging/usePaged";
 
 type Tab = "tickets" | "help" | "messages" | "feedback";
 const TABS: { id: Tab; label: string }[] = [
@@ -87,36 +91,24 @@ const NO_CONTACTS: Contacts = { whatsapp: null, phone: null, email: null, hours:
 const EMPTY_ARTICLE = { question: "", answer: "", isQuick: false, isPublished: true, position: 0 };
 
 function HelpTab({ report }: { report: Report }) {
-  const [sections, setSections] = useState<Section[] | null>(null);
-  const [savedContacts, setSavedContacts] = useState(NO_CONTACTS);
-  const [contacts, setContacts] = useTyped(savedContacts);
+  const read = usePanelRead<{ sections: Section[]; contacts: Contacts }>(
+    "/api/platform/market/help"
+  );
+  const { reload: load } = read;
+  const sections = read.view?.sections;
+  const [contacts, setContacts] = useTyped(read.view?.contacts ?? NO_CONTACTS);
+  const { busy, act } = useAct(report.fail);
   const [newSection, setNewSection] = useState({ slug: "", title: "" });
   const [draft, setDraft] = useState<
     ({ id: string | null; sectionId: string } & typeof EMPTY_ARTICLE) | null
   >(null);
-  const load = useCallback(async () => {
-    try {
-      const body = await call<{ sections: Section[]; contacts: Contacts }>(
-        "/api/platform/market/help"
-      );
-      setSections(body.sections);
-      setSavedContacts(body.contacts);
-    } catch (error) {
-      report.fail((error as Error).message);
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    void load();
-  }, [load]);
   const run = (action: () => Promise<unknown>, done: string) =>
-    runReported(report, load, action, done);
+    act(() => runReported(report, load, action, done));
   const drop = async (about: "helpSection" | "helpArticle", name: string, url: string) =>
     (await askFirst(about, name)) &&
     run(() => call(url, { method: "DELETE" }), "تم الحذف.");
-  if (!sections)
-    return (
-      <LoadingLine />
-    );
+  if (read.unread) return <NotRead why={read.unread} onRetry={() => void load()} />;
+  if (!sections) return <LoadingLine />;
   return (
     <div className="space-y-4">
       <Card as="section" className="space-y-3" data-testid="market-support-contacts">
@@ -149,6 +141,7 @@ function HelpTab({ report }: { report: Report }) {
           />
         </div>
         <Button
+          disabled={busy}
           onClick={() =>
             void run(
               () =>
@@ -229,7 +222,7 @@ function HelpTab({ report }: { report: Report }) {
           </div>
           <div className="flex gap-2">
             <Button
-              disabled={draft.question.trim().length < 3 || !draft.answer.trim()}
+              disabled={busy || draft.question.trim().length < 3 || !draft.answer.trim()}
               onClick={() => {
                 const { id, ...body } = draft;
                 void run(
@@ -358,7 +351,7 @@ function HelpTab({ report }: { report: Report }) {
             dir="ltr"
           />
           <Button
-            disabled={!newSection.title.trim() || !newSection.slug.trim()}
+            disabled={busy || !newSection.title.trim() || !newSection.slug.trim()}
             onClick={() =>
               void run(
                 () =>
@@ -399,27 +392,10 @@ const KIND_LABEL: Record<string, string> = {
 
 function MessagesTab({ report }: { report: Report }) {
   const [status, setStatus] = useState<"new" | "handled">("new");
-  const [messages, setMessages] = useState<Message[] | null>(null);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const load = useCallback(
-    async (after?: string) => {
-      try {
-        const body = await call<{ messages: Message[]; nextCursor: string | null }>(
-          `/api/platform/market/contact-messages?status=${status}${after ? `&cursor=${encodeURIComponent(after)}` : ""}`
-        );
-        setMessages((current) => (after ? [...(current ?? []), ...body.messages] : body.messages));
-        setCursor(body.nextCursor);
-      } catch (error) {
-        report.fail((error as Error).message);
-      }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [status]
-  );
-  useEffect(() => {
-    setMessages(null);
-    void load();
-  }, [load]);
+  const url = `/api/platform/market/contact-messages?status=${status}`;
+  const list = usePaged<Message>(url, "messages");
+  const { rows: messages, nextCursor: cursor } = list;
+  const { busy, act } = useAct(report.fail);
   return (
     <Card as="section" className="space-y-3" data-testid="market-support-messages">
       <div className="flex gap-2">
@@ -429,7 +405,8 @@ function MessagesTab({ report }: { report: Report }) {
           </Chip>
         ))}
       </div>
-      {!messages ? <LoadingSkeleton /> : messages.length === 0 ? (
+      {list.failure ? <NotRead why={list.failure} onRetry={() => void list.reload()} /> : null}
+      {!messages ? list.failure ? null : <LoadingSkeleton /> : messages.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">لا رسائل.</p>
       ) : (
         <ul className="divide-y divide-codiq-border">
@@ -454,18 +431,16 @@ function MessagesTab({ report }: { report: Report }) {
               {message.status === "new" ? (
                 <Button
                   size="sm"
+                  disabled={busy}
                   onClick={() =>
-                    void call(`/api/platform/market/contact-messages/${message.id}/handled`, {
-                      method: "POST",
-                      body: "{}",
+                    void act(async () => {
+                      await call(`/api/platform/market/contact-messages/${message.id}/handled`, {
+                        method: "POST",
+                        body: "{}",
+                      });
+                      report.ok("عُلّمت الرسالة كمعالَجة.");
+                      await list.reload();
                     })
-                      .then(() => {
-                        report.ok("عُلّمت الرسالة كمعالَجة.");
-                        setMessages(
-                          (current) => current?.filter((row) => row.id !== message.id) ?? null
-                        );
-                      })
-                      .catch((error: Error) => report.fail(error.message))
                   }
                   data-testid={`market-support-handle-${message.id}`}
                 >
@@ -483,7 +458,7 @@ function MessagesTab({ report }: { report: Report }) {
         </ul>
       )}
       {cursor ? (
-        <Button variant="outline" onClick={() => void load(cursor)}>
+        <Button variant="outline" disabled={list.busy} onClick={() => void list.more()}>
           المزيد
         </Button>
       ) : null}
@@ -508,14 +483,9 @@ type Feedback = {
 };
 
 function FeedbackTab() {
-  const [data, setData] = useState<Feedback | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  useEffect(() => {
-    void call<Feedback>("/api/platform/market/feedback")
-      .then(setData)
-      .catch((error: Error) => setFailure(error.message));
-  }, []);
-  if (failure) return <Notice tone="danger">{failure}</Notice>;
+  const read = usePanelRead<Feedback>("/api/platform/market/feedback");
+  const data = read.view;
+  if (read.unread) return <NotRead why={read.unread} onRetry={() => void read.reload()} />;
   if (!data)
     return <LoadingSkeleton />;
   const top = Math.max(1, ...data.distribution.map((row) => row.count));

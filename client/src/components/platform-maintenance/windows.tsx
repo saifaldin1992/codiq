@@ -6,7 +6,7 @@
 import { TargetField } from "@/components/platform-maintenance/target-fields";
 import { FromTo } from "@/components/FromTo";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
-import { useState, useCallback, useEffect } from "react";
+import { useState } from "react";
 import { CalendarClock, LoaderCircle } from "lucide-react";
 import { DateField } from "@/components/ui/date-field";
 import { askFirst } from "@/components/ui/confirm-dialog";
@@ -16,11 +16,15 @@ import { PHASE_LABELS, SCOPE_LABELS, phaseTone } from "./shared";
 import {
   SubjectList,
   SubjectSelect,
+  subjectName,
   subjectNames,
   useServices,
 } from "@/components/platform-services/subject-picker";
 import { t } from "@/i18n";
+import { askReach } from "@/lib/ask-reach";
 import { SelectField, TextField } from "@/components/ui/field";
+import { NotRead } from "@/components/ui/not-read";
+import { usePaged } from "@/messaging/usePaged";
 import { Badge } from "@/components/ui/badge";
 import { LoadingLine } from "@/components/ui/loading-line";
 
@@ -30,8 +34,6 @@ export function MaintenanceTab({
   notify: (message: string, failed?: boolean) => void;
 }) {
   const services = useServices();
-  const [windows, setWindows] = useState<WindowView[] | null>(null);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [live, setLive] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
@@ -47,27 +49,21 @@ export function MaintenanceTab({
     affects: [] as string[],
   });
 
-  const load = useCallback(
-    async (cursor?: string | null) => {
-      try {
-        const page = await api<{ windows: WindowView[]; nextCursor: string | null }>(
-          `/api/platform/maintenance-windows?live=${live ? "true" : "false"}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
-        );
-        setWindows((current) => (cursor && current ? [...current, ...page.windows] : page.windows));
-        setNextCursor(page.nextCursor);
-      } catch (error) {
-        notify(error instanceof Error ? error.message : "تعذر تحميل نوافذ الصيانة.", true);
-      }
-    },
-    [live, notify]
-  );
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const list = usePaged<WindowView>(`/api/platform/maintenance-windows?live=${live}`, "windows");
+  const { rows: windows, reload: load } = list;
+
+  /** ق-496: unless it is for one merchant or one store, it reaches everyone: it asks first. */
+  const agreed = () => {
+    if (form.scope === "merchant" || form.scope === "store") return true;
+    const code = form.scope === "service" ? form.serviceCode : form.capabilityCode;
+    const name = form.scope === "platform" ? t("reach.windowAll") : subjectName(services, code);
+    return askReach(t("reach.window", { name }), t("reach.windowYes"));
+  };
 
   async function submit() {
     setSaving(true);
     try {
+      if (!(await agreed())) return;
       const body: Record<string, unknown> = {
         scope: form.scope,
         startsAt: toIso(form.startsAt),
@@ -247,8 +243,9 @@ export function MaintenanceTab({
             {live ? "أظهر المنتهية والملغاة" : "القادمة والجارية فقط"}
           </Button>
         </div>
+        {list.failure ? <NotRead why={list.failure} onRetry={() => void load()} /> : null}
         {!windows ? (
-          <LoadingLine />
+          list.failure ? null : <LoadingLine />
         ) : windows.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">
             لا نافذةَ صيانة{live ? " قادمة أو جارية" : ""}.
@@ -293,9 +290,9 @@ export function MaintenanceTab({
           </ul>
         )}
         <LoadMoreButton
-          cursor={nextCursor}
-          busy={false}
-          onLoad={(after) => void load(after)}
+          cursor={list.nextCursor}
+          busy={list.busy}
+          onLoad={() => void list.more()}
         />
       </div>
     </div>

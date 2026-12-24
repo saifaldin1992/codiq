@@ -6,7 +6,7 @@
 import { lazyScreen } from "@/lib/lazy-page";
 
 export const AuditTimeline = lazyScreen(
-  () => import("@/components/PlatformTeamManager"),
+  () => import("@/components/platform-audit/AuditTimeline"),
   "AuditTimeline"
 );
 export const FinanceCenter = lazyScreen(

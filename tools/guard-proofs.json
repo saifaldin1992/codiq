@@ -539,8 +539,8 @@
     "why": "the registration list stops reading the owner's name",
     "edit": {
       "file": "phase1-backend/src/services/registration.service.ts",
-      "find": "      email: true,\n      ownerName: true,\n      phoneNormalized: true,\n",
-      "replace": "      email: true,\n      phoneNormalized: true,\n"
+      "find": "  email: true,\n  ownerName: true,\n  phoneNormalized: true,\n",
+      "replace": "  email: true,\n  phoneNormalized: true,\n"
     },
     "expect": "ownerName"
   },

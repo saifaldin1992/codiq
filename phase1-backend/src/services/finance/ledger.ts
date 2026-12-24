@@ -4,12 +4,13 @@
  */
 import type { LedgerEntry, Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
+import { dbForStore } from "../../db/tenant-router.js";
 import { HttpError } from "../../auth/auth.errors.js";
-import { UUID_PATTERN } from "../keyset-cursor.js";
 import { activePlanForMerchant } from "../entitlement.service.js";
 import type { PlatformActor } from "../../auth/platform-permissions.js";
 import { recordPlatformAuditEvent } from "../platform-audit.service.js";
 import { marketCommissionBps } from "./market-commission.js";
+import { asOrderNumber } from "../order-tracking.service.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -175,32 +176,43 @@ export async function recordOrderReturn(
   return "reversed";
 }
 
+/** ق-498: an order is named as people name it, by its store and its number there. */
+async function orderNamed(slug: string, orderNumber: string): Promise<string> {
+  const store = await prisma.store.findUnique({ where: { slug }, select: { id: true } });
+  if (store) {
+    const db = await dbForStore(store.id);
+    const where = { storeId: store.id, orderNumber };
+    const order = await db.storeOrder.findFirst({ where, select: { id: true } });
+    if (order) return order.id;
+  }
+  throw new HttpError(404, "RESOURCE_NOT_FOUND", "لا يوجد طلب بهذا الرقم في المتجر.");
+}
+
 /** Owner-authored reversal for a return outside the automatic window (append-only). */
 export async function createManualReturnAdjustment(
   actor: PlatformActor,
-  input: { orderId: string; note: unknown }
+  input: { storeSlug: string; orderNumber: string; note?: unknown }
 ) {
   const note =
     typeof input.note === "string" && input.note.trim() ? input.note.trim().slice(0, 500) : null;
-  if (!UUID_PATTERN.test(input.orderId))
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "لا يوجد قيد إتمام لهذا الطلب.");
+  const orderId = await orderNamed(input.storeSlug, asOrderNumber(input.orderNumber));
   return prisma.$transaction(async (tx) => {
     // The order row is locked first: two clicks at once both read «not reversed yet» and both
     // wrote a reversal (review batch 2, م-١٠). The second now waits, then sees the first.
-    await tx.$queryRaw`SELECT id FROM store_orders WHERE id = ${input.orderId}::uuid FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM store_orders WHERE id = ${orderId}::uuid FOR UPDATE`;
     const completion = await tx.ledgerEntry.findFirst({
-      where: { orderId: input.orderId, entryType: "order_completed" },
+      where: { orderId, entryType: "order_completed" },
       orderBy: { createdAt: "desc" },
     });
     if (!completion)
       throw new HttpError(404, "RESOURCE_NOT_FOUND", "لا يوجد قيد إتمام لهذا الطلب.");
     const reversed = await tx.ledgerEntry.findFirst({
-      where: { orderId: input.orderId, entryType: { in: ["order_returned", "manual_adjustment"] } },
+      where: { orderId, entryType: { in: ["order_returned", "manual_adjustment"] } },
       select: { id: true },
     });
     if (reversed) throw new HttpError(409, "ALREADY_REVERSED", "هذا الطلب معكوس مالياً بالفعل.");
     const order = await tx.storeOrder.findUnique({
-      where: { id: input.orderId },
+      where: { id: orderId },
       select: { status: true, orderNumber: true },
     });
     if (order?.status !== "returned")
@@ -221,7 +233,7 @@ export async function createManualReturnAdjustment(
       action: "adjustment_created",
       actor,
       metadata: {
-        orderId: input.orderId,
+        orderId,
         subtotalIqd: completion.subtotalIqd,
         commissionIqd: completion.commissionIqd,
       },

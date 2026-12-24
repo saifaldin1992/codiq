@@ -178,8 +178,11 @@ try {
       response.request().method() === "PUT"
   );
   await ownerPage.getByTestId("registration-mode-manual").click();
+  await ownerPage.getByTestId("confirm-accept").click();
   assert.equal((await manualModePromise).status(), 200);
-  await ownerPage.getByTestId("registration-notice").waitFor();
+  const modeIs = (mode) =>
+    ownerPage.locator(`[data-testid="registration-mode-${mode}"][aria-pressed="true"]`).waitFor();
+  await modeIs("manual");
 
   const pendingEmail = `${runId}.pending@codiq.test`;
   const pendingRegister = await json("/api/public/merchants/register", {
@@ -217,7 +220,8 @@ try {
   });
   // Restore auto mode for suite isolation.
   await ownerPage.getByTestId("registration-mode-auto").click();
-  await ownerPage.getByTestId("registration-notice").waitFor();
+  await ownerPage.getByTestId("confirm-accept").click();
+  await modeIs("auto");
 
   // ---------- finance: a completed order books commission; the owner settles ----------
   const store = await prisma.store.findUnique({

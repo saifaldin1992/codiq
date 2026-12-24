@@ -13,6 +13,7 @@ import {
   normalizeIraqiMobile,
   normalizeOwnerName,
 } from "../auth/identity.js";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import {
   encodeListCursor,
@@ -177,6 +178,23 @@ export async function registerMerchantWithStore(input: {
 
 /** The cursor's list kind. One per list, so a cursor cannot cross lists. */
 const REGISTRATION_REQUESTS_KIND = "platform.registration-requests";
+const REFUSED_REQUESTS_KIND = "platform.registration-refused";
+
+// ق-167: `ownerName` and the normalised phone were WRITTEN by all three
+// creation paths and read by nothing in the platform. You approve who
+// sells cash-on-delivery under your name; a number to call is the
+// minimum that decision needs.
+const REQUEST = {
+  id: true,
+  email: true,
+  ownerName: true,
+  phoneNormalized: true,
+  businessName: true,
+  createdAt: true,
+  signupChannels: true, // ع-14
+  signupMonthlyOrders: true,
+  stores: { select: { slug: true, name: true, businessType: true } },
+} satisfies Prisma.MerchantSelect;
 
 /**
  * D-18: every pending application, in one query. Self-registration is open to
@@ -184,26 +202,12 @@ const REGISTRATION_REQUESTS_KIND = "platform.registration-requests";
  * which is exactly the list that must not be unbounded. Oldest first: the
  * applicant who has been waiting longest is the one the queue exists for.
  */
-export async function listRegistrationRequests(rawLimit?: unknown, rawCursor?: unknown) {
+async function pendingRequests(rawLimit?: unknown, rawCursor?: unknown) {
   const limit = parseListLimit(rawLimit);
   const cursor = await readListCursor(REGISTRATION_REQUESTS_KIND, rawCursor);
   const rows = await prisma.merchant.findMany({
     where: { approvalStatus: "pending", ...keysetWhere("createdAt", "asc", cursor) },
-    // ق-167: `ownerName` and the normalised phone were WRITTEN by all three
-    // creation paths and read by nothing in the platform. You approve who
-    // sells cash-on-delivery under your name; a number to call is the
-    // minimum that decision needs.
-    select: {
-      id: true,
-      email: true,
-      ownerName: true,
-      phoneNormalized: true,
-      businessName: true,
-      createdAt: true,
-      signupChannels: true, // ع-14
-      signupMonthlyOrders: true,
-      stores: { select: { slug: true, name: true, businessType: true } },
-    },
+    select: REQUEST,
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     take: limit + 1,
   });
@@ -213,32 +217,68 @@ export async function listRegistrationRequests(rawLimit?: unknown, rawCursor?: u
   return { requests: page, nextCursor };
 }
 
+/** ق-497: the refused ones, newest first: a refusal to take back is among the last. */
+async function refusedRequests(rawLimit?: unknown, rawCursor?: unknown) {
+  const limit = parseListLimit(rawLimit);
+  const cursor = await readListCursor(REFUSED_REQUESTS_KIND, rawCursor);
+  const rows = await prisma.merchant.findMany({
+    where: { approvalStatus: "rejected", ...keysetWhere("createdAt", "desc", cursor) },
+    select: REQUEST,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: limit + 1,
+  });
+  const { page, nextCursor } = pageOf(rows, limit, (last) =>
+    encodeListCursor(REFUSED_REQUESTS_KIND, last.createdAt, last.id)
+  );
+  return { requests: page, nextCursor };
+}
+
+export async function listRegistrationRequests(
+  status: "pending" | "rejected",
+  limit?: unknown,
+  cursor?: unknown
+) {
+  return status === "rejected" ? refusedRequests(limit, cursor) : pendingRequests(limit, cursor);
+}
+
+/**
+ * What each decision starts from and leaves. ق-497: a refusal is taken back to the queue, not
+ * straight to an open store: opening it is the decision asked for again there.
+ */
+const DECISIONS = {
+  approve: { from: "pending", to: "approved" },
+  reject: { from: "pending", to: "rejected" },
+  reopen: { from: "rejected", to: "pending" },
+} as const;
+
 export async function decideMerchantApproval(
   merchantId: string,
   actor: PlatformActor,
-  body: Record<string, unknown>
+  { action }: { action: keyof typeof DECISIONS }
 ) {
-  if (body.action !== "approve" && body.action !== "reject")
-    throw new HttpError(422, "INVALID_INPUT", "action يجب أن يكون approve أو reject.");
+  const { from, to } = DECISIONS[action];
   const merchant = await prisma.merchant.findUnique({
     where: { id: merchantId },
     select: { id: true, approvalStatus: true, businessName: true, email: true },
   });
   if (!merchant) throw new HttpError(404, "RESOURCE_NOT_FOUND", "التاجر غير موجود.");
-  if (merchant.approvalStatus !== "pending")
-    throw new HttpError(409, "ALREADY_DECIDED", "طلب هذا التاجر محسوم بالفعل.");
-  const approve = body.action === "approve";
+  const alreadyDecided = new HttpError(
+    409,
+    "ALREADY_DECIDED",
+    action === "reopen" ? "هذا الطلب ليس مرفوضاً." : "طلب هذا التاجر محسوم بالفعل."
+  );
+  if (merchant.approvalStatus !== from) throw alreadyDecided;
+  const isActive = action === "approve";
   await prisma.$transaction(async (tx) => {
-    // Guarded on `pending` INSIDE the transaction: the read above is only a friendly early
+    // Guarded on where it starts INSIDE the transaction: the read above is only a friendly early
     // answer. Two operators deciding at once both passed it and both wrote, leaving two
     // contradictory `registration_decided` rows with whichever landed last as the truth.
     const decided = await tx.merchant.updateMany({
-      where: { id: merchantId, approvalStatus: "pending" },
-      data: { approvalStatus: approve ? "approved" : "rejected", isActive: approve },
+      where: { id: merchantId, approvalStatus: from },
+      data: { approvalStatus: to, isActive },
     });
-    if (decided.count !== 1)
-      throw new HttpError(409, "ALREADY_DECIDED", "طلب هذا التاجر محسوم بالفعل.");
-    await tx.store.updateMany({ where: { merchantId }, data: { isActive: approve } });
+    if (decided.count !== 1) throw alreadyDecided;
+    await tx.store.updateMany({ where: { merchantId }, data: { isActive } });
     // 19-ب: the decision and its record commit together.
     await recordPlatformAuditEvent(tx, {
       entityType: "merchant",
@@ -246,10 +286,10 @@ export async function decideMerchantApproval(
       entityLabel: merchant.businessName || merchant.email,
       action: "registration_decided",
       actor,
-      metadata: { decision: approve ? "approved" : "rejected" },
+      metadata: { decision: to },
     });
   });
-  return { merchantId, approvalStatus: approve ? "approved" : "rejected" };
+  return { merchantId, approvalStatus: to };
 }
 
 /**

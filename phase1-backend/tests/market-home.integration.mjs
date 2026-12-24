@@ -304,24 +304,33 @@ try {
     409,
     "a slug is unique"
   );
-  const unknown = await request(
-    `/platform/market/collections/${made.payload.collection.id}/items`,
-    {
-      method: "PUT",
-      token: ownerToken,
-      body: { productIds: [p1.id, "00000000-0000-4000-8000-000000000000"] },
-    }
-  );
+  const unknown = await request(`/platform/market/collections/${made.payload.collection.id}`, {
+    method: "PUT",
+    token: ownerToken,
+    body: collection({
+      title: "عنوان لا يُحفظ",
+      productIds: [p1.id, "00000000-0000-4000-8000-000000000000"],
+    }),
+  });
   assert.equal(unknown.status, 422);
+  assert.equal(
+    (
+      await prisma.marketCollection.findUniqueOrThrow({
+        where: { id: made.payload.collection.id },
+      })
+    ).title,
+    made.payload.collection.title,
+    "ق-498: its words are not saved without its products"
+  );
   assert.deepEqual(
     unknown.payload.error.productIds,
     ["00000000-0000-4000-8000-000000000000"],
     "the refusal names the unknown product"
   );
-  const items = await request(`/platform/market/collections/${made.payload.collection.id}/items`, {
+  const items = await request(`/platform/market/collections/${made.payload.collection.id}`, {
     method: "PUT",
     token: ownerToken,
-    body: { productIds: [p2.id, p1.id, p3.id] },
+    body: collection({ productIds: [p2.id, p1.id, p3.id] }),
   });
   assert.equal(items.status, 200, JSON.stringify(items.payload));
   assert.deepEqual(
@@ -364,37 +373,26 @@ try {
   summary.collections = true;
 
   // ── 3. malls ────────────────────────────────────────────────────────────
-  const mall = await request("/platform/market/malls", {
-    method: "POST",
-    token: ownerToken,
-    body: {
-      slug: `${testId}-mall`,
-      name: "مول الإلكترونيات",
-      description: null,
-      sortOrder: 0,
-      isActive: true,
-    },
-  });
+  const mallWith = (storeSlugs) =>
+    request("/platform/market/malls", {
+      method: "POST",
+      token: ownerToken,
+      body: {
+        slug: `${testId}-mall`,
+        name: "مول الإلكترونيات",
+        description: null,
+        sortOrder: 0,
+        isActive: true,
+        storeSlugs,
+      },
+    });
+  assert.equal((await mallWith(["no-such-store-anywhere"])).status, 422);
+  // ق-498: made with its stores in one act — the refused one left nothing behind.
+  const mall = await mallWith([listed.slug, unlisted.slug]);
   assert.equal(mall.status, 201, JSON.stringify(mall.payload));
   created.malls.push(mall.payload.mall.id);
-  assert.equal(
-    (
-      await request(`/platform/market/malls/${mall.payload.mall.id}/stores`, {
-        method: "PUT",
-        token: ownerToken,
-        body: { storeSlugs: ["no-such-store-anywhere"] },
-      })
-    ).status,
-    422
-  );
-  const members = await request(`/platform/market/malls/${mall.payload.mall.id}/stores`, {
-    method: "PUT",
-    token: ownerToken,
-    body: { storeSlugs: [listed.slug, unlisted.slug] },
-  });
-  assert.equal(members.status, 200);
   assert.deepEqual(
-    members.payload.mall.stores.map((store) => store.listed),
+    mall.payload.mall.stores.map((store) => store.listed),
     [true, false],
     "the owner sees which members are not in the market"
   );

@@ -78,7 +78,7 @@ interface OrderTrackingView {
 const normalizeTrackingPhone = toE164;
 
 /** «#١٠٢٤» is 1024: his keyboard's digits, the sign and the spaces a paste brings. */
-const asOrderNumber = (typed: string) =>
+export const asOrderNumber = (typed: string) =>
   typed
     .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))

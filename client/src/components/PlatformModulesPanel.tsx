@@ -3,15 +3,15 @@
  * order, its domain, and the domain events it listens to. Read-only; a module
  * is added in code (`phase1-backend/src/modules/registry.ts`), not from here.
  */
-import { useEffect, useState } from "react";
 import { Boxes, Radio } from "lucide-react";
 import { DataCellsPanel } from "./DataCellsPanel";
-import { Notice } from "@/components/ui/notice";
+import { NotRead } from "@/components/ui/not-read";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { dashboardApi } from "@/lib/dashboard-api";
+import { usePanelRead } from "@/hooks/usePanelRead";
+import { num } from "@/lib/locale";
 import { t } from "@/i18n";
 import type { MessageKey } from "@/i18n/ar";
 
@@ -42,27 +42,16 @@ const DOMAIN_LABELS: Record<string, string> = {
 };
 
 export function PlatformModulesPanel() {
-  const [modules, setModules] = useState<InstalledModule[] | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-
-  useEffect(() => {
-    dashboardApi<{ modules: InstalledModule[] }>("/api/platform/modules").then(
-      (body) => setModules(body.modules),
-      (error: Error) => setFailure(error.message)
-    );
-  }, []);
-
-  if (failure) return <Notice tone="danger">{failure}</Notice>;
-  if (!modules)
-    return (
-      <LoadingLine />
-    );
+  const read = usePanelRead<InstalledModule[]>("/api/platform/modules", "modules");
+  const modules = read.view;
+  if (read.unread) return <NotRead why={read.unread} onRetry={() => void read.reload()} />;
+  if (!modules) return <LoadingLine />;
 
   const domains = Array.from(new Set(modules.map((module) => module.domain)));
   return (
     <div className="max-w-[1030px] space-y-5" data-testid="platform-modules">
       <SectionLabel icon={Boxes}>
-        {modules.length} جزءاً تعمل به المنصّة، بترتيب تشغيلها
+        {num(modules.length)} جزءاً تعمل به المنصّة، بترتيب تشغيلها
       </SectionLabel>
       {domains.map((domain) => (
         <Card as="section" key={domain}>

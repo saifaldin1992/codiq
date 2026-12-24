@@ -8,18 +8,25 @@ import {
   LIMIT_FIELD,
   LIMIT_LABELS,
   PlanSwitchFields,
-  limitsAsText,
+  commissionBps,
+  termsAsText,
   wholeLimits,
 } from "./plans/plan-terms";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Archive, ArchiveRestore, Layers3, Plus, Sparkles } from "lucide-react";
 import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
+import { useAct } from "@/hooks/useAct";
+import { usePanelRead } from "@/hooks/usePanelRead";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { accountText, versionPublished } from "@/lib/account";
+import { bpsAsPercent } from "@/lib/percent";
+import { usePlatformMay } from "@/lib/platform-may";
 import { dashboardApi } from "@/lib/dashboard-api";
-import { iqd, numberFormat as money } from "@/lib/locale";
+import { iqd, num, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
@@ -35,6 +42,8 @@ type PlanRow = {
   /** The owner's «توصية المنصة» pick — server-enforced to at most one plan. */
   isRecommended: boolean;
   limits: Record<string, number>;
+  /** What the plan opens, as its merchants have it. */
+  switches: Record<string, boolean>;
   /** Phase 30: the latest published version, and who is still on an older one. */
   version?: number | null;
   subscribers?: { onCurrentVersion: number; onOlderVersions: number };
@@ -42,98 +51,74 @@ type PlanRow = {
 
 const api = dashboardApi;
 
-function PlanCard({
-  plan,
-  onSaved,
-  busy,
-  setBusy,
-}: {
-  plan: PlanRow;
-  onSaved: () => Promise<void>;
-  busy: boolean;
-  setBusy: (value: boolean) => void;
-}) {
-  const [price, setPrice] = useState(String(plan.monthlyPriceIqd));
-  const [commission, setCommission] = useState(String(plan.commissionBps));
-  const [limits, setLimits] = useState(() => limitsAsText(plan.limits));
+/** One act at a time on a card, and what came of it said on that card. */
+function usePlanActs() {
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const { busy, act } = useAct(setFailure);
+  const run = (work: () => Promise<string | false>) =>
+    act(async () => {
+      setFailure(null);
+      setNotice(null);
+      const done = await work();
+      if (done) setNotice(done);
+      return Boolean(done);
+    });
+  return { busy, failure, notice, run };
+}
 
-  async function save() {
-    setBusy(true);
-    setFailure(null);
-    setNotice(null);
-    try {
+function PlanCard({ plan, onSaved }: { plan: PlanRow; onSaved: () => Promise<void> }) {
+  const [price, setPrice] = useState(String(plan.monthlyPriceIqd));
+  const [commission, setCommission] = useState(bpsAsPercent(plan.commissionBps));
+  const [limits, setLimits] = useState(() => termsAsText(plan));
+  const isOwner = usePlatformMay()("owner");
+  const { busy, failure, notice, run } = usePlanActs();
+
+  const save = () =>
+    run(async () => {
       const saved = await api<{ plan: { publishedVersion?: number } }>(
         `/api/platform/plans/${plan.id}`,
         {
           method: "PATCH",
           body: JSON.stringify({
             monthlyPriceIqd: requireWhole(price, "السعر الشهري"),
-            commissionBps: requireWhole(commission, "العمولة"),
+            ...(isOwner ? { commissionBps: commissionBps(commission) } : {}),
             limits: wholeLimits(limits),
           }),
         }
       );
-      setNotice(
-        saved.plan.publishedVersion
-          ? versionPublished(saved.plan.publishedVersion)
-          : "حُفظت الباقة."
-      );
       await onSaved();
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-    } finally {
-      setBusy(false);
-    }
-  }
+      const version = saved.plan.publishedVersion;
+      return version ? versionPublished(version) : "حُفظت الباقة.";
+    });
 
   /**
    * The single-recommendation rule lives on the server: turning this on clears
    * every other plan inside one transaction, so the UI just re-reads the list.
    */
-  async function toggleRecommended() {
-    setBusy(true);
-    setFailure(null);
-    setNotice(null);
-    try {
+  const toggleRecommended = () =>
+    run(async () => {
       await api(`/api/platform/plans/${plan.id}`, {
         method: "PATCH",
         body: JSON.stringify({ isRecommended: !plan.isRecommended }),
       });
-      setNotice(
-        plan.isRecommended
-          ? "أُلغيت التوصية — لن تظهر شارة «توصية المنصة» على أي باقة في صفحة الأسعار."
-          : "صارت هذه الباقة «توصية المنصة» في صفحة الأسعار، وأُلغيت التوصية عن بقية الباقات."
-      );
       await onSaved();
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-    } finally {
-      setBusy(false);
-    }
-  }
+      return plan.isRecommended
+        ? "أُلغيت التوصية — لن تظهر شارة «توصية المنصة» على أي باقة في صفحة الأسعار."
+        : "صارت هذه الباقة «توصية المنصة» في صفحة الأسعار، وأُلغيت التوصية عن بقية الباقات.";
+    });
 
-  async function toggleArchive() {
-    setBusy(true);
-    setFailure(null);
-    setNotice(null);
-    try {
+  const toggleArchive = () =>
+    run(async () => {
+      if (plan.isActive && !(await askFirst("planArchive", plan.name))) return false;
       await api(`/api/platform/plans/${plan.id}/${plan.isActive ? "archive" : "unarchive"}`, {
         method: "POST",
       });
-      setNotice(
-        plan.isActive
-          ? "أُرشفت الباقة — لن تُعرض للتجار الجدد، ويستمر مشتركوها الحاليون كما هم."
-          : "أُعيد تفعيل الباقة وعادت إلى قائمة الأسعار."
-      );
       await onSaved();
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-    } finally {
-      setBusy(false);
-    }
-  }
+      return plan.isActive
+        ? "أُرشفت الباقة — لن تُعرض للتجار الجدد، ويستمر مشتركوها الحاليون كما هم."
+        : "أُعيد تفعيل الباقة وعادت إلى قائمة الأسعار.";
+    });
 
   return (
     <Card data-testid={`plan-card-${plan.code}`} className={plan.isActive ? "" : "opacity-60"}>
@@ -165,16 +150,18 @@ function PlanCard({
           dir="ltr"
         />
       </label>
-      <label className="mb-3 block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
-        <span>عمولة المنصة (100 = 1%)</span>
-        <Input
-          data-testid={`plan-commission-${plan.code}`}
-          value={commission}
-          onChange={(event) => setCommission(event.target.value)}
-          inputMode="numeric"
-          dir="ltr"
-        />
-      </label>
+      {isOwner ? (
+        <label className="mb-3 block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
+          <span>عمولة المنصة (٪)</span>
+          <Input
+            data-testid={`plan-commission-${plan.code}`}
+            value={commission}
+            onChange={(event) => setCommission(event.target.value)}
+            inputMode="decimal"
+            dir="ltr"
+          />
+        </label>
+      ) : null}
       <div className="grid grid-cols-2 gap-2">
         {Object.entries(LIMIT_LABELS).map(([key, label]) => (
           <label key={key} className={LIMIT_FIELD}>
@@ -244,6 +231,7 @@ function PlanCard({
       <Button
         data-testid={`plan-${plan.isActive ? "archive" : "unarchive"}-${plan.code}`}
         disabled={busy}
+        hidden={!isOwner}
         onClick={() => void toggleArchive()}
         size="sm"
         variant="outline"
@@ -261,7 +249,7 @@ function PlanCard({
       </Button>
       <p className="mt-2 text-center text-[11px] text-codiq-text-muted">
         {iqd(plan.monthlyPriceIqd)} / شهرياً حالياً
-        {plan.version ? ` · الإصدار ${plan.version}` : ""}
+        {plan.version ? ` · الإصدار ${num(plan.version)}` : ""}
       </p>
       {plan.subscribers?.onOlderVersions ? (
         <p
@@ -275,44 +263,27 @@ function PlanCard({
   );
 }
 
-function CreatePlanForm({
-  onCreated,
-  busy,
-  setBusy,
-}: {
-  onCreated: () => Promise<void>;
-  busy: boolean;
-  setBusy: (value: boolean) => void;
-}) {
+function CreatePlanForm({ onCreated }: { onCreated: () => Promise<void> }) {
+  const isOwner = usePlatformMay()("owner");
   const [draft, setDraft] = useState(EMPTY_PLAN_DRAFT);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  async function create() {
-    setBusy(true);
-    setFailure(null);
-    setNotice(null);
-    try {
+  const { busy, failure, notice, run } = usePlanActs();
+  const create = () =>
+    run(async () => {
       await api("/api/platform/plans", {
         method: "POST",
         body: JSON.stringify({
           code: draft.code.trim(),
           name: draft.name.trim(),
           monthlyPriceIqd: requireWhole(draft.price, "السعر الشهري"),
-          commissionBps: requireWhole(draft.commission, "العمولة"),
+          ...(isOwner ? { commissionBps: commissionBps(draft.commission) } : {}),
           sortOrder: requireWhole(draft.sortOrder, "الترتيب"),
           limits: wholeLimits(draft.limits),
         }),
       });
-      setNotice("أُنشئت الباقة الجديدة وظهرت فوراً في قائمة الأسعار.");
       setDraft(EMPTY_PLAN_DRAFT);
       await onCreated();
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-    } finally {
-      setBusy(false);
-    }
-  }
+      return "أُنشئت الباقة الجديدة وظهرت فوراً في قائمة الأسعار.";
+    });
 
   return (
     <div
@@ -351,16 +322,18 @@ function CreatePlanForm({
             dir="ltr"
           />
         </label>
-        <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
-          <span>عمولة المنصة (100 = 1%)</span>
-          <Input
-            data-testid="plan-create-commission"
-            value={draft.commission}
-            onChange={(event) => setDraft({ ...draft, commission: event.target.value })}
-            inputMode="numeric"
-            dir="ltr"
-          />
-        </label>
+        {isOwner ? (
+          <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
+            <span>عمولة المنصة (٪)</span>
+            <Input
+              data-testid="plan-create-commission"
+              value={draft.commission}
+              onChange={(event) => setDraft({ ...draft, commission: event.target.value })}
+              inputMode="decimal"
+              dir="ltr"
+            />
+          </label>
+        ) : null}
         <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
           <span>ترتيب العرض</span>
           <Input
@@ -414,23 +387,8 @@ function CreatePlanForm({
 }
 
 export function PlansManager() {
-  const [plans, setPlans] = useState<PlanRow[] | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      const result = await api<{ plans: PlanRow[] }>("/api/platform/plans");
-      setPlans(result.plans);
-      setFailure(null);
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-      setPlans(null);
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const read = usePanelRead<PlanRow[]>("/api/platform/plans", "plans");
+  const { view: plans, reload: load } = read;
 
   return (
     <div className="max-w-[1030px] space-y-5">
@@ -440,16 +398,14 @@ export function PlansManager() {
         </SectionLabel>
         <RefreshButton onClick={() => void load()} />
       </div>
-      <Notice tone="danger">{failure}</Notice>
-      {plans === null && !failure ? (
-        <LoadingLine />
-      ) : null}
+      {read.unread ? <NotRead why={read.unread} onRetry={() => void load()} /> : null}
+      {!plans && !read.unread ? <LoadingLine /> : null}
       <div className="grid gap-4 md:grid-cols-3">
         {plans?.map((plan) => (
-          <PlanCard key={plan.id} plan={plan} onSaved={load} busy={busy} setBusy={setBusy} />
+          <PlanCard key={plan.id} plan={plan} onSaved={load} />
         ))}
       </div>
-      {plans !== null ? <CreatePlanForm onCreated={load} busy={busy} setBusy={setBusy} /> : null}
+      {plans ? <CreatePlanForm onCreated={load} /> : null}
     </div>
   );
 }

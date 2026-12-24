@@ -12,6 +12,7 @@ import {
   MenuContext,
   MenuIdentity,
   SessionCheck,
+  SessionNotRead,
   StaffActions,
   StaffHero,
   StaffMenu,
@@ -81,13 +82,7 @@ export default function StaffDashboard() {
       navigate(`${base}/security`);
   }, [session, storeSlug, location, base, navigate]);
 
-  if (failure) {
-    return (
-      <DashboardGate>
-        <Notice tone="danger">{failure}</Notice>
-      </DashboardGate>
-    );
-  }
+  if (failure) return <SessionNotRead why={failure} onRetry={loadSession} />;
   if (!session) return <SessionCheck />;
 
   const entries = visibleStaffEntries(session.permissions, session.membership.roleCode);

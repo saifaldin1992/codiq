@@ -69,7 +69,10 @@ export async function ownerCoupons() {
   const rows = await prisma.platformCoupon.findMany({
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: 100,
-    select: { ...COUPON_VIEW, _count: { select: { stores: true } } },
+    select: {
+      ...COUPON_VIEW,
+      stores: { select: { store: { select: { slug: true, name: true } } }, take: 500 },
+    },
   });
   const used = await prisma.shopperCoupon.groupBy({
     by: ["couponId"],
@@ -77,15 +80,30 @@ export async function ownerCoupons() {
     _count: { _all: true },
   });
   return {
-    coupons: rows.map(({ _count, ...row }) => ({
+    coupons: rows.map(({ stores, ...row }) => ({
       ...row,
-      stores: _count.stores,
+      stores: stores.map(({ store }) => store),
       used: used.find((entry) => entry.couponId === row.id)?._count._all ?? 0,
     })),
   };
 }
 
-export async function createCoupon(actor: PlatformActor, input: CouponInput) {
+/** The stores named, each with its id; a link that is no store's is refused by name. */
+async function storesBySlug(storeSlugs: string[]) {
+  const stores = await prisma.store.findMany({
+    where: { slug: { in: storeSlugs } },
+    select: { id: true, slug: true },
+  });
+  const missing = storeSlugs.filter((slug) => !stores.some((store) => store.slug === slug));
+  if (missing.length)
+    throw new HttpError(422, "STORE_NOT_FOUND", "متاجر غير موجودة.", { storeSlugs: missing });
+  return stores;
+}
+
+export async function createCoupon(
+  actor: PlatformActor,
+  input: CouponInput & { storeSlugs: string[] }
+) {
   if (
     await prisma.platformCoupon.findUnique({
       where: { code: input.code.toUpperCase() },
@@ -93,11 +111,19 @@ export async function createCoupon(actor: PlatformActor, input: CouponInput) {
     })
   )
     throw new HttpError(409, "COUPON_CODE_TAKEN", "يوجد كوبون بهذا الرمز.");
+  const stores = input.allStores ? [] : await storesBySlug(input.storeSlugs);
   return prisma.$transaction(async (tx) => {
-    const coupon = await tx.platformCoupon.create({ data: couponData(input), select: COUPON_VIEW });
+    const coupon = await tx.platformCoupon.create({
+      data: {
+        ...couponData(input),
+        stores: { create: stores.map((store) => ({ storeId: store.id })) },
+      },
+      select: COUPON_VIEW,
+    });
     await auditCoupon(tx, actor, coupon, "platform_coupon_created", {
       code: coupon.code,
       pointsCost: coupon.pointsCost,
+      ...(input.allStores ? {} : { stores: stores.map((store) => store.slug) }),
     });
     return { coupon };
   });
@@ -187,13 +213,7 @@ export async function setCouponStores(actor: PlatformActor, id: string, storeSlu
     select: { id: true, code: true, title: true, issuedCount: true },
   });
   if (!coupon) throw new HttpError(404, "COUPON_NOT_FOUND", "الكوبون غير موجود.");
-  const stores = await prisma.store.findMany({
-    where: { slug: { in: storeSlugs } },
-    select: { id: true, slug: true },
-  });
-  const missing = storeSlugs.filter((slug) => !stores.some((store) => store.slug === slug));
-  if (missing.length)
-    throw new HttpError(422, "STORE_NOT_FOUND", "متاجر غير موجودة.", { storeSlugs: missing });
+  const stores = await storesBySlug(storeSlugs);
   // Handed out, its stores may grow but not shrink: a store removed is value taken from coupons
   // shoppers already hold, some paid for in points (review batch 2, م-١٣).
   if (coupon.issuedCount > 0) {

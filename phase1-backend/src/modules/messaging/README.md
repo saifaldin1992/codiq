@@ -74,9 +74,9 @@
 - `PUT /store/:storeSlug/account/messages/:conversationId/mute`
 - `POST /store/:storeSlug/account/messages/:conversationId/rating`
 
-## الجداول (29)
+## الجداول (27)
 
-`assistant_model_calls`، `conversation_messages`، `conversation_participants`، `conversation_ratings`، `conversation_reports`، `conversations`، `customer_addresses`، `customers`، `delivery_rates`، `merchant_subscriptions`، `merchants`، `notification_outbox`، `plans`، `platform_broadcast_recipients`، `platform_broadcasts`، `platform_owners`، `platform_staff`، `platform_thread_messages`، `platform_threads`، `shopper_addresses`، `shoppers`، `staff`، `store_orders`، `store_saved_replies`، `store_staff_memberships`، `stores`، `team_messages`، `team_reads`، `team_threads`
+`assistant_model_calls`، `conversation_messages`، `conversation_participants`، `conversation_ratings`، `conversation_reports`، `conversations`، `customer_addresses`، `customers`، `delivery_rates`، `merchants`، `notification_outbox`، `platform_broadcast_recipients`، `platform_broadcasts`، `platform_owners`، `platform_staff`، `platform_thread_messages`، `platform_threads`، `shopper_addresses`، `shoppers`، `staff`، `store_orders`، `store_saved_replies`، `store_staff_memberships`، `stores`، `team_messages`، `team_reads`، `team_threads`
 
 ## الاختبارات
 

@@ -51,10 +51,6 @@ const read = (file) => readFileSync(fileURLToPath(new URL(file, repoRoot)), "utf
  * exemption without one is how the next gap gets waved through.
  */
 const ACTS_NOT_SCREENS = {
-  // ق-249: the overrides TAB of the services screen — the entry carries services.manage,
-  // and a supervisor holds both; a staff member with only this code reaches the same screen.
-  "availability.manage":
-    "an act inside «الخدمات والإتاحة» (the overrides tab), which the services.manage entry opens",
   "finance.settle":
     "a button inside «المالية» — the screen itself is gated by finance.view, settling is what an accountant does on it",
 };
@@ -77,7 +73,9 @@ const entries = Array.from(
   (m) => ({ id: m[1], segment: m[2], permission: m[4] ?? null })
 );
 assert.ok(entries.length >= 11, `expected the navigation entries, read ${entries.length}`);
-const navPermissions = new Set(entries.map((e) => e.permission).filter(Boolean));
+// `orPermission`: a second job done on the same screen, which opens it on its own (ق-498).
+const alsoOpens = Array.from(navigation.matchAll(/\borPermission:\s*"([^"]+)"/g), (m) => m[1]);
+const navPermissions = new Set([...entries.map((e) => e.permission).filter(Boolean), ...alsoOpens]);
 
 // ── the shell itself ─────────────────────────────────────────────────────────
 const shell = read("client/src/pages/PlatformStaffDashboard.tsx");

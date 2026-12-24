@@ -1,293 +1,79 @@
-/** The owner's platform-wide stores list («المتاجر»), over GET /platform/stores. */
-import { LoadMoreButton } from "@/components/LoadMoreButton";
-import { StoreVerificationPanel } from "@/components/StoreVerificationPanel";
-import { StoreMessagingCapsPanel } from "@/components/StoreMessagingCapsPanel";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { BadgeCheck, LoaderCircle, Search, ShieldCheck, ShieldOff, Store } from "lucide-react";
-import { RefreshButton } from "@/components/RefreshButton";
-import { Button } from "@/components/ui/button";
+/** The platform's stores list («المتاجر»), newest first, searched over all of them (ق-498). */
+import "@/i18n/for-platform-directories"; // first: its words
+import { useState } from "react";
+import { Store } from "lucide-react";
+import {
+  DirectoryHead,
+  DirectoryRows,
+  DirectorySearch,
+} from "@/components/platform-directories/parts";
+import {
+  type DirectoryStore,
+  type StoreActs,
+  StoreRow,
+  storeStateName,
+} from "@/components/platform-directories/store-row";
 import { Notice } from "@/components/ui/notice";
-import { dashboardApi as api } from "@/lib/dashboard-api";
-import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
-import { TextField } from "@/components/ui/field";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { EmptyLine } from "@/components/ui/empty-state";
+import { useAct } from "@/hooks/useAct";
+import { usePausedWords } from "@/hooks/usePausedWords";
+import { t } from "@/i18n";
+import { dashboardApi as api } from "@/lib/dashboard-api";
+import { usePaged } from "@/messaging/usePaged";
 
-type StoreRow = {
-  id: string;
-  name: string;
-  slug: string;
-  isActive: boolean;
-  /** ق-249: the one named status; `suspended` is the platform's and only the platform lifts it. */
-  status: StoreStatus;
-  statusMessage: string | null;
-  createdAt: string;
-  /** MD-6: null unless the platform owner granted the badge. */
-  verifiedAt: string | null;
-  merchant: { businessName: string; email: string };
-  placement: { state: string; cell: { code: string; kind: string } } | null;
-};
-
-type StoreStatus = "active" | "paused" | "maintenance" | "suspended" | "closed";
-
-// ق-249: one pill per named status — the owner reads the store's state, not a boolean.
-const STATUS_PILL: Record<StoreStatus, { label: string; className: string }> = {
-  active: { label: "نشط", className: "bg-codiq-success-soft text-codiq-success" },
-  paused: { label: "إجازة", className: "bg-codiq-accent-soft text-codiq-accent-hover" },
-  maintenance: { label: "صيانة", className: "bg-codiq-accent-soft text-codiq-accent-hover" },
-  suspended: { label: "موقوف من المنصّة", className: "bg-codiq-danger-soft text-codiq-danger" },
-  closed: { label: "مغلق", className: "bg-codiq-danger-soft text-codiq-danger" },
-};
-
-export function PlatformStoresDirectory() {
-  const [openSlug, setOpenSlug] = useState<string | null>(null);
-  const [stores, setStores] = useState<StoreRow[] | null>(null);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
+/**
+ * ق-249: stopping ONE store, with the message its shoppers and merchant read; only here is it
+ * lifted.
+ */
+function useStoreActs(reload: () => Promise<unknown>) {
   const [failure, setFailure] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  // ق-249: suspending ONE store — a message shopper and merchant read; only the platform lifts it.
-  const [suspendingSlug, setSuspendingSlug] = useState<string | null>(null);
-  const [suspendMessage, setSuspendMessage] = useState("");
-  const [busySlug, setBusySlug] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-
-  const load = useCallback(async (cursor?: string) => {
-    if (cursor) setLoadingMore(true);
-    try {
-      const params = new URLSearchParams({ limit: "50" });
-      if (cursor) params.set("cursor", cursor);
-      const result = await api<{ stores: StoreRow[]; nextCursor: string | null }>(
-        `/api/platform/stores?${params.toString()}`
-      );
-      setStores((current) => (cursor ? [...(current ?? []), ...result.stores] : result.stores));
-      setNextCursor(result.nextCursor);
+  const { busy, act } = useAct(setFailure);
+  const setStatus: StoreActs["setStatus"] = ({ slug, name }, status, message) =>
+    act(async () => {
+      setNotice(null);
       setFailure(null);
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-      if (!cursor) setStores(null);
-    } finally {
-      setLoadingMore(false);
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  async function setStoreStatus(store: StoreRow, status: "suspended" | "active") {
-    setBusySlug(store.slug);
-    setFailure(null);
-    try {
-      const result = await api<{ storeSlug: string; status: StoreStatus; message: string | null }>(
-        `/api/platform/stores/${store.slug}/status`,
-        {
-          method: "PATCH",
-          body: JSON.stringify(
-            status === "suspended"
-              ? { status, message: suspendMessage.trim() }
-              : { status, message: null }
-          ),
-        }
-      );
-      setStores((current) =>
-        (current ?? []).map((row) =>
-          row.slug === store.slug
-            ? {
-                ...row,
-                status: result.status,
-                statusMessage: result.message,
-                isActive: result.status !== "suspended" && result.status !== "closed",
-              }
-            : row
-        )
+      const now = await api<{ status: DirectoryStore["status"] }>(
+        `/api/platform/stores/${slug}/status`,
+        { method: "PATCH", body: JSON.stringify({ status, message: message || null }) }
       );
       setNotice(
         status === "suspended"
-          ? `أُوقف «${store.name}» — زبائنه يقرؤون رسالة الإيقاف، وتاجره لا يستطيع رفعه.`
-          : `رُفع إيقاف «${store.name}»، وعاد كما كان قبله: ${STATUS_PILL[result.status].label}.`
+          ? t("directory.storeStopped", { name })
+          : t("directory.storeResumed", { name, state: storeStateName(now.status) })
       );
-      setSuspendingSlug(null);
-      setSuspendMessage("");
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-    } finally {
-      setBusySlug(null);
-    }
-  }
+      await reload();
+    });
+  return { acts: { busy, setStatus }, failure, notice };
+}
 
-  const filtered = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    if (!needle || !stores) return stores ?? [];
-    return stores.filter(
-      (store) =>
-        store.name.toLowerCase().includes(needle) ||
-        store.slug.includes(needle) ||
-        store.merchant.businessName.toLowerCase().includes(needle) ||
-        store.merchant.email.toLowerCase().includes(needle)
-    );
-  }, [stores, search]);
-
+export function PlatformStoresDirectory() {
+  const [typed, setTyped] = useState("");
+  const words = usePausedWords(typed);
+  const list = usePaged<DirectoryStore>(
+    `/api/platform/stores?${new URLSearchParams({ limit: "50", q: words })}`,
+    "stores"
+  );
+  const { acts, failure, notice } = useStoreActs(list.reload);
   return (
     <div className="max-w-[1030px] space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <SectionLabel icon={Store}>متاجر المنصة — قراءة إشرافية لكل المتاجر وتجارها</SectionLabel>
-        <RefreshButton onClick={() => void load()} />
-      </div>
-      <div className="relative max-w-md">
-        <Search className="absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
-        <TextField
-          aria-label="البحث في المتاجر"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="بحث بالاسم أو الرابط أو التاجر…"
-          className="pr-9 pl-3"
-        />
-      </div>
-      <Notice tone="danger">{failure}</Notice>
-      <Notice tone="success" testId="platform-store-status-notice">{notice}</Notice>
-      {stores === null && !failure ? <LoadingLine /> : null}
-      {stores !== null && filtered.length === 0 ? (
-        <EmptyLine>لا توجد متاجر مطابقة.</EmptyLine>
-      ) : null}
-      <div className="space-y-2">
-        {filtered.map((store) => (
-          <Card
-            look="sm"
-            key={store.id}
-            className="flex flex-wrap items-center justify-between gap-3"
-          >
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="truncate text-sm font-bold text-codiq-text">{store.name}</p>
-                <Badge
-                  data-testid={`platform-store-status-${store.slug}`}
-                  className={(STATUS_PILL[store.status] ?? STATUS_PILL.active).className}
-                >
-                  {(STATUS_PILL[store.status] ?? STATUS_PILL.active).label}
-                </Badge>
-                {store.verifiedAt ? (
-                  <Badge tone="accent"><BadgeCheck className="h-3 w-3" />موثّق</Badge>
-                ) : null}
-              </div>
-              <p className="mt-1 break-words text-xs text-codiq-text-muted">
-                <span dir="ltr">/store/{store.slug}</span> · {store.merchant.businessName} ·{" "}
-                <span dir="ltr">{store.merchant.email}</span> ·{" "}
-                <span data-testid="platform-store-environment">
-                  {store.placement?.cell.kind === "dedicated" ? "بيئة مستقلّة" : "بيئة مشتركة"}
-                </span>
-              </p>
-              {store.status !== "active" && store.statusMessage ? (
-                <p className="mt-1 text-xs text-codiq-text-secondary">«{store.statusMessage}»</p>
-              ) : null}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  setOpenSlug((current) => (current === store.slug ? null : store.slug))
-                }
-              >
-                <BadgeCheck className="ml-1 h-3.5 w-3.5" />
-                {openSlug === store.slug ? "إخفاء التوثيق" : "التوثيق"}
-              </Button>
-              {store.status === "suspended" ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  data-testid={`platform-store-resume-${store.slug}`}
-                  disabled={busySlug !== null}
-                  onClick={() => void setStoreStatus(store, "active")}
-                  className="bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
-                >
-                  {busySlug === store.slug ? (
-                    <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <ShieldCheck className="ml-1 h-3.5 w-3.5" />
-                  )}{" "}
-                  إعادة المتجر
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  data-testid={`platform-store-suspend-${store.slug}`}
-                  disabled={busySlug !== null}
-                  onClick={() => {
-                    setSuspendingSlug(suspendingSlug === store.slug ? null : store.slug);
-                    setSuspendMessage("");
-                  }}
-                  className="border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
-                >
-                  <ShieldOff className="ml-1 h-3.5 w-3.5" /> إيقاف المتجر
-                </Button>
-              )}
-            </div>
-            {suspendingSlug === store.slug ? (
-              <div className="w-full rounded-xl border border-codiq-danger-border p-3">
-                <label className="block text-xs font-bold text-codiq-text">
-                  رسالة الإيقاف{" "}
-                  <span className="font-semibold text-codiq-text-muted">
-                    (يقرؤها زبائن المتجر وتاجره، وتبقى في سجلّ التدقيق)
-                  </span>
-                  <TextField
-                    autoFocus
-                    value={suspendMessage}
-                    onChange={(event) => setSuspendMessage(event.target.value)}
-                    maxLength={300}
-                    placeholder="مثال: المتجر موقوف مؤقتاً لمراجعة بلاغات الزبائن"
-                    fieldSize="sm"
-                    className="mt-1"
-                  />
-                </label>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    data-testid={`platform-store-suspend-confirm-${store.slug}`}
-                    disabled={busySlug !== null || suspendMessage.trim().length < 3}
-                    onClick={() => void setStoreStatus(store, "suspended")}
-                    className="bg-codiq-danger text-codiq-on-fill hover:bg-codiq-danger-hover"
-                  >
-                    {busySlug === store.slug ? (
-                      <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" />
-                    ) : null}
-                    تأكيد الإيقاف
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setSuspendingSlug(null)}
-                  >
-                    إلغاء
-                  </Button>
-                  <p className="w-full text-[11px] leading-5 text-codiq-text-secondary">
-                    الإيقاف من المنصّة يُغلق المتجر أمام الزبائن بالرسالة أعلاه، ويمنع التاجر من
-                    تغيير حالته حتى تُعيده من هنا. الطلبات والقيود لا تُمسّ.
-                  </p>
-                </div>
-              </div>
-            ) : null}
-            {/* MD-6: per store — the criteria are computed live, a query per row otherwise. */}
-            {openSlug === store.slug ? (
-              <div className="w-full">
-                <StoreVerificationPanel storeSlug={store.slug} />
-                <StoreMessagingCapsPanel storeSlug={store.slug} />
-              </div>
-            ) : null}
-          </Card>
-        ))}
-      </div>
-      <LoadMoreButton
-        cursor={nextCursor}
-        busy={loadingMore}
-        onLoad={(after) => void load(after)}
+      <DirectoryHead
+        title={<SectionLabel icon={Store}>{t("directory.stores")}</SectionLabel>}
+        onRefresh={list.reload}
       />
+      <DirectorySearch
+        words={typed}
+        onWords={setTyped}
+        hint={t("directory.findStore")}
+        testId="platform-stores-search"
+      />
+      <Notice tone="danger">{failure}</Notice>
+      <Notice tone="success" testId="platform-store-status-notice">
+        {notice}
+      </Notice>
+      <DirectoryRows list={list} none={t("directory.noStore")} testId="platform-stores">
+        {(store) => <StoreRow key={store.id} store={store} acts={acts} />}
+      </DirectoryRows>
     </div>
   );
 }

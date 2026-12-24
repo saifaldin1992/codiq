@@ -10,11 +10,12 @@ import "@/i18n/for-owner"; // first: its words
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { KeyRound, LoaderCircle, ShieldCheck } from "lucide-react";
-import { DashboardFrame, DashboardGate, MenuHead } from "@/components/dashboard-shell/frame";
+import { DashboardFrame, MenuHead } from "@/components/dashboard-shell/frame";
 import {
   MenuContext,
   MenuIdentity,
   SessionCheck,
+  SessionNotRead,
   StaffActions,
   StaffHero,
   StaffMenu,
@@ -22,6 +23,7 @@ import {
 import { PageBoundary } from "@/components/ErrorBoundary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import {
   platformStaffDashboardBase,
@@ -35,6 +37,7 @@ import { PLATFORM_STAFF_SCREENS } from "./platform-staff-screens";
 import { dashboardApi, type DashboardApiError, failureText } from "@/lib/dashboard-api";
 import { copyAndNotify } from "@/lib/notify";
 import { t } from "@/i18n";
+import { PlatformMember } from "@/lib/platform-may";
 import { signOut } from "@/lib/sign-out";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Card } from "@/components/ui/card";
@@ -66,24 +69,26 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
+        setFailure(null);
         const body = await dashboardApi<{ secret: string; uri: string }>(
           "/api/platform/staff/security/totp/begin",
           { method: "POST" }
         );
         if (!cancelled) setMaterial({ secret: body.secret, otpauthUri: body.uri });
       } catch (error) {
-        if (!cancelled) setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+        if (!cancelled) setFailure(failureText(error));
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
   async function confirm(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -96,7 +101,7 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
       });
       onEnrolled();
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
+      setFailure(failureText(error));
     } finally {
       setBusy(false);
     }
@@ -110,9 +115,13 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
         <p className="mt-2 text-sm leading-7 text-codiq-text-muted">
           {t("totp.staff.first")}
         </p>
-        <Notice tone="danger" className="mt-4" testId="platform-staff-totp-error">
-          {failure}
-        </Notice>
+        {failure && !material ? (
+          <NotRead why={failure} onRetry={() => setAttempt(attempt + 1)} />
+        ) : (
+          <Notice tone="danger" className="mt-4" testId="platform-staff-totp-error">
+            {failure}
+          </Notice>
+        )}
         {material === null && !failure ? (
           <LoadingLine className="mt-5 font-semibold text-codiq-text-secondary">
             جارٍ توليد المفتاح…
@@ -219,13 +228,7 @@ export default function PlatformStaffDashboard() {
 
   useEffect(() => void loadSession(), [loadSession]);
 
-  if (failure) {
-    return (
-      <DashboardGate>
-        <Notice tone="danger">{failure}</Notice>
-      </DashboardGate>
-    );
-  }
+  if (failure) return <SessionNotRead why={failure} onRetry={loadSession} />;
   if (!session) return <SessionCheck />;
   if (!session.totpEnrolled) {
     return (
@@ -280,7 +283,7 @@ export default function PlatformStaffDashboard() {
   } else if (screen && (screen.permission === null || can(screen.permission))) {
     content = <screen.Screen />;
   } else if (section === "merchants" && can("merchants.manage")) {
-    content = <MerchantsDirectory navigate={navigate} />;
+    content = <MerchantsDirectory navigate={navigate} base={base} />;
   } else if (section === "services" && (can("services.manage") || can("availability.manage"))) {
     content = <PlatformServicesPanel />;
   } else if (section === "messages" && can("merchants.message")) {
@@ -357,7 +360,9 @@ export default function PlatformStaffDashboard() {
       }
     >
       <StaffHero eyebrow="لوحة طاقم المنصة" title={activeEntry?.label ?? "لوحة طاقم المنصة"} />
-      <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">{content}</PageBoundary>
+      <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">
+        <PlatformMember value={session.permissions}>{content}</PlatformMember>
+      </PageBoundary>
     </DashboardFrame>
   );
 }

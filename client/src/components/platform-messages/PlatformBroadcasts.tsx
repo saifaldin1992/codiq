@@ -9,7 +9,10 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { GOVERNORATES } from "@shared/geo/governorates";
 import { usePaged } from "@/messaging/usePaged";
-import { LOCALE } from "@/lib/locale";
+import { askReach } from "@/lib/ask-reach";
+import { useAct } from "@/hooks/useAct";
+import { NotRead } from "@/components/ui/not-read";
+import { num } from "@/lib/locale";
 import { Notice } from "@/components/ui/notice";
 import { t } from "@/i18n";
 import { PlanSelect, planName, usePlanNames } from "@/components/platform-services/plan-select";
@@ -25,25 +28,29 @@ type Broadcast = {
   reads: number;
   createdAt: string;
 };
-const n = (value: number) => value.toLocaleString(LOCALE);
 const governorateName = (key: string | null) =>
   GOVERNORATES.find((entry) => entry.key === key)?.ar ?? key;
 
-function audienceOf(row: Broadcast, plans: ReturnType<typeof usePlanNames>) {
+type Plans = ReturnType<typeof usePlanNames>;
+type Audience = Pick<Broadcast, "audienceGovernorate" | "audiencePlan">;
+
+function audienceOf(to: Audience, plans: Plans) {
   const parts = [
-    row.audienceGovernorate ? `محافظة ${governorateName(row.audienceGovernorate)}` : null,
-    row.audiencePlan ? `باقة ${planName(plans, row.audiencePlan)}` : null,
+    to.audienceGovernorate ? `محافظة ${governorateName(to.audienceGovernorate)}` : null,
+    to.audiencePlan ? `باقة ${planName(plans, to.audiencePlan)}` : null,
   ].filter(Boolean);
   return parts.length ? parts.join(" و") : "كلّ التجّار";
 }
 
 /** Who receives it: a governorate, a plan, both, or — left empty — every merchant. */
 function AudienceFields({
+  plans,
   governorate,
   plan,
   onGovernorate,
   onPlan,
 }: {
+  plans: Plans;
   governorate: string;
   plan: string;
   onGovernorate: (value: string) => void;
@@ -64,7 +71,7 @@ function AudienceFields({
         ))}
       </SelectField>
       <PlanSelect
-        plans={usePlanNames()}
+        plans={plans}
         value={plan}
         onChange={onPlan}
         empty={t("subjects.anyPlan")}
@@ -74,42 +81,58 @@ function AudienceFields({
   );
 }
 
-function Composer({ onSent }: { onSent: () => void }) {
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [governorate, setGovernorate] = useState("");
-  const [plan, setPlan] = useState("");
+const EMPTY = { title: "", body: "", governorate: "", plan: "" };
+
+/** ق-496: a notice cannot be taken back: it asks, and says who gets it and how many they are. */
+function useBroadcast(plans: Plans, onSent: () => void) {
+  const [draft, setDraft] = useState(EMPTY);
   const [failure, setFailure] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const { busy, act } = useAct(setFailure);
   const send = () =>
-    void call("/api/platform/messages/broadcasts", {
-      method: "POST",
-      body: JSON.stringify({
-        title: title.trim(),
-        body: body.trim(),
-        ...(governorate ? { governorate } : {}),
-        ...(plan ? { plan } : {}),
-      }),
-    })
-      .then(() => {
-        setTitle("");
-        setBody("");
-        setFailure(null);
-        onSent();
-      })
-      .catch((error: Error) => setFailure(error.message));
+    act(async () => {
+      setFailure(null);
+      setNotice(null);
+      const { governorate, plan } = draft;
+      const title = draft.title.trim();
+      const who = audienceOf({ audienceGovernorate: governorate, audiencePlan: plan }, plans);
+      const question = t("reach.broadcast", { name: title, who });
+      if (!(await askReach(question, t("reach.broadcastYes"), { governorate, plan }))) return;
+      const { broadcast } = await call<{ broadcast: Broadcast }>(
+        "/api/platform/messages/broadcasts",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            title,
+            body: draft.body.trim(),
+            ...(governorate ? { governorate } : {}),
+            ...(plan ? { plan } : {}),
+          }),
+        }
+      );
+      setDraft({ ...draft, title: "", body: "" });
+      setNotice(t("reach.sent", { n: broadcast.recipients }));
+      onSent();
+    });
+  const change = (part: Partial<typeof EMPTY>) => setDraft((was) => ({ ...was, ...part }));
+  return { draft, change, busy, failure, notice, send };
+}
+
+function Composer({ plans, onSent }: { plans: Plans; onSent: () => void }) {
+  const { draft, change, busy, failure, notice, send } = useBroadcast(plans, onSent);
   return (
     <div className="space-y-2" data-testid="broadcast-composer">
       <TextField
-        value={title}
-        onChange={(event) => setTitle(event.target.value)}
+        value={draft.title}
+        onChange={(event) => change({ title: event.target.value })}
         maxLength={120}
         placeholder="العنوان"
         aria-label="عنوان الإعلان"
         data-testid="broadcast-title"
       />
       <TextAreaField
-        value={body}
-        onChange={(event) => setBody(event.target.value)}
+        value={draft.body}
+        onChange={(event) => change({ body: event.target.value })}
         rows={3}
         maxLength={4000}
         placeholder="نصّ الإعلان"
@@ -117,15 +140,23 @@ function Composer({ onSent }: { onSent: () => void }) {
         data-testid="broadcast-body"
       />
       <AudienceFields
-        governorate={governorate}
-        plan={plan}
-        onGovernorate={setGovernorate}
-        onPlan={setPlan}
+        plans={plans}
+        governorate={draft.governorate}
+        plan={draft.plan}
+        onGovernorate={(governorate) => change({ governorate })}
+        onPlan={(plan) => change({ plan })}
       />
-      <Button size="sm" disabled={!title.trim() || !body.trim()} onClick={send}>
+      <Button
+        size="sm"
+        disabled={busy || !draft.title.trim() || !draft.body.trim()}
+        onClick={() => void send()}
+      >
         أرسل الإعلان
       </Button>
       <Notice tone="danger">{failure}</Notice>
+      <Notice tone="success" testId="broadcast-sent">
+        {notice}
+      </Notice>
     </div>
   );
 }
@@ -135,14 +166,14 @@ export function PlatformBroadcasts() {
   const plans = usePlanNames();
   return (
     <div className="space-y-4" data-testid="platform-broadcasts">
-      <Composer onSent={() => void list.reload()} />
-      <Notice tone="danger">{list.failure}</Notice>
+      <Composer plans={plans} onSent={() => void list.reload()} />
+      {list.failure ? <NotRead why={list.failure} onRetry={() => void list.reload()} /> : null}
       <ul className="space-y-2">
         {list.rows?.map((row) => (
           <li key={row.id} className="rounded-xl border border-codiq-border p-3">
             <p className="font-bold">{row.title}</p>
             <p className="text-xs text-codiq-text-muted" data-testid="broadcast-reads">
-              {audienceOf(row, plans)} · قرأه {n(row.reads)} من {n(row.recipients)}
+              {audienceOf(row, plans)} · قرأه {num(row.reads)} من {num(row.recipients)}
             </p>
             <p className="mt-1 whitespace-pre-wrap text-sm">{row.body}</p>
           </li>

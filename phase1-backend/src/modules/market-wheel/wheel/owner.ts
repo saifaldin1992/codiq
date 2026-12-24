@@ -154,9 +154,11 @@ export async function updatePrize(actor: PlatformActor, prizeId: string, input: 
 
 const QUEUE_KIND = "market-wheel-queue";
 
-/** Physical prizes to send, and every win for support. */
+/**
+ * Physical prizes to send, and every win for support — of every wheel (ق-498): a new wheel does not
+ * put away what an older one still owes.
+ */
 export async function winsQueue(
-  wheelId: string,
   status: string | undefined,
   rawCursor: unknown,
   rawLimit: unknown,
@@ -167,7 +169,6 @@ export async function winsQueue(
   const at = cursor ? cursorDate(cursor) : null;
   const rows = await prisma.wheelWin.findMany({
     where: {
-      wheelId,
       ...(status ? { status } : {}),
       ...(cursor && at
         ? { OR: [{ createdAt: { gt: at } }, { createdAt: at, id: { gt: cursor.id } }] }

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
 
@@ -23,6 +24,7 @@ export function PlatformMarketImageIndexPanel() {
   const load = useCallback(async () => {
     try {
       setStatus(await call<Status>("/api/platform/market/image-index"));
+      setFailure(null);
     } catch (error) {
       setFailure((error as Error).message);
     }
@@ -52,7 +54,7 @@ export function PlatformMarketImageIndexPanel() {
   const total = status ? status.indexed + status.pending : 0;
   return (
     <div className="max-w-[760px] space-y-4" data-testid="platform-market-image-index">
-      <Notice tone="danger">{failure}</Notice>
+      <Notice tone="danger">{status ? failure : null}</Notice>
       <Notice tone="success" testId="image-index-notice">{notice}</Notice>
       <Card as="section" className="space-y-3">
         <h2 className="flex items-center gap-2 text-base font-black text-codiq-text">
@@ -62,7 +64,13 @@ export function PlatformMarketImageIndexPanel() {
           لكلّ منتج معروض في السوق «بصمة» لصورته الرئيسيّة (الألوان والنقشة والشكل) يقارنها البحث
           بصورة المتسوّق. تُحسب عند رفع الصورة؛ هنا ما فاتها.
         </p>
-        {!status ? <LoadingSkeleton /> : (
+        {!status ? (
+          failure ? (
+            <NotRead why={failure} onRetry={() => void load()} />
+          ) : (
+            <LoadingSkeleton />
+          )
+        ) : (
           <dl className="grid grid-cols-3 gap-3 text-center">
             <div className="rounded-2xl bg-codiq-surface-sunken p-3">
               <dt className="text-[11px] text-codiq-text-muted">جاهزة</dt>

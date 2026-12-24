@@ -13,6 +13,8 @@ import { FlagsTab } from "./flags";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
+import type { PlatformPermissionCode } from "@/config/platform-permission-labels";
+import { usePlatformMay } from "@/lib/platform-may";
 
 type Tab = "services" | "overrides" | "flags" | "config" | "maintenance" | "incidents";
 type Notify = (message: string, failed?: boolean) => void;
@@ -83,10 +85,22 @@ function AvailabilityIntro() {
   );
 }
 
+/** Who may open each part: the job its reading and its acts ask for on the server. */
+const JOB: Record<Tab, PlatformPermissionCode> = {
+  services: "services.manage",
+  overrides: "availability.manage",
+  flags: "services.manage",
+  config: "services.manage",
+  maintenance: "availability.manage",
+  incidents: "availability.manage",
+};
+
 /** The platform team's one screen: its menu has a single entry for both jobs. */
 export function PlatformServicesPanel() {
+  const may = usePlatformMay();
+  const tabs = [...AVAILABILITY, ...UPKEEP].filter((tab) => may(JOB[tab]));
   return (
-    <TabbedScreen tabs={[...AVAILABILITY, ...UPKEEP]} testId="platform-services">
+    <TabbedScreen tabs={tabs} testId="platform-services">
       <AvailabilityIntro />
     </TabbedScreen>
   );

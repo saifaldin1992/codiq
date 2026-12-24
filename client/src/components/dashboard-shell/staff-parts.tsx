@@ -5,6 +5,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { NotRead } from "@/components/ui/not-read";
 import { DashboardGate } from "./frame";
 import { menuRowClass } from "./menu-row";
 import { ON_BAR } from "./on-bar";
@@ -111,6 +112,15 @@ export function StaffActions(props: { badge: string; onLogout: () => void; testI
 }
 
 /** The screen while the sign-in is being read. */
+/** The session could not be asked about: why, and a button to ask again. */
+export function SessionNotRead(props: { why: string; onRetry: () => unknown }) {
+  return (
+    <DashboardGate>
+      <NotRead why={props.why} onRetry={() => void props.onRetry()} testId="session-not-read" />
+    </DashboardGate>
+  );
+}
+
 export function SessionCheck() {
   return (
     <DashboardGate>

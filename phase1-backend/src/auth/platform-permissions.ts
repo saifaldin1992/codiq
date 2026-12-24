@@ -192,6 +192,27 @@ export async function requirePlatformMember(request: Request): Promise<PlatformA
   throw platformBoundary(kind);
 }
 
+/** Who is asking and what he holds: the owner holds everything, staff what their live row says. */
+async function platformActorContext(request: Request): Promise<PlatformActorContext> {
+  const kind = readSessionClaims(bearerToken(request)).identityKind;
+  if (kind === "platform_owner") {
+    const claims = await requirePlatformOwner(request);
+    return {
+      actor: { kind: "platform_owner", id: claims.subjectId },
+      permissions: new Set(PLATFORM_PERMISSION_CODES),
+    };
+  }
+  if (kind === "platform_staff") {
+    const { staff, permissions } = await requirePlatformStaff(request);
+    return { actor: { kind: "platform_staff", id: staff.id }, permissions };
+  }
+  // PS-3: this door takes two kinds, so it names both rather than one.
+  throw platformBoundary(kind);
+}
+
+const denied = (permission: PlatformPermissionCode) =>
+  new HttpError(403, "PLATFORM_PERMISSION_DENIED", `هذا الحساب لا يحمل صلاحية ${permission}.`);
+
 /**
  * Platform authorization for endpoints shared by the owner and permitted staff.
  * The owner authorizes exactly as before 19-ب; staff authorize through the live
@@ -202,26 +223,18 @@ export async function requirePlatformActor(
   request: Request,
   permission: PlatformPermissionCode
 ): Promise<PlatformActorContext> {
-  const kind = readSessionClaims(bearerToken(request)).identityKind;
-  if (kind === "platform_owner") {
-    const claims = await requirePlatformOwner(request);
-    const actor: PlatformActor = { kind: "platform_owner", id: claims.subjectId };
-    if (permission === "brand.manage") logContentChange(request, actor);
-    return { actor, permissions: new Set(PLATFORM_PERMISSION_CODES) };
-  }
-  if (kind === "platform_staff") {
-    const context = await requirePlatformStaff(request);
-    if (!context.permissions.has(permission)) {
-      throw new HttpError(
-        403,
-        "PLATFORM_PERMISSION_DENIED",
-        `هذا الحساب لا يحمل صلاحية ${permission}.`
-      );
-    }
-    const actor: PlatformActor = { kind: "platform_staff", id: context.staff.id };
-    if (permission === "brand.manage") logContentChange(request, actor);
-    return { actor, permissions: context.permissions };
-  }
-  // PS-3: this door takes two kinds, so it names both rather than one.
-  throw platformBoundary(kind);
+  const context = await platformActorContext(request);
+  if (!context.permissions.has(permission)) throw denied(permission);
+  if (permission === "brand.manage") logContentChange(request, context.actor);
+  return context;
+}
+
+/** ق-496: for a reading several jobs need before they act: whoever holds one of them. */
+export async function requirePlatformActorOfAny(
+  request: Request,
+  permissions: readonly PlatformPermissionCode[]
+): Promise<PlatformActorContext> {
+  const context = await platformActorContext(request);
+  if (!permissions.some((code) => context.permissions.has(code))) throw denied(permissions[0]);
+  return context;
 }

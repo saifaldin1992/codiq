@@ -740,14 +740,14 @@ try {
     "finance.settle": {
       method: "POST",
       path: "/platform/finance/adjustments",
-      body: () => ({ orderId: crypto.randomUUID() }),
+      body: () => ({ storeSlug: "ps1-no-store", orderNumber: "1" }),
       passStatus: 404,
     },
     "orders.oversee": { method: "GET", path: "/platform/orders" },
     "brand.manage": { method: "GET", path: "/platform/brand/logo" },
     "audit.view": { method: "GET", path: "/platform/audit-events" },
     // ق-249: the services control room, and the availability overrides behind their own code.
-    "services.manage": { method: "GET", path: "/platform/services" },
+    "services.manage": { method: "GET", path: "/platform/feature-flags" },
     "availability.manage": { method: "GET", path: "/platform/availability/overrides" },
     // ق-264: the desk with the stores and notices; the reports and escalated conversations.
     "merchants.message": { method: "GET", path: "/platform/messages/threads" },
@@ -1484,7 +1484,7 @@ try {
   const adjustment = await request("/platform/finance/adjustments", {
     method: "POST",
     token: accToken,
-    body: { orderId: returnedOrder.id, note: "تسوية اختبار 19ب" },
+    body: { storeSlug: store.slug, orderNumber: returnedOrder.orderNumber, note: "تسوية اختبار 19ب" },
   });
   assert.equal(adjustment.status, 201, JSON.stringify(adjustment.payload));
   bump();
@@ -1494,7 +1494,7 @@ try {
   const again = await request("/platform/finance/adjustments", {
     method: "POST",
     token: accToken,
-    body: { orderId: returnedOrder.id, note: "مرّة ثانية" },
+    body: { storeSlug: store.slug, orderNumber: returnedOrder.orderNumber, note: "مرّة ثانية" },
   });
   assert.equal(again.status, 409, JSON.stringify(again.payload));
   assert.equal(again.payload.error.code, "ALREADY_REVERSED");
@@ -1527,7 +1527,7 @@ try {
         request("/platform/finance/adjustments", {
           method: "POST",
           token: accToken,
-          body: { orderId: raced.id, note: "نقرتان" },
+          body: { storeSlug: store.slug, orderNumber: raced.orderNumber, note: "نقرتان" },
         })
       )
     );

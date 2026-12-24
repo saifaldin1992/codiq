@@ -555,6 +555,19 @@
       }
     ]
   },
+  "platform-reach.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /platform/reach",
+        "reason": "NOT A LIST — one count: how many merchants an act would reach (ق-496), read beside the question the screen asks before doing it."
+      },
+      {
+        "route": "GET /platform/targets",
+        "reason": "BOUNDED — at most ten merchants or stores matching a typed name (ق-498), for choosing the one an act is for. More letters narrow it; the paged directories hold the whole list."
+      }
+    ],
+    "missingStoreSlug": []
+  },
   "modules/messaging/routes/platform.ts": {
     "unpaginated": [
       {

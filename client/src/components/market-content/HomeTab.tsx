@@ -6,6 +6,9 @@ import { Card } from "@/components/ui/card";
 import { SelectField, TextField } from "@/components/ui/field";
 import { DeleteButton, IconButton } from "@/components/ui/icon-button";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { NotRead } from "@/components/ui/not-read";
+import { useAct } from "@/hooks/useAct";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { dashboardCall as call } from "@/lib/dashboard-api";
 import type { Report } from "./kit";
 
@@ -67,22 +70,18 @@ const PRODUCT_PRESETS: { label: string; title: string; config: Record<string, un
 ];
 
 export function HomeTab({ report }: { report: Report }) {
+  const read = usePanelRead<HomeSection[]>("/api/platform/market/home-sections", "sections");
   const [sections, setSections] = useState<HomeSection[] | null>(null);
   const [preset, setPreset] = useState("0");
+  const { busy, act } = useAct(report.fail);
+  const saved = read.view;
   useEffect(() => {
-    call<{ sections: HomeSection[] }>("/api/platform/market/home-sections")
-      .then((body) =>
-        setSections(
-          body.sections.map(({ kind, title, isActive, config }) => ({
-            kind,
-            title,
-            isActive,
-            config,
-          }))
-        )
-      )
-      .catch((error: Error) => report.fail(error.message));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!saved) return;
+    setSections(
+      saved.map(({ kind, title, isActive, config }) => ({ kind, title, isActive, config }))
+    );
+  }, [saved]);
+  if (read.unread) return <NotRead why={read.unread} onRetry={() => void read.reload()} />;
   if (!sections) return <LoadingLine />;
   const move = (at: number, by: number) => {
     const next = [...sections];
@@ -94,12 +93,13 @@ export function HomeTab({ report }: { report: Report }) {
     setSections(sections.map((row, index) => (index === at ? { ...row, ...change } : row)));
   const add = (section: HomeSection) => setSections([...sections, section]);
   const save = () =>
-    call<{ sections: HomeSection[] }>("/api/platform/market/home-sections", {
-      method: "PUT",
-      body: JSON.stringify({ sections }),
-    })
-      .then(() => report.ok("حُفظت واجهة السوق."))
-      .catch((error: Error) => report.fail(error.message));
+    act(async () => {
+      await call("/api/platform/market/home-sections", {
+        method: "PUT",
+        body: JSON.stringify({ sections }),
+      });
+      report.ok("حُفظت واجهة السوق.");
+    });
   return (
     <Card as="section" className="space-y-3" data-testid="market-content-home">
       <p className="text-sm text-codiq-text-secondary">
@@ -223,7 +223,7 @@ export function HomeTab({ report }: { report: Report }) {
           <Plus className="h-4 w-4" /> مولات
         </Button>
       </div>
-      <Button onClick={() => void save()} data-testid="market-home-save">
+      <Button disabled={busy} onClick={() => void save()} data-testid="market-home-save">
         حفظ الترتيب
       </Button>
     </Card>

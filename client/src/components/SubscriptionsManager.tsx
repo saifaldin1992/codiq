@@ -2,26 +2,34 @@
  * codiq phase 16 — platform-owner subscription assignment; phase 30 adds what each merchant has
  * paid and the form that records a payment (manual collection until 25أ, ق-272).
  */
+import "@/i18n/for-platform-directories"; // first: its words
 import { PlanControls, type PlanRow } from "@/components/account/PlanControls";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { CreditCard } from "lucide-react";
-import { RefreshButton } from "@/components/RefreshButton";
+import {
+  DirectoryHead,
+  DirectoryRows,
+  DirectorySearch,
+} from "@/components/platform-directories/parts";
+import { PanelNotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
-import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { useAct } from "@/hooks/useAct";
+import { usePanelRead } from "@/hooks/usePanelRead";
+import { usePausedWords } from "@/hooks/usePausedWords";
+import { t } from "@/i18n";
+import { usePaged } from "@/messaging/usePaged";
 import { MerchantPayments, useOwnerDashboard } from "@/components/account/MerchantPayments";
 import { Button } from "@/components/ui/button";
 import { accountText, type PaymentMethod } from "@/lib/account";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { confirmPlanChange } from "@/lib/plan-change";
-import { fetchPage, refetchPages } from "@/lib/paged-list";
 import {
   BillingChip,
   RecordPaymentForm,
   type BillingState,
   type SubscriptionPayment,
 } from "@/components/SubscriptionBilling";
-import { dayFormat, iqd } from "@/lib/locale";
-import { LoadingLine } from "@/components/ui/loading-line";
+import { day, iqd } from "@/lib/locale";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -39,9 +47,6 @@ type MerchantRow = {
   paidThrough?: string | null;
   renewalPriceIqd: number | null;
 };
-
-const api = dashboardApi;
-const MERCHANTS = "/api/platform/merchants?limit=50";
 
 type AssignPlan = (planCode: string, paid: PaymentMethod | null) => Promise<boolean>;
 
@@ -77,11 +82,11 @@ function MerchantSubscriptionRow({
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Badge tone="neutral">متاجر: {merchant.storeCount}</Badge>
-        <Badge tone="accent">{merchant.plan?.name ?? "بلا باقة"}</Badge>
+        <Badge tone="neutral">{t("directory.storeCount", { n: merchant.storeCount })}</Badge>
+        <Badge tone="accent">{merchant.plan?.name ?? t("directory.noPlan")}</Badge>
         {merchant.isTrial && merchant.subscriptionEndsAt ? (
           <Badge data-testid="subscription-trial-badge" tone="warning">
-            تجربة حتى {dayFormat.format(new Date(merchant.subscriptionEndsAt))}
+            تجربة حتى {day(merchant.subscriptionEndsAt)}
           </Badge>
         ) : null}
         <BillingChip state={merchant.billingState} paidThrough={merchant.paidThrough} />
@@ -117,135 +122,91 @@ function MerchantSubscriptionRow({
   );
 }
 
-export function SubscriptionsManager() {
-  const [merchants, setMerchants] = useState<MerchantRow[] | null>(null);
-  const [plans, setPlans] = useState<PlanRow[]>([]);
+/** The two acts on a merchant's subscription, each said once it is done. */
+function useSubscriptionActs(reload: () => Promise<unknown>) {
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  // Review batch 7, ت-٤: the list is paged (50 a page) and this screen read page one only, so
-  // merchant 51 could never be put on a plan. «تحميل المزيد» follows the cursor, and a reload
-  // after an assignment fetches the pages already shown — the owner stays where he was.
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-
-  const load = useCallback(async (keep = 0) => {
-    try {
-      const [page, plansResult] = await Promise.all([
-        refetchPages<MerchantRow>(MERCHANTS, "merchants", keep),
-        api<{ plans: PlanRow[] }>("/api/platform/plans"),
-      ]);
-      setMerchants(page.rows);
-      setCursor(page.nextCursor);
-      setPlans(plansResult.plans.filter((plan) => plan.isActive));
-      setFailure(null);
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-      setMerchants(null);
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
-  async function loadMore(after: string) {
-    setLoadingMore(true);
-    try {
-      const page = await fetchPage<MerchantRow>(MERCHANTS, "merchants", after);
-      setMerchants((current) => [...(current ?? []), ...page.rows]);
-      setCursor(page.nextCursor);
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-    } finally {
-      setLoadingMore(false);
-    }
-  }
-
-  async function assign(merchant: MerchantRow, planCode: string, paid: PaymentMethod | null) {
-    const merchantId = merchant.id;
-    setBusy(true);
+  const { busy, act } = useAct(setFailure);
+  const start = () => {
     setNotice(null);
     setFailure(null);
-    try {
-      const merchantName = merchant.businessName;
-      const answer = await confirmPlanChange({
-        merchantId,
-        merchantName,
-        planCode,
-        paid,
+  };
+  const assign = ({ id, businessName }: MerchantRow): AssignPlan => {
+    return (planCode, paid) =>
+      act(async () => {
+        start();
+        const change = { merchantId: id, merchantName: businessName, planCode, paid };
+        const answer = await confirmPlanChange(change);
+        if (!answer) return false;
+        await dashboardApi(`/api/platform/merchants/${id}/subscription`, {
+          method: "PUT",
+          body: JSON.stringify({ planCode, ...answer }),
+        });
+        setNotice(accountText("assigned"));
+        await reload();
       });
-      if (!answer) return false;
-      await api(`/api/platform/merchants/${merchantId}/subscription`, {
-        method: "PUT",
-        body: JSON.stringify({ planCode, ...answer }),
-      });
-      setNotice("أُسند الاشتراك الجديد وأصبح نافذاً فوراً.");
-      await load(merchants?.length ?? 0);
-      return true;
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function recordPayment(merchantId: string, input: SubscriptionPayment) {
-    setBusy(true);
-    setNotice(null);
-    setFailure(null);
-    try {
-      const url = `/api/platform/merchants/${merchantId}/subscription/payments`;
-      const { payment } = await api<{ payment: { amountIqd: number } }>(url, {
-        method: "POST",
-        body: JSON.stringify(input),
-      });
+  };
+  const record = ({ id }: MerchantRow, input: SubscriptionPayment) =>
+    act(async () => {
+      start();
+      const { payment } = await dashboardApi<{ payment: { amountIqd: number } }>(
+        `/api/platform/merchants/${id}/subscription/payments`,
+        { method: "POST", body: JSON.stringify(input) }
+      );
       setNotice(accountText("recordedPlan", { amount: iqd(payment.amountIqd) }));
-      await load(merchants?.length ?? 0);
-      return true;
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }
+      await reload();
+    });
+  const corrected = (message: string) => {
+    setNotice(message);
+    void reload();
+  };
+  return { busy, failure, notice, assign, record, corrected };
+}
 
+export function SubscriptionsManager() {
+  const [typed, setTyped] = useState("");
+  const words = usePausedWords(typed);
+  const list = usePaged<MerchantRow>(
+    `/api/platform/merchants?${new URLSearchParams({ limit: "50", q: words })}`,
+    "merchants"
+  );
+  const plans = usePanelRead<PlanRow[]>("/api/platform/plans", "plans");
+  const acts = useSubscriptionActs(list.reload);
+  const offered = (plans.view ?? []).filter((plan) => plan.isActive);
   return (
     <div className="max-w-[1030px] space-y-4">
-      <div className="flex items-center justify-between">
-        <SectionLabel icon={CreditCard}>{accountText("subscriptions")}</SectionLabel>
-        <RefreshButton onClick={() => void load()} />
-      </div>
-      <Notice tone="danger">{failure}</Notice>
+      <DirectoryHead
+        title={<SectionLabel icon={CreditCard}>{accountText("subscriptions")}</SectionLabel>}
+        onRefresh={list.reload}
+      />
+      <DirectorySearch
+        words={typed}
+        onWords={setTyped}
+        hint={t("directory.findMerchant")}
+        testId="subscriptions-search"
+      />
+      <Notice tone="danger">{acts.failure}</Notice>
       <Notice tone="success" testId="subscription-notice">
-        {notice}
+        {acts.notice}
       </Notice>
-      {merchants === null && !failure ? <LoadingLine /> : null}
-      {merchants?.length === 0 ? (
-        <p className="text-sm text-codiq-text-muted">لا يوجد تجار بعد.</p>
-      ) : null}
-      <div className="space-y-2">
-        {merchants?.map((merchant) => (
+      <PanelNotRead
+        of={accountText("plans")}
+        why={plans.unread}
+        onRetry={() => void plans.reload()}
+      />
+      <DirectoryRows list={list} none={t("directory.noMerchant")} testId="subscriptions">
+        {(merchant) => (
           <MerchantSubscriptionRow
             key={merchant.id}
             merchant={merchant}
-            plans={plans}
-            busy={busy}
-            onAssign={(planCode, paid) => assign(merchant, planCode, paid)}
-            onRecord={(input) => recordPayment(merchant.id, input)}
-            onCorrected={(message) => {
-              setNotice(message);
-              void load(merchants.length);
-            }}
+            plans={offered}
+            busy={acts.busy}
+            onAssign={acts.assign(merchant)}
+            onRecord={(input) => acts.record(merchant, input)}
+            onCorrected={acts.corrected}
           />
-        ))}
-      </div>
-      <LoadMoreButton
-        cursor={cursor}
-        busy={loadingMore}
-        onLoad={(after) => void loadMore(after)}
-        testId="subscriptions-more"
-      />
+        )}
+      </DirectoryRows>
     </div>
   );
 }

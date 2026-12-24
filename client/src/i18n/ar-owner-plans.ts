@@ -15,5 +15,4 @@ export const arOwnerPlans = {
   "annualMonths.save": "حفظ",
   "annualMonths.saved": "باقة {plan}: صارت الأشهر المجّانيّة في السنويّ {months}.",
   "annualMonths.invalid": "اكتب عدداً صحيحاً بين 0 و11.",
-  "annualMonths.loadFailed": "تعذّر تحميل الباقات.",
 } as const;

@@ -4,25 +4,19 @@
  * PlatformServicesPanel.tsx re-exports what it always exported.
  */
 import { t } from "@/i18n";
-import { useState, useCallback, useEffect } from "react";
+import { useState } from "react";
 import { type Service, api, type ServiceState, SERVICE_STATE_LABELS, stateTone } from "./shared";
 import { SelectField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { NotRead } from "@/components/ui/not-read";
+import { askReach } from "@/lib/ask-reach";
+import { usePanelRead } from "@/hooks/usePanelRead";
 
 export function ServicesTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
-  const [services, setServices] = useState<Service[] | null>(null);
+  const read = usePanelRead<Service[]>("/api/platform/services", "services");
+  const { view: services, reload: load } = read;
   const [busy, setBusy] = useState<string | null>(null);
-  const load = useCallback(async () => {
-    try {
-      setServices((await api<{ services: Service[] }>("/api/platform/services")).services);
-    } catch (error) {
-      notify(error instanceof Error ? error.message : "تعذر تحميل الخدمات.", true);
-    }
-  }, [notify]);
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   async function setState(
     kind: "service" | "capability",
@@ -31,6 +25,9 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
   ) {
     setBusy(code);
     try {
+      // ق-496: the state everyone gets: it asks, and says how many it reaches.
+      const question = t("reach.state", { name, state: SERVICE_STATE_LABELS[state] });
+      if (!(await askReach(question, t("reach.stateYes")))) return;
       await api(
         `/api/platform/${kind === "service" ? "services" : "capabilities"}/${encodeURIComponent(code)}`,
         { method: "PATCH", body: JSON.stringify({ state }) }
@@ -44,6 +41,7 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
     }
   }
 
+  if (read.unread) return <NotRead why={read.unread} onRetry={() => void load()} />;
   if (!services) return <LoadingLine />;
   return (
     <div className="space-y-4" data-testid="services-tab">

@@ -12,6 +12,7 @@ export const arPlanGate = {
   "planGate.open": "متاحة",
   "planGate.shut": "—",
   "planGate.editorTitle": "ميزات الباقة",
+  "planTerms.commissionInvalid": "اكتب عمولة المنصة نسبة بين 0 و100، مثل 3 أو 2.5.",
   "planTerms.max_stores": "المتاجر",
   "planTerms.max_products": "المنتجات",
   "planTerms.max_staff": "الموظفون",

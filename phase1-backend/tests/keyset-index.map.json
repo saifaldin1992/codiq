@@ -174,7 +174,13 @@
       "index": "product_reviews_store_idx"
     },
     {
-      "key": "services/registration.service.ts#listRegistrationRequests",
+      "key": "services/registration.service.ts#refusedRequests",
+      "model": "Merchant",
+      "column": "created_at",
+      "index": "merchants_created_id_idx"
+    },
+    {
+      "key": "services/registration.service.ts#pendingRequests",
       "model": "Merchant",
       "column": "created_at",
       "index": "merchants_pending_created_id_idx"

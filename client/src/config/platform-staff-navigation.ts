@@ -17,6 +17,8 @@ type PlatformStaffNavEntry = {
   segment: string;
   /** Server permission required to show the entry; null means always visible. */
   permission: PlatformPermissionCode | null;
+  /** Another job done on the same screen: whoever holds only it opens the screen too (ق-498). */
+  orPermission?: PlatformPermissionCode;
   status: "implemented";
 };
 
@@ -155,14 +157,14 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
     permission: "audit.view",
     status: "implemented",
   },
-  // ق-249 (المرحلة 29): the control room. `availability.manage` is an act inside this
-  // same screen (the overrides tab), exempted by name in platform-nav.guard.mjs.
+  // ق-249 (المرحلة 29): the control room. Each of the two jobs opens the parts that are its own.
   {
     id: "services",
     label: "الخدمات والإتاحة",
     icon: sectionIcon("power"),
     segment: "services",
     permission: "services.manage",
+    orPermission: "availability.manage",
     status: "implemented",
   },
   {
@@ -193,7 +195,8 @@ export function platformStaffEntryPath(entry: PlatformStaffNavEntry): string {
 export function visiblePlatformStaffEntries(
   permissions: readonly string[]
 ): PlatformStaffNavEntry[] {
+  const held = (code?: PlatformPermissionCode) => Boolean(code && permissions.includes(code));
   return platformStaffNavEntries.filter(
-    (entry) => entry.permission === null || permissions.includes(entry.permission)
+    (entry) => entry.permission === null || held(entry.permission) || held(entry.orPermission)
   );
 }

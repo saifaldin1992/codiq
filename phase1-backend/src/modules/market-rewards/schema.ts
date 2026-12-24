@@ -1,6 +1,11 @@
 /** zod shapes for platform coupons and points. */
 import { z } from "zod";
 
+const storeSlugs = z
+  .array(z.string().trim().min(1).max(120))
+  .max(500)
+  .transform((slugs) => Array.from(new Set(slugs)));
+
 export const couponSchema = z
   .object({
     code: z
@@ -31,10 +36,12 @@ export const couponSchema = z
     { message: "حدّد قيمة الخصم", path: ["percentOff"] }
   );
 
-export const couponStoresSchema = z.object({
-  storeSlugs: z
-    .array(z.string().trim().min(1).max(120))
-    .max(500)
-    .transform((slugs) => Array.from(new Set(slugs))),
-});
+export const couponStoresSchema = z.object({ storeSlugs });
+/** ق-498: a coupon for some stores is made with them. */
+export const newCouponSchema = couponSchema
+  .safeExtend({ storeSlugs: storeSlugs.default([]) })
+  .refine((value) => value.allStores || value.storeSlugs.length > 0, {
+    message: "اختر المتاجر التي يعمل فيها الكوبون",
+    path: ["storeSlugs"],
+  });
 export const redeemSchema = z.object({ couponId: z.string().uuid() });

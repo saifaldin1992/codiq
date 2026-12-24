@@ -79,11 +79,11 @@ export const collectionSchema = z
     endsAt: when,
     sortOrder: z.number().int().min(0).max(10_000),
     isActive: z.boolean(),
+    /** What is in it, in order; absent leaves it as it is. */
+    productIds: z.array(z.string().uuid()).max(200).optional(),
   })
   .refine(windowOk, { message: "نهاية العرض قبل بدايته", path: ["endsAt"] });
 export type CollectionInput = z.infer<typeof collectionSchema>;
-
-export const collectionItemsSchema = z.object({ productIds: z.array(z.string().uuid()).max(200) });
 
 export const mallSchema = z.object({
   slug,
@@ -91,12 +91,10 @@ export const mallSchema = z.object({
   description: z.string().trim().max(300).nullable(),
   sortOrder: z.number().int().min(0).max(10_000),
   isActive: z.boolean(),
+  /** The stores in it, in order; absent leaves them as they are. */
+  storeSlugs: z.array(z.string().trim().min(1).max(120)).max(100).optional(),
 });
 export type MallInput = z.infer<typeof mallSchema>;
-
-export const mallStoresSchema = z.object({
-  storeSlugs: z.array(z.string().trim().min(1).max(120)).max(100),
-});
 
 const productListConfig = z
   .object({

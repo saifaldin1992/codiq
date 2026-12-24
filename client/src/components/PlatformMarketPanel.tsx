@@ -4,17 +4,20 @@
  * listed store can be marked a brand, boosted, or named «سفير» for a while.
  * Verification («موثّق») stays on the stores screen, where it always was.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { LoaderCircle, RefreshCw, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { askText } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
+import { NotRead } from "@/components/ui/not-read";
+import { usePaged } from "@/messaging/usePaged";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
 import type { Row, Status } from "./platform-market-types";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
-import { day } from "@/lib/locale";
+import { day, num } from "@/lib/locale";
 
 const TABS: { status: Status; label: string }[] = [
   { status: "pending", label: "بانتظار القرار" },
@@ -30,25 +33,11 @@ const dateOf = (value: string | null) =>
 
 export function PlatformMarketPanel() {
   const [status, setStatus] = useState<Status>("pending");
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const [cursor, setCursor] = useState<string | null>(null);
+  const list = usePaged<Row>(`/api/platform/market/stores?status=${status}`, "stores");
+  const { rows, nextCursor: cursor } = list;
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-
-  const load = useCallback(async (which: Status, after?: string | null) => {
-    setFailure(null);
-    const page = await call<{ stores: Row[]; nextCursor: string | null }>(
-      `/api/platform/market/stores?status=${which}${after ? `&cursor=${encodeURIComponent(after)}` : ""}`
-    );
-    setRows((current) => (after ? [...(current ?? []), ...page.stores] : page.stores));
-    setCursor(page.nextCursor);
-  }, []);
-
-  useEffect(() => {
-    setRows(null);
-    load(status).catch((error: Error) => setFailure(error.message));
-  }, [status, load]);
 
   const act = async (key: string, work: () => Promise<unknown>, done: string) => {
     setBusy(key);
@@ -57,7 +46,7 @@ export function PlatformMarketPanel() {
     try {
       await work();
       setNotice(done);
-      await load(status);
+      await list.reload();
     } catch (error) {
       setFailure((error as Error).message);
     } finally {
@@ -65,12 +54,11 @@ export function PlatformMarketPanel() {
     }
   };
 
-  const decide = (row: Row, decision: "list" | "reject" | "delist") => {
+  const decide = async (row: Row, decision: "list" | "reject" | "delist") => {
     let note: string | undefined;
     if (decision !== "list") {
-      note = window
-        .prompt(decision === "reject" ? "سبب الرفض (يقرؤه التاجر):" : "سبب الإزالة (يقرؤه التاجر):")
-        ?.trim();
+      const why = decision === "reject" ? "سبب الرفض (يقرؤه التاجر):" : "سبب الإزالة (يقرؤه التاجر):";
+      note = (await askText(why))?.trim();
       if (!note) return;
     }
     void act(
@@ -139,9 +127,8 @@ export function PlatformMarketPanel() {
       </div>
       <Notice tone="danger">{failure}</Notice>
       <Notice tone="success" testId="platform-market-notice">{notice}</Notice>
-      {!rows ? (
-        <LoadingLine />
-      ) : null}
+      {list.failure ? <NotRead why={list.failure} onRetry={() => void list.reload()} /> : null}
+      {!rows && !list.failure ? <LoadingLine /> : null}
       {rows?.length === 0 ? (
         <p className="rounded-2xl bg-codiq-surface-sunken px-4 py-8 text-center text-sm text-codiq-text-muted">
           لا توجد متاجر هنا.
@@ -175,7 +162,7 @@ export function PlatformMarketPanel() {
                     {[
                       row.businessType,
                       row.location,
-                      `${row.activeProducts} منتج`,
+                      `${num(row.activeProducts)} منتج`,
                       row.merchantName ?? row.businessName,
                     ]
                       .filter(Boolean)
@@ -183,7 +170,8 @@ export function PlatformMarketPanel() {
                   </p>
                   <p className="text-[11px] text-codiq-text-muted">
                     منذ {dateOf(row.statusAt)} · النتيجة{" "}
-                    {row.score !== null ? Math.round(row.score) : "—"} · {row.completedOrders} طلب
+                    {row.score !== null ? num(Math.round(row.score)) : "—"} ·{" "}
+                    {num(row.completedOrders)} طلب
                     مكتمل
                   </p>
                 </div>
@@ -209,7 +197,7 @@ export function PlatformMarketPanel() {
                   <Button
                     size="sm"
                     disabled={busy !== null}
-                    onClick={() => decide(row, "list")}
+                    onClick={() => void decide(row, "list")}
                     data-testid={`platform-market-list-${row.slug}`}
                   >
                     اعرضه في السوق
@@ -220,7 +208,7 @@ export function PlatformMarketPanel() {
                     size="sm"
                     variant="outline"
                     disabled={busy !== null}
-                    onClick={() => decide(row, "reject")}
+                    onClick={() => void decide(row, "reject")}
                     data-testid={`platform-market-reject-${row.slug}`}
                   >
                     ارفض
@@ -231,7 +219,7 @@ export function PlatformMarketPanel() {
                     size="sm"
                     variant="outline"
                     disabled={busy !== null}
-                    onClick={() => decide(row, "delist")}
+                    onClick={() => void decide(row, "delist")}
                     data-testid={`platform-market-delist-${row.slug}`}
                   >
                     أزِله من السوق
@@ -300,9 +288,8 @@ export function PlatformMarketPanel() {
         <Button
           variant="outline"
           className="w-full"
-          onClick={() =>
-            void load(status, cursor).catch((error: Error) => setFailure(error.message))
-          }
+          disabled={list.busy}
+          onClick={() => void list.more()}
         >
           عرض المزيد
         </Button>

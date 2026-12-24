@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.66.0",
+  "version": "1.67.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -148,6 +148,7 @@
     "db:foundation": "tsx phase1-backend/tests/db-foundation.integration.mjs",
     "db:role": "tsx phase1-backend/tests/db-role.integration.mjs",
     "db:drift": "tsx phase1-backend/tests/db-drift.integration.mjs",
+    "platform-directory:test": "node --import tsx phase1-backend/tests/platform-directory.integration.mjs",
     "ps1:test": "tsx phase1-backend/tests/ps1.platform-staff.integration.mjs",
     "ps1:browser": "pnpm build && node --import tsx phase1-backend/tests/ps1.browser-acceptance.mjs",
     "pc1:test": "node --import tsx phase1-backend/tests/pc1.platform-contact.integration.mjs",
@@ -470,6 +471,7 @@
     "security:pass": "pnpm build && node --import tsx phase1-backend/tests/security-pass.acceptance.mjs",
     "market:foundation": "tsx phase1-backend/tests/market-foundation.integration.mjs",
     "arabic-controls:browser": "pnpm build && node --import tsx phase1-backend/tests/arabic-controls.browser-acceptance.mjs",
+    "owner-desk:browser": "pnpm build && node --import tsx phase1-backend/tests/owner-desk.browser-acceptance.mjs",
     "merchant-desk:browser": "pnpm build && node --import tsx phase1-backend/tests/merchant-desk.browser-acceptance.mjs",
     "market:shell:browser": "pnpm build && node --import tsx phase1-backend/tests/market-shell.browser-acceptance.mjs",
     "events:test": "node --import tsx phase1-backend/tests/domain-events.integration.mjs",

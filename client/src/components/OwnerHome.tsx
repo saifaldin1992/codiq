@@ -1,22 +1,31 @@
-import { PlatformPulse } from "@/components/PlatformPulse";
+import "@/i18n/for-owner-home"; // first: its words
+import { PlatformPulse } from "@/dashboard/platform-panels"; // below the first screen
 import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/ui/notice";
+import { NotRead } from "@/components/ui/not-read";
 import {
   Activity,
   ArrowLeft,
   Clock,
+  Flag,
+  Gift,
+  LifeBuoy,
+  Mail,
+  MessageCircle,
+  MessagesSquare,
+  Percent,
   ShieldCheck,
   Store,
   TrendingDown,
   TrendingUp,
   UserCheck,
+  Video,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { t } from "@/i18n";
-import { numberFormat as money } from "@/lib/locale";
+import { num } from "@/lib/locale";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Card } from "@/components/ui/card";
-import { dashboardApi } from "@/lib/dashboard-api";
+import { usePanelRead } from "@/hooks/usePanelRead";
 
 /**
  * P27-13 (ق-101) — the owner asked for «كل الإشعارات والإحصائيات» on his home
@@ -43,27 +52,22 @@ interface Overview {
   };
 }
 
-const AWAITING_LABEL: Record<string, { label: string; hint: string; icon: typeof UserCheck }> = {
-  registration_requests: {
-    label: "طلبات تسجيل تنتظر قرارك",
-    hint: "تاجر سجّل بنفسه ولا يستطيع الدخول قبل موافقتك.",
-    icon: UserCheck,
-  },
-  upgrade_requests: {
-    label: "طلبات ترقية باقة",
-    hint: "تاجر طلب باقة أعلى وينتظر اعتمادها.",
-    icon: TrendingUp,
-  },
-  identity_requests: {
-    get label() {
-      return t("identity.owner.home");
-    },
-    get hint() {
-      return t("identity.owner.homeHint");
-    },
-    icon: ShieldCheck,
-  },
-};
+/** One icon per queue of `services/platform-awaiting.ts`; its words are `awaiting.<key>`. */
+const AWAITING_ICON = {
+  registration_requests: UserCheck,
+  upgrade_requests: TrendingUp,
+  identity_requests: ShieldCheck,
+  merchant_messages: MessageCircle,
+  escalated_conversations: MessagesSquare,
+  message_reports: Flag,
+  escalated_tickets: LifeBuoy,
+  contact_messages: Mail,
+  market_stores: Store,
+  market_deals: Percent,
+  market_reels: Video,
+  wheel_prizes: Gift,
+} as const;
+type Queue = keyof typeof AWAITING_ICON;
 
 const PERIODS = [7, 30, 90] as const;
 
@@ -72,20 +76,50 @@ function Trend({ current, previous }: { current: number; previous: number }) {
     // No baseline is NOT «+100%». Saying so would be inventing a comparison.
     return (
       <span className="text-[11px] font-semibold text-codiq-text-muted">
-        لا توجد مدة سابقة للمقارنة
+        {t("owner.noPeriodBefore")}
       </span>
     );
   }
   const delta = ((current - previous) / previous) * 100;
   const up = delta >= 0;
   const Icon = up ? TrendingUp : TrendingDown;
+  const size = Math.abs(delta);
   return (
     <span
       className={`inline-flex items-center gap-1 text-[11px] font-bold ${up ? "text-codiq-success" : "text-codiq-danger-hover"}`}
     >
       <Icon className="h-3 w-3" />
-      {Math.abs(delta).toFixed(delta >= 10 || delta <= -10 ? 0 : 1)}٪ عن المدة السابقة
+      {t("owner.againstBefore", { n: size >= 10 ? Math.round(size) : Math.round(size * 10) / 10 })}
     </span>
+  );
+}
+
+function AwaitingRow(props: {
+  row: Overview["awaiting"][number] & { key: Queue };
+  onOpen: () => void;
+}) {
+  const { key, count } = props.row;
+  const Icon = AWAITING_ICON[key];
+  return (
+    <button
+      type="button"
+      data-testid={`owner-home-awaiting-${key}`}
+      onClick={props.onOpen}
+      className="flex w-full items-center gap-4 rounded-[20px] border border-codiq-warning-border bg-codiq-surface px-4 py-3.5 text-right transition hover:border-codiq-warning-border"
+    >
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-surface text-codiq-warning">
+        <Icon className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-bold text-codiq-text">
+          {t(`awaiting.${key}`)} · {num(count)}
+        </span>
+        <span className="mt-0.5 block text-[12px] text-codiq-text-muted">
+          {t(`awaiting.${key}.hint`)}
+        </span>
+      </span>
+      <ArrowLeft className="h-4 w-4 shrink-0 text-codiq-warning" />
+    </button>
   );
 }
 
@@ -116,26 +150,15 @@ function Metric({
 
 export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
   const [days, setDays] = useState<number>(30);
-  const [overview, setOverview] = useState<Overview | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    setFailure(null);
-    dashboardApi<{ overview: Overview }>(`/api/platform/overview?days=${days}`).then(
-      (payload) => alive && setOverview(payload.overview),
-      (cause: Error) => alive && setFailure(cause.message)
-    );
-    return () => {
-      alive = false;
-    };
-  }, [days]);
-
-  const waiting = (overview?.awaiting ?? []).filter((row) => row.count > 0);
+  const read = usePanelRead<Overview>(`/api/platform/overview?days=${days}`, "overview");
+  const overview = read.view;
+  const waiting = (overview?.awaiting ?? []).filter(
+    (row): row is typeof row & { key: Queue } => row.count > 0 && row.key in AWAITING_ICON
+  );
 
   return (
     <div className="space-y-5" data-testid="owner-home">
-      <Notice tone="danger">{failure}</Notice>
+      {read.unread ? <NotRead why={read.unread} onRetry={() => void read.reload()} /> : null}
 
       {/* 1 — what is waiting on HIM. First, because it is the only part he must act on. */}
       <section>
@@ -152,33 +175,9 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
               لا شيء ينتظر قرارك الآن.
             </p>
           ) : null}
-          {waiting.map((row) => {
-            const meta = AWAITING_LABEL[row.key];
-            if (!meta) return null;
-            const Icon = meta.icon;
-            return (
-              <button
-                key={row.key}
-                type="button"
-                data-testid={`owner-home-awaiting-${row.key}`}
-                onClick={() => navigate(row.href)}
-                className="flex w-full items-center gap-4 rounded-[20px] border border-codiq-warning-border bg-codiq-surface px-4 py-3.5 text-right transition hover:border-codiq-warning-border"
-              >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-surface text-codiq-warning">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-codiq-text">
-                    {meta.label} · {money.format(row.count)}
-                  </span>
-                  <span className="mt-0.5 block text-[12px] text-codiq-text-muted">
-                    {meta.hint}
-                  </span>
-                </span>
-                <ArrowLeft className="h-4 w-4 shrink-0 text-codiq-warning" />
-              </button>
-            );
-          })}
+          {waiting.map((row) => (
+            <AwaitingRow key={row.key} row={row} onOpen={() => navigate(row.href)} />
+          ))}
         </div>
       </section>
 
@@ -200,7 +199,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
                 onClick={() => setDays(option)}
                 className={`h-8 px-3 text-[12px] ${days === option ? "bg-codiq-accent hover:bg-codiq-accent-hover" : ""}`}
               >
-                {option} يوماً
+                {t(`owner.last.${option}`)}
               </Button>
             ))}
           </div>
@@ -208,7 +207,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
         <div className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Metric
             label="مبيعات المنصة"
-            value={overview ? money.format(overview.commerce.sales.current) : "—"}
+            value={overview ? num(overview.commerce.sales.current) : "—"}
             suffix="د.ع"
           >
             {overview ? (
@@ -220,7 +219,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
           </Metric>
           <Metric
             label="عمولاتك"
-            value={overview ? money.format(overview.commerce.commission.current) : "—"}
+            value={overview ? num(overview.commerce.commission.current) : "—"}
             suffix="د.ع"
           >
             {overview ? (
@@ -232,13 +231,13 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
           </Metric>
           <Metric
             label="طلبات اليوم"
-            value={overview ? money.format(overview.commerce.ordersToday) : "—"}
+            value={overview ? num(overview.commerce.ordersToday) : "—"}
           />
-          <Metric label="التجار" value={overview ? money.format(overview.scale.merchants) : "—"}>
+          <Metric label="التجار" value={overview ? num(overview.scale.merchants) : "—"}>
             {overview ? (
               <span className="text-[11px] font-semibold text-codiq-text-muted">
-                {money.format(overview.scale.activeMerchants)} نشط ·{" "}
-                {money.format(overview.scale.activeStores)} متجر نشط
+                {num(overview.scale.activeMerchants)} نشط ·{" "}
+                {num(overview.scale.activeStores)} متجر نشط
               </span>
             ) : null}
           </Metric>
