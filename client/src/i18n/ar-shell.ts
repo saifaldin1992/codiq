@@ -11,6 +11,7 @@ export const arShell = {
   "shell.more": "المزيد",
   "shell.comingBody": "شاشات لم تُبنَ بعد. كلّ واحدة تظهر في قسمها من القائمة حين تجهز.",
   "shell.roadmap": "قريباً",
+  "shell.help": "ساعدني",
   "shell.attention.title": "يحتاج متابعة",
   "shell.attention.orders": "طلبات بحاجة لإجراء",
   "shell.attention.unconfirmed": "طلبات لم تُؤكَّد مع الزبون",

@@ -2,11 +2,10 @@
  * PG-8 (ق-76) — the new merchant's first path.
  *
  * SIX STEPS (the sixth, «شارك رابط متجرك», is ع-8), AND FOUR ARE READ FROM REALITY.
- * «أضف أول منتج» is complete
- * because a product exists, not because a flag says so. That is the acceptance
- * criterion, and the reason behind it is worth keeping visible: a manual flag
- * drifts the first time a merchant deletes the very product it claims he added,
- * and then the path lies to him about his own store.
+ * «أضف أول منتج» is complete because shoppers were shown a product (ق-500), not because a
+ * flag says so. That is the acceptance criterion, and the reason behind it is worth keeping
+ * visible: a manual flag drifts the first time a merchant deletes the very product it claims
+ * he added, and then the path lies to him about his own store.
  *
  * ⚠️ THE FOURTH STEP CREATES NOTHING.
  *
@@ -22,38 +21,14 @@
  * what happens when a customer buys — and the constraint holds by construction
  * instead of by everyone remembering forever.
  */
+import type { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { dbForStore } from "../db/tenant-router.js";
+import { LIVE } from "./soft-delete/constants.js";
+import type { MerchantOnboarding, OnboardingStep } from "../../../shared/merchant/onboarding.js";
 
-type OnboardingStepKey =
-  | "first_product"
-  | "product_image"
-  | "delivery_enabled"
-  | "order_preview"
-  | "store_published"
-  | "store_shared";
-
-interface OnboardingStep {
-  key: OnboardingStepKey;
-  done: boolean;
-  /** Where the merchant goes to finish it. */
-  href: string | null;
-}
-
-interface MerchantOnboarding {
-  visible: boolean;
-  completedCount: number;
-  totalCount: number;
-  steps: OnboardingStep[];
-  /** A live example built from HIS product — never inserted anywhere. */
-  preview: {
-    productName: string;
-    unitPriceIqd: number;
-    quantity: number;
-    deliveryFeeIqd: number;
-    totalIqd: number;
-  } | null;
-}
+/** The example comes from the capital; from the first the store delivers to, if not there. */
+const EXAMPLE_GOVERNORATE = "Baghdad";
 
 /**
  * ق-476 — a store delivers from its first day, at suggested prices; the step is his review of
@@ -61,14 +36,57 @@ interface MerchantOnboarding {
  */
 async function deliveryState(storeId: string) {
   const db = await dbForStore(storeId);
-  const [enabled, suggested] = await Promise.all([
+  const enabled = (where: Prisma.DeliveryRateWhereInput) =>
     db.deliveryRate.findFirst({
-      where: { storeId, isEnabled: true },
-      select: { amountIqd: true },
-    }),
+      where: { storeId, isEnabled: true, ...where },
+      orderBy: { governorate: "asc" },
+      select: { governorate: true, amountIqd: true },
+    });
+  const [capital, first, suggested] = await Promise.all([
+    enabled({ governorate: EXAMPLE_GOVERNORATE }),
+    enabled({}),
     db.deliveryRate.findFirst({ where: { storeId, isSuggested: true }, select: { id: true } }),
   ]);
-  return { reviewed: Boolean(enabled) && !suggested, deliveryFeeIqd: enabled?.amountIqd ?? 0 };
+  const example = capital ?? first;
+  return { reviewed: Boolean(example) && !suggested, example };
+}
+
+/** ق-500 — the product the path speaks of: one shoppers were shown, else the first he saved. */
+async function firstProduct(storeId: string) {
+  const db = await dbForStore(storeId);
+  const read = (where: Prisma.ProductWhereInput) =>
+    db.product.findFirst({
+      where: { storeId, ...LIVE, ...where },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: {
+        id: true,
+        name: true,
+        priceIqd: true,
+        images: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }], take: 1, select: { id: true } },
+      },
+    });
+  // Shown once is enough: a product hidden for a day does not open the step again.
+  const shown = await read({ OR: [{ isActive: true }, { publishedAt: { not: null } }] });
+  if (shown) return { product: shown, isShown: true };
+  return { product: await read({}), isShown: false };
+}
+
+function exampleOrder(
+  { product }: Awaited<ReturnType<typeof firstProduct>>,
+  { example }: Awaited<ReturnType<typeof deliveryState>>
+): MerchantOnboarding["preview"] {
+  if (!product) return null; // nothing of his to show yet
+  const deliveryFeeIqd = example?.amountIqd ?? 0;
+  return {
+    productId: product.id,
+    productName: product.name,
+    pictureId: product.images[0]?.id ?? null,
+    unitPriceIqd: product.priceIqd,
+    quantity: 1,
+    governorate: example?.governorate ?? null,
+    deliveryFeeIqd,
+    totalIqd: product.priceIqd + deliveryFeeIqd,
+  };
 }
 
 export async function merchantOnboarding(
@@ -76,7 +94,7 @@ export async function merchantOnboarding(
   storeId: string
 ): Promise<MerchantOnboarding> {
   const base = `/merchant/stores/${encodeURIComponent(storeSlug)}/dashboard`;
-  const [store, product, image, delivery] = await Promise.all([
+  const [store, first, image, delivery] = await Promise.all([
     prisma.store.findUniqueOrThrow({
       where: { id: storeId },
       select: {
@@ -86,17 +104,17 @@ export async function merchantOnboarding(
         onboardingSharedAt: true,
       },
     }),
-    prisma.product.findFirst({
-      where: { storeId, deletedAt: null },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { name: true, priceIqd: true },
-    }),
+    firstProduct(storeId),
     prisma.productImage.findFirst({ where: { storeId }, select: { id: true } }),
     deliveryState(storeId),
   ]);
 
   const steps: OnboardingStep[] = [
-    { key: "first_product", done: Boolean(product), href: `${base}/products` },
+    {
+      key: "first_product",
+      done: first.isShown,
+      href: `${base}/products${first.product ? "" : "/add"}`,
+    },
     { key: "product_image", done: Boolean(image), href: `${base}/products` },
     { key: "delivery_enabled", done: delivery.reviewed, href: `${base}/settings/shipping` },
     { key: "order_preview", done: Boolean(store.onboardingPreviewSeenAt), href: null },
@@ -107,32 +125,28 @@ export async function merchantOnboarding(
     { key: "store_shared", done: Boolean(store.onboardingSharedAt), href: null },
   ];
   const completedCount = steps.filter((step) => step.done).length;
-
-  // The preview is only meaningful once he has a product to see in it.
-  const unitPriceIqd = product?.priceIqd ?? 0;
-  const { deliveryFeeIqd } = delivery;
+  const finished = completedCount === steps.length;
+  // «يختفي نهائياً عند اكتماله»: remembered, so an only product deleted months later does not
+  // bring a welcome mat back.
+  if (finished && !store.onboardingDismissedAt) await dismissOnboarding(storeId);
 
   return {
-    // Hidden once dismissed, and once finished — «يختفي نهائياً عند اكتماله».
-    // Deleting his only product months later must not bring a welcome mat back.
-    visible: !store.onboardingDismissedAt && completedCount < steps.length,
+    visible: !store.onboardingDismissedAt && !finished,
     completedCount,
     totalCount: steps.length,
     steps,
-    preview: product
-      ? {
-          productName: product.name,
-          unitPriceIqd,
-          quantity: 1,
-          deliveryFeeIqd,
-          totalIqd: unitPriceIqd + deliveryFeeIqd,
-        }
-      : null,
+    draft:
+      first.product && !first.isShown ? { id: first.product.id, name: first.product.name } : null,
+    preview: exampleOrder(first, delivery),
   };
 }
 
-/** He looked at the example order. The only step whose state is not derivable. */
+/**
+ * He opened the example order. The only step whose state is not derivable, so it is marked by
+ * the opening alone: before his first product there is no example to have opened (ق-500).
+ */
 export async function markOnboardingPreviewSeen(storeId: string, now = new Date()): Promise<void> {
+  if (!(await firstProduct(storeId)).product) return;
   await prisma.store.updateMany({
     where: { id: storeId, onboardingPreviewSeenAt: null },
     data: { onboardingPreviewSeenAt: now },

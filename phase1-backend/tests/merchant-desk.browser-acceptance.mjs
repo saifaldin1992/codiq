@@ -195,19 +195,12 @@ async function checkShareImage(page, desk) {
     assert.ok(!touch(one, two), `«${one.text}» stands on «${two.text}»`);
 }
 
-/** The last step is the example itself: the card goes, the example stays. */
+/** Every step done but the example: the card goes once it is seen, and the example stays. */
 async function checkExample(page, slug, desk) {
   const url = `/api/merchant/stores/${slug}/onboarding`;
   const answer = (await (await page.request.get(`${base}${url}`)).json()).onboarding;
   const steps = answer.steps.map((step) => ({ ...step, done: step.key !== "order_preview" }));
-  const preview = answer.preview ?? {
-    productName: LONG,
-    quantity: 1,
-    unitPriceIqd: 10_000,
-    deliveryFeeIqd: 5_000,
-    totalIqd: 15_000,
-  };
-  const left = { ...answer, steps, preview, visible: true };
+  const left = { ...answer, steps, visible: true };
   let seen = false;
   await page.route(`**${url}**`, (route) => {
     seen ||= route.request().url().endsWith("preview-seen");
@@ -216,7 +209,7 @@ async function checkExample(page, slug, desk) {
   await page.goto(desk);
   await page.getByTestId("onboarding-cta-order_preview").click();
   await page.waitForTimeout(800);
-  assert.ok(seen, "the press was told to the server");
+  assert.ok(seen, "the example on the screen was told to the server");
   await page.getByTestId("onboarding-preview").waitFor({ timeout: 2_000 });
   await page.getByTestId("onboarding-preview-close").click();
   await page.getByTestId("onboarding-preview").waitFor({ state: "detached" });

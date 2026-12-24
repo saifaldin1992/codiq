@@ -1,15 +1,18 @@
 /**
  * ق-204 — the merchant's home, in the reference dashboard's arrangement and
- * the platform's own colours: the verification banner, a dismissible promo,
+ * the platform's own colours: a new store's first steps until they are done (ق-500),
+ * the verification banner, a dismissible promo,
  * the store's identity strip with its balance and share button, four headline
  * numbers compared with yesterday, «ماذا يحدث اليوم؟», the key indicators over
  * a date range, the latest orders, and a side column with the couriers' cash, the
  * store's address and the settings. One request feeds all of it (ق-202). On a phone
  * the identity strip comes first: the balance is seen before any scrolling (ق-451).
  */
+import { Suspense } from "react";
 import { VerifyBanner } from "@/components/home/VerifyBanner";
 import { Button } from "@/components/ui/button";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { lazyScreen } from "@/lib/lazy-page";
 import { HomeAside } from "./home/HomeAside";
 import { HomeIdentity } from "./home/HomeIdentity";
 import { HomeIndicators } from "./home/HomeIndicators";
@@ -18,6 +21,11 @@ import { HomeOrders } from "./home/HomeOrders";
 import { HomePromo } from "./home/HomePromo";
 import { HomeToday } from "./home/HomeToday";
 import { homeView, type HomeView, useMerchantHome } from "./home/merchant-home";
+import { useStart } from "./onboarding/use-start";
+
+/** They arrive for a store that is still starting; one that finished never asks for them. */
+const StartCard = lazyScreen(() => import("./onboarding/StartCard"), "StartCard");
+const ExampleOrder = lazyScreen(() => import("./onboarding/ExampleOrder"), "ExampleOrder");
 
 export function MerchantHome({
   storeSlug,
@@ -57,10 +65,26 @@ export function MerchantHome({
 }
 
 function HomeScreen({ view }: { view: HomeView }) {
-  const { navigate, dashboard, store } = view;
+  const { navigate, dashboard, store, storeSlug } = view;
+  const start = useStart({ storeSlug, storeName: store.name, home: dashboard(""), navigate });
+  if (start.example)
+    return (
+      <Suspense fallback={<LoadingLine />}>
+        <ExampleOrder of={start.example} start={start} />
+      </Suspense>
+    );
 
   return (
     <div className="flex flex-col gap-5" data-testid="merchant-home">
+      {start.state?.visible ? (
+        <Suspense>
+          <StartCard
+            start={start}
+            storeName={store.name}
+            selling={view.home.recentOrders.length > 0}
+          />
+        </Suspense>
+      ) : null}
       {!store.verifiedAt ? (
         <VerifyBanner onComplete={() => navigate(dashboard("/settings/storefront"))} />
       ) : null}

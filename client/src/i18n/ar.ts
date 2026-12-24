@@ -31,6 +31,11 @@ import { arDigital } from "./ar-digital";
 import { arDomains } from "./ar-domains";
 import { arEmpty } from "./ar-empty";
 import { arFieldNames } from "./ar-field-names";
+import { arHelp } from "./ar-help";
+import { arHelpMoney } from "./ar-help-money";
+import { arHelpOrders } from "./ar-help-orders";
+import { arHelpProducts } from "./ar-help-products";
+import { arHelpStore } from "./ar-help-store";
 import { arHome } from "./ar-home";
 import { arHomePayments } from "./ar-home-payments";
 import { arIdentity } from "./ar-identity";
@@ -128,6 +133,11 @@ export const ar = {
   ...arDomains,
   ...arEmpty,
   ...arFieldNames,
+  ...arHelp,
+  ...arHelpMoney,
+  ...arHelpOrders,
+  ...arHelpProducts,
+  ...arHelpStore,
   ...arHome,
   ...arHomePayments,
   ...arIdentity,

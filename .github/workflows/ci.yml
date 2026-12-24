@@ -1695,6 +1695,9 @@ jobs:
       - name: "Browser acceptance — a product's form and its pictures (ق-478)"
         run: pnpm product-form:browser
 
+      - name: Browser — a new merchant from an empty store to his example order, and «ساعدني» on every screen
+        run: node --import tsx phase1-backend/tests/start-path.browser-acceptance.mjs
+
       # ق-479. From a return to the shelf: asked first, then the way to the inspection; and an
       # option's stock is never written over a sale made since it was shown.
       - name: "Browser acceptance — a return and the shelf (ق-479)"

@@ -13,7 +13,6 @@ import { arIdentity } from "./ar-identity";
 import { arMerchantCards } from "./ar-merchant-cards";
 import { arMerchantPages } from "./ar-merchant-pages";
 import { arMerchantProfile } from "./ar-merchant-profile";
-import { arOnboarding } from "./ar-onboarding";
 import { arPicker } from "./ar-picker";
 import { arPlatformBrands } from "./ar-platform-brands";
 import { arPreorder } from "./ar-preorder";
@@ -32,7 +31,6 @@ addWords(
   arMerchantCards,
   arMerchantPages,
   arMerchantProfile,
-  arOnboarding,
   arPicker,
   arPlatformBrands,
   arPreorder,

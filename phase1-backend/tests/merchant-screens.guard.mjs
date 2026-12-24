@@ -4,12 +4,14 @@
  *   2. every built screen has one place, never two, or is named below with where it opens from;
  *   3. what is not built is on «شنو الجاي» alone, and no other place opens that page;
  *   4. an older address leads to a page that is there, and has no screen or place of its own;
- *   5. a screen under /orders/ is named in ORDER_SCREENS, or its name is read as an order's id.
+ *   5. a screen under /orders/ is named in ORDER_SCREENS, or its name is read as an order's id;
+ *   6. ق-499: every merchant screen has its explanation (steps, and at least one question with its
+ *      answer), and a «name» written in one is a name the screens really carry.
  *
  * Run: pnpm screens:guard
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 
 // The menus carry the icons their rows draw, and those read a drawing file: here it is a name.
@@ -132,4 +134,53 @@ assert.deepEqual(
   [],
   "screens under /orders/ that the order workspace would read as an order id — add them to ORDER_SCREENS"
 );
+
+// 6. «ساعدني»: the words are read as the panel reads them, by the id it asks for.
+const { helpId } = await load("components/help/help-of.ts");
+const words = {};
+for (const file of ["ar-help-orders", "ar-help-products", "ar-help-money", "ar-help-store"])
+  Object.assign(words, ...Object.values(await load(`i18n/${file}.ts`)));
+const { screens, lists } = dashboards[0];
+const explained = new Set([
+  helpId(`${merchantHome}/orders/7`, { kind: "detail" }),
+  ...lists.map((path) => helpId(path, { kind: "list" })),
+  ...[merchantHome, ...screens].map((path) => helpId(path, null)),
+]);
+const has = (id, ...keys) => keys.every((key) => words[`guide.${id}.${key}`]?.trim());
+assert.deepEqual(
+  [...explained].filter((id) => !has(id, "1", "q1", "a1")),
+  [],
+  "these screens have no explanation — write its steps and a question in i18n/ar-help-*.ts"
+);
+const written = new Set(Object.keys(words).map((key) => key.split(".")[1]));
+assert.deepEqual(
+  [...written].filter((id) => !explained.has(id)),
+  [],
+  "these explanations open from no screen"
+);
+assert.deepEqual(
+  Object.keys(words).filter((key) => /\.q\d$/.test(key) && !words[key.replace(".q", ".a")]),
+  [],
+  "a question without its answer"
+);
+const bare = (text) => text.replace(/[\u064b-\u0652]/g, "");
+const sources = ["client/src", "shared", "phase1-backend/src/services"].flatMap((root) =>
+  readdirSync(new URL(`../../${root}`, import.meta.url), { recursive: true })
+    .filter((file) => /\.tsx?$/.test(file) && !file.includes("ar-help"))
+    .map((file) => read(`${root}/${file}`))
+);
+const shown = bare(sources.join("\n"));
+/** The folder's name in a mail reader, not on any screen of ours. */
+const NOT_OURS = ["الرسائل غير المرغوبة"];
+assert.deepEqual(
+  Object.entries(words).flatMap(([key, text]) =>
+    [...text.matchAll(/«([^»]+)»/g)]
+      .map((match) => match[1])
+      .filter((name) => !NOT_OURS.includes(name) && !shown.includes(bare(name)))
+      .map((name) => `${key}: «${name}»`)
+  ),
+  [],
+  "an explanation names a button or a page that no screen carries"
+);
+summary.explained = explained.size;
 console.log(JSON.stringify({ suite: "merchant-screens", status: "passed", summary }));

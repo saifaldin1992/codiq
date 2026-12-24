@@ -7,6 +7,8 @@ import type { OrderListPreset } from "@/lib/order-list-preset";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardFrame, DashboardGate } from "@/components/dashboard-shell/frame";
+import { HelpBeside } from "@/components/help/help-beside";
+import { helpId } from "@/components/help/help-of";
 import { MerchantMenu } from "@/components/merchant-shell/menu";
 import { PageBoundary } from "@/components/ErrorBoundary";
 import { merchantScreenFor, ORDER_SCREENS } from "@/dashboard/merchant-screens";
@@ -123,6 +125,7 @@ export default function MerchantDashboard() {
   // on every merchant page, whichever layout branch renders below.
   const { open: searchOpen, setOpen: setSearchOpen } = useMerchantCommandPalette();
   const [sectionsOpen, setSectionsOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const resolvedLocation = useMemo(() => canonicalMerchantDashboardPath(location), [location]);
   const storeSlug = useMemo(
     () => location.match(/^\/merchant\/stores\/([^/]+)\/dashboard/)?.[1],
@@ -195,6 +198,7 @@ export default function MerchantDashboard() {
             counts={attention}
             go={goTo}
             onSections={() => setSectionsOpen(true)}
+            help={{ open: helpOpen, onToggle: () => setHelpOpen((open) => !open) }}
           />
           <SearchButton onOpen={() => setSearchOpen(true)} />
         </>
@@ -220,37 +224,43 @@ export default function MerchantDashboard() {
           <AllSections groups={menu.groups} onClose={() => setSectionsOpen(false)} go={goTo} />
         </Suspense>
       ) : null}
-      <PageHead
-        page={page}
-        detail={detailOf(page, resolvedLocation)}
-        icon={iconOf(page.id)}
-        background={HEAD_LIGHT}
-        small={orderMode !== null || MONEY_PAGES.has(resolvedLocation)}
-      />
-      {/* ق-250: what the platform has to tell him sits above every screen, and leaves by itself. */}
-      <MerchantAvailabilityBanner storeSlug={storeSlug} />
-      <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">
-        <ViewTabs
-          tabs={tabsAt(merchantMenu, resolvedLocation)}
-          location={resolvedLocation}
-          hrefOf={inThisStore}
-          navigate={navigate}
+      <HelpBeside
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        of={{ id: helpId(resolvedLocation, orderMode), page: page.label, storeSlug }}
+      >
+        <PageHead
+          page={page}
+          detail={detailOf(page, resolvedLocation)}
+          icon={iconOf(page.id)}
+          background={HEAD_LIGHT}
+          small={orderMode !== null || MONEY_PAGES.has(resolvedLocation)}
         />
-        {orderMode ? (
-          <OrderWorkspace
-            key={resolvedLocation}
-            scope={{ kind: "merchant", storeSlug: storeSlug ?? "" }}
-            mode={orderMode}
+        {/* ق-250: what the platform has to tell him sits above every screen, and leaves by itself. */}
+        <MerchantAvailabilityBanner storeSlug={storeSlug} />
+        <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">
+          <ViewTabs
+            tabs={tabsAt(merchantMenu, resolvedLocation)}
+            location={resolvedLocation}
+            hrefOf={inThisStore}
             navigate={navigate}
           />
-        ) : resolvedLocation === merchantHome ? (
-          <MerchantHome storeSlug={storeSlug} navigate={navigate} />
-        ) : (
-          (merchantScreenFor(resolvedLocation, { storeSlug, navigate }) ?? (
-            <MissingPage goHome={() => goTo(merchantHome)} />
-          ))
-        )}
-      </PageBoundary>
+          {orderMode ? (
+            <OrderWorkspace
+              key={resolvedLocation}
+              scope={{ kind: "merchant", storeSlug: storeSlug ?? "" }}
+              mode={orderMode}
+              navigate={navigate}
+            />
+          ) : resolvedLocation === merchantHome ? (
+            <MerchantHome storeSlug={storeSlug} navigate={navigate} />
+          ) : (
+            (merchantScreenFor(resolvedLocation, { storeSlug, navigate }) ?? (
+              <MissingPage goHome={() => goTo(merchantHome)} />
+            ))
+          )}
+        </PageBoundary>
+      </HelpBeside>
     </DashboardFrame>
   );
 }

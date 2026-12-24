@@ -1,11 +1,12 @@
 /**
  * Ideas study ل-1 — the dashboard's top bar: «+ إنشاء سريع» and «كلّ الأقسام» on a wide screen
- * (a phone has them on the bar at its foot, ق-407), and «يحتاج متابعة» with the number of things
- * waiting and where each one is. The search stands beside them.
+ * (a phone has them on the bar at its foot, ق-407), «ساعدني» (ق-499), and «يحتاج متابعة» with the
+ * number of things waiting and where each one is. The search stands beside them.
  */
 import { BellDot, LayoutGrid } from "lucide-react";
 import { useState } from "react";
 import { t } from "@/i18n";
+import { HelpButton } from "@/components/help/help-beside";
 import { MessageArrived } from "./message-arrived";
 import { PANEL, PANEL_ROW, QuickAddTop } from "./quick-add";
 import {
@@ -23,12 +24,14 @@ export function MerchantTopActions(props: {
   counts: AttentionCounts | null;
   go: (path: string) => void;
   onSections: () => void;
+  help: { open: boolean; onToggle: () => void };
 }) {
   const { counts, go } = props;
   return (
     <div className="flex items-center gap-1.5 sm:gap-2">
       <MessageArrived counts={counts} go={go} />
       <QuickAddTop go={go} />
+      <HelpButton {...props.help} />
       {counts ? <Attention counts={counts} go={go} /> : null}
       <Button
         variant="outline"

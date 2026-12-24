@@ -1,5 +1,4 @@
 import { Boxes, CalendarDays, MapPin, ShoppingBag, Users, Wallet } from "lucide-react";
-import { MerchantOnboarding } from "@/components/MerchantOnboarding";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -8,7 +7,7 @@ import type { HomeView } from "./merchant-home";
 
 /** «ماذا يحدث اليوم؟» */
 export function HomeToday({ view }: { view: HomeView }) {
-  const { todayLabel, store, navigate, home, storeSlug } = view;
+  const { todayLabel, store } = view;
   return (
     <Card as="section" data-testid="home-today">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -26,13 +25,6 @@ export function HomeToday({ view }: { view: HomeView }) {
         </p>
       </div>
       <TodayTasks view={view} />
-      <div className="mt-4">
-        <MerchantOnboarding
-          storeSlug={storeSlug}
-          storeName={home?.store.name}
-          navigate={navigate}
-        />
-      </div>
     </Card>
   );
 }

@@ -1,12 +1,18 @@
 /**
- * Ideas study ع-8 — the first path ends with «شارك رابط متجرك».
+ * Ideas study ع-8, ق-500 — the first path: its steps, what completes them, and its end,
+ * «شارك رابط متجرك».
  *
  *   1. the path has six steps, the last one the share, not done on a new store;
  *   2. telling the server he shared marks it, once — a second share keeps the first time;
  *   3. the migration's backfill marks as shared every store whose five earlier steps were
  *      complete, so the card a merchant finished does not come back with a new step in it;
  *      a store with a step still open is left for the card to ask;
- *   4. another store's merchant cannot mark it, and it needs a session.
+ *   4. another store's merchant cannot mark it, and it needs a session;
+ *   5. «شاهد كيف يصلك الطلب» is done by an example that was opened, and there is one only once he
+ *      has a product: its picture, a governorate he delivers to, and that governorate's fee;
+ *   6. «أضف أول منتج» is done once a product was shown to shoppers, not when a draft is saved:
+ *      the draft is named so the card can publish it, and hiding it later undoes nothing;
+ *   7. a finished path is over for good, whatever happens to the products afterwards.
  *
  * Run: pnpm onboarding-share:test
  */
@@ -99,9 +105,69 @@ try {
   assert.equal(shareStep(await read(open)).done, false, "…changed nothing");
   assert.equal((await request(`${path(a)}/shared`, { method: "POST" })).status, 401);
 
-  console.log(
-    "onboarding share: six steps, marked once, backfill keeps finished cards gone — passed"
-  );
+  const stepOf = (state, key) => state.steps.find((step) => step.key === key);
+  const fresh = await merchant("fresh", 4);
+  const seen = () => request(`${path(fresh)}/preview-seen`, { method: "POST", token: fresh.token });
+  const fee = 5000;
+  for (const [governorate, amountIqd] of [
+    ["Al Anbar", 8000],
+    ["Baghdad", fee],
+  ])
+    await prisma.deliveryRate.create({
+      data: { storeId: fresh.id, governorate, amountIqd, isEnabled: true },
+    });
+
+  // 5. nothing to open yet, so nothing is marked.
+  const empty = (await seen()).payload.onboarding;
+  assert.equal(empty.preview, null, "no product, no example");
+  assert.equal(empty.draft, null);
+  assert.equal(stepOf(empty, "order_preview").done, false, "an example never opened is not seen");
+  assert.match(stepOf(empty, "first_product").href, /\/products\/add$/, "it opens the add form");
+
+  // 6. a draft is not a product a shopper can buy.
+  const catalog = `/merchant/stores/${fresh.slug}/catalog/products`;
+  const saved = await request(catalog, {
+    method: "POST",
+    token: fresh.token,
+    body: { name: "عطر الورد", priceIqd: 25000, stockQuantity: 5 },
+  });
+  assert.equal(saved.status, 201, JSON.stringify(saved.payload));
+  const { id } = saved.payload.product;
+  const drafted = await read(fresh);
+  assert.equal(stepOf(drafted, "first_product").done, false, "a draft leaves the step open");
+  assert.deepEqual(drafted.draft, { id, name: "عطر الورد" }, "…and is named, to be published");
+  assert.deepEqual(drafted.preview, {
+    productId: id,
+    productName: "عطر الورد",
+    pictureId: null,
+    unitPriceIqd: 25000,
+    quantity: 1,
+    governorate: "Baghdad",
+    deliveryFeeIqd: fee,
+    totalIqd: 25000 + fee,
+  });
+  assert.equal(stepOf((await seen()).payload.onboarding, "order_preview").done, true);
+  const patch = (isActive) =>
+    request(`${catalog}/${id}`, { method: "PATCH", token: fresh.token, body: { isActive } });
+  assert.equal((await patch(true)).status, 200);
+  const published = await read(fresh);
+  assert.equal(stepOf(published, "first_product").done, true, "published: the step is done");
+  assert.equal(published.draft, null);
+  assert.equal((await patch(false)).status, 200);
+  assert.equal(stepOf(await read(fresh), "first_product").done, true, "hiding it undoes nothing");
+
+  // 7. finished once is finished.
+  const only = await prisma.product.findFirstOrThrow({ where: { storeId: done.id } });
+  const removed = await request(`/merchant/stores/${done.slug}/catalog/products/${only.id}`, {
+    method: "DELETE",
+    token: done.token,
+  });
+  assert.ok(removed.status < 300, JSON.stringify(removed.payload));
+  const afterDelete = await read(done);
+  assert.equal(stepOf(afterDelete, "first_product").done, false, "his only product is gone");
+  assert.equal(afterDelete.visible, false, "…and the finished card does not come back");
+
+  console.log("onboarding: six steps, what completes each, and an end that is kept — passed");
 } finally {
   server.close();
   await prisma.$disconnect();

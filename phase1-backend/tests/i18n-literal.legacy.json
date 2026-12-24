@@ -32,7 +32,6 @@
  "client/src/components/MerchantFinancePanel.tsx": 8,
  "client/src/components/MerchantHome.tsx": 3,
  "client/src/components/MerchantMonthlyReport.tsx": 22,
- "client/src/components/MerchantOnboarding.tsx": 17,
  "client/src/components/MerchantPaymentsPanel.tsx": 14,
  "client/src/components/MerchantServicesPanel.tsx": 18,
  "client/src/components/MerchantStoreSwitcher.tsx": 18,

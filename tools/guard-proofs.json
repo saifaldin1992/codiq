@@ -488,6 +488,16 @@
     "expect": "customers/abandoned-carts"
   },
   {
+    "guard": "screens:guard",
+    "why": "a merchant screen has no explanation in «ساعدني»",
+    "edit": {
+      "file": "client/src/i18n/ar-help-orders.ts",
+      "find": "  \"guide.orders.1\": ",
+      "replace": "  \"guide.orders.9\": "
+    },
+    "expect": "have no explanation"
+  },
+  {
     "guard": "template:guard",
     "why": "the template's debug collector comes back",
     "plant": {

@@ -806,11 +806,6 @@
    "oversize": 0,
    "longFunctions": 1
   },
-  "client/src/components/MerchantOnboarding.tsx": {
-   "longLines": 0,
-   "oversize": 0,
-   "longFunctions": 1
-  },
   "client/src/components/MerchantPaymentsPanel.tsx": {
    "longLines": 0,
    "oversize": 0,
