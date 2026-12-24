@@ -2,10 +2,11 @@
  * Messaging slice ر-أ — the store's inbox with its customers, for the merchant and for an employee
  * holding `messages.reply`. Each store's inbox is its own (ق-262): every URL here is the store's.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowRight, MessagesSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MessageThread, Failure, type SavedReply } from "@/messaging/MessageThread";
+import { Failure, MessageThread } from "@/messaging/MessageThread";
+import type { SavedReply } from "@/messaging/Composer";
 import { jsonCall as call, threadCalls } from "@/messaging/http";
 import {
   STATUS_LABELS,
@@ -14,8 +15,11 @@ import {
   type ServiceFigures,
   type ThreadApi,
 } from "@/messaging/types";
+import { useInbox } from "@/messaging/useInbox";
+import { LoadMoreButton } from "./LoadMoreButton";
 import { SavedRepliesManager, useSavedReplies } from "./StoreSavedReplies";
 import { LOCALE } from "@/lib/locale";
+import { NotRead } from "@/components/ui/not-read";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { TextAreaField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -27,43 +31,19 @@ const FILTERS = [
   { value: "closed", label: "منتهية" },
 ];
 
-function useInbox(storeSlug: string, filter: string) {
-  const [items, setItems] = useState<Conversation[] | null>(null);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [service, setService] = useState<ServiceFigures | null>(null);
-  const load = useCallback(
-    async (after?: string) => {
-      const query = new URLSearchParams();
-      if (filter) query.set("status", filter);
-      if (after) query.set("cursor", after);
-      try {
-        const page = await call<InboxPayload>(
-          `/api/merchant/stores/${encodeURIComponent(storeSlug)}/messages?${query}`
-        );
-        setItems((current) =>
-          after ? [...(current ?? []), ...page.conversations] : page.conversations
-        );
-        setCursor(page.nextCursor);
-        setService(page.service ?? null);
-        setFailure(null);
-      } catch (error) {
-        setFailure((error as Error).message);
-      }
-    },
-    [storeSlug, filter]
-  );
-  useEffect(() => {
-    setItems(null);
-    void load();
-  }, [load]);
-  return { items, cursor, failure, service, load };
+const conversationsOf = (page: InboxPayload) => page.conversations;
+
+function inboxUrl(storeSlug: string, filter: string) {
+  const query = filter ? `?status=${filter}` : "";
+  const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/messages${query}`;
+  return url;
 }
 
 function storeThreadApi(storeSlug: string, id: string): ThreadApi {
   // The store answers in words only, and it is not the one who rates.
   const calls = threadCalls({ side: "store", storeSlug, id });
-  return { ...calls, send: (input) => calls.send({ body: input.body }), rate: undefined };
+  const send: ThreadApi["send"] = ({ body, after }) => calls.send({ body, after });
+  return { ...calls, send, rate: undefined };
 }
 
 /** What Samsung measures at its desk, measured here from the store's own conversations. */
@@ -122,6 +102,31 @@ function InboxRow({ item, onOpen }: { item: Conversation; onOpen: () => void }) 
   );
 }
 
+type Inbox = ReturnType<typeof useInbox<Conversation, InboxPayload>>;
+
+function InboxList({ inbox, onOpen }: { inbox: Inbox; onOpen: (id: string) => void }) {
+  return (
+    <>
+      {inbox.failure ? <NotRead why={inbox.failure} onRetry={() => void inbox.load()} /> : null}
+      {!inbox.rows && !inbox.failure ? <LoadingSkeleton /> : null}
+      {inbox.rows?.length === 0 ? (
+        <p className="text-sm text-codiq-text-muted">لا محادثات هنا.</p>
+      ) : null}
+      <ul className="space-y-2">
+        {inbox.rows?.map((item) => (
+          <InboxRow key={item.id} item={item} onOpen={() => onOpen(item.id)} />
+        ))}
+      </ul>
+      <Failure text={inbox.moreFailure} />
+      <LoadMoreButton
+        cursor={inbox.nextCursor}
+        busy={inbox.loadingMore}
+        onLoad={() => void inbox.loadMore()}
+      />
+    </>
+  );
+}
+
 function StoreThreadView({
   api,
   replies,
@@ -146,7 +151,11 @@ export function StoreMessagesWorkspace({ storeSlug }: { storeSlug: string }) {
   const [openId, setOpenId] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get("c")
   );
-  const inbox = useInbox(storeSlug, filter);
+  const inbox = useInbox({
+    url: inboxUrl(storeSlug, filter),
+    rowsOf: conversationsOf,
+    paused: Boolean(openId),
+  });
   const saved = useSavedReplies(storeSlug);
   const api = useMemo(
     () => (openId ? storeThreadApi(storeSlug, openId) : null),
@@ -169,7 +178,7 @@ export function StoreMessagesWorkspace({ storeSlug }: { storeSlug: string }) {
       <h2 className="flex items-center gap-2 text-lg font-black">
         <MessagesSquare className="h-5 w-5" /> رسائل الزبائن
       </h2>
-      <ServiceLine service={inbox.service} />
+      <ServiceLine service={inbox.page?.service ?? null} />
       <div className="flex flex-wrap gap-2">
         {FILTERS.map((entry) => (
           <Button
@@ -182,21 +191,7 @@ export function StoreMessagesWorkspace({ storeSlug }: { storeSlug: string }) {
           </Button>
         ))}
       </div>
-      <Failure text={inbox.failure} />
-      {!inbox.items && !inbox.failure ? <LoadingSkeleton /> : null}
-      {inbox.items?.length === 0 ? (
-        <p className="text-sm text-codiq-text-muted">لا محادثات هنا.</p>
-      ) : null}
-      <ul className="space-y-2">
-        {inbox.items?.map((item) => (
-          <InboxRow key={item.id} item={item} onOpen={() => setOpenId(item.id)} />
-        ))}
-      </ul>
-      {inbox.cursor ? (
-        <Button variant="outline" onClick={() => void inbox.load(inbox.cursor ?? undefined)}>
-          المزيد
-        </Button>
-      ) : null}
+      <InboxList inbox={inbox} onOpen={setOpenId} />
       <SavedRepliesManager saved={saved} />
     </Card>
   );

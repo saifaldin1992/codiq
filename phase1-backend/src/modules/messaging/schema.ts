@@ -10,15 +10,18 @@ export const openConversationSchema = z
   .object({ storeSlug: z.string().trim().min(1).max(120), orderId: z.string().uuid().optional() })
   .strict();
 
+/** The last message the writer's screen holds: the answer brings all that came after it. */
+const after = z.string().uuid().optional();
+
 /** The shopper writes, or presses one of the assistant's buttons — one of the two. */
 export const shopperSendSchema = z
-  .object({ body: body.optional(), action: z.enum(ASSISTANT_ACTIONS).optional() })
+  .object({ body: body.optional(), action: z.enum(ASSISTANT_ACTIONS).optional(), after })
   .strict()
   .refine((input) => Boolean(input.body) !== Boolean(input.action), {
     message: "أرسل نصّاً أو اختر زرّاً",
   });
 
-export const storeSendSchema = z.object({ body }).strict();
+export const storeSendSchema = z.object({ body, after }).strict();
 
 /** The store may start a conversation only about an order a shopper placed with it. */
 export const storeStartSchema = z.object({ orderId: z.string().uuid(), body }).strict();

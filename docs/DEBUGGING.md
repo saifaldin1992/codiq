@@ -197,7 +197,7 @@ pnpm market:cart                               # اختبار واحد
 | `CONTACT_ALREADY_HANDLED` | 409 | الرسالة غير موجودة أو عولجت مسبقاً. | modules/market-help/help.service.ts |
 | `CONVERSATION_BLOCKED` | 403 | هذه المحادثة محظورة، ولا تُرسل فيها رسائل. | modules/messaging/thread.ts |
 | `CONVERSATION_NOT_CLOSED` | 409 | تُقيَّم المحادثة بعد إغلاقها. | modules/messaging/desk.ts |
-| `CONVERSATION_NOT_FOUND` | 404 | المحادثة غير موجودة. | modules/messaging/access.ts، modules/messaging/moderation.ts |
+| `CONVERSATION_NOT_FOUND` | 404 | المحادثة غير موجودة. | modules/messaging/access.ts، modules/messaging/moderation.ts، modules/messaging/thread.ts |
 | `COUPON_ALREADY_CLAIMED` | 409 | هذا الكوبون في كوبوناتك بالفعل. | modules/market-rewards/rewards/coupons.ts |
 | `COUPON_ALREADY_ISSUED` | 409 | وُزّع هذا الكوبون؛ لا تتغيّر قيمته ولا شروطه. أنشئ كوبوناً جديداً. | modules/market-rewards/rewards/owner.ts |
 | `COUPON_CODE_TAKEN` | 409 | يوجد كوبون بهذا الرمز. | modules/market-rewards/rewards/owner.ts، services/soft-delete/soft-delete.service.ts |

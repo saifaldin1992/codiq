@@ -79,10 +79,10 @@ function registerWriting(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { storeId, author } = await storeParty(request);
-      const { body } = parseOrThrow(storeSendSchema, request.body ?? {});
+      const input = parseOrThrow(storeSendSchema, request.body ?? {});
       response
         .status(201)
-        .json(await storeSend(storeId, author, request.params.conversationId, body));
+        .json(await storeSend(storeId, author, request.params.conversationId, input));
     })
   );
   app.delete(

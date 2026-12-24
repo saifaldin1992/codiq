@@ -666,6 +666,9 @@ jobs:
       - name: Integration — messages (store ↔ customer, rules assistant, each store's messages its own)
         run: pnpm market:messages
 
+      - name: Integration — two people writing in one conversation in the same second (ق-484)
+        run: pnpm messages-together:test
+
       - name: Integration — messaging service desk (closing and rating, usual wait, saved replies, storefront customers, unread mail)
         run: pnpm messaging:desk
 
@@ -1794,6 +1797,9 @@ jobs:
 
       - name: Browser — messages (phone shopper and assistant, desktop merchant answers, polling, block)
         run: node --import tsx phase1-backend/tests/market-messages.browser-acceptance.mjs
+
+      - name: Browser — a conversation (the same second, its end, what comes by itself, ق-484)
+        run: node --import tsx phase1-backend/tests/conversation.browser-acceptance.mjs
 
       - name: Browser — team messages (merchant and employee on phones, room and one-to-one, «رسائل Codiq» page)
         run: node --import tsx phase1-backend/tests/team-messages.browser-acceptance.mjs

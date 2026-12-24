@@ -23,24 +23,32 @@ import {
 } from "./access.js";
 import { ACTION_LABELS, assistantTurn, type Draft, type Scope } from "./assistant.js";
 import { replyLabel, typicalReplyMinutes } from "./desk-stats.js";
+import { newerThan } from "./newer.js";
 import type { AssistantAction } from "./schema.js";
 
 type Patch = Prisma.ConversationUpdateInput;
+type Entry = { author: Author; draft: Draft };
+type Turn = { entries: Entry[]; patch?: Patch };
+/** Where the conversation stands when this turn's place in it is taken. */
+type Floor = { lastMessageAt: Date; assistantActive: boolean; status: string };
 
 /**
- * Appends messages in order and moves the conversation along, in one transaction. Each message
- * gets its own millisecond: rows written in one transaction share `now()`, and the thread is read
- * in (created_at, id) order — equal times would shuffle the assistant's answer around. Any status
- * but «closed» reopens the conversation: `closed_at` lives exactly as long as the closed status.
+ * One turn at a time (ق-484): the conversation's row is held until the turn is written, so two
+ * people writing in the same second are written one after the other, each message later than all
+ * before it. A screen that asks for what came after its last message therefore misses none.
  */
-async function append(
-  conversation: { id: string; storeId: string },
-  entries: { author: Author; draft: Draft }[],
-  patch: Patch = {}
-) {
-  const start = Date.now();
-  const rows = entries.map(({ author, draft }, index) => ({
-    conversationId: conversation.id,
+async function floorOf(tx: Prisma.TransactionClient, id: string): Promise<Floor> {
+  const [floor] = await tx.$queryRaw<Floor[]>`
+    SELECT last_message_at AS "lastMessageAt", assistant_active AS "assistantActive", status
+    FROM conversations WHERE id = ${id}::uuid FOR UPDATE`;
+  if (!floor) throw new HttpError(404, "CONVERSATION_NOT_FOUND", "المحادثة غير موجودة.");
+  return floor;
+}
+
+/** Each message has its own millisecond: the thread is read in (created_at, id) order. */
+function rowsOf(conversationId: string, entries: Entry[], start: number) {
+  return entries.map(({ author, draft }, index) => ({
+    conversationId,
     authorKind: author.kind,
     authorId: author.kind === "assistant" ? null : author.id,
     kind: draft.kind,
@@ -48,15 +56,30 @@ async function append(
     card: (draft.card ?? Prisma.DbNull) as Prisma.InputJsonValue,
     createdAt: new Date(start + index),
   }));
-  const last = rows.at(-1)?.createdAt ?? new Date(start);
-  const buyerAt = rows.filter((row) => BUYER_AUTHORS.includes(row.authorKind)).at(-1)?.createdAt;
-  const storeAt = rows.filter((row) => !BUYER_AUTHORS.includes(row.authorKind)).at(-1)?.createdAt;
-  const reopen = patch.status && patch.status !== "closed" ? { closedAt: null } : {};
+}
+
+/**
+ * Appends a turn's messages in order and moves the conversation along, in one transaction. Any
+ * status but «closed» reopens the conversation: `closed_at` lives exactly as long as the closed
+ * status. `turnFor` may answer by where the conversation stands now.
+ */
+async function appendTurn(
+  conversation: { id: string; storeId: string },
+  turnFor: (floor: Floor) => Turn
+) {
   const db = await dbForStoreWrite(conversation.storeId);
-  const created = await db.$transaction(async (tx) => {
-    const out = [];
+  return db.$transaction(async (tx) => {
+    const floor = await floorOf(tx, conversation.id);
+    const { entries, patch = {} } = turnFor(floor);
+    const start = Math.max(Date.now(), floor.lastMessageAt.getTime() + 1);
+    const rows = rowsOf(conversation.id, entries, start);
+    const last = rows.at(-1)?.createdAt ?? new Date(start);
+    const buyerAt = rows.filter((row) => BUYER_AUTHORS.includes(row.authorKind)).at(-1)?.createdAt;
+    const storeAt = rows.filter((row) => !BUYER_AUTHORS.includes(row.authorKind)).at(-1)?.createdAt;
+    const reopen = patch.status && patch.status !== "closed" ? { closedAt: null } : {};
+    const created = [];
     for (const data of rows)
-      out.push(await tx.conversationMessage.create({ data, select: MESSAGE_SELECT }));
+      created.push(await tx.conversationMessage.create({ data, select: MESSAGE_SELECT }));
     await tx.conversation.update({
       where: { id: conversation.id },
       data: {
@@ -67,9 +90,24 @@ async function append(
         ...patch,
       },
     });
-    return out;
+    return { created, last };
   });
-  return { created, last };
+}
+
+const append = (conversation: { id: string; storeId: string }, entries: Entry[], patch?: Patch) =>
+  appendTurn(conversation, () => ({ entries, patch }));
+
+/** The answer to a send: what it wrote, and what the other side wrote since the screen's last. */
+async function answered(
+  party: Party,
+  row: ConversationRow,
+  written: Awaited<ReturnType<typeof appendTurn>>,
+  after?: string
+) {
+  const messages = after ? await newerThan(party, row, after) : null;
+  if (messages) return { messages };
+  await markRead(party, row, written.last);
+  return { messages: written.created.map((message) => messageView(party, message)) };
 }
 
 function assertOpen(row: ConversationRow) {
@@ -107,7 +145,7 @@ async function handoverTiming(storeId: string): Promise<Draft[]> {
 export async function buyerSend(
   party: BuyerParty,
   conversationId: string,
-  input: { body?: string; action?: AssistantAction }
+  input: { body?: string; action?: AssistantAction; after?: string }
 ) {
   const row = await conversationFor(party, conversationId);
   assertOpen(row);
@@ -115,13 +153,9 @@ export async function buyerSend(
   await limit(`message_${party.side}`, author.id, 60, 600_000);
   const said: Draft = { kind: "text", body: input.body ?? ACTION_LABELS[input.action!] };
   const reopened = row.status === "closed";
-  if (!row.assistantActive && !reopened) {
-    const { created, last } = await append(row, [{ author, draft: said }], {
-      status: "waiting_store",
-    });
-    await markRead(party, row, last);
-    return { messages: created.map((message) => messageView(party, message)) };
-  }
+  const toStore: Turn = { entries: [{ author, draft: said }], patch: { status: "waiting_store" } };
+  if (!row.assistantActive && !reopened)
+    return answered(party, row, await appendTurn(row, () => toStore), input.after);
   const turn = await assistantTurn(
     assistantScope(party, row),
     input,
@@ -131,15 +165,17 @@ export async function buyerSend(
   const timing = turn.handOver ? await handoverTiming(row.storeId) : [];
   const assistant: Author = { kind: "assistant" };
   const answers = [...turn.drafts, ...timing].map((draft) => ({ author: assistant, draft }));
-  const { created, last } = await append(
-    row,
-    [{ author, draft: said }, ...answers],
-    turn.handOver
+  const helped: Turn = {
+    entries: [{ author, draft: said }, ...answers],
+    patch: turn.handOver
       ? { assistantActive: false, assistantMisses: 0, status: "waiting_store" }
-      : { assistantActive: true, assistantMisses: turn.misses, status: "open" }
+      : { assistantActive: true, assistantMisses: turn.misses, status: "open" },
+  };
+  // The store may have answered while the assistant was reading: then it is the store's to reply.
+  const written = await appendTurn(row, (floor) =>
+    floor.assistantActive || floor.status === "closed" ? helped : toStore
   );
-  await markRead(party, row, last);
-  return { messages: created.map((message) => messageView(party, message)) };
+  return answered(party, row, written, input.after);
 }
 
 /** The store answers (its owner, or staff holding messages.reply); the assistant steps back. */
@@ -147,25 +183,24 @@ export async function storeSend(
   storeId: string,
   author: Author,
   conversationId: string,
-  body: string
+  { body, after }: { body: string; after?: string }
 ) {
   const party: Party = { side: "store", storeId };
   const row = await conversationFor(party, conversationId);
   assertOpen(row);
   await limit("message_store", storeId, 600, 3_600_000);
-  const { created, last } = await append(row, [{ author, draft: { kind: "text", body } }], {
+  const written = await append(row, [{ author, draft: { kind: "text", body } }], {
     assistantActive: false,
     assistantMisses: 0,
     status: "waiting_customer",
   });
-  await markRead(party, row, last);
   domainEvents.emit("conversation.store_replied", {
     storeId,
     conversationId: row.id,
     shopperId: row.shopperId,
     customerId: row.customerId,
   });
-  return { messages: created.map((message) => messageView(party, message)) };
+  return answered(party, row, written, after);
 }
 
 /** «Delete» hides the text and keeps the trace. Each side deletes only what its side wrote. */

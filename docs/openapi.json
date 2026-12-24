@@ -5496,6 +5496,11 @@
               "delivery",
               "human"
             ]
+          },
+          "after": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
         "additionalProperties": false
@@ -5507,6 +5512,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 2000
+          },
+          "after": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
         "required": [
@@ -28212,7 +28222,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INBOX_KEY` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -28221,7 +28231,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_INBOX_KEY",
               "INVALID_INCIDENT",
               "VALIDATION_FAILED"
             ]
@@ -43556,7 +43565,7 @@
             ]
           },
           "404": {
-            "description": "`CONVERSATION_NOT_FOUND` · `ORDER_NOT_FOUND` · `RESOURCE_NOT_FOUND`",
+            "description": "`CONVERSATION_NOT_FOUND` · `MESSAGE_NOT_FOUND` · `ORDER_NOT_FOUND` · `RESOURCE_NOT_FOUND`",
             "content": {
               "application/json": {
                 "schema": {
@@ -43566,6 +43575,7 @@
             },
             "x-codiq-error-codes": [
               "CONVERSATION_NOT_FOUND",
+              "MESSAGE_NOT_FOUND",
               "ORDER_NOT_FOUND",
               "RESOURCE_NOT_FOUND"
             ]
@@ -43722,6 +43732,13 @@
                       "type": "object",
                       "properties": {
                         "conversation": {},
+                        "nextCursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "`null` تعني أن هذه كانت الصفحة الأخيرة. لا `hasMore` بجوارها يمكن أن يخالفها."
+                        },
                         "messages": {}
                       }
                     }
@@ -43908,7 +43925,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INBOX_KEY` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -43917,7 +43934,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_INBOX_KEY",
               "INVALID_INCIDENT",
               "VALIDATION_FAILED"
             ]
@@ -71573,7 +71589,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INBOX_KEY` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -71582,7 +71598,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_INBOX_KEY",
               "INVALID_INCIDENT",
               "VALIDATION_FAILED"
             ]

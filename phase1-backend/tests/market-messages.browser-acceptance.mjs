@@ -181,6 +181,7 @@ try {
 
   // ── phone: delete one of his own, then block ────────────────────────────────
   await page.getByTestId("message-delete").last().click();
+  await page.getByTestId("confirm-accept").click();
   await page.getByText("حُذفت هذه الرسالة").first().waitFor();
   await page.getByTestId("message-block-toggle").click();
   await page.waitForFunction(() =>
@@ -215,6 +216,7 @@ try {
   assert.equal(signUp.status(), 201, await signUp.text());
   await frontPage.goto(`${base}/store/${store.slug}/account/messages`);
   await frontPage.getByTestId("storefront-messages").waitFor();
+  await frontPage.getByRole("button", { name: "ابدأ المحادثة" }).click(); // ق-484
   await frontPage.getByTestId("message-action-human").click();
   await frontPage.getByText("حوّلتك إلى المتجر").waitFor();
   await desk.reload();

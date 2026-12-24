@@ -11,7 +11,6 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { PlainThread, type PlainMessage } from "@/messaging/PlainThread";
 import { usePaged } from "@/messaging/usePaged";
 import { usePlainThread } from "@/messaging/usePlainThread";
-import { Notice } from "@/components/ui/notice";
 
 type Report = {
   id: string;
@@ -78,13 +77,15 @@ export function ReportsQueue() {
 type Opened = {
   conversation: { customerName: string; store: { name: string } };
   messages: (PlainMessage & { authorKind: string })[];
+  nextCursor: string | null;
 };
 
 function EscalatedThread({ id, onBack }: { id: string; onBack: () => void }) {
   const url = `/api/platform/messages/escalations/${encodeURIComponent(id)}`;
-  const { page, failure, send, fail } = usePlainThread<Opened>(url);
+  const thread = usePlainThread<Opened>(url, false); // each reading is written in the audit log
+  const { page, fail } = thread;
   const resolve = () => void call(`${url}/resolve`, { method: "POST" }).then(onBack).catch(fail);
-  const messages = (page?.messages ?? []).map((m) => ({ ...m, author: AUTHORS[m.authorKind] }));
+  const messages = thread.messages.map((m) => ({ ...m, author: AUTHORS[m.authorKind] }));
   return (
     <div className="space-y-3" data-testid="escalated-thread">
       <div className="flex items-center justify-between">
@@ -100,8 +101,7 @@ function EscalatedThread({ id, onBack }: { id: string; onBack: () => void }) {
           {page.conversation.store.name} ↔ {page.conversation.customerName}
         </p>
       ) : null}
-      <Notice tone="danger">{failure}</Notice>
-      <PlainThread messages={messages} onSend={send} testId="support-thread" />
+      <PlainThread thread={thread} messages={messages} testId="support-thread" />
     </div>
   );
 }

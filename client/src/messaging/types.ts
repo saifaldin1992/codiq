@@ -88,7 +88,11 @@ export type ReportInput = { reason: "abuse" | "spam" | "fraud" | "other"; note?:
 /** What a thread screen can do — each side supplies its own URLs. */
 export type ThreadApi = {
   load: (query: string) => Promise<ThreadPayload>;
-  send: (input: { body?: string; action?: string }) => Promise<{ messages: Message[] }>;
+  /** `after`: the last message on this screen; the answer brings everything written since it. */
+  send: (input: { body?: string; action?: string; after?: string }) => Promise<{
+    conversation: Conversation;
+    messages: Message[];
+  }>;
   remove: (messageId: string) => Promise<unknown>;
   block: (on: boolean) => Promise<{ conversation: Conversation }>;
   close: () => Promise<{ conversation: Conversation }>;

@@ -3,9 +3,11 @@
  * listed, added and removed here, and offered in the composer of every conversation.
  */
 import { useCallback, useEffect, useState } from "react";
-import { } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Failure, type SavedReply } from "@/messaging/MessageThread";
+import { askConfirm } from "@/components/ui/confirm-dialog";
+import { arMessaging as words } from "@/i18n/ar-messaging";
+import { Failure } from "@/messaging/MessageThread";
+import type { SavedReply } from "@/messaging/Composer";
 import { jsonCall } from "@/messaging/http";
 import { LOCALE } from "@/lib/locale";
 import { TextAreaField, TextField } from "@/components/ui/field";
@@ -34,10 +36,16 @@ export function useSavedReplies(storeSlug: string) {
         setFailure(error.message);
         return false;
       });
-  const remove = (id: string) =>
-    void jsonCall(`${url}/${encodeURIComponent(id)}`, { method: "DELETE" })
+  const remove = async (reply: SavedReply) => {
+    const sure = await askConfirm(words.askDeleteSaved.replace("{title}", reply.title), {
+      confirmLabel: words.confirmDeleteSaved,
+      destructive: true,
+    });
+    if (!sure) return;
+    await jsonCall(`${url}/${encodeURIComponent(reply.id)}`, { method: "DELETE" })
       .then(load)
       .catch((error: Error) => setFailure(error.message));
+  };
   return { replies, failure, add, remove };
 }
 
@@ -54,7 +62,7 @@ function SavedReplyList({ saved }: { saved: ReturnType<typeof useSavedReplies> }
           </span>
           <DeleteButton
             label={`احذف «${reply.title}»`}
-            onClick={() => saved.remove(reply.id)}
+            onClick={() => void saved.remove(reply)}
           />
         </li>
       ))}

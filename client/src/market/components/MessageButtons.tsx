@@ -5,6 +5,7 @@ import { MessagesSquare } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { LOCALE } from "@/lib/locale";
+import { useWhileSeen } from "@/lib/while-seen";
 import { Failure } from "../../messaging/MessageThread";
 import type { InboxPayload, ThreadPayload } from "../../messaging/types";
 import { accountCall, shopperOrSignIn } from "../market-shopper";
@@ -34,7 +35,7 @@ export function MessageStoreButton({
       .finally(() => setBusy(false));
   };
   return (
-    <>
+    <div className={compact ? "max-w-56 space-y-1" : "space-y-2"}>
       <Button
         variant="outline"
         size={compact ? "xs" : "default"}
@@ -46,8 +47,8 @@ export function MessageStoreButton({
       >
         <MessagesSquare className="h-4 w-4" /> {t("market.messageStore")}
       </Button>
-      {compact ? null : <Failure text={failure} />}
-    </>
+      <Failure text={failure} />
+    </div>
   );
 }
 
@@ -55,11 +56,14 @@ export function MessageStoreButton({
 export function MessagesLink() {
   const [unread, setUnread] = useState(0);
   const [location] = useLocation();
-  useEffect(() => {
-    void accountCall<InboxPayload>("/api/market/messages?limit=1")
+  const count = (background: boolean) =>
+    accountCall<InboxPayload>("/api/market/messages?limit=1", { background })
       .then((page) => setUnread(page.unreadCount))
       .catch(() => undefined);
+  useEffect(() => {
+    void count(false);
   }, [location]);
+  useWhileSeen(60_000, () => count(true));
   return (
     <Link
       href="/messages"

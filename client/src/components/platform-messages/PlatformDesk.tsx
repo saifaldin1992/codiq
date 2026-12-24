@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { PlainThread, type PlainMessage } from "@/messaging/PlainThread";
-import { usePaged } from "@/messaging/usePaged";
+import { useInbox } from "@/messaging/useInbox";
 import { usePlainThread } from "@/messaging/usePlainThread";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { TextAreaField, TextField } from "@/components/ui/field";
 
@@ -33,7 +34,8 @@ const FILTERS = [["", "الكلّ"], ...Object.entries(STATUS)] as const;
 
 function OpenThread({ id, onBack }: { id: string; onBack: () => void }) {
   const url = `/api/platform/messages/threads/${encodeURIComponent(id)}`;
-  const { page, failure, load, send, fail } = usePlainThread<ThreadPage>(url);
+  const thread = usePlainThread<ThreadPage>(url);
+  const { page, load, fail } = thread;
   const close = () =>
     void call(`${url}/close`, { method: "POST" })
       .then(() => load())
@@ -55,8 +57,7 @@ function OpenThread({ id, onBack }: { id: string; onBack: () => void }) {
           {page.thread.store.name} · {STATUS[page.thread.status]}
         </p>
       ) : null}
-      <Notice tone="danger">{failure}</Notice>
-      {page ? <PlainThread messages={page.messages} onSend={send} testId="desk-thread" /> : null}
+      <PlainThread thread={thread} messages={thread.messages} testId="desk-thread" />
     </div>
   );
 }
@@ -99,18 +100,57 @@ function NewThread({ onOpened }: { onOpened: (id: string) => void }) {
   );
 }
 
+type DeskPage = { threads: DeskThread[] };
+type Desk = ReturnType<typeof useInbox<DeskThread, DeskPage>>;
+const threadsOf = (page: DeskPage) => page.threads;
+
+function DeskList({ list, onOpen }: { list: Desk; onOpen: (id: string) => void }) {
+  return (
+    <>
+      {list.failure ? <NotRead why={list.failure} onRetry={() => void list.load()} /> : null}
+      {list.rows?.length === 0 ? <p className="text-sm">لا محادثات هنا.</p> : null}
+      <ul className="space-y-2">
+        {list.rows?.map((thread) => (
+          <li key={thread.id}>
+            <button
+              type="button"
+              onClick={() => onOpen(thread.id)}
+              className="w-full rounded-xl border border-codiq-border p-3 text-start"
+              data-testid="desk-row"
+            >
+              <span className="font-bold">{thread.store.name}</span>
+              <span className="text-xs text-codiq-text-muted">
+                {" "}
+                · {thread.merchantName} · {STATUS[thread.status]}
+                {thread.unread ? " · جديد" : ""}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <Notice tone="danger">{list.moreFailure}</Notice>
+      <LoadMoreButton
+        cursor={list.nextCursor}
+        busy={list.loadingMore}
+        onLoad={() => void list.loadMore()}
+      />
+    </>
+  );
+}
+
 export function PlatformDesk() {
   const [filter, setFilter] = useState("waiting_platform");
   const [openId, setOpenId] = useState<string | null>(null);
   const query = filter ? `?status=${filter}` : "";
-  const list = usePaged<DeskThread>(`/api/platform/messages/threads${query}`, "threads");
+  const url = `/api/platform/messages/threads${query}`;
+  const list = useInbox({ url, rowsOf: threadsOf, paused: Boolean(openId) });
   if (openId)
     return (
       <OpenThread
         id={openId}
         onBack={() => {
           setOpenId(null);
-          void list.reload();
+          void list.load();
         }}
       />
     );
@@ -128,28 +168,7 @@ export function PlatformDesk() {
           </Button>
         ))}
       </div>
-      <Notice tone="danger">{list.failure}</Notice>
-      {list.rows?.length === 0 ? <p className="text-sm">لا محادثات هنا.</p> : null}
-      <ul className="space-y-2">
-        {list.rows?.map((thread) => (
-          <li key={thread.id}>
-            <button
-              type="button"
-              onClick={() => setOpenId(thread.id)}
-              className="w-full rounded-xl border border-codiq-border p-3 text-start"
-              data-testid="desk-row"
-            >
-              <span className="font-bold">{thread.store.name}</span>
-              <span className="text-xs text-codiq-text-muted">
-                {" "}
-                · {thread.merchantName} · {STATUS[thread.status]}
-                {thread.unread ? " · جديد" : ""}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <LoadMoreButton cursor={list.nextCursor} busy={list.busy} onLoad={list.more} />
+      <DeskList list={list} onOpen={setOpenId} />
       <NewThread onOpened={setOpenId} />
     </div>
   );

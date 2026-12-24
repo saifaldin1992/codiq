@@ -21,6 +21,12 @@ export const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
   timeZone: BAGHDAD_ZONE,
 });
 
+/** An hour alone: «٣:٠٥ م». */
+const clockFormat = new Intl.DateTimeFormat(LOCALE, {
+  timeStyle: "short",
+  timeZone: BAGHDAD_ZONE,
+});
+
 /** A day alone. */
 export const dayFormat = new Intl.DateTimeFormat(LOCALE, {
   dateStyle: "medium",
@@ -36,6 +42,9 @@ export const iqd = (amount: number) =>
 
 /** The day of a stored instant, in Baghdad. */
 export const day = (iso: string | number | Date) => dayFormat.format(new Date(iso));
+
+/** The hour of a stored instant, in Baghdad. */
+export const clock = (iso: string | number | Date) => clockFormat.format(new Date(iso));
 
 /** The day and the time of a stored instant, in Baghdad. */
 export const dayTime = (iso: string | number | Date) => dateTimeFormat.format(new Date(iso));

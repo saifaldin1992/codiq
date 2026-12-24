@@ -28,6 +28,10 @@ const document = JSON.parse(fs.readFileSync(path.join(ROOT, "docs", "openapi.jso
 /** Files that ask for page one deliberately, and why. */
 const INTENTIONAL_FIRST_PAGE = new Map([
   [
+    "client/src/pages/CustomerMessagesPage.tsx",
+    "a customer has one conversation with a store (ق-262): the list is asked whether it exists",
+  ],
+  [
     "client/src/components/NotificationCenter.tsx",
     "«سجل آخر الإشعارات» — the screen promises the latest 25, not the history",
   ],

@@ -23,13 +23,12 @@ import {
   readerFor,
   isBuyer,
   unreadCount,
-  type ConversationRow,
   type Party,
 } from "./access.js";
 import { isMuted } from "./desk.js";
 import { replyLabel, serviceFigures, typicalReplyMinutes } from "./desk-stats.js";
+import { newerThan, THREAD_PAGE } from "./newer.js";
 
-const THREAD_PAGE = 100;
 const THREAD_KIND = "messages-thread";
 
 export async function inbox(
@@ -88,7 +87,16 @@ export async function thread(
   query: { after?: string; cursor?: string } = {}
 ) {
   const row = await conversationFor(party, conversationId);
-  if (query.after) return newerThan(party, row, query.after);
+  if (query.after) {
+    const messages = await newerThan(party, row, query.after);
+    if (!messages) throw new HttpError(404, "MESSAGE_NOT_FOUND", "الرسالة غير موجودة.");
+    // Never paged backwards: it brings up to a hundred new messages, and is asked again.
+    return {
+      conversation: conversationView(party, row, new Date(8.64e15)),
+      messages,
+      nextCursor: null,
+    };
+  }
   const db = await dbForStore(row.storeId);
   const cursor = decodeListCursor(THREAD_KIND, query.cursor);
   const at = cursor ? cursorDate(cursor) : null;
@@ -116,33 +124,5 @@ export async function thread(
     },
     messages: page.reverse().map((message) => messageView(party, message)),
     nextCursor,
-  };
-}
-
-async function newerThan(party: Party, row: ConversationRow, after: string) {
-  const db = await dbForStore(row.storeId);
-  const anchor = await db.conversationMessage.findFirst({
-    where: { id: after, conversationId: row.id },
-    select: { id: true, createdAt: true },
-  });
-  if (!anchor) throw new HttpError(404, "MESSAGE_NOT_FOUND", "الرسالة غير موجودة.");
-  const rows = await db.conversationMessage.findMany({
-    where: {
-      conversationId: row.id,
-      OR: [
-        { createdAt: { gt: anchor.createdAt } },
-        { createdAt: anchor.createdAt, id: { gt: anchor.id } },
-      ],
-    },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    take: THREAD_PAGE,
-    select: MESSAGE_SELECT,
-  });
-  if (rows.length) await markRead(party, row, rows.at(-1)!.createdAt);
-  return {
-    conversation: conversationView(party, row, new Date(8.64e15)),
-    messages: rows.map((message) => messageView(party, message)),
-    // A poll is never paged backwards: it brings up to a hundred new messages, and asks again.
-    nextCursor: null,
   };
 }

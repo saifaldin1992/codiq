@@ -1,78 +1,89 @@
 /**
  * The state of one open conversation: its first page, older pages on request, and new messages
- * asked for every fifteen seconds while the page is in view (spec §٥).
+ * asked for every fifteen seconds while the page is in view (spec §٥). ق-484: a first page that
+ * did not arrive is asked for again the same way, and on request.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Conversation, Message, ThreadApi, ThreadPayload } from "./types";
+import { useWhileSeen } from "@/lib/while-seen";
+import { inOrder } from "./in-order";
+import type { Conversation, Message, ThreadApi } from "./types";
 
 const POLL_MS = 15_000;
 export const errorText = (error: unknown) =>
   error instanceof Error ? error.message : "تعذّر الاتّصال. حاول مرّة أخرى.";
 
-/** What arrived after the last message this screen holds — skipped while the page is hidden. */
-function pollNewer(api: ThreadApi, lastId: string | null, onPage: (page: ThreadPayload) => void) {
-  if (document.hidden || !lastId) return;
-  void api
-    .load(`?after=${encodeURIComponent(lastId)}`)
-    .then(onPage)
-    .catch(() => undefined);
-}
-
-export function useThread(api: ThreadApi) {
+/** What the screen holds: the conversation, and its messages in their order. */
+function useHeld() {
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const held = useRef<Message[]>([]);
+  const show = useCallback((next: Message[]) => {
+    held.current = next;
+    setMessages(next);
+  }, []);
+  const merge = useCallback((incoming: Message[]) => show(inOrder(held.current, incoming)), [show]);
+  /** What an answer says of the conversation; what it leaves out stays as it was. */
+  const moved = useCallback(
+    (now: Conversation) => setConversation((was) => (was ? { ...was, ...now } : now)),
+    []
+  );
+  const lastId = useCallback(() => held.current.at(-1)?.id ?? null, []);
+  return { conversation, setConversation, messages, held, show, merge, moved, lastId };
+}
+
+export function useThread(calls: ThreadApi) {
+  const { setConversation, show, ...state } = useHeld();
+  const { lastId, merge, moved } = state;
   const [olderCursor, setOlderCursor] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const last = useRef<string | null>(null);
-  const merge = useCallback((incoming: Message[]) => {
-    if (!incoming.length) return;
-    setMessages((current) => {
-      const seen = new Set(current.map((message) => message.id));
-      return [...current, ...incoming.filter((message) => !seen.has(message.id))];
-    });
-    last.current = incoming.at(-1)!.id;
-  }, []);
+  const open = useRef(calls); // the conversation on the screen: another's late answer is dropped
+
+  const first = useCallback(async () => {
+    try {
+      const page = await calls.load("");
+      if (open.current !== calls) return;
+      setConversation(page.conversation);
+      show(page.messages);
+      setOlderCursor(page.nextCursor);
+      setFailure(null);
+    } catch (error) {
+      if (open.current === calls) setFailure(errorText(error));
+    }
+  }, [calls, show, setConversation]);
+  /** What came after the last message this screen holds. */
+  const catchUp = useCallback(async () => {
+    const last = lastId();
+    if (!last) return first();
+    const page = await calls.load(`?after=${encodeURIComponent(last)}`);
+    if (open.current !== calls) return;
+    moved(page.conversation);
+    if (page.messages.length) merge(page.messages);
+  }, [calls, first, lastId, merge, moved]);
   useEffect(() => {
-    let live = true;
-    api
-      .load("")
-      .then((page) => {
-        if (!live) return;
-        setConversation(page.conversation);
-        setMessages(page.messages);
-        setOlderCursor(page.nextCursor);
-        last.current = page.messages.at(-1)?.id ?? null;
-      })
-      .catch((error) => live && setFailure(errorText(error)));
-    const timer = window.setInterval(
-      () =>
-        pollNewer(api, last.current, (page) => {
-          setConversation(page.conversation);
-          merge(page.messages);
-        }),
-      POLL_MS
-    );
-    return () => {
-      live = false;
-      window.clearInterval(timer);
-    };
-  }, [api, merge]);
+    open.current = calls;
+    setConversation(null);
+    setFailure(null);
+    show([]);
+    void first();
+  }, [calls, first, show, setConversation]);
+  useWhileSeen(POLL_MS, catchUp);
+
   const loadOlder = useCallback(async () => {
-    if (!olderCursor) return;
-    const page = await api.load(`?cursor=${encodeURIComponent(olderCursor)}`);
-    setMessages((current) => [...page.messages, ...current]);
-    setOlderCursor(page.nextCursor);
-  }, [api, olderCursor]);
-  const lastId = useCallback(() => last.current, []);
+    try {
+      const page = await calls.load(`?cursor=${encodeURIComponent(olderCursor ?? "")}`);
+      if (open.current !== calls) return;
+      merge(page.messages);
+      setOlderCursor(page.nextCursor);
+      setFailure(null);
+    } catch (error) {
+      setFailure(errorText(error));
+    }
+  }, [calls, olderCursor, merge]);
   return {
-    conversation,
-    setConversation,
-    lastId,
-    messages,
-    setMessages,
-    merge,
-    olderCursor,
-    loadOlder,
+    ...state,
+    first,
+    catchUp,
+    loadOlder: olderCursor ? loadOlder : null,
     failure,
     setFailure,
   };

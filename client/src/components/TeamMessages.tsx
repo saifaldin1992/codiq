@@ -6,8 +6,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { MessagesSquare, UsersRound } from "lucide-react";
 import { dashboardApi as call } from "@/lib/dashboard-api";
+import { useWhileSeen } from "@/lib/while-seen";
 import { PlainThread, type PlainMessage } from "@/messaging/PlainThread";
 import { usePlainThread } from "@/messaging/usePlainThread";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { SelectField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -18,6 +20,8 @@ type Inbox = { room: { id: string; unread: number }; directs: Line[]; members: M
 /** One page of a thread, newest last, and the cursor to the older ones. */
 type ThreadPage = { messages: PlainMessage[]; nextCursor: string | null };
 type TeamRoute = { team: "store"; storeSlug: string } | { team: "platform" };
+
+const POLL_MS = 15_000;
 
 /** Both addresses written out in full, so the route guard sees who calls what. */
 function teamUrl(route: TeamRoute): string {
@@ -40,23 +44,21 @@ const row = (active: boolean) =>
   }`;
 
 function OpenLine({ url, line }: { url: string; line: Line | null }) {
-  const { page, failure, send } = usePlainThread<ThreadPage>(url);
+  const thread = usePlainThread<ThreadPage>(url);
   return (
     <div className="space-y-2">
-      <Notice tone="danger">{failure}</Notice>
       {line?.with.left ? (
         <p className="text-xs text-codiq-text-muted" data-testid="team-left">
           لم يعد {line.with.name} في الفريق — المحادثة للقراءة فقط.
         </p>
       ) : null}
-      {page ? (
-        <PlainThread
-          messages={page.messages}
-          onSend={line?.with.left ? undefined : send}
-          placeholder="اكتب لفريقك"
-          testId="team-thread"
-        />
-      ) : null}
+      <PlainThread
+        thread={thread}
+        messages={thread.messages}
+        readOnly={line?.with.left}
+        placeholder="اكتب لفريقك"
+        testId="team-thread"
+      />
     </div>
   );
 }
@@ -124,27 +126,37 @@ function LineList({
   );
 }
 
+/** The room and the lines, kept fresh while the page is seen, and which one is open. */
+function useTeamInbox(url: string) {
+  const [inbox, setInbox] = useState<Inbox | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const read = useCallback(
+    async (background = false) => {
+      const next = await call<Inbox>(url, { background });
+      setInbox(next);
+      setOpenId((current) => current ?? next.room.id);
+      setFailure(null);
+    },
+    [url]
+  );
+  const load = useCallback(
+    () => read().catch((error: Error) => setFailure(error.message)),
+    [read]
+  );
+  useEffect(() => {
+    void load();
+  }, [load]);
+  useWhileSeen(POLL_MS, () => read(true));
+  return { inbox, openId, setOpenId, failure, setFailure, load };
+}
+
 /** The platform team's screen, for the owner's and the staff's shells. */
 export const PlatformTeamMessages = () => <TeamMessages team="platform" />;
 
 export function TeamMessages(props: TeamRoute) {
   const url = teamUrl(props);
-  const [inbox, setInbox] = useState<Inbox | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const load = useCallback(
-    () =>
-      call<Inbox>(url)
-        .then((next) => {
-          setInbox(next);
-          setOpenId((current) => current ?? next.room.id);
-        })
-        .catch((error: Error) => setFailure(error.message)),
-    [url]
-  );
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const { inbox, openId, setOpenId, failure, setFailure, load } = useTeamInbox(url);
   const start = (member: Member) =>
     void call<{ thread: { id: string } }>(`${url}/direct`, {
       method: "POST",
@@ -164,7 +176,8 @@ export function TeamMessages(props: TeamRoute) {
         <h2 className="flex items-center gap-2 text-lg font-black">
           <MessagesSquare className="h-5 w-5" /> رسائل الفريق
         </h2>
-        <Notice tone="danger">{failure}</Notice>
+        {inbox ? <Notice tone="danger">{failure}</Notice> : null}
+        {!inbox && failure ? <NotRead why={failure} onRetry={() => void load()} /> : null}
         {inbox && openId ? (
           <LineList
             inbox={inbox}

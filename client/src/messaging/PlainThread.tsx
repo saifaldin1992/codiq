@@ -2,11 +2,13 @@
  * A plain conversation — messages and a box to write — for the channels with no assistant and
  * no cards: the platform and a store (ر-ب), and support inside an escalated conversation.
  */
-import { useState } from "react";
-import { LoaderCircle, Send } from "lucide-react";
-import { LOCALE } from "@/lib/locale";
-import { TextAreaField } from "@/components/ui/field";
-import { Button } from "@/components/ui/button";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { NotRead } from "@/components/ui/not-read";
+import { Notice } from "@/components/ui/notice";
+import { arMessaging as words } from "@/i18n/ar-messaging";
+import { clock } from "@/lib/locale";
+import { Composer } from "./Composer";
+import { ThreadList } from "./ThreadList";
 
 export type PlainMessage = {
   id: string;
@@ -17,91 +19,55 @@ export type PlainMessage = {
   createdAt: string;
 };
 
-const time = (iso: string) =>
-  new Date(iso).toLocaleString(LOCALE, { dateStyle: "short", timeStyle: "short" });
+/** What `usePlainThread` holds, as this screen needs it. */
+type Held = {
+  page: unknown;
+  failure: string | null;
+  load: () => Promise<void>;
+  send: (body: string) => Promise<boolean>;
+  loadOlder: (() => Promise<void>) | null;
+};
 
-function PlainComposer({
-  onSend,
-  placeholder,
-  testId,
-}: {
-  onSend: (body: string) => Promise<boolean>;
-  placeholder: string;
-  testId: string;
-}) {
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
+function PlainBubble({ message }: { message: PlainMessage }) {
+  const look = message.mine ? "ms-auto bg-codiq-accent-soft" : "bg-codiq-surface-sunken";
   return (
-    <form
-      className="flex items-end gap-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!draft.trim() || busy) return;
-        setBusy(true);
-        void onSend(draft.trim())
-          .then((sent) => sent && setDraft(""))
-          .finally(() => setBusy(false));
-      }}
-    >
-      <TextAreaField
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        rows={2}
-        maxLength={4000}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        data-testid={`${testId}-input`}
-      />
-      <Button
-        size="icon-sm"
-        type="submit"
-        disabled={!draft.trim() || busy}
-        aria-label="إرسال"
-        data-testid={`${testId}-send`}
-      >
-        {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-      </Button>
-    </form>
+    <div className={`w-fit max-w-[85%] rounded-2xl px-3 py-2 text-sm ${look}`}>
+      <p className="text-[11px] font-bold text-codiq-text-secondary">
+        {message.author} · <time dateTime={message.createdAt}>{clock(message.createdAt)}</time>
+      </p>
+      <p className="whitespace-pre-wrap">
+        {message.deleted ? <i className="text-codiq-text-muted">{words.deleted}</i> : message.body}
+      </p>
+    </div>
   );
 }
 
-export function PlainThread({
-  messages,
-  onSend,
-  placeholder = "اكتب رسالتك",
-  testId,
-}: {
+export function PlainThread(props: {
+  thread: Held;
   messages: PlainMessage[];
-  /** Absent: the thread is read-only. Resolves true once sent. */
-  onSend?: (body: string) => Promise<boolean>;
+  /** The thread is read, not written in. */
+  readOnly?: boolean;
   placeholder?: string;
   testId: string;
 }) {
+  const { thread, testId } = props;
+  if (!thread.page && thread.failure)
+    return <NotRead why={thread.failure} onRetry={() => void thread.load()} />;
+  if (!thread.page) return <LoadingSkeleton shape="lines" />;
   return (
     <div className="space-y-3" data-testid={testId}>
-      <ol className="max-h-[420px] space-y-2 overflow-y-auto">
-        {messages.length === 0 ? (
-          <li className="text-sm text-codiq-text-muted">لا رسائل بعد.</li>
-        ) : null}
-        {messages.map((message) => (
-          <li
-            key={message.id}
-            className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${message.mine ? "ms-auto bg-codiq-accent-soft" : "bg-codiq-surface-sunken"}`}
-          >
-            <p className="text-[11px] font-bold text-codiq-text-secondary">
-              {message.author} · {time(message.createdAt)}
-            </p>
-            <p className="whitespace-pre-wrap">
-              {message.deleted ? (
-                <i className="text-codiq-text-muted">حُذفت</i>
-              ) : (
-                message.body
-              )}
-            </p>
-          </li>
-        ))}
-      </ol>
-      {onSend ? <PlainComposer onSend={onSend} placeholder={placeholder} testId={testId} /> : null}
+      <ThreadList messages={props.messages} loadOlder={thread.loadOlder}>
+        {(message) => <PlainBubble message={message} />}
+      </ThreadList>
+      <Notice tone="danger">{thread.failure}</Notice>
+      {props.readOnly ? null : (
+        <Composer
+          testId={testId}
+          maxLength={4000}
+          placeholder={props.placeholder}
+          onSend={thread.send}
+        />
+      )}
     </div>
   );
 }

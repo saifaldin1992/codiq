@@ -6,15 +6,21 @@ import { useEffect, useMemo, useState } from "react";
 import { LifeBuoy, MessagesSquare } from "lucide-react";
 import { Link, useParams } from "wouter";
 import { Card } from "@/components/ui/card";
+import { NotRead } from "@/components/ui/not-read";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { LOCALE } from "@/lib/locale";
 import { threadCalls } from "../../messaging/http";
 import { MessageThread } from "../../messaging/MessageThread";
-import { type Conversation, STATUS_LABELS, type ThreadApi } from "../../messaging/types";
+import {
+  type Conversation,
+  type InboxPayload,
+  STATUS_LABELS,
+  type ThreadApi,
+} from "../../messaging/types";
+import { useInbox } from "../../messaging/useInbox";
 import { MoreButton } from "../components/MoreButton";
 import { accountCall, useShopper } from "../market-shopper";
 import { MarketEmptyState } from "../MarketEmptyState";
-import { useMarketList } from "../use-market-list";
 import { MarketSignIn } from "./MarketSignInPages";
 
 const secondary =
@@ -89,20 +95,21 @@ function ConversationRow({ conversation }: { conversation: Conversation }) {
   );
 }
 
+const conversationsOf = (page: InboxPayload) => page.conversations;
+
 export function MarketMessagesPage() {
   const { status, shopper } = useShopper();
-  const list = useMarketList<Conversation>(
-    shopper ? "/api/market/messages" : null,
-    "conversations"
-  );
+  const url = shopper ? "/api/market/messages" : null;
+  const list = useInbox({ url, rowsOf: conversationsOf, call: accountCall });
   if (status === "loading") return null;
   if (!shopper) return <MarketSignIn />;
   return (
     <div className="space-y-4" data-testid="market-messages">
       <h1 className="text-xl font-black text-codiq-text">رسائلي</h1>
       <TicketsRow />
-      {!list.items ? <LoadingSkeleton /> : null}
-      {list.items?.length === 0 ? (
+      {list.failure ? <NotRead why={list.failure} onRetry={() => void list.load()} /> : null}
+      {!list.rows && !list.failure ? <LoadingSkeleton /> : null}
+      {list.rows?.length === 0 ? (
         <MarketEmptyState
           icon={MessagesSquare}
           title="لا رسائل بعد"
@@ -110,7 +117,7 @@ export function MarketMessagesPage() {
         />
       ) : null}
       <ul className="space-y-3">
-        {list.items?.map((conversation) => (
+        {list.rows?.map((conversation) => (
           <ConversationRow key={conversation.id} conversation={conversation} />
         ))}
       </ul>

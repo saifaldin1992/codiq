@@ -10,7 +10,6 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { PlainThread, type PlainMessage } from "@/messaging/PlainThread";
 import { usePaged } from "@/messaging/usePaged";
 import { usePlainThread } from "@/messaging/usePlainThread";
-import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
 
 type Notice = { id: string; title: string; body: string; read: boolean; createdAt: string };
@@ -68,22 +67,19 @@ function Notices() {
 
 function StoreConversation({ storeSlug }: { storeSlug: string }) {
   const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/platform-thread`;
-  const { page, failure, send } = usePlainThread<ThreadPage>(url);
+  const thread = usePlainThread<ThreadPage>(url);
   return (
     <Card as="section" className="space-y-3" data-testid="codiq-conversation">
       <h2 className="flex items-center gap-2 text-lg font-black">
         <MessagesSquare className="h-5 w-5" /> محادثة المتجر مع فريق Codiq
       </h2>
       <p className="text-xs text-codiq-text-muted">{ABOUT}</p>
-      <Notice tone="danger">{failure}</Notice>
-      {page ? (
-        <PlainThread
-          messages={page.messages}
-          onSend={send}
-          placeholder="اكتب إلى فريق Codiq"
-          testId="codiq-thread"
-        />
-      ) : null}
+      <PlainThread
+        thread={thread}
+        messages={thread.messages}
+        placeholder="اكتب إلى فريق Codiq"
+        testId="codiq-thread"
+      />
     </Card>
   );
 }
