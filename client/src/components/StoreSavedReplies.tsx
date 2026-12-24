@@ -73,6 +73,15 @@ function SavedReplyList({ saved }: { saved: ReturnType<typeof useSavedReplies> }
 export function SavedRepliesManager({ saved }: { saved: ReturnType<typeof useSavedReplies> }) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  const add = async () => {
+    setBusy(true);
+    if (await saved.add(title.trim(), body.trim())) {
+      setTitle("");
+      setBody("");
+    }
+    setBusy(false);
+  };
   return (
     <details className="space-y-2" data-testid="saved-replies">
       <summary className="cursor-pointer text-sm font-black">
@@ -98,15 +107,8 @@ export function SavedRepliesManager({ saved }: { saved: ReturnType<typeof useSav
       />
       <Button
         size="sm"
-        disabled={!title.trim() || !body.trim()}
-        onClick={() =>
-          void saved.add(title.trim(), body.trim()).then((done) => {
-            if (done) {
-              setTitle("");
-              setBody("");
-            }
-          })
-        }
+        disabled={busy || !title.trim() || !body.trim()}
+        onClick={() => void add()}
         data-testid="saved-reply-add"
       >
         أضف ردّاً جاهزاً

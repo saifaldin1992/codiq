@@ -140,7 +140,7 @@ try {
   await page.goto(`${base}/store/${store.slug}/products/${lamp.id}`);
   assert.match(await page.getByTestId("product-price").innerText(), /٨٠٠/);
   const countdown = await page.getByTestId("product-sale-countdown").innerText();
-  assert.match(countdown, /ينتهي العرض خلال 2 يوم 3 ساعة/, countdown);
+  assert.match(countdown, /ينتهي العرض خلال ٢ يوم ٣ ساعة/, countdown);
   summary.scheduledSale = { cardBadge: "-20%", countdown };
 
   // 4. Ideas study م-6 — on a phone the shop has a tab bar; it marks where the shopper is,

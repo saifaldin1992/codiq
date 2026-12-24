@@ -58,7 +58,7 @@ function DraftLines({ lines, onLines }: { lines: DraftLine[]; onLines: (l: Draft
       {lines.map((line) => (
         <li key={line.variantId} data-testid="bundle-line" className="flex items-center gap-3 py-2">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-codiq-text">{line.label}</p>
+            <p className="text-sm font-bold text-codiq-text">{line.label}</p>
             <p className="text-xs text-codiq-text-muted tabular-nums">
               {t("bundles.unitPrice", { price: money.format(line.priceIqd) })}
             </p>

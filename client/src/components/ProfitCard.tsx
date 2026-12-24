@@ -3,10 +3,10 @@
  * they cost, online and at the counter apart. It loads on its own: a member who may not see
  * costs is refused by the server, and the card is simply not there for him.
  */
-import { useEffect, useState } from "react";
 import { Coins } from "lucide-react";
 import { t } from "@/i18n";
-import { dashboardApi } from "@/lib/dashboard-api";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { numberFormat as number } from "@/lib/locale";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
@@ -37,16 +37,13 @@ function ChannelLine({ label, channel }: { label: string; channel: Channel }) {
 }
 
 export function ProfitCard({ storeSlug, range }: { storeSlug: string; range: string }) {
-  const [profit, setProfit] = useState<Profit | null>(null);
-  useEffect(() => {
-    const store = encodeURIComponent(storeSlug);
-    dashboardApi<{ profit: Profit }>(
-      `/api/merchant/stores/${store}/marketing/analytics/profit?${range}`
-    )
-      .then((data) => setProfit(data.profit))
-      .catch(() => setProfit(null));
-  }, [storeSlug, range]);
-  if (!profit) return null;
+  const read = usePanelRead<Profit>(
+    `/api/merchant/stores/${encodeURIComponent(storeSlug)}/marketing/analytics/profit?${range}`,
+    "profit"
+  );
+  const profit = read.view;
+  if (!profit)
+    return <PanelNotRead of={t("cost.profit.title")} why={read.unread} onRetry={read.reload} />;
   const hasPos = profit.pos.goodsIqd > 0;
   return (
     <Card data-testid="analytics-profit">

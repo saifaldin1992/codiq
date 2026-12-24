@@ -20,6 +20,7 @@ import { OrderWhatsappPanel } from "./whatsapp";
 import { api, ApiError, basePath, errorMessage, LoadingCard, Notice } from "./shared";
 import type { DetailMode, Order, Scope } from "./shared";
 import { t } from "@/i18n";
+import { useMay } from "@/lib/may";
 
 type Props = { scope: Scope; mode: DetailMode; navigate: (path: string) => void };
 
@@ -66,6 +67,7 @@ function useOrder(scope: Scope, orderId: string) {
 
 export function OrderDetail({ scope, mode, navigate }: Props) {
   const { order, loading, failure, setFailure, load, write } = useOrder(scope, mode.orderId);
+  const may = useMay();
   const onBack = () => navigate(mode.backPath);
   if (loading) return <LoadingCard text={t("orderPage.loading")} />;
   if (!order)
@@ -81,7 +83,7 @@ export function OrderDetail({ scope, mode, navigate }: Props) {
     <section className="space-y-5">
       <FailedWithRetry words={failure} label={t("orderPage.refresh")} onRetry={() => void load()} />
       <OrderHead order={order} scope={scope} onBack={onBack}>
-        {merchant ? (
+        {merchant && may("orders.update") ? (
           <>
             <ContactCard order={order} scope={merchant} write={write} />
             <MoveCard order={order} scope={merchant} write={write} />
@@ -96,7 +98,9 @@ export function OrderDetail({ scope, mode, navigate }: Props) {
       {merchant ? (
         <>
           <OrderDigitalPanel scope={merchant} {...at} />
-          <MessageCard order={order} storeSlug={merchant.storeSlug} />
+          {may("messages.reply") ? (
+            <MessageCard order={order} storeSlug={merchant.storeSlug} />
+          ) : null}
           <OrderMarketPanel
             scope={merchant}
             {...at}

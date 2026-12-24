@@ -1,6 +1,11 @@
 /** zod shapes for the market catalog: the product list's query, and what the merchant edits. */
 import { z } from "zod";
-import { PRODUCT_CONDITIONS, PRODUCT_TAGS } from "../../http/schemas/product-details.schema.js";
+import {
+  PRODUCT_CONDITIONS,
+  PRODUCT_TAGS,
+  productAddonsSchema,
+  productMarketFieldsSchema,
+} from "../../http/schemas/product-details.schema.js";
 
 const MARKET_PRODUCT_SORTS = [
   "relevance",
@@ -88,3 +93,6 @@ export type MarketProductQuery = z.infer<typeof marketProductQuerySchema>;
 export const categoryMappingSchema = z.object({
   marketCategoryId: z.number().int().positive().nullable(),
 });
+
+/** What «بيانات السوق» saves of a product; the add-ons are left as they are when not sent. */
+export const marketProductSaveSchema = productMarketFieldsSchema.and(productAddonsSchema.partial());

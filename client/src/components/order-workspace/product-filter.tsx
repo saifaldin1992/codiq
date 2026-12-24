@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { t } from "@/i18n";
-import { dashboardApi } from "@/lib/dashboard-api";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
 import { SelectField, TextField } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 
@@ -26,6 +26,7 @@ export type Product = { id: string; name: string; sku: string; variants: Variant
 export function useProductSearch(storeSlug: string, needle: string) {
   const [found, setFound] = useState<Product[]>([]);
   const [forbidden, setForbidden] = useState(false);
+  const [why, setWhy] = useState<string | null>(null);
   useEffect(() => {
     const q = needle.trim();
     if (q.length < 2) {
@@ -39,11 +40,12 @@ export function useProductSearch(storeSlug: string, needle: string) {
       dashboardApi<{ products: Product[] }>(
         `/api/merchant/stores/${store}/catalog/products?${query}`
       )
-        .then((answer) => live && setFound(answer.products))
+        .then((answer) => live && (setFound(answer.products), setWhy(null)))
         .catch((error: { status?: number }) => {
           if (!live) return;
           setFound([]);
           if (error?.status === 403) setForbidden(true);
+          else setWhy(failureText(error));
         });
     }, 250);
     return () => {
@@ -51,7 +53,7 @@ export function useProductSearch(storeSlug: string, needle: string) {
       window.clearTimeout(timer);
     };
   }, [storeSlug, needle]);
-  return { found, forbidden };
+  return { found, forbidden, why };
 }
 
 function PickedProduct({

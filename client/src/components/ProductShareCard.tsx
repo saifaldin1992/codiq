@@ -12,10 +12,6 @@
  * returned it. A share image that says a price the storefront does not honour is
  * worse than no share image: the shopper arrives, sees a different number, and
  * the merchant looks dishonest for a rounding decision he never made.
- *
- * The image is drawn at 1080×1350 — the 4:5 that Instagram and WhatsApp status
- * both accept without recropping. A card cropped by the platform is a card with
- * its price cut off.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Share2 } from "lucide-react";
@@ -24,15 +20,8 @@ import { useModal } from "@/hooks/useFocusTrap";
 import { iqd } from "@/lib/locale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
-import { fetchFile } from "@/lib/net";
-
-const WIDTH = 1080;
-const HEIGHT = 1350;
-const FONT = '"Vazirmatn", "Noto Sans Arabic", system-ui, sans-serif';
-const FONT_BIG = `"Beiruti", ${FONT}`;
-/** The brand's fixed colours (index.css, never redefined per theme): a canvas takes no class. */
-const brand = (name: "deep" | "coin" | "well" | "ink") =>
-  getComputedStyle(document.documentElement).getPropertyValue(`--codiq-brand-${name}`).trim();
+import { optional } from "@/lib/net";
+import { drawShareImage, HEIGHT, WIDTH } from "@/lib/share-image";
 
 /**
  * `imageUrl` is passed in rather than derived: the merchant dashboard and the
@@ -46,63 +35,18 @@ interface ShareProduct {
   imageUrl?: string | null;
 }
 
-/**
- * Wraps RTL text by measuring words. `ctx.direction = "rtl"` shapes each line;
- * the breaking is ours because canvas has no line box.
- */
-function wrap(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number,
-  maxLines: number
-): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let line = "";
-  for (const word of words) {
-    const candidate = line ? `${line} ${word}` : word;
-    if (ctx.measureText(candidate).width <= maxWidth || !line) line = candidate;
-    else {
-      lines.push(line);
-      line = word;
-    }
-    if (lines.length === maxLines) break;
-  }
-  if (lines.length < maxLines && line) lines.push(line);
-  // A name that does not fit says so with an ellipsis rather than being cut
-  // mid-word, which reads as a broken card rather than a long name.
-  if (lines.length === maxLines) {
-    const consumed = lines.join(" ").split(/\s+/).length;
-    if (consumed < words.length) lines[maxLines - 1] = `${lines[maxLines - 1]}…`;
-  }
-  return lines;
-}
-
-function roundedRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number
-) {
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + width, y, x + width, y + height, radius);
-  ctx.arcTo(x + width, y + height, x, y + height, radius);
-  ctx.arcTo(x, y + height, x, y, radius);
-  ctx.arcTo(x, y, x + width, y, radius);
-  ctx.closePath();
+/** The name its shoppers see; empty for a store that is not open to them yet. */
+async function publicStoreName(storeSlug: string) {
+  const url = `/api/store/${encodeURIComponent(storeSlug)}/public-config`;
+  return (await optional<{ name: string }>(url, { background: true }))?.name ?? "";
 }
 
 export function ProductShareCard({
   storeSlug,
-  storeName,
   product,
   onClose,
 }: {
   storeSlug: string;
-  storeName?: string;
   product: ShareProduct;
   onClose: () => void;
 }) {
@@ -129,87 +73,20 @@ export function ProductShareCard({
     }
     setBusy(true);
     try {
-      // A canvas asks for no font by itself: without this the first card comes out in a fallback
-      // face. The words are named, since each font file holds only its own letters.
-      const words = `${product.name}${storeName}${productUrl}${iqd(product.priceIqd)}`;
-      const faces = [`600 40px ${FONT}`, `700 40px ${FONT}`, `800 40px ${FONT_BIG}`];
-      await Promise.allSettled(faces.map((face) => document.fonts.load(face, words)));
-
-      ctx.clearRect(0, 0, WIDTH, HEIGHT);
-      const background = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-      background.addColorStop(0, brand("deep"));
-      background.addColorStop(1, brand("coin"));
-      ctx.fillStyle = background;
-      ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-      // ---- product image, cover-fitted into a rounded square
-      const box = { x: 80, y: 96, size: WIDTH - 160 };
-      ctx.save();
-      roundedRect(ctx, box.x, box.y, box.size, box.size, 48);
-      ctx.clip();
-      ctx.fillStyle = brand("well");
-      ctx.fillRect(box.x, box.y, box.size, box.size);
-      if (product.imageUrl) {
-        // A missing photo must not lose the whole post, so EVERY way this can
-        // fail is swallowed here rather than only a non-ok response: a rejected
-        // fetch (offline, CORS on an image served from another origin) and a
-        // createImageBitmap that throws on a corrupt file would otherwise escape
-        // to the outer catch, and the merchant would get an error instead of a
-        // card with a blank photo box.
-        try {
-          const photo = await fetchFile(product.imageUrl, { background: true });
-          if (photo) {
-            const bitmap = await createImageBitmap(photo);
-            const scale = Math.max(box.size / bitmap.width, box.size / bitmap.height);
-            const width = bitmap.width * scale;
-            const height = bitmap.height * scale;
-            ctx.drawImage(
-              bitmap,
-              box.x + (box.size - width) / 2,
-              box.y + (box.size - height) / 2,
-              width,
-              height
-            );
-            bitmap.close();
-          }
-        } catch {
-          // Deliberately silent: the card is the deliverable, the photo is not.
-        }
-      }
-      ctx.restore();
-
-      // ---- name and price
-      ctx.direction = "rtl";
-      ctx.textAlign = "right";
-      ctx.fillStyle = brand("ink");
-      ctx.font = `700 62px ${FONT}`;
-      const right = WIDTH - 80;
-      let cursor = box.y + box.size + 108;
-      for (const line of wrap(ctx, product.name, WIDTH - 160, 2)) {
-        ctx.fillText(line, right, cursor);
-        cursor += 76;
-      }
-
-      ctx.font = `800 92px ${FONT_BIG}`;
-      ctx.fillText(iqd(product.priceIqd), right, cursor + 26);
-
-      // ---- store name and the link a shopper types
-      ctx.font = `600 34px ${FONT}`;
-      ctx.globalAlpha = 0.85;
-      ctx.fillText(storeName ?? storeSlug, right, HEIGHT - 118);
-      ctx.direction = "ltr";
-      ctx.textAlign = "left";
-      ctx.font = `600 30px ${FONT}`;
-      ctx.fillText(productUrl.replace(/^https?:\/\//, ""), 80, HEIGHT - 118);
-      ctx.globalAlpha = 1;
-
+      await drawShareImage(ctx, {
+        name: product.name,
+        price: iqd(product.priceIqd),
+        store: await publicStoreName(storeSlug),
+        link: productUrl.replace(/^https?:\/\//, ""),
+        imageUrl: product.imageUrl,
+      });
       const generated = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, "image/png")
       );
       setBlob(generated);
       setFailure(null);
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "تعذر توليد الصورة.");
+    } catch {
+      setFailure("تعذر توليد الصورة.");
     } finally {
       setBusy(false);
     }
@@ -219,7 +96,6 @@ export function ProductShareCard({
     product.name,
     product.priceIqd,
     storeSlug,
-    storeName,
     productUrl,
   ]);
 

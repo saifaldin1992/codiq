@@ -1,6 +1,6 @@
 /** The team screen's store roles (ideas study ع-3): the role menu on a row, and the roles panel. */
 import type { PermissionOverride } from "@/components/TeamShared";
-export { MemberRoleSelect } from "./member-role-select";
+export { MemberActions } from "./member-actions";
 export { StoreRolesManager } from "./roles-manager";
 
 /** One member of the store's team as the team API answers him. */

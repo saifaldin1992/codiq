@@ -8,6 +8,7 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import {
   accountText as say,
@@ -137,7 +138,7 @@ export function PaymentsList({
     void load();
   }, [load]);
 
-  if (failure) return <Notice tone="danger">{failure}</Notice>;
+  if (!rows && failure) return <NotRead why={failure} onRetry={() => void load()} />;
   if (!rows) return <LoadingLine className="text-xs" />;
   return (
     <div className="space-y-1.5" data-testid="account-payments">
@@ -148,6 +149,7 @@ export function PaymentsList({
       {rows.map((row) => (
         <PaymentRow key={row.id} row={row} viewer={viewer} onCorrect={onCorrect} />
       ))}
+      <Notice tone="danger">{failure}</Notice>
       <LoadMoreButton cursor={cursor} busy={busy} onLoad={(after) => void load(after)} />
     </div>
   );

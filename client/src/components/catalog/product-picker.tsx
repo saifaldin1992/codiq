@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Check, GripVertical, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
 import {
   Dialog,
   DialogContent,
@@ -14,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { dashboardApi } from "@/lib/dashboard-api";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
 import { t } from "@/i18n";
 import { SelectField } from "@/components/ui/field";
 
@@ -38,9 +39,12 @@ type Page = { products: PickedProduct[]; nextCursor: string | null };
  * The store's products for the current search and category, newest first, twenty at a time;
  * «المزيد» follows the cursor, so a large category is never cut at its first page.
  */
-function useCandidates(storeSlug: string, open: boolean, query: string, categoryId: string) {
+type Shop = { storeSlug: string; open: boolean };
+
+function useCandidates({ storeSlug, open }: Shop, query: string, categoryId: string) {
   const [found, setFound] = useState<PickedProduct[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
+  const [why, setWhy] = useState<string | null>(null);
   const slug = encodeURIComponent(storeSlug);
   const categories = useCategories(slug, open);
   const fetchPage = useCallback(
@@ -59,8 +63,8 @@ function useCandidates(storeSlug: string, open: boolean, query: string, category
     let live = true;
     const timer = window.setTimeout(() => {
       fetchPage(null)
-        .then((page) => live && (setFound(page.products), setCursor(page.nextCursor)))
-        .catch(() => live && (setFound([]), setCursor(null)));
+        .then((page) => live && (setFound(page.products), setCursor(page.nextCursor), setWhy(null)))
+        .catch((error) => live && (setFound([]), setCursor(null), setWhy(failureText(error))));
     }, 250);
     return () => {
       live = false;
@@ -69,11 +73,14 @@ function useCandidates(storeSlug: string, open: boolean, query: string, category
   }, [open, fetchPage]);
   const more = () =>
     cursor &&
-    void fetchPage(cursor).then((page) => {
-      setFound((shown) => [...shown, ...page.products]);
-      setCursor(page.nextCursor);
-    });
-  return { found, categories, more: cursor ? more : null };
+    void fetchPage(cursor)
+      .then((page) => {
+        setFound((shown) => [...shown, ...page.products]);
+        setCursor(page.nextCursor);
+        setWhy(null);
+      })
+      .catch((error) => setWhy(failureText(error)));
+  return { found, why, categories, more: cursor ? more : null };
 }
 
 function ChosenList(props: {
@@ -138,11 +145,17 @@ function ChosenList(props: {
 
 function Candidates(props: {
   found: PickedProduct[];
+  why: string | null;
   chosen: PickedProduct[];
   toggle: (item: PickedProduct) => void;
 }) {
+  const { why } = props;
   if (!props.found.length)
-    return <p className="text-xs text-codiq-text-muted">{t("picker.noMatch")}</p>;
+    return why ? (
+      <Notice tone="danger">{why}</Notice>
+    ) : (
+      <p className="text-xs text-codiq-text-muted">{t("picker.noMatch")}</p>
+    );
   return (
     <ul className="max-h-64 space-y-0.5 overflow-y-auto">
       {props.found.map((item) => {
@@ -223,7 +236,7 @@ export function ProductPickerDialog(props: {
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [chosen, setChosen] = useState<PickedProduct[]>([]);
-  const { found, categories, more } = useCandidates(props.storeSlug, props.open, query, categoryId);
+  const { found, why, categories, more } = useCandidates(props, query, categoryId);
   useEffect(() => {
     if (props.open) setChosen(props.initial);
   }, [props.open, props.initial]);
@@ -250,7 +263,7 @@ export function ProductPickerDialog(props: {
           setCategoryId={setCategoryId}
           categories={categories}
         />
-        <Candidates found={found} chosen={chosen} toggle={toggle} />
+        <Candidates found={found} why={why} chosen={chosen} toggle={toggle} />
         {more ? (
           <Button variant="ghost" size="sm" data-testid="picker-more" onClick={more}>
             {t("picker.more")}

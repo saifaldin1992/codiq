@@ -45,11 +45,9 @@ export function assertCanDelegate(
   ];
   const beyond = granted.filter((code) => !context.permissions.has(code));
   if (beyond.length)
-    throw new HttpError(
-      403,
-      "DELEGATION_EXCEEDS_OWN",
-      `لا يمنح الموظّف صلاحيّة لا يملكها هو: ${Array.from(new Set(beyond)).join("، ")}.`
-    );
+    throw new HttpError(403, "DELEGATION_EXCEEDS_OWN", "لا يمنح الموظّف صلاحيّة لا يملكها هو.", {
+      beyond: Array.from(new Set(beyond)),
+    });
 }
 
 /**

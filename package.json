@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.65.0",
+  "version": "1.66.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -385,6 +385,7 @@
     "return-reasons:unit": "tsx phase1-backend/tests/return-reasons.unit.mjs",
     "review-photos:test": "tsx phase1-backend/tests/review-photos.integration.mjs",
     "store-export:test": "tsx phase1-backend/tests/store-export.integration.mjs",
+    "product-sheet:test": "tsx phase1-backend/tests/product-sheet.integration.mjs",
     "messaging:caps": "tsx phase1-backend/tests/messaging-caps.integration.mjs",
     "complaints:webhook": "tsx phase1-backend/tests/complaints-webhook.integration.mjs",
     "marketing:recipient-cap": "tsx phase1-backend/tests/marketing-recipient-cap.integration.mjs",
@@ -469,6 +470,7 @@
     "security:pass": "pnpm build && node --import tsx phase1-backend/tests/security-pass.acceptance.mjs",
     "market:foundation": "tsx phase1-backend/tests/market-foundation.integration.mjs",
     "arabic-controls:browser": "pnpm build && node --import tsx phase1-backend/tests/arabic-controls.browser-acceptance.mjs",
+    "merchant-desk:browser": "pnpm build && node --import tsx phase1-backend/tests/merchant-desk.browser-acceptance.mjs",
     "market:shell:browser": "pnpm build && node --import tsx phase1-backend/tests/market-shell.browser-acceptance.mjs",
     "events:test": "node --import tsx phase1-backend/tests/domain-events.integration.mjs",
     "screens:guard": "tsx phase1-backend/tests/merchant-screens.guard.mjs"

@@ -110,9 +110,9 @@ function HelpTab({ report }: { report: Report }) {
   }, [load]);
   const run = (action: () => Promise<unknown>, done: string) =>
     runReported(report, load, action, done);
-  const drop = async (about: "helpSection" | "helpArticle", name: string, path: string) =>
+  const drop = async (about: "helpSection" | "helpArticle", name: string, url: string) =>
     (await askFirst(about, name)) &&
-    run(() => call(`/api/platform/market/help/${path}`, { method: "DELETE" }), "تم الحذف.");
+    run(() => call(url, { method: "DELETE" }), "تم الحذف.");
   if (!sections)
     return (
       <LoadingLine />
@@ -283,7 +283,11 @@ function HelpTab({ report }: { report: Report }) {
                   variant="outline"
                   aria-label="حذف القسم"
                   onClick={() =>
-                    void drop("helpSection", section.title, `sections/${section.id}`)
+                    void drop(
+                      "helpSection",
+                      section.title,
+                      `/api/platform/market/help/sections/${section.id}`
+                    )
                   }
                 >
                   <Trash2 className="h-4 w-4" />
@@ -323,7 +327,11 @@ function HelpTab({ report }: { report: Report }) {
                   type="button"
                   aria-label="حذف السؤال"
                   onClick={() =>
-                    void drop("helpArticle", article.question, `articles/${article.id}`)
+                    void drop(
+                      "helpArticle",
+                      article.question,
+                      `/api/platform/market/help/articles/${article.id}`
+                    )
                   }
                   className="text-codiq-danger"
                 >

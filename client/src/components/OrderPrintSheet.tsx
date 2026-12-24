@@ -20,6 +20,7 @@ import { Invoice } from "@/components/order-print/invoice";
 import { usePrintOnly } from "@/components/order-print/print-only";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { num } from "@/lib/locale";
 
 export type PrintKind = "label" | "invoice" | "picking";
 const KIND_LABELS: Record<PrintKind, string> = {
@@ -77,7 +78,7 @@ export function OrderPrintSheet({
         {/* شريط الأدوات لا يُطبع: الورقة يجب أن تخرج كما يراها الزبون لا كما يراها التاجر. */}
         <div className="mb-4 flex items-center justify-between gap-3 print:hidden">
           <p className="text-sm font-bold text-codiq-accent-strong">
-            {KIND_LABELS[kind]} — {orderIds.length} طلب
+            {KIND_LABELS[kind]} — {num(orderIds.length)} طلب
           </p>
           <div className="flex gap-2">
             <Button

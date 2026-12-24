@@ -9,9 +9,12 @@
  * Each card saves on its own: the server reads an absent field as «leave it», so a merchant who
  * only fixes his phone number sends only that. ج-9 added «رسالة بعد الطلب» (OrderThanksCard).
  */
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { NotRead } from "@/components/ui/not-read";
+import { useLatestOnly } from "@/hooks/useLatestRequest";
+import { failureText } from "@/lib/dashboard-api";
 import { AnnouncementCard } from "./storefront-settings/AnnouncementCard";
 import { BannersCard } from "./storefront-settings/BannersCard";
 import { ContactCard } from "./storefront-settings/ContactCard";
@@ -38,32 +41,18 @@ function StoreSettings(props: {
   const base = storeSlug
     ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/storefront`
     : null;
-  useEffect(() => {
+  const latest = useLatestOnly();
+  const load = useCallback(() => {
     if (!base) return;
-    let cancelled = false;
-    call<{ storefront: Settings }>(base)
-      .then((result) => {
-        if (!cancelled) setSettings(result.storefront);
-      })
-      .catch((caught) => {
-        if (!cancelled)
-          setError(caught instanceof Error ? caught.message : "تعذر تحميل واجهة المتجر.");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [base]);
+    setError(null);
+    void latest(call<{ storefront: Settings }>(base))
+      .then((result) => setSettings(result.storefront))
+      .catch((caught) => setError(failureText(caught)));
+  }, [base, latest]);
+  useEffect(load, [load]);
   if (!storeSlug || !base)
     return <p className="text-sm text-codiq-text-muted">اختر متجراً لتحرير واجهته.</p>;
-  if (error)
-    return (
-      <div
-        role="alert"
-        className="rounded-2xl border border-codiq-danger-border bg-codiq-danger-soft p-4 text-sm text-codiq-danger"
-      >
-        {error}
-      </div>
-    );
+  if (error) return <NotRead why={error} onRetry={load} />;
   if (!settings) return <LoadingLine>جارٍ تحميل واجهة المتجر…</LoadingLine>;
   const storeUrl =
     typeof window !== "undefined"

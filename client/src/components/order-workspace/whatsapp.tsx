@@ -16,6 +16,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { SelectField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
+import { useMay } from "@/lib/may";
 
 /**
  * WA-1 (ق-131/ق-139) — «التواصل عبر واتساب». The server renders everything:
@@ -23,9 +24,8 @@ import { Card } from "@/components/ui/card";
  * the readiness verdict — this panel parses NOTHING (no phone logic client-side).
  * The action is a plain anchor on the user gesture so WhatsApp opens without a
  * popup blocker in the way; the audit POST rides alongside the navigation.
- * Merchant scope only — the platform overview stays a read-only mirror. The
- * button renders for every merchant-scope actor and the SERVER refuses a staff
- * member without orders.update («الواجهة تعرض فقط ولا تقرر»).
+ * Merchant scope only — the platform overview stays a read-only mirror. Writing is for whoever
+ * holds `orders.update` (ق-493); the others read what was sent.
  */
 type WhatsappPanel = {
   orderId: string;
@@ -59,6 +59,7 @@ export function OrderWhatsappPanel({
 }) {
   const [panel, setPanel] = useState<WhatsappPanel | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const mayWrite = useMay()("orders.update");
   const [selectedKey, setSelectedKey] = useState<string>(() =>
     defaultWhatsappTemplate(orderStatus)
   );
@@ -79,7 +80,7 @@ export function OrderWhatsappPanel({
         <Notice kind="error">{failure}</Notice>
       </Card>
     );
-  if (!panel) return null;
+  if (!panel || (!mayWrite && !panel.sends.length)) return null;
   const selected =
     panel.templates.find((template) => template.key === selectedKey) ?? panel.templates[0];
 
@@ -109,7 +110,7 @@ export function OrderWhatsappPanel({
           إرسال يدوي — يفتح تطبيقك برسالة جاهزة
         </Badge>
       </div>
-      {!panel.waReady ? (
+      {!mayWrite ? null : !panel.waReady ? (
         <p className="mt-4 rounded-2xl bg-codiq-canvas px-4 py-3 text-sm leading-7 text-codiq-text-secondary">
           {panel.reason === "no_phone" ? (
             "لا يوجد رقم هاتف مسجل لهذا الطلب — أُنشئ من الكاشير أو دون رقم."

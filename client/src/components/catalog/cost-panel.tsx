@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { t } from "@/i18n";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as number } from "@/lib/locale";
 import { Input } from "./shared";
@@ -84,21 +86,19 @@ function CostRows({
   );
 }
 
-/** Loads a product's variant costs and saves the drafts; a refused load leaves `variants` null. */
+/** A product's variant costs, and saving the drafts; `variants` is null until they are read. */
 function useVariantCosts(base: string, productId: string) {
   const url = `${base}/products/${productId}/costs`;
-  const [variants, setVariants] = useState<VariantCost[] | null>(null);
+  const { view: variants, setView: setVariants, ...read } = usePanelRead<VariantCost[]>(
+    url,
+    "variants"
+  );
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   useEffect(() => {
-    dashboardApi<{ variants: VariantCost[] }>(url)
-      .then((data) => {
-        setVariants(data.variants);
-        setDrafts(draftsOf(data.variants));
-      })
-      .catch(() => setVariants(null));
-  }, [url]);
+    if (variants) setDrafts(draftsOf(variants));
+  }, [variants]);
   async function save() {
     if (!variants) return;
     const costs = variants.map((variant) => ({
@@ -114,7 +114,6 @@ function useVariantCosts(base: string, productId: string) {
         body: JSON.stringify({ costs }),
       });
       setVariants(data.variants);
-      setDrafts(draftsOf(data.variants));
       setMessage(t("cost.panel.saved"));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : t("cost.panel.failed"));
@@ -122,12 +121,14 @@ function useVariantCosts(base: string, productId: string) {
       setBusy(false);
     }
   }
-  return { variants, drafts, setDrafts, busy, message, save };
+  return { variants, drafts, setDrafts, busy, message, save, ...read };
 }
 
 export function ProductCostPanel({ base, productId }: { base: string; productId: string }) {
-  const { variants, drafts, setDrafts, busy, message, save } = useVariantCosts(base, productId);
-  if (!variants) return null;
+  const costs = useVariantCosts(base, productId);
+  const { variants, drafts, setDrafts, busy, message, save } = costs;
+  if (!variants)
+    return <PanelNotRead of={t("cost.panel.title")} why={costs.unread} onRetry={costs.reload} />;
   return (
     <Card
       as="section"

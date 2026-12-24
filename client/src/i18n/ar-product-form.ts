@@ -48,4 +48,10 @@ export const arProductForm = {
   "productPictures.upload": "ارفع الصور",
   "productPictures.uploaded": "أُضيفت الصور.",
   "productPictures.failed": "تعذر تغيير الصور.",
+  "variantActs.edit": "تحرير",
+  "variantActs.stock": "ضبط المخزون",
+  "variantActs.pause": "تعطيل",
+  "variantActs.resume": "تفعيل",
+  "variantActs.remove": "إزالة",
+  "variantActs.defaultStays": "الخيار الافتراضي محمي من الحذف.",
 };

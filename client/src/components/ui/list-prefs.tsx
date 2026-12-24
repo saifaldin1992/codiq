@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { PAGE_SIZES, type ListPrefs, type PageSize } from "@/lib/list-prefs";
 import { t } from "@/i18n";
 import type { MessageKey } from "@/i18n/ar";
+import { num } from "@/lib/locale";
 
 export function ListViewMenu<Column extends string>({
   prefs,
@@ -82,7 +83,7 @@ function ViewPanel<Column extends string>({
         >
           {PAGE_SIZES.map((size) => (
             <option key={size} value={size}>
-              {size}
+              {num(size)}
             </option>
           ))}
         </select>

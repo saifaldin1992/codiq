@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { fetchAllPages } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
-import { iqd, LOCALE } from "@/lib/locale";
+import { iqd, LOCALE, num } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -85,7 +85,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
       "products"
     )
       .then(setProducts)
-      .catch(() => undefined);
+      .catch((error: Error) => setFailure(error.message));
   }, [load, slug]);
   async function propose(slot: Slot, campaign: Campaign) {
     const entry = draft[slot.id];
@@ -146,7 +146,8 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
           <div>
             <h3 className="font-bold text-codiq-text">{campaign.title}</h3>
             <p className="text-xs text-codiq-text-muted">
-              {when(campaign.startsAt)} — {when(campaign.endsAt)} · أقلّ خصم {campaign.minPercent}%
+              {when(campaign.startsAt)} — {when(campaign.endsAt)} · أقلّ خصم{" "}
+              {t("count.percent", { n: campaign.minPercent })}
             </p>
           </div>
           {campaign.slots.length === 0 ? (
@@ -167,7 +168,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                     data-testid={`market-deal-${deal.id}`}
                   >
                     <span>
-                      {deal.product.name} — خصم {deal.percentOff}% ({iqd(deal.product.priceIqd)} ←{" "}
+                      {deal.product.name} — خصم {num(deal.percentOff)}٪ ({iqd(deal.product.priceIqd)} ←{" "}
                       {iqd(
                         deal.product.priceIqd -
                           Math.ceil((deal.product.priceIqd * deal.percentOff) / 100)

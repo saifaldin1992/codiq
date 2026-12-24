@@ -1,10 +1,12 @@
 /**
- * The merchant's catalog — csv. Split verbatim from ProductCatalogManager.tsx (review batch 7,
- * ت-٥);
- * ProductCatalogManager.tsx re-exports what it always exported.
+ * The products file (ق-495): the merchant fills the ready one in Excel and sends it back. It is
+ * checked first without writing anything (decision §8.8), its mistakes are listed by the row and
+ * the column he sees in Excel, and a file with none goes in whole.
  */
-import { useState } from "react";
-import { ShieldAlert, FileUp, LoaderCircle, FileDown } from "lucide-react";
+import "@/i18n/for-product-sheet"; // first: its words
+import { type ReactNode, useState } from "react";
+import { FileDown, FileUp, LoaderCircle } from "lucide-react";
+import { productSheetColumnName } from "@shared/merchant/product-sheet";
 import { FileField } from "@/components/ui/file-field";
 import { Button, buttonLook } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
@@ -12,205 +14,218 @@ import { apiError } from "./shared";
 import { FullExportCard } from "./full-export";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
+import { t } from "@/i18n";
+import { failureText } from "@/lib/dashboard-api";
+import { num } from "@/lib/locale";
 import { exchange } from "@/lib/net";
 
-// ---------- Phase 20B-3 (D-25): CSV import/export ----------
-
-type CsvRowError = { row: number; column: string; code: string; message: string };
-
-type CsvPreview = {
+type SheetError = { row: number; column: string; code: string; message: string };
+type Preview = {
   totalRows: number;
   newProducts: number;
   newVariants: number;
-  errors: CsvRowError[];
+  errors: SheetError[];
 };
+type Added = { createdProducts: number; createdVariants: number };
 
-/**
- * Mandatory-preview import flow (decision §8.8): the merchant uploads a UTF-8
- * CSV, a dry-run validates every row WITHOUT writing, the row errors render as
- * a table, and only an error-free preview unlocks the all-or-nothing commit.
- */
-export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
+/** The server's ceiling for one file (csv-transfer.service.ts). */
+const MAX_ROWS = 2000;
+const EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+function useProductSheet(url: string) {
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<CsvPreview | null>(null);
-  const [result, setResult] = useState<{ createdProducts: number; createdVariants: number } | null>(
-    null
-  );
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [added, setAdded] = useState<Added | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const base = storeSlug ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/catalog` : null;
 
-  async function post(dryRun: boolean) {
-    if (!base || !file) return;
+  const pick = (next: File | null) => {
+    setFile(next);
+    setPreview(null);
+    setAdded(null);
+    setFailure(null);
+  };
+
+  async function send(dryRun: boolean) {
+    if (!file) return;
     setBusy(true);
     setFailure(null);
-    if (dryRun) {
-      setPreview(null);
-      setResult(null);
-    }
+    const form = new FormData();
+    form.append("file", file);
     try {
-      const form = new FormData();
-      form.append("file", file);
-      const { ok, payload } = await exchange<{ validation?: CsvPreview } | null>(
-        `${base}/import/products${dryRun ? "?dryRun=true" : ""}`,
+      const { ok, payload } = await exchange<{ validation?: Preview } | null>(
+        `${url}${dryRun ? "?dryRun=true" : ""}`,
         { method: "POST", body: form }
       );
-      if (ok && dryRun) {
-        setPreview(payload as CsvPreview);
-      } else if (ok) {
-        setResult(payload as { createdProducts: number; createdVariants: number });
-        setPreview(null);
-        setFile(null);
+      if (ok && dryRun) setPreview(payload as Preview);
+      else if (ok) {
+        pick(null);
+        setAdded(payload as Added);
       } else {
-        // The file changed between preview and commit: show the fresh row errors.
+        // The store changed between the check and the import: its fresh mistakes.
         if (!dryRun && payload?.validation) setPreview(payload.validation);
         setFailure(apiError(payload));
       }
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "تعذر معالجة الملف.");
+      setFailure(failureText(error, t("productSheet.failed")));
     } finally {
       setBusy(false);
     }
   }
+  return { file, pick, preview, added, busy, failure, send };
+}
 
-  if (!storeSlug || !base)
-    return (
-      <div
-        className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover"
-      >
-        <ShieldAlert className="mb-3 h-6 w-6" />
-        اختر متجرًا من «متاجري» قبل الاستيراد أو التصدير.
+type Sheet = ReturnType<typeof useProductSheet>;
+
+function CardHead(props: { icon: typeof FileUp; title: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-3">
+      <IconTile icon={props.icon} />
+      <div>
+        <h2 className="font-bold text-codiq-text">{props.title}</h2>
+        <div className="mt-1 space-y-1 text-xs leading-6 text-codiq-text-muted">
+          {props.children}
+        </div>
       </div>
-    );
+    </div>
+  );
+}
+
+function Mistakes({ errors }: { errors: SheetError[] }) {
+  return (
+    <ul
+      className="divide-y divide-codiq-border rounded-2xl border border-codiq-danger-border text-sm"
+      data-testid="csv-errors-table"
+    >
+      {errors.map((error, index) => (
+        <li key={index} className="space-y-1 px-3 py-2 text-codiq-danger-on-soft">
+          <p className="font-bold">
+            {t("productSheet.errors.row")} {num(error.row)} · {t("productSheet.errors.column")}{" "}
+            «{productSheetColumnName(error.column)}»
+          </p>
+          <p className="text-xs leading-6">{error.message}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Found({ preview }: { preview: Preview }) {
+  const { errors } = preview;
+  return (
+    <div className="mt-5 space-y-3">
+      <p
+        data-testid="csv-dryrun-summary"
+        className="rounded-2xl bg-codiq-canvas px-4 py-3 text-sm font-semibold text-codiq-text-secondary"
+      >
+        {errors.length
+          ? t("productSheet.wrong", { count: num(errors.length) })
+          : `${t("productSheet.found", {
+              rows: num(preview.totalRows),
+              products: num(preview.newProducts),
+              variants: num(preview.newVariants),
+            })} ${t("productSheet.clean")}`}
+      </p>
+      {errors.length ? <Mistakes errors={errors} /> : null}
+    </div>
+  );
+}
+
+function SheetActions({ sheet }: { sheet: Sheet }) {
+  const { file, busy, preview } = sheet;
+  const Icon = busy ? LoaderCircle : FileUp;
+  return (
+    <div className="mt-5 flex flex-wrap items-center gap-3">
+      <FileField
+        aria-label={t("productSheet.file")}
+        accept={`.xlsx,.csv,${EXCEL},text/csv`}
+        data-testid="csv-file-input"
+        onChange={(event) => sheet.pick(event.target.files?.[0] ?? null)}
+        className="w-auto max-w-full"
+      />
+      <Button
+        type="button"
+        disabled={!file || busy}
+        data-testid="csv-dryrun"
+        onClick={() => void sheet.send(true)}
+        className="bg-codiq-accent"
+      >
+        <Icon className={`ml-2 h-4 w-4 ${busy ? "animate-spin" : ""}`} />
+        {t("productSheet.check")}
+      </Button>
+      <Button
+        type="button"
+        disabled={!file || busy || !preview || preview.errors.length > 0}
+        data-testid="csv-commit"
+        onClick={() => void sheet.send(false)}
+        className="bg-codiq-success hover:bg-codiq-success-hover"
+      >
+        {t("productSheet.commit")}
+      </Button>
+    </div>
+  );
+}
+
+function ImportCard({ sheet, ready }: { sheet: Sheet; ready: string }) {
+  return (
+    <Card as="section" look="xl">
+      <CardHead icon={FileUp} title={t("productSheet.import.title")}>
+        <p>{t("productSheet.import.body")}</p>
+        <p>{t("productSheet.import.rules", { rows: num(MAX_ROWS) })}</p>
+      </CardHead>
+      <a
+        data-testid="csv-template"
+        href={ready}
+        download
+        className={buttonLook({ variant: "outline-accent", className: "mt-4" })}
+      >
+        <FileDown className="h-4 w-4" />
+        {t("productSheet.template")}
+      </a>
+      <SheetActions sheet={sheet} />
+      {sheet.preview ? <Found preview={sheet.preview} /> : null}
+    </Card>
+  );
+}
+
+function Transfer({ storeSlug }: { storeSlug: string }) {
+  const store = `/api/merchant/stores/${encodeURIComponent(storeSlug)}`;
+  const sheet = useProductSheet(`${store}/catalog/import/products`);
+  const { failure, added } = sheet;
   return (
     <div className="max-w-[1030px] space-y-5">
-      <Notice tone="danger" testId="csv-error">{failure}</Notice>
-      {result ? (
+      <Notice tone="danger" testId="csv-error">
+        {failure}
+      </Notice>
+      {added ? (
         <Notice tone="success" testId="csv-import-success">
-          تم الاستيراد بالكامل: {result.createdProducts} منتج جديد و{result.createdVariants} خيار
-          إضافي في متجرك.
+          {t("productSheet.added", {
+            products: num(added.createdProducts),
+            variants: num(added.createdVariants),
+          })}
         </Notice>
       ) : null}
+      <ImportCard sheet={sheet} ready={`${store}/export/products-ready.xlsx`} />
       <Card as="section" look="xl">
-        <div className="flex items-center gap-3">
-          <IconTile icon={FileUp} />
-          <div>
-            <h2 className="font-bold text-codiq-text">استيراد منتجات من CSV</h2>
-            <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
-              سطر لكل خيار، وسطور المنتج الواحد تحمل رمزه نفسه. الاستيراد يضيف منتجات جديدة ولا
-              يغيّر الموجود. حتى 2000 سطر و2 ميغابايت، والتصنيف يُكتب «ملابس &gt; رجالي &gt; قمصان».
-              تعاين الملف أولاً، ثم يدخل كلّه أو لا يدخل منه شيء.
-            </p>
-          </div>
-        </div>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <FileField
-            aria-label="ملف المنتجات"
-            accept=".csv,text/csv"
-            data-testid="csv-file-input"
-            onChange={(event) => {
-              setFile(event.target.files?.[0] ?? null);
-              setPreview(null);
-              setResult(null);
-              setFailure(null);
-            }}
-            className="w-auto max-w-full"
-          />
-          <Button
-            type="button"
-            disabled={!file || busy}
-            data-testid="csv-dryrun"
-            onClick={() => void post(true)}
-            className="bg-codiq-accent"
-          >
-            {busy ? (
-              <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
-            ) : (
-              <FileUp className="ml-2 h-4 w-4" />
-            )}
-            فحص الملف (معاينة)
-          </Button>
-          <Button
-            type="button"
-            disabled={!file || busy || !preview || preview.errors.length > 0}
-            data-testid="csv-commit"
-            onClick={() => void post(false)}
-            className="bg-codiq-success hover:bg-codiq-success-hover"
-          >
-            تأكيد الاستيراد
-          </Button>
-        </div>
-        {preview ? (
-          <div className="mt-5 space-y-3">
-            <p
-              data-testid="csv-dryrun-summary"
-              className="rounded-2xl bg-codiq-canvas px-4 py-3 text-sm font-semibold text-codiq-text-secondary"
-            >
-              المعاينة: {preview.totalRows} صف بيانات — {preview.newProducts} منتج جديد و
-              {preview.newVariants} خيار إضافي ·{" "}
-              {preview.errors.length
-                ? `${preview.errors.length} خطأ يمنع الاستيراد`
-                : "لا أخطاء — يمكن تأكيد الاستيراد"}
-              .
-            </p>
-            {preview.errors.length ? (
-              <div className="overflow-x-auto rounded-2xl border border-codiq-danger-border">
-                <table
-                  className="w-full min-w-[520px] text-right text-sm"
-                  data-testid="csv-errors-table"
-                >
-                  <thead>
-                    <tr className="bg-codiq-danger-soft text-[11px] font-bold text-codiq-danger-hover">
-                      <th className="px-3 py-2">الصف</th>
-                      <th className="px-3 py-2">العمود</th>
-                      <th className="px-3 py-2">الخطأ</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {preview.errors.map((error, index) => (
-                      <tr
-                        key={`${error.row}-${error.column}-${index}`}
-                        className="border-t border-codiq-danger-border"
-                      >
-                        <td className="px-3 py-2 font-bold text-codiq-danger-on-soft" dir="ltr">
-                          {error.row}
-                        </td>
-                        <td className="px-3 py-2 text-xs text-codiq-danger-on-soft" dir="ltr">
-                          {error.column}
-                        </td>
-                        <td className="px-3 py-2 text-xs leading-6 text-codiq-danger-on-soft">
-                          {error.message}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </Card>
-      <Card as="section" look="xl">
-        <div className="flex items-center gap-3">
-          <IconTile icon={FileDown} />
-          <div>
-            <h2 className="font-bold text-codiq-text">تصدير المنتجات</h2>
-            <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
-              ملف CSV يُفتح في Excel بعربيّة سليمة، وتستطيع استيراده كما هو.
-            </p>
-          </div>
-        </div>
+        <CardHead icon={FileDown} title={t("productSheet.export.title")}>
+          <p>{t("productSheet.export.body")}</p>
+        </CardHead>
         <a
           data-testid="csv-export-products"
-          href={`${base}/export/products.csv`}
+          href={`${store}/export/products.xlsx`}
           download
           className={buttonLook({ variant: "outline-accent", className: "mt-5" })}
         >
           <FileDown className="h-4 w-4" />
-          تنزيل ملف المنتجات
+          {t("productSheet.export.action")}
         </a>
       </Card>
-      {storeSlug ? <FullExportCard storeSlug={storeSlug} /> : null}
+      <FullExportCard storeSlug={storeSlug} />
     </div>
   );
+}
+
+export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
+  if (!storeSlug) return <Notice tone="danger">{t("productSheet.pickStore")}</Notice>;
+  return <Transfer storeSlug={storeSlug} />;
 }

@@ -38,6 +38,7 @@ export function PermissionOverridesEditor<Code extends string>({
   busy,
   testIdPrefix,
   saveClassName,
+  mayAllow = () => true,
 }: {
   codes: readonly Code[];
   labels: Record<Code, string>;
@@ -47,6 +48,8 @@ export function PermissionOverridesEditor<Code extends string>({
   /** "" for the store screen, "platform-" for the platform one — the tests' names. */
   testIdPrefix: string;
   saveClassName: string;
+  /** Whether the person at the screen may hand this one out. */
+  mayAllow?: (code: Code) => boolean;
 }) {
   // A plain record, not a Map: the root tsconfig targets ES5 and this stays
   // clear of iteration-protocol downleveling entirely.
@@ -81,7 +84,7 @@ export function PermissionOverridesEditor<Code extends string>({
               }}
             >
               <option value="default">حسب الدور</option>
-              <option value="allow">سماح</option>
+              {mayAllow(code) ? <option value="allow">سماح</option> : null}
               <option value="deny">منع</option>
             </SelectField>
           </label>

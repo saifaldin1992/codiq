@@ -9,41 +9,15 @@ import { LoaderCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { PreorderFields } from "@/components/market-catalog/preorder-fields";
-import { dashboardApi as call } from "@/lib/dashboard-api";
+import type { Addon, Mapping, MarketNode, Row } from "@/components/market-catalog/types";
+import { NotRead } from "@/components/ui/not-read";
+import { dashboardApi as call, failureText } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { DeleteButton } from "@/components/ui/icon-button";
 import { iqd, num } from "@/lib/locale";
 import { TAG_LABELS } from "@/market/market-products";
-
-type MarketNode = { id: number; slug: string; name: string; children: MarketNode[] };
-type Mapping = {
-  categories: { id: string; name: string; marketCategoryId: number | null }[];
-  marketCategories: MarketNode[];
-};
-type Addon = { id?: string; name: string; priceIqd: number; isActive: boolean };
-type Row = {
-  id: string;
-  name: string;
-  priceIqd: number;
-  isActive: boolean;
-  storeCategory: string | null;
-  effectiveMarketCategoryId: number | null;
-  marketCategoryId: number | null;
-  compareAtPriceIqd: number | null;
-  condition: "new" | "used" | "refurbished";
-  tags: string[];
-  specs: { name: string; value: string }[];
-  isPreorder: boolean;
-  preorderReleaseOn: string | null;
-  preorderShipsBy: string | null;
-  preorderCap: number | null;
-  maxPerOrder: number | null;
-  instalmentsEligible: boolean;
-  instalmentsCashPrice: boolean;
-  addons: Addon[];
-};
 
 function CategorySelect({
   tree,
@@ -87,7 +61,9 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
   const [cursor, setCursor] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [unread, setUnread] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
 
   const load = useCallback(
     async (after?: string | null) => {
@@ -101,13 +77,20 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
     [base]
   );
 
-  useEffect(() => {
+  const open = useCallback(() => {
     if (!base) return;
-    call<Mapping>(`${base}/categories`)
-      .then(setMapping)
-      .catch((error: Error) => setFailure(error.message));
-    load().catch((error: Error) => setFailure(error.message));
+    setUnread(null);
+    const unread = (error: unknown) => setUnread(failureText(error));
+    call<Mapping>(`${base}/categories`).then(setMapping).catch(unread);
+    load().catch(unread);
   }, [base, load]);
+  useEffect(open, [open]);
+
+  const more = async () => {
+    setAdding(true);
+    await load(cursor).catch((error: unknown) => setFailure(failureText(error)));
+    setAdding(false);
+  };
 
   if (!base) return <p className="text-sm text-codiq-text-muted">اختر متجراً أولاً.</p>;
   const tree = mapping?.marketCategories ?? [];
@@ -137,7 +120,7 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
       setNotice("رُبط التصنيف بفئة السوق.");
       await load();
     } catch (error) {
-      setFailure((error as Error).message);
+      setFailure(failureText(error));
     }
   };
 
@@ -153,7 +136,7 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
           منتجاته فيها.
         </p>
         {!mapping ? (
-          <LoadingLine />
+          unread ? <NotRead why={unread} onRetry={open} /> : <LoadingLine />
         ) : mapping.categories.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">
             لا توجد تصنيفات في متجرك بعد. يمكنك اختيار فئة السوق لكل منتج مباشرة أدناه.
@@ -178,7 +161,7 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
 
       <Card as="section" className="space-y-3">
         <p className="text-base font-bold text-codiq-text">منتجاتك في السوق</p>
-        {!rows ? <LoadingLine /> : null}
+        {rows ? null : unread ? <NotRead why={unread} onRetry={open} /> : <LoadingLine />}
         <ul className="divide-y divide-codiq-border">
           {rows?.map((row) => (
             <li key={row.id} className="py-3" data-testid={`market-catalog-row-${row.id}`}>
@@ -195,7 +178,7 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
                       <span className="font-semibold text-codiq-warning">بلا فئة في السوق</span>
                     )}
                     {row.isPreorder ? " · طلب مسبق" : ""}
-                    {row.addons.length ? ` · ${row.addons.length} إضافة` : ""}
+                    {row.addons.length ? ` · ${num(row.addons.length)} إضافة` : ""}
                   </p>
                 </div>
                 <Button
@@ -233,7 +216,8 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
           <Button
             variant="outline"
             className="w-full"
-            onClick={() => void load(cursor).catch((error: Error) => setFailure(error.message))}
+            disabled={adding}
+            onClick={() => void more()}
           >
             عرض المزيد
           </Button>
@@ -268,7 +252,7 @@ function ProductEditor({
   const save = async () => {
     setBusy(true);
     try {
-      const fields = await call<{ product: Row }>(`${base}/products/${row.id}`, {
+      const { product } = await call<{ product: Row }>(`${base}/products/${row.id}`, {
         method: "PUT",
         body: JSON.stringify({
           marketCategoryId: draft.marketCategoryId,
@@ -283,22 +267,15 @@ function ProductEditor({
           maxPerOrder: draft.max ? Number(draft.max) : null,
           instalmentsEligible: draft.instalmentsEligible,
           instalmentsCashPrice: draft.instalmentsEligible && draft.instalmentsCashPrice,
-        }),
-      });
-      const withAddons = await call<{ product: Row }>(`${base}/products/${row.id}/addons`, {
-        method: "PUT",
-        body: JSON.stringify({
           addons: addons
             .filter((addon) => addon.name.trim())
             .map(({ id, name, priceIqd, isActive }) => ({ id, name, priceIqd, isActive })),
         }),
       });
-      onSaved(
-        { ...fields.product, addons: withAddons.product.addons },
-        `حُفظت بيانات «${row.name}» في السوق.`
-      );
+      setAddons(product.addons); // a new one keeps the number it was given
+      onSaved(product, `حُفظت بيانات «${row.name}» في السوق.`);
     } catch (error) {
-      onError((error as Error).message);
+      onError(failureText(error));
     } finally {
       setBusy(false);
     }

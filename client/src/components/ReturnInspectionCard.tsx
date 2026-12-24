@@ -18,7 +18,7 @@ import { askFirst } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi } from "@/lib/dashboard-api";
-import { dateTimeFormat as dateFormat } from "@/lib/locale";
+import { dateTimeFormat as dateFormat, num } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
@@ -42,8 +42,8 @@ type PendingReturn = {
 function piecesPhrase(count: number) {
   if (count === 1) return "قطعة واحدة";
   if (count === 2) return "قطعتان";
-  if (count >= 3 && count <= 10) return `${count} قطع`;
-  return `${count} قطعة`;
+  if (count >= 3 && count <= 10) return `${num(count)} قطع`;
+  return `${num(count)} قطعة`;
 }
 
 export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {

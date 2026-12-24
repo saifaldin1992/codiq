@@ -6,7 +6,7 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (11)
+## المسارات (10)
 
 - `GET /market/categories`
 - `GET /market/categories/:slug`
@@ -18,7 +18,6 @@
 - `PUT /merchant/stores/:storeSlug/market-catalog/categories/:categoryId`
 - `GET /merchant/stores/:storeSlug/market-catalog/products`
 - `PUT /merchant/stores/:storeSlug/market-catalog/products/:productId`
-- `PUT /merchant/stores/:storeSlug/market-catalog/products/:productId/addons`
 
 ## الجداول (25)
 

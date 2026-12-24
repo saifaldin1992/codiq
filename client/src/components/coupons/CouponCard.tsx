@@ -5,7 +5,7 @@
 import { Pencil, Power, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
-import { LOCALE } from "@/lib/locale";
+import { LOCALE, num } from "@/lib/locale";
 import { type Coupon, type CouponState, couponValueLabel, kindLabels, money } from "./shared";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -28,13 +28,15 @@ function CouponTerms({ coupon }: { coupon: Coupon }) {
         {coupon.minSubtotalIqd
           ? t("coupon.card.minSubtotal", { amount: money.format(coupon.minSubtotalIqd) })
           : ""}
-        {coupon.maxUsesTotal ? t("coupon.card.maxUsesTotal", { count: coupon.maxUsesTotal }) : ""}
+        {coupon.maxUsesTotal
+          ? t("coupon.card.maxUsesTotal", { count: num(coupon.maxUsesTotal) })
+          : ""}
         {coupon.maxUsesPerCustomer
-          ? t("coupon.card.maxUsesPerCustomer", { count: coupon.maxUsesPerCustomer })
+          ? t("coupon.card.maxUsesPerCustomer", { count: num(coupon.maxUsesPerCustomer) })
           : ""}
       </p>
       <p className="mt-1 text-xs text-codiq-text-muted">
-        {t("coupon.card.used", { count: coupon.redemptionCount })}
+        {t("coupon.card.used", { count: num(coupon.redemptionCount) })}
         {coupon.startsAt ? t("coupon.card.starts", { date: day(coupon.startsAt) }) : ""}
         {coupon.endsAt ? t("coupon.card.ends", { date: day(coupon.endsAt) }) : ""}
       </p>
@@ -71,7 +73,12 @@ export function CouponCard({
   const danger = "border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft";
   const success = "border-codiq-success-border text-codiq-success hover:bg-codiq-success-soft";
   return (
-    <Card as="article" look="sm" data-testid={`coupon-row-${coupon.code}`}>
+    <Card
+      as="article"
+      look="sm"
+      id={`coupon-${coupon.id}`}
+      data-testid={`coupon-row-${coupon.code}`}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

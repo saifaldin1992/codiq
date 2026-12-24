@@ -31,23 +31,31 @@ export function DevicesFailed({ till: { devicesError, loadDevices } }: { till: T
 }
 
 /** No device is paired with this store yet. */
-export function NoDevice({ slug }: { slug: string }) {
+export function NoDevice({ slug, isEmployee }: { slug: string; isEmployee: boolean }) {
   return (
     <div className="mx-auto max-w-[560px] p-6">
       <Card look="xl" className="text-center">
         <MonitorSmartphone className="mx-auto mb-4 h-10 w-10 text-codiq-accent" />
         <h2 className="mb-2 text-lg font-bold">لا يوجد جهاز كاشير مربوط بهذا المتجر</h2>
         <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
-          {t("till.pairFirst")} <strong>{t("till.pairWhere")}</strong> {t("till.pairThen")}
+          {isEmployee ? (
+            t("till.pairAsk")
+          ) : (
+            <>
+              {t("till.pairFirst")} <strong>{t("till.pairWhere")}</strong> {t("till.pairThen")}
+            </>
+          )}
         </p>
-        <Button asChild className="font-bold">
-          <Link
-            href={`/merchant/stores/${encodeURIComponent(slug)}/dashboard/settings/pos`}
-            data-testid="till-goto-settings"
-          >
-            فتح الإعدادات
-          </Link>
-        </Button>
+        {isEmployee ? null : (
+          <Button asChild className="font-bold">
+            <Link
+              href={`/merchant/stores/${encodeURIComponent(slug)}/dashboard/settings/pos`}
+              data-testid="till-goto-settings"
+            >
+              فتح الإعدادات
+            </Link>
+          </Button>
+        )}
       </Card>
     </div>
   );

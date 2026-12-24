@@ -3,6 +3,7 @@
  * follow it and said yes to offers. Once a week, by day; the server enforces both and the
  * three-a-week cap of each shopper, this screen only says so before he presses the button.
  */
+import "@/i18n/for-push-broadcast"; // first: its words
 import { useCallback, useEffect, useState } from "react";
 import { BellRing } from "lucide-react";
 import { t } from "@/i18n";
@@ -123,8 +124,8 @@ function Composer({
         data-testid="push-broadcast-body"
       />
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-codiq-text-muted" dir="ltr">
-          {body.length}/{MAX}
+        <span className="text-xs text-codiq-text-muted">
+          {t("count.of", { n: body.length, max: MAX })}
         </span>
         <Button
           type="button"

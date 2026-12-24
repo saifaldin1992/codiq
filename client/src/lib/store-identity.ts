@@ -64,10 +64,8 @@ export type IdentityStore = {
 
 export type IdentityFilter = "pending" | "unverified" | "verified";
 
-export async function fetchStoreIdentity(storeSlug: string) {
-  const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/identity`;
-  return (await dashboardApi<{ identity: StoreIdentity }>(url)).identity;
-}
+export const storeIdentityUrl = (storeSlug: string) =>
+  `/api/merchant/stores/${encodeURIComponent(storeSlug)}/identity`;
 
 export function sendIdentity(
   storeSlug: string,
@@ -77,7 +75,7 @@ export function sendIdentity(
   form.append("documentKind", input.documentKind);
   if (input.documentNumber.trim()) form.append("documentNumber", input.documentNumber.trim());
   form.append("image", input.image);
-  const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/identity`;
+  const url = storeIdentityUrl(storeSlug);
   return dashboardFetch<{ request: { id: string } }>(url, { method: "POST", body: form });
 }
 

@@ -2,10 +2,13 @@
  * The orders workspace — market. Split verbatim from OrderWorkspace.tsx (review batch 7, ت-٢);
  * OrderWorkspace.tsx re-exports what it always exported.
  */
-import { useState, useCallback, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type Scope, type OrderStatus, basePath, api, errorMessage, Notice } from "./shared";
 import { t } from "@/i18n";
+import { usePanelRead } from "@/hooks/usePanelRead";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { useMay } from "@/lib/may";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 
@@ -45,25 +48,24 @@ export function OrderMarketPanel({
   onChanged: () => void;
 }) {
   const base = `${basePath(scope)}/${orderId}`;
-  const [view, setView] = useState<MarketOrderView | null>(null);
+  const { view, setView, reload, unread } = usePanelRead<MarketOrderView>(`${base}/market`);
   const [code, setCode] = useState("");
+  const mayMove = useMay()("orders.update");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
-  const load = useCallback(async () => {
-    try {
-      setView(await api<MarketOrderView>(`${base}/market`));
-    } catch {
-      setView(null);
-    }
-  }, [base]);
+  const status = useRef(orderStatus);
   useEffect(() => {
-    void load();
-  }, [load, orderStatus]);
-  if (!view) return null;
+    if (status.current === orderStatus) return;
+    status.current = orderStatus;
+    void reload(); // what may be done to it follows its status
+  }, [reload, orderStatus]);
+  const title = t(viaMarket ? "orderPage.source.market" : "orderPage.stage");
+  if (!view) return <PanelNotRead of={title} why={unread} onRetry={reload} />;
   const pickup = fulfilment === "pickup";
   const stageOpen =
-    !pickup && (orderStatus === "preparation" || orderStatus === "out_for_delivery");
+    mayMove && !pickup && (orderStatus === "preparation" || orderStatus === "out_for_delivery");
   const handoverOpen =
+    mayMove &&
     view.handover &&
     !view.handover.used &&
     view.handover.attemptsLeft > 0 &&
@@ -100,7 +102,7 @@ export function OrderMarketPanel({
       onChanged();
     } catch (error) {
       setMessage({ kind: "error", text: errorMessage(error) });
-      await load();
+      await reload();
     } finally {
       setBusy(false);
     }
@@ -108,9 +110,7 @@ export function OrderMarketPanel({
   if (!stageOpen && !handoverOpen && !message && !view.cancelReason && !view.rating) return null;
   return (
     <Card as="section" look="lg soft" className="space-y-4" data-testid="order-market-panel">
-      <h3 className="text-base font-bold text-codiq-text">
-        {t(viaMarket ? "orderPage.source.market" : "orderPage.stage")}
-      </h3>
+      <h3 className="text-base font-bold text-codiq-text">{title}</h3>
       {stageOpen ? (
         <label className="block space-y-1.5 text-sm">
           <span className="font-semibold text-codiq-text-secondary">

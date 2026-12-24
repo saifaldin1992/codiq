@@ -2,7 +2,7 @@
  * codiq phase 20B-3 — hand-rolled CSV parser/serializer (D-25, decision §8.8).
  *
  * Deliberately a ~60-line RFC-4180 SUBSET with zero dependencies:
- * - fields separated by commas; records by LF, CR, or CRLF;
+ * - fields separated by commas, or the `separator` given; records by LF, CR, or CRLF;
  * - a field that STARTS with `"` is quoted: it may contain commas, newlines,
  *   and escaped quotes (`""`);
  * - a UTF-8 BOM at position 0 is stripped (Excel writes one);
@@ -14,7 +14,7 @@
  * can unit-test it directly.
  */
 
-export function parseCsv(text: string): string[][] {
+export function parseCsv(text: string, separator = ","): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -54,7 +54,7 @@ export function parseCsv(text: string): string[][] {
       index += 1;
       continue;
     }
-    if (char === ",") {
+    if (char === separator) {
       endField();
       index += 1;
       continue;

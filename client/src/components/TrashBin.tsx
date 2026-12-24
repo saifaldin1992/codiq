@@ -41,6 +41,7 @@ import {
   type TrashEntityType,
 } from "@/components/DeleteConfirmSheet";
 import { LOCALE } from "@/lib/locale";
+import { useMay } from "@/lib/may";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { IconTile } from "@/components/ui/icon-tile";
@@ -401,6 +402,7 @@ function TrashRowCard({
   const [categoryChoice, setCategoryChoice] = useState<string>("");
   const [liveCategories, setLiveCategories] = useState<LiveCategory[] | null>(null);
   const [settled, setSettled] = useState(false);
+  const mayRestore = useMay()("catalog.trash.restore");
   // NOT `purgeBlockedAt`: that is stamped only when the sweep reaches the row on
   // day 31, so relying on it would print «يُحذف نهائياً بعد ٣٠ يوماً» for the
   // whole retention window over a sold product the sheet just promised to keep.
@@ -538,7 +540,7 @@ function TrashRowCard({
             </p>
           )}
         </div>
-        {settled ? null : (
+        {settled || !mayRestore ? null : (
           <Button
             type="button"
             size="sm"

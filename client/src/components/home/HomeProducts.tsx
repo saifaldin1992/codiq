@@ -13,7 +13,7 @@ export function BestSellers({ view: { home, navigate, dashboard } }: { view: Hom
             <li key={row.productId ?? index} className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-2">
                 <span className="grid h-6 w-6 place-items-center rounded-full bg-codiq-neutral-soft text-[10px] font-black text-codiq-text-secondary">
-                  {index + 1}
+                  {number.format(index + 1)}
                 </span>
                 <span className="font-semibold text-codiq-text">{row.name}</span>
               </span>

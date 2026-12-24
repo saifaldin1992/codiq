@@ -221,7 +221,7 @@ try {
       select: { customRoleId: true },
     });
   assert.equal((await holder()).customRoleId, customRole.id);
-  await merchantPage.getByTestId("role-row-خدمة الزبائن").getByText("1 يحملونه").waitFor();
+  await merchantPage.getByTestId("role-row-خدمة الزبائن").getByText("١ يحملونه").waitFor();
   // Back to «موظف متجر» — the rest of this walk is about store_staff and its override.
   const takenBack = merchantPage.waitForResponse((r) => r.url().endsWith("/custom-role"));
   await roleMenu.selectOption("store_staff");

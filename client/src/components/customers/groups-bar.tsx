@@ -15,7 +15,10 @@ import {
   renameGroup,
   type CustomerGroup,
 } from "@/lib/customer-groups";
+import { num } from "@/lib/locale";
+import { useMay } from "@/lib/may";
 import { notifyDone } from "@/lib/notify";
+import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -27,18 +30,21 @@ const message = (error: unknown) =>
 /** The store's groups; `reload` after any change so the counts stay true. */
 export function useCustomerGroups(storeSlug?: string) {
   const [groups, setGroups] = useState<CustomerGroup[]>([]);
+  const [failure, setFailure] = useState<string | null>(null);
   const reload = useCallback(async () => {
     if (!storeSlug) return;
     try {
       setGroups(await fetchCustomerGroups(storeSlug));
-    } catch {
+      setFailure(null);
+    } catch (error) {
       setGroups([]); // a viewer without customers.view sees the directory's own error instead
+      setFailure(message(error));
     }
   }, [storeSlug]);
   useEffect(() => {
     void reload();
   }, [reload]);
-  return { groups, reload };
+  return { groups, reload, failure };
 }
 
 type BarProps = {
@@ -51,6 +57,8 @@ type BarProps = {
 
 export function GroupsBar({ storeSlug, groups, selected, onSelect, onChanged }: BarProps) {
   const [managing, setManaging] = useState(false);
+  const mayManage = useMay()("customers.manage");
+  if (!groups.length && !mayManage) return null;
   return (
     <div className="space-y-2">
       <div
@@ -66,18 +74,20 @@ export function GroupsBar({ storeSlug, groups, selected, onSelect, onChanged }: 
             data-testid="customer-group-chip"
             onClick={() => onSelect(selected === group.id ? "" : group.id)}
           >
-            {group.name} · {group.memberCount}
+            {group.name} · {num(group.memberCount)}
           </Chip>
         ))}
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          onClick={() => setManaging((open) => !open)}
-          className="h-8 px-3 text-xs font-bold text-codiq-accent"
-        >
-          {t("customers.groups.manage")}
-        </Button>
+        {mayManage ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => setManaging((open) => !open)}
+            className="h-8 px-3 text-xs font-bold text-codiq-accent"
+          >
+            {t("customers.groups.manage")}
+          </Button>
+        ) : null}
       </div>
       {managing ? (
         <GroupsManager
@@ -95,10 +105,14 @@ export function GroupsBar({ storeSlug, groups, selected, onSelect, onChanged }: 
 
 /** «مجاميع الزبائن» (ق-407): the same manager, on a page of its own. */
 export function CustomerGroupsScreen({ storeSlug }: { storeSlug: string }) {
-  const { groups, reload } = useCustomerGroups(storeSlug);
+  const { groups, reload, failure } = useCustomerGroups(storeSlug);
   return (
     <div className="max-w-[760px]" data-testid="customer-groups">
-      <GroupsManager storeSlug={storeSlug} groups={groups} onChanged={() => void reload()} />
+      {failure ? (
+        <NotRead why={failure} onRetry={() => void reload()} />
+      ) : (
+        <GroupsManager storeSlug={storeSlug} groups={groups} onChanged={() => void reload()} />
+      )}
     </div>
   );
 }
@@ -169,7 +183,7 @@ function GroupLine({ group, busy, onRename, onDelete }: LineProps) {
     <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="customer-group-line">
       {draft === null ? (
         <span className="min-w-28 font-bold text-codiq-text">
-          {group.name} · {group.memberCount}
+          {group.name} · {num(group.memberCount)}
         </span>
       ) : (
         <TextField

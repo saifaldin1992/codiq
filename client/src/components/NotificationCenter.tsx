@@ -9,7 +9,7 @@ import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
-import { dateTimeFormat as dateTime } from "@/lib/locale";
+import { dateTimeFormat as dateTime, num } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -390,7 +390,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                 </div>
                 <div className="flex items-center gap-2">
                   {row.attemptCount > 1 ? (
-                    <Badge tone="neutral" size="sm">محاولات: {row.attemptCount}</Badge>
+                    <Badge tone="neutral" size="sm">محاولات: {num(row.attemptCount)}</Badge>
                   ) : null}
                   <Badge data-testid="notif-status" className={status.className}>
                     {status.label}

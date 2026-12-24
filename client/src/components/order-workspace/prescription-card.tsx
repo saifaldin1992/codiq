@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { CheckCircle2, LoaderCircle, ShieldAlert, XCircle } from "lucide-react";
 import { t } from "@/i18n";
+import { useMay } from "@/lib/may";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,6 +19,7 @@ type Props = {
 };
 
 export function PrescriptionCard({ order, scope, onReviewed, onFailure }: Props) {
+  const mayDecide = useMay()("orders.update") && scope.kind === "merchant";
   const status = order.prescriptionStatus;
   if (!status) return null;
   const badge = prescriptionBadges[status];
@@ -30,7 +32,7 @@ export function PrescriptionCard({ order, scope, onReviewed, onFailure }: Props)
           <h3 className="text-base font-bold text-codiq-text">{t("orderPage.rx")}</h3>
           <Badge className={badge.className}>{badge.label}</Badge>
         </div>
-        {scope.kind === "merchant" && status === "pending_review" ? (
+        {mayDecide && status === "pending_review" ? (
           <Review url={url} onReviewed={onReviewed} onFailure={onFailure} />
         ) : null}
       </div>

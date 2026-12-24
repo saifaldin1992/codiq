@@ -3,9 +3,12 @@
  * the merchant says otherwise, never past the 15 days in which a sale can still be reversed
  * automatically. Read with `orders.view`, saved with `settings.manage` (modules/return-policy).
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { t } from "@/i18n";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { num } from "@/lib/locale";
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
@@ -16,14 +19,9 @@ type Policy = { windowDays: number; maxWindowDays: number };
 
 function useReturnWindow(storeSlug: string) {
   const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/settings/returns`;
-  const [policy, setPolicy] = useState<Policy | null>(null);
+  const { view: policy, setView: setPolicy, reload, unread } = usePanelRead<Policy>(url, "returns");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  useEffect(() => {
-    dashboardApi<{ returns: Policy }>(url)
-      .then((answer) => setPolicy(answer.returns))
-      .catch(() => setPolicy(null));
-  }, [url]);
   async function save(windowDays: number) {
     setBusy(true);
     setFailure(null);
@@ -41,17 +39,18 @@ function useReturnWindow(storeSlug: string) {
       setBusy(false);
     }
   }
-  return { policy, setPolicy, busy, failure, save };
+  return { policy, setPolicy, reload, unread, busy, failure, save };
 }
 
 export function ReturnWindowCard({ storeSlug }: { storeSlug: string }) {
-  const { policy, setPolicy, busy, failure, save } = useReturnWindow(storeSlug);
-  if (!policy) return null;
+  const { policy, setPolicy, reload, unread, busy, failure, save } = useReturnWindow(storeSlug);
+  if (!policy)
+    return <PanelNotRead of={t("returns.window.title")} why={unread} onRetry={reload} />;
   return (
     <Card as="section" look="sm" data-testid="return-window-card">
       <h2 className="text-sm font-bold text-codiq-text">{t("returns.window.title")}</h2>
       <p className="mb-3 text-xs leading-6 text-codiq-text-muted">
-        {t("returns.window.body", { max: policy.maxWindowDays })}
+        {t("returns.window.body", { max: num(policy.maxWindowDays) })}
       </p>
       <form
         className="flex flex-wrap items-end gap-3"

@@ -13,6 +13,7 @@ import { DeletionFlow, refusal, type Said, SaidLine, useDeletion } from "@/compo
 import { type Category, api, Input } from "./shared";
 import { SelectField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
+import { num } from "@/lib/locale";
 
 // ---------- Nested category tree helpers (approved 2026-08-26) ----------
 const CATEGORY_MAX_DEPTH = 3;
@@ -28,21 +29,6 @@ function categoryChildrenMap(categories: Category[]) {
     children.set(parentId, [...(children.get(parentId) ?? []), category]);
   }
   return children;
-}
-
-function categoryDepth(categories: Category[], categoryId: string) {
-  const byId = new Map(categories.map((category) => [category.id, category]));
-  let depth = 1;
-  let current = byId.get(categoryId);
-  while (
-    current?.parentCategoryId &&
-    byId.has(current.parentCategoryId) &&
-    depth <= CATEGORY_MAX_DEPTH
-  ) {
-    depth += 1;
-    current = byId.get(current.parentCategoryId);
-  }
-  return depth;
 }
 
 function categoryDescendantIds(categories: Category[], categoryId: string) {
@@ -144,7 +130,7 @@ function CategoryTreeRow({
         )}
         {category.name}
         <span className="text-xs font-normal text-codiq-text-muted">
-          {category._count?.products ?? 0} منتج{childCount ? ` · ${childCount} فرع` : ""}
+          {num(category._count?.products ?? 0)} منتج{childCount ? ` · ${num(childCount)} فرع` : ""}
         </span>
       </span>
       <Button

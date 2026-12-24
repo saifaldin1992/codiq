@@ -3,10 +3,12 @@
  * and the governorates each covers. Orders keep the courier's name as text, so removing one
  * never rewrites a parcel he already carried (modules/store-couriers).
  */
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { GOVERNORATES } from "@shared/geo/governorates";
 import { notifyDone } from "@/lib/notify";
@@ -22,18 +24,8 @@ const governorateName = (key: string) => GOVERNORATES.find((row) => row.key === 
 
 function useCouriers(storeSlug: string) {
   const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/settings/couriers`;
-  const [couriers, setCouriers] = useState<Courier[] | null>(null);
+  const { view: couriers, reload, unread } = usePanelRead<Courier[]>(url, "couriers");
   const [failure, setFailure] = useState<string | null>(null);
-  const reload = useCallback(
-    () =>
-      dashboardApi<{ couriers: Courier[] }>(url)
-        .then((answer) => setCouriers(answer.couriers))
-        .catch(() => setCouriers(null)),
-    [url]
-  );
-  useEffect(() => {
-    void reload();
-  }, [reload]);
   const act = async (target: string, init: RequestInit, done: string) => {
     setFailure(null);
     try {
@@ -64,13 +56,14 @@ function useCouriers(storeSlug: string) {
     if (await askFirst("courier", name))
       await act(`${url}/${id}`, { method: "DELETE" }, t("couriers.removed"));
   };
-  return { couriers, failure, save, remove };
+  return { couriers, reload, unread, failure, save, remove };
 }
 
 export function StoreCouriersCard({ storeSlug }: { storeSlug: string }) {
-  const { couriers, failure, save, remove } = useCouriers(storeSlug);
+  const { couriers, reload, unread, failure, save, remove } = useCouriers(storeSlug);
   const [draft, setDraft] = useState<Draft>(EMPTY);
-  if (!couriers) return null;
+  if (!couriers)
+    return <PanelNotRead of={t("couriers.title")} why={unread} onRetry={reload} />;
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (await save(draft)) setDraft(EMPTY);

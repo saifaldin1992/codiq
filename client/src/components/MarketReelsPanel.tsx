@@ -21,6 +21,7 @@ import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
+import { num } from "@/lib/locale";
 
 type Reel = {
   id: string;
@@ -77,7 +78,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
       "products"
     )
       .then(setProducts)
-      .catch(() => undefined);
+      .catch((error: Error) => setFailure(error.message));
   }, [load, slug]);
 
   async function upload(event: React.FormEvent<HTMLFormElement>) {
@@ -211,7 +212,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
                     {reel.status === "approved" ? (
                       <span className="text-xs text-codiq-text-muted">
                         {" "}
-                        · {reel.viewCount} مشاهدة · {reel.likeCount} إعجاب
+                        · {num(reel.viewCount)} مشاهدة · {num(reel.likeCount)} إعجاب
                       </span>
                     ) : null}
                   </span>

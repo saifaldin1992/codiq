@@ -38,7 +38,7 @@ try {
   await page.getByText("إشعار واحد في الأسبوع", { exact: false }).waitFor();
   assert.equal(
     (await page.getByTestId("push-broadcast-audience").textContent())?.trim(),
-    "يصل إلى 0 متابع"
+    "يصل إلى ٠ متابع"
   );
   await page.getByText("لم ترسل إشعاراً بعد.").waitFor();
   summary.found = true;

@@ -3,8 +3,10 @@
  * home page counts it as late: 3 in Baghdad and 5 elsewhere unless the merchant says otherwise.
  * Read with `orders.view`, saved with `settings.manage` (modules/merchant-indicators).
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { t } from "@/i18n";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
@@ -21,14 +23,9 @@ const FIELDS: Array<{ key: keyof Days; label: "lateDays.baghdad" | "lateDays.oth
 
 function useLateDays(storeSlug: string) {
   const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/settings/late-orders`;
-  const [days, setDays] = useState<Days | null>(null);
+  const { view: days, setView: setDays, reload, unread } = usePanelRead<Days>(url, "lateOrders");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  useEffect(() => {
-    dashboardApi<{ lateOrders: Days }>(url)
-      .then((answer) => setDays(answer.lateOrders))
-      .catch(() => setDays(null));
-  }, [url]);
   async function save(current: Days) {
     setBusy(true);
     setFailure(null);
@@ -46,12 +43,12 @@ function useLateDays(storeSlug: string) {
       setBusy(false);
     }
   }
-  return { days, setDays, busy, failure, save };
+  return { days, setDays, reload, unread, busy, failure, save };
 }
 
 export function LateDaysCard({ storeSlug }: { storeSlug: string }) {
-  const { days, setDays, busy, failure, save } = useLateDays(storeSlug);
-  if (!days) return null;
+  const { days, setDays, reload, unread, busy, failure, save } = useLateDays(storeSlug);
+  if (!days) return <PanelNotRead of={t("lateDays.title")} why={unread} onRetry={reload} />;
   return (
     <Card as="section" look="xl" data-testid="late-days-card" className="mt-6">
       <h2 className="mb-1 text-xl font-bold text-codiq-text">{t("lateDays.title")}</h2>

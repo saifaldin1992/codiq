@@ -16,6 +16,7 @@ import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { optional } from "@/lib/net";
+import { t } from "@/i18n";
 
 type Entitlement = { feature: string; label: string; limit: number; used: number };
 type View = {
@@ -177,9 +178,8 @@ export function SubscriptionPanel() {
                       <span className="font-semibold text-codiq-text">{entitlement.label}</span>
                       <span
                         className={`font-bold ${nearLimit ? "text-codiq-danger" : "text-codiq-text-secondary"}`}
-                        dir="ltr"
                       >
-                        {entitlement.used} / {entitlement.limit}
+                        {t("count.of", { n: entitlement.used, max: entitlement.limit })}
                       </span>
                     </div>
                     <div className="h-2.5 overflow-hidden rounded-full bg-codiq-neutral-soft">

@@ -3,9 +3,9 @@
  * from the range of equal length just before it. The server decides what each figure counts
  * (modules/merchant-indicators); this only shows it and the direction it moved.
  */
-import { useEffect, useState } from "react";
 import { t } from "@/i18n";
-import { dashboardApi } from "@/lib/dashboard-api";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { numberFormat as number } from "@/lib/locale";
 
 type Indicators = {
@@ -79,15 +79,13 @@ const TILES: Array<{ name: Key; label: Parameters<typeof t>[0] }> = [
 ];
 
 export function PeriodIndicators({ storeSlug, query }: { storeSlug: string; query: string }) {
-  const [answer, setAnswer] = useState<Answer["indicators"] | null>(null);
-  useEffect(() => {
-    const store = encodeURIComponent(storeSlug);
-    dashboardApi<Answer>(`/api/merchant/stores/${store}/dashboard/indicators?${query}`)
-      .then((data) => setAnswer(data.indicators))
-      .catch(() => setAnswer(null));
-  }, [storeSlug, query]);
-  if (!answer) return null;
-  const { current, previous } = answer;
+  const read = usePanelRead<Answer["indicators"]>(
+    `/api/merchant/stores/${encodeURIComponent(storeSlug)}/dashboard/indicators?${query}`,
+    "indicators"
+  );
+  if (!read.view)
+    return <PanelNotRead of={t("home.kpi.title")} why={read.unread} onRetry={read.reload} />;
+  const { current, previous } = read.view;
   const hint = (name: Key) =>
     name === "realisedIqd"
       ? t("home.kpi.realisedHint", { count: number.format(current.realisedOrders) })

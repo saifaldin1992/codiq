@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 
 
 const PICK =
-  "flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-sm " +
+  "flex w-full flex-wrap items-center justify-between gap-x-3 px-3 py-2 text-start text-sm " +
   "hover:bg-codiq-canvas";
 
 function choices(product: Product): Variant[] {
@@ -34,7 +34,7 @@ export function LinePicker({
   testIdPrefix?: string;
 }) {
   const [needle, setNeedle] = useState("");
-  const { found, forbidden } = useProductSearch(storeSlug, needle);
+  const { found, forbidden, why } = useProductSearch(storeSlug, needle);
   if (forbidden) return <p className="text-sm text-codiq-danger">{t("manualOrder.noCatalog")}</p>;
   return (
     <div className="space-y-2">
@@ -44,6 +44,7 @@ export function LinePicker({
         placeholder={t("manualOrder.search")}
         onChange={(event) => setNeedle(event.target.value)}
       />
+      <Notice tone="danger">{why}</Notice>
       {found.length ? (
         <ul className="divide-y divide-codiq-border rounded-xl border border-codiq-border">
           {found.flatMap((product) =>
@@ -58,7 +59,7 @@ export function LinePicker({
                   }}
                   className={PICK}
                 >
-                  <span className="truncate font-semibold text-codiq-text">
+                  <span className="font-semibold text-codiq-text">
                     {product.name}
                     {variant.isDefault ? "" : ` — ${variant.name}`}
                   </span>
@@ -125,7 +126,7 @@ function LineRow({
       className="grid gap-2 py-3 sm:grid-cols-[1fr_auto_auto_auto]"
     >
       <div className="min-w-0">
-        <p className="truncate text-sm font-bold text-codiq-text">
+        <p className="text-sm font-bold text-codiq-text">
           {line.productName}
           {line.variantName ? ` — ${line.variantName}` : ""}
         </p>

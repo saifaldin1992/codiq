@@ -1,6 +1,6 @@
 /**
  * One customer in the store's directory — moved out of CustomersDirectory for ل-10, where the
- * merchant chooses which of its optional parts show (the name and the access control always do).
+ * merchant chooses which of its optional parts show (the name always does).
  */
 import { UserRound } from "lucide-react";
 import { CustomerAccess } from "@/components/customers/access-control";
@@ -9,8 +9,9 @@ import { PurchaseChips } from "@/components/customers/purchase-chips";
 import { RowGroups } from "@/components/customers/row-groups";
 import type { CustomerGroup, GroupTag } from "@/lib/customer-groups";
 import type { ListPrefs } from "@/lib/list-prefs";
-import { dayFormat } from "@/lib/locale";
+import { dayFormat, num } from "@/lib/locale";
 import { t } from "@/i18n";
+import { useMay } from "@/lib/may";
 import { BirthdayChip } from "@/components/customers/birthday-chip";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
@@ -130,7 +131,9 @@ function CustomerChips({
     <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
       {view.shows("activity") ? <ActivityBadge activity={customer.activity} /> : null}
       {view.shows("orders") ? (
-        <Badge tone="neutral">{t("list.customer.orders", { count: customer.ordersCount })}</Badge>
+        <Badge tone="neutral">
+          {t("list.customer.orders", { count: num(customer.ordersCount) })}
+        </Badge>
       ) : null}
       {view.shows("purchases") ? <PurchaseChips {...customer} /> : null}
       {customer.birthDate ? <BirthdayChip birthDate={customer.birthDate} /> : null}
@@ -141,12 +144,14 @@ function CustomerChips({
           })}
         </Badge>
       ) : null}
-      <CustomerAccess
-        storeSlug={storeSlug}
-        customer={customer}
-        onChanged={(isActive) => patch({ isActive })}
-        onError={onError}
-      />
+      {useMay()("settings.manage") ? (
+        <CustomerAccess
+          storeSlug={storeSlug}
+          customer={customer}
+          onChanged={(isActive) => patch({ isActive })}
+          onError={onError}
+        />
+      ) : null}
     </div>
   );
 }

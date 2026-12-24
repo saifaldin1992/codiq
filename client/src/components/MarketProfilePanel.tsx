@@ -30,6 +30,8 @@ import { WEEKDAYS } from "@/market/market-types";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { num } from "@/lib/locale";
+import { t } from "@/i18n";
 
 type Geography = {
   governorates: { key: string; name: string; districts: { id: number; name: string }[] }[];
@@ -81,7 +83,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
       .catch((error: Error) => setFailure(error.message));
     call<Geography>("/api/market/geo")
       .then(setGeo)
-      .catch(() => undefined);
+      .catch((error: Error) => setFailure(error.message));
   }, [base, accept]);
 
   const run = async (label: string, work: () => Promise<Profile>, done: string) => {
@@ -440,7 +442,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
             label="وقت الاستجابة"
             value={
               data.reputation.medianResponseMinutes !== null
-                ? `${data.reputation.medianResponseMinutes} دقيقة`
+                ? `${num(data.reputation.medianResponseMinutes)} دقيقة`
                 : "—"
             }
           />
@@ -448,7 +450,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
             label="نسبة الإلغاء"
             value={
               data.reputation.cancelRate !== null
-                ? `${Math.round(data.reputation.cancelRate * 100)}%`
+                ? t("count.percent", { n: Math.round(data.reputation.cancelRate * 100) })
                 : "—"
             }
           />

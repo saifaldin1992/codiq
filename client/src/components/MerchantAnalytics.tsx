@@ -7,6 +7,7 @@
  * coupons-usage tab whose counts follow the status-filtered consuming
  * definition of coupon.service.ts.
  */
+import "@/i18n/for-analytics"; // first: its words
 import {
   BarChart3,
   ClipboardList,
@@ -18,14 +19,15 @@ import {
   UsersRound,
   Wallet,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ProfitCard } from "@/components/ProfitCard";
-import { summaryTiles, type CustomersSummary } from "@/components/customers/activity";
-import { CouponUsageReport, type CouponUsageAnswer } from "@/components/coupons/usage-report";
+import { SeriesChart } from "@/components/analytics/series-chart";
+import type { FunnelRow, Interval } from "@/components/analytics/types";
+import { useReport } from "@/components/analytics/use-report";
+import { summaryTiles } from "@/components/customers/activity";
+import { CouponUsageReport } from "@/components/coupons/usage-report";
 import { orderStatusWord } from "@/i18n/ar-order-status";
-import { dashboardApi } from "@/lib/dashboard-api";
-import { iqd, LOCALE, numberFormat as number } from "@/lib/locale";
+import { iqd, numberFormat as number } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -34,149 +36,12 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 
-type Summary = {
-  period: { from: string; to: string };
-  revenue: {
-    revenueIqd: number;
-    subtotalIqd: number;
-    deliveryFeeIqd: number;
-    commissionIqd: number;
-    completedOrders: number;
-    reversedOrders: number;
-  };
-  ordersCount: number;
-  averageOrderValueIqd: number;
-  newCustomers: number;
-  // ق-135: isolated from `revenue` by design — that block is platform-carried
-  // money, this one is cash already in the drawer. Optional so an older server
-  // (production trails main behind the release branch) renders without it.
-  pos?: {
-    completedSales: number;
-    returnedSales: number;
-    takingsIqd: number;
-    countsTowardPlanQuota: boolean;
-  };
-};
-type SeriesBucket = { bucketStart: string; ordersCount: number; totalIqd: number };
-type TopProduct = {
-  productId: string | null;
-  variantId: string | null;
-  productName: string;
-  variantName: string | null;
-  sku: string | null;
-  units: number;
-  revenueIqd: number;
-};
-type FunnelRow = { status: string; count: number };
-
-type Interval = "day" | "week" | "month";
-type TopSort = "revenue" | "units";
-
 const RANGE_PRESETS = [
   { days: 7, label: "٧ أيام" },
   { days: 30, label: "٣٠ يوماً" },
   { days: 90, label: "٩٠ يوماً" },
 ] as const;
 const INTERVAL_LABELS: Record<Interval, string> = { day: "يومي", week: "أسبوعي", month: "شهري" };
-
-const api = <T,>(url: string, init?: RequestInit) =>
-  dashboardApi<T>(url, init);
-
-function bucketLabel(iso: string, interval: Interval): string {
-  const date = new Date(iso);
-  if (interval === "month")
-    return date.toLocaleDateString(LOCALE, { month: "short", year: "2-digit" });
-  return date.toLocaleDateString(LOCALE, { day: "numeric", month: "numeric" });
-}
-
-/** Hand-rolled SVG bars (revenue) + polyline (orders) — decision §8.13. */
-function SalesSeriesChart({ series, interval }: { series: SeriesBucket[]; interval: Interval }) {
-  const width = 720;
-  const height = 240;
-  const padX = 14;
-  const padTop = 18;
-  const padBottom = 34;
-  const chartHeight = height - padTop - padBottom;
-  const maxTotal = Math.max(...series.map((bucket) => bucket.totalIqd), 1);
-  const maxOrders = Math.max(...series.map((bucket) => bucket.ordersCount), 1);
-  const slot = (width - padX * 2) / Math.max(series.length, 1);
-  const barWidth = Math.min(Math.max(slot * 0.55, 6), 46);
-  const x = (index: number) => padX + slot * index + slot / 2;
-  const points = series
-    .map(
-      (bucket, index) =>
-        `${x(index)},${padTop + chartHeight - (bucket.ordersCount / maxOrders) * chartHeight}`
-    )
-    .join(" ");
-  if (!series.length)
-    return (
-      <p className="rounded-2xl bg-codiq-surface-sunken px-4 py-6 text-center text-sm text-codiq-text-muted">
-        لا مبيعات ضمن المدة المحددة بعد.
-      </p>
-    );
-  return (
-    <div dir="ltr" className="overflow-x-auto">
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label="الطلبات الواردة"
-        className="min-w-[520px] w-full"
-      >
-        {[0.25, 0.5, 0.75, 1].map((fraction) => (
-          <line
-            key={fraction}
-            x1={padX}
-            x2={width - padX}
-            y1={padTop + chartHeight - chartHeight * fraction}
-            y2={padTop + chartHeight - chartHeight * fraction}
-            stroke="var(--codiq-border)"
-            strokeWidth={1}
-          />
-        ))}
-        {series.map((bucket, index) => {
-          const barHeight = (bucket.totalIqd / maxTotal) * chartHeight;
-          return (
-            <g key={bucket.bucketStart} fill="var(--codiq-text-muted)">
-              <rect
-                x={x(index) - barWidth / 2}
-                y={padTop + chartHeight - barHeight}
-                width={barWidth}
-                height={Math.max(barHeight, bucket.totalIqd > 0 ? 3 : 0)}
-                rx={5}
-                fill="var(--codiq-accent)"
-                opacity={0.85}
-              >
-                <title>{`${bucketLabel(bucket.bucketStart, interval)} — ${iqd(bucket.totalIqd)} · ${number.format(bucket.ordersCount)} طلب`}</title>
-              </rect>
-              <text x={x(index)} y={height - 12} textAnchor="middle" fontSize={11}>
-                {bucketLabel(bucket.bucketStart, interval)}
-              </text>
-            </g>
-          );
-        })}
-        <polyline
-          points={points}
-          fill="none"
-          stroke="var(--codiq-highlight)"
-          strokeWidth={2.5}
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-        {series.map((bucket, index) => (
-          <circle
-            key={`o-${bucket.bucketStart}`}
-            cx={x(index)}
-            cy={padTop + chartHeight - (bucket.ordersCount / maxOrders) * chartHeight}
-            r={3.5}
-            fill="var(--codiq-highlight)"
-          >
-            <title>{`${number.format(bucket.ordersCount)} طلب`}</title>
-          </circle>
-        ))}
-      </svg>
-    </div>
-  );
-}
 
 function FunnelBars({ funnel }: { funnel: FunnelRow[] }) {
   const max = Math.max(...funnel.map((row) => row.count), 1);
@@ -240,62 +105,11 @@ export function MerchantAnalytics({
   storeSlug?: string;
   showCoupons?: boolean;
 }) {
-  const [days, setDays] = useState<number>(30);
-  const [interval, setIntervalValue] = useState<Interval>("day");
-  const [topSort, setTopSort] = useState<TopSort>("revenue");
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [series, setSeries] = useState<SeriesBucket[] | null>(null);
-  const [top, setTop] = useState<TopProduct[] | null>(null);
-  const [funnel, setFunnel] = useState<FunnelRow[] | null>(null);
-  const [customers, setCustomers] = useState<CustomersSummary | null>(null);
-  const [coupons, setCoupons] = useState<CouponUsageAnswer | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const base = storeSlug
-    ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/marketing/analytics`
-    : null;
-  const range = useMemo(() => {
-    const to = new Date();
-    const from = new Date(to.valueOf() - days * 24 * 60 * 60 * 1000);
-    return `from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`;
-  }, [days]);
-
-  const load = useCallback(async () => {
-    if (!base) return;
-    setLoading(true);
-    try {
-      const [summaryResult, seriesResult, topResult, funnelResult, customersResult, couponsResult] =
-        await Promise.all([
-          api<{ summary: Summary }>(`${base}/summary?${range}`),
-          api<{ series: SeriesBucket[] }>(`${base}/sales-series?${range}&interval=${interval}`),
-          api<{ products: TopProduct[] }>(`${base}/top-products?${range}&by=${topSort}`),
-          api<{ funnel: FunnelRow[] }>(`${base}/status-funnel?${range}`),
-          api<{ customers: CustomersSummary }>(`${base}/customers`),
-          showCoupons ? api<CouponUsageAnswer>(`${base}/coupons`) : Promise.resolve(null),
-        ]);
-      setSummary(summaryResult.summary);
-      setSeries(seriesResult.series);
-      setTop(topResult.products);
-      setFunnel(funnelResult.funnel);
-      setCustomers(customersResult.customers);
-      setCoupons(couponsResult);
-      setFailure(null);
-    } catch (error) {
-      setFailure(
-        (error as Error & { code?: string }).code === "STAFF_PERMISSION_DENIED"
-          ? "لا تملك صلاحية عرض الطلبات، والتقارير تحتاجها."
-          : error instanceof Error
-            ? error.message
-            : "تعذر تحميل التقارير."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [base, range, interval, topSort, showCoupons]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const { report, days, interval, topSort, range, failure, loading, ...view } = useReport(
+    storeSlug,
+    showCoupons
+  );
+  const summary = report?.summary;
 
   if (!storeSlug) {
     return (
@@ -315,7 +129,7 @@ export function MerchantAnalytics({
               <Chip on={days === preset.days}
                 key={preset.days}
                 data-testid={`analytics-range-${preset.days}`}
-                onClick={() => setDays(preset.days)}
+                onClick={() => view.setDays(preset.days)}
               >
                 {preset.label}
               </Chip>
@@ -325,7 +139,8 @@ export function MerchantAnalytics({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => void load()}
+            data-testid="analytics-refresh"
+            onClick={view.refresh}
           >
             <RefreshCw className="ml-1 h-3.5 w-3.5" />
             تحديث
@@ -334,7 +149,7 @@ export function MerchantAnalytics({
       </div>
 
       <Notice tone="danger">{failure}</Notice>
-      {loading && !summary ? (
+      {loading && !report ? (
         <LoadingSkeleton label="جارٍ تجميع أرقام المتجر…" boxed />
       ) : null}
 
@@ -393,14 +208,14 @@ export function MerchantAnalytics({
               <Chip on={interval === key}
                 key={key}
                 data-testid={`analytics-interval-${key}`}
-                onClick={() => setIntervalValue(key)}
+                onClick={() => view.setInterval(key)}
               >
                 {INTERVAL_LABELS[key]}
               </Chip>
             ))}
           </div>
         </div>
-        {series ? <SalesSeriesChart series={series} interval={interval} /> : null}
+        {report ? <SeriesChart series={report.series} interval={report.interval} /> : null}
       </Card>
 
       <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
@@ -413,31 +228,30 @@ export function MerchantAnalytics({
             <div className="flex flex-wrap gap-1.5">
               <Chip on={topSort === "revenue"}
                 data-testid="analytics-top-revenue"
-                onClick={() => setTopSort("revenue")}
+                onClick={() => view.setTopSort("revenue")}
               >
                 بالإيراد
               </Chip>
               <Chip on={topSort === "units"}
                 data-testid="analytics-top-units"
-                onClick={() => setTopSort("units")}
+                onClick={() => view.setTopSort("units")}
               >
                 بالوحدات
               </Chip>
             </div>
           </div>
-          {top && top.length ? (
+          {report?.top.length ? (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[380px] text-right text-sm">
+              <table className="w-full text-right text-sm">
                 <thead>
                   <tr className="text-[11px] font-bold text-codiq-text-muted">
                     <th className="pb-2 pl-3">المنتج</th>
-                    <th className="pb-2 pl-3">الرمز</th>
                     <th className="pb-2 pl-3">الوحدات</th>
                     <th className="pb-2">الإيراد</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {top.map((product) => (
+                  {report.top.map((product) => (
                     <tr
                       key={`${product.productId}-${product.variantId}`}
                       className="border-t border-codiq-neutral-soft"
@@ -449,14 +263,16 @@ export function MerchantAnalytics({
                             {product.variantName}
                           </Badge>
                         ) : null}
-                      </td>
-                      <td className="py-2.5 pl-3 text-xs text-codiq-text-muted" dir="ltr">
-                        {product.sku ?? "—"}
+                        {product.sku ? (
+                          <bdi className="block text-xs font-normal text-codiq-text-muted">
+                            {product.sku}
+                          </bdi>
+                        ) : null}
                       </td>
                       <td className="py-2.5 pl-3 font-bold text-codiq-text">
                         {number.format(product.units)}
                       </td>
-                      <td className="py-2.5 font-bold text-codiq-text">
+                      <td className="whitespace-nowrap py-2.5 font-bold text-codiq-text">
                         {iqd(product.revenueIqd)}
                       </td>
                     </tr>
@@ -464,21 +280,21 @@ export function MerchantAnalytics({
                 </tbody>
               </table>
             </div>
-          ) : (
+          ) : report ? (
             <p className="rounded-2xl bg-codiq-surface-sunken px-4 py-6 text-center text-sm text-codiq-text-muted">
               لا مبيعات منتجات ضمن المدة بعد.
             </p>
-          )}
+          ) : null}
         </Card>
 
         <Card look="xl">
           <h2 className="mb-4 font-bold text-codiq-text">أين وصلت الطلبات (ضمن المدة)</h2>
-          {funnel ? (
-            <FunnelBars funnel={funnel.filter((row) => orderStatusWord[row.status])} />
+          {report ? (
+            <FunnelBars funnel={report.funnel.filter((row) => orderStatusWord[row.status])} />
           ) : null}
-          {customers ? (
+          {report ? (
             <div className="mt-5 grid grid-cols-2 gap-2 border-t border-codiq-neutral-soft pt-4 sm:grid-cols-3">
-              {summaryTiles(customers).map((entry) => (
+              {summaryTiles(report.customers).map((entry) => (
                 <div
                   key={entry.label}
                   className="rounded-xl bg-codiq-surface-sunken px-3 py-2.5 text-center"
@@ -497,9 +313,7 @@ export function MerchantAnalytics({
         </Card>
       </div>
 
-      {showCoupons ? (
-        <CouponUsageReport usage={coupons} />
-      ) : null}
+      {report?.coupons ? <CouponUsageReport usage={report.coupons} /> : null}
     </div>
   );
 }

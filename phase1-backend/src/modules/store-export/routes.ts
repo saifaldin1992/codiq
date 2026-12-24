@@ -4,7 +4,7 @@
  * no combination of permissions stands in for owning the store. Two copies a day: each one reads
  * the whole store. A copy that was not made is not one of them.
  */
-import type { Express, Request } from "express";
+import type { Express, Request, Response } from "express";
 import { HttpError } from "../../auth/auth.errors.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { isOwnerInPerson } from "../../auth/api-key-actor.js";
@@ -12,6 +12,7 @@ import { assertCapabilityAvailable } from "../../services/availability.service.j
 import { largeUpload, sendFile, uploadedRoute } from "../../http/large-uploads.js";
 import { copyTurn, fullStoreExport } from "../../services/export/full-export.js";
 import { RESTORE_UPLOAD_BYTES, restoreStoreCopy } from "../../services/export/restore.js";
+import { writeProductsFile, writeReadyFile } from "../../services/product-sheet/files.js";
 import { withWorkFile } from "../../services/work/files.js";
 import {
   clearStorefrontRateLimit,
@@ -57,7 +58,42 @@ async function oneOfToday<Made>(storeId: string, make: () => Promise<Made>): Pro
   }
 }
 
+/** ق-495: a workbook, written to a file of its own and sent at the visitor's pace. */
+const sendWorkbook = (response: Response, name: string, write: (path: string) => Promise<void>) =>
+  withWorkFile(async (path) => {
+    await write(path);
+    response.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+    response.setHeader("Cache-Control", "private, no-store");
+    response.setHeader("Content-Disposition", `attachment; filename="${name}.xlsx"`);
+    await sendFile(response, path);
+  });
+
+function registerProductFiles(app: Express) {
+  app.get(
+    "/merchant/stores/:storeSlug/export/products.xlsx",
+    asyncRoute(async (request, response) => {
+      const { store } = await requireStoreActor(request, "catalog.products.view");
+      await assertCapabilityAvailable("data.csv", store);
+      await sendWorkbook(response, `products-${store.slug}`, (path) =>
+        writeProductsFile(store.id, path)
+      );
+    })
+  );
+  app.get(
+    "/merchant/stores/:storeSlug/export/products-ready.xlsx",
+    asyncRoute(async (request, response) => {
+      const { store } = await requireStoreActor(request, "catalog.products.create");
+      await assertCapabilityAvailable("data.csv", store);
+      await sendWorkbook(response, "products-ready", writeReadyFile);
+    })
+  );
+}
+
 export function registerStoreExportRoutes(app: Express) {
+  registerProductFiles(app);
   app.get(
     "/merchant/stores/:storeSlug/export/full.zip",
     asyncRoute(async (request, response) => {

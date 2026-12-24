@@ -13,6 +13,7 @@ import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { SelectField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
+import { num } from "@/lib/locale";
 
 type Member = { kind: string; id: string; name: string };
 type Line = { id: string; with: Member & { left: boolean }; unread: number };
@@ -35,7 +36,7 @@ function teamUrl(route: TeamRoute): string {
 const badge = (count: number) =>
   count ? (
     <span className="rounded-full bg-codiq-accent px-1.5 text-[10px] text-codiq-on-fill">
-      {count}
+      {num(count)}
     </span>
   ) : null;
 const row = (active: boolean) =>

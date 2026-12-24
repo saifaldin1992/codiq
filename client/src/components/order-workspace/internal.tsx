@@ -3,7 +3,7 @@
  * OrderWorkspace.tsx re-exports what it always exported.
  */
 import { useState, useCallback, useEffect } from "react";
-import { MessageSquareText, Tag, X, LoaderCircle } from "lucide-react";
+import { MessageSquareText, Tag, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -14,16 +14,15 @@ import {
   api,
   errorMessage,
   ORDER_TAGS_MAX_COUNT,
-  ORDER_TAG_MAX_LENGTH,
   labelForActor,
   formatDate,
-  ORDER_NOTE_MAX_LENGTH,
 } from "./shared";
 import { addCreated, appendPage } from "@/lib/oldest-first-list";
-import { LOCALE } from "@/lib/locale";
+import { LOCALE, num } from "@/lib/locale";
+import { useMay } from "@/lib/may";
+import { NewNote, NewTag } from "./internal-forms";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
-import { TextAreaField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 
 /**
@@ -54,6 +53,7 @@ export function OrderInternalPanel({
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const mayWrite = useMay()("orders.update");
   const base = `${basePath(scope)}/${orderId}`;
 
   const load = useCallback(
@@ -142,7 +142,7 @@ export function OrderInternalPanel({
       return;
     }
     if (tags.length >= ORDER_TAGS_MAX_COUNT) {
-      setFailure(`الحد الأقصى ${ORDER_TAGS_MAX_COUNT} وسوم لكل طلب.`);
+      setFailure(`الحد الأقصى ${num(ORDER_TAGS_MAX_COUNT)} وسوم لكل طلب.`);
       return;
     }
     setDraftTag("");
@@ -169,58 +169,40 @@ export function OrderInternalPanel({
         <div className="flex items-center gap-2">
           <Tag className="h-3.5 w-3.5 text-codiq-text-secondary" />
           <p className="text-xs font-bold text-codiq-text-secondary">
-            الوسوم ({tags.length}/{ORDER_TAGS_MAX_COUNT})
+            الوسوم ({num(tags.length)} من {num(ORDER_TAGS_MAX_COUNT)})
           </p>
         </div>
         <div className="mt-2.5 flex flex-wrap gap-1.5" data-testid="order-tag-chips">
           {tags.map((tag) => (
             <Badge key={tag} tone="neutral">
               {tag}
-              <Button
-                variant="text"
-                type="button"
-                disabled={busy}
-                aria-label={`إزالة الوسم ${tag}`}
-                data-testid={`order-tag-remove-${tag}`}
-                onClick={() => void saveTags(tags.filter((entry) => entry !== tag))}
-                className="text-codiq-text-muted"
-              >
-                <X className="h-3 w-3" />
-              </Button>
+              {mayWrite ? (
+                <Button
+                  variant="text"
+                  type="button"
+                  disabled={busy}
+                  aria-label={`إزالة الوسم ${tag}`}
+                  data-testid={`order-tag-remove-${tag}`}
+                  onClick={() => void saveTags(tags.filter((entry) => entry !== tag))}
+                  className="text-codiq-text-muted"
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              ) : null}
             </Badge>
           ))}
           {!tags.length ? (
             <span className="text-[11px] text-codiq-text-muted">لا توجد وسوم بعد.</span>
           ) : null}
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <TextField
-            value={draftTag}
-            maxLength={ORDER_TAG_MAX_LENGTH}
-            aria-label="وسم داخلي جديد"
-            data-testid="order-tag-input"
-            onChange={(event) => setDraftTag(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                addTag();
-              }
-            }}
-            placeholder={`حتى ${ORDER_TAG_MAX_LENGTH} حرفاً`}
-            fieldSize="sm"
-            className="w-48"
-          />
-          <Button
-            type="button"
-            size="sm"
+        {mayWrite ? (
+          <NewTag
+            draft={draftTag}
+            setDraft={setDraftTag}
             disabled={busy || !draftTag.trim() || tags.length >= ORDER_TAGS_MAX_COUNT}
-            data-testid="order-tag-add"
-            onClick={addTag}
-            className="bg-codiq-accent-strong hover:bg-codiq-accent-strong"
-          >
-            إضافة وسم
-          </Button>
-        </div>
+            onAdd={addTag}
+          />
+        ) : null}
       </div>
 
       <div className="mt-4">
@@ -257,32 +239,14 @@ export function OrderInternalPanel({
             />
           </div>
         )}
-        <div className="mt-3">
-          <TextAreaField
-            value={draftNote}
-            onChange={(event) => setDraftNote(event.target.value)}
-            maxLength={ORDER_NOTE_MAX_LENGTH}
-            rows={2}
-            aria-label="ملاحظة داخلية جديدة"
-            data-testid="order-note-input"
-            placeholder="تظهر لك ولطاقم المتجر فقط."
+        {mayWrite ? (
+          <NewNote
+            draft={draftNote}
+            setDraft={setDraftNote}
+            busy={busy}
+            onAdd={() => void addNote()}
           />
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-[11px] text-codiq-text-muted">
-              {draftNote.length}/{ORDER_NOTE_MAX_LENGTH}
-            </span>
-            <Button
-              type="button"
-              size="sm"
-              disabled={busy || !draftNote.trim()}
-              data-testid="order-note-add"
-              onClick={() => void addNote()}
-              className="bg-codiq-accent hover:bg-codiq-accent-hover"
-            >
-              {busy ? <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" /> : null}إضافة ملاحظة
-            </Button>
-          </div>
-        </div>
+        ) : null}
       </div>
     </Card>
   );

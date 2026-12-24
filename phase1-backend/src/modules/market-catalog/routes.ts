@@ -6,10 +6,6 @@
  */
 import type { Express } from "express";
 import { asyncRoute, requireTrustedWriteOrigin } from "../../http/shared.js";
-import {
-  productAddonsSchema,
-  productMarketFieldsSchema,
-} from "../../http/schemas/product-details.schema.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { marketCategoryPage, marketCategoryTree } from "./categories.service.js";
@@ -18,11 +14,14 @@ import { popularSearches, searchSuggestions } from "./search.service.js";
 import {
   mapStoreCategory,
   marketProductFieldsPage,
-  replaceProductAddons,
   storeCategoryMappings,
   updateProductMarketFields,
 } from "./merchant.service.js";
-import { categoryMappingSchema, marketProductQuerySchema } from "./schema.js";
+import {
+  categoryMappingSchema,
+  marketProductQuerySchema,
+  marketProductSaveSchema,
+} from "./schema.js";
 
 const SHORT_PUBLIC_CACHE = "public, max-age=60, stale-while-revalidate=300";
 
@@ -121,22 +120,10 @@ export function registerMarketCatalogRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "catalog.products.update");
-      const input = parseOrThrow(productMarketFieldsSchema, request.body ?? {});
+      const input = parseOrThrow(marketProductSaveSchema, request.body ?? {});
       response
         .status(200)
         .json(await updateProductMarketFields(store.id, request.params.productId, input));
-    })
-  );
-
-  app.put(
-    "/merchant/stores/:storeSlug/market-catalog/products/:productId/addons",
-    asyncRoute(async (request, response) => {
-      requireTrustedWriteOrigin(request);
-      const { store } = await requireStoreActor(request, "catalog.products.update");
-      const input = parseOrThrow(productAddonsSchema, request.body ?? {});
-      response
-        .status(200)
-        .json(await replaceProductAddons(store.id, request.params.productId, input.addons));
     })
   );
 }

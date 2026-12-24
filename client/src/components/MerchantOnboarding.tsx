@@ -94,7 +94,9 @@ export function MerchantOnboarding({
   navigate: (path: string) => void;
 }) {
   const [state, setState] = useState<Onboarding | null>(null);
-  const [showPreview, setShowPreview] = useState(false);
+  // ق-494: the example order, from the press on «أرني» until he closes it — also when seeing it was
+  // the last step, after which the card itself does not come back.
+  const [example, setExample] = useState<Onboarding["preview"]>(null);
   const base = storeSlug
     ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/onboarding`
     : null;
@@ -122,7 +124,8 @@ export function MerchantOnboarding({
     if (payload) setState(payload.onboarding);
   }
 
-  if (!state?.visible) return null;
+  if (!state?.visible && !example) return null;
+  if (!state?.visible) return <ExampleOrder of={example} onClose={() => setExample(null)} />;
   const percent = Math.round((state.completedCount / state.totalCount) * 100);
 
   return (
@@ -208,7 +211,7 @@ export function MerchantOnboarding({
                   data-testid={`onboarding-cta-${step.key}`}
                   onClick={() => {
                     if (step.key === "order_preview") {
-                      setShowPreview(true);
+                      setExample(state.preview);
                       void post("preview-seen");
                     } else if (step.key === "store_shared" && storeSlug) {
                       void shareStoreLink(storeSlug, storeName ?? storeSlug);
@@ -225,35 +228,50 @@ export function MerchantOnboarding({
         })}
       </ol>
 
-      {showPreview && state.preview ? (
-        <Card look="sm line" data-testid="onboarding-preview" className="mt-4">
-          <p className="flex items-center gap-1.5 text-[12px] font-bold text-codiq-accent">
-            <PackageCheck className="h-3.5 w-3.5" />
-            هكذا يصلك الطلب
-          </p>
-          <div className="mt-3 space-y-1.5 text-sm text-codiq-text-secondary">
-            <div className="flex justify-between gap-4">
-              <span>
-                {state.preview.productName} × {money.format(state.preview.quantity)}
-              </span>
-              <span className="font-bold">{iqd(state.preview.unitPriceIqd)}</span>
-            </div>
-            <div className="flex justify-between gap-4">
-              <span>التوصيل</span>
-              <span className="font-bold">{iqd(state.preview.deliveryFeeIqd)}</span>
-            </div>
-            <div className="flex justify-between gap-4 border-t border-codiq-neutral-soft pt-1.5 text-base">
-              <span>الإجمالي</span>
-              <strong>{iqd(state.preview.totalIqd)}</strong>
-            </div>
-          </div>
-          {/* Said plainly, because a merchant who thinks this is a real order
-              will look for it in his numbers and not find it. */}
-          <p className="mt-3 rounded-xl bg-codiq-surface-sunken px-3 py-2 text-[11px] leading-5 text-codiq-text-muted">
-            هذا مثال معروض فقط — لم يُنشأ طلب، ولا يظهر في مبيعاتك ولا في سجلك المالي.
-          </p>
-        </Card>
-      ) : null}
+      <ExampleOrder of={example} onClose={() => setExample(null)} />
     </section>
+  );
+}
+
+function ExampleLine({ label, amount }: { label: string; amount: number }) {
+  return (
+    <div className="flex justify-between gap-4">
+      <span>{label}</span>
+      <span className="font-bold">{iqd(amount)}</span>
+    </div>
+  );
+}
+
+/** Built from his own product; said plainly to be an example, so he does not look for it. */
+function ExampleOrder({ of, onClose }: { of: Onboarding["preview"]; onClose: () => void }) {
+  if (!of) return null;
+  const goods = `${of.productName} × ${money.format(of.quantity)}`;
+  return (
+    <Card look="sm line" data-testid="onboarding-preview" className="mt-4">
+      <p className="flex items-center gap-1.5 text-[12px] font-bold text-codiq-accent">
+        <PackageCheck className="h-3.5 w-3.5" />
+        {t("onboarding.example.title")}
+      </p>
+      <div className="mt-3 space-y-1.5 text-sm text-codiq-text-secondary">
+        <ExampleLine label={goods} amount={of.unitPriceIqd} />
+        <ExampleLine label={t("onboarding.example.delivery")} amount={of.deliveryFeeIqd} />
+        <div className="border-t border-codiq-neutral-soft pt-1.5 text-base">
+          <ExampleLine label={t("onboarding.example.total")} amount={of.totalIqd} />
+        </div>
+      </div>
+      <p className="mt-3 rounded-xl bg-codiq-surface-sunken px-3 py-2 text-[11px] leading-5 text-codiq-text-muted">
+        {t("onboarding.example.only")}
+      </p>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        data-testid="onboarding-preview-close"
+        className="mt-3"
+        onClick={onClose}
+      >
+        {t("onboarding.example.close")}
+      </Button>
+    </Card>
   );
 }

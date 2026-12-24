@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { TextAreaField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
-import { dayTime } from "@/lib/locale";
+import { dayTime, num } from "@/lib/locale";
 
 const FILTERS = [
   { value: "active", label: "تحتاج ردّاً" },
@@ -267,7 +267,7 @@ function TicketDetail({
               — <span dir="ltr">{order.recipientPhone}</span>
             </>
           ) : null}{" "}
-          — {order.items.map((item) => `${item.productName} × ${item.quantity}`).join("، ")}
+          — {order.items.map((item) => `${item.productName} × ${num(item.quantity)}`).join("، ")}
         </p>
         {ticket.attachments.length ? (
           <div className="flex flex-wrap gap-2">

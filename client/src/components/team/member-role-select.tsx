@@ -5,8 +5,10 @@
  */
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { useDelegation } from "@/lib/may";
 import { assignRole, type StoreRole } from "@/lib/store-roles";
 import { SelectField } from "@/components/ui/field";
+import { PERMISSION_LABELS } from "@/config/store-permission-labels";
 
 type Member = {
   id: string;
@@ -30,6 +32,8 @@ export function MemberRoleSelect({
   busy: boolean;
   run: (action: () => Promise<void>, notice: string) => Promise<void>;
 }) {
+  const { mayGrant } = useDelegation();
+  const offered = roles.filter((role) => mayGrant(role.permissions));
   const value = member.customRole ? `custom:${member.customRole.id}` : member.roleCode;
   const change = async (next: string) => {
     if (next.startsWith("custom:")) await assignRole(storeSlug, member.id, next.slice(7));
@@ -56,11 +60,13 @@ export function MemberRoleSelect({
     >
       <optgroup label={t("team.roles.builtIn")}>
         <option value="store_staff">{builtIn.store_staff}</option>
-        <option value="store_manager">{builtIn.store_manager}</option>
+        {mayGrant(Object.keys(PERMISSION_LABELS)) ? (
+          <option value="store_manager">{builtIn.store_manager}</option>
+        ) : null}
       </optgroup>
-      {roles.length ? (
+      {offered.length ? (
         <optgroup label={t("team.roles.custom")}>
-          {roles.map((role) => (
+          {offered.map((role) => (
             <option key={role.id} value={`custom:${role.id}`}>
               {role.name}
             </option>

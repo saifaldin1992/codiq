@@ -32,6 +32,7 @@ export function useTillDevices(base: string, { slug, queue, freshTicket, focusSc
   const [devicesError, setDevicesError] = useState<string | null>(null);
   const [device, setDevice] = useState<PosDevice | null>(null);
   const [choosing, setChoosing] = useState(false);
+  const [isEmployee, setIsEmployee] = useState(false);
 
   // The current pairing decides whether a flush 403/404 halts the queue or
   // dead-letters a stale ticket; the cached object makes offline reboots sellable.
@@ -46,6 +47,7 @@ export function useTillDevices(base: string, { slug, queue, freshTicket, focusSc
     try {
       const data = await api<DevicesReply>(`${base}/pos/devices`);
       adoptSeller(queue, data.seller);
+      setIsEmployee(data.seller?.kind === "staff");
       const active = data.devices.filter((entry) => !entry.revokedAt);
       setDevices(active);
       if (!active.length) return;
@@ -55,7 +57,9 @@ export function useTillDevices(base: string, { slug, queue, freshTicket, focusSc
     } catch (error) {
       // Offline boot: the device OBJECT cached after the first successful load
       // restores a sellable till; pairing itself stays online-only.
-      queue.setActiveOwner(await queue.loadOwner());
+      const owner = await queue.loadOwner();
+      queue.setActiveOwner(owner);
+      setIsEmployee(owner?.startsWith("staff:") ?? false);
       const cached = await queue.loadDevice<PosDevice>();
       if (cached) {
         setDevices([cached]);
@@ -85,6 +89,6 @@ export function useTillDevices(base: string, { slug, queue, freshTicket, focusSc
     setDevice(null);
   }
 
-  const loaded = { devices, devicesError, loadDevices };
+  const loaded = { devices, devicesError, loadDevices, isEmployee };
   return { ...loaded, device, choosing, setChoosing, chooseDevice, forgetDevice };
 }

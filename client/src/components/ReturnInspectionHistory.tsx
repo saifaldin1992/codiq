@@ -12,7 +12,7 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useCallback, useEffect, useState } from "react";
 import { ClipboardCheck } from "lucide-react";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
-import { dateTimeFormat as dateTime } from "@/lib/locale";
+import { dateTimeFormat as dateTime, num } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -117,8 +117,8 @@ export function ReturnInspectionHistory({ storeSlug }: { storeSlug: string }) {
                       sku={row.sku}
                     />
                     <p className="mt-0.5 text-xs text-codiq-text-secondary">
-                      طلب <span dir="ltr">{row.orderNumber}</span> · {row.quantity} قطعة: أُعيد{" "}
-                      {row.restockedQuantity}، شُطب {row.writtenOffQuantity}
+                      طلب <span dir="ltr">{row.orderNumber}</span> · {num(row.quantity)} قطعة:
+                      أُعيد {num(row.restockedQuantity)}، شُطب {num(row.writtenOffQuantity)}
                     </p>
                     {row.inspectionNote ? (
                       <p

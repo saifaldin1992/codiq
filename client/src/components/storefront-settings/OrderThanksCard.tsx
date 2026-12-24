@@ -5,6 +5,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { HeartHandshake } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { t as say } from "@/i18n";
 import { arOrderThanks as t } from "@/i18n/ar-order-thanks";
 import { Notice } from "@/components/ui/notice";
 import { SettingsCard, useSection, type Settings } from "./kit";
@@ -44,7 +45,7 @@ export function OrderThanksCard({ settings, base, onSaved }: CardProps) {
           />
         </label>
         <p className="text-xs text-codiq-text-muted">
-          {t.empty} · {text.length}/{MAX}
+          {t.empty} · {say("count.of", { n: text.length, max: MAX })}
         </p>
         <Notice tone="danger" size="sm">
           {error}

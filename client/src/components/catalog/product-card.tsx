@@ -22,7 +22,8 @@ import type { ProductField } from "./list-filters";
 import { type Category, type Product } from "./shared";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { iqd } from "@/lib/locale";
+import { iqd, num } from "@/lib/locale";
+import { useMay } from "@/lib/may";
 
 /** ق-280: a draft or a hidden product says so — never a silent absence from the shop. */
 function PublicationChip({ product }: { product: Product }) {
@@ -55,12 +56,12 @@ function ProductSummary(props: { product: Product; base: string | null; shows: S
             className="mt-1 text-xs text-codiq-text-muted"
             data-testid={`product-pricing-${product.sku}`}
           >
-            الرمز: {product.sku} · {iqd(product.priceIqd)} · الكمية: {product.stockQuantity}
+            الرمز: {product.sku} · {iqd(product.priceIqd)} · الكمية: {num(product.stockQuantity)}
           </p>
         ) : null}
         {shows("shelf") ? (
           <p className="mt-1 text-xs text-codiq-text-muted">
-            {product.category?.name ?? "بلا تصنيف"} · {product.images.length} صورة
+            {product.category?.name ?? "بلا تصنيف"} · {num(product.images.length)} صورة
           </p>
         ) : null}
       </div>
@@ -116,6 +117,8 @@ function ProductActions({
   variantsOpen: boolean;
   actions: ProductCardActions;
 }) {
+  const may = useMay();
+  const mayChange = may("catalog.products.update");
   const action = (testId: string | undefined, onClick: () => void, disabled = false) => ({
     type: "button" as const,
     variant: "outline" as const,
@@ -126,7 +129,7 @@ function ProductActions({
   });
   return (
     <div className="mt-4 flex flex-wrap gap-2">
-      {product.isActive ? null : (
+      {product.isActive || !mayChange ? null : (
         <Button
           {...action(`product-publish-${product.sku}`, actions.onPublish, busy)}
           variant="default"
@@ -135,31 +138,37 @@ function ProductActions({
           {product.isDraft ? "نشر" : "إظهار في المتجر"}
         </Button>
       )}
-      <Button {...action(`product-edit-${product.sku}`, actions.onEdit)}>
-        <Pencil className="ml-1 h-3.5 w-3.5" />
-        تعديل
-      </Button>
+      {mayChange ? (
+        <Button {...action(`product-edit-${product.sku}`, actions.onEdit)}>
+          <Pencil className="ml-1 h-3.5 w-3.5" />
+          تعديل
+        </Button>
+      ) : null}
       <Button {...action(`product-share-${product.sku}`, actions.onShare)}>
         <Share2 className="ml-1 h-3.5 w-3.5" />
         مشاركة
       </Button>
-      <Button {...action(`product-duplicate-${product.sku}`, actions.onDuplicate, busy)}>
-        <CopyPlus className="ml-1 h-3.5 w-3.5" />
-        نسخ
-      </Button>
-      <Button
-        {...action(`product-delete-${product.sku}`, actions.onRemove)}
-        className="border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
-      >
-        <Trash2 className="ml-1 h-3.5 w-3.5" />
-        إزالة
-      </Button>
+      {may("catalog.products.create") ? (
+        <Button {...action(`product-duplicate-${product.sku}`, actions.onDuplicate, busy)}>
+          <CopyPlus className="ml-1 h-3.5 w-3.5" />
+          نسخ
+        </Button>
+      ) : null}
+      {may("catalog.products.delete") ? (
+        <Button
+          {...action(`product-delete-${product.sku}`, actions.onRemove)}
+          className="border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
+        >
+          <Trash2 className="ml-1 h-3.5 w-3.5" />
+          إزالة
+        </Button>
+      ) : null}
       <Button
         {...action(`product-variants-toggle-${product.sku}`, actions.onToggleVariants)}
         aria-expanded={variantsOpen}
       >
         <Boxes className="ml-1 h-3.5 w-3.5" />
-        الخيارات ({product.variants?.length ?? 1})
+        الخيارات ({num(product.variants?.length ?? 1)})
       </Button>
     </div>
   );
@@ -179,6 +188,7 @@ export function CatalogProductCard(props: {
   onVariantsChanged: () => void;
 }) {
   const { product, base } = props;
+  const mayChange = useMay()("catalog.products.update");
   return (
     <Card as="article" look="sm">
       <ProductSummary product={product} base={base} shows={props.shows ?? showsAll} />
@@ -212,7 +222,9 @@ export function CatalogProductCard(props: {
             variantsOpen={props.variantsOpen}
             actions={{ ...props.actions, onPublish: () => void props.onSave({ isActive: true }) }}
           />
-          {product.isActive || !base ? null : <PreviewLink base={base} product={product} />}
+          {product.isActive || !base || !mayChange ? null : (
+            <PreviewLink base={base} product={product} />
+          )}
         </>
       )}
       {props.variantsOpen && base ? (

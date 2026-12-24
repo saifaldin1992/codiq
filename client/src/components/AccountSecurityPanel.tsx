@@ -32,7 +32,7 @@ import { Notice } from "@/components/ui/notice";
 import { assessPassword } from "@/lib/password-strength";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { deviceName } from "@/lib/device-name";
-import { dateTimeFormat as when } from "@/lib/locale";
+import { dateTimeFormat as when, num } from "@/lib/locale";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
@@ -66,8 +66,8 @@ function formatWhen(value: string | null): string {
 function endedSessionsPhrase(count: number): string {
   if (count === 1) return "جلسة أخرى واحدة";
   if (count === 2) return "جلستين أخريين";
-  if (count <= 10) return `${count} جلسات أخرى`;
-  return `${count} جلسة أخرى`;
+  if (count <= 10) return `${num(count)} جلسات أخرى`;
+  return `${num(count)} جلسة أخرى`;
 }
 
 export function AccountSecurityPanel({
@@ -337,7 +337,7 @@ function SessionsCard() {
               <LogOut className="h-4 w-4" />
               {/* Named, not «كل الجلسات»: a control that might sign you out
                   where you are standing is one people press once. */}
-              إنهاء الجلسات الأخرى ({others})
+              إنهاء الجلسات الأخرى ({num(others)})
             </Button>
           )}
         </>

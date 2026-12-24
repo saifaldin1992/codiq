@@ -7,6 +7,8 @@ export const arCommon = {
   "common.confirm": "تأكيد",
   "common.cancel": "إلغاء",
   "common.delete": "حذف",
+  "count.of": "{n} من {max}",
+  "count.percent": "{n}٪",
   "copy.link": "نُسخ الرابط.",
   "pricing.month.one": "شهر",
   "pricing.month.two": "شهران",

@@ -1,15 +1,17 @@
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { Boxes, LoaderCircle, PackageMinus, Pencil, Plus, Power, Trash2 } from "lucide-react";
+import { Boxes, LoaderCircle, PackageMinus, Plus } from "lucide-react";
 import { SwatchDot, SwatchField } from "@/components/variants/swatch";
 import { QuantityNote, QuantityNoteField } from "@/components/variants/quantity-note";
 import { StockForm, type StockChange } from "@/components/variants/stock-form";
 import { VariantField } from "@/components/variants/variant-field";
 import { VariantOptionsEditor } from "@/components/variants/options-editor";
+import { VariantActions } from "@/components/variants/variant-actions";
 import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { DashboardApiError, dashboardFetch, failureText } from "@/lib/dashboard-api";
-import { iqd } from "@/lib/locale";
+import { iqd, num } from "@/lib/locale";
+import { useMay } from "@/lib/may";
 import { requireWhole } from "@/lib/whole-number";
 import { LoadingLine } from "@/components/ui/loading-line";
 import {
@@ -170,8 +172,8 @@ function VariantMeta({ variant }: { variant: ProductVariantRecord }) {
   return (
     <>
       <p className="mt-1.5 text-xs text-codiq-text-muted">
-        الرمز: {variant.sku} · المخزون: {variant.stockQuantity} · حد التنبيه:{" "}
-        {variant.lowStockThreshold}
+        الرمز: {variant.sku} · المخزون: {num(variant.stockQuantity)} · حد التنبيه:{" "}
+        {num(variant.lowStockThreshold)}
       </p>
       {optionEntries.length ? (
         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -203,6 +205,7 @@ export function VariantManager({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [inventoryId, setInventoryId] = useState<string | null>(null);
   const [draft, setDraft] = useState<VariantDraft>(emptyDraft);
+  const mayChange = useMay()("catalog.products.update");
 
   const variantsUrl = `${base}/products/${productId}/variants`;
   const reload = useCallback(async () => {
@@ -316,9 +319,11 @@ export function VariantManager({
         <span className="flex items-center gap-2 text-sm font-bold text-codiq-text-secondary">
           <Boxes className="h-4 w-4 text-codiq-accent" />
           خيارات المنتج
-          <span className="text-xs font-normal text-codiq-text-muted">{variants.length} خيار</span>
+          <span className="text-xs font-normal text-codiq-text-muted">
+            {num(variants.length)} خيار
+          </span>
         </span>
-        {!creating ? (
+        {!creating && mayChange ? (
           <Button
             type="button"
             variant="outline"
@@ -368,59 +373,23 @@ export function VariantManager({
               </span>
             </div>
             <VariantMeta variant={variant} />
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={busy}
-                onClick={() => {
-                  setEditingId(editingId === variant.id ? null : variant.id);
-                  setCreating(false);
-                  setInventoryId(null);
-                  setDraft(draftFromVariant(variant));
-                }}
-              >
-                <Pencil className="ml-1 h-3.5 w-3.5" />
-                تحرير
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={busy}
-                onClick={() => {
-                  setInventoryId(inventoryId === variant.id ? null : variant.id);
-                  setCreating(false);
-                  setEditingId(null);
-                }}
-              >
-                <PackageMinus className="ml-1 h-3.5 w-3.5" />
-                ضبط المخزون
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={busy}
-                onClick={() => void toggleActive(variant)}
-              >
-                <Power className="ml-1 h-3.5 w-3.5" />
-                {variant.isActive ? "تعطيل" : "تفعيل"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={busy || variant.isDefault}
-                title={variant.isDefault ? "الخيار الافتراضي محمي من الحذف." : undefined}
-                className="border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
-                onClick={() => void removeVariant(variant)}
-              >
-                <Trash2 className="ml-1 h-3.5 w-3.5" />
-                إزالة
-              </Button>
-            </div>
+            <VariantActions
+              variant={variant}
+              busy={busy}
+              onEdit={() => {
+                setEditingId(editingId === variant.id ? null : variant.id);
+                setCreating(false);
+                setInventoryId(null);
+                setDraft(draftFromVariant(variant));
+              }}
+              onStock={() => {
+                setInventoryId(inventoryId === variant.id ? null : variant.id);
+                setCreating(false);
+                setEditingId(null);
+              }}
+              onToggle={() => void toggleActive(variant)}
+              onRemove={() => void removeVariant(variant)}
+            />
             {editingId === variant.id ? (
               <VariantForm
                 draft={draft}

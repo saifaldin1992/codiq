@@ -14,13 +14,22 @@ import { CouponForm } from "./CouponForm";
 import { CouponCard } from "./CouponCard";
 import { type CouponTab, CouponStateTabs } from "./CouponStateTabs";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { useLatestRequest } from "@/hooks/useLatestRequest";
+import { num } from "@/lib/locale";
+import { notifyDone } from "@/lib/notify";
 
-/** ل-11: the empty list's first step — the form above it, focused. */
+/** ل-11, ق-494: the form above the list, brought to the eye and ready to type in. */
 function focusForm() {
   const field = document.getElementById("coupon-code");
-  field?.scrollIntoView({ block: "center", behavior: "smooth" });
+  field?.scrollIntoView({ block: "center" });
   field?.focus({ preventScroll: true });
 }
+
+/** ق-494: after an edit, the coupon it was about — not the top of the list. */
+const backTo = (couponId: string) =>
+  requestAnimationFrame(() =>
+    document.getElementById(`coupon-${couponId}`)?.scrollIntoView({ block: "center" })
+  );
 
 export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
@@ -39,11 +48,12 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
     ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/marketing/coupons`
     : null;
 
+  const begin = useLatestRequest();
   const refresh = useCallback(
     async (cursor?: string) => {
       if (!base) return;
+      const isCurrent = begin();
       if (cursor) setLoadingMore(true);
-      else setLoading(true);
       try {
         const query = new URLSearchParams({ limit: "50" });
         if (cursor) query.set("cursor", cursor);
@@ -51,16 +61,19 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
         const data = await api<{ coupons: Coupon[]; nextCursor: string | null }>(
           `${base}?${query.toString()}`
         );
+        if (!isCurrent()) return;
         setCoupons((current) => (cursor ? [...current, ...data.coupons] : data.coupons));
         setNextCursor(data.nextCursor);
       } catch (error) {
-        setMessage(refusal(error, "تعذر تحميل الكوبونات."));
+        if (isCurrent()) setMessage(refusal(error, "تعذر تحميل الكوبونات."));
       } finally {
-        setLoading(false);
-        setLoadingMore(false);
+        if (isCurrent()) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
     },
-    [base, tab]
+    [base, tab, begin]
   );
 
   useEffect(() => {
@@ -78,14 +91,15 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
           headers: { "content-type": "application/json" },
           body: JSON.stringify(draftBody(draft)),
         });
-        setMessage("تم تحديث الكوبون.");
+        notifyDone("تم تحديث الكوبون.");
+        backTo(editingId);
       } else {
         await api(base, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(draftBody(draft)),
         });
-        setMessage("تم إنشاء الكوبون داخل المتجر الحالي.");
+        notifyDone("تم إنشاء الكوبون داخل المتجر الحالي.");
       }
       setDraft(emptyDraft);
       setEditingId(null);
@@ -107,7 +121,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
         body: JSON.stringify({ isActive: !coupon.isActive }),
       });
       await refresh();
-      setMessage(
+      notifyDone(
         coupon.isActive
           ? "أُوقف الكوبون — يبقى في هذه القائمة ولا يعمل في المتجر."
           : "تم تفعيل الكوبون."
@@ -122,6 +136,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
   function startEditing(coupon: Coupon) {
     setEditingId(coupon.id);
     setDraft(draftOf(coupon));
+    focusForm();
   }
 
   if (!storeSlug)
@@ -152,6 +167,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
         busy={busy}
         onSubmit={submit}
         onCancelEdit={() => {
+          if (editingId) backTo(editingId);
           setEditingId(null);
           setDraft(emptyDraft);
         }}
@@ -159,7 +175,7 @@ export function CouponsManager({ storeSlug }: { storeSlug?: string }) {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-sm font-bold text-codiq-text-secondary">
-            {coupons.length} كوبون معروض{nextCursor ? " — وهناك المزيد" : ""}
+            {num(coupons.length)} كوبون معروض{nextCursor ? " — وهناك المزيد" : ""}
           </p>
           <Button type="button" variant="outline" size="sm" onClick={() => void refresh()}>
             <RefreshCw className="ml-1 h-3.5 w-3.5" />

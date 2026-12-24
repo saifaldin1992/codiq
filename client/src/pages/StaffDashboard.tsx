@@ -28,6 +28,7 @@ import {
   STAFF_ROLE_LABELS,
   visibleStaffEntries,
 } from "@/config/staff-navigation";
+import { EmployeeSession } from "@/lib/may";
 import { signOut } from "@/lib/sign-out";
 import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
@@ -202,7 +203,9 @@ export default function StaffDashboard() {
         eyebrow={`لوحة الموظف ← ${session.store.slug}`}
         title={activeEntry?.label ?? "لوحة الموظف"}
       />
-      <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">{content}</PageBoundary>
+      <EmployeeSession value={session}>
+        <PageBoundary className="mx-5 py-6 sm:mx-8 lg:mx-10 lg:py-7">{content}</PageBoundary>
+      </EmployeeSession>
     </DashboardFrame>
   );
 }

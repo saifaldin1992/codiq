@@ -3,10 +3,12 @@
  * (codes, one per unit, or one content for every buyer), the codes in stock, and pasting more.
  * A refused load (no permission) hides the panel, as the cost panel does.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat as number } from "@/lib/locale";
 import { useTyped } from "@/lib/use-typed";
@@ -47,20 +49,13 @@ function useRunner() {
 
 function useDigital(base: string, productId: string) {
   const url = `${base}/products/${productId}/digital`;
-  const [digital, setDigital] = useState<Digital | null>(null);
+  const {
+    view: digital,
+    setView: setDigital,
+    reload,
+    unread,
+  } = usePanelRead<Digital>(url, "digital");
   const { message, busy, run } = useRunner();
-  /** After codes come or go; a reading that fails then leaves the panel as it is. */
-  const reload = useCallback(
-    () =>
-      dashboardApi<{ digital: Digital }>(url)
-        .then((data) => setDigital(data.digital))
-        .catch(() => undefined),
-    [url]
-  );
-  useEffect(() => {
-    setDigital(null);
-    void reload();
-  }, [reload]);
   const save = (kind: Kind, content: string) =>
     run(async () => {
       const body = JSON.stringify({ kind, content: kind === "content" ? content : null });
@@ -86,7 +81,7 @@ function useDigital(base: string, productId: string) {
       return null;
     });
   };
-  return { digital, message, busy, save, addCodes, removeCode };
+  return { digital, reload, unread, message, busy, save, addCodes, removeCode };
 }
 
 function CodesStock({ panel }: { panel: ReturnType<typeof useDigital> }) {
@@ -200,7 +195,8 @@ export function ProductDigitalPanel({ base, productId }: { base: string; product
   const { digital, busy, message } = panel;
   const [kind, setKind] = useTyped<Kind>(digital?.kind ?? null);
   const [content, setContent] = useTyped(digital?.content ?? "");
-  if (!digital) return null;
+  if (!digital)
+    return <PanelNotRead of={t("digital.title")} why={panel.unread} onRetry={panel.reload} />;
   return (
     <Card
       as="section"

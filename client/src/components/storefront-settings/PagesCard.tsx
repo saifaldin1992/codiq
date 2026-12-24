@@ -5,6 +5,7 @@ import { TextAreaField, TextField } from "@/components/ui/field";
 import { useTyped } from "@/lib/use-typed";
 import { label, SaveRow } from "./fields";
 import { type CustomPage, type Settings, SettingsCard, useSection } from "./kit";
+import { t } from "@/i18n";
 
 /**
  * ق-211 — «صفحات المتجر»: the rest of «روابط مهمة».
@@ -116,7 +117,9 @@ export function PagesCard({
             <Plus className="ml-1 h-4 w-4" />
             أضف صفحة
           </Button>
-          <span className="text-[11px] text-codiq-text-muted">{pages.length} / 6</span>
+          <span className="text-[11px] text-codiq-text-muted">
+            {t("count.of", { n: pages.length, max: 6 })}
+          </span>
         </div>
         <SaveRow busy={busy} error={error} labelText="حفظ الصفحات" />
       </form>

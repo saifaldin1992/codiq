@@ -35,6 +35,8 @@ export type CouponUsageAnswer = { coupons: CouponUsage[]; campaigns?: CampaignUs
 const iqd = (amount: number) => t("couponUsage.iqd", { amount: number.format(amount) });
 const head = "pb-2 pl-3";
 const cell = "py-2.5 pl-3";
+/** On a phone the row keeps what answers «how much»; the rest is in the coupon's own card. */
+const wide = "max-sm:hidden";
 
 function CampaignTotals({ campaigns }: { campaigns: CampaignUsage[] }) {
   if (!campaigns.length) return null;
@@ -74,20 +76,22 @@ function UsageRow({ coupon }: { coupon: CouponUsage }) {
           {t(coupon.isActive ? "couponUsage.active" : "couponUsage.paused")}
         </Badge>
       </td>
-      <td className={`${cell} text-xs font-semibold text-codiq-text-secondary`}>
+      <td className={`${cell} ${wide} text-xs font-semibold text-codiq-text-secondary`}>
         {kindLabels[coupon.kind as keyof typeof kindLabels] ?? coupon.kind}
       </td>
-      <td className={`${cell} text-xs text-codiq-text-secondary`}>{coupon.campaignTag ?? "—"}</td>
+      <td className={`${cell} ${wide} text-xs text-codiq-text-secondary`}>
+        {coupon.campaignTag ?? "—"}
+      </td>
       <td className={`${cell} font-bold text-codiq-text`}>
         {number.format(coupon.consumingUses)}
         {coupon.maxUsesTotal ? (
           <span className="text-xs font-semibold text-codiq-text-muted">
             {" "}
-            / {number.format(coupon.maxUsesTotal)}
+            {t("couponUsage.of", { max: coupon.maxUsesTotal })}
           </span>
         ) : null}
       </td>
-      <td className={`${cell} text-codiq-text-secondary`}>
+      <td className={`${cell} ${wide} text-codiq-text-secondary`}>
         {number.format(coupon.redemptionsTotal)}
       </td>
       <td className={`${cell} font-bold text-codiq-text`}>{iqd(coupon.discountIqd)}</td>
@@ -96,25 +100,25 @@ function UsageRow({ coupon }: { coupon: CouponUsage }) {
   );
 }
 
-export function CouponUsageReport({ usage }: { usage: CouponUsageAnswer | null }) {
-  const coupons = usage?.coupons ?? [];
+export function CouponUsageReport({ usage }: { usage: CouponUsageAnswer }) {
+  const coupons = usage.coupons;
   return (
     <Card look="xl">
       <h2 className="mb-1 flex items-center gap-2 font-bold text-codiq-text">
         <TicketPercent className="h-4.5 w-4.5 text-codiq-accent" /> {t("couponUsage.title")}
       </h2>
       <p className="mb-4 text-xs text-codiq-text-muted">{t("couponUsage.hint")}</p>
-      <CampaignTotals campaigns={usage?.campaigns ?? []} />
+      <CampaignTotals campaigns={usage.campaigns ?? []} />
       {coupons.length ? (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-right text-sm">
+          <table className="w-full text-right text-sm">
             <thead>
               <tr className="text-[11px] font-bold text-codiq-text-muted">
                 <th className={head}>{t("couponUsage.coupon")}</th>
-                <th className={head}>{t("couponUsage.kind")}</th>
-                <th className={head}>{t("couponUsage.campaign")}</th>
+                <th className={`${head} ${wide}`}>{t("couponUsage.kind")}</th>
+                <th className={`${head} ${wide}`}>{t("couponUsage.campaign")}</th>
                 <th className={head}>{t("couponUsage.consuming")}</th>
-                <th className={head}>{t("couponUsage.all")}</th>
+                <th className={`${head} ${wide}`}>{t("couponUsage.all")}</th>
                 <th className={head}>{t("couponUsage.discount")}</th>
                 <th className="pb-2">{t("couponUsage.waived")}</th>
               </tr>

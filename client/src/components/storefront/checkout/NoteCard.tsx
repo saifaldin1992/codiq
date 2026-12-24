@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { TextAreaField } from "@/components/ui/field";
 import { heading } from "./look";
 import type { OrderView } from "./sums";
+import { t } from "@/i18n";
 
 /** PG-5 (ق-73): a line for the courier. */
 export function NoteCard({ order: { note, setNote } }: { order: OrderView }) {
@@ -23,8 +24,8 @@ export function NoteCard({ order: { note, setNote } }: { order: OrderView }) {
         className="mt-3 resize-y leading-6"
         placeholder="اكتب ما يحتاج المندوب معرفته…"
       />
-      <p className="mt-1 text-left text-[11px] text-codiq-text-muted" dir="ltr">
-        {note.length}/500
+      <p className="mt-1 text-[11px] text-codiq-text-muted">
+        {t("count.of", { n: note.length, max: 500 })}
       </p>
     </Card>
   );

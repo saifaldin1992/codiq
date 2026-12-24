@@ -291,10 +291,12 @@ try {
     },
   });
   assert.equal(preorder.status, 200, JSON.stringify(preorder.payload));
-  const addons = await api.request(`${fieldsPath(a, iphone.id)}/addons`, {
+  const market = { ...fields, compareAtPriceIqd: 1_800_000 };
+  const addons = await api.request(fieldsPath(a, iphone.id), {
     method: "PUT",
     token: a.token,
     body: {
+      ...market,
       addons: [
         { name: "تغليف هدية", priceIqd: 5000 },
         { name: "حافظة", priceIqd: 15000, isActive: false },
@@ -308,10 +310,11 @@ try {
   // shopper cart line holding one turned «إضافة غير متاحة» though nothing had changed. An add-on
   // sent back with its id keeps it (renamed or repriced in place); one left out is removed.
   const [wrap, sleeve] = addons.payload.product.addons;
-  const resaved = await api.request(`${fieldsPath(a, iphone.id)}/addons`, {
+  const resaved = await api.request(fieldsPath(a, iphone.id), {
     method: "PUT",
     token: a.token,
     body: {
+      ...market,
       addons: [
         { id: wrap.id, name: "تغليف هدية فاخر", priceIqd: 6000 },
         { name: "شاحن", priceIqd: 20000 },
@@ -327,16 +330,30 @@ try {
   );
   assert.equal(after.length, 2);
   assert.ok(!after.some((addon) => addon.id === sleeve.id), "the one left out is gone");
-  const foreign = await api.request(`${fieldsPath(a, iphone.id)}/addons`, {
-    method: "PUT",
-    token: a.token,
-    body: { addons: [{ id: crypto.randomUUID(), name: "غريب", priceIqd: 1 }] },
-  });
-  assert.equal(foreign.status, 422, "an id that is not this product's add-on is refused");
-  const restored = await api.request(`${fieldsPath(a, iphone.id)}/addons`, {
+  const foreign = await api.request(fieldsPath(a, iphone.id), {
     method: "PUT",
     token: a.token,
     body: {
+      ...market,
+      maxPerOrder: 7,
+      addons: [{ id: crypto.randomUUID(), name: "غريب", priceIqd: 1 }],
+    },
+  });
+  assert.equal(foreign.status, 422, "an id that is not this product's add-on is refused");
+  // ق-494: one save, whole or not at all; and what is not sent stays.
+  const untouched = await prisma.product.findUnique({ where: { id: iphone.id } });
+  assert.equal(untouched.maxPerOrder, 2, "and nothing beside it is saved");
+  const without = await api.request(fieldsPath(a, iphone.id), {
+    method: "PUT",
+    token: a.token,
+    body: market,
+  });
+  assert.equal(without.payload.product.addons.length, 2, "add-ons not sent stay as they are");
+  const restored = await api.request(fieldsPath(a, iphone.id), {
+    method: "PUT",
+    token: a.token,
+    body: {
+      ...market,
       addons: [
         { id: wrap.id, name: "تغليف هدية", priceIqd: 5000 },
         { name: "حافظة", priceIqd: 15000, isActive: false },

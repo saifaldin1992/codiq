@@ -105,6 +105,8 @@ const EXEMPT = {
     "the card gateway calls it, HMAC-SHA256 over the raw body (marketplace M13a); no screen could, and none should",
   "/api/partner/payment-links/complete":
     "the partner app calls it, HMAC-SHA256 over the raw body (marketplace M13b); no screen could, and none should",
+  "/api/merchant/stores/*/catalog/export/products.csv":
+    "ق-495: the products by their column codes, for a merchant's own program with an API key; the screen gives the Excel file",
   "/api/public/brand/logo/*":
     "the URL is minted by the server inside the brand payload and reaches the browser as an <img src>; the client never spells it",
   "/api/store/*/banners/*/image":

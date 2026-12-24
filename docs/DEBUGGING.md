@@ -122,11 +122,12 @@ pnpm market:cart                               # اختبار واحد
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
 | `services/entitlement` | `pnpm backend:review`، `pnpm billing:test`، `pnpm config:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm renewal-terms:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
-| `services/export` | `pnpm store-export:test` |
+| `services/export` | `pnpm product-sheet:test`، `pnpm store-export:test` |
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
 | `services/landing` | `pnpm landing-orders:test` |
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test` |
 | `services/password-reset` | `pnpm domains:test`، `pnpm pr1:test` |
+| `services/product-sheet` | `pnpm product-sheet:test` |
 | `services/returns` | — |
 | `services/reviews` | — |
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
@@ -135,7 +136,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (580)
+## ٥. فهرس رموز الأخطاء (582)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -213,12 +214,12 @@ pnpm market:cart                               # اختبار واحد
 | `COUPON_NOT_FOUND` | 404 | الكوبون غير موجود. | modules/market-rewards/rewards/coupons.ts، modules/market-rewards/rewards/owner.ts |
 | `COUPON_NOT_OFFERED` | 409 | هذا الكوبون غير متاح الآن. | modules/market-rewards/rewards/coupons.ts |
 | `CSRF_ORIGIN_DENIED` | 403 | رُفض الطلب لأنه لم يصدر من صفحة المتجر نفسه. حدّث الصفحة ثم أعد المحاولة. | http/shared.ts |
-| `CSV_EMPTY` | 422 | الملف فارغ — لا صف عناوين ولا بيانات. | services/csv-transfer.service.ts |
-| `CSV_FILE_REQUIRED` | 422 | أرفق ملف CSV. | http/routes/catalog.ts |
-| `CSV_INVALID_ENCODING` | 422 | حروف الملف غير مقروءة. احفظه من Excel بصيغة «CSV UTF-8» ثم أعِد المحاولة. | services/csv-transfer.service.ts |
-| `CSV_PARSE_ERROR` | 422 | تعذر قراءة الملف: حقل مقتبس غير مُغلق. راجِع علامات الاقتباس ثم أعِد المحاولة. | services/csv-transfer.service.ts |
+| `CSV_EMPTY` | 422 | الملف فارغ. | services/csv-transfer.service.ts |
+| `CSV_FILE_REQUIRED` | 422 | أرفق ملف المنتجات. | http/routes/catalog.ts |
+| `CSV_INVALID_ENCODING` | 422 | حروف الملف غير مقروءة. افتحه في Excel واحفظه بصيغة xlsx، ثم أعِد المحاولة. | services/product-sheet/read.ts |
+| `CSV_PARSE_ERROR` | 422 | تعذر قراءة الملف: علامة اقتباس مفتوحة لم تُغلق. احفظه من Excel بصيغة xlsx، ثم أعِد المحاولة. | services/product-sheet/read.ts |
 | `CSV_TOO_LARGE` | 422 | — | services/csv-transfer.service.ts |
-| `CSV_VALIDATION_FAILED` | 422 | الملف مرفوض بالكامل — أصلِح الصفوف المعلّمة ثم أعِد المحاولة (لا استيراد جزئياً). | http/routes/catalog.ts، modules/store-export/routes.ts |
+| `CSV_VALIDATION_FAILED` | 422 | لم يدخل من الملف شيء. أصلِح الأسطر المعلّمة، ثم أعِد المحاولة. | http/routes/catalog.ts، modules/store-export/routes.ts |
 | `CUSTOMER_ACCOUNT_EXISTS` | 409 | هذا الرقم مسجّل لدينا — سجّل الدخول لإتمام الطلب. | services/guest-checkout.service.ts |
 | `CUSTOMER_DISABLED` | 403 | تعذر إتمام الطلب بهذا الرقم — تواصل مع المتجر. | modules/manual-orders/service.ts، modules/market-cart/checkout/customer.ts، services/guest-checkout.service.ts |
 | `CUSTOMER_GROUP_IN_USE` | 409 | كوبون مخصّص لهذه المجموعة. افتحه لكل الزبائن أو احذفه أوّلاً. | modules/customer-groups/service.ts |
@@ -239,7 +240,7 @@ pnpm market:cart                               # اختبار واحد
 | `DEFAULT_PLAN_MISSING` | 500 | لا توجد باقة افتراضيّة. راجع فريق المنصّة. | services/entitlement/subscribe.ts |
 | `DEFAULT_PLAN_PROTECTED` | 409 | لا يمكن أرشفة الباقة الافتراضية — تُسند تلقائياً لكل تاجر جديد عند التسجيل. | services/entitlement/catalog.ts |
 | `DEFAULT_VARIANT_PROTECTED` | 409 | الخيار الأساسي للمنتج لا يُحذف. | services/product-catalog.service.ts |
-| `DELEGATION_EXCEEDS_OWN` | 403 | — | services/staff-delegation.ts |
+| `DELEGATION_EXCEEDS_OWN` | 403 | لا يمنح الموظّف صلاحيّة لا يملكها هو. | services/staff-delegation.ts |
 | `DELIVERY_NOT_APPLICABLE` | 422 | الطلب لم يصل مرحلة التسليم للناقل بعد. | services/delivery/handover.ts |
 | `DELIVERY_RATE_TOO_HIGH` | 422 | — | services/delivery-rates.service.ts |
 | `DELIVERY_STAGE_HIDDEN` | 409 | هذه المرحلة مخفيّة في إعدادات الشحن لمتجرك؛ أظهرها أوّلاً لاستعمالها. | modules/delivery-stages/service.ts |
@@ -625,6 +626,8 @@ pnpm market:cart                               # اختبار واحد
 | `SETTLEMENT_AMOUNT_CHANGED` | 409 | — | services/finance/settlements.ts |
 | `SETTLEMENT_PERIOD_GAP` | 409 | — | services/finance/settlements.ts |
 | `SETTLEMENT_PERIOD_OVERLAP` | 409 | — | services/finance/settlements.ts |
+| `SHEET_OLD_EXCEL` | 422 | هذا ملف Excel قديم أو مقفول. احفظه بصيغة xlsx بلا قفل، ثم أعِد المحاولة. | services/product-sheet/read.ts |
+| `SHEET_UNREADABLE` | 422 | تعذّرت قراءة ملف Excel. افتحه واحفظه من جديد بصيغة xlsx، ثم أعد المحاولة. | services/product-sheet/xlsx.ts |
 | `SHOPPER_DISABLED` | 403 | هذا الحساب موقوف. تواصل مع الدعم. | modules/market-account/password-auth.ts، modules/market-partner/partner/sign-in.ts |
 | `SHOPPER_EMAIL_REQUIRED` | 422 | البريد الإلكترونيّ مطلوب لاستعادة حسابك. | modules/market-account/account.service.ts |
 | `SHOPPER_EMAIL_TAKEN` | 409 | هذا البريد مسجّل لحساب آخر في السوق. | modules/market-account/account.service.ts، modules/market-account/password-auth.ts |

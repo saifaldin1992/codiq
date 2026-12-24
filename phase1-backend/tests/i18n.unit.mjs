@@ -21,7 +21,7 @@ for (const [key, message] of Object.entries(ar)) assert.ok(message.trim(), `${ke
 
 // params: no catalog message has any yet, so the test swaps one for a message that does
 addWords({ "common.confirm": "حذف {name} من {count} متجر؟" });
-assert.equal(t("common.confirm", { name: "سلّة", count: 3 }), "حذف سلّة من 3 متجر؟");
+assert.equal(t("common.confirm", { name: "سلّة", count: 3 }), "حذف سلّة من ٣ متجر؟");
 assert.equal(t("common.confirm", { name: "سلّة" }), "حذف سلّة من {count} متجر؟");
 
 // ق-487: a signed-in device is named by its browser and system, never by the browser's raw line

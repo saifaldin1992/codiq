@@ -169,7 +169,7 @@ try {
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products/brands`);
   await merchantPage.getByTestId("brand-name").fill("نسيج");
   await merchantPage.getByTestId("brand-add").click();
-  await merchantPage.getByTestId("brand-row-نسيج").getByText("0 منتج").waitFor();
+  await merchantPage.getByTestId("brand-row-نسيج").getByText("٠ منتج").waitFor();
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products`);
   await merchantPage.getByTestId(`product-edit-${baseSku}`).click();
   await merchantPage.getByTestId("product-brand").selectOption({ label: "نسيج" });
@@ -225,8 +225,8 @@ try {
     await merchantPage.getByLabel("مخزون الخيار").fill(stock);
     await merchantPage.getByLabel("حد تنبيه الخيار").fill("1");
     await merchantPage.getByRole("button", { name: "إضافة خيار" }).click();
-    await merchantPage.getByLabel("مفتاح الخيار 1").fill(optionKey);
-    await merchantPage.getByLabel("قيمة الخيار 1").fill(optionValue);
+    await merchantPage.getByLabel("مفتاح الخيار ١").fill(optionKey);
+    await merchantPage.getByLabel("قيمة الخيار ١").fill(optionValue);
     // Ideas study ك-2: the colour swatch is a switch, then a colour input.
     if (swatch) {
       await merchantPage.getByTestId("variant-swatch-on").check();
@@ -239,7 +239,11 @@ try {
     await merchantPage.getByTestId(`variant-row-${sku}`).waitFor();
     // The variants counter on the card updates only after the quiet parent
     // refresh lands — waiting on it makes the next interaction race-free.
-    await merchantPage.getByRole("button", { name: `الخيارات (${expectedCount})` }).waitFor();
+    await merchantPage
+      .getByRole("button", {
+        name: `الخيارات (${expectedCount.toLocaleString("ar-IQ-u-nu-arab")})`,
+      })
+      .waitFor();
   }
   await addVariant({
     name: "أحمر / L",
@@ -278,7 +282,7 @@ try {
     .click();
   await merchantPage.getByLabel("الكمية الجديدة للخيار").fill("6");
   await merchantPage.getByRole("button", { name: "حفظ مخزون الخيار" }).click();
-  await merchantPage.getByTestId(`variant-row-${redSku}`).getByText("المخزون: 6").waitFor();
+  await merchantPage.getByTestId(`variant-row-${redSku}`).getByText("المخزون: ٦").waitFor();
   const redAfterAdjust = await prisma.productVariant.findFirst({
     where: { productId: product.id, sku: redSku },
   });

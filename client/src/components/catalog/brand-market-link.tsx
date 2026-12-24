@@ -7,7 +7,9 @@ import { useEffect, useState } from "react";
 import { Link2, Search } from "lucide-react";
 import { boxLook } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { t } from "@/i18n";
+import { failureText } from "@/lib/dashboard-api";
 import { searchPlatformBrands, type PlatformBrandRef, type StoreBrand } from "@/lib/store-brands";
 
 type Link = (platformBrandId: string | null, done: string) => Promise<boolean>;
@@ -24,12 +26,13 @@ function BrandLogo({ brand }: { brand: PlatformBrandRef }) {
 function BrandSearch({ storeBase, link }: { storeBase: string; link: Link }) {
   const [q, setQ] = useState("");
   const [found, setFound] = useState<PlatformBrandRef[] | null>(null);
+  const [why, setWhy] = useState<string | null>(null);
   useEffect(() => {
     if (!q.trim()) return setFound(null);
     const timer = setTimeout(() => {
       searchPlatformBrands(storeBase, q.trim())
-        .then(setFound)
-        .catch(() => setFound([]));
+        .then((brands) => (setFound(brands), setWhy(null)))
+        .catch((error) => (setFound(null), setWhy(failureText(error))));
     }, 250);
     return () => clearTimeout(timer);
   }, [q, storeBase]);
@@ -48,6 +51,7 @@ function BrandSearch({ storeBase, link }: { storeBase: string; link: Link }) {
           className="min-w-0 flex-1 bg-transparent text-sm outline-none"
         />
       </label>
+      <Notice tone="danger">{why}</Notice>
       {found && !found.length ? (
         <p className="text-xs text-codiq-text-muted">{t("platformBrands.link.none")}</p>
       ) : null}

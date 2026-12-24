@@ -324,7 +324,7 @@ try {
   await digitalPanel.getByTestId("digital-message").getByText("حُفظ.").waitFor({ state: "hidden" });
   assert.equal(await paste.inputValue(), "GIFT-1\nGIFT-2\nGIFT-1", "a failed paste is kept");
   await digitalPanel.getByTestId("digital-add-codes").click();
-  await digitalPanel.getByText("أُضيف 2، وتُخطّي 1 (فارغ أو مكرّر).").waitFor();
+  await digitalPanel.getByText("أُضيف ٢، وتُخطّي ١ (فارغ أو مكرّر).").waitFor();
   assert.equal(await prisma.digitalCode.count({ where: { productId: croppedProduct.id } }), 2);
   await digitalPanel.scrollIntoViewIfNeeded();
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-digital-codes.png` });

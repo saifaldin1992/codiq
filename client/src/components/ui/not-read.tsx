@@ -18,3 +18,15 @@ export function NotRead(props: { why: string; onRetry: () => void; testId?: stri
     </div>
   );
 }
+
+/** ق-494: in place of one panel (`usePanelRead`), named so that he knows which. */
+export function PanelNotRead(props: { of: string; why: string | null; onRetry: () => unknown }) {
+  if (!props.why) return null;
+  return (
+    <NotRead
+      why={t("net.panelNotRead", { panel: props.of, why: props.why })}
+      onRetry={() => void props.onRetry()}
+      testId="panel-not-read"
+    />
+  );
+}

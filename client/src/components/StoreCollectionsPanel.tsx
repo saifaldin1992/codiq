@@ -209,15 +209,18 @@ type Changed = (failure?: string) => void;
 
 function NewCollection({ base, onChanged }: { base: string; onChanged: Changed }) {
   const [title, setTitle] = useState("");
-  const submit = (event: React.FormEvent) => {
+  const [busy, setBusy] = useState(false);
+  const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    request(`${base}/collections`, { method: "POST", body: JSON.stringify({ title }) }).then(
+    setBusy(true);
+    await request(`${base}/collections`, { method: "POST", body: JSON.stringify({ title }) }).then(
       () => {
         setTitle("");
         onChanged();
       },
       (failure: Error) => onChanged(failure.message)
     );
+    setBusy(false);
   };
   return (
     <form onSubmit={submit} data-testid="store-collection-add" className="flex gap-2">
@@ -228,7 +231,7 @@ function NewCollection({ base, onChanged }: { base: string; onChanged: Changed }
         onChange={(event) => setTitle(event.target.value)}
         required
       />
-      <Button type="submit">
+      <Button type="submit" disabled={busy}>
         <Plus className="ml-1 h-4 w-4" /> مجموعة جديدة
       </Button>
     </form>

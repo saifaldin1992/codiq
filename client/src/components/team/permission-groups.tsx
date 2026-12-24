@@ -5,6 +5,8 @@
  */
 import { useEffect, useRef } from "react";
 import { t } from "@/i18n";
+import { num } from "@/lib/locale";
+import { useDelegation } from "@/lib/may";
 
 const GROUPS = [
   {
@@ -71,6 +73,7 @@ function GroupBox({
 }
 
 export function PermissionGroups({ labels, value, onChange }: Props) {
+  const { mayGrant } = useDelegation();
   const has = (code: string) => value.includes(code);
   const toggle = (codes: readonly string[], on: boolean) =>
     onChange(
@@ -78,8 +81,10 @@ export function PermissionGroups({ labels, value, onChange }: Props) {
     );
   return (
     <div className="space-y-2">
-      {GROUPS.map((group) => {
-        const held = group.codes.filter(has).length;
+      {GROUPS.map(({ codes: all, ...group }) => {
+        const codes = all.filter((code) => mayGrant([code]));
+        if (!codes.length) return null;
+        const held = codes.filter(has).length;
         const name = t(group.label);
         return (
           <details
@@ -90,18 +95,18 @@ export function PermissionGroups({ labels, value, onChange }: Props) {
           >
             <summary className="flex cursor-pointer items-center gap-2 text-xs font-bold text-codiq-text">
               <GroupBox
-                all={held === group.codes.length}
+                all={held === codes.length}
                 some={held > 0}
                 label={t("team.group.all", { group: name })}
-                onToggle={() => toggle(group.codes, held < group.codes.length)}
+                onToggle={() => toggle(codes, held < codes.length)}
               />
               {name}
               <span className="text-codiq-text-muted">
-                {t("team.group.count", { held, total: group.codes.length })}
+                {t("team.group.count", { held: num(held), total: num(codes.length) })}
               </span>
             </summary>
             <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
-              {group.codes.map((code) => (
+              {codes.map((code) => (
                 <label
                   key={code}
                   className="flex items-center gap-2 text-xs text-codiq-text-secondary"

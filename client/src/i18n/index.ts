@@ -7,6 +7,7 @@
  * page's first import is its `for-*.ts`, which hands them to `addWords`. `pnpm words:guard` walks
  * the imports and refuses a word its page does not bring, and one asked for while a module loads.
  */
+import { num } from "@/lib/locale";
 import type { MessageKey } from "./ar";
 import { arCommon } from "./ar-common";
 import { arCrash } from "./ar-crash";
@@ -36,10 +37,13 @@ export function addWords(...tables: Array<Partial<Record<MessageKey, string>>>):
 /** Whether there are words for a code the server sent (a new one may have none yet). */
 export const hasWords = (key: string): key is MessageKey => key in words;
 
+/** ق-494: a number given as a number is written in the digits of the page's language. */
 export function t(key: MessageKey, params?: Record<string, string | number>): string {
   const message = words[key] ?? key;
   if (!params) return message;
-  return message.replace(/\{(\w+)\}/g, (whole, name: string) =>
-    name in params ? String(params[name]) : whole
-  );
+  return message.replace(/\{(\w+)\}/g, (whole, name: string) => {
+    if (!(name in params)) return whole;
+    const value = params[name];
+    return typeof value === "number" ? num(value) : value;
+  });
 }

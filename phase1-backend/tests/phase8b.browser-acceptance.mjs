@@ -329,7 +329,7 @@ try {
   await merchantPage.getByRole("button", { name: "اعرض النتائج" }).click();
   await filters.click();
   await merchantPage.getByTestId("orders-board-channel").selectOption("pos");
-  await appliedChip.filter({ hasText: "2 فلتر مطبَّق" }).waitFor();
+  await appliedChip.filter({ hasText: "٢ فلتر مطبَّق" }).waitFor();
   await appliedChip.click();
   await merchantPage.getByText("UI-A-PAGE-26").waitFor();
   await appliedChip.waitFor({ state: "detached" });
@@ -461,7 +461,7 @@ try {
   await merchantPage.getByLabel("اسم مجموعة جديدة (مثل: كبار الزبائن)").fill("VIP");
   await merchantPage.getByRole("button", { name: "إضافة", exact: true }).click();
   const vipChip = merchantPage.getByTestId("customer-group-chip");
-  await vipChip.filter({ hasText: "VIP · 0" }).waitFor();
+  await vipChip.filter({ hasText: "VIP · ٠" }).waitFor();
   const rowOfA = merchantPage
     .locator("div.rounded-2xl")
     .filter({ hasText: customerA.fullName })
@@ -478,12 +478,12 @@ try {
     .filter({ has: merchantPage.getByTestId("customer-block") });
   assert.equal(await outsiderRow.getByTestId("customer-first-order").count(), 0);
   await rowOfA.getByLabel("+ مجموعة").selectOption({ label: "VIP" });
-  await vipChip.filter({ hasText: "VIP · 1" }).waitFor();
+  await vipChip.filter({ hasText: "VIP · ١" }).waitFor();
   await vipChip.click();
   await merchantPage.getByText("عميل خارج المجموعة").waitFor({ state: "detached" });
   await merchantPage.getByText(customerA.fullName).waitFor();
   await merchantPage.getByRole("button", { name: "إخراج من «VIP»" }).click();
-  await vipChip.filter({ hasText: "VIP · 0" }).waitFor();
+  await vipChip.filter({ hasText: "VIP · ٠" }).waitFor();
   // ت-2 activity: a shopper with no purchase is labelled so, and «معرّضون للفقد» narrows.
   await vipChip.click(); // the group chip toggles off, so the whole store is listed again
   await merchantPage.getByText("عميل خارج المجموعة").waitFor();
@@ -506,7 +506,7 @@ try {
   await merchantPage.getByTestId("customer-row-contact").first().waitFor({ state: "detached" });
   await merchantPage.getByLabel("البحث في الزبائن").fill("خارج");
   await merchantPage.getByRole("button", { name: "بحث", exact: true }).click();
-  await merchantPage.getByTestId("applied-filters").filter({ hasText: "2 فلتر مطبَّق" }).click();
+  await merchantPage.getByTestId("applied-filters").filter({ hasText: "٢ فلتر مطبَّق" }).click();
   await merchantPage.getByText(customerA.fullName).waitFor();
   await merchantPage.getByTestId("applied-filters").waitFor({ state: "detached" });
   await merchantPage.getByTestId("list-col-contact").check();
@@ -538,7 +538,7 @@ try {
   await merchantPage.getByTestId("top-attention").click();
   const waiting = merchantPage.getByRole("menuitem", { name: /طلبات بحاجة لإجراء/ });
   const waitingCount = (await waiting.locator("span").textContent())?.trim();
-  assert.ok(Number(waitingCount) >= 1, `orders waiting: ${waitingCount}`);
+  assert.match(waitingCount, /^[١-٩][٠-٩٬]*$/, `orders waiting: ${waitingCount}`);
   await waiting.click();
   await merchantPage.waitForURL(/\/dashboard\/orders\/action-needed$/);
   const aside = merchantPage.locator("aside");
@@ -973,7 +973,7 @@ try {
   await merchantPage.getByText("مسودّة الفلتر").waitFor();
   await merchantPage.getByText("عطر الحزمة").waitFor({ state: "detached" });
   const productChip = merchantPage.getByTestId("applied-filters");
-  await productChip.filter({ hasText: "1 فلتر مطبَّق" }).click();
+  await productChip.filter({ hasText: "١ فلتر مطبَّق" }).click();
   await merchantPage.getByText("عطر الحزمة").first().waitFor();
   assert.equal(await merchantPage.getByTestId("product-filter-status").inputValue(), "");
   await merchantPage.getByTestId("list-view").click();

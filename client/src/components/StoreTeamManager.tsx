@@ -3,15 +3,16 @@
  * the UI never computes authorization locally.
  */
 import { useCallback, useEffect, useState } from "react";
-import { LoaderCircle, UserMinus, UserPlus, UsersRound } from "lucide-react";
+import { LoaderCircle, UserPlus, UsersRound } from "lucide-react";
 import { DeletionFlow, useDeletion } from "@/components/DeletionFlow";
 import { RefreshButton } from "@/components/RefreshButton";
 import {
-  MemberRoleSelect,
+  MemberActions,
   type TeamMembership as Membership,
   StoreRolesManager,
 } from "@/components/team";
 import { TeamInvitePrompt } from "@/components/TeamInvitation";
+import { STAFF_ROLE_LABELS as ROLE_LABELS } from "@/config/staff-navigation";
 import {
   teamApi as api,
   PermissionOverridesEditor,
@@ -28,14 +29,13 @@ import { Notice } from "@/components/ui/notice";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
 import { SectionLabel } from "@/components/ui/section-label";
 import type { StorePermissionCode } from "@/config/store-permission-codes";
+import { useDelegation } from "@/lib/may";
 import { useStoreRoles } from "@/lib/store-roles";
 import { PERMISSION_LABELS } from "../config/store-permission-labels";
 import { LoginLinkRow } from "./team/LoginLinkRow";
 import { MemberStatus } from "./team/presence";
 
 const PERMISSION_CODES = Object.keys(PERMISSION_LABELS) as StorePermissionCode[];
-
-const ROLE_LABELS = { store_manager: "مدير متجر", store_staff: "موظف متجر" } as const;
 
 const errorText = (error: unknown) =>
   teamErrorText(error, {
@@ -61,7 +61,8 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
     roleCode: string;
   } | null>(null);
   const teamUrl = storeSlug ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/team` : null;
-  const { roles, reload: reloadRoles } = useStoreRoles(storeSlug);
+  const { roles, failure: rolesFailure, reload: reloadRoles } = useStoreRoles(storeSlug);
+  const { mayGrant, mayActOn } = useDelegation();
 
   const load = useCallback(async () => {
     if (!teamUrl) return;
@@ -215,7 +216,9 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
               defaultValue="store_staff"
             >
               <option value="store_staff">{ROLE_LABELS.store_staff}</option>
-              <option value="store_manager">{ROLE_LABELS.store_manager}</option>
+              {mayGrant(PERMISSION_CODES) ? (
+                <option value="store_manager">{ROLE_LABELS.store_manager}</option>
+              ) : null}
             </SelectField>
           </label>
           <div className="sm:col-span-2">
@@ -260,6 +263,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
         <StoreRolesManager
           storeSlug={storeSlug}
           roles={roles}
+          unread={rolesFailure}
           labels={PERMISSION_LABELS}
           onChanged={() => Promise.all([load(), reloadRoles()]).then(() => undefined)}
         />
@@ -290,48 +294,16 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                     {membership.staff.email}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <MemberRoleSelect
+                {mayActOn(membership) ? (
+                  <MemberActions
                     storeSlug={storeSlug ?? ""}
                     member={membership}
                     roles={roles}
-                    builtIn={ROLE_LABELS}
                     busy={busy}
                     run={run}
-                  />
-                  <Button
-                    size="sm"
-                    variant={membership.isActive ? "outline" : "default"}
-                    disabled={busy || membership.invitationPending}
-                    data-testid="team-active-toggle"
-                    className={
-                      membership.isActive
-                        ? "border-codiq-danger-border text-codiq-danger hover:bg-codiq-danger-soft"
-                        : "bg-codiq-success text-codiq-on-fill hover:bg-codiq-success-hover"
-                    }
-                    onClick={() =>
-                      void run(
-                        async () => {
-                          await api(`${teamUrl}/${membership.id}`, {
-                            method: "PATCH",
-                            body: JSON.stringify({ isActive: !membership.isActive }),
-                          });
-                        },
-                        membership.isActive
-                          ? "أُوقف الموظف وخرج من كلّ أجهزته فوراً. اسمه يبقى في القائمة."
-                          : "أُعيد تفعيل العضوية."
-                      )
-                    }
-                  >
-                    {membership.isActive ? "إيقاف" : "تفعيل"}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={busy}
-                    data-testid="team-remove"
-                    className="border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
-                    onClick={() => {
+                    expanded={expanded === membership.id}
+                    onExpand={() => setExpanded(expanded === membership.id ? null : membership.id)}
+                    onRemove={() => {
                       setNotice(null);
                       deletion.ask({
                         entityType: "staff_membership",
@@ -340,19 +312,8 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                         secondary: membership.staff.email,
                       });
                     }}
-                  >
-                    <UserMinus className="ml-1 h-3.5 w-3.5" />
-                    إزالة من الفريق
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="text-codiq-text-secondary"
-                    onClick={() => setExpanded(expanded === membership.id ? null : membership.id)}
-                  >
-                    {expanded === membership.id ? "إخفاء الصلاحيات" : "الصلاحيات"}
-                  </Button>
-                </div>
+                  />
+                ) : null}
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 <Badge tone="accent">
@@ -375,6 +336,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                   testIdPrefix=""
                   saveClassName="mt-3 rounded-xl bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
                   busy={busy}
+                  mayAllow={(code) => mayGrant([code])}
                   onSave={(overrides) =>
                     run(async () => {
                       await api(`${teamUrl}/${membership.id}/overrides`, {

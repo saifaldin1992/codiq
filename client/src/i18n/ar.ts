@@ -3,6 +3,7 @@
  * client never imports it (G-10): each page brings the words it uses (index.ts, for-*.ts).
  */
 import { arActivity } from "./ar-activity";
+import { arAnalytics } from "./ar-analytics";
 import { arApiKeys } from "./ar-api-keys";
 import { arBirthday } from "./ar-birthday";
 import { arBrands } from "./ar-brands";
@@ -66,6 +67,7 @@ import { arPreorder } from "./ar-preorder";
 import { arPrescription } from "./ar-prescription";
 import { arProductForm } from "./ar-product-form";
 import { arProductInsights } from "./ar-product-insights";
+import { arProductSheet } from "./ar-product-sheet";
 import { arPush } from "./ar-push";
 import { arPushBroadcast } from "./ar-push-broadcast";
 import { arReelFilters } from "./ar-reel-filters";
@@ -92,6 +94,7 @@ import { arWebhooks } from "./ar-webhooks";
 
 export const ar = {
   ...arActivity,
+  ...arAnalytics,
   ...arApiKeys,
   ...arBirthday,
   ...arBrands,
@@ -155,6 +158,7 @@ export const ar = {
   ...arPrescription,
   ...arProductForm,
   ...arProductInsights,
+  ...arProductSheet,
   ...arPush,
   ...arPushBroadcast,
   ...arReelFilters,

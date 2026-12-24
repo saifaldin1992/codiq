@@ -33,6 +33,8 @@ import { NO_FILTERS, filtersQuery, type ProductField } from "./list-filters";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { t } from "@/i18n";
 import { failureText } from "@/lib/dashboard-api";
+import { useLatestRequest } from "@/hooks/useLatestRequest";
+import { notifyDone } from "@/lib/notify";
 
 const COPY_DETAIL =
   "النسخة تُحفظ كمسودّة غير منشورة، ومخزونها يبدأ من صفر، والصور لا تُنسخ في هذه النسخة الأولى.\nانشريها بنفسك بعد ضبط المخزون والسعر.";
@@ -84,52 +86,53 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
       ? `${activeQuery ? `&q=${encodeURIComponent(activeQuery)}` : ""}${filtersQuery(filters)}`
       : "";
   const listUrl = `/products?limit=${mode === "list" ? prefs.pageSize : 100}${listQuery}`;
-  // Phase 20A-2: `quiet` refreshes in place (after variant mutations) without
-  // swapping the whole workspace to the loading state.
-  const refresh = useCallback(
-    async (quiet = false) => {
-      if (!base) return;
-      if (!quiet) setLoading(true);
-      try {
-        // PG-6: `limit` is unchanged — the cap is on the ANSWER now, not on the
-        // haystack the browser then filtered, so page 2 of the catalog no longer
-        // hides its own matches.
-        // Review batch 7, ت-٤: page one was all the list ever showed (no «تحميل المزيد»), and
-        // «الجرد» built its low-stock alerts from that page — a store past a hundred products
-        // was told «no alerts» while some ran out. The list follows the cursor now, a reload
-        // keeps the pages on screen, and the alerts read every low-stock page from the server.
-        const keep = shownFor.current.query === listUrl ? shownFor.current.count : 0;
-        const [page, categoryData, low] = await Promise.all([
-          refetchPages<Product>(`${base}${listUrl}`, "products", keep),
-          api<{ categories: Category[] }>(`${base}/categories`),
-          mode === "inventory"
-            ? fetchAllPages<Product>(`${base}/products?limit=100&lowStock=true`, "products")
-            : null,
-        ]);
-        shownFor.current = { query: listUrl, count: page.rows.length };
-        setProducts(page.rows);
-        setCursor(page.nextCursor);
-        if (low) setLowStockRows(low);
-        setCategories(categoryData.categories);
-        setMessage(null);
-      } catch (error) {
-        setMessage(refusal(error, "تعذر تحميل بيانات المنتج."));
-      } finally {
+  // ق-494: the list is read again IN PLACE — after an act the merchant stays on the product he
+  // acted on. Only a first load or another store shows the loading state (the effect below).
+  const begin = useLatestRequest();
+  const refresh = useCallback(async () => {
+    if (!base) return;
+    const isCurrent = begin();
+    try {
+      // PG-6: `limit` is unchanged — the cap is on the ANSWER now, not on the
+      // haystack the browser then filtered, so page 2 of the catalog no longer
+      // hides its own matches.
+      // Review batch 7, ت-٤: page one was all the list ever showed (no «تحميل المزيد»), and
+      // «الجرد» built its low-stock alerts from that page — a store past a hundred products
+      // was told «no alerts» while some ran out. The list follows the cursor now, a reload
+      // keeps the pages on screen, and the alerts read every low-stock page from the server.
+      const keep = shownFor.current.query === listUrl ? shownFor.current.count : 0;
+      const [page, categoryData, low] = await Promise.all([
+        refetchPages<Product>(`${base}${listUrl}`, "products", keep),
+        api<{ categories: Category[] }>(`${base}/categories`),
+        mode === "inventory"
+          ? fetchAllPages<Product>(`${base}/products?limit=100&lowStock=true`, "products")
+          : null,
+      ]);
+      if (!isCurrent()) return;
+      shownFor.current = { query: listUrl, count: page.rows.length };
+      setProducts(page.rows);
+      setCursor(page.nextCursor);
+      if (low) setLowStockRows(low);
+      setCategories(categoryData.categories);
+      // What an act just said stays; the reason of an earlier failed read goes.
+      setMessage((said) => (typeof said === "string" ? said : null));
+    } catch (error) {
+      if (isCurrent()) setMessage(refusal(error, "تعذر تحميل بيانات المنتج."));
+    } finally {
+      if (isCurrent()) {
         setLoading(false);
         setSearching(false);
       }
-    },
-    [base, listUrl, mode]
-  );
+    }
+  }, [base, listUrl, mode, begin]);
 
-  // PG-6: a query-driven reload is QUIET. The loading branch below replaces the
-  // whole workspace, which would unmount the search box and steal the caret on
-  // every debounce tick; only a first load or a store switch earns it.
+  // PG-6: the loading branch below replaces the whole workspace, which would unmount the search
+  // box and steal the caret on every debounce tick; only a first load or a store switch earns it.
   const loadedFor = useRef<string | null>(null);
   useEffect(() => {
-    const quiet = loadedFor.current === base;
+    if (loadedFor.current !== base) setLoading(true);
     loadedFor.current = base;
-    void refresh(quiet);
+    void refresh();
   }, [refresh, base]);
 
   // PG-6: the palette's debounce, to the millisecond. Below the floor the
@@ -167,6 +170,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
     setLoadingMore(true);
     try {
       const page = await fetchPage<Product>(`${base}${listUrl}`, "products", after);
+      if (shownFor.current.query !== listUrl) return; // the filter moved on meanwhile
       setProducts((current) => [...current, ...page.rows]);
       shownFor.current = { query: listUrl, count: products.length + page.rows.length };
       setCursor(page.nextCursor);
@@ -208,15 +212,14 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
       }
       setEditing(null);
       await refresh();
-      setMessage(t("productForm.updated"));
+      notifyDone(t("productForm.updated"));
       return null;
     } catch (error) {
       // The refresh on failure is not cosmetic: a 409 STOCK_CHANGED means the
       // number on screen is wrong, and the merchant must see the live one before
-      // he decides again. Quiet, so the open form keeps what he typed.
+      // he decides again. The open form keeps what he typed, and says why beside it.
       const reason = failureText(error, t("productForm.updateFailed"));
-      await refresh(true);
-      setMessage({ refused: reason });
+      await refresh();
       return reason;
     } finally {
       setBusy(false);
@@ -246,7 +249,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         method: "POST",
       });
       await refresh();
-      setMessage(
+      notifyDone(
         `تم إنشاء نسخة «${created.product.name}» بالرمز ${created.product.sku} — مسودّة غير منشورة، المخزون صفر والصور غير منسوخة.`
       );
     } catch (error) {
@@ -293,7 +296,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         deactivated="أُخفي المنتج عن الزبائن وبقي في لوحتك."
       />
       {mode === "add" && base ? (
-        <AddProductForm base={base} categories={categories} onSaved={() => void refresh(true)} />
+        <AddProductForm base={base} categories={categories} onSaved={() => void refresh()} />
       ) : null}
       {mode === "inventory" && base ? (
         <InventorySection storeSlug={storeSlug} base={base} low={lowStock} refresh={refresh} />
@@ -316,7 +319,10 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
           filters={filters}
           setFilters={setFilters}
           prefs={prefs}
-          onRefresh={() => void refresh()}
+          onRefresh={() => {
+            setSearching(true);
+            void refresh();
+          }}
           cursor={cursor}
           loadingMore={loadingMore}
           onLoadMore={(after) => void loadMore(after)}
@@ -340,7 +346,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
               }}
               onSave={(values) => saveProduct(product, values)}
               onCancel={() => setEditing(null)}
-              onVariantsChanged={() => void refresh(true)}
+              onVariantsChanged={() => void refresh()}
             />
           )}
         />

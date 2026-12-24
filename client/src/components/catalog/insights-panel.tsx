@@ -4,9 +4,9 @@
  * it. The server answers only to someone who may edit products (the profit is private); a
  * refusal simply hides the panel, as the cost panel does.
  */
-import { useEffect, useState } from "react";
 import { t } from "@/i18n";
-import { dashboardApi } from "@/lib/dashboard-api";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { numberFormat as number } from "@/lib/locale";
 import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 import { Card } from "@/components/ui/card";
@@ -83,13 +83,10 @@ function RecentOrders({ orders }: { orders: RecentOrder[] }) {
 }
 
 export function ProductInsightsPanel({ base, productId }: { base: string; productId: string }) {
-  const [insights, setInsights] = useState<Insights | null>(null);
-  useEffect(() => {
-    dashboardApi<{ insights: Insights }>(`${base}/products/${productId}/insights`)
-      .then((data) => setInsights(data.insights))
-      .catch(() => setInsights(null));
-  }, [base, productId]);
-  if (!insights) return null;
+  const read = usePanelRead<Insights>(`${base}/products/${productId}/insights`, "insights");
+  const insights = read.view;
+  if (!insights)
+    return <PanelNotRead of={t("insights.title")} why={read.unread} onRetry={read.reload} />;
   const { rating } = insights;
   return (
     <Card

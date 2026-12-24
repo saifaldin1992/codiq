@@ -32,6 +32,8 @@ export const UNITS = {
   "phase1-backend/src/services/export":
     "النسخة الكاملة من بيانات المتجر (ح-6): أوراق CSV وملف ZIP",
   "phase1-backend/src/services/work": "الشغل الثقيل: الدور والملفّات المؤقّتة (ق-428)",
+  "phase1-backend/src/services/product-sheet":
+    "ملف المنتجات: قراءة Excel وCSV وكتابتهما بأسماء الأعمدة العربية (ق-495)",
   "phase1-backend/src/services/finance": "دفتر القيود والتسويات والتقارير الماليّة",
   "phase1-backend/src/services/returns": "مهلة الإرجاع وطلب الاستبدال بلا ثمن (ق-315)",
   "phase1-backend/src/services/orders":

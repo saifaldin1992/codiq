@@ -5,6 +5,7 @@ export const arNet = {
   "net.slowWrite": "لم يصل الردّ، وقد تكون العمليّة تمّت. حدّث الصفحة وتأكّد قبل أن تعيدها.",
   "net.retry": "أعد المحاولة",
   "net.retryAsk": "نعيد تحميل الصفحة؟ ما كتبته فيها ولم تحفظه يضيع.",
+  "net.panelNotRead": "{panel}: {why}",
   "net.close": "إغلاق",
   "net.failed": "تعذّر إتمام الطلب. أعد المحاولة.",
   "net.notArrived": "لم تصل البيانات.",

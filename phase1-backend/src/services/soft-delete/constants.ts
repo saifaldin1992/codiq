@@ -77,3 +77,6 @@ export type AuditAction =
   | "customer.blocked"
   | "customer.unblocked"
   | "setting.changed";
+
+/** What an employee is told when what he touches is outside his permissions. */
+export const NOT_HIS_TO_TOUCH = "هذا ليس ضمن صلاحيّات حسابك في المتجر. اطلبه من صاحب المتجر.";

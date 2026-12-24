@@ -6,10 +6,10 @@
  * subscription and the commission of the orders the market brought. Each part is its own line, and
  * they add up to the one headline. The window of the commission is printed, never implied.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Wallet } from "lucide-react";
-import { Notice } from "@/components/ui/notice";
+import { NotRead } from "@/components/ui/not-read";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { accountText as say, failureText } from "@/lib/account";
 import { dashboardApi } from "@/lib/dashboard-api";
@@ -71,17 +71,15 @@ export function MerchantWalletCard({ storeSlug }: { storeSlug?: string }) {
   const [wallet, setWallet] = useState<WalletView | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
-  useEffect(() => {
-    let alive = true;
-    dashboardApi<{ wallet: WalletView }>("/api/merchant/finance/wallet", {}, say("loadFailed"))
-      .then((body) => alive && setWallet(body.wallet))
-      .catch((error) => alive && setFailure(failureText(error)));
-    return () => {
-      alive = false;
-    };
+  const load = useCallback(() => {
+    setFailure(null);
+    void dashboardApi<{ wallet: WalletView }>("/api/merchant/finance/wallet", {}, say("loadFailed"))
+      .then((body) => setWallet(body.wallet))
+      .catch((error) => setFailure(failureText(error)));
   }, []);
+  useEffect(load, [load]);
 
-  if (failure) return <Notice tone="danger">{failure}</Notice>;
+  if (failure) return <NotRead why={failure} onRetry={load} />;
   if (!wallet) return <LoadingLine />;
 
   const { dueToCodiqIqd, dueToMerchantIqd, period } = wallet;

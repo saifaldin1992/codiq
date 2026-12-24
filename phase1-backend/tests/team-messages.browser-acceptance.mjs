@@ -133,7 +133,7 @@ try {
   await staff.goto(`${base}/staff/stores/${store.slug}/dashboard/team-messages`);
   await staff.getByText("صباح الخير يا فريق، الجرد اليوم.").waitFor();
   const line = staff.getByRole("button", { name: /صاحب المتجر/ });
-  assert.equal((await line.innerText()).includes("1"), true, "her line is marked unread");
+  assert.equal((await line.innerText()).includes("١"), true, "her line is marked unread");
   await line.click();
   await staff.getByText("سارة، افتحي المحلّ الساعة التاسعة.").waitFor();
   summary.employeeReads = true;

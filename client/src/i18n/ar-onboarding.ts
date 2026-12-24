@@ -10,4 +10,10 @@ export const arOnboarding = {
   "onboarding.share.hint":
     "أرسله لزبائنك في واتساب وإنستغرام وفيسبوك — المتجر لا يبيع إن لم يعرف به أحد.",
   "onboarding.share.cta": "شارك الرابط",
+  "onboarding.example.title": "هكذا يصلك الطلب",
+  "onboarding.example.delivery": "التوصيل",
+  "onboarding.example.total": "الإجمالي",
+  "onboarding.example.only":
+    "هذا مثال معروض فقط — لم يُنشأ طلب، ولا يظهر في مبيعاتك ولا في سجلك المالي.",
+  "onboarding.example.close": "فهمت",
 } as const;

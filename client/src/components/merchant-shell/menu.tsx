@@ -16,6 +16,7 @@ import { attentionForPath, type AttentionCounts } from "@/lib/store-attention";
 import type { useStoreMenu } from "./store-menu";
 import { Badge } from "@/components/ui/badge";
 import { sectionIcon } from "@/components/ui/section-icon";
+import { num } from "@/lib/locale";
 
 const ROADMAP = sectionIcon("sparkle");
 
@@ -86,7 +87,7 @@ function Waiting({ path, count }: { path: string; count: number }) {
       data-testid={`nav-attention-${path.split("/").pop()}`}
       aria-label={t("shell.attention.waiting", { count })}
     >
-      {count}
+      {num(count)}
     </span>
   );
 }

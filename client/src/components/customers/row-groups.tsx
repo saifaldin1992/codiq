@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { t } from "@/i18n";
+import { useMay } from "@/lib/may";
 import { changeMembers, type CustomerGroup, type GroupTag } from "@/lib/customer-groups";
 import { Badge } from "@/components/ui/badge";
 import { SelectField } from "@/components/ui/field";
@@ -21,7 +22,8 @@ type Props = {
 
 export function RowGroups({ storeSlug, customerId, tags, groups, onChanged, onError }: Props) {
   const [busy, setBusy] = useState(false);
-  const missing = groups.filter((group) => !tags.some((tag) => tag.id === group.id));
+  const mayManage = useMay()("customers.manage");
+  const missing = mayManage ? groups.filter(({ id }) => !tags.some((tag) => tag.id === id)) : [];
 
   async function change(group: GroupTag, add: boolean) {
     setBusy(true);
@@ -47,7 +49,12 @@ export function RowGroups({ storeSlug, customerId, tags, groups, onChanged, onEr
   return (
     <span className="flex flex-wrap items-center gap-1" data-testid="customer-row-groups">
       {tags.map((tag) => (
-        <GroupBadge key={tag.id} tag={tag} busy={busy} onRemove={() => void change(tag, false)} />
+        <GroupBadge
+          key={tag.id}
+          tag={tag}
+          busy={busy}
+          onRemove={mayManage ? () => void change(tag, false) : null}
+        />
       ))}
       {missing.length > 0 ? (
         <AddToGroup choices={missing} busy={busy} onPick={(group) => void change(group, true)} />
@@ -56,16 +63,18 @@ export function RowGroups({ storeSlug, customerId, tags, groups, onChanged, onEr
   );
 }
 
-function GroupBadge(props: { tag: GroupTag; busy: boolean; onRemove: () => void }) {
+function GroupBadge(props: { tag: GroupTag; busy: boolean; onRemove: (() => void) | null }) {
   return (
     <Badge tone="accent" size="sm">
       {props.tag.name}
-      <IconButton
-        icon={X}
-        disabled={props.busy}
-        onClick={props.onRemove}
-        label={t("customers.groups.removeFrom", { name: props.tag.name })}
-      />
+      {props.onRemove ? (
+        <IconButton
+          icon={X}
+          disabled={props.busy}
+          onClick={props.onRemove}
+          label={t("customers.groups.removeFrom", { name: props.tag.name })}
+        />
+      ) : null}
     </Badge>
   );
 }

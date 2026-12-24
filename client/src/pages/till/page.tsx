@@ -47,7 +47,9 @@ function TillScreen({ till }: { till: TillView }) {
         />
       )}
       <DevicesFailed till={till} />
-      {devices !== null && devices.length === 0 && <NoDevice slug={slug} />}
+      {devices !== null && devices.length === 0 && (
+        <NoDevice slug={slug} isEmployee={till.isEmployee} />
+      )}
 
       {/* -------- the till itself -------- */}
       {device && (

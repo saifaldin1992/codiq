@@ -17,9 +17,7 @@ import { arOnboarding } from "./ar-onboarding";
 import { arPicker } from "./ar-picker";
 import { arPlatformBrands } from "./ar-platform-brands";
 import { arPreorder } from "./ar-preorder";
-import { arPushBroadcast } from "./ar-push-broadcast";
 import { arTrust } from "./ar-trust";
-import { arWebhooks } from "./ar-webhooks";
 
 addWords(
   arApiKeys,
@@ -38,7 +36,5 @@ addWords(
   arPicker,
   arPlatformBrands,
   arPreorder,
-  arPushBroadcast,
-  arTrust,
-  arWebhooks
+  arTrust
 );

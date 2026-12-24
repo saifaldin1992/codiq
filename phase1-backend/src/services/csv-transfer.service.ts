@@ -9,8 +9,9 @@
  * - commit is ONE transaction — all-or-nothing, a single bad row rejects the file;
  * - plan limit charges the NEW-PRODUCTS count (assertWithinPlanLimit once,
  *   before any insert, inside the same transaction);
- * - UTF-8 only for import (broken encodings get a clear Arabic 422) and a
- *   UTF-8 BOM opens every export so Excel renders Arabic correctly.
+ * - an Excel workbook or a CSV in UTF-8 for import (ق-495: product-sheet/read.ts),
+ *   its columns named in Arabic or by their codes, and a UTF-8 BOM opens every
+ *   export so Excel renders Arabic correctly.
  *
  * Format: one row per VARIANT, grouped by product_sku. The FIRST row of a group
  * creates the product exactly like createProduct does (the DB trigger
@@ -23,31 +24,25 @@
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
-import { CSV_UTF8_BOM, csvGuardedLine, csvLine, csvUnguardField, parseCsv } from "./csv.js";
+import {
+  PRODUCT_SHEET_COLUMNS,
+  productSheetColumn,
+  productSheetColumns,
+  type ProductSheetColumn,
+} from "../../../shared/merchant/product-sheet.js";
+import { CSV_UTF8_BOM, csvGuardedLine, csvLine } from "./csv.js";
 import type { RowWriter } from "./csv.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
 import { normalizeName } from "./product-catalog.service.js";
 import { orderExportFilter } from "./orders/export-filter.js";
+import { parseBooleanCell, parseIntegerCell, parseOptionsCell } from "./product-sheet/cells.js";
+import { readProductSheet } from "./product-sheet/read.js";
 import { LIVE } from "./soft-delete/constants.js";
 import { keysetWhere } from "./list-page.js";
 
 const CSV_MAX_ROWS = 2000;
 const CATEGORY_MAX_DEPTH = 3;
 
-const PRODUCT_CSV_COLUMNS = [
-  "product_sku",
-  "product_name",
-  "description",
-  "category_path",
-  "requires_prescription",
-  "variant_sku",
-  "variant_name",
-  "price_iqd",
-  "stock_quantity",
-  "low_stock_threshold",
-  "is_active",
-  "options_json",
-] as const;
 const REQUIRED_COLUMNS = ["product_sku", "variant_sku", "price_iqd"] as const;
 
 interface CsvRowError {
@@ -106,34 +101,6 @@ function rowError(
   errors.push({ row, column, code, message });
 }
 
-function parseBooleanCell(value: string, fallback: boolean): boolean | null {
-  const cell = value.trim().toLowerCase();
-  if (cell === "") return fallback;
-  if (cell === "true" || cell === "1") return true;
-  if (cell === "false" || cell === "0") return false;
-  return null;
-}
-
-function parseIntegerCell(value: string, fallback: number | null): number | null | undefined {
-  const cell = value.trim();
-  if (cell === "") return fallback; // null fallback = required
-  if (!/^[0-9]+$/.test(cell)) return undefined;
-  const parsed = Number(cell);
-  return Number.isSafeInteger(parsed) ? parsed : undefined;
-}
-
-function decodeUtf8Strict(buffer: Buffer): string {
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
-  } catch {
-    throw new HttpError(
-      422,
-      "CSV_INVALID_ENCODING",
-      "حروف الملف غير مقروءة. احفظه من Excel بصيغة «CSV UTF-8» ثم أعِد المحاولة."
-    );
-  }
-}
-
 /**
  * Read-only validation shared by dry-run and commit: it parses, validates every
  * row, resolves category paths against the live tree (planning — not creating —
@@ -143,45 +110,34 @@ export async function validateProductsCsv(
   storeId: string,
   buffer: Buffer
 ): Promise<ImportValidation> {
-  const text = decodeUtf8Strict(buffer);
-  let rawRows: string[][];
-  try {
-    // csvUnguardField reverses the export-side formula-injection guard so
-    // export → import round-trips are lossless.
-    rawRows = parseCsv(text).map((cells) => cells.map(csvUnguardField));
-  } catch {
-    throw new HttpError(
-      422,
-      "CSV_PARSE_ERROR",
-      "تعذر قراءة الملف: حقل مقتبس غير مُغلق. راجِع علامات الاقتباس ثم أعِد المحاولة."
-    );
-  }
+  // One row past the cap is enough to refuse the file.
+  const rawRows = await readProductSheet(buffer, CSV_MAX_ROWS + 2);
   if (!rawRows.length)
-    throw new HttpError(422, "CSV_EMPTY", "الملف فارغ — لا صف عناوين ولا بيانات.");
-  const header = rawRows[0]!.map((cell) => cell.trim());
+    throw new HttpError(422, "CSV_EMPTY", "الملف فارغ.");
   const errors: CsvRowError[] = [];
+  const headingRow = rawRows[0]!;
   const columnIndex = new Map<string, number>();
-  header.forEach((name, index) => {
-    if (!(PRODUCT_CSV_COLUMNS as readonly string[]).includes(name))
-      rowError(
-        errors,
-        1,
-        name || `#${index + 1}`,
+  headingRow.cells.forEach((heading, index) => {
+    const column = productSheetColumn(heading);
+    const refuse = (code: string, message: string) =>
+      rowError(errors, headingRow.at, column ?? (heading.trim() || `#${index + 1}`), code, message);
+    if (!column)
+      refuse(
         "CSV_UNKNOWN_COLUMN",
-        `عمود غير معروف: «${name || index + 1}». الأعمدة المدعومة: ${PRODUCT_CSV_COLUMNS.join("، ")}.`
+        `لا نعرف عموداً بهذا الاسم. الأعمدة: ${Object.values(PRODUCT_SHEET_COLUMNS).join("، ")}.`
       );
-    else if (columnIndex.has(name))
-      rowError(errors, 1, name, "CSV_DUPLICATE_COLUMN", `العمود «${name}» مكرر في صف العناوين.`);
-    else columnIndex.set(name, index);
+    else if (columnIndex.has(column))
+      refuse("CSV_DUPLICATE_COLUMN", "هذا العمود مكرر في سطر العناوين.");
+    else columnIndex.set(column, index);
   });
   for (const required of REQUIRED_COLUMNS) {
     if (!columnIndex.has(required))
       rowError(
         errors,
-        1,
+        headingRow.at,
         required,
         "CSV_COLUMN_MISSING",
-        `العمود المطلوب «${required}» غير موجود في صف العناوين.`
+        "هذا العمود مطلوب، ولا يوجد في سطر العناوين."
       );
   }
   const dataRows = rawRows.slice(1);
@@ -189,10 +145,10 @@ export async function validateProductsCsv(
     throw new HttpError(
       422,
       "CSV_TOO_LARGE",
-      `الحد الأقصى ${CSV_MAX_ROWS} صف بيانات لكل ملف؛ قسّمي الملف ثم أعِد المحاولة.`
+      `الملف أطول من ${CSV_MAX_ROWS} سطر. قسّمه على أكثر من ملف، ثم أعِد المحاولة.`
     );
   if (!dataRows.length)
-    throw new HttpError(422, "CSV_EMPTY", "لا توجد صفوف بيانات بعد صف العناوين.");
+    throw new HttpError(422, "CSV_EMPTY", "لا يوجد في الملف منتج بعد سطر العناوين.");
   if (errors.length)
     return {
       totalRows: dataRows.length,
@@ -211,8 +167,7 @@ export async function validateProductsCsv(
 
   // ---------- per-row validation + grouping by product_sku ----------
   const groups = new Map<string, ImportGroup>();
-  dataRows.forEach((raw, dataIndex) => {
-    const row = dataIndex + 2; // header is row 1
+  dataRows.forEach(({ at: row, cells: raw }) => {
     const productSku = cell(raw, "product_sku").trim();
     if (!productSku || productSku.length > 80) {
       rowError(
@@ -220,7 +175,7 @@ export async function validateProductsCsv(
         row,
         "product_sku",
         "MISSING_VALUE",
-        "product_sku مطلوب في كل صف (حتى 80 حرفاً)."
+        "رمز المنتج مطلوب في كل سطر، حتى 80 حرفاً."
       );
       return;
     }
@@ -232,13 +187,13 @@ export async function validateProductsCsv(
         row,
         "product_name",
         "MISSING_VALUE",
-        "product_name مطلوب في أول صف لكل منتج (حتى 240 حرفاً)."
+        "اسم المنتج مطلوب في أول سطر لكل منتج، حتى 240 حرفاً."
       );
       return;
     }
     const description = cell(raw, "description").trim();
     if (description.length > 4000) {
-      rowError(errors, row, "description", "TEXT_TOO_LONG", "description حتى 4000 حرف.");
+      rowError(errors, row, "description", "TEXT_TOO_LONG", "الوصف حتى 4000 حرف.");
       return;
     }
     let variantSku = cell(raw, "variant_sku").trim();
@@ -249,7 +204,7 @@ export async function validateProductsCsv(
         row,
         "variant_sku",
         "MISSING_VALUE",
-        "variant_sku مطلوب لكل خيار إضافي (حتى 80 حرفاً)."
+        "رمز الخيار مطلوب لكل خيار إضافي، حتى 80 حرفاً."
       );
       return;
     }
@@ -261,7 +216,7 @@ export async function validateProductsCsv(
         row,
         "variant_name",
         "MISSING_VALUE",
-        "variant_name مطلوب لكل خيار إضافي (حتى 240 حرفاً)."
+        "اسم الخيار مطلوب لكل خيار إضافي، حتى 240 حرفاً."
       );
       return;
     }
@@ -272,7 +227,7 @@ export async function validateProductsCsv(
         row,
         "price_iqd",
         "INVALID_NUMBER",
-        "price_iqd مطلوب ويجب أن يكون عدداً صحيحاً غير سالب."
+        "السعر مطلوب، بالدينار وبلا كسور."
       );
       return;
     }
@@ -283,7 +238,7 @@ export async function validateProductsCsv(
         row,
         "stock_quantity",
         "INVALID_NUMBER",
-        "stock_quantity يجب أن يكون عدداً صحيحاً غير سالب."
+        "الكمية عدد صحيح، صفر أو أكثر."
       );
       return;
     }
@@ -294,7 +249,7 @@ export async function validateProductsCsv(
         row,
         "low_stock_threshold",
         "INVALID_NUMBER",
-        "low_stock_threshold يجب أن يكون عدداً صحيحاً غير سالب."
+        "حد التنبيه عدد صحيح، صفر أو أكثر."
       );
       return;
     }
@@ -305,34 +260,20 @@ export async function validateProductsCsv(
         row,
         "requires_prescription",
         "INVALID_BOOLEAN",
-        "requires_prescription يقبل true أو false فقط."
+        "اكتب «نعم» أو «لا»، أو اترك الخانة فارغة."
       );
       return;
     }
     const isActive = parseBooleanCell(cell(raw, "is_active"), true);
     if (isActive === null) {
-      rowError(errors, row, "is_active", "INVALID_BOOLEAN", "is_active يقبل true أو false فقط.");
+      rowError(errors, row, "is_active", "INVALID_BOOLEAN", "اكتب «نعم» أو «لا».");
       return;
     }
-    let options: Record<string, unknown> = {};
-    const optionsCell = cell(raw, "options_json").trim();
-    if (optionsCell) {
-      try {
-        const parsed = JSON.parse(optionsCell);
-        if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
-          throw new Error("not an object");
-        if (JSON.stringify(parsed).length > 2000) throw new Error("too long");
-        options = parsed as Record<string, unknown>;
-      } catch {
-        rowError(
-          errors,
-          row,
-          "options_json",
-          "INVALID_OPTIONS",
-          "عمود options_json يُكتب هكذا: {\"اللون\":\"أحمر\"} (حتى 2000 حرف)."
-        );
-        return;
-      }
+    const options = parseOptionsCell(cell(raw, "options_json"));
+    if (!options) {
+      const message = "اكتب صفات الخيار هكذا: اللون: أحمر، القياس: كبير.";
+      rowError(errors, row, "options_json", "INVALID_OPTIONS", message);
+      return;
     }
     let categorySegments: string[] | null = null;
     const categoryCell = cell(raw, "category_path").trim();
@@ -344,7 +285,7 @@ export async function validateProductsCsv(
           row,
           "category_path",
           "INVALID_CATEGORY_PATH",
-          "category_path بصيغة «أب > فرع > ورقة» وبأسماء غير فارغة (حتى 120 حرفاً)."
+          "اكتب التصنيف هكذا: ملابس > رجالي > قمصان، وكل اسم حتى 120 حرفاً."
         );
         return;
       }
@@ -354,7 +295,7 @@ export async function validateProductsCsv(
           row,
           "category_path",
           "CATEGORY_DEPTH_EXCEEDED",
-          `الحد الأقصى لعمق شجرة التصنيفات هو ${CATEGORY_MAX_DEPTH} مستويات.`
+          `التصنيف حتى ${CATEGORY_MAX_DEPTH} مستويات.`
         );
         return;
       }
@@ -490,7 +431,7 @@ export async function validateProductsCsv(
             first.row,
             "category_path",
             "CATEGORY_PATH_CONFLICT",
-            `التصنيف «${segment}» موجود بالفعل تحت أب مختلف — أسماء التصنيفات فريدة داخل المتجر.`
+            `التصنيف «${segment}» موجود في متجرك تحت تصنيف آخر.`
           );
           valid = false;
           break;
@@ -505,7 +446,7 @@ export async function validateProductsCsv(
           first.row,
           "category_path",
           "CATEGORY_PATH_CONFLICT",
-          `التصنيف «${segment}» يظهر في الملف تحت أبوين مختلفين.`
+          `التصنيف «${segment}» مكتوب في الملف تحت تصنيفين مختلفين.`
         );
         valid = false;
         break;
@@ -644,13 +585,15 @@ export async function commitProductsImport(
 
 const EXPORT_PAGE_SIZE = 200;
 
-/**
- * Streaming products export: BOM first, then the exact import header, then one
- * row per variant (default first), cursor-paged so a large catalog never loads
- * at once. The output round-trips through the importer unchanged.
- */
-export async function exportProductsCsv(storeId: string, write: RowWriter) {
-  await write(CSV_UTF8_BOM + csvLine(PRODUCT_CSV_COLUMNS));
+type ProductSheetCells = Record<ProductSheetColumn, string | number | boolean> & {
+  options: Record<string, unknown>;
+};
+
+/** Each option of each product as the cells of its row, the default first, a page at a time. */
+export async function eachProductRow(
+  storeId: string,
+  visit: (cells: ProductSheetCells) => void | Promise<void>
+) {
   const categories = await prisma.productCategory.findMany({
     where: { storeId, ...LIVE },
     select: { id: true, name: true, parentCategoryId: true },
@@ -689,27 +632,38 @@ export async function exportProductsCsv(storeId: string, write: RowWriter) {
           variant.options && typeof variant.options === "object" && !Array.isArray(variant.options)
             ? (variant.options as Record<string, unknown>)
             : {};
-        await write(
-          csvGuardedLine([
-            product.sku,
-            product.name,
-            product.description ?? "",
-            categoryPath,
-            product.requiresPrescription,
-            variant.sku,
-            variant.name,
-            variant.priceIqd,
-            variant.stockQuantity,
-            variant.lowStockThreshold,
-            variant.isActive,
-            Object.keys(options).length ? JSON.stringify(options) : "",
-          ])
-        );
+        await visit({
+          product_sku: product.sku,
+          product_name: product.name,
+          description: product.description ?? "",
+          category_path: categoryPath,
+          requires_prescription: product.requiresPrescription,
+          variant_sku: variant.sku,
+          variant_name: variant.name,
+          price_iqd: variant.priceIqd,
+          stock_quantity: variant.stockQuantity,
+          low_stock_threshold: variant.lowStockThreshold,
+          is_active: variant.isActive,
+          options_json: Object.keys(options).length ? JSON.stringify(options) : "",
+          options,
+        });
       }
     }
     if (page.length < EXPORT_PAGE_SIZE) break;
     cursor = page[page.length - 1]!.id;
   }
+}
+
+/**
+ * Streaming products export: BOM first, then the import's own column codes, then one row per
+ * variant, so a large catalog never loads at once. The output round-trips through the importer
+ * unchanged.
+ */
+export async function exportProductsCsv(storeId: string, write: RowWriter) {
+  await write(CSV_UTF8_BOM + csvLine(productSheetColumns));
+  await eachProductRow(storeId, (cells) =>
+    write(csvGuardedLine(productSheetColumns.map((column) => cells[column])))
+  );
 }
 
 const ORDER_CSV_COLUMNS = [

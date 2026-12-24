@@ -17,6 +17,7 @@ import { type Product, type Category, Input } from "./shared";
 import { SelectField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { failureText } from "@/lib/dashboard-api";
+import { useMay } from "@/lib/may";
 import { requireWhole } from "@/lib/whole-number";
 
 export function ProductEditor({
@@ -88,13 +89,15 @@ export function ProductEditor({
         value={priceIqd}
         onChange={(event) => setPriceIqd(event.target.value)}
       />
-      <Input
-        label={t("productForm.editStock")}
-        type="number"
-        min="0"
-        value={quantity}
-        onChange={(event) => setQuantity(event.target.value)}
-      />
+      {useMay()("inventory.update") ? (
+        <Input
+          label={t("productForm.editStock")}
+          type="number"
+          min="0"
+          value={quantity}
+          onChange={(event) => setQuantity(event.target.value)}
+        />
+      ) : null}
       <Input
         label={t("productForm.editThreshold")}
         type="number"

@@ -139,7 +139,7 @@ try {
 
   // ── 4. the stock of an option ────────────────────────────────────────────
   await page.goto(`${dashboard}/products`);
-  await page.getByRole("button", { name: "الخيارات (1)" }).click();
+  await page.getByRole("button", { name: "الخيارات (١)" }).click();
   await page.getByRole("button", { name: "ضبط المخزون" }).click();
   const box = page.getByLabel("الكمية الجديدة للخيار");
   const save = page.getByRole("button", { name: "حفظ مخزون الخيار" });

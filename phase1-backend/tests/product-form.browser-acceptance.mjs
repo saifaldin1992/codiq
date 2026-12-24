@@ -69,7 +69,7 @@ try {
   await choose([red]);
   await choose([green]);
   await page.getByTestId("chosen-image").nth(1).waitFor();
-  await page.getByText("حتى 15 ميغابايت للصورة").waitFor();
+  await page.getByText("حتى ١٥ ميغابايت للصورة").waitFor();
   await shot("product-add");
   await page.route("**/images", (route) => route.abort());
   await publish.click();
@@ -94,7 +94,7 @@ try {
   const inDatabase = async () => (await products())[0].images.map((image) => image.id);
   await tiles.nth(1).waitFor();
   const [first, second] = await shown();
-  await page.getByRole("button", { name: "احذف الصورة 1" }).click();
+  await page.getByRole("button", { name: "احذف الصورة ١" }).click();
   await page.getByRole("button", { name: "حذف", exact: true }).click();
   await page.getByText("حُذفت الصورة.").waitFor();
   assert.deepEqual(await shown(), [second]);
@@ -102,7 +102,7 @@ try {
   await page.getByTestId("product-pictures-upload").click();
   await page.getByText("أُضيفت الصور.").waitFor();
   const added = (await shown())[1];
-  await page.getByRole("button", { name: "قدّم الصورة 2" }).click();
+  await page.getByRole("button", { name: "قدّم الصورة ٢" }).click();
   await page.getByText("حُفظ ترتيب الصور.").waitFor();
   assert.deepEqual(await shown(), [added, second]);
   assert.deepEqual(await inDatabase(), [added, second]);

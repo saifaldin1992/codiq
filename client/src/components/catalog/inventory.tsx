@@ -9,7 +9,7 @@ export function InventorySection(props: {
   storeSlug: string;
   base: string;
   low: Product[];
-  refresh: (quiet: boolean) => Promise<void>;
+  refresh: () => Promise<void>;
 }) {
   return (
     <div className="space-y-3">
@@ -22,7 +22,7 @@ export function InventorySection(props: {
           key={product.id}
           base={props.base}
           product={{ id: product.id, name: product.name, variants: product.variants ?? [] }}
-          onChanged={() => void props.refresh(true)}
+          onChanged={() => void props.refresh()}
         />
       ))}
       {props.low.length ? null : (

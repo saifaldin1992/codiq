@@ -4,7 +4,7 @@
  * one to a member.
  */
 import { useCallback, useEffect, useState } from "react";
-import { dashboardApi } from "@/lib/dashboard-api";
+import { dashboardApi, failureText } from "@/lib/dashboard-api";
 
 export type StoreRole = { id: string; name: string; permissions: string[]; memberCount: number };
 export type RoleDraft = { name: string; permissions: string[] };
@@ -35,16 +35,21 @@ export function assignRole(storeSlug: string, membershipId: string, roleId: stri
   );
 }
 
-/** The store's roles, and `reload` for after a change. Empty until they arrive. */
+/** The store's roles, empty until they arrive; `failure` if they did not. */
 export function useStoreRoles(storeSlug: string | undefined) {
   const [roles, setRoles] = useState<StoreRole[]>([]);
+  const [failure, setFailure] = useState<string | null>(null);
   const reload = useCallback(async () => {
     if (!storeSlug) return;
-    const answer = await dashboardApi<{ roles: StoreRole[] }>(base(storeSlug)).catch(() => null);
-    if (answer) setRoles(answer.roles);
+    try {
+      setRoles((await dashboardApi<{ roles: StoreRole[] }>(base(storeSlug))).roles);
+      setFailure(null);
+    } catch (error) {
+      setFailure(failureText(error));
+    }
   }, [storeSlug]);
   useEffect(() => {
     void reload();
   }, [reload]);
-  return { roles, reload };
+  return { roles, failure, reload };
 }

@@ -40,6 +40,7 @@ import {
   TRASH_RETENTION_DAYS,
   purgeAtFor,
   type TrashEntityType,
+  NOT_HIS_TO_TOUCH,
 } from "./constants.js";
 import { reasonForBlockingTable } from "./fk-violations.js";
 import { cartInUse, emptyIdleCarts } from "./live-cart.js";
@@ -997,10 +998,8 @@ export function assertMayTouchTrashEntity(
   entityType: TrashEntityType,
   permissions: ReadonlySet<PermissionCode>
 ): void {
-  const governing = TRASH_GOVERNING_PERMISSION[entityType];
-  if (governing && !permissions.has(governing)) {
-    throw new HttpError(403, "STAFF_PERMISSION_DENIED", `ليست لديك صلاحية ${governing}.`);
-  }
+  if (!mayTouchTrashEntity(entityType, permissions))
+    throw new HttpError(403, "STAFF_PERMISSION_DENIED", NOT_HIS_TO_TOUCH);
 }
 
 /**

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { t } from "@/i18n";
 import { numberFormat } from "@/lib/locale";
+import { useMay } from "@/lib/may";
 import { BulkStatusSelect } from "./bulk-status-select";
 import { BULK_ORDER_LIMIT, bulkFailureLabels, type BulkSummary } from "./shared";
 import type { Bulk } from "./use-bulk";
@@ -32,23 +33,28 @@ export function BulkBar({ bulk, storeSlug }: { bulk: Bulk; storeSlug: string }) 
 
 function Actions({ bulk, storeSlug }: { bulk: Bulk; storeSlug: string }) {
   const Running = bulk.busy ? LoaderCircle : ListChecks;
+  const mayMove = useMay()("orders.update");
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
         <Badge data-testid="orders-bulk-count" tone="accent">
           {t("orders.bulk.count", { count: numberFormat.format(bulk.chosen.length) })}
         </Badge>
-        <BulkStatusSelect value={bulk.bulkStatus} onChange={bulk.setBulkStatus} />
-        <Button
-          type="button"
-          size="sm"
-          data-testid="orders-bulk-run"
-          disabled={!bulk.ready}
-          onClick={() => void bulk.request()}
-        >
-          <Running className={bulk.busy ? "animate-spin" : undefined} />
-          {t("orders.bulk.run")}
-        </Button>
+        {mayMove ? (
+          <>
+            <BulkStatusSelect value={bulk.bulkStatus} onChange={bulk.setBulkStatus} />
+            <Button
+              type="button"
+              size="sm"
+              data-testid="orders-bulk-run"
+              disabled={!bulk.ready}
+              onClick={() => void bulk.request()}
+            >
+              <Running className={bulk.busy ? "animate-spin" : undefined} />
+              {t("orders.bulk.run")}
+            </Button>
+          </>
+        ) : null}
         <Papers bulk={bulk} storeSlug={storeSlug} />
         <Button type="button" size="sm" variant="ghost" onClick={bulk.clear}>
           {t("orders.bulk.none")}
@@ -58,11 +64,11 @@ function Actions({ bulk, storeSlug }: { bulk: Bulk; storeSlug: string }) {
         <p className="mt-2 text-[11px] font-bold text-codiq-danger">
           {t("orders.bulk.limit", { count: numberFormat.format(BULK_ORDER_LIMIT) })}
         </p>
-      ) : (
+      ) : mayMove ? (
         <p className="mt-2 hidden text-[11px] leading-5 text-codiq-text-muted sm:block">
           {t("orders.bulk.each")}
         </p>
-      )}
+      ) : null}
     </>
   );
 }

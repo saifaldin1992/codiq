@@ -4,7 +4,7 @@
  * sends one photo of a document. The photo is seen by the platform's owner alone and deleted at
  * his decision; the card says so before anything is sent.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { BadgeCheck, IdCard } from "lucide-react";
 import { FileField } from "@/components/ui/file-field";
 import { Button } from "@/components/ui/button";
@@ -14,11 +14,13 @@ import { notifyDone } from "@/lib/notify";
 import {
   DOCUMENT_KINDS,
   documentKindLabel,
-  fetchStoreIdentity,
   sendIdentity,
+  storeIdentityUrl,
   type DocumentKind,
   type StoreIdentity,
 } from "@/lib/store-identity";
+import { usePanelRead } from "@/hooks/usePanelRead";
+import { PanelNotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -141,14 +143,10 @@ function IdentityForm({ storeSlug, onSent }: { storeSlug: string; onSent: () => 
 }
 
 export function IdentityCard({ storeSlug }: { storeSlug: string }) {
-  const [identity, setIdentity] = useState<StoreIdentity | null>(null);
-  const reload = useCallback(() => {
-    fetchStoreIdentity(storeSlug)
-      .then(setIdentity)
-      .catch(() => setIdentity(null));
-  }, [storeSlug]);
-  useEffect(reload, [reload]);
-  if (!identity) return null;
+  const read = usePanelRead<StoreIdentity>(storeIdentityUrl(storeSlug), "identity");
+  const { view: identity, reload } = read;
+  if (!identity)
+    return <PanelNotRead of={t("identity.title")} why={read.unread} onRetry={reload} />;
   const line = standing(identity);
   const canSend = !identity.identityVerifiedAt && identity.latestRequest?.status !== "pending";
   const refused = identity.latestRequest?.status === "rejected" ? identity.latestRequest : null;

@@ -3,6 +3,7 @@
  * holding `messages.reply`. Each store's inbox is its own (ق-262): every URL here is the store's.
  */
 import { useMemo, useState } from "react";
+import { Link } from "wouter";
 import { ArrowRight, MessagesSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Failure, MessageThread } from "@/messaging/MessageThread";
@@ -19,6 +20,7 @@ import { useInbox } from "@/messaging/useInbox";
 import { LoadMoreButton } from "./LoadMoreButton";
 import { SavedRepliesManager, useSavedReplies } from "./StoreSavedReplies";
 import { LOCALE } from "@/lib/locale";
+import { useStorePage } from "@/lib/may";
 import { NotRead } from "@/components/ui/not-read";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { TextAreaField } from "@/components/ui/field";
@@ -208,7 +210,10 @@ export function MessageCustomerForm({
   const [text, setText] = useState("");
   const [sent, setSent] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const send = () =>
+  const [busy, setBusy] = useState(false);
+  const storePage = useStorePage(storeSlug);
+  const send = () => {
+    setBusy(true);
     void call<{ conversation: Conversation }>(
       `/api/merchant/stores/${encodeURIComponent(storeSlug)}/messages`,
       { method: "POST", body: JSON.stringify({ orderId, body: text.trim() }) }
@@ -218,7 +223,9 @@ export function MessageCustomerForm({
         setText("");
         setFailure(null);
       })
-      .catch((error: Error) => setFailure(error.message));
+      .catch((error: Error) => setFailure(error.message))
+      .finally(() => setBusy(false));
+  };
   return (
     <div className="space-y-2" data-testid="message-customer">
       <TextAreaField
@@ -229,16 +236,17 @@ export function MessageCustomerForm({
         aria-label="رسالة إلى الزبون"
         placeholder="اكتب رسالة إلى الزبون عن هذا الطلب…"
       />
-      <Button size="sm" disabled={!text.trim()} onClick={send}>
+      <Button size="sm" disabled={busy || !text.trim()} onClick={send}>
         أرسل إلى الزبون
       </Button>
       {sent ? (
-        <a
+        <Link
           className="block text-xs font-bold text-codiq-accent underline"
-          href={`/merchant/dashboard/orders/messages?c=${sent}`}
+          data-testid="message-customer-open"
+          href={`${storePage("orders/messages", "messages")}?c=${sent}`}
         >
           أُرسلت — افتح المحادثة من «رسائل الزبائن»
-        </a>
+        </Link>
       ) : null}
       <Failure text={failure} />
     </div>

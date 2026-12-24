@@ -267,8 +267,8 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
           )}
 
           <footer className="border-t border-codiq-border pt-2.5 text-[11px] text-codiq-text-muted">
-            الأرقام محسوبة من سجل متجرك على كودك للفترة {report.month.key} — نفس المصدر الذي تقرأ
-            منه شاشة التحليلات.
+            الأرقام محسوبة من سجل متجرك على كودك لشهر {monthName(report.month.key)} — نفس المصدر
+            الذي تقرأ منه شاشة التحليلات.
           </footer>
         </Card>
       ) : null}

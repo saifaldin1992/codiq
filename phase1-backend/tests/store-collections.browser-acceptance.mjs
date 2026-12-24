@@ -85,7 +85,7 @@ try {
   await candidate(product.name).waitFor({ state: "detached" });
   await picker.getByTestId("picker-more").click();
   await candidate(perfume.name).click();
-  await picker.getByTestId("picker-count").filter({ hasText: "2 محدّد" }).waitFor();
+  await picker.getByTestId("picker-count").filter({ hasText: "٢ محدّد" }).waitFor();
   const chosen = picker.getByTestId("picker-chosen-item");
   await chosen.nth(1).getByRole("button", { name: "أعلى" }).click();
   await chosen.first().filter({ hasText: perfume.name }).waitFor();

@@ -7,6 +7,8 @@ import { Notice } from "@/components/ui/notice";
 import type { Banner, BannerPlacement } from "../storefront-settings-types";
 import { BannerRow } from "./BannerRow";
 import { call, SettingsCard } from "./kit";
+import { num } from "@/lib/locale";
+import { t } from "@/i18n";
 
 /** ق-210: `placement` says which of the front page's two sliders the slide belongs to. */
 const PLACEMENT_LABEL: Record<BannerPlacement, string> = {
@@ -125,7 +127,7 @@ export function BannersCard({ storeSlug }: { storeSlug: string }) {
         {placement === "hero"
           ? "الأفضل 1600×700 بكسل أو أعرض."
           : "الأفضل 1600×450 بكسل — شريط عريض وقصير."}{" "}
-        {banners ? `${chosen.length} / ${MAX_PER_PLACEMENT}` : ""}
+        {banners ? t("count.of", { n: chosen.length, max: MAX_PER_PLACEMENT }) : ""}
       </p>
       <Notice tone="danger" size="sm" className="mt-2">
         {error}
@@ -145,7 +147,7 @@ export function BannersCard({ storeSlug }: { storeSlug: string }) {
               <section key={target} data-testid={`banner-group-${target}`}>
                 <h3 className="text-xs font-black text-codiq-text-secondary">
                   {PLACEMENT_LABEL[target]}{" "}
-                  <span className="font-bold text-codiq-text-muted">({group.length})</span>
+                  <span className="font-bold text-codiq-text-muted">({num(group.length)})</span>
                 </h3>
                 <ul className="mt-2 space-y-3">
                   {group.map((banner, index) => (

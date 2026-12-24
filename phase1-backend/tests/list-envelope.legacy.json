@@ -718,11 +718,19 @@
   "modules/store-export/routes.ts": {
     "unpaginated": [
       {
+        "route": "GET /merchant/stores/:storeSlug/export/products.xlsx",
+        "reason": "NOT A JSON LIST — the products file (ق-495), an Excel workbook written page by page on its own keyset index. All of the store's products in one file is the point of it."
+      },
+      {
         "route": "GET /merchant/stores/:storeSlug/export/full.zip",
         "reason": "NOT A JSON LIST — a ZIP of the store's CSV sheets (ح-6), each read page by page on its own keyset index and written whole. A copy of the store's data is the point of it; a cursor would produce a truncated backup."
       }
     ],
     "missingStoreSlug": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/export/products.xlsx",
+        "reason": "NOT A JSON ENVELOPE — an Excel byte stream with its own Content-Disposition. There is no object to carry an echo in."
+      },
       {
         "route": "GET /merchant/stores/:storeSlug/export/full.zip",
         "reason": "NOT A JSON ENVELOPE — a ZIP byte stream with its own Content-Disposition. There is no object to carry an echo in."

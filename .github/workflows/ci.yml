@@ -557,6 +557,8 @@ jobs:
         run: pnpm review-photos:test
       - name: "Integration — the store's full copy, one ZIP, owner only (ح-6)"
         run: pnpm store-export:test
+      - name: "Integration — the products file is one a merchant makes in Excel (ق-495)"
+        run: pnpm product-sheet:test
       - name: "Integration — one product's own page: sales, profit, rating, orders (K-7)"
         run: pnpm product-insights:test
       - name: "Integration — «المتّصل الآن» on the team list, owner and manager only (L-3)"
@@ -1866,6 +1868,9 @@ jobs:
 
       - name: Browser — Arabic controls at 360 px (switches, arrows, menu, announcement, the question before a deletion, day and file fields)
         run: node --import tsx phase1-backend/tests/arabic-controls.browser-acceptance.mjs
+
+      - name: Browser — the merchant's dashboard at 360 px (reports, coupons, bundles, products file, share image, one save per press) and an employee's own buttons
+        run: node --import tsx phase1-backend/tests/merchant-desk.browser-acceptance.mjs
 
       - name: Security pass — the production build as an attacker meets it (https, files, headers, CORS, CSRF, cookies, errors, SQL, XSS, uploads, prices, admin, coupon guessing, hashing, database TLS)
         run: node --import tsx phase1-backend/tests/security-pass.acceptance.mjs

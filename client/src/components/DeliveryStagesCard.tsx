@@ -4,8 +4,10 @@
  * on the order page and cannot be set; the order statuses — and the money behind them — stay as
  * they are (modules/delivery-stages).
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { t } from "@/i18n";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
@@ -15,14 +17,9 @@ type Stage = { code: string; label: string; enabled: boolean };
 
 function useDeliveryStages(storeSlug: string) {
   const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/settings/delivery-stages`;
-  const [stages, setStages] = useState<Stage[] | null>(null);
+  const { view: stages, setView: setStages, reload, unread } = usePanelRead<Stage[]>(url, "stages");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  useEffect(() => {
-    dashboardApi<{ stages: Stage[] }>(url)
-      .then((answer) => setStages(answer.stages))
-      .catch(() => setStages(null));
-  }, [url]);
   async function toggle(code: string) {
     if (!stages) return;
     const next = stages.map((stage) =>
@@ -46,12 +43,12 @@ function useDeliveryStages(storeSlug: string) {
       setBusy(false);
     }
   }
-  return { stages, busy, failure, toggle };
+  return { stages, reload, unread, busy, failure, toggle };
 }
 
 export function DeliveryStagesCard({ storeSlug }: { storeSlug: string }) {
-  const { stages, busy, failure, toggle } = useDeliveryStages(storeSlug);
-  if (!stages) return null;
+  const { stages, reload, unread, busy, failure, toggle } = useDeliveryStages(storeSlug);
+  if (!stages) return <PanelNotRead of={t("stages.title")} why={unread} onRetry={reload} />;
   return (
     <Card as="section" look="xl" data-testid="delivery-stages-card" className="mt-6">
       <h2 className="mb-1 text-xl font-bold text-codiq-text">{t("stages.title")}</h2>

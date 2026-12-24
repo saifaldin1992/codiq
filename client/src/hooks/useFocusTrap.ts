@@ -63,5 +63,8 @@ export function useModal(label: string, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   useFocusTrap(ref, onClose);
   useReturnFocus();
-  return { ref, role: "dialog", "aria-modal": true, "aria-label": label, tabIndex: -1 } as const;
+  // It covers the whole screen, so the gap a list of cards puts under each one is not for it.
+  const style = { margin: 0 };
+  const named = { role: "dialog", "aria-modal": true, "aria-label": label } as const;
+  return { ref, ...named, tabIndex: -1, style };
 }

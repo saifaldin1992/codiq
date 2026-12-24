@@ -71,4 +71,10 @@ export const arOrderPage = {
   "orderPage.merchant": "التاجر",
   "orderPage.readOnly": "إشراف للقراءة فقط",
   "orderPage.readOnly.body": "لا تتيح لوحة مالك المنصة تغيير حالة الطلب أو إضافة حدث جديد.",
+  "orderInternal.tagName": "وسم داخلي جديد",
+  "orderInternal.tagHint": "حتى {max} حرفاً",
+  "orderInternal.tagAdd": "إضافة وسم",
+  "orderInternal.noteName": "ملاحظة داخلية جديدة",
+  "orderInternal.noteHint": "تظهر لك ولطاقم المتجر فقط.",
+  "orderInternal.noteAdd": "إضافة ملاحظة",
 } as const;

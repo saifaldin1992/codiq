@@ -25,5 +25,12 @@ export const arTeam = {
   "team.roles.empty": "لا أدوار بعد — المدير والموظّف وحدهما.",
   "team.roles.builtIn": "أدوار جاهزة",
   "team.roles.custom": "أدوار متجرك",
+  "team.member.remove": "إزالة من الفريق",
+  "team.member.codes": "الصلاحيات",
+  "team.member.hideCodes": "إخفاء الصلاحيات",
+  "team.member.stop": "إيقاف",
+  "team.member.start": "تفعيل",
+  "team.member.stopped": "أُوقف الموظف وخرج من كلّ أجهزته فوراً. اسمه يبقى في القائمة.",
+  "team.member.started": "أُعيد تفعيل العضوية.",
   "team.roles.assigned": "تغيّر الدور وأُبطلت جلسات العضوية المفتوحة فوراً.",
 };

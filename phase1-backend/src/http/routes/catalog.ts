@@ -358,7 +358,7 @@ export function registerCatalogRoutes(app: ExpressApp) {
       const { store } = await requireStoreActor(request, "catalog.products.create");
       await assertCapabilityAvailable("data.csv", store);
       if (!request.file?.buffer?.length)
-        throw new HttpError(422, "CSV_FILE_REQUIRED", "أرفق ملف CSV.");
+        throw new HttpError(422, "CSV_FILE_REQUIRED", "أرفق ملف المنتجات.");
       const validation = await validateProductsCsv(store.id, request.file.buffer);
       const preview = {
         totalRows: validation.totalRows,
@@ -376,8 +376,7 @@ export function registerCatalogRoutes(app: ExpressApp) {
         response.status(422).json({
           error: {
             code: "CSV_VALIDATION_FAILED",
-            message:
-              "الملف مرفوض بالكامل — أصلِح الصفوف المعلّمة ثم أعِد المحاولة (لا استيراد جزئياً).",
+            message: "لم يدخل من الملف شيء. أصلِح الأسطر المعلّمة، ثم أعِد المحاولة.",
           },
           validation: preview,
         });

@@ -2,6 +2,7 @@
  * ق-331 (24-د) — «روابط الإشعار»: the store's owner adds an https address, picks what it hears,
  * copies the signing secret once, sends a test, and reads the last twenty deliveries.
  */
+import "@/i18n/for-webhooks"; // first: its words
 import { useState } from "react";
 import { useDashboardResource } from "@/lib/use-dashboard-resource";
 import { Webhook as WebhookIcon } from "lucide-react";

@@ -17,6 +17,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { ON_BAR } from "@/components/dashboard-shell/on-bar";
 import { Button } from "@/components/ui/button";
+import { num } from "@/lib/locale";
 
 export function MerchantTopActions(props: {
   counts: AttentionCounts | null;
@@ -66,7 +67,7 @@ function Attention({ counts, go }: { counts: AttentionCounts; go: (path: string)
         <BellDot className={`h-4 w-4 ${total ? "lg:text-codiq-danger" : ""}`} />
         <span className="hidden lg:inline">{t("shell.attention.title")}</span>
         <Badge tone={total ? "danger" : "neutral"} size="sm" className="tabular-nums">
-          {total}
+          {num(total)}
         </Badge>
       </Button>
       {open ? <AttentionPanel counts={counts} pick={pick} /> : null}
@@ -86,7 +87,7 @@ function AttentionPanel(props: { counts: AttentionCounts; pick: (path: string) =
           onClick={() => props.pick(ATTENTION_PATHS[key])}
         >
           {t(`shell.attention.${key}`)}
-          <span className="tabular-nums text-codiq-text-muted">{props.counts[key]}</span>
+          <span className="tabular-nums text-codiq-text-muted">{num(props.counts[key] ?? 0)}</span>
         </button>
       ))}
       {attentionTotal(props.counts) === 0 ? (

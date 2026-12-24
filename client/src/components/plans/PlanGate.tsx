@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { Lock } from "lucide-react";
 import { t } from "@/i18n";
+import { useIsEmployee, useStorePage } from "@/lib/may";
 import { usePlanSwitches, type PlanSwitch } from "@/lib/plan-switches";
 import { buttonLook } from "@/components/ui/button";
 
@@ -26,6 +27,8 @@ export function PlanGate({
   keepRemoval?: boolean;
 }) {
   const view = usePlanSwitches(storeSlug);
+  const employee = useIsEmployee();
+  const storePage = useStorePage(storeSlug ?? "");
   if (!view || view.switches[feature]) return <>{children}</>;
   return (
     <div data-testid={`plan-gate-${feature}`} className="space-y-3">
@@ -37,13 +40,15 @@ export function PlanGate({
             plan: view.planName,
           })}
         </p>
-        <Link
-          href="/merchant/dashboard/settings/subscription"
-          data-testid="plan-gate-upgrade"
-          className={buttonLook({ size: "xs" })}
-        >
-          {t("planGate.upgrade")}
-        </Link>
+        {employee || !storeSlug ? null : (
+          <Link
+            href={storePage("settings/subscription")}
+            data-testid="plan-gate-upgrade"
+            className={buttonLook({ size: "xs" })}
+          >
+            {t("planGate.upgrade")}
+          </Link>
+        )}
       </div>
       {keepRemoval ? (
         children

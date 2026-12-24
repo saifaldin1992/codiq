@@ -9,10 +9,13 @@ import { LoaderCircle, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { t } from "@/i18n";
+import { num } from "@/lib/locale";
+import { useDelegation } from "@/lib/may";
 import { notifyDone } from "@/lib/notify";
 import { deleteRole, saveRole, type RoleDraft, type StoreRole } from "@/lib/store-roles";
 import { PermissionGroups } from "./permission-groups";
 import { PlanGate } from "@/components/plans/PlanGate";
+import { PanelNotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
 
@@ -20,6 +23,8 @@ type Props = {
   /** Absent while the team screen has no store yet: the panel waits for one. */
   storeSlug?: string;
   roles: StoreRole[];
+  /** Why the roles did not arrive, when they did not. */
+  unread: string | null;
   labels: Record<string, string>;
   /** After any change: the roles and the team both reload (a member's codes may have moved). */
   onChanged: () => Promise<void>;
@@ -91,6 +96,7 @@ function RoleLine({
   onEdit: (roleId: string) => void;
   onDelete: (role: StoreRole) => void;
 }) {
+  const { mayGrant } = useDelegation();
   return (
     <li
       data-testid={`role-row-${role.name}`}
@@ -98,14 +104,16 @@ function RoleLine({
     >
       <span className="text-sm font-bold text-codiq-text">{role.name}</span>
       <span className="text-xs text-codiq-text-muted">
-        {t("team.roles.codes", { count: role.permissions.length })} ·{" "}
-        {t("team.roles.members", { count: role.memberCount })}
+        {t("team.roles.codes", { count: num(role.permissions.length) })} ·{" "}
+        {t("team.roles.members", { count: num(role.memberCount) })}
       </span>
       <span className="flex gap-1">
-        <Button size="sm" variant="ghost" disabled={busy} onClick={() => onEdit(role.id)}>
-          <Pencil className="ml-1 h-3.5 w-3.5" />
-          {t("team.roles.edit")}
-        </Button>
+        {mayGrant(role.permissions) ? (
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => onEdit(role.id)}>
+            <Pencil className="ml-1 h-3.5 w-3.5" />
+            {t("team.roles.edit")}
+          </Button>
+        ) : null}
         <Button size="sm" variant="ghost" disabled={busy} onClick={() => onDelete(role)}>
           <Trash2 className="ml-1 h-3.5 w-3.5" />
           {t("team.roles.delete")}
@@ -167,10 +175,12 @@ function useRoleEditor(storeSlug: string | undefined, onChanged: () => Promise<v
   return { editing, setEditing, busy, failure, save, remove };
 }
 
-export function StoreRolesManager({ storeSlug, roles, labels, onChanged }: Props) {
+export function StoreRolesManager({ storeSlug, roles, unread, labels, onChanged }: Props) {
   const { editing, setEditing, busy, failure, save, remove } = useRoleEditor(storeSlug, onChanged);
   const current = roles.find((role) => role.id === editing);
   if (!storeSlug) return null;
+  if (unread)
+    return <PanelNotRead of={t("team.roles.title")} why={unread} onRetry={onChanged} />;
 
   return (
     <PlanGate storeSlug={storeSlug} feature="custom_roles">
