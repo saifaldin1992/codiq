@@ -81,7 +81,7 @@ function messageView(side: DeskSide, row: MessageRow) {
   return {
     id: row.id,
     from: fromPlatform ? "platform" : "store",
-    author: fromPlatform ? "فريق Codiq" : "المتجر",
+    author: fromPlatform ? "فريق كودك" : "المتجر",
     mine: (side === "platform") === fromPlatform,
     body: row.body,
     createdAt: row.createdAt,

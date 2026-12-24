@@ -36,7 +36,7 @@ const AUTHORS: Record<string, string> = {
   merchant: "المتجر",
   staff: "موظّف المتجر",
   assistant: "المساعد الآليّ",
-  support: "دعم Codiq",
+  support: "دعم كودك",
 };
 const box = "rounded-xl border border-codiq-border p-3";
 

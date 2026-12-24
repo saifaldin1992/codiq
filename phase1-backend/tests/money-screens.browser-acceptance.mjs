@@ -112,7 +112,7 @@ try {
   // ---------- 1. the home ----------
   await phone.goto(dashboard);
   await phone.getByTestId("home-period-indicators").waitFor();
-  assert.equal(await phone.getByText("عليك لـ Codiq").count(), 1, "the balance is there once");
+  assert.equal(await phone.getByText("عليك لكودك").count(), 1, "the balance is there once");
   await picture(phone, "home-phone");
   const balance = await boxOf(phone.getByTestId("home-balance"));
   assert.ok(balance.bottom < 664, `…and seen before scrolling (${Math.round(balance.bottom)}px)`);

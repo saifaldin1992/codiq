@@ -11,7 +11,7 @@ export const SEPARATION_REFUSALS: readonly SeparationRefusal[] = [
     marker: "CODIQ_STORE_SEPARATED",
     code: "STORE_SEPARATED_FROM_MARKET",
     status: 409,
-    message: "هذا المتجر في بيئة مستقلّة ولا يُدرج في Codiq ماركت.",
+    message: "هذا المتجر في بيئة مستقلّة ولا يُدرج في كودك ماركت.",
   },
   {
     marker: "CODIQ_MERCHANT_CELL_SPLIT",

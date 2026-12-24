@@ -40,7 +40,7 @@ function renewalTermsMessage(payload: Record<string, unknown>) {
       `\n- ${label}: ${VALUE[unit](to)}، وكان ${VALUE[unit](was)}.`
   );
   return {
-    subject: `تجديد اشتراكك في Codiq يوم ${from}`,
+    subject: `تجديد اشتراكك في كودك يوم ${from}`,
     body:
       `يتجدّد اشتراكك في باقة «${String(payload.planName ?? "")}» يوم ${from}.` +
       `\n\nمن ذلك اليوم ${price}` +
@@ -60,9 +60,9 @@ export function billingMessage(
     : `للتسديد، تواصل مع إدارة المنصّة.`;
   if (eventType === "subscription.suspended") {
     return {
-      subject: `متجرك متوقّف مؤقتاً — اشتراك Codiq بانتظار الدفع`,
+      subject: `متجرك متوقّف مؤقتاً — اشتراك كودك بانتظار الدفع`,
       body:
-        `انتهت مهلة دفع اشتراكك في Codiq، ` +
+        `انتهت مهلة دفع اشتراكك في كودك، ` +
         `فصار متجرك يظهر للزبائن «في صيانة» ولا يستقبل طلبات جديدة.` +
         `\n\nلوحة التحكم تعمل كالمعتاد، وطلباتك ومنتجاتك وزبائنك محفوظة كلّها — لا يُحذف شيء.` +
         `\nحين تُسجَّل الدفعة يعود متجرك كما كان فوراً، دون أيّ خطوة منك.` +
@@ -74,9 +74,9 @@ export function billingMessage(
   // Absent in a mail queued before the price was in it.
   const price = payload.monthlyPriceIqd ? `\nسعر الشهر: ${iqd(payload.monthlyPriceIqd)}.` : "";
   return {
-    subject: `حلّ موعد دفع اشتراكك في Codiq`,
+    subject: `حلّ موعد دفع اشتراكك في كودك`,
     body:
-      `حلّ موعد دفع اشتراكك في Codiq${due ? ` (${due})` : ""}.` +
+      `حلّ موعد دفع اشتراكك في كودك${due ? ` (${due})` : ""}.` +
       price +
       `\n\nيبقى متجرك يعمل ويستقبل الطلبات كالمعتاد حتى ${graceEnds}.` +
       `\nإن لم تُسجَّل الدفعة حتى ذلك اليوم، يظهر متجرك للزبائن «في صيانة» إلى أن تُسدَّد، ` +

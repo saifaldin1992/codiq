@@ -46,7 +46,7 @@ export function MarketShell({ children }: { children: ReactNode }) {
   const cart = useMarketCart();
   const unread = useUnreadCount();
   const { shopper } = useShopper();
-  useWebManifest("/market.webmanifest"); // ت-7: «Codiq ماركت» on the home screen
+  useWebManifest("/market.webmanifest"); // ت-7: «كودك ماركت» on the home screen
 
   const submitSearch = (event: React.FormEvent) => {
     event.preventDefault();

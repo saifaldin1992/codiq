@@ -114,7 +114,7 @@ export const AUTHOR_LABELS: Record<Message["authorKind"], string> = {
   merchant: "المتجر",
   staff: "موظّف المتجر",
   assistant: "المساعد الآليّ",
-  support: "دعم Codiq",
+  support: "دعم كودك",
 };
 
 export const STATUS_LABELS: Record<Conversation["status"], string> = {

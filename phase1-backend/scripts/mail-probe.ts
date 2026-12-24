@@ -181,9 +181,9 @@ async function main() {
   const stamp = new Date().toISOString();
   const sent = await provider.sendEmail({
     to,
-    subject: `CODIQ — فحص قناة البريد ${stamp}`,
+    subject: `كودك — فحص قناة البريد ${stamp}`,
     body: [
-      "هذه رسالة فحص من منصة CODIQ.",
+      "هذه رسالة فحص من منصة كودك.",
       "",
       "وصولها يعني أن قناة البريد تعمل فعلاً: الاتصال والمصادقة والتسليم.",
       `الوقت: ${stamp}`,

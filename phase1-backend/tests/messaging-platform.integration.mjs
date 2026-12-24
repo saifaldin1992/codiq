@@ -96,7 +96,7 @@ try {
   const seen = (await A.api.request(pt(A))).payload;
   assert.deepEqual(
     [seen.storeSlug, seen.thread.status, seen.messages.map((m) => [m.author, m.mine])],
-    [A.store.slug, "waiting_store", [["فريق Codiq", false]]],
+    [A.store.slug, "waiting_store", [["فريق كودك", false]]],
     "the store's owner reads the platform's word, signed by the team, not by a person"
   );
   assert.equal(

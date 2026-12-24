@@ -17,20 +17,20 @@ export const ACCOUNT_EVENTS: readonly string[] = [
 
 const NOTICES: Record<AccountNotice, { subject: string; body: string }> = {
   second_factor_stopped: {
-    subject: "أوقفنا محاولة دخول إلى حسابك في Codiq",
+    subject: "أوقفنا محاولة دخول إلى حسابك في كودك",
     body:
       "كتب أحدهم كلمة مرورك الصحيحة، ثم عشرة رموز تحقق غير صحيحة، فأوقفنا إدخال الرمز ساعة." +
       "\n\nإن كنت أنت، فانتظر ساعة ثم حاول من جديد." +
       "\nإن لم تكن أنت، فكلمة مرورك معروفة لغيرك: غيّرها الآن من «نسيت كلمة المرور» في صفحة الدخول.",
   },
   second_factor_on: {
-    subject: "شُغّل التحقق بخطوتين على حسابك في Codiq",
+    subject: "شُغّل التحقق بخطوتين على حسابك في كودك",
     body:
       "من الآن يطلب الدخول رمزاً من تطبيق المصادقة بعد كلمة المرور." +
       "\n\nإن لم تفعل هذا بنفسك، فغيّر كلمة مرورك الآن وراسلنا.",
   },
   second_factor_off: {
-    subject: "أُوقف التحقق بخطوتين على حسابك في Codiq",
+    subject: "أُوقف التحقق بخطوتين على حسابك في كودك",
     body:
       "من الآن يكفي الدخول بكلمة المرور وحدها." +
       "\n\nإن لم تفعل هذا بنفسك، فغيّر كلمة مرورك الآن ثم شغّل التحقق من جديد.",
@@ -41,7 +41,7 @@ function identityWaiting(payload: Record<string, unknown>) {
   const day = (value: unknown) => baghdadDay(new Date(String(value)));
   const link = publicUrl(String(payload.path ?? ""));
   return {
-    subject: "وثائق متاجر تنتظر قرارك في Codiq",
+    subject: "وثائق متاجر تنتظر قرارك في كودك",
     body:
       `عدد المتاجر التي أرسلت وثيقة التوثيق وتنتظر قرارك: ${String(payload.waiting ?? "")}.` +
       ` أقدمها أُرسلت في ${day(payload.sentAt)}.` +
@@ -55,7 +55,7 @@ function storeWrote(payload: Record<string, unknown>) {
   const link = publicUrl(String(payload.path ?? ""));
   const store = String(payload.storeName ?? "");
   return {
-    subject: `رسالة من متجر ${store} إلى Codiq`,
+    subject: `رسالة من متجر ${store} إلى كودك`,
     body:
       `كتب متجر ${store} رسالة إلى المنصة وتنتظر ردّك.` +
       (link ? `\n\nاقرأها وردّ عليها من هنا: ${link}` : ""),
@@ -71,7 +71,7 @@ export function accountMessage(eventType: string, payload: Record<string, unknow
   const valid = `\n\nالرابط صالح ${String(payload.hours ?? 24)} ساعة.`;
   if (payload.side === "current")
     return {
-      subject: "أكّد تغيير بريد دخولك إلى Codiq",
+      subject: "أكّد تغيير بريد دخولك إلى كودك",
       body:
         `طُلب تغيير بريد حسابك من هذا البريد إلى ${newEmail}.` +
         "\n\nإن كنت أنت، فأكّد من هنا، وأكّد أيضاً من الرسالة التي وصلت إلى البريد الجديد:" +
@@ -81,9 +81,9 @@ export function accountMessage(eventType: string, payload: Record<string, unknow
         " وغيّر كلمة مرورك، فقد يكون أحدهم داخل حسابك.",
     };
   return {
-    subject: "أكّد بريدك الجديد في Codiq",
+    subject: "أكّد بريدك الجديد في كودك",
     body:
-      `طُلب أن يصير هذا البريد بريد الدخول إلى حساب في Codiq.` +
+      `طُلب أن يصير هذا البريد بريد الدخول إلى حساب في كودك.` +
       `\n\nإن كنت أنت، فأكّد من هنا، وأكّد أيضاً من الرسالة التي وصلت إلى بريدك الحالي:\n${link}` +
       valid +
       `\n\nإن لم تطلب هذا، فتجاهل الرسالة — لن يُستعمل بريدك.`,

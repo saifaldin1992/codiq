@@ -84,8 +84,8 @@ export async function reportMessage(
   return { reported: true };
 }
 
-const ESCALATED_NOTE = "رُفعت هذه المحادثة إلى دعم Codiq، وسيطّلع عليها فريق الدعم ويردّ هنا.";
-const RESOLVED_NOTE = "أنهى دعم Codiq متابعة هذه المحادثة.";
+const ESCALATED_NOTE = "رُفعت هذه المحادثة إلى دعم كودك، وسيطّلع عليها فريق الدعم ويردّ هنا.";
+const RESOLVED_NOTE = "أنهى دعم كودك متابعة هذه المحادثة.";
 const system = (body: string) => ({
   author: { kind: "assistant" as const },
   draft: { kind: "system" as const, body },
@@ -100,7 +100,7 @@ export async function escalate(party: Party, conversationId: string, reason: str
     select: { escalatedAt: true, escalationResolvedAt: true },
   });
   if (current.escalatedAt && !current.escalationResolvedAt)
-    throw new HttpError(409, "ALREADY_ESCALATED", "المحادثة مرفوعة إلى دعم Codiq بالفعل.");
+    throw new HttpError(409, "ALREADY_ESCALATED", "المحادثة مرفوعة إلى دعم كودك بالفعل.");
   await limit("message_escalate", reporterOf(party).reporterId, 5, 24 * 60 * 60 * 1000);
   const at = new Date();
   await append(row, [system(ESCALATED_NOTE)], {

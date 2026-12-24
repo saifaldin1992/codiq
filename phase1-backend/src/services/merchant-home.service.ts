@@ -11,8 +11,8 @@
  * WHAT «TODAY» MEANS: the Baghdad calendar day. A merchant's day ends at his
  * midnight, not at 03:00 — the reference dashboard itself apologises for UTC
  * on its hourly chart (D-104). «Sales» is the value of real, platform-carried
- * orders placed that day: cancelled and rejected orders are not sales, and a
- * counter sale never had a storefront (the same two exclusions everywhere).
+ * orders placed that day: cancelled, rejected and returned orders are not sales, and a
+ * counter sale never had a storefront.
  * «Conversion» is orders over UNIQUE visitors, and is null — not 0 — on a day
  * nobody came, because a ratio invented from a division by zero is a lie.
  */
@@ -32,6 +32,8 @@ import {
 
 const NOT_A_SALE: string[] = [...NON_CONSUMING_STATUSES];
 const REAL_ORDERS = { source: { not: "pos" }, status: { notIn: NOT_A_SALE } };
+/** ق-490: what came back is not a sale; it is still an order of its day. */
+const KEPT_SALES = { ...REAL_ORDERS, status: { notIn: [...NOT_A_SALE, "returned"] } };
 const DEFAULT_RANGE_DAYS = 7;
 
 function parseDate(value: unknown, field: string): Date | undefined {
@@ -77,7 +79,7 @@ async function daySummary(
   const bounds = baghdadDayBounds(day);
   const [sales, ordersCount] = await Promise.all([
     prisma.storeOrder.aggregate({
-      where: { storeId, createdAt: { gte: bounds.from, lt: bounds.to }, ...REAL_ORDERS },
+      where: { storeId, createdAt: { gte: bounds.from, lt: bounds.to }, ...KEPT_SALES },
       _sum: { totalIqd: true },
     }),
     prisma.storeOrder.count({

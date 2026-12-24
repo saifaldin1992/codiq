@@ -2,12 +2,12 @@
 export const arHome = {
   "home.verify.title": "وثّق متجرك",
   "home.verify.body":
-    "أكمل بيانات التواصل والعنوان في واجهة المتجر؛ يمنح فريق Codiq شارة التوثيق بعد مراجعتها.",
+    "أكمل بيانات التواصل والعنوان في واجهة المتجر؛ يمنح فريق كودك شارة التوثيق بعد مراجعتها.",
   "home.verify.action": "أكمل البيانات",
-  "homeBalance.youOwe": "عليك لـ Codiq",
-  "homeBalance.owesYou": "لك عند Codiq",
+  "homeBalance.youOwe": "عليك لكودك",
+  "homeBalance.owesYou": "لك عند كودك",
   "homeBalance.withPlan": "منها الاشتراك: {amount} د.ع.",
-  "homeBalance.planLessYours": "الاشتراك {amount} د.ع، مطروحاً منه ما لك عند Codiq.",
+  "homeBalance.planLessYours": "الاشتراك {amount} د.ع، مطروحاً منه ما لك عند كودك.",
   "homeBalance.afterPlan": "بعد طرح الاشتراك: {amount} د.ع.",
   "homeBalance.hint": "نقد التوصيل يصلك من شركة التوصيل مباشرة.",
   "homeBalance.open": "التفاصيل",

@@ -64,7 +64,7 @@ try {
   await page.goto(`${base}/market`);
   await page.getByTestId("market-home").waitFor();
   const market = await manifestOf(page);
-  assert.equal(market.manifest.name, "Codiq ماركت");
+  assert.equal(market.manifest.name, "كودك ماركت");
   assert.equal(market.manifest.start_url, "/market");
   assert.equal(market.manifest.scope, "/market");
   assert.equal(market.manifest.display, "standalone");
@@ -80,7 +80,7 @@ try {
   assert.equal(shop.manifest.start_url, `/store/${store.slug}`);
   assert.equal(shop.manifest.scope, `/store/${store.slug}`);
   assert.equal(shop.manifest.theme_color, "#0f766e", "in the store's own colour");
-  assert.ok(!JSON.stringify(shop.manifest).includes("Codiq"), "nothing of the platform's in it");
+  assert.ok(!/Codiq|كودك/.test(JSON.stringify(shop.manifest)), "nothing of the platform's in it");
   const icon = await fetch(new URL(shop.manifest.icons.at(-1).src, base));
   assert.equal(icon.headers.get("content-type"), "image/svg+xml; charset=utf-8");
   const svg = await icon.text();

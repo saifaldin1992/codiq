@@ -148,7 +148,7 @@ pnpm market:cart                               # اختبار واحد
 | `ADDRESS_NOT_FOUND` | 404 | العنوان غير موجود. | modules/market-account/account.service.ts، modules/market-cart/checkout/customer.ts، modules/market-wheel/wheel/wins.ts |
 | `ADDRESS_REQUIRED` | 422 | اختر العنوان الذي نوصل إليه جائزتك. | modules/market-wheel/wheel/wins.ts |
 | `ALREADY_DECIDED` | 409 | طلب هذا التاجر محسوم بالفعل. | services/entitlement/merchants.ts، services/registration.service.ts |
-| `ALREADY_ESCALATED` | 409 | المحادثة مرفوعة إلى دعم Codiq بالفعل. | modules/messaging/moderation.ts |
+| `ALREADY_ESCALATED` | 409 | المحادثة مرفوعة إلى دعم كودك بالفعل. | modules/messaging/moderation.ts |
 | `ALREADY_RATED` | 409 | قيّمت هذه المحادثة من قبل. | modules/messaging/desk.ts |
 | `ALREADY_REPORTED` | 409 | أبلغت عن هذه الرسالة من قبل. | modules/messaging/moderation.ts |
 | `ALREADY_REVERSED` | 409 | هذا الطلب معكوس مالياً بالفعل. | http/errors.ts، services/finance/ledger.ts |
@@ -596,7 +596,7 @@ pnpm market:cart                               # اختبار واحد
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |
-| `RESTORE_NOT_A_COPY` | 422 | هذا الملف ليس نسخة متجر من Codiq. | services/export/restore.ts |
+| `RESTORE_NOT_A_COPY` | 422 | هذا الملف ليس نسخة متجر من كودك. | services/export/restore.ts |
 | `RESTORE_TOO_LARGE` | 422 | النسخة أكبر ممّا تقبله الاستعادة. | services/export/unzip.ts |
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |

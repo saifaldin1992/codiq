@@ -50,8 +50,7 @@ type Restorer = (
 ) => Promise<{ created: number; failed: string[] }>;
 type Request = { dryRun: boolean; restoreBundles: Restorer };
 
-const notACopy = () =>
-  new HttpError(422, "RESTORE_NOT_A_COPY", "هذا الملف ليس نسخة متجر من Codiq.");
+const notACopy = () => new HttpError(422, "RESTORE_NOT_A_COPY", "هذا الملف ليس نسخة متجر من كودك.");
 
 function sheet(data: Buffer) {
   try {

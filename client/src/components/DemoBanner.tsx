@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { optional } from "@/lib/net";
 
 const DISMISS_KEY = "codiq_demo_banner_dismissed";
-const DEMO_BANNER_TEXT = "نسخة تجريبية من Codiq — البيانات تُعاد كل ليلة، ولا تُرسل رسائل حقيقية";
+const DEMO_BANNER_TEXT = "نسخة تجريبية من كودك — البيانات تُعاد كل ليلة، ولا تُرسل رسائل حقيقية";
 
 /** Module-level cache: the shells mount three banners across a session; ask once. */
 let demoStatusPromise: Promise<boolean> | null = null;

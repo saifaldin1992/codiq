@@ -135,7 +135,7 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
   return (
     <div className="max-w-[900px] space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
-        <SectionLabel icon={Sparkles}>شهرك في Codiq</SectionLabel>
+        <SectionLabel icon={Sparkles}>شهرك في كودك</SectionLabel>
         <div className="flex items-end gap-2">
           <label className="block space-y-1 text-[11px] font-semibold text-codiq-text-secondary">
             <span>الشهر</span>
@@ -266,7 +266,7 @@ export function MerchantMonthlyReport({ storeSlug }: { storeSlug: string }) {
           )}
 
           <footer className="border-t border-codiq-border pt-2.5 text-[11px] text-codiq-text-muted">
-            الأرقام محسوبة من سجل متجرك على Codiq للفترة {report.month.key} — نفس المصدر الذي تقرأ
+            الأرقام محسوبة من سجل متجرك على كودك للفترة {report.month.key} — نفس المصدر الذي تقرأ
             منه شاشة التحليلات.
           </footer>
         </Card>

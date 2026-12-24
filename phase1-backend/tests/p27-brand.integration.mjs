@@ -799,7 +799,7 @@ async function main() {
 
   // ---- the rest of the app is untouched -----------------------------------
   const landing = await html("/");
-  assert.ok(landing.includes("<title>Codiq"), "the landing page keeps its own title");
+  assert.ok(landing.includes("<title>كودك"), "the landing page keeps its own title");
   assert.equal(
     landing.includes('"@type":"Product"'),
     false,
@@ -807,7 +807,7 @@ async function main() {
   );
   const unknownStore = await html("/store/does-not-exist-at-all");
   assert.ok(
-    unknownStore.includes("<title>Codiq"),
+    unknownStore.includes("<title>كودك"),
     "an unknown store falls back to the plain shell rather than inventing a page for it"
   );
 

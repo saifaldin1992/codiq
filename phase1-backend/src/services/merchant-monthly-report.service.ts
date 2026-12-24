@@ -166,7 +166,7 @@ export async function merchantMonthlyReport(
     firstEverOrder.createdAt >= month.from &&
     firstEverOrder.createdAt <= month.to
   ) {
-    achievements.push({ code: "first_sale", text: "أول عملية بيع لك على Codiq سُجّلت هذا الشهر." });
+    achievements.push({ code: "first_sale", text: "أول عملية بيع لك على كودك سُجّلت هذا الشهر." });
   }
   if (
     headline.revenueIqd.previous > 0 &&

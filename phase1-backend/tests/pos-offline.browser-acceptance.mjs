@@ -584,7 +584,7 @@ try {
 
   // ----------------------- 6: scope hygiene — the SW touches ONLY the till
   await page.goto(`${base}/`);
-  await page.waitForFunction(() => document.title.includes("Codiq")); // ق-161: عنوان الصفحة صار «Codiq»
+  await page.waitForFunction(() => document.title.includes("كودك")); // ق-489
   await page.goto(`${base}/merchant/stores/${store.slug}/dashboard/orders`);
   await page.getByLabel("البحث برقم الطلب").waitFor();
   assertConsoleClean("landing and dashboard with the SW registered origin-wide");

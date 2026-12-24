@@ -16,7 +16,7 @@ export function FooterBottom() {
         </a>
       </div>
       <p className="text-center" data-testid="landing-copyright">
-        جميع الحقوق محفوظة © <span dir="ltr">{copyrightYear()}</span> Codiq ·{" "}
+        جميع الحقوق محفوظة © <span dir="ltr">{copyrightYear()}</span> كودك ·{" "}
         <span dir="ltr" data-testid="landing-version">
           {APP_VERSION}
         </span>

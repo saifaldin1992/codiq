@@ -447,7 +447,7 @@ try {
       "the refusal is Arabic and explains itself, not a silent 404"
     );
     assert.ok(
-      /موقع Codiq الرسمي/.test(signup.payload.error.message),
+      /موقع كودك الرسمي/.test(signup.payload.error.message),
       "the refusal points the visitor at the real site"
     );
     assert.equal(

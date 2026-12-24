@@ -85,9 +85,9 @@ export function renderMessage(row: {
   }
   if (row.eventType === "platform_message.unread")
     return {
-      subject: `رسالة من فريق Codiq إلى ${storeName}`,
+      subject: `رسالة من فريق كودك إلى ${storeName}`,
       body:
-        `كتب إليك فريق Codiq في محادثة ${storeName} مع المنصّة، ولم تقرأ الرسالة بعد.` +
+        `كتب إليك فريق كودك في محادثة ${storeName} مع المنصّة، ولم تقرأ الرسالة بعد.` +
         linkLine("اقرأها من هنا:", payload.path),
     };
   if (row.eventType === "staff.invited") {
@@ -174,7 +174,7 @@ export function renderMessage(row: {
     const minutes = String(payload.expiresInMinutes ?? 45);
     const link = openSecret("password-reset-link", String(payload.resetUrlSealed ?? ""));
     return {
-      subject: "استعادة كلمة المرور في Codiq",
+      subject: "استعادة كلمة المرور في كودك",
       body:
         `وصلنا طلب لإعادة تعيين كلمة المرور لحسابك.` +
         `\n\nافتح الرابط التالي واختر كلمة مرور جديدة:\n${link}` +
@@ -192,9 +192,9 @@ export function renderMessage(row: {
     const hours = String(payload.expiresInHours ?? 48);
     const link = openSecret("email-confirm-link", String(payload.confirmUrlSealed ?? ""));
     return {
-      subject: "أكّد بريدك في سوق Codiq",
+      subject: "أكّد بريدك في سوق كودك",
       body:
-        `أنشأت حساباً في سوق Codiq بهذا البريد.` +
+        `أنشأت حساباً في سوق كودك بهذا البريد.` +
         `\n\nافتح الرابط التالي لتأكيده، وبعدها تستطيع الشراء:\n${link}` +
         `\n\nالرابط صالح لمدة ${hours} ساعة، ولمرة واحدة فقط.` +
         `\n\nإن لم تنشئ هذا الحساب، فتجاهل الرسالة — لن يُستعمل بريدك.`,
@@ -229,7 +229,7 @@ export function renderMessage(row: {
     // deployment cannot keep is worse than no invitation at all.
     const replyTo = supportReplyToFromEnv();
     return {
-      subject: `تجربتك المجانية في Codiq تنتهي ${remaining}`,
+      subject: `تجربتك المجانية في كودك تنتهي ${remaining}`,
       body:
         `تنتهي تجربتك المجانية ${remaining}${date ? ` (${date})` : ""}.` +
         `\n\nبعدها ينتقل حسابك تلقائياً إلى الباقة المجانية. متجرك يبقى مفتوحاً، وطلباتك وزبائنك ومنتجاتك كما هي — لا يُحذف شيء ولا يتوقف بيع.` +

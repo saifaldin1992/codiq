@@ -216,7 +216,7 @@ export async function runHealthWatch(
       if (provider)
         result.notified += await mailOwners(
           provider,
-          `تنبيه من Codiq: ${ALERT_TITLES[check.kind]}`,
+          `تنبيه من كودك: ${ALERT_TITLES[check.kind]}`,
           `${check.detail}\n\nهذه رسالة آليّة من مراقب صحّة المنصّة. سيصلك إشعارٌ آخر حين تنتهي الحالة.`
         );
     } else if (check.failing) {

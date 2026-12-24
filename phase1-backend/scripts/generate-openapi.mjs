@@ -1056,7 +1056,7 @@ export async function buildOpenApiDocument() {
   const document = {
     openapi: "3.1.0",
     info: {
-      title: "CODIQ — واجهة المنصة",
+      title: "كودك — واجهة المنصة",
       version: "1.0.0",
       summary: "وثيقة مولّدة آلياً من جدول التوجيه الفعلي ومن مخططات zod. لا تُحرَّر بخط اليد.",
       // The OPERATION count, not the routing table's: the two differ by the

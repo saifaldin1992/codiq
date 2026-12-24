@@ -37,7 +37,7 @@ function Notices() {
   return (
     <Card as="section" className="space-y-3" data-testid="codiq-notices">
       <h2 className="flex items-center gap-2 text-lg font-black">
-        <Megaphone className="h-5 w-5" /> إعلانات Codiq
+        <Megaphone className="h-5 w-5" /> إعلانات كودك
       </h2>
       {list.rows?.length === 0 ? <p className="text-sm">لا إعلانات.</p> : null}
       <ul className="space-y-2">
@@ -71,13 +71,13 @@ function StoreConversation({ storeSlug }: { storeSlug: string }) {
   return (
     <Card as="section" className="space-y-3" data-testid="codiq-conversation">
       <h2 className="flex items-center gap-2 text-lg font-black">
-        <MessagesSquare className="h-5 w-5" /> محادثة المتجر مع فريق Codiq
+        <MessagesSquare className="h-5 w-5" /> محادثة المتجر مع فريق كودك
       </h2>
       <p className="text-xs text-codiq-text-muted">{ABOUT}</p>
       <PlainThread
         thread={thread}
         messages={thread.messages}
-        placeholder="اكتب إلى فريق Codiq"
+        placeholder="اكتب إلى فريق كودك"
         testId="codiq-thread"
       />
     </Card>

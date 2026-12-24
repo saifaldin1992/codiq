@@ -87,7 +87,7 @@ function isDemoBlockedPath(path: string): boolean {
 const DEMO_REFUSED_PATHS = ["/public/merchants/register"] as const;
 
 const DEMO_REGISTRATION_REFUSAL =
-  "هذه نسخة تجريبية للاستعراض فقط، وبياناتها تُمحى بالكامل كل ليلة — لذلك لا يمكن إنشاء حساب حقيقي فيها. للتسجيل الحقيقي انتقل إلى موقع Codiq الرسمي.";
+  "هذه نسخة تجريبية للاستعراض فقط، وبياناتها تُمحى بالكامل كل ليلة — لذلك لا يمكن إنشاء حساب حقيقي فيها. للتسجيل الحقيقي انتقل إلى موقع كودك الرسمي.";
 
 function isDemoRefusedPath(path: string): boolean {
   const normalized = path.toLowerCase();

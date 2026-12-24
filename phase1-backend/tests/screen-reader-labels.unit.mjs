@@ -22,8 +22,7 @@ const english = [];
 for (const file of files(root)) {
   const text = readFileSync(file, "utf8");
   for (const match of text.matchAll(/className="sr-only"[^>]*>\s*([^<{]+?)\s*</g)) {
-    if (/[A-Za-z]{3,}/.test(match[1].replace(/Codiq/g, "")))
-      english.push(`${file.slice(root.length)}: «${match[1]}»`);
+    if (/[A-Za-z]{3,}/.test(match[1])) english.push(`${file.slice(root.length)}: «${match[1]}»`);
   }
 }
 assert.deepEqual(english, [], "screen-reader labels in English");

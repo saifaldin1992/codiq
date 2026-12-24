@@ -327,12 +327,12 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
             {config?.verified ? (
               <span
                 data-testid="storefront-verified-badge"
-                title="متجر موثّق من Codiq"
+                title="متجر موثّق من كودك"
                 className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--storefront-accent-soft)] px-2.5 py-1 text-[11px] font-bold text-codiq-accent-on-soft sm:flex"
               >
                 <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>موثّق</span>
-                <span className="sr-only">متجر وثّقته منصة Codiq</span>
+                <span className="sr-only">متجر وثّقته منصة كودك</span>
               </span>
             ) : null}
           </div>

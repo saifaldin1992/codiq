@@ -120,7 +120,7 @@ try {
   await wide.goto(`${base}/`);
   const landing = wide.getByTestId("landing-copyright");
   await landing.waitFor();
-  assert.ok((await landing.innerText()).includes(`© ${year} Codiq`), "this year on the landing");
+  assert.ok((await landing.innerText()).includes(`© ${year} كودك`), "this year on the landing");
   assert.equal(await wide.getByTestId("landing-version").innerText(), `v${version}`);
 
   assert.deepEqual(opened.errors, [], "no script errors");

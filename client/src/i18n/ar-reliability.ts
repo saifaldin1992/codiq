@@ -2,7 +2,7 @@
 export const arReliability = {
   "reliability.title": "موثوقيّة الزبون",
   "reliability.intro":
-    "اكتب رقم الزبون لترى كم مرّة استلم طلباته في كلّ متاجر Codiq: نسبةٌ وأعداد فقط، دون أسماء المتاجر أو ما اشتراه.",
+    "اكتب رقم الزبون لترى كم مرّة استلم طلباته في كلّ متاجر كودك: نسبةٌ وأعداد فقط، دون أسماء المتاجر أو ما اشتراه.",
   "reliability.phone": "رقم هاتف الزبون",
   "reliability.check": "افحص الرقم",
   "reliability.checkManual": "افحص موثوقيّة هذا الرقم",
@@ -19,6 +19,6 @@ export const arReliability = {
   "reliability.refused": "رفض عند الباب",
   "reliability.returnedAfter": "أرجع بعد الاستلام",
   "reliability.footnote":
-    "محسوبة من طلبات هذا الرقم في كلّ متاجر Codiq. لا يُحسب على الزبون ما كان بسبب المتجر أو التوصيل.",
-  "reliability.cardTitle": "موثوقيّة الزبون في Codiq",
+    "محسوبة من طلبات هذا الرقم في كلّ متاجر كودك. لا يُحسب على الزبون ما كان بسبب المتجر أو التوصيل.",
+  "reliability.cardTitle": "موثوقيّة الزبون في كودك",
 } as const;

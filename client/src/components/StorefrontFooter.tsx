@@ -285,7 +285,7 @@ export function StorefrontFooter({
             href="/"
             className="inline-flex items-center gap-1 font-bold text-[var(--storefront-text)] hover:text-[var(--storefront-accent)]"
           >
-            مدعوم من <span className="tracking-wide">Codiq</span>
+            مدعوم من كودك
             <span dir="ltr" data-testid="footer-version" className="font-normal">
               {APP_VERSION}
             </span>

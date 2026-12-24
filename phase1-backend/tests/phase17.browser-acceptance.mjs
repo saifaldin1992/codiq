@@ -343,7 +343,7 @@ try {
   assert.doesNotMatch(entryLine, /\([a-z_-]+\)/, entryLine);
   // ق-408: what he owes is the plan and the commission; the cash at the door is his.
   const wallet = merchantPage.getByTestId("merchant-wallet");
-  assert.match(await wallet.getByTestId("wallet-you-owe").innerText(), /عليك لـ Codiq/);
+  assert.match(await wallet.getByTestId("wallet-you-owe").innerText(), /عليك لكودك/);
   await merchantPage.getByTestId("settlement-row").waitFor();
   await merchantPage.getByTestId("account-payment").nth(1).waitFor();
   await merchantPage.screenshot({

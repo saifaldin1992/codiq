@@ -149,7 +149,7 @@ export default function StatusPage() {
       <div className="mx-auto max-w-2xl space-y-8">
         <header className="space-y-2">
           <a href="/" className="text-sm font-bold text-codiq-accent">
-            Codiq
+            {t("brand.name")}
           </a>
           <h1 className="text-2xl font-black text-codiq-text">{t("status.title")}</h1>
           <p className="text-sm text-codiq-text-secondary">{t("status.intro")}</p>

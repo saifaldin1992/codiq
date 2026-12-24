@@ -29,6 +29,7 @@ const OLD_NAMES = [
   [owned("مناديب"), "مندوبين"],
   [["قائمة رغبات", ...owned("قائمة رغبات").slice(1)], "المفضلة"],
   [["SKU"], "الرمز"],
+  [["Codiq"], "كودك"], // ق-489: in Arabic the platform's name is in Arabic letters
 ];
 
 /** Two words of which the first alone is an old name, and together are the right one. */
@@ -65,7 +66,7 @@ const DIALECT = new Set(
 /** Names that stay in their own letters: companies, kinds of files, keys. */
 const LATIN_NAMES = new Set(
   (
-    "Codiq Google Analytics Authenticator Sheets Meta TikTok Snapchat Samsung Excel FIB " +
+    "Google Analytics Authenticator Sheets Meta TikTok Snapchat Samsung Excel FIB " +
     "PNG JPEG JPG WebP SVG PDF ZIP CSV QR MP4 WebM MOV " +
     "Enter Esc Ctrl"
   ).split(" ")

@@ -43,7 +43,7 @@ export default function DemoEntryPage() {
       <Card look="xl" className="w-full max-w-md text-center">
         <BrandLogo className="mx-auto h-11" />
         <h1 className="mt-4 text-2xl font-bold text-codiq-text">
-          الجولة التجريبية في Codiq
+          الجولة التجريبية في كودك
         </h1>
         {notDemo || error ? (
           <>

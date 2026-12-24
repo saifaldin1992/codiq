@@ -76,7 +76,7 @@ export function ReportButton({ onReport }: { onReport: (input: ReportInput) => P
   if (state === "done")
     return (
       <span className={small} data-testid="message-reported">
-        وصل بلاغك إلى فريق Codiq.
+        وصل بلاغك إلى فريق كودك.
       </span>
     );
   if (state === "open")
@@ -117,7 +117,7 @@ export function EscalationLine({
         className="text-[11px] font-bold text-codiq-accent"
         data-testid="message-escalated"
       >
-        المحادثة لدى دعم Codiq — سيردّ الفريق هنا.
+        المحادثة لدى دعم كودك — سيردّ الفريق هنا.
       </p>
     );
   if (!open)
@@ -129,7 +129,7 @@ export function EscalationLine({
         className="text-codiq-text-secondary"
         data-testid="message-escalate"
       >
-        <LifeBuoy className="h-3.5 w-3.5" /> اطلب دعم Codiq
+        <LifeBuoy className="h-3.5 w-3.5" /> اطلب دعم كودك
       </Button>
     );
   return (
@@ -148,7 +148,7 @@ export function EscalationLine({
         value={reason}
         onChange={(event) => setReason(event.target.value)}
         maxLength={500}
-        placeholder="لماذا تحتاج دعم Codiq؟"
+        placeholder="لماذا تحتاج دعم كودك؟"
         aria-label="سبب طلب الدعم"
         fieldSize="sm"
         className="min-w-0 flex-1"

@@ -213,6 +213,7 @@ try {
   };
   await order("new", "storefront", 15000, null);
   await order("cancelled", "storefront", 99000, null);
+  await order("returned", "storefront", 40000, null);
   await order("completed", "pos", 77000, null, "cash");
   await order("completed", "storefront", 20000, yesterdayAt10, "zaincash");
 
@@ -224,14 +225,14 @@ try {
   assert.equal(
     h.today.salesIqd,
     15000,
-    "ق-202: today's sales — the cancelled order and the counter sale are not sales"
+    "ق-490: today's sales — a cancelled order, a returned one and a counter sale are not sales"
   );
-  assert.equal(h.today.ordersCount, 1);
+  assert.equal(h.today.ordersCount, 2, "a returned order was still an order of that day");
   assert.deepEqual(
     { visits: h.today.visits, visitors: h.today.visitors },
     { visits: 5, visitors: 2 }
   );
-  assert.equal(h.today.conversionPct, 50, "one order over two unique visitors");
+  assert.equal(h.today.conversionPct, 100, "two orders over two unique visitors");
   assert.equal(h.yesterday.day, yesterday);
   assert.deepEqual(
     {
@@ -251,11 +252,11 @@ try {
   assert.equal(statusCounts.new, 1);
   assert.equal(statusCounts.completed, 1, "…and the counter sale is not in it");
   const byCode = Object.fromEntries(h.byPaymentMethod.map((row) => [row.code, row.count]));
-  assert.deepEqual(byCode, { cod: 1, zaincash: 1 }, "payment methods over real orders only");
+  assert.deepEqual(byCode, { cod: 2, zaincash: 1 }, "payment methods over real orders only");
   assert.equal(h.byHour.length, 24);
   assert.equal(
     h.byHour.reduce((sum, row) => sum + row.count, 0),
-    2
+    3
   );
   assert.ok(
     h.byHour[10].count >= 1,
@@ -276,15 +277,15 @@ try {
     ["balanceIqd", "dueToCodiqIqd", "dueToMerchantIqd", "subscriptionDueIqd"],
     "ق-408, ق-414: one number, and what it is made of"
   );
-  assert.equal(h.recentOrders.length, 3, "the latest orders exclude the till");
+  assert.equal(h.recentOrders.length, 4, "the latest orders exclude the till");
   assert.ok(h.recentOrders.every((row) => row.paymentMethodCode !== "cash"));
   summary.home = {
     todaySales: 15000,
-    conversion: 50,
+    conversion: 100,
     yesterdayConversion: null,
-    byHourTotal: 2,
+    byHourTotal: 3,
     lowStock: 1,
-    recent: 3,
+    recent: 4,
   };
 
   // ── 4. a bad range is named; the neighbour cannot read it ────────────────

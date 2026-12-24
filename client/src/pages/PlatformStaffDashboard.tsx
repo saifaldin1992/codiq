@@ -297,7 +297,7 @@ export default function PlatformStaffDashboard() {
         <IconTile icon={ShieldCheck} className="mb-5" />
         <p className="text-lg font-bold text-codiq-text">أهلاً {session.staff.displayName}</p>
         <p className="mt-2 max-w-md text-sm leading-7 text-codiq-text-muted">
-          دخلت بدور «{ROLE_LABELS[session.roleCode]}» على منصة Codiq نفسها. ترى في القائمة ما تفتحه
+          دخلت بدور «{ROLE_LABELS[session.roleCode]}» على منصة كودك نفسها. ترى في القائمة ما تفتحه
           لك صلاحياتك.
         </p>
         <PlatformPermissionChips codes={session.permissions} />

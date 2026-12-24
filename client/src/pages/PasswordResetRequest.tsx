@@ -159,7 +159,7 @@ export default function PasswordResetRequest() {
               <p className="text-sm leading-6 text-codiq-text-muted">
                 {storeSlug
                   ? "تواصل مع المتجر لاستعادة حسابك، أو أعد المحاولة لاحقاً."
-                  : "تواصل مع إدارة Codiq لاستعادة حسابك، أو أعد المحاولة لاحقاً."}
+                  : "تواصل مع إدارة كودك لاستعادة حسابك، أو أعد المحاولة لاحقاً."}
               </p>
             </div>
           )}
