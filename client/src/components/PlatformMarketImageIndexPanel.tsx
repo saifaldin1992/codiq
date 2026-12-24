@@ -56,7 +56,7 @@ export function PlatformMarketImageIndexPanel() {
       <Notice tone="success" testId="image-index-notice">{notice}</Notice>
       <Card as="section" className="space-y-3">
         <h2 className="flex items-center gap-2 text-base font-black text-codiq-text">
-          <ScanSearch className="h-5 w-5 text-codiq-accent" /> فهرس البحث بالصورة
+          <ScanSearch className="h-5 w-5 text-codiq-accent" /> البحث بالصورة
         </h2>
         <p className="text-xs text-codiq-text-secondary">
           لكلّ منتج معروض في السوق «بصمة» لصورته الرئيسيّة (الألوان والنقشة والشكل) يقارنها البحث
@@ -65,7 +65,7 @@ export function PlatformMarketImageIndexPanel() {
         {!status ? <LoadingSkeleton /> : (
           <dl className="grid grid-cols-3 gap-3 text-center">
             <div className="rounded-2xl bg-codiq-surface-sunken p-3">
-              <dt className="text-[11px] text-codiq-text-muted">مفهرسة</dt>
+              <dt className="text-[11px] text-codiq-text-muted">جاهزة</dt>
               <dd
                 className="text-lg font-black text-codiq-text"
                 data-testid="image-index-indexed"
@@ -74,7 +74,7 @@ export function PlatformMarketImageIndexPanel() {
               </dd>
             </div>
             <div className="rounded-2xl bg-codiq-surface-sunken p-3">
-              <dt className="text-[11px] text-codiq-text-muted">بانتظار الفهرسة</dt>
+              <dt className="text-[11px] text-codiq-text-muted">بانتظار التجهيز</dt>
               <dd
                 className="text-lg font-black text-codiq-text"
                 data-testid="image-index-pending"
@@ -97,13 +97,8 @@ export function PlatformMarketImageIndexPanel() {
             disabled={running || !status?.pending}
             data-testid="image-index-run"
           >
-            {running ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null} فهرسة ٢٠٠ منتج
+            {running ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null} جهّز ٢٠٠ منتج
           </Button>
-          {status ? (
-            <span className="text-[11px] text-codiq-text-muted">
-              النموذج: {status.model}
-            </span>
-          ) : null}
         </div>
       </Card>
     </div>

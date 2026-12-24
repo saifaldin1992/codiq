@@ -243,8 +243,8 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
           code: "CSV_FILE_TOO_LARGE",
           message:
             error.code === "LIMIT_FILE_SIZE"
-              ? "ملف CSV يجب أن يكون 2 MB أو أصغر."
-              : "رفع ملف CSV غير صالح — أرفق ملفاً واحداً في الحقل «file».",
+              ? "ملف CSV يجب أن يكون 2 ميغابايت أو أصغر."
+              : "لم يصل ملف CSV — أرفق ملفاً واحداً.",
         },
         mapped: true,
       };
@@ -275,7 +275,7 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
           code: marketCeiling.code,
           message:
             error.code === "LIMIT_FILE_SIZE"
-              ? `${marketCeiling.noun} يجب أن يكون ${mb} MB أو أصغر.`
+              ? `حجم ${marketCeiling.noun} يجب ألا يتجاوز ${mb} ميغابايت.`
               : `رفع ${marketCeiling.noun} غير صالح.`,
         },
         mapped: true,
@@ -302,7 +302,7 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
         code,
         message:
           error.code === "LIMIT_FILE_SIZE"
-            ? `${noun} يجب أن تكون ${maxMb} MB أو أصغر.`
+            ? `${noun} يجب أن تكون ${maxMb} ميغابايت أو أصغر.`
             : `رفع ${noun} غير صالح.`,
       },
       mapped: true,
@@ -315,7 +315,7 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
   if (message.includes("at most 8 internal tags") || message.includes("order_tags_max_per_order")) {
     return conflict(
       "ORDER_TAGS_CONFLICT",
-      "جرى تعديل وسوم هذا الطلب في جلسة أخرى في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد."
+      "عُدّلت وسوم هذا الطلب من جهاز آخر في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد."
     );
   }
   // 19-د: P2023 «Inconsistent column data» — a uuid column handed something that is not one —
@@ -350,7 +350,7 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
     if (target.includes("order_tags") || target.includes("tag_normalized")) {
       return conflict(
         "ORDER_TAGS_CONFLICT",
-        "جرى تعديل وسوم هذا الطلب في جلسة أخرى في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد."
+        "عُدّلت وسوم هذا الطلب من جهاز آخر في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد."
       );
     }
     if (target.includes("product_categories"))
@@ -358,9 +358,9 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
     if (target.includes("coupons"))
       return conflict("DUPLICATE_COUPON_CODE", "يوجد كوبون بهذا الرمز في المتجر.");
     if (target.includes("product_variants"))
-      return conflict("DUPLICATE_VARIANT_SKU", "يوجد خيار بهذا الرمز (SKU) في المتجر.");
+      return conflict("DUPLICATE_VARIANT_SKU", "يوجد خيار بهذا الرمز في المتجر.");
     if (target.includes("products"))
-      return conflict("DUPLICATE_PRODUCT_SKU", "يوجد منتج بهذا الرمز (SKU) في المتجر.");
+      return conflict("DUPLICATE_PRODUCT_SKU", "يوجد منتج بهذا الرمز في المتجر.");
     if (
       target.includes("stores") &&
       (target.includes("slug") || target.includes("default_subdomain"))
@@ -438,7 +438,7 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
     status: 500,
     error: {
       code: "INTERNAL_ERROR",
-      message: "حدث خطأ غير متوقع في الخادم. حاول مرة أخرى بعد قليل.",
+      message: "حدث خطأ غير متوقع عندنا. حاول مرة أخرى بعد قليل.",
     },
     mapped: false,
   };

@@ -24,6 +24,7 @@ import { arDashboard } from "./ar-dashboard";
 import { arDeliveryAreas } from "./ar-delivery-areas";
 import { arDeliveryRates } from "./ar-delivery-rates";
 import { arDescription } from "./ar-description";
+import { arDevices } from "./ar-devices";
 import { arDigital } from "./ar-digital";
 import { arDomains } from "./ar-domains";
 import { arEmpty } from "./ar-empty";
@@ -77,6 +78,7 @@ import { arShell } from "./ar-shell";
 import { arSignupSurvey } from "./ar-signup-survey";
 import { arStatus } from "./ar-status";
 import { arStoreHelp } from "./ar-store-help";
+import { arSubjects } from "./ar-subjects";
 import { arStorefront } from "./ar-storefront";
 import { arTeam } from "./ar-team";
 import { arTeamPresence } from "./ar-team-presence";
@@ -111,6 +113,7 @@ export const ar = {
   ...arDeliveryAreas,
   ...arDeliveryRates,
   ...arDescription,
+  ...arDevices,
   ...arDigital,
   ...arDomains,
   ...arEmpty,
@@ -165,6 +168,7 @@ export const ar = {
   ...arStatus,
   ...arStoreHelp,
   ...arStorefront,
+  ...arSubjects,
   ...arTeam,
   ...arTeamPresence,
   ...arTestimonials,

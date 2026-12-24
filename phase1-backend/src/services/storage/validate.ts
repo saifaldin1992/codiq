@@ -47,7 +47,7 @@ function validateImageWithin(
     throw new HttpError(
       422,
       code,
-      `${label} بصيغة JPEG أو PNG أو WebP، وبحجم ${Math.round(maxBytes / (1024 * 1024))} MB أو أصغر.`
+      `${label} بصيغة JPEG أو PNG أو WebP، وبحجم ${Math.round(maxBytes / (1024 * 1024))} ميغابايت أو أصغر.`
     );
   }
   // THE MIME TYPE IS THE BROWSER'S CLAIM; THIS IS THE FILE'S OWN WORD.

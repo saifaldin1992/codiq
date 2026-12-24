@@ -5,6 +5,8 @@ React and wouter, built by Vite. Rules each held by a guard (`docs/GUARDS_AND_RA
 - Words come from the catalogue: `t()` and `client/src/i18n/`. No Arabic in code (`pnpm i18n:guard`).
 - A new word file goes into the `i18n/for-*.ts` of each surface that uses it (`pnpm words:guard`).
 - A screen behind a menu is opened with `lazyScreen()`, not a plain import (`pnpm perf:guard`).
+- One name per thing and no programmer's word on a screen (ق-487, `pnpm plain-words:guard`): a
+  service, a feature or a plan is chosen and shown by its name, its code stays inside.
 - The dashboards' menus are `client/src/config/merchant-nav.ts` and
   `client/src/config/owner-nav.ts`: a screen has one place in its menu, and what is not built is
   listed on «شنو الجاي» alone (`pnpm screens:guard`).

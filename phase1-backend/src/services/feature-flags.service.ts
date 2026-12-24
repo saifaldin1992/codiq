@@ -78,7 +78,7 @@ export async function upsertFeatureFlag(
     throw new HttpError(
       422,
       "INVALID_FLAG_CODE",
-      "رمز العلم: حروف صغيرة وأرقام ونقاط وشرطات سفليّة، حتى 60 حرفاً."
+      "رمز الميزة: حروف إنجليزية صغيرة وأرقام ونقاط وشرطات سفليّة، حتى 60 حرفاً."
     );
   const description =
     input.description === undefined
@@ -86,7 +86,7 @@ export async function upsertFeatureFlag(
       : typeof input.description === "string" && input.description.length <= 300
         ? input.description.trim()
         : (() => {
-            throw new HttpError(422, "INVALID_FLAG_DESCRIPTION", "وصف العلم حتى 300 حرف.");
+            throw new HttpError(422, "INVALID_FLAG_DESCRIPTION", "وصف الميزة حتى 300 حرف.");
           })();
   const enabledDefault =
     input.enabledDefault === undefined
@@ -94,7 +94,11 @@ export async function upsertFeatureFlag(
       : typeof input.enabledDefault === "boolean"
         ? input.enabledDefault
         : (() => {
-            throw new HttpError(422, "INVALID_FLAG_DEFAULT", "enabledDefault قيمة منطقيّة.");
+            throw new HttpError(
+              422,
+              "INVALID_FLAG_DEFAULT",
+              "enabledDefault يجب أن يكون true أو false."
+            );
           })();
   return prisma.$transaction(async (tx) => {
     const before = await tx.featureFlag.findUnique({
@@ -162,10 +166,10 @@ export async function addFeatureFlagRule(
     throw new HttpError(
       422,
       "INVALID_FLAG_RULE",
-      `نطاق القاعدة إحدى: ${FLAG_RULE_SCOPES.join("، ")}.`
+      `جهة القاعدة إحدى: ${FLAG_RULE_SCOPES.join("، ")}.`
     );
   if (typeof input.enabled !== "boolean")
-    throw new HttpError(422, "INVALID_FLAG_RULE", "enabled قيمة منطقيّة.");
+    throw new HttpError(422, "INVALID_FLAG_RULE", "enabled يجب أن يكون true أو false.");
   const enabled = input.enabled;
   const scope = input.scope as FlagRuleScope;
   const percentage = scope === "percentage" ? Number(input.percentage) : null;
@@ -175,7 +179,7 @@ export async function addFeatureFlagRule(
   )
     throw new HttpError(422, "INVALID_FLAG_RULE", "النسبة عدد صحيح بين 0 و100.");
   if (scope === "plan" && !input.planId)
-    throw new HttpError(422, "INVALID_FLAG_RULE", "قاعدة الخطّة تحتاج الخطّة.");
+    throw new HttpError(422, "INVALID_FLAG_RULE", "قاعدة الباقة تحتاج الباقة.");
   if ((scope === "merchant" || scope === "beta") && !input.merchantId)
     throw new HttpError(422, "INVALID_FLAG_RULE", "قاعدة التاجر تحتاج التاجر.");
   if (scope === "store" && !input.storeId)

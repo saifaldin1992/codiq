@@ -24,7 +24,7 @@ const DAY = "التاريخ أو الوقت غير صحيح.";
 const FORMATS: Readonly<Record<string, string>> = {
   email: "البريد الإلكتروني غير صحيح.",
   url: "الرابط غير صحيح.",
-  uuid: "المعرّف غير صحيح.",
+  uuid: "الرقم أو الرابط غير صحيح.",
   datetime: DAY,
   date: DAY,
   time: DAY,

@@ -128,7 +128,7 @@ export async function assignMerchantSubscription(
     select: { id: true, isActive: true, name: true },
   });
   if (!plan || !plan.isActive)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "الخطة المطلوبة غير متاحة.");
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "الباقة المطلوبة غير متاحة.");
   await prisma.$transaction(async (tx) => {
     await replaceActiveSubscription(tx, merchantId, plan.id, {
       ...changeAnswer(body),
@@ -177,14 +177,10 @@ export async function createUpgradeRequest(merchantId: string, body: Record<stri
     select: { id: true, isActive: true },
   });
   if (!plan || !plan.isActive)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "الخطة المطلوبة غير متاحة.");
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "الباقة المطلوبة غير متاحة.");
   const currentPlan = await activePlanForMerchant(prisma, merchantId);
   if (currentPlan.id === plan.id)
-    throw new HttpError(
-      422,
-      "SAME_PLAN_REQUESTED",
-      "أنت مشتركة بهذه الخطة بالفعل — لا حاجة لطلب جديد."
-    );
+    throw new HttpError(422, "SAME_PLAN_REQUESTED", "أنت مشترك في هذه الباقة — لا حاجة لطلب جديد.");
   const pending = await prisma.planUpgradeRequest.findFirst({
     where: { merchantId, status: "pending" },
     select: { id: true },
@@ -267,7 +263,7 @@ async function applyApprovedPlan(
     throw new HttpError(
       409,
       "PLAN_NOT_AVAILABLE",
-      "الخطة المطلوبة لم تعد متاحة — أُرشفت بعد إرسال الطلب."
+      "الباقة المطلوبة لم تعد متاحة — أُرشفت بعد إرسال الطلب."
     );
   }
   await replaceActiveSubscription(tx, merchantId, planId, change);

@@ -370,7 +370,7 @@ try {
     "the shopper is told what he can actually do"
   );
   assert.ok(
-    !/اشتراك|خطة|ترقية/.test(secondOrder.body.error.message),
+    !/اشتراك|باقة|ترقية/.test(secondOrder.body.error.message),
     "…and never a word about a subscription he does not have"
   );
 

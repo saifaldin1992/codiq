@@ -31,7 +31,7 @@ export function ManualMerchantForm() {
       });
       setNotice({
         tone: "success",
-        text: `تم إنشاء التاجر والمتجر «${payload.store.name}» بنجاح. معرف المتجر: ${payload.store.slug}`,
+        text: `تم إنشاء التاجر والمتجر «${payload.store.name}» بنجاح. رابط المتجر: ${payload.store.slug}`,
       });
       formElement.reset();
     } catch (error) {
@@ -89,7 +89,7 @@ export function ManualMerchantForm() {
         </div>
       </div>
       <p className="rounded-2xl bg-codiq-canvas px-4 py-3 text-xs leading-6 text-codiq-text-secondary">
-        سيستخدم النموذج جلسة مالك المنصة الحالية المحمية في المتصفح. لا تُدخل رموز وصول يدويًا.
+        يُنشأ الحساب باسمك أنت، مالك المنصة.
       </p>
       <ManualFormFooter
         notice={notice}

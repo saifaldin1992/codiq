@@ -9,7 +9,7 @@
 import { ORDER_STATUS_LABELS_AR } from "./order-status-labels.js";
 
 const FIELD_LABELS: Record<string, string> = {
-  sku: "الرمز (SKU)",
+  sku: "رمز المنتج",
   name: "الاسم",
   description: "الوصف",
   priceIqd: "السعر",

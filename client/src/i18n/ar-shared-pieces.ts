@@ -12,10 +12,10 @@ export const arSharedPieces = {
   delete: "حذف",
   remove: "إزالة",
   merchantEmail: "بريد التاجر",
-  storeSlug: "رابط المتجر (slug)",
+  storeSlug: "رابط المتجر",
   policyAuto: "تفعيل تلقائي",
   policyManual: "بموافقتي أولاً",
-  policyAutoMeans: "كل تسجيل جديد يُفعّل متجره فوراً على الخطة المجانية.",
+  policyAutoMeans: "كل تسجيل جديد يُفعّل متجره فوراً على الباقة المجانية.",
   policyManualMeans: "التسجيلات الجديدة تنتظر موافقتك؛ لا دخول ولا متجر فعال قبلها.",
 };
 

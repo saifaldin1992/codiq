@@ -6,7 +6,7 @@ export const arManualOrder = {
   "manualOrder.customerHint":
     "إن كان الرقم لزبون في متجرك أُضيف الطلب إلى سجلّه، وإلّا صار زبوناً جديداً بلا كلمة مرور.",
   "manualOrder.lines": "المنتجات",
-  "manualOrder.search": "ابحث عن منتج بالاسم أو SKU",
+  "manualOrder.search": "ابحث عن منتج بالاسم أو الرمز",
   "manualOrder.noCatalog": "لا تملك صلاحية قراءة المنتجات، فلا يمكنك اختيارها هنا.",
   "manualOrder.priceStock": "{price} د.ع · المتوفّر {stock}",
   "manualOrder.noLines": "لم تُضف منتجاً بعد — ابحث عنه في الحقل أعلاه.",

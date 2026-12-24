@@ -18,7 +18,7 @@ export const arCoupons = {
   "coupon.form.startsAt": "يبدأ في (اختياري)",
   "coupon.form.endsAt": "ينتهي في (اختياري)",
   "coupon.form.group": "لمن الكوبون",
-  "coupon.form.groupEveryone": "كل العملاء",
+  "coupon.form.groupEveryone": "كل الزبائن",
   "coupon.form.campaign": "الحملة (اختياري — لتقرير الاستعمال فقط)",
   "coupon.form.campaignPlaceholder": "مثال: رمضان",
   "coupon.card.campaign": "حملة «{name}»",

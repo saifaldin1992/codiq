@@ -112,7 +112,7 @@ function InvoiceItems({ storeSlug, order, choice, storefront }: ItemsProps) {
                     {lineName(item.productName, item.variantName)}
                     {choice.showSku && item.sku ? (
                       <span className="block text-[10px] font-normal text-codiq-text-secondary">
-                        SKU <Ltr>{item.sku}</Ltr>
+                        {t("invoice.code")} <Ltr>{item.sku}</Ltr>
                       </span>
                     ) : null}
                   </span>

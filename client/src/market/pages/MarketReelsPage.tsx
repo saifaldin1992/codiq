@@ -293,7 +293,7 @@ export function MarketReelPage() {
       <MarketEmptyState
         icon={Clapperboard}
         title="هذا الفيديو لم يعد متاحاً"
-        body="ربما حذفه المتجر — شوف بقيّة الريلز."
+        body="ربما حذفه المتجر — شاهد بقيّة الريلز."
         testId="market-reel-gone"
       />
     );

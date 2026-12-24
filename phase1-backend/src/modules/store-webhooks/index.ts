@@ -15,7 +15,7 @@ async function quietly(work: Promise<unknown>) {
 export const storeWebhooksModule = defineModule({
   id: "store-webhooks",
   domain: "identity",
-  title: "روابط Webhooks للمتجر",
+  title: "روابط الإشعار للمتجر",
   register: registerWebhookRoutes,
   subscribe(bus) {
     bus.on(

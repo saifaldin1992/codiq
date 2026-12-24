@@ -11,9 +11,9 @@ export const arOwnerPlans = {
   "annualMonths.title": "الاشتراك السنويّ",
   "annualMonths.hint":
     "عدد الأشهر المجّانيّة حين يدفع التاجر سنة كاملة. يسري على الدفعات السنويّة القادمة فقط.",
-  "annualMonths.label": "الأشهر المجّانيّة في السنويّ لخطة {plan}",
+  "annualMonths.label": "الأشهر المجّانيّة في السنويّ لباقة {plan}",
   "annualMonths.save": "حفظ",
-  "annualMonths.saved": "خطة {plan}: صارت الأشهر المجّانيّة في السنويّ {months}.",
+  "annualMonths.saved": "باقة {plan}: صارت الأشهر المجّانيّة في السنويّ {months}.",
   "annualMonths.invalid": "اكتب عدداً صحيحاً بين 0 و11.",
-  "annualMonths.loadFailed": "تعذّر تحميل الخطط.",
+  "annualMonths.loadFailed": "تعذّر تحميل الباقات.",
 } as const;

@@ -35,11 +35,11 @@ import {
 export { PLAN_SWITCH_CODES, type PlanSwitchCode };
 
 export const SWITCH_LABELS: Record<PlanSwitchCode, string> = {
-  custom_domain: "نطاق خاصّ",
+  custom_domain: "دومين خاصّ",
   custom_roles: "أدوار مخصّصة للفريق",
   bundles: "الحزم",
   integrations: "التكاملات",
-  api_keys: "مفاتيح API",
+  api_keys: "مفاتيح الربط",
   webhooks: "الويب هوك",
   customer_reliability: "موثوقيّة الزبون",
 };

@@ -398,7 +398,7 @@ export function MarketRoutePage() {
         </Link>
       </div>
       <p className="text-xs text-codiq-text-secondary">
-        خطّط مشوارك: حدّد من أين ستنطلق وإلى أين، ونعرض المتاجر القريبة من الخطّ بينهما بالترتيب
+        رتّب مشوارك: حدّد من أين ستنطلق وإلى أين، ونعرض المتاجر القريبة من الخطّ بينهما بالترتيب
         الذي ستمرّ عليها.
       </p>
       <Card as="section" look="md" className="space-y-2 p-3">

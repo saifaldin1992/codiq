@@ -32,8 +32,8 @@ type PriceDeviation = {
 
 
 const DEVIATION_LABEL: Record<PriceDeviation["kind"], string> = {
-  price_below_catalog: "أقل من سعر الكتالوج",
-  price_above_catalog: "أعلى من سعر الكتالوج",
+  price_below_catalog: "أقل من سعر المتجر",
+  price_above_catalog: "أعلى من سعر المتجر",
   ticket_discount: "خصم على الفاتورة",
 };
 
@@ -52,11 +52,11 @@ export function PriceDeviationsCard({ storeSlug }: { storeSlug: string }) {
   return (
     <Card look="xl" data-testid="pos-price-deviations">
       <SectionLabel icon={ReceiptText} className="mb-2">الكاشير</SectionLabel>
-      <h2 className="mb-1 text-xl font-bold text-codiq-text">أسعار تختلف عن الكتالوج</h2>
+      <h2 className="mb-1 text-xl font-bold text-codiq-text">أسعار تختلف عن سعر المتجر</h2>
       {/* What the row IS, and the honest caveat: an offline sale is priced
           when it was rung, and the catalog may have moved since. */}
       <p className="mb-6 text-sm leading-7 text-codiq-text-muted">
-        بيعٌ في الكاشير بسعر غير سعر الكتالوج، أو بخصم على الفاتورة. البيع سُجّل كما هو — راجع السبب
+        بيعٌ في الكاشير بسعر غير سعر المتجر، أو بخصم على الفاتورة. البيع سُجّل كما هو — راجع السبب
         مع من باع، ثم علّم السجل كمُراجَع. قد يكون السعر تغيّر بعد بيعةٍ سُجّلت دون اتصال.
       </p>
 
@@ -71,7 +71,7 @@ export function PriceDeviationsCard({ storeSlug }: { storeSlug: string }) {
           data-testid="pos-price-deviations-empty"
           className="text-sm text-codiq-text-muted"
         >
-          لا شيء للمراجعة — كل ما بِيع في الكاشير بسعر الكتالوج.
+          لا شيء للمراجعة — كل ما بِيع في الكاشير بسعر المتجر.
         </p>
       ) : (
         <ul className="space-y-3" data-testid="pos-price-deviation-list">
@@ -118,7 +118,7 @@ function DeviationRow(props: { row: PriceDeviation; busy: boolean; onReview: () 
           <p className="mt-1 text-xs font-semibold text-codiq-text-secondary">
             {row.kind === "ticket_discount"
               ? `مجموع الأسطر: ${iqd(row.catalogUnitPriceIqd)} · المدفوع: ${iqd(row.soldUnitPriceIqd)}`
-              : `بِيع بـ ${iqd(row.soldUnitPriceIqd)} · سعر الكتالوج ${iqd(row.catalogUnitPriceIqd)} · الكمية ${count.format(row.quantity)}`}
+              : `بِيع بـ ${iqd(row.soldUnitPriceIqd)} · سعر المتجر ${iqd(row.catalogUnitPriceIqd)} · الكمية ${count.format(row.quantity)}`}
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-codiq-text-muted">
             <span>البائع: {sellerPhrase(row.soldBy)}</span>

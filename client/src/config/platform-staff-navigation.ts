@@ -97,7 +97,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   },
   {
     id: "plans",
-    label: "الخطط",
+    label: "الباقات",
     icon: sectionIcon("stack"),
     segment: "plans",
     permission: "plans.manage",

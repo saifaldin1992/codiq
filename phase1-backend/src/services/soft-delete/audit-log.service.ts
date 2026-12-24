@@ -167,7 +167,7 @@ export async function listAuditEvents(
   // is refused here rather than reaching the database as a cast error.
   const entityId = typeof rawEntityId === "string" && rawEntityId ? rawEntityId : undefined;
   if (entityId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(entityId))
-    throw new HttpError(400, "INVALID_ENTITY_ID", "معرّف العنصر غير صالح.");
+    throw new HttpError(400, "INVALID_ENTITY_ID", "رقم العنصر غير صحيح.");
   const rows = await prisma.storeAuditEvent.findMany({
     where: {
       storeId,

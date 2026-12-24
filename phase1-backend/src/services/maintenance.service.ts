@@ -84,7 +84,7 @@ function parseScope(value: unknown): MaintenanceScope {
     throw new HttpError(
       422,
       "INVALID_MAINTENANCE_WINDOW",
-      `نطاق النافذة يجب أن يكون إحدى: ${MAINTENANCE_SCOPES.join("، ")}.`
+      `جهة النافذة يجب أن يكون إحدى: ${MAINTENANCE_SCOPES.join("، ")}.`
     );
   }
   return value as MaintenanceScope;
@@ -155,7 +155,7 @@ async function parseAffects(value: unknown, client: DbClient): Promise<string[]>
     throw new HttpError(
       422,
       "INVALID_MAINTENANCE_WINDOW",
-      "«يؤثّر في» قائمةُ رموز خدماتٍ أو قدرات."
+      "«يؤثّر في» قائمة رموز خدمات أو ميزات."
     );
   const codes = Array.from(
     new Set((value as string[]).map((code) => code.trim().toLowerCase()).filter(Boolean))
@@ -175,7 +175,7 @@ async function parseAffects(value: unknown, client: DbClient): Promise<string[]>
     throw new HttpError(
       422,
       "INVALID_MAINTENANCE_WINDOW",
-      `رموزٌ ليست في الكتالوج: ${unknown.join("، ")}.`
+      `رموز ليست في القائمة: ${unknown.join("، ")}.`
     );
   return codes;
 }
@@ -218,7 +218,7 @@ function windowSubjectLabel(
   row: Pick<WindowRow, "scope" | "service" | "capability" | "merchant" | "store">
 ): string {
   if (row.scope === "service") return row.service?.name ?? "خدمة";
-  if (row.scope === "capability") return row.capability?.name ?? "قدرة";
+  if (row.scope === "capability") return row.capability?.name ?? "ميزة";
   if (row.scope === "merchant") return `التاجر ${row.merchant?.businessName ?? ""}`.trim();
   if (row.scope === "store") return `المتجر ${row.store?.name ?? ""}`.trim();
   return "المنصّة كلّها";
@@ -284,10 +284,10 @@ async function resolveTarget(
   }
   if (scope === "capability") {
     if (typeof input.capabilityCode !== "string" || !input.capabilityCode.trim())
-      throw new HttpError(422, "INVALID_MAINTENANCE_WINDOW", "نافذةُ قدرةٍ تحتاج رمز القدرة.");
+      throw new HttpError(422, "INVALID_MAINTENANCE_WINDOW", "نافذة الميزة تحتاج رمزها.");
     const code = input.capabilityCode.trim().toLowerCase();
     const found = await client.capability.findUnique({ where: { code }, select: { id: true } });
-    if (!found) throw new HttpError(404, "CAPABILITY_NOT_FOUND", "لا قدرة بهذا الرمز.");
+    if (!found) throw new HttpError(404, "CAPABILITY_NOT_FOUND", "لا ميزة بهذا الرمز.");
     return { capabilityId: found.id };
   }
   if (scope === "merchant") {
@@ -360,7 +360,7 @@ export async function cancelMaintenanceWindow(
     where: { id },
     select: windowSelect,
   });
-  if (!existing) throw new HttpError(404, "MAINTENANCE_WINDOW_NOT_FOUND", "لا نافذة بهذا المعرّف.");
+  if (!existing) throw new HttpError(404, "MAINTENANCE_WINDOW_NOT_FOUND", "لا نافذة بهذا الرقم.");
   if (existing.status !== "scheduled" || existing.endsAt.valueOf() <= now.valueOf())
     throw new HttpError(409, "MAINTENANCE_WINDOW_NOT_LIVE", "هذه النافذة انتهت أو أُلغيت من قبل.");
   const window = await prisma.$transaction(async (tx) => {
@@ -445,7 +445,7 @@ export async function cancelStoreMaintenanceWindow(
     throw new HttpError(
       404,
       "MAINTENANCE_WINDOW_NOT_FOUND",
-      "لا نافذة بهذا المعرّف في هذا المتجر."
+      "لا نافذة بهذا الرقم في هذا المتجر."
     );
   // A window the PLATFORM placed on this store is the platform's to lift.
   if (existing.createdByKind === "platform_owner" || existing.createdByKind === "platform_staff")

@@ -117,7 +117,7 @@ async function planFor(tx: Prisma.TransactionClient | typeof prisma, planCode: s
     where: { code: planCode },
     select: { id: true, code: true, name: true, isActive: true, monthlyPriceIqd: true },
   });
-  if (!plan?.isActive) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الخطة المطلوبة غير متاحة.");
+  if (!plan?.isActive) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الباقة المطلوبة غير متاحة.");
   return plan;
 }
 
@@ -193,7 +193,7 @@ export async function replaceActiveSubscription(
     throw new HttpError(
       409,
       "PAID_DAYS_LEFT",
-      `للتاجر ${outcome.lostDays} يوماً مدفوعاً، والخطة المجانية لا تحملها. أكّد ذلك أولاً.`
+      `للتاجر ${outcome.lostDays} يوماً مدفوعاً، والباقة المجانية لا تحملها. أكّد ذلك أولاً.`
     );
   await tx.merchantSubscription.updateMany({
     where: { merchantId, status: "active" },

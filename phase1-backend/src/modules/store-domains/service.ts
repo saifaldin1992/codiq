@@ -65,12 +65,12 @@ export async function connectDomain(
 ) {
   await assertPlanSwitch(store.merchantId, "custom_domain");
   if (!configured())
-    throw new HttpError(503, "DOMAINS_NOT_CONFIGURED", "ربط النطاقات غير مفعّل على المنصّة بعد.");
+    throw new HttpError(503, "DOMAINS_NOT_CONFIGURED", "ربط الدومينات غير مفعّل على المنصّة بعد.");
   const cleaned = cleanHostname(raw);
   if ("problem" in cleaned) throw new HttpError(422, "DOMAIN_INVALID", cleaned.problem);
   const db = await dbForStoreWrite(store.id);
   if (await db.storeDomain.findUnique({ where: { storeId: store.id }, select: { id: true } }))
-    throw new HttpError(409, "DOMAIN_EXISTS", "لمتجرك نطاق — احذفه أوّلاً لتضع غيره.");
+    throw new HttpError(409, "DOMAIN_EXISTS", "لمتجرك دومين — احذفه أوّلاً لتضع غيره.");
   await db.storeDomain.create({
     data: {
       storeId: store.id,
@@ -89,7 +89,9 @@ async function proveDns(db: Db, row: Row, target: string, now: Date) {
   ]);
   if (proof === "found" && pointer === "found") return claim(db, row, now);
   const missing =
-    proof !== "found" ? "لم نجد سجلّ TXT بالقيمة الصحيحة" : `لم نجد CNAME يشير إلى ${target}`;
+    proof !== "found"
+      ? "لم نجد السجلّ الثاني (TXT) بالقيمة الصحيحة"
+      : `لم نجد السجلّ الأوّل (CNAME) يشير إلى ${target}`;
   await note(db, row.id, `${missing} — قد يتأخّر ظهور السجلّات حتى ساعات.`, now);
   return false;
 }
@@ -126,7 +128,7 @@ async function advance(storeId: string, now: Date) {
           where: { id: row.id },
           data: {
             status: "failed",
-            lastProblem: "مرّ أسبوع بلا السجلّات — احذف النطاق وابدأ من جديد.",
+            lastProblem: "مرّ أسبوع بلا السجلّات — احذف الدومين وابدأ من جديد.",
           },
         });
         return;
@@ -149,7 +151,7 @@ export async function checkDomain(store: { id: string; slug: string }, now = new
 export async function removeDomain(store: { id: string; slug: string }) {
   const db = await dbForStoreWrite(store.id);
   const row = await db.storeDomain.findUnique({ where: { storeId: store.id } });
-  if (!row) throw new HttpError(404, "DOMAIN_NOT_FOUND", "لا نطاق مربوطاً بمتجرك.");
+  if (!row) throw new HttpError(404, "DOMAIN_NOT_FOUND", "لا دومين مربوطاً بمتجرك.");
   // ق-347: kept when Cloudflare cannot delete its hostname — forgotten here, the name would stay
   // in the zone and could not be connected again, by this store or any other.
   if (row.cfHostnameId)
@@ -158,7 +160,7 @@ export async function removeDomain(store: { id: string; slug: string }) {
       throw new HttpError(
         502,
         "DOMAIN_PROVIDER_UNAVAILABLE",
-        "تعذّر فكّ النطاق لدى مزوّد الشهادات الآن — بقي النطاق مربوطاً. جرّب بعد قليل."
+        "تعذّر فكّ الدومين لدى مزوّد الشهادات الآن — بقي الدومين مربوطاً. جرّب بعد قليل."
       );
     });
   await db.$transaction([

@@ -95,9 +95,9 @@ export function SubscriptionPanel() {
                       its monthly price with no word that the month was free or when it ended. */}
                   <p className="text-lg font-bold text-codiq-text">
                     {view.subscription?.isTrial ? (
-                      <>تجربة مجانية على خطة «{view.plan.name}»</>
+                      <>تجربة مجانية على باقة «{view.plan.name}»</>
                     ) : (
-                      <>خطة «{view.plan.name}»</>
+                      <>باقة «{view.plan.name}»</>
                     )}
                   </p>
                   {view.subscription?.isTrial && view.subscription.endsAt ? (
@@ -107,7 +107,7 @@ export function SubscriptionPanel() {
                     >
                       مجاناً حتى {dayFormat.format(new Date(view.subscription.endsAt))} — يبقى{" "}
                       <strong>{view.subscription.daysLeft}</strong> يوماً. بعدها تنتقل تلقائياً إلى
-                      الخطة المجانية ما لم تطلب ترقية.
+                      الباقة المجانية ما لم تطلب ترقية.
                     </p>
                   ) : (
                     <p className="text-xs text-codiq-text-secondary">
@@ -136,7 +136,7 @@ export function SubscriptionPanel() {
             {plans.some((plan) => plan.code !== view.plan.code) ? (
               <div className="mb-6 rounded-2xl border border-codiq-border bg-codiq-surface-sunken px-5 py-4">
                 <p className="mb-3 flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
-                  <ArrowUpCircle className="h-4 w-4 text-codiq-accent" /> تغيير الخطة
+                  <ArrowUpCircle className="h-4 w-4 text-codiq-accent" /> تغيير الباقة
                   (بموافقة إدارة المنصة)
                 </p>
                 <div className="flex flex-wrap gap-2">

@@ -141,18 +141,16 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
 
       <Card look="xl">
         <SectionLabel icon={MailCheck} className="mb-2">
-          رسائل الاسترداد (تُرسل عبر صندوق الإشعارات الموثوق)
+          رسائل التذكير بالسلّة
         </SectionLabel>
         <h2 className="mb-1 text-xl font-bold text-codiq-text">تفعيل رسائل السلات المتروكة</h2>
         <p className="mb-5 text-sm leading-6 text-codiq-text-muted">
-          رسالة تسويقية واحدة لكل سلة — للأبد — تصل الزبائن المسجلين بعناوين بريد فقط. الضيوف لا
-          وسيلة تواصل معهم فلا يُراسَلون أبداً؛ يظهرون هنا إحصائياً فقط. الميزة معطلة افتراضياً
-          (opt-in).
+          رسالة تذكير واحدة لكل سلة، تصل الزبون المسجّل بالبريد فقط. الضيف لم يترك بريداً، فيظهر هنا
+          في العدد وحده. الميزة متوقّفة حتى تفعّلها.
         </p>
         {settingsDenied ? (
           <p className="rounded-2xl bg-codiq-neutral-soft px-4 py-3 text-sm font-semibold text-codiq-text-muted">
-            هذه الجلسة لا تملك صلاحية إدارة الإعدادات (settings.manage)؛ القائمة والإحصاءات أدناه
-            متاحة لصلاحية عرض العملاء.
+            لا تملك صلاحية إدارة الإعدادات. القائمة والأرقام أدناه لمن يملك صلاحية عرض الزبائن.
           </p>
         ) : null}
         {settings === null && !settingsDenied && !failure ? <LoadingLine /> : null}
@@ -259,7 +257,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
         </div>
         {panelDenied ? (
           <p className="rounded-2xl bg-codiq-neutral-soft px-4 py-3 text-sm font-semibold text-codiq-text-muted">
-            هذه الجلسة لا تملك صلاحية عرض العملاء (customers.view) المطلوبة لقائمة السلات.
+            لا تملك صلاحية عرض الزبائن، وقائمة السلات تحتاجها.
           </p>
         ) : null}
         {panel ? (

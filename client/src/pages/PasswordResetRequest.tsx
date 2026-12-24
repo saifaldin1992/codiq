@@ -32,10 +32,10 @@ import { dashboardApi, failureText } from "@/lib/dashboard-api";
  * where to go instead.
  */
 const KIND_COPY = {
-  merchant: { title: "استعادة كلمة السر — التاجر", loginPath: "/merchant/login" },
-  platform_owner: { title: "استعادة كلمة السر — مالك المنصة", loginPath: "/platform/login" },
-  platform_staff: { title: "استعادة كلمة السر — طاقم المنصة", loginPath: "/platform/staff/login" },
-  staff: { title: "استعادة كلمة السر — موظف المتجر", loginPath: "/staff/login" },
+  merchant: { title: "استعادة كلمة المرور — التاجر", loginPath: "/merchant/login" },
+  platform_owner: { title: "استعادة كلمة المرور — مالك المنصة", loginPath: "/platform/login" },
+  platform_staff: { title: "استعادة كلمة المرور — الطاقم", loginPath: "/platform/staff/login" },
+  staff: { title: "استعادة كلمة المرور — موظف المتجر", loginPath: "/staff/login" },
 } as const;
 
 type DashboardKind = keyof typeof KIND_COPY;
@@ -57,7 +57,7 @@ export default function PasswordResetRequest() {
   const kind = requestedKind();
   const copy = storeSlug
     ? {
-        title: "استعادة كلمة السر",
+        title: "استعادة كلمة المرور",
         loginPath: `/store/${encodeURIComponent(storeSlug)}/account/login`,
       }
     : KIND_COPY[kind];
@@ -97,8 +97,8 @@ export default function PasswordResetRequest() {
             <form onSubmit={submit}>
               <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
                 {storeSlug
-                  ? "أدخل البريد الإلكتروني الذي سجّلته في هذا المتجر، ونرسل لك رابطاً لاختيار كلمة سر جديدة."
-                  : "أدخل بريدك الإلكتروني، ونرسل لك رابطاً لاختيار كلمة سر جديدة."}
+                  ? "أدخل البريد الذي سجّلته في هذا المتجر، ونرسل لك رابطاً لاختيار كلمة مرور جديدة."
+                  : "أدخل بريدك الإلكتروني، ونرسل لك رابطاً لاختيار كلمة مرور جديدة."}
               </p>
               {/* The shopper signs in with a PHONE and his email was optional at
                   registration, so this door can only reach him if he left one.
@@ -140,7 +140,7 @@ export default function PasswordResetRequest() {
                know and one we have never seen. */
             <div data-testid="reset-request-queued" role="status" className="mt-4 space-y-3">
               <Notice tone="success" className="leading-6">
-                إن كان هذا البريد مسجّلاً لدينا، فسيصلك رابط لاختيار كلمة سر جديدة خلال دقائق.
+                إن كان هذا البريد مسجّلاً لدينا، فسيصلك رابط لاختيار كلمة مرور جديدة خلال دقائق.
               </Notice>
               <p className="text-sm leading-6 text-codiq-text-muted">
                 الرابط صالح لمدة 45 دقيقة ولمرة واحدة فقط، وعند استخدامه تُنهى كل الجلسات المفتوحة

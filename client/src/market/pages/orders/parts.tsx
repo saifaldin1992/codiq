@@ -106,7 +106,7 @@ export function OnlinePaymentCard({
       {payment.refundedIqd ? (
         <p className="text-xs text-codiq-success">
           {payment.method === "instalments"
-            ? "لم تعد الخطّة تغطّي شيئاً من هذا الطلب"
+            ? "لم يعد التقسيط يغطّي شيئاً من هذا الطلب"
             : `يُعاد ${iqd(payment.refundedIqd)}`}
         </p>
       ) : null}

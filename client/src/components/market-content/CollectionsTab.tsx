@@ -154,7 +154,7 @@ export function CollectionsTab({ report }: { report: Report }) {
             onChange={(event) =>
               setDraft({ ...draft, headline: event.target.value.replace(/[^\d]/g, "") })
             }
-            placeholder="«خصومات لحدّ» ٪ (اختياريّ)"
+            placeholder="«خصومات حتى» ٪ (اختياريّ)"
           />
           <TextField
             value={draft.subtitle}

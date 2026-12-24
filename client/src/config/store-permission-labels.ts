@@ -10,8 +10,8 @@ export const PERMISSION_LABELS: Record<StorePermissionCode, string> = {
   "inventory.update": "تحديث المخزون",
   "orders.view": "عرض الطلبات",
   "orders.update": "تحديث الطلبات",
-  "customers.view": "عرض العملاء",
-  "customers.manage": "إضافة عميل يدوياً",
+  "customers.view": "عرض الزبائن",
+  "customers.manage": "إضافة زبون يدوياً",
   // PG-2: store_manager-only by role — a store_staff member must not read the log that names
   // whoever removed him, nor undo a removal. `catalog.trash.restore` is the ENTRY fee only: a
   // coupon also needs settings.manage and a team seat also needs team.manage (ح-3).

@@ -77,7 +77,7 @@ async function applyRecommendation(
     throw new HttpError(
       409,
       "ARCHIVED_PLAN_NOT_RECOMMENDABLE",
-      "لا يمكن ترشيح خطة مؤرشفة — أعِد تفعيلها أولاً ثم رشّحه."
+      "لا يمكن ترشيح باقة مؤرشفة — أعِد تفعيلها أولاً ثم رشّحه."
     );
   await tx.plan.updateMany({
     where: { isRecommended: true, id: { not: planId } },
@@ -118,7 +118,7 @@ export async function updatePlan(
     where: { id: planId },
     select: { id: true, code: true, name: true },
   });
-  if (!plan) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الخطة غير موجودة.");
+  if (!plan) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الباقة غير موجودة.");
   const data: Prisma.PlanUpdateInput = {};
   if (body.name !== undefined) {
     if (
@@ -126,12 +126,12 @@ export async function updatePlan(
       body.name.trim().length < 2 ||
       body.name.trim().length > 120
     )
-      throw new HttpError(422, "INVALID_INPUT", "اسم الخطة غير صالح.");
+      throw new HttpError(422, "INVALID_INPUT", "اسم الباقة غير صالح.");
     data.name = body.name.trim();
   }
   if (body.monthlyPriceIqd !== undefined) {
     if (!Number.isInteger(body.monthlyPriceIqd) || (body.monthlyPriceIqd as number) < 0)
-      throw new HttpError(422, "INVALID_INPUT", "سعر الخطة يجب أن يكون عدداً صحيحاً غير سالب.");
+      throw new HttpError(422, "INVALID_INPUT", "سعر الباقة يجب أن يكون عدداً صحيحاً غير سالب.");
     data.monthlyPriceIqd = body.monthlyPriceIqd as number;
   }
   if (body.commissionBps !== undefined) {
@@ -140,7 +140,11 @@ export async function updatePlan(
       (body.commissionBps as number) < 0 ||
       (body.commissionBps as number) > 10000
     )
-      throw new HttpError(422, "INVALID_INPUT", "عمولة الخطة يجب أن تكون بين 0 و10000 نقطة أساس.");
+      throw new HttpError(
+        422,
+        "INVALID_INPUT",
+        "عمولة الباقة يجب أن تكون بين 0 و10000 (كلّ 100 = 1%)."
+      );
     data.commissionBps = body.commissionBps as number;
   }
   // ق-288: the year's free months are how the plan is sold, not its terms — no new version.
@@ -152,17 +156,17 @@ export async function updatePlan(
   }
   if (body.isActive !== undefined) {
     if (typeof body.isActive !== "boolean")
-      throw new HttpError(422, "INVALID_INPUT", "isActive يجب أن يكون قيمة منطقية.");
+      throw new HttpError(422, "INVALID_INPUT", "isActive يجب أن يكون true أو false.");
     if (body.isActive === false && plan.code === DEFAULT_PLAN_CODE)
       throw new HttpError(
         409,
         "DEFAULT_PLAN_PROTECTED",
-        "لا يمكن أرشفة الخطة الافتراضية — تُسند تلقائياً لكل تاجر جديد عند التسجيل."
+        "لا يمكن أرشفة الباقة الافتراضية — تُسند تلقائياً لكل تاجر جديد عند التسجيل."
       );
     data.isActive = body.isActive;
   }
   if (body.isRecommended !== undefined && typeof body.isRecommended !== "boolean") {
-    throw new HttpError(422, "INVALID_INPUT", "isRecommended يجب أن يكون قيمة منطقية.");
+    throw new HttpError(422, "INVALID_INPUT", "isRecommended يجب أن يكون true أو false.");
   }
   const limitEntries = body.limits === undefined ? undefined : validatedLimitEntries(body.limits);
   let publishedVersion: number | null = null;
@@ -234,16 +238,16 @@ export async function createPlan(actor: PlatformActor, body: Record<string, unkn
     throw new HttpError(
       422,
       "INVALID_INPUT",
-      "رمز الخطة يجب أن يكون بأحرف إنجليزية صغيرة وأرقام وشرطات فقط (حتى 40 حرفاً)."
+      "رمز الباقة يجب أن يكون بأحرف إنجليزية صغيرة وأرقام وشرطات فقط (حتى 40 حرفاً)."
     );
   }
   if (typeof body.name !== "string" || body.name.trim().length < 2 || body.name.trim().length > 120)
-    throw new HttpError(422, "INVALID_INPUT", "اسم الخطة غير صالح.");
+    throw new HttpError(422, "INVALID_INPUT", "اسم الباقة غير صالح.");
   if (
     body.monthlyPriceIqd !== undefined &&
     (!Number.isInteger(body.monthlyPriceIqd) || (body.monthlyPriceIqd as number) < 0)
   ) {
-    throw new HttpError(422, "INVALID_INPUT", "سعر الخطة يجب أن يكون عدداً صحيحاً غير سالب.");
+    throw new HttpError(422, "INVALID_INPUT", "سعر الباقة يجب أن يكون عدداً صحيحاً غير سالب.");
   }
   if (
     body.commissionBps !== undefined &&
@@ -251,13 +255,17 @@ export async function createPlan(actor: PlatformActor, body: Record<string, unkn
       (body.commissionBps as number) < 0 ||
       (body.commissionBps as number) > 10000)
   ) {
-    throw new HttpError(422, "INVALID_INPUT", "عمولة الخطة يجب أن تكون بين 0 و10000 نقطة أساس.");
+    throw new HttpError(
+      422,
+      "INVALID_INPUT",
+      "عمولة الباقة يجب أن تكون بين 0 و10000 (كلّ 100 = 1%)."
+    );
   }
   if (
     body.sortOrder !== undefined &&
     (!Number.isInteger(body.sortOrder) || (body.sortOrder as number) < 0)
   ) {
-    throw new HttpError(422, "INVALID_INPUT", "ترتيب الخطة يجب أن يكون عدداً صحيحاً غير سالب.");
+    throw new HttpError(422, "INVALID_INPUT", "ترتيب الباقة يجب أن يكون عدداً صحيحاً غير سالب.");
   }
   const limitEntries = body.limits === undefined ? [] : validatedLimitEntries(body.limits);
   const occupied = await prisma.plan.findUnique({
@@ -265,7 +273,7 @@ export async function createPlan(actor: PlatformActor, body: Record<string, unkn
     select: { id: true },
   });
   if (occupied)
-    throw new HttpError(409, "DUPLICATE_PLAN_CODE", "رمز الخطة مستخدم بالفعل لخطة أخرى.");
+    throw new HttpError(409, "DUPLICATE_PLAN_CODE", "رمز الباقة مستخدم بالفعل لباقة أخرى.");
   const name = body.name.trim();
   // 19-ب: creation and its audit record commit together.
   const created = await prisma.$transaction(async (tx) => {
@@ -314,12 +322,12 @@ export async function setPlanArchived(planId: string, actor: PlatformActor, arch
     where: { id: planId },
     select: { id: true, code: true, name: true },
   });
-  if (!plan) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الخطة غير موجودة.");
+  if (!plan) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الباقة غير موجودة.");
   if (archived && plan.code === DEFAULT_PLAN_CODE) {
     throw new HttpError(
       409,
       "DEFAULT_PLAN_PROTECTED",
-      "لا يمكن أرشفة الخطة الافتراضية — تُسند تلقائياً لكل تاجر جديد عند التسجيل."
+      "لا يمكن أرشفة الباقة الافتراضية — تُسند تلقائياً لكل تاجر جديد عند التسجيل."
     );
   }
   // Archiving drops the recommendation with it: an archived plan leaves the public

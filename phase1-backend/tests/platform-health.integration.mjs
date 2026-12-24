@@ -106,7 +106,7 @@ try {
     "the subject names the condition in Arabic, not a code"
   );
   assert.equal(mine[0].replyTo, "support@codiq.test", "ق-184: an alert a human can answer");
-  assert.match(mine[0].body, /notification_outbox/, "…and it names where to look");
+  assert.match(mine[0].body, /إعدادات المنصّة ← «رسائل لم تصل»/, "…and it names where to look");
   const row = await prisma.platformHealthAlert.findUniqueOrThrow({
     where: { kind: "outbox_dead_letters" },
   });
@@ -180,7 +180,7 @@ try {
   );
   assert.match(
     stalled.sent.find((entry) => entry.to === ownerEmail).subject,
-    /طابور الرسائل متوقّف/
+    /إرسال الرسائل متوقّف/
   );
   summary.stalled = true;
 

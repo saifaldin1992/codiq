@@ -286,7 +286,7 @@ app.get("/reset/:token", () => {
   );
 });
 app.get("/degraded", () => {
-  throw new HttpError(503, "IMAGE_STORAGE_NOT_CONFIGURED", "تخزين الصور غير مهيأ على هذه البيئة.");
+  throw new HttpError(503, "IMAGE_STORAGE_NOT_CONFIGURED", "تخزين الصور غير مفعّل على المنصّة بعد.");
 });
 app.use(errorHandler);
 
@@ -323,7 +323,7 @@ let firstFailureId;
   assert.equal(response.status, 500);
   assert.deepEqual(
     body,
-    { error: { code: "INTERNAL_ERROR", message: "حدث خطأ غير متوقع في الخادم. حاول مرة أخرى بعد قليل.", requestId: id } },
+    { error: { code: "INTERNAL_ERROR", message: "حدث خطأ غير متوقع عندنا. حاول مرة أخرى بعد قليل.", requestId: id } },
     "the envelope is unchanged apart from the one string the merchant reads back"
   );
 

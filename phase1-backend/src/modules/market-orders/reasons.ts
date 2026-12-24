@@ -15,7 +15,7 @@ export const RETURN_REASONS = [
   { code: "wrong_item", label: "وصلني منتج غير الذي طلبته" },
   { code: "not_as_described", label: "لا يطابق الوصف أو الصور" },
   { code: "missing_parts", label: "ناقص قطعة أو ملحق" },
-  { code: "size_or_fit", label: "المقاس أو اللون غير مناسب" },
+  { code: "size_or_fit", label: "القياس أو اللون غير مناسب" },
   { code: "other", label: "سبب آخر" },
 ] as const;
 

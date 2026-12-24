@@ -52,7 +52,7 @@ async function customerForPhone(tx: Tx, storeId: string, phone: string, fullName
     throw new HttpError(
       403,
       "CUSTOMER_DISABLED",
-      "هذا الزبون موقوف في متجرك — أعد تفعيله من دليل العملاء قبل تسجيل طلب له."
+      "هذا الزبون موقوف في متجرك — أعد تفعيله من دليل الزبائن قبل تسجيل طلب له."
     );
   if (row) return row.id;
   // Two clicks at once both find nothing; the unique (store, phone) index fails the second,

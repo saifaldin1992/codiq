@@ -71,7 +71,7 @@ const groups: CopySheet = {
 
 const wishlist: CopySheet = {
   file: "wishlist.csv",
-  about: "المفضّلة: ما ينتظره كلّ زبون",
+  about: "المفضلة: ما ينتظره كلّ زبون",
   header: ["customer_name", "customer_phone", "product_sku", "variant_sku", "notify", "created_at"],
   rows: (reading) =>
     eachCustomerPage(reading, async (ids, who) => {

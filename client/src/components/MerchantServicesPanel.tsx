@@ -40,9 +40,9 @@ const SOURCE_LABELS: Record<string, string> = {
   merchant_override: "قرارٌ من المنصّة لحسابك",
   store_override: "قرارٌ من المنصّة لهذا المتجر",
   service: "الخدمة كلّها في هذه الحالة",
-  capability: "هذه القدرة في هذه الحالة",
+  capability: "هذه الميزة في هذه الحالة",
   dependency: "تعتمد على خدمةٍ غير متاحة الآن",
-  flag: "تُطرح تدريجيّاً ولم تصلك بعد",
+  flag: "تصل التجّار على دفعات، ولم تصلك بعد",
   none: "",
 };
 const tone = (state: string) =>

@@ -109,7 +109,7 @@ export function MarketCollectionPage() {
         </h1>
         {collection.headlineDiscountPercent ? (
           <p className="text-sm font-bold">
-            خصومات لحدّ {collection.headlineDiscountPercent.toLocaleString(LOCALE)}%
+            خصومات حتى {collection.headlineDiscountPercent.toLocaleString(LOCALE)}%
           </p>
         ) : null}
         {collection.subtitle ? <p className="text-sm opacity-90">{collection.subtitle}</p> : null}

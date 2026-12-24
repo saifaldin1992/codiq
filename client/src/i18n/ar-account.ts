@@ -61,7 +61,7 @@ export const arAccount = {
   settleConfirm: "تأكيد التسوية",
   settleThenPay: "التسوية تُغلق الفترة. والمبلغ المدفوع يُسجَّل من «الدفعات».",
   settled: "سُجّلت تسوية «{merchant}» حتى {date}. الرصيد الآن: {balance}.",
-  adjustOrder: "معرّف الطلب",
+  adjustOrder: "رقم الطلب",
   reportSales: "مبيعات (بعد الإرجاع)",
   reportOwes: "على التجار",
   reportOwed: "للتجار",
@@ -118,18 +118,18 @@ export const arAccount = {
   // تغيير الباقة
   subscriptions: "اشتراكات التجار",
   upgradeRequests: "طلبات الترقية",
-  choosePlan: "اختر خطة",
+  choosePlan: "اختر باقة",
   changePlan: "غيّر الباقة",
-  changeAsk: "تنقل «{merchant}» إلى خطة «{plan}»؟",
+  changeAsk: "تنقل «{merchant}» إلى باقة «{plan}»؟",
   changeButton: "انقل الآن",
   changeConverted: "له {remaining} يوماً مدفوعاً على «{from}»، تساوي {converted} يوماً على «{plan}».",
-  changeLost: "له {remaining} يوماً مدفوعاً على «{from}»، والخطة المجانية لا تحملها فتنتهي الآن.",
+  changeLost: "له {remaining} يوماً مدفوعاً على «{from}»، والباقة المجانية لا تحملها فتنتهي الآن.",
   changeTrial: "تنتهي تجربته المجانية الآن بدل {date}.",
   changePaid: "تُسجَّل دفعة شهر: {amount} د.ع.",
   changeUntil: "يصبح مدفوعاً حتى {date}.",
   changeDue: "الدفعة مستحقّة الآن، والمتجر يعمل أيام الإمهال السبعة.",
   changeStillLate: "يبقى متأخّراً من {date} حتى تُسجَّل دفعة.",
-  changeFree: "الخطة المجانية لا تُدفع.",
+  changeFree: "الباقة المجانية لا تُدفع.",
 };
 
 /** The seven ways money moves between a merchant and Codiq; the server checks the same list. */

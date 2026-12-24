@@ -45,7 +45,7 @@ export function ConfigTab({ notify }: { notify: (message: string, failed?: boole
     try {
       setSettings((await api<{ settings: Setting[] }>("/api/platform/config")).settings);
     } catch (error) {
-      notify(error instanceof Error ? error.message : "تعذر تحميل التهيئة.", true);
+      notify(error instanceof Error ? error.message : "تعذر تحميل الحدود.", true);
     }
   }, [notify]);
   useEffect(() => {
@@ -77,11 +77,11 @@ export function ConfigTab({ notify }: { notify: (message: string, failed?: boole
   return (
     <div className="space-y-4" data-testid="config-tab">
       <p className="flex items-center gap-2 text-sm font-bold text-codiq-text">
-        <SlidersHorizontal className="h-4 w-4 text-codiq-accent" /> سجلّ الإعدادات المغلق
+        <SlidersHorizontal className="h-4 w-4 text-codiq-accent" /> حدود المنصّة
       </p>
       <p className="text-xs leading-5 text-codiq-text-muted">
-        افتراض المنصّة ← الخطّة ← رأي التاجر ← إعداد المتجر ← تفضيل الزبون. قيمتك هنا سقفٌ فوق كلّ
-        الخطط (للسقوف) أو قفلٌ لا يُفتح تحته (للسماح)؛ اتركها فارغةً ليبقى الافتراضيّ.
+        المنصّة ← الباقة ← التاجر ← المتجر ← الزبون. ما تكتبه هنا يغلب كلّ الباقات؛ اتركه فارغاً
+        ليبقى كما هو.
       </p>
       {!settings ? (
         <LoadingLine />

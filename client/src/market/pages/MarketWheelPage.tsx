@@ -1,7 +1,7 @@
 /**
  * Marketplace M9 — «عجلة الجوائز»: the wheel (labels only — the draw is the
  * server's), spins left and when the next free one comes, the result with a
- * picture to share, «الجوائز مالتك» with claiming, «ترتيب الفائزين», the log.
+ * picture to share, «جوائزك» with claiming, «ترتيب الفائزين», the log.
  */
 import { t } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -254,7 +254,7 @@ export function MarketWheelPage() {
       <div className="flex flex-wrap gap-2">
         {[
           ["wheel", "العجلة"],
-          ["prizes", "الجوائز مالتك"],
+          ["prizes", "جوائزك"],
           ["board", "الترتيب"],
         ].map(([value, label]) => (
           <Chip
@@ -278,7 +278,7 @@ export function MarketWheelPage() {
               className="rounded-2xl bg-codiq-warning-soft px-3 py-2 text-xs font-semibold text-codiq-warning"
               data-testid="market-wheel-codes-gone"
             >
-              الأكواد خلصت لهذا الموسم — تابعنا لجوائز جديدة.
+              انتهت جوائز هذا الموسم — تابعنا لجوائز جديدة.
             </p>
           ) : null}
           <WheelDisk segments={page.segments} rotation={rotation} />
@@ -355,7 +355,7 @@ export function MarketWheelPage() {
             className="space-y-1 text-xs leading-6 text-codiq-text-secondary"
             data-testid="market-wheel-how"
           >
-            <p className="text-sm font-black text-codiq-text">شلون تلعب؟</p>
+            <p className="text-sm font-black text-codiq-text">كيف تلعب؟</p>
             {page.wheel.howToPlay ? (
               <p className="whitespace-pre-line">{page.wheel.howToPlay}</p>
             ) : null}
@@ -412,7 +412,7 @@ function WheelPrizes() {
     <div className="space-y-3" data-testid="market-wheel-prizes">
       <Notice tone="danger" size="sm">{failure}</Notice>
       {!list.items ? <LoadingSkeleton /> : list.items.length === 0 ? (
-        <MarketEmptyState icon={Gift} title="ما ربحت جوائز بعد" body="لفّ العجلة، جائزتك قريبة." />
+        <MarketEmptyState icon={Gift} title="لم تربح جوائز بعد" body="لفّ العجلة، جائزتك قريبة." />
       ) : null}
       {list.items?.map((win) => (
         <Card
@@ -429,7 +429,7 @@ function WheelPrizes() {
           </div>
           {win.code ? (
             <p className="text-xs text-codiq-text-secondary">
-              الكود:{" "}
+              الرمز:{" "}
               <span dir="ltr" className="font-mono font-black">{win.code}</span>{" "}
               — موجود في{" "}
               <Link href="/coupons?tab=active" className="font-bold text-codiq-accent">

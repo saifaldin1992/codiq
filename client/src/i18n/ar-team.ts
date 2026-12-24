@@ -2,7 +2,7 @@
 export const arTeam = {
   "team.group.catalog": "المنتجات والمخزون",
   "team.group.orders": "الطلبات والكاشير",
-  "team.group.customers": "العملاء والرسائل",
+  "team.group.customers": "الزبائن والرسائل",
   "team.group.store": "المتجر والسجلّ",
   "team.group.all": "تحديد كلّ {group}",
   "team.group.count": "({held} من {total})",
@@ -11,7 +11,7 @@ export const arTeam = {
     "سمِّ دوراً واختر صلاحيّاته، ثم أعطه لموظّف من قائمة الدور بجانب اسمه. تعديل الدور يسري على كلّ من يحمله فوراً. إدارة الفريق تبقى للمدير وحده.",
   "team.roles.new": "دور جديد",
   "team.roles.name": "اسم الدور",
-  "team.roles.nameHint": "مثل: خدمة العملاء",
+  "team.roles.nameHint": "مثل: خدمة الزبائن",
   "team.roles.save": "حفظ الدور",
   "team.roles.cancel": "إلغاء",
   "team.roles.edit": "تعديل",

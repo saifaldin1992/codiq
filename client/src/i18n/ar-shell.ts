@@ -25,7 +25,7 @@ export const arShell = {
   "shell.signOut.full": "تسجيل الخروج",
   "shell.merchant.caption": "لوحة التاجر",
   "shell.merchant.menu": "تنقل لوحة التاجر",
-  "shell.staff.permissionsHint":
-    "صلاحياتك محسوبة على الخادم من الدور والاستثناءات المعتمدة؛ الواجهة تعرض فقط ولا تقرر.",
+  "shell.staff.checking": "جارٍ التحقق من دخولك…",
+  "shell.staff.permissionsHint": "ما تراه هنا هو ما يفتحه لك دورك وما استُثني لك.",
   "shell.viewTabs": "شاشات هذا القسم",
 } as const;

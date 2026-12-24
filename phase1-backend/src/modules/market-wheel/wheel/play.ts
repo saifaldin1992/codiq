@@ -132,7 +132,7 @@ export async function spin(shopperId: string, now = new Date()) {
         throw new HttpError(
           409,
           "NO_SPINS_LEFT",
-          "خلصت لفّاتك. لفّة جديدة غداً، أو اكسب لفّات بالتسوّق.",
+          "انتهت لفّاتك. لفّة جديدة غداً، أو اكسب لفّات بالتسوّق.",
           { nextFreeAt: state.nextFreeAt }
         );
       const kind = state.freeLeft ? "free" : "bonus";
@@ -203,10 +203,10 @@ export async function spin(shopperId: string, now = new Date()) {
     prize: { label: result.won?.label ?? NOTHING_LABEL, kind: result.won?.kind ?? "nothing" },
     win: result.win,
     message: result.win
-      ? "مبروك! استلم جائزتك من «الجوائز مالتك»."
+      ? "مبروك! استلم جائزتك من «جوائزك»."
       : result.reachedMaxWins
         ? "ربحت أكثر ما تسمح به العجلة — شكراً لمشاركتك."
-        : "حظّ أوفر المرّة الجاية!",
+        : "حظّاً أوفر في المرّة القادمة!",
     state: result.state,
   };
 }

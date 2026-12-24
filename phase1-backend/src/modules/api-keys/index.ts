@@ -5,6 +5,6 @@ import { registerApiKeyRoutes } from "./routes.js";
 export const apiKeysModule = defineModule({
   id: "api-keys",
   domain: "identity",
-  title: "مفاتيح API للمتجر",
+  title: "مفاتيح الربط للمتجر",
   register: registerApiKeyRoutes,
 });

@@ -79,7 +79,7 @@ async function resolveAvailability(
     },
   });
   if (!capability)
-    throw new HttpError(500, "CAPABILITY_UNKNOWN", `القدرة ${capabilityCode} ليست في الكتالوج.`);
+    throw new HttpError(500, "CAPABILITY_UNKNOWN", `الميزة ${capabilityCode} ليست في القائمة.`);
   const now = new Date();
   const [merchant, store, overrides] = await Promise.all([
     client.merchant.findUnique({

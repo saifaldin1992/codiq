@@ -227,7 +227,7 @@ function FilterSheet({
             <Chips value={draft.period} options={PERIODS} onPick={(period) => set({ period })} />
           </Group>
         ) : null}
-        <Group title="نطاق السعر (د.ع)">
+        <Group title="السعر (د.ع)">
           <div className="flex items-center gap-2">
             <TextField
               value={draft.minPrice}

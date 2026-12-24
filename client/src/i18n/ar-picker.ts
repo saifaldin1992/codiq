@@ -1,8 +1,8 @@
 /** ك-9: the one product picker. */
 export const arPicker = {
   "picker.title": "اختيار المنتجات",
-  "picker.hint": "ابحث بالاسم أو SKU، وضيّق بالتصنيف، ثمّ رتّب ما اخترته بالسحب أو بالأسهم.",
-  "picker.search": "ابحث بالاسم أو SKU",
+  "picker.hint": "ابحث بالاسم أو رمز المنتج، وضيّق بالتصنيف، ثمّ رتّب ما اخترته بالسحب أو بالأسهم.",
+  "picker.search": "ابحث بالاسم أو رمز المنتج",
   "picker.category": "التصنيف",
   "picker.allCategories": "كلّ التصنيفات",
   "picker.noMatch": "لا منتجات تطابق هذا البحث.",

@@ -1,5 +1,5 @@
 /**
- * ق-323 (ت-9) — «مفاتيح API» for the store's owner, signed in himself.
+ * ق-323 (ت-9) — «مفاتيح الربط» for the store's owner, signed in himself.
  *
  *   merchant  GET|POST /merchant/stores/:storeSlug/api-keys · DELETE …/api-keys/:keyId
  *

@@ -88,7 +88,7 @@ export const STATE_LABELS_AR: Record<AvailabilityState, string> = {
   MAINTENANCE: "تحت الصيانة",
   SCHEDULED_MAINTENANCE: "صيانة مجدولة",
   TEMPORARILY_UNAVAILABLE: "متوقّفة مؤقّتاً",
-  PLAN_RESTRICTED: "غير مشمولة بخطّتك",
+  PLAN_RESTRICTED: "غير مشمولة بباقتك",
   ENTITLEMENT_RESTRICTED: "خارج استحقاقك",
   MERCHANT_DISABLED: "الحساب موقوف",
   STORE_DISABLED: "المتجر موقوف",

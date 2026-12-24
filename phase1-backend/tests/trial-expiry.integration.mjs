@@ -201,7 +201,7 @@ try {
   const { renderMessage } = await import("../src/notifications/outbox-worker.ts");
   const rendered = renderMessage(notice);
   assert.match(rendered.subject, /تنتهي/, "ق-186: the subject says what is happening");
-  assert.match(rendered.body, /الخطة المجانية/, "…where he lands");
+  assert.match(rendered.body, /الباقة المجانية/, "…where he lands");
   assert.match(rendered.body, /لا يُحذف شيء/, "…and that nothing is deleted");
   summary.reminder = { daysBefore: 2, enqueuedOnce: true, storeless: true };
 

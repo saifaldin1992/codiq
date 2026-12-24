@@ -30,7 +30,7 @@ export const arPlatformAudit: Record<PlatformAuditAction, string> = {
   contact_details_changed: "غُيّرت معلومات التواصل",
   owner_email_changed: "غُيّر بريد المالك",
   service_state_changed: "غُيّرت حالة خدمة",
-  capability_state_changed: "غُيّرت حالة قدرة",
+  capability_state_changed: "غُيّرت حالة ميزة",
   availability_override_set: "وُضع تجاوز إتاحة",
   availability_override_revoked: "أُلغي تجاوز إتاحة",
   feature_flag_changed: "غُيّر مفتاح ميزة",

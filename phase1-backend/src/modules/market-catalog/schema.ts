@@ -36,7 +36,7 @@ const uuidList = (max: number) =>
           value.every((part) =>
             /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(part)
           )),
-      { message: "قائمة معرّفات غير صالحة" }
+      { message: "قائمة الأرقام غير صحيحة" }
     );
 const flag = z
   .enum(["1", "true", "0", "false"])

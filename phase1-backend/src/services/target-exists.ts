@@ -11,10 +11,10 @@ type Db = Prisma.TransactionClient | typeof prisma;
 /** The id back, once it is known to name a merchant. */
 export async function assertMerchantExists(db: Db, id: string): Promise<string> {
   if (await db.merchant.findUnique({ where: { id }, select: { id: true } })) return id;
-  throw new HttpError(404, "MERCHANT_NOT_FOUND", "لا تاجر بهذا المعرّف.");
+  throw new HttpError(404, "MERCHANT_NOT_FOUND", "لا تاجر بهذا الرقم.");
 }
 
 export async function assertStoreExists(db: Db, id: string): Promise<string> {
   if (await db.store.findUnique({ where: { id }, select: { id: true } })) return id;
-  throw new HttpError(404, "STORE_NOT_FOUND", "لا متجر بهذا المعرّف.");
+  throw new HttpError(404, "STORE_NOT_FOUND", "لا متجر بهذا الرقم.");
 }

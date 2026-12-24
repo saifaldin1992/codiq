@@ -67,7 +67,7 @@ const ACTOR_LABELS: Record<string, string> = {
 
 const errorText = (error: unknown) =>
   teamErrorText(error, {
-    PLATFORM_PERMISSION_DENIED: "هذه الجلسة لا تملك صلاحية إدارة طاقم المنصة (403).",
+    PLATFORM_PERMISSION_DENIED: "لا تملك صلاحية إدارة طاقم المنصة.",
   });
 
 function formatWhen(value: string): string {
@@ -465,7 +465,7 @@ export function PlatformTeamManager() {
                         method: "PUT",
                         body: JSON.stringify({ overrides }),
                       });
-                    }, "حُفظت استثناءات الصلاحيات — تسري من الطلب التالي دون إبطال الجلسة.")
+                    }, "حُفظت استثناءات الصلاحيات — تسري فوراً، ولا يخرج من حسابه.")
                   }
                 />
               ) : null}

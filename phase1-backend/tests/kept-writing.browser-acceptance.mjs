@@ -31,7 +31,7 @@ const SHOTS = process.env.SHOTS;
 const day = 24 * 60 * 60 * 1000;
 /** An hour of the campaign, as it is typed. */
 const hour = (at) => `${new Date(Date.now() + 20 * day).toISOString().slice(0, 10)}T${at}:00`;
-const OFFLINE = /لا اتصال بالخادم/;
+const OFFLINE = /لا اتصال\. تحقّق من الإنترنت/;
 
 /** The helpers of one signed-in page. `steps` run in order; a failed one names itself. */
 function desk(page, home) {
@@ -270,7 +270,7 @@ async function theHelp({ page, id, open, refused, saved, holds, shot }) {
   await holds(id("market-support-hours"), "٩ صباحاً إلى ٥ مساءً", "the contacts still being written");
   const section = page.getByPlaceholder("العنوان");
   await section.fill("الدفع");
-  await page.getByPlaceholder("المعرّف (delivery)").fill(`${runId}-pay`);
+  await page.getByPlaceholder("الرابط بالإنجليزية، مثل: delivery").fill(`${runId}-pay`);
   await refused(panel, page.getByRole("button", { name: "إضافة", exact: true }));
   await holds(section, "الدفع", "the new section's name stays");
 }

@@ -195,8 +195,8 @@ try {
   // Ideas study ع-3: a role the store names itself, picked from folding groups (one whole group
   // and one code of another, which reads «partly») and handed out from the row's role menu.
   await merchantPage.getByTestId("store-roles").getByRole("button", { name: "دور جديد" }).click();
-  await merchantPage.getByTestId("role-name").fill("خدمة العملاء");
-  await merchantPage.getByLabel("تحديد كلّ العملاء والرسائل").check();
+  await merchantPage.getByTestId("role-name").fill("خدمة الزبائن");
+  await merchantPage.getByLabel("تحديد كلّ الزبائن والرسائل").check();
   await merchantPage.getByTestId("role-code-orders.view").check();
   const ordersGroup = merchantPage.getByLabel("تحديد كلّ الطلبات والكاشير");
   assert.equal(
@@ -205,15 +205,15 @@ try {
     "one of three: partly"
   );
   await merchantPage.getByTestId("role-save").click();
-  await merchantPage.getByTestId("role-row-خدمة العملاء").waitFor();
-  const customRole = await prisma.storeRole.findFirstOrThrow({ where: { name: "خدمة العملاء" } });
+  await merchantPage.getByTestId("role-row-خدمة الزبائن").waitFor();
+  const customRole = await prisma.storeRole.findFirstOrThrow({ where: { name: "خدمة الزبائن" } });
   const roleCodes = ["customers.manage", "customers.view", "messages.reply", "orders.view"];
   assert.deepEqual([...customRole.permissions].sort(), roleCodes);
   const roleMenu = merchantPage
     .getByTestId(`team-row-${staffEmail}`)
     .getByTestId("team-role-select");
   const handedOut = merchantPage.waitForResponse((r) => r.url().endsWith("/custom-role"));
-  await roleMenu.selectOption({ label: "خدمة العملاء" });
+  await roleMenu.selectOption({ label: "خدمة الزبائن" });
   assert.ok((await handedOut).ok(), "the role menu hands the store role out");
   const holder = () =>
     prisma.storeStaffMembership.findFirst({
@@ -221,7 +221,7 @@ try {
       select: { customRoleId: true },
     });
   assert.equal((await holder()).customRoleId, customRole.id);
-  await merchantPage.getByTestId("role-row-خدمة العملاء").getByText("1 يحملونه").waitFor();
+  await merchantPage.getByTestId("role-row-خدمة الزبائن").getByText("1 يحملونه").waitFor();
   // Back to «موظف متجر» — the rest of this walk is about store_staff and its override.
   const takenBack = merchantPage.waitForResponse((r) => r.url().endsWith("/custom-role"));
   await roleMenu.selectOption("store_staff");

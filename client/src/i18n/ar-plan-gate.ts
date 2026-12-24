@@ -2,11 +2,11 @@
 export const arPlanGate = {
   "planGate.locked": "«{feature}» ليست في باقتك «{plan}».",
   "planGate.upgrade": "ترقية",
-  "planGate.feature.custom_domain": "النطاق الخاصّ",
+  "planGate.feature.custom_domain": "الدومين",
   "planGate.feature.custom_roles": "الأدوار المخصّصة للفريق",
   "planGate.feature.bundles": "الحزم",
   "planGate.feature.integrations": "التكاملات",
-  "planGate.feature.api_keys": "مفاتيح API",
+  "planGate.feature.api_keys": "مفاتيح الربط",
   "planGate.feature.webhooks": "الويب هوك",
   "planGate.feature.customer_reliability": "موثوقيّة الزبون",
   "planGate.open": "متاحة",
@@ -16,5 +16,5 @@ export const arPlanGate = {
   "planTerms.max_products": "المنتجات",
   "planTerms.max_staff": "الموظفون",
   "planTerms.max_monthly_orders": "طلبات الشهر",
-  "planTerms.max_image_storage_mb": "التخزين (MB)",
+  "planTerms.max_image_storage_mb": "مساحة الصور (ميغابايت)",
 } as const;

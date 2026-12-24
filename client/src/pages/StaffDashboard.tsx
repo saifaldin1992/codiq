@@ -87,13 +87,7 @@ export default function StaffDashboard() {
       </DashboardGate>
     );
   }
-  if (!session) {
-    return (
-      <DashboardGate>
-        <SessionCheck>جارٍ التحقق من جلسة الموظف…</SessionCheck>
-      </DashboardGate>
-    );
-  }
+  if (!session) return <SessionCheck />;
 
   const entries = visibleStaffEntries(session.permissions, session.membership.roleCode);
   const section = location === base ? "" : (location.slice(base.length + 1).split("/")[0] ?? "");
@@ -143,13 +137,12 @@ export default function StaffDashboard() {
         <IconTile icon={ShieldCheck} className="mb-5" />
         <p className="text-lg font-bold text-codiq-text">أهلاً {session.staff.displayName}</p>
         <p className="mt-2 max-w-md text-sm leading-7 text-codiq-text-muted">
-          تعمل هذه الجلسة بدور «{ROLE_LABELS[session.membership.roleCode]}» داخل المتجر{" "}
-          {session.store.slug} فقط. تظهر في القائمة الجانبية العناصر المصرح بها لعضويتك، ويتحقق
-          الخادم من كل طلب على حدة.
+          دخلت بدور «{ROLE_LABELS[session.membership.roleCode]}» في متجر {session.store.slug} وحده.
+          ترى في القائمة ما تفتحه لك صلاحياتك.
         </p>
         <div className="mt-5 flex flex-wrap gap-1.5" data-testid="staff-permission-chips">
           {session.permissions.map((permission) => (
-            <Badge key={permission} tone="neutral" title={permission}>
+            <Badge key={permission} tone="neutral">
               {PERMISSION_LABELS[permission as keyof typeof PERMISSION_LABELS] ?? permission}
             </Badge>
           ))}
@@ -163,8 +156,7 @@ export default function StaffDashboard() {
           مساحة {activeEntry?.label ?? section} غير متاحة بعد
         </p>
         <p className="mt-2 max-w-md text-sm leading-7 text-codiq-text-muted">
-          هذه الوجهة إما لم تُبنَ بعد في المرحلة الحالية أو خارج صلاحيات عضويتك. الخادم يرفض أي طلب
-          غير مخول بغض النظر عن الواجهة.
+          هذه الشاشة ليست ضمن صلاحياتك. اطلبها من مدير المتجر.
         </p>
       </Card>
     );
@@ -177,7 +169,7 @@ export default function StaffDashboard() {
       menu={(close) => (
         <div className="flex h-full flex-col">
           <MenuHead caption="لوحة موظف المتجر">
-            <MenuContext title={session.store.slug} detail="سياق العضوية مقيد بهذا المتجر فقط">
+            <MenuContext title={session.store.slug} detail="عضويتك في هذا المتجر">
               {session.membership.roleCode === "merchant_manager" ? (
                 <TeamStoreSwitcher current={storeSlug} />
               ) : null}
@@ -203,11 +195,7 @@ export default function StaffDashboard() {
         </div>
       )}
       actions={
-        <StaffActions
-          badge="جلسة موظف مقيدة بالعضوية"
-          onLogout={() => void logout()}
-          testId="staff-logout"
-        />
+        <StaffActions badge="دخول موظف" onLogout={() => void logout()} testId="staff-logout" />
       }
     >
       <StaffHero

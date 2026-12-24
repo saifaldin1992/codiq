@@ -108,7 +108,7 @@ export function IdentityCard({
             </Button>
           ) : null}
           <p className="text-[11px] text-codiq-text-muted">
-            PNG أو JPEG أو WebP، حتى 5 MB. يُحسب على مساحة الصور في خطتك.
+            PNG أو JPEG أو WebP، حتى 5 ميغابايت. يُحسب على مساحة الصور في باقتك.
           </p>
           {logoError ? (
             <p role="alert" className="text-xs font-bold text-codiq-danger">

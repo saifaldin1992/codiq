@@ -30,6 +30,7 @@ import { PasswordStrengthMeter } from "@/components/ui/password-strength-meter";
 import { Notice } from "@/components/ui/notice";
 import { assessPassword } from "@/lib/password-strength";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { deviceName } from "@/lib/device-name";
 import { dateTimeFormat as when } from "@/lib/locale";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -50,17 +51,6 @@ function formatWhen(value: string | null): string {
   if (!value) return "—";
   const parsed = new Date(value);
   return Number.isNaN(parsed.valueOf()) ? "—" : when.format(parsed);
-}
-
-/**
- * A user-agent string is not a device name. It is shown trimmed rather than
- * parsed: guessing «iPhone» from it is wrong often enough that a person would
- * stop trusting the list, and the list only has to answer one question — «is
- * anything here not me?»
- */
-function deviceLabel(device: string | null): string {
-  if (!device) return "جهاز غير معروف";
-  return device.length > 72 ? `${device.slice(0, 72)}…` : device;
 }
 
 /**
@@ -298,9 +288,7 @@ function SessionsCard() {
               >
                 <div className="min-w-0">
                   <p className="flex items-center gap-2 text-sm font-bold text-codiq-text">
-                    <span className="truncate" dir="ltr">
-                      {deviceLabel(session.device)}
-                    </span>
+                    <span className="truncate">{deviceName(session.device)}</span>
                     {session.current && (
                       <Badge tone="accent" size="sm">هذه الجلسة</Badge>
                     )}

@@ -79,7 +79,7 @@ export default function StorefrontTrackOrderPage() {
         className="inline-flex items-center gap-2 text-sm font-bold text-codiq-text-secondary hover:text-codiq-accent"
       >
         <ArrowRight className="h-4 w-4" />
-        العودة للكتالوج
+        العودة إلى المنتجات
       </Link>
 
       <div className="overflow-hidden rounded-[30px] border border-codiq-border bg-codiq-surface shadow-[0_18px_48px_color-mix(in_srgb,var(--codiq-shade)_8%,transparent)]">

@@ -95,7 +95,7 @@ function QueueState({
       <CloudOff className="h-4 w-4 shrink-0" />
       <span>
         غير متصل — البيع مستمر
-        {catalogAt !== null ? ` من كتالوج محفوظ ${relativeAge(catalogAt)}` : ""}
+        {catalogAt !== null ? ` من منتجات محفوظة ${relativeAge(catalogAt)}` : ""}
         {catalogAt !== null && Date.now() - catalogAt > DAY_MS
           ? " · الأسعار وأرقام المخزون قد تكون قديمة"
           : ""}

@@ -249,7 +249,7 @@ try {
     .toBuffer();
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products/add`);
   await merchantPage.getByLabel("اسم المنتج").fill("منتج مقصوص");
-  await merchantPage.getByLabel("SKU").fill(`CROP-${storeSlug}`);
+  await merchantPage.getByLabel("رمز المنتج").fill(`CROP-${storeSlug}`);
   await merchantPage.getByLabel("السعر بالدينار العراقي").fill("5000");
   await merchantPage
     .locator('input[type="file"][accept="image/jpeg,image/png,image/webp"]')
@@ -718,7 +718,7 @@ try {
     revenueCardText.includes(`${fmt.format(11500)} د.ع`),
     `realized revenue card should show 9000 + 2500 delivery; it showed: ${revenueCardText}`
   );
-  await merchantPage.getByText("قمع حالات الطلبات (ضمن المدة)").waitFor();
+  await merchantPage.getByText("أين وصلت الطلبات (ضمن المدة)").waitFor();
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-analytics.png`, fullPage: true });
   // ع-6: the marketing reports total the tagged coupons per campaign.
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/marketing/reports`);

@@ -1,7 +1,7 @@
 /**
- * ق-323 in a real browser — «مفاتيح API».
+ * ق-323 in a real browser — «مفاتيح الربط».
  *
- *   The merchant finds «مفاتيح API» under «الإعدادات», names a key and makes it; the secret is
+ *   The merchant finds «الربط والتكامل» under «الإعدادات», names a key and makes it; the secret is
  *   shown once and works from outside the browser; a reload no longer shows it; «ألغِ» asks,
  *   then the key stops working.
  */

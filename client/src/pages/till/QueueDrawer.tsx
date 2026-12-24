@@ -43,7 +43,7 @@ export function QueueDrawer({
           </ul>
         )}
         <p className="mt-3 text-center text-[11px] leading-5 text-codiq-text-muted">
-          يحفظ هذا الجهاز نسخة من الكتالوج حتى {money.format(500)} منتج كحدّ أقصى — ما بعدها لا يظهر
+          يحفظ هذا الجهاز نسخة من المنتجات حتى {money.format(500)} منتج كحدّ أقصى — ما بعدها لا يظهر
           في البيع دون اتصال.
         </p>
       </TillDialog>

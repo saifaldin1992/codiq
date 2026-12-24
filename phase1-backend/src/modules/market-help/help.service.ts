@@ -132,7 +132,7 @@ export async function helpAdmin() {
 
 export async function createHelpSection(input: { slug: string; title: string; position: number }) {
   if (await prisma.helpSection.findUnique({ where: { slug: input.slug }, select: { id: true } }))
-    throw new HttpError(409, "HELP_SECTION_EXISTS", "يوجد قسم بهذا المعرّف.");
+    throw new HttpError(409, "HELP_SECTION_EXISTS", "يوجد قسم آخر بهذا الرابط.");
   return {
     section: await prisma.helpSection.create({
       data: input,
@@ -270,7 +270,7 @@ export const FEEDBACK_LIKES = [
   { code: "variety", label: "تنوّع المتاجر والمنتجات" },
   { code: "prices", label: "الأسعار والعروض" },
   { code: "delivery", label: "سرعة التوصيل" },
-  { code: "support", label: "خدمة العملاء" },
+  { code: "support", label: "خدمة الزبائن" },
 ] as const;
 const FEEDBACK_COOLDOWN_DAYS = 7;
 

@@ -167,7 +167,7 @@ try {
   await phone.waitForTimeout(500);
   await picture(phone, "offline-phone");
   const offline = await phone.locator("body").innerText();
-  assert.equal(offline.split("لا اتصال بالخادم").length - 1, 1, "why, once");
+  assert.equal(offline.split("لا اتصال. تحقّق").length - 1, 1, "why, once");
 
   // ---------- 4. the owner ----------
   await registerOwner(base, `${runId}.owner@codiq.test`, "MoneyScreens!2026Strong");

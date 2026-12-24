@@ -29,6 +29,7 @@ import {
   platformStaffNavEntries,
   visiblePlatformStaffEntries,
 } from "@/config/platform-staff-navigation";
+import { PlatformPermissionChips } from "@/components/PlatformPermissionChips";
 import { ROLE_LABELS } from "@/config/platform-permission-labels";
 import { PLATFORM_STAFF_SCREENS } from "./platform-staff-screens";
 import { dashboardApi, type DashboardApiError, failureText } from "@/lib/dashboard-api";
@@ -38,7 +39,6 @@ import { signOut } from "@/lib/sign-out";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
-import { Badge } from "@/components/ui/badge";
 import {
   AccountSecurityPanel,
   MerchantsDirectory,
@@ -140,7 +140,7 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
               </div>
               <div className="rounded-2xl bg-codiq-surface-sunken px-4 py-3">
                 <p className="mb-1 text-xs font-bold text-codiq-text-secondary">
-                  رابط otpauth (للتطبيقات التي تقبل لصق الرابط)
+                  رابط التطبيق (للتطبيقات التي تقبل لصق الرابط)
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <code
@@ -226,13 +226,7 @@ export default function PlatformStaffDashboard() {
       </DashboardGate>
     );
   }
-  if (!session) {
-    return (
-      <DashboardGate>
-        <SessionCheck>جارٍ التحقق من جلسة طاقم المنصة…</SessionCheck>
-      </DashboardGate>
-    );
-  }
+  if (!session) return <SessionCheck />;
   if (!session.totpEnrolled) {
     return (
       <TotpEnrolmentScreen
@@ -303,16 +297,10 @@ export default function PlatformStaffDashboard() {
         <IconTile icon={ShieldCheck} className="mb-5" />
         <p className="text-lg font-bold text-codiq-text">أهلاً {session.staff.displayName}</p>
         <p className="mt-2 max-w-md text-sm leading-7 text-codiq-text-muted">
-          تعمل هذه الجلسة بدور «{ROLE_LABELS[session.roleCode]}» على منصة Codiq نفسها. تظهر في
-          القائمة الجانبية العناصر المصرح بها لعضويتك، ويتحقق الخادم من كل طلب على حدة.
+          دخلت بدور «{ROLE_LABELS[session.roleCode]}» على منصة Codiq نفسها. ترى في القائمة ما تفتحه
+          لك صلاحياتك.
         </p>
-        <div className="mt-5 flex flex-wrap gap-1.5" data-testid="platform-staff-permission-chips">
-          {session.permissions.map((permission) => (
-            <Badge key={permission} tone="neutral" dir="ltr">
-              {permission}
-            </Badge>
-          ))}
-        </div>
+        <PlatformPermissionChips codes={session.permissions} />
       </Card>
     );
   } else {
@@ -322,8 +310,7 @@ export default function PlatformStaffDashboard() {
           مساحة {activeEntry?.label ?? section} غير متاحة
         </p>
         <p className="mt-2 max-w-md text-sm leading-7 text-codiq-text-muted">
-          هذه الوجهة خارج صلاحيات عضويتك في المرحلة الحالية. الخادم يرفض أي طلب غير مخول بغض النظر
-          عن الواجهة.
+          هذه الشاشة ليست ضمن صلاحياتك. اطلبها من مالك المنصة.
         </p>
       </Card>
     );
@@ -339,7 +326,7 @@ export default function PlatformStaffDashboard() {
           <MenuHead caption="لوحة طاقم المنصة">
             <MenuContext
               title={ROLE_LABELS[session.roleCode]}
-              detail="الصلاحيات تُحسم على الخادم مع كل طلب"
+              detail="عضويتك في طاقم المنصة"
             />
           </MenuHead>
           <StaffMenu
@@ -363,7 +350,7 @@ export default function PlatformStaffDashboard() {
       )}
       actions={
         <StaffActions
-          badge="جلسة طاقم مقيدة بالصلاحيات"
+          badge="دخول طاقم المنصة"
           onLogout={() => void logout()}
           testId="platform-staff-logout"
         />

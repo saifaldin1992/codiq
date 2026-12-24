@@ -103,7 +103,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
         }),
       });
       setSettings(data.settings);
-      setMessage("حُفظت إعدادات البكسلات. تُحقن الأكواد في صفحات المتجر فقط عند التفعيل.");
+      setMessage("حُفظت إعدادات البكسلات. تعمل في متجرك حين تفعّلها.");
       setFailure(null);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "تعذر حفظ الإعدادات.");
@@ -143,7 +143,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Meta Pixel ID" hint="أرقام فقط، 5–20 خانة. مثال: 1234567890123">
+          <Field label="رقم بكسل Meta" hint="أرقام فقط، 5–20 خانة. مثال: 1234567890123">
             <TextField
               data-testid="pixel-meta-input"
               value={draft.metaPixelId ?? ""}
@@ -152,7 +152,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
               dir="ltr"
             />
           </Field>
-          <Field label="TikTok Pixel ID" hint="أحرف لاتينية كبيرة وأرقام، 10–30 خانة">
+          <Field label="رقم بكسل TikTok" hint="أحرف إنجليزية كبيرة وأرقام، 10–30 خانة">
             <TextField
               data-testid="pixel-tiktok-input"
               value={draft.tiktokPixelId ?? ""}
@@ -161,7 +161,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
               dir="ltr"
             />
           </Field>
-          <Field label="GA4 Measurement ID" hint="بصيغة G-XXXXXXXXXX">
+          <Field label="رقم القياس في Google Analytics" hint="يبدأ بحرف G وبعده شرطة">
             <TextField
               data-testid="pixel-ga4-input"
               value={draft.ga4MeasurementId ?? ""}
@@ -170,7 +170,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
               dir="ltr"
             />
           </Field>
-          <Field label="Snap Pixel ID" hint={arIntegrations.snapHint}>
+          <Field label="رقم بكسل Snapchat" hint={arIntegrations.snapHint}>
             <TextField
               data-testid="pixel-snap-input"
               value={draft.snapPixelId ?? ""}
@@ -182,7 +182,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
         </div>
         <label className="flex items-center justify-between rounded-2xl bg-codiq-surface-sunken px-4 py-3">
           <span className="text-sm font-bold text-codiq-text">
-            تفعيل حقن البكسلات في صفحات المتجر
+            شغّل البكسلات في متجري
           </span>
           <input
             data-testid="pixels-enabled-toggle"
@@ -218,8 +218,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
         </div>
         <p className="flex items-start gap-2 rounded-2xl bg-codiq-neutral-soft px-4 py-3 text-xs leading-6 text-codiq-text-muted">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-codiq-accent" />
-          يتحقق الخادم من صيغة كل معرّف بدقة قبل الحفظ — أي محتوى خارج الصيغة الرسمية يُرفض. إرسال
-          الأحداث من الخادم (Conversions API) مؤجل صراحة إلى مراحل 24/25.
+          نتأكّد من شكل كل رقم قبل حفظه، فلا يدخل متجرك شيء غير البكسل نفسه.
         </p>
       </Card>
     </div>

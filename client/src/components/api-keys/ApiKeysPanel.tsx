@@ -1,5 +1,5 @@
 /**
- * ق-323 (ت-9) — «مفاتيح API»: the store's owner makes a key, copies it once, and revokes it.
+ * ق-323 (ت-9) — «مفاتيح الربط»: the store's owner makes a key, copies it once, and revokes it.
  * The server keeps only a hash, so the secret on this screen is the only copy there will be.
  */
 import { useState } from "react";
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { askDelete } from "@/components/ui/confirm-dialog";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
+import { DeveloperNote } from "@/components/ui/developer-note";
 import { OneTimeSecret } from "@/components/ui/one-time-secret";
 import { formatWhen } from "@/components/pos-review-queue";
 import { Notice } from "@/components/ui/notice";
@@ -110,12 +111,7 @@ export function ApiKeysPanel({ storeSlug }: { storeSlug?: string }) {
         <KeyRound className="h-5 w-5 text-codiq-accent" /> {t("menu.apiKeys")}
       </h2>
       <p className="text-sm leading-6 text-codiq-text-secondary">{t("apiKeys.intro")}</p>
-      <p className="text-xs text-codiq-text-muted">
-        {t("apiKeys.usage")}{" "}
-        <code dir="ltr" className="rounded bg-codiq-surface-sunken px-1">
-          Authorization: Bearer cdq_…
-        </code>
-      </p>
+      <DeveloperNote code="Authorization: Bearer cdq_…">{t("apiKeys.forDeveloper")}</DeveloperNote>
       <NewKeyForm create={create} />
       <Notice tone="danger">{failure}</Notice>
       {keys && keys.length === 0 ? (

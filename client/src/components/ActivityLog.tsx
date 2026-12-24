@@ -38,7 +38,7 @@ import { Card } from "@/components/ui/card";
 const ENTITY_FILTERS: Array<{ value: string; label: string }> = [
   { value: "", label: "كل الأنواع" },
   { value: "product", label: "المنتجات" },
-  { value: "product_variant", label: "متغيّرات المنتج" },
+  { value: "product_variant", label: "خيارات المنتج" },
   { value: "product_category", label: "التصنيفات" },
   { value: "coupon", label: "الكوبونات" },
   { value: "staff_membership", label: "الفريق" },
@@ -93,7 +93,7 @@ export function ActivityLog({ storeSlug }: { storeSlug?: string }) {
         setFailure(null);
       } catch (error) {
         if (ticket !== request.current) return;
-        setFailure(error instanceof TrashApiError ? readableError(error) : "تعذر الاتصال بالخادم.");
+        setFailure(error instanceof TrashApiError ? readableError(error) : "تعذر الاتصال.");
         if (replace) setEvents([]);
       }
     },

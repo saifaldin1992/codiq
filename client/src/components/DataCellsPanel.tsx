@@ -45,17 +45,10 @@ export function DataCellsPanel() {
           >
             <div className="min-w-0">
               <p className="text-sm font-semibold text-codiq-text">
-                {cell.kindLabel} · <span dir="ltr">{cell.code}</span>
+                {cell.kindLabel}
+                {cell.connectionSetting ? <bdi> · {cell.code}</bdi> : null}
               </p>
-              <p className="text-[11px] text-codiq-text-muted">
-                {cell.statusLabel}
-                {cell.connectionSetting ? (
-                  <>
-                    {" · "}
-                    <span dir="ltr">{cell.connectionSetting}</span>
-                  </>
-                ) : null}
-              </p>
+              <p className="text-[11px] text-codiq-text-muted">{cell.statusLabel}</p>
             </div>
             <Badge tone="accent">{cell.stores} متجر</Badge>
           </div>

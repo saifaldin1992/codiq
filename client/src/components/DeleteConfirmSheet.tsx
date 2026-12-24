@@ -99,10 +99,10 @@ const CATEGORY_FORMS: CountedForms = {
   many: "تصنيفاً فرعياً",
 };
 const VARIANT_FORMS: CountedForms = {
-  one: "متغيّر واحد",
-  two: "متغيّرين",
-  few: "متغيّرات",
-  many: "متغيّراً",
+  one: "خيار واحد",
+  two: "خيارين",
+  few: "خيارات",
+  many: "خياراً",
 };
 const SESSION_FORMS: CountedForms = {
   one: "جلسة واحدة",
@@ -238,9 +238,9 @@ const DEACTIVATE_LABEL: Partial<Record<TrashEntityType, string>> = {
  * are English developer text; an Arabic RTL sheet must not print them raw.
  */
 const ACCESS_MESSAGES: Record<string, string> = {
-  STAFF_PERMISSION_DENIED: "هذه الجلسة لا تملك صلاحية تنفيذ هذا الإجراء. اطلبها من مدير المتجر.",
-  IDENTITY_BOUNDARY_DENIED: "هذه الجلسة لا تملك صلاحية تنفيذ هذا الإجراء في هذا المتجر.",
-  STORE_BOUNDARY_DENIED: "هذه الجلسة لا تملك صلاحية تنفيذ هذا الإجراء في هذا المتجر.",
+  STAFF_PERMISSION_DENIED: "لا تملك صلاحية هذا الإجراء. اطلبها من مدير المتجر.",
+  IDENTITY_BOUNDARY_DENIED: "لا تملك صلاحية هذا الإجراء في هذا المتجر.",
+  STORE_BOUNDARY_DENIED: "لا تملك صلاحية هذا الإجراء في هذا المتجر.",
   RESOURCE_NOT_FOUND: "لم يعد هذا العنصر موجوداً — حدِّث الصفحة.",
   // ع-8: the category is the only entity that answers with its own code, so it
   // was the only one that printed «The requested category was not found in this
@@ -265,7 +265,7 @@ function consequenceLines(target: DeleteTarget, preview: DeletePreview | null): 
   const window = preview ? counted(preview.retentionDays, DAY_FORMS) : null;
   const restoreLine = window
     ? `تستطيع استعادته من سلة المحذوفات خلال ${window}.`
-    : "تستطيع استعادته من سلة المحذوفات قبل التنقية النهائية.";
+    : "تستطيع استعادته من سلة المحذوفات قبل الحذف النهائيّ.";
 
   if (target.entityType === "product") {
     lines.push(`سيختفي «${target.label}» من متجرك فوراً، ولن يظهر للزبائن.`);
@@ -274,11 +274,11 @@ function consequenceLines(target: DeleteTarget, preview: DeletePreview | null): 
     if (movements !== null) {
       lines.push(
         movements > 0
-          ? `سجل حركة المخزون (${counted(movements, MOVEMENT_FORMS)}) يُحفظ دائماً، حتى بعد التنقية النهائية.`
+          ? `سجل حركة المخزون (${counted(movements, MOVEMENT_FORMS)}) يُحفظ دائماً، حتى بعد الحذف النهائيّ.`
           : "لا توجد حركات مخزون مسجّلة على هذا المنتج بعد."
       );
     } else {
-      lines.push("سجل حركة المخزون يُحفظ دائماً، حتى بعد التنقية النهائية.");
+      lines.push("سجل حركة المخزون يُحفظ دائماً، حتى بعد الحذف النهائيّ.");
     }
     // Two sentences from two different facts, because they answer two questions:
     // «هل بِعتُه؟» excludes cancelled orders (ع-6), while «هل يبقى محفوظاً؟» is the
@@ -309,7 +309,7 @@ function consequenceLines(target: DeleteTarget, preview: DeletePreview | null): 
     // Plan §6.6 obliges the UI to DECLARE this asymmetry rather than let the
     // merchant discover it from a quota that did not move.
     lines.push(
-      "تتحرر حصة المنتجات في خطتك فوراً، أما مساحة صوره فتبقى محسوبة حتى التنقية النهائية."
+      "تتحرر حصة المنتجات في باقتك فوراً، أما مساحة صوره فتبقى محسوبة حتى الحذف النهائيّ."
     );
     return lines;
   }
@@ -428,7 +428,7 @@ export function DeleteConfirmSheet({
     } catch (error) {
       // The conflict stays HERE, in the sheet the merchant is already reading.
       if (error instanceof TrashApiError) setConflict(error);
-      else setConflict(new TrashApiError(0, "NETWORK", "تعذر الاتصال بالخادم — أعد المحاولة."));
+      else setConflict(new TrashApiError(0, "NETWORK", "تعذر الاتصال — أعد المحاولة."));
     } finally {
       setBusy(null);
     }
@@ -448,7 +448,7 @@ export function DeleteConfirmSheet({
       setConflict(
         error instanceof TrashApiError
           ? error
-          : new TrashApiError(0, "NETWORK", "تعذر الاتصال بالخادم — أعد المحاولة.")
+          : new TrashApiError(0, "NETWORK", "تعذر الاتصال — أعد المحاولة.")
       );
     } finally {
       setBusy(null);
@@ -526,7 +526,7 @@ export function DeleteConfirmSheet({
             {loadingPreview ? (
               <li className="flex items-center gap-2 text-xs text-codiq-text-muted">
                 <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
-                جارٍ قراءة أثر الإزالة من الخادم…
+                جارٍ حساب أثر الإزالة…
               </li>
             ) : null}
           </ul>
@@ -641,7 +641,7 @@ export function UndoBar({ result, label, storeSlug, onUndone, onDismiss }: UndoB
       setFailure(
         error instanceof TrashApiError
           ? `${readableError(error)} افتح «سلة المحذوفات» لاستعادته باسم أو رمز بديل.`
-          : "تعذر الاتصال بالخادم — أعد المحاولة من «سلة المحذوفات»."
+          : "تعذر الاتصال — أعد المحاولة من «سلة المحذوفات»."
       );
     } finally {
       setBusy(false);

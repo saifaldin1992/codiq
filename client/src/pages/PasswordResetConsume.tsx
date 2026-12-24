@@ -82,7 +82,7 @@ export default function PasswordResetConsume() {
     const confirm = String(form.get("confirmPassword") ?? "");
     setError(null);
     if (newPassword !== confirm) {
-      setError("تأكيد كلمة السر لا يطابق كلمة السر الجديدة.");
+      setError("تأكيد كلمة المرور لا يطابق كلمة المرور الجديدة.");
       return;
     }
     setPending(true);
@@ -90,7 +90,7 @@ export default function PasswordResetConsume() {
       const payload = await dashboardApi<{ redirectTo?: string; sessionsEnded?: number } | null>(
         "/api/auth/password/reset/consume",
         { method: "POST", body: JSON.stringify({ token, newPassword }) },
-        "تعذّر تعيين كلمة السر. اطلب رابطاً جديداً."
+        "تعذّر تعيين كلمة المرور. اطلب رابطاً جديداً."
       );
       setRedirectTo(typeof payload?.redirectTo === "string" ? payload.redirectTo : "/");
       setSessionsEnded(Number(payload?.sessionsEnded ?? 0));
@@ -106,7 +106,7 @@ export default function PasswordResetConsume() {
     <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
       <div className="w-full max-w-md">
         <Card look="xl">
-          <h1 className="text-2xl font-bold text-codiq-text">اختر كلمة سر جديدة</h1>
+          <h1 className="text-2xl font-bold text-codiq-text">اختر كلمة مرور جديدة</h1>
 
           {state === "checking" ? (
             <p className="mt-3 text-sm leading-6 text-codiq-text-muted">
@@ -137,7 +137,7 @@ export default function PasswordResetConsume() {
           {state === "ready" ? (
             <form onSubmit={submit}>
               <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
-                اختر كلمة سر جديدة لحسابك. سيُستعمل هذا الرابط مرة واحدة، وستُنهى كل الجلسات
+                اختر كلمة مرور جديدة لحسابك. سيُستعمل هذا الرابط مرة واحدة، وستُنهى كل الجلسات
                 المفتوحة على حسابك.
               </p>
               <div className="mt-6 space-y-4">
@@ -145,7 +145,7 @@ export default function PasswordResetConsume() {
                     a descendant, and a descendant aria-label folds into the label
                     text alternative. htmlFor keeps the binding and the name clean. */}
                 <div className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
-                  <label htmlFor="reset-new-password">كلمة السر الجديدة</label>
+                  <label htmlFor="reset-new-password">كلمة المرور الجديدة</label>
                   <PasswordInputWithMeter
                     data-testid="reset-consume-password"
                     id="reset-new-password"
@@ -156,7 +156,7 @@ export default function PasswordResetConsume() {
                   />
                 </div>
                 <div className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
-                  <label htmlFor="reset-confirm-password">تأكيد كلمة السر</label>
+                  <label htmlFor="reset-confirm-password">تأكيد كلمة المرور</label>
                   <PasswordInputWithMeter
                     data-testid="reset-consume-confirm"
                     id="reset-confirm-password"
@@ -174,7 +174,7 @@ export default function PasswordResetConsume() {
                 data-testid="reset-consume-submit"
                 className="mt-6 h-11 w-full bg-codiq-accent text-base text-codiq-on-fill hover:bg-codiq-accent-hover"
               >
-                {pending ? "جارٍ الحفظ…" : "احفظ كلمة السر الجديدة"}
+                {pending ? "جارٍ الحفظ…" : "احفظ كلمة المرور الجديدة"}
               </Button>
             </form>
           ) : null}
@@ -182,7 +182,7 @@ export default function PasswordResetConsume() {
           {state === "done" ? (
             <div data-testid="reset-consume-done" role="status" className="mt-4 space-y-3">
               <Notice tone="success" className="leading-6">
-                تم تعيين كلمة السر الجديدة.
+                تم تعيين كلمة المرور الجديدة.
               </Notice>
               {/* The count is EVIDENCE, said only when there is something to say.
                   A line reading «أُنهيت 0 جلسات» every time is how a person learns
@@ -196,7 +196,7 @@ export default function PasswordResetConsume() {
                 </p>
               ) : null}
               <p className="text-sm leading-6 text-codiq-text-muted">
-                سجّل الدخول بكلمة السر الجديدة. إن كان على حسابك تطبيق مصادقة، فسيُطلب رمزه
+                سجّل الدخول بكلمة المرور الجديدة. إن كان على حسابك تطبيق مصادقة، فسيُطلب رمزه
                 كالمعتاد.
               </p>
               <Button

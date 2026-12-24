@@ -75,7 +75,7 @@ export async function saveWheel(actor: PlatformActor, id: string | null, input: 
     where: { slug: input.slug, ...(id ? { id: { not: id } } : {}) },
     select: { id: true },
   });
-  if (clash) throw new HttpError(409, "WHEEL_SLUG_TAKEN", "يوجد عجلة بهذا المعرّف.");
+  if (clash) throw new HttpError(409, "WHEEL_SLUG_TAKEN", "توجد عجلة أخرى بهذا الرابط.");
   return prisma.$transaction(async (tx) => {
     const wheel = id
       ? await tx.marketWheel.update({ where: { id }, data: input })

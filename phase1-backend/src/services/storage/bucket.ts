@@ -58,7 +58,11 @@ export function s3Config(): S3Config {
   const accessKeyId = process.env.PRODUCT_S3_ACCESS_KEY_ID;
   const secretAccessKey = process.env.PRODUCT_S3_SECRET_ACCESS_KEY;
   if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) {
-    throw new HttpError(503, "IMAGE_STORAGE_NOT_CONFIGURED", "تخزين الصور غير مُعدّ على الخادم.");
+    throw new HttpError(
+      503,
+      "IMAGE_STORAGE_NOT_CONFIGURED",
+      "تخزين الصور غير مفعّل على المنصّة بعد."
+    );
   }
   return {
     endpoint,

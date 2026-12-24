@@ -4,7 +4,7 @@
  *   1. The page: labels only — no weight, no stock ever reaches the browser.
  *   2. One free spin a day; then «خلصت لفّاتك» with when the next comes.
  *   3. A delivered order earns extra spins (capped), a return takes them back.
- *   4. Prizes: a physical one needs an address and goes «بالطريق إلك» then
+ *   4. Prizes: a physical one needs an address and goes «في الطريق إليك» then
  *      «وصلتك»; a coupon lands in «كوبوناتي» with its code; points add to the
  *      balance. A prize not claimed in time is «خلص وقت استلامها».
  *   5. The most a shopper may win: after it, only «حظّ أوفر».
@@ -324,7 +324,7 @@ try {
         body: { addressId: home.id },
       })
     ).payload.win.statusLabel,
-    "بالطريق إلك"
+    "في الطريق إليك"
   );
   assert.equal(
     (

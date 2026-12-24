@@ -39,7 +39,7 @@ async function loadSharp(): Promise<SharpFactory> {
     throw new HttpError(
       503,
       "IMAGE_PROCESSING_UNAVAILABLE",
-      "تعذّرت معالجة الصور على الخادم حالياً. حاول بعد قليل."
+      "تعذّرت معالجة الصور الآن. حاول بعد قليل."
     );
   }
 }
@@ -47,7 +47,7 @@ async function loadSharp(): Promise<SharpFactory> {
 const imageTurn = turns({
   atOnce: 1,
   waiting: 40,
-  busy: "الخادم مشغول بصور كثيرة الآن. حاول بعد دقيقة.",
+  busy: "نعالج صوراً كثيرة الآن. حاول بعد دقيقة.",
 });
 
 /** Runs `work` with sharp, in its turn. Never call it from inside another picture's turn. */

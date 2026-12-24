@@ -1,5 +1,5 @@
 /**
- * ق-331 in a real browser — «روابط Webhooks».
+ * ق-331 in a real browser — «روابط الإشعار».
  *
  *   The owner finds it under «الإعدادات», adds an https address for new orders; the signing
  *   secret is shown once and a reload no longer shows it. «أرسل تجربة» says it did not arrive

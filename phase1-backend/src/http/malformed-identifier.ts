@@ -17,7 +17,7 @@ export function malformedIdentifier(error: unknown) {
   if (error.code !== "P2023" && !rawCast) return null;
   return {
     status: 400,
-    error: { code: "INVALID_IDENTIFIER", message: "أحد المعرّفات في الطلب غير صالح." },
+    error: { code: "INVALID_IDENTIFIER", message: "أحد الأرقام في الطلب غير صحيح." },
     mapped: true,
   };
 }

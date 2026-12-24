@@ -16,7 +16,7 @@ const SECTION_HINT: Record<HomeSection["key"], string> = {
   banners_mid: "الشريط الترويجي (وسط الصفحة)",
   collections: "مجموعاتي — كلّ مجموعة شريطٌ بعنوانها",
   top_rated: "الأعلى تقييماً — من تقييمات الزبائن",
-  reviews: "آراء العملاء",
+  reviews: "آراء الزبائن",
 };
 
 /** Both slider sections are pictures; collections carry each its own title (ق-279). */

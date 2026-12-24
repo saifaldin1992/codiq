@@ -54,8 +54,7 @@ export function BannerRow({
         }}
       >
         <label className="space-y-1 text-[11px] font-bold text-codiq-text-secondary">
-          رابط عند النقر{" "}
-          <span className="font-semibold text-codiq-text-muted">(اختياري، https)</span>
+          رابط عند النقر <span className="font-semibold text-codiq-text-muted">(اختياري)</span>
           <TextField
             value={link}
             onChange={(event) => setLink(event.target.value)}

@@ -222,7 +222,7 @@ export function PickingList({ sheet }: { sheet: Sheet }) {
           <tr className="border-y border-codiq-border-strong text-[11px] text-codiq-text-secondary">
             <th className="w-10 py-1.5 text-center font-semibold">✓</th>
             <th className="py-1.5 text-start font-semibold">الصنف</th>
-            <th className="py-1.5 text-start font-semibold">SKU</th>
+            <th className="py-1.5 text-start font-semibold">{t("invoice.code")}</th>
             <th className="py-1.5 text-end font-semibold">الكمية</th>
           </tr>
         </thead>

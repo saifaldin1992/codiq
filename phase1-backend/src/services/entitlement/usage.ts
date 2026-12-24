@@ -172,7 +172,7 @@ export async function assertWithinPlanLimit(
     throw new HttpError(
       403,
       "PLAN_LIMIT_EXCEEDED",
-      `وصلت إلى حد «${FEATURE_LABELS[feature]}» في خطة «${plan.name}» (${limit}). قم بالترقية ${action}.`
+      `وصلت إلى حد «${FEATURE_LABELS[feature]}» في باقة «${plan.name}» (${limit}). قم بالترقية ${action}.`
     );
   }
 }

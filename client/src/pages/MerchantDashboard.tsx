@@ -168,7 +168,7 @@ export default function MerchantDashboard() {
   if (gate === "checking") {
     return (
       <DashboardGate>
-        <p className="text-sm font-semibold text-codiq-text-secondary">جارٍ التحقق من الجلسة…</p>
+        <p className="text-sm font-semibold text-codiq-text-secondary">جارٍ التحقق من دخولك…</p>
       </DashboardGate>
     );
   }

@@ -41,14 +41,14 @@ export async function resolveApiKeyActor(
   permissions: readonly PermissionCode[],
   mode: "every" | "some"
 ): Promise<StoreActorContext> {
-  if (!KEY_SHAPE.test(token)) throw refused(401, "API_KEY_INVALID", "مفتاح API غير صالح.");
+  if (!KEY_SHAPE.test(token)) throw refused(401, "API_KEY_INVALID", "مفتاح الربط غير صالح.");
   const store = await resolveStoreBySlug(request.params.storeSlug);
   const db = await dbForStore(store.id);
   const key = await db.storeApiKey.findUnique({
     where: { secretHash: hashApiKey(token) },
     select: { id: true, storeId: true, revokedAt: true, lastUsedAt: true },
   });
-  if (!key) throw refused(401, "API_KEY_INVALID", "مفتاح API غير صالح.");
+  if (!key) throw refused(401, "API_KEY_INVALID", "مفتاح الربط غير صالح.");
   if (key.storeId !== store.id)
     throw refused(403, "STORE_BOUNDARY_DENIED", "هذا المفتاح لمتجر آخر.");
   if (key.revokedAt) throw refused(401, "API_KEY_REVOKED", "أُلغي هذا المفتاح.");
@@ -56,7 +56,7 @@ export async function resolveApiKeyActor(
     throw refused(403, "MERCHANT_DISABLED", "حساب التاجر موقوف — تواصل مع إدارة المنصة.");
   const allowed = new Set<PermissionCode>(KEY_PERMISSIONS);
   if (!permissions.length || !holdsPermissions(allowed, permissions, mode)) {
-    throw refused(403, "API_KEY_NOT_ALLOWED", "هذا الطلب ليس ممّا يفتحه مفتاح API.");
+    throw refused(403, "API_KEY_NOT_ALLOWED", "مفتاح الربط لا يفتح هذا الطلب.");
   }
   await consumeStorefrontRateLimit({ scope: "api_key", rawKey: key.id, ...KEY_BUDGET });
   if (!key.lastUsedAt || Date.now() - key.lastUsedAt.getTime() > TOUCH_EVERY_MS)

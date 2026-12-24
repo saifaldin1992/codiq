@@ -68,7 +68,7 @@ function RegistrationPolicySection({ navigate }: { navigate: (path: string) => v
         onClick={() => navigate("/platform/dashboard/merchants/registration-requests")}
         className="mt-4 underline-offset-4"
       >
-        فتح طابور طلبات التسجيل ←
+        فتح طلبات التسجيل ←
       </Button>
     </Card>
   );

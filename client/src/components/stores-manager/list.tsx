@@ -99,7 +99,7 @@ export function StoresList({
                 <p className="truncate text-sm font-bold text-codiq-text">{store.name}</p>
                 <StatusPill isActive={store.isActive} />
                 {store.slug === activeStoreSlug ? (
-                  <Badge tone="accent">متجر الجلسة</Badge>
+                  <Badge tone="accent">المتجر المفتوح</Badge>
                 ) : null}
               </div>
               <p className="mt-1 truncate text-xs text-codiq-text-muted" dir="ltr">
@@ -153,7 +153,7 @@ export function StoreCreateForm({ navigate }: { navigate: (path: string) => void
   return (
     <Card look="xl" className="max-w-[640px]">
       <p className="mb-2 text-xs font-bold tracking-wide text-codiq-accent">
-        متجر جديد ضمن حدود خطتك
+        متجر جديد ضمن حدود باقتك
       </p>
       <h2 className="mb-1 text-xl font-bold text-codiq-text">إنشاء متجر</h2>
       <p className="mb-5 text-sm leading-6 text-codiq-text-muted">

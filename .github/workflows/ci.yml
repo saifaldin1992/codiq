@@ -373,6 +373,9 @@ jobs:
       - name: Copy tone guard (ق-96 — masculine address)
         run: pnpm tone:test
 
+      - name: One name for one thing, and plain words (ق-487)
+        run: pnpm plain-words:guard
+
       - name: "Guard — landing perf budget (ق-137: entry gzip may only fall)"
         run: pnpm perf:guard
 

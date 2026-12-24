@@ -283,7 +283,7 @@ export function MerchantAnalytics({
     } catch (error) {
       setFailure(
         (error as Error & { code?: string }).code === "STAFF_PERMISSION_DENIED"
-          ? "هذه الجلسة لا تملك صلاحية عرض الطلبات (orders.view) المطلوبة للتقارير."
+          ? "لا تملك صلاحية عرض الطلبات، والتقارير تحتاجها."
           : error instanceof Error
             ? error.message
             : "تعذر تحميل التقارير."
@@ -307,8 +307,7 @@ export function MerchantAnalytics({
     <div className="max-w-[1030px] space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionLabel icon={BarChart3}>
-          أرقام دقيقة من قاعدة البيانات مباشرة — الإيراد المحقق من
-          الدفتر المالي (يخصم المرتجعات)
+          الإيراد من الطلبات المكتملة، بعد طرح المرتجعات
         </SectionLabel>
         <div className="flex items-center gap-2">
           <div className="flex flex-wrap gap-1.5">
@@ -345,7 +344,7 @@ export function MerchantAnalytics({
             testId="revenue"
             label="الإيراد المحقق"
             value={iqd(summary.revenue.revenueIqd)}
-            hint={`صافي الدفتر: ${number.format(summary.revenue.completedOrders)} إتمام − ${number.format(summary.revenue.reversedOrders)} عكس إرجاع.`}
+            hint={`الصافي: ${number.format(summary.revenue.completedOrders)} إتمام − ${number.format(summary.revenue.reversedOrders)} عكس إرجاع.`}
             icon={Wallet}
           />
           <StatCard
@@ -364,7 +363,7 @@ export function MerchantAnalytics({
           />
           <StatCard
             testId="new-customers"
-            label="عملاء جدد"
+            label="زبائن جدد"
             value={number.format(summary.newCustomers)}
             hint="حسابات زبائن سُجلت ضمن المدة المحددة."
             icon={UserPlus}
@@ -374,7 +373,7 @@ export function MerchantAnalytics({
               testId="pos-takings"
               label="مبيعات المحل (كاشير)"
               value={iqd(summary.pos.takingsIqd)}
-              hint={`${number.format(summary.pos.completedSales)} بيعة نقدية${summary.pos.returnedSales > 0 ? ` − ${number.format(summary.pos.returnedSales)} إرجاع` : ""} · بلا عمولة، ولا تُحسب من حصة الخطة.`}
+              hint={`${number.format(summary.pos.completedSales)} بيعة نقدية${summary.pos.returnedSales > 0 ? ` − ${number.format(summary.pos.returnedSales)} إرجاع` : ""} · بلا عمولة، ولا تُحسب من حصة الباقة.`}
               icon={Store}
             />
           )}
@@ -409,7 +408,7 @@ export function MerchantAnalytics({
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-bold text-codiq-text">
               <PackageSearch className="h-4.5 w-4.5 text-codiq-accent" /> الأكثر مبيعاً
-              (حسب المتغير)
+              (حسب الخيار)
             </h2>
             <div className="flex flex-wrap gap-1.5">
               <Chip on={topSort === "revenue"}
@@ -432,7 +431,7 @@ export function MerchantAnalytics({
                 <thead>
                   <tr className="text-[11px] font-bold text-codiq-text-muted">
                     <th className="pb-2 pl-3">المنتج</th>
-                    <th className="pb-2 pl-3">SKU</th>
+                    <th className="pb-2 pl-3">الرمز</th>
                     <th className="pb-2 pl-3">الوحدات</th>
                     <th className="pb-2">الإيراد</th>
                   </tr>
@@ -473,7 +472,7 @@ export function MerchantAnalytics({
         </Card>
 
         <Card look="xl">
-          <h2 className="mb-4 font-bold text-codiq-text">قمع حالات الطلبات (ضمن المدة)</h2>
+          <h2 className="mb-4 font-bold text-codiq-text">أين وصلت الطلبات (ضمن المدة)</h2>
           {funnel ? (
             <FunnelBars funnel={funnel.filter((row) => orderStatusWord[row.status])} />
           ) : null}

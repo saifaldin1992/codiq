@@ -174,10 +174,10 @@ export function renderMessage(row: {
     const minutes = String(payload.expiresInMinutes ?? 45);
     const link = openSecret("password-reset-link", String(payload.resetUrlSealed ?? ""));
     return {
-      subject: "استعادة كلمة السر في Codiq",
+      subject: "استعادة كلمة المرور في Codiq",
       body:
-        `وصلنا طلب لإعادة تعيين كلمة السر لحسابك.` +
-        `\n\nافتح الرابط التالي واختر كلمة سر جديدة:\n${link}` +
+        `وصلنا طلب لإعادة تعيين كلمة المرور لحسابك.` +
+        `\n\nافتح الرابط التالي واختر كلمة مرور جديدة:\n${link}` +
         `\n\nالرابط صالح لمدة ${minutes} دقيقة، ولمرة واحدة فقط.` +
         `\nعند استخدامه ستُنهى كل الجلسات المفتوحة على حسابك، ويلزمك تسجيل الدخول من جديد.` +
         // Said plainly, because the person who did NOT ask is the one who most
@@ -232,10 +232,10 @@ export function renderMessage(row: {
       subject: `تجربتك المجانية في Codiq تنتهي ${remaining}`,
       body:
         `تنتهي تجربتك المجانية ${remaining}${date ? ` (${date})` : ""}.` +
-        `\n\nبعدها ينتقل حسابك تلقائياً إلى الخطة المجانية. متجرك يبقى مفتوحاً، وطلباتك وزبائنك ومنتجاتك كما هي — لا يُحذف شيء ولا يتوقف بيع.` +
-        `\nالذي يتغير هو حدود الخطة فقط.` +
+        `\n\nبعدها ينتقل حسابك تلقائياً إلى الباقة المجانية. متجرك يبقى مفتوحاً، وطلباتك وزبائنك ومنتجاتك كما هي — لا يُحذف شيء ولا يتوقف بيع.` +
+        `\nالذي يتغير هو حدود الباقة فقط.` +
         (replyTo
-          ? `\n\nإن أردت البقاء على خطتك الحالية، راسلنا بالرد على هذه الرسالة قبل انتهاء المدة.`
+          ? `\n\nإن أردت البقاء على باقتك الحالية، راسلنا بالرد على هذه الرسالة قبل انتهاء المدة.`
           : ``),
     };
   }
@@ -267,11 +267,11 @@ export function renderMessage(row: {
         linkLine("اطلبه من هنا:", payload.productUrl) +
         // Said plainly: this is a one-time answer to one request, not a
         // subscription he now has to escape from.
-        `\n\nهذا تنبيه لمرة واحدة عن طلبك. إن أردت تنبيهاً آخر لاحقاً، أعد طلبه من قائمة رغباتك.`,
+        `\n\nهذا تنبيه لمرة واحدة عن طلبك. إن أردت تنبيهاً آخر لاحقاً، أعد طلبه من المفضلة.`,
     };
   }
   const product = String(payload.productName ?? "");
-  const named = `${product} (SKU: ${String(payload.sku ?? "")}) في ${storeName}`;
+  const named = `${product} (الرمز: ${String(payload.sku ?? "")}) في ${storeName}`;
   if (payload.stockQuantity === 0)
     return { subject: `نفد من المخزون — ${product}`, body: `نفد مخزون المنتج ${named}.` };
   return {

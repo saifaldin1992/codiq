@@ -69,7 +69,7 @@ try {
   await choose([red]);
   await choose([green]);
   await page.getByTestId("chosen-image").nth(1).waitFor();
-  await page.getByText("حتى 15 MB للصورة").waitFor();
+  await page.getByText("حتى 15 ميغابايت للصورة").waitFor();
   await shot("product-add");
   await page.route("**/images", (route) => route.abort());
   await publish.click();

@@ -80,7 +80,7 @@ async function assertCouponForCustomer(
       })
     : 0;
   if (!member)
-    throw new HttpError(422, "COUPON_NOT_FOR_YOU", "هذا الكوبون مخصّص لمجموعة عملاء لست منها.");
+    throw new HttpError(422, "COUPON_NOT_FOR_YOU", "هذا الكوبون مخصّص لمجموعة زبائن لست منها.");
 }
 
 async function assertCouponUsageWithinLimits(

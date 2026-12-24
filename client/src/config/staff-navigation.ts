@@ -67,7 +67,7 @@ const staffNavEntries: StaffNavEntry[] = [
   },
   {
     id: "customers",
-    label: "العملاء",
+    label: "الزبائن",
     icon: sectionIcon("users-three"),
     segment: "customers",
     permission: "customers.view",

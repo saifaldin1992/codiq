@@ -50,7 +50,7 @@ export function parseInstant(value: unknown, field: string): Date | null {
 
 export async function setAvailabilityOverride(actor: PlatformActor, input: OverrideInput) {
   if (input.scope !== "platform" && input.scope !== "merchant" && input.scope !== "store")
-    throw new HttpError(422, "INVALID_OVERRIDE_SCOPE", "النطاق: platform أو merchant أو store.");
+    throw new HttpError(422, "INVALID_OVERRIDE_SCOPE", "الجهة: platform أو merchant أو store.");
   if (input.scope === "merchant" && !input.merchantId)
     throw new HttpError(422, "OVERRIDE_TARGET_REQUIRED", "تجاوزُ تاجرٍ يحتاج التاجر.");
   if (input.scope === "store" && !input.storeId)
@@ -82,7 +82,7 @@ export async function setAvailabilityOverride(actor: PlatformActor, input: Overr
     throw new HttpError(
       422,
       "INVALID_OVERRIDE_SUBJECT",
-      "التجاوز على خدمةٍ أو على قدرةٍ — واحدة منهما."
+      "الاستثناء على خدمة أو على ميزة — واحدة منهما."
     );
   const startsAt = parseInstant(input.startsAt, "startsAt");
   const endsAt = parseInstant(input.endsAt, "endsAt");
@@ -106,7 +106,7 @@ export async function setAvailabilityOverride(actor: PlatformActor, input: Overr
     if (hasService && !service)
       throw new HttpError(404, "SERVICE_NOT_FOUND", "الخدمة المطلوبة غير موجودة.");
     if (hasCapability && !capability)
-      throw new HttpError(404, "CAPABILITY_NOT_FOUND", "القدرة المطلوبة غير موجودة.");
+      throw new HttpError(404, "CAPABILITY_NOT_FOUND", "الميزة المطلوبة غير موجودة.");
     const scope = input.scope as "platform" | "merchant" | "store";
     const merchantId = scope === "merchant" ? input.merchantId! : null;
     const storeId = scope === "store" ? input.storeId! : null;

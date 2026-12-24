@@ -6,7 +6,7 @@ export const arStatus = {
   "status.overall.degraded": "بعض الخدمات متأثّرة",
   "status.overall.major_outage": "عطل كبير — نعمل عليه",
   "status.component.storefronts": "المتاجر والسوق",
-  "status.component.database": "قاعدة البيانات",
+  "status.component.database": "حفظ البيانات",
   "status.component.messages": "الرسائل والإشعارات",
   "status.verdict.operational": "يعمل",
   "status.verdict.degraded": "متأخّر",

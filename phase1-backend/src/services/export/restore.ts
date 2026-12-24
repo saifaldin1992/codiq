@@ -51,7 +51,7 @@ type Restorer = (
 type Request = { dryRun: boolean; restoreBundles: Restorer };
 
 const notACopy = () =>
-  new HttpError(422, "RESTORE_NOT_A_COPY", "هذا الملف ليس نسخة كوديك: لا يحوي products.csv.");
+  new HttpError(422, "RESTORE_NOT_A_COPY", "هذا الملف ليس نسخة متجر من Codiq.");
 
 function sheet(data: Buffer) {
   try {

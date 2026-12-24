@@ -78,7 +78,7 @@ function PlanCard({
       setNotice(
         saved.plan.publishedVersion
           ? versionPublished(saved.plan.publishedVersion)
-          : "حُفظت الخطة."
+          : "حُفظت الباقة."
       );
       await onSaved();
     } catch (error) {
@@ -103,8 +103,8 @@ function PlanCard({
       });
       setNotice(
         plan.isRecommended
-          ? "أُلغيت التوصية — لن تظهر شارة «توصية المنصة» على أي خطة في صفحة الأسعار."
-          : "صارت هذه الخطة «توصية المنصة» في صفحة الأسعار، وأُلغيت التوصية عن بقية الخطط."
+          ? "أُلغيت التوصية — لن تظهر شارة «توصية المنصة» على أي باقة في صفحة الأسعار."
+          : "صارت هذه الباقة «توصية المنصة» في صفحة الأسعار، وأُلغيت التوصية عن بقية الباقات."
       );
       await onSaved();
     } catch (error) {
@@ -124,8 +124,8 @@ function PlanCard({
       });
       setNotice(
         plan.isActive
-          ? "أُرشفت الخطة — لن تُعرض للتجار الجدد، ويستمر مشتركوها الحاليون كما هم."
-          : "أُعيد تفعيل الخطة وعادت إلى قائمة الأسعار."
+          ? "أُرشفت الباقة — لن تُعرض للتجار الجدد، ويستمر مشتركوها الحاليون كما هم."
+          : "أُعيد تفعيل الباقة وعادت إلى قائمة الأسعار."
       );
       await onSaved();
     } catch (error) {
@@ -140,9 +140,6 @@ function PlanCard({
       <div className="mb-4 flex items-center justify-between">
         <div>
           <p className="text-base font-bold text-codiq-text">{plan.name}</p>
-          <p className="text-xs text-codiq-text-muted" dir="ltr">
-            {plan.code}
-          </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-1.5">
           {plan.isRecommended ? (
@@ -169,7 +166,7 @@ function PlanCard({
         />
       </label>
       <label className="mb-3 block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
-        <span>عمولة المنصة (نقاط أساس — 100 = 1%)</span>
+        <span>عمولة المنصة (100 = 1%)</span>
         <Input
           data-testid={`plan-commission-${plan.code}`}
           value={commission}
@@ -213,7 +210,7 @@ function PlanCard({
         size="sm"
         className="mt-3 w-full bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
       >
-        حفظ الخطة
+        حفظ الباقة
       </Button>
       {/* A real switch (role/aria-checked), not a styled checkbox: the owner picks
           which plan the public pricing grid recommends, and the server allows
@@ -241,8 +238,8 @@ function PlanCard({
       </button>
       <p className="mt-1.5 text-[11px] leading-5 text-codiq-text-secondary">
         {plan.isActive
-          ? "خطة واحدة فقط يمكن أن تحمل هذه الشارة؛ تفعيلها هنا يلغيها عن البقية."
-          : "أعِد تفعيل الخطة قبل ترشيحها."}
+          ? "باقة واحدة فقط يمكن أن تحمل هذه الشارة؛ تفعيلها هنا يلغيها عن البقية."
+          : "أعِد تفعيل الباقة قبل ترشيحها."}
       </p>
       <Button
         data-testid={`plan-${plan.isActive ? "archive" : "unarchive"}-${plan.code}`}
@@ -254,7 +251,7 @@ function PlanCard({
       >
         {plan.isActive ? (
           <>
-            <Archive className="ml-1 h-4 w-4" /> أرشفة الخطة
+            <Archive className="ml-1 h-4 w-4" /> أرشفة الباقة
           </>
         ) : (
           <>
@@ -307,7 +304,7 @@ function CreatePlanForm({
           limits: wholeLimits(draft.limits),
         }),
       });
-      setNotice("أُنشئت الخطة الجديدة وظهرت فوراً في قائمة الأسعار.");
+      setNotice("أُنشئت الباقة الجديدة وظهرت فوراً في قائمة الأسعار.");
       setDraft(EMPTY_PLAN_DRAFT);
       await onCreated();
     } catch (error) {
@@ -323,11 +320,11 @@ function CreatePlanForm({
       className="rounded-[24px] border border-dashed border-codiq-border-strong bg-codiq-surface-sunken p-5"
     >
       <p className="mb-4 flex items-center gap-2 text-sm font-bold text-codiq-text">
-        <Plus className="h-4 w-4 text-codiq-accent" /> إنشاء خطة جديدة
+        <Plus className="h-4 w-4 text-codiq-accent" /> إنشاء باقة جديدة
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
-          <span>رمز الخطة (إنجليزي)</span>
+          <span>رمز الباقة (إنجليزي)</span>
           <Input
             data-testid="plan-create-code"
             value={draft.code}
@@ -337,7 +334,7 @@ function CreatePlanForm({
           />
         </label>
         <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
-          <span>اسم الخطة</span>
+          <span>اسم الباقة</span>
           <Input
             data-testid="plan-create-name"
             value={draft.name}
@@ -355,7 +352,7 @@ function CreatePlanForm({
           />
         </label>
         <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
-          <span>عمولة المنصة (نقاط أساس)</span>
+          <span>عمولة المنصة (100 = 1%)</span>
           <Input
             data-testid="plan-create-commission"
             value={draft.commission}
@@ -410,7 +407,7 @@ function CreatePlanForm({
         size="sm"
         className="mt-4 w-full bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
       >
-        <Plus className="ml-1 h-4 w-4" /> إنشاء الخطة
+        <Plus className="ml-1 h-4 w-4" /> إنشاء الباقة
       </Button>
     </div>
   );
@@ -439,7 +436,7 @@ export function PlansManager() {
     <div className="max-w-[1030px] space-y-5">
       <div className="flex items-center justify-between">
         <SectionLabel icon={Layers3}>
-          خطط الاشتراك — حدود تُفرض على الخادم عند كل عملية
+          باقات الاشتراك وحدودها
         </SectionLabel>
         <RefreshButton onClick={() => void load()} />
       </div>

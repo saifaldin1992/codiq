@@ -142,7 +142,7 @@ try {
 
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products/add`);
   await merchantPage.getByLabel("اسم المنتج").fill("قميص المتغيرات");
-  await merchantPage.getByLabel("SKU").fill(baseSku);
+  await merchantPage.getByLabel("رمز المنتج").fill(baseSku);
   await merchantPage.getByLabel("السعر بالدينار العراقي").fill("10000");
   await merchantPage.getByLabel("كمية المخزون").fill("5");
   await merchantPage.getByLabel("حد تنبيه المخزون").fill("1");
@@ -217,12 +217,12 @@ try {
 
   async function addVariant({ name, sku, price, stock, optionKey, optionValue, ...rest }) {
     const { expectedCount, swatch, quantityNote } = rest;
-    await merchantPage.getByRole("button", { name: "إضافة متغير" }).click();
-    await merchantPage.getByLabel("اسم المتغير").fill(name);
-    await merchantPage.getByLabel("SKU المتغير").fill(sku);
-    await merchantPage.getByLabel("سعر المتغير").fill(price);
-    await merchantPage.getByLabel("مخزون المتغير").fill(stock);
-    await merchantPage.getByLabel("حد تنبيه المتغير").fill("1");
+    await merchantPage.getByRole("button", { name: "إضافة خيار" }).click();
+    await merchantPage.getByLabel("اسم الخيار").fill(name);
+    await merchantPage.getByLabel("رمز الخيار").fill(sku);
+    await merchantPage.getByLabel("سعر الخيار").fill(price);
+    await merchantPage.getByLabel("مخزون الخيار").fill(stock);
+    await merchantPage.getByLabel("حد تنبيه الخيار").fill("1");
     await merchantPage.getByRole("button", { name: "إضافة خيار" }).click();
     await merchantPage.getByLabel("مفتاح الخيار 1").fill(optionKey);
     await merchantPage.getByLabel("قيمة الخيار 1").fill(optionValue);
@@ -234,11 +234,11 @@ try {
     // Ideas study ع-9: the optional quantity note («5×5 مل»).
     if (quantityNote)
       await merchantPage.getByTestId("variant-quantity-note-input").fill(quantityNote);
-    await merchantPage.getByRole("button", { name: "حفظ المتغير" }).click();
+    await merchantPage.getByRole("button", { name: "حفظ الخيار" }).click();
     await merchantPage.getByTestId(`variant-row-${sku}`).waitFor();
     // The variants counter on the card updates only after the quiet parent
     // refresh lands — waiting on it makes the next interaction race-free.
-    await merchantPage.getByRole("button", { name: `المتغيرات (${expectedCount})` }).waitFor();
+    await merchantPage.getByRole("button", { name: `الخيارات (${expectedCount})` }).waitFor();
   }
   await addVariant({
     name: "أحمر / L",
@@ -262,12 +262,12 @@ try {
   });
 
   // Duplicate variant SKU is refused by the server (409) and surfaced in Arabic.
-  await merchantPage.getByRole("button", { name: "إضافة متغير" }).click();
-  await merchantPage.getByLabel("اسم المتغير").fill("متغير مكرر");
-  await merchantPage.getByLabel("SKU المتغير").fill(redSku);
-  await merchantPage.getByLabel("سعر المتغير").fill("1000");
-  await merchantPage.getByRole("button", { name: "حفظ المتغير" }).click();
-  await merchantPage.getByText("يوجد متغير آخر بنفس SKU داخل هذا المتجر.").waitFor();
+  await merchantPage.getByRole("button", { name: "إضافة خيار" }).click();
+  await merchantPage.getByLabel("اسم الخيار").fill("متغير مكرر");
+  await merchantPage.getByLabel("رمز الخيار").fill(redSku);
+  await merchantPage.getByLabel("سعر الخيار").fill("1000");
+  await merchantPage.getByRole("button", { name: "حفظ الخيار" }).click();
+  await merchantPage.getByText("يوجد خيار آخر بهذا الرمز في متجرك.").waitFor();
   await merchantPage.getByRole("button", { name: "إلغاء" }).click();
 
   // Variant inventory adjustment goes through the variant inventory route.
@@ -275,8 +275,8 @@ try {
     .getByTestId(`variant-row-${redSku}`)
     .getByRole("button", { name: "ضبط المخزون" })
     .click();
-  await merchantPage.getByLabel("الكمية الجديدة للمتغير").fill("6");
-  await merchantPage.getByRole("button", { name: "حفظ مخزون المتغير" }).click();
+  await merchantPage.getByLabel("الكمية الجديدة للخيار").fill("6");
+  await merchantPage.getByRole("button", { name: "حفظ مخزون الخيار" }).click();
   await merchantPage.getByTestId(`variant-row-${redSku}`).getByText("المخزون: 6").waitFor();
   const redAfterAdjust = await prisma.productVariant.findFirst({
     where: { productId: product.id, sku: redSku },

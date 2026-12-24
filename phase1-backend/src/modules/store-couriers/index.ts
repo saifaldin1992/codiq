@@ -5,6 +5,6 @@ import { registerStoreCourierRoutes } from "./routes.js";
 export const storeCouriersModule = defineModule({
   id: "store-couriers",
   domain: "orders",
-  title: "مناديب المتجر",
+  title: "مندوبي المتجر",
   register: registerStoreCourierRoutes,
 });

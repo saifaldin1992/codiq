@@ -9,6 +9,8 @@ import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle, ShieldOff } from "lucide-react";
 import { type Override, api, label, stateTone } from "./shared";
+import { SubjectSelect, useServices } from "./subject-picker";
+import { t } from "@/i18n";
 import { fromBaghdadInput } from "@/lib/baghdad-time";
 import { LOCALE } from "@/lib/locale";
 import { SelectField, TextField } from "@/components/ui/field";
@@ -36,6 +38,7 @@ const OVERRIDE_LABELS: Record<(typeof OVERRIDE_STATES)[number], string> = {
 };
 
 export function OverridesTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
+  const services = useServices();
   const [overrides, setOverrides] = useState<Override[] | null>(null);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -115,7 +118,7 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
         <p className="text-sm font-bold text-codiq-text">تجاوز جديد</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <label className="block">
-            <span className={label}>النطاق</span>
+            <span className={label}>على من</span>
             <SelectField
               value={form.scope}
               onChange={(e) => setForm({ ...form, scope: e.target.value })}
@@ -136,24 +139,26 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
             <span className={label}>الموضوع</span>
             <SelectField
               value={form.subjectKind}
-              onChange={(e) => setForm({ ...form, subjectKind: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, subjectKind: e.target.value, subjectCode: "" })
+              }
+              data-testid="override-kind"
             >
-              <option value="capability">قدرة</option>
+              <option value="capability">ميزة</option>
               <option value="service">خدمة كاملة</option>
             </SelectField>
           </label>
-          <label className="block">
-            <span className={label}>
-              رمز {form.subjectKind === "capability" ? "القدرة" : "الخدمة"}
-            </span>
-            <TextField
-              value={form.subjectCode}
-              onChange={(e) => setForm({ ...form, subjectCode: e.target.value })}
-              placeholder={form.subjectKind === "capability" ? "delivery.manifest" : "delivery"}
-              dir="ltr"
-              data-testid="override-subject"
-            />
-          </label>
+          <SubjectSelect
+            services={services}
+            kind={form.subjectKind === "capability" ? "capability" : "service"}
+            label={t(
+              form.subjectKind === "capability" ? "subjects.feature" : "subjects.service"
+            )}
+            labelClass={label}
+            value={form.subjectCode}
+            onChange={(subjectCode) => setForm({ ...form, subjectCode })}
+            testId="override-subject"
+          />
           <label className="block">
             <span className={label}>الحالة</span>
             <SelectField
@@ -229,9 +234,6 @@ export function OverridesTab({ notify }: { notify: (message: string, failed?: bo
                 <div>
                   <p className="font-semibold text-codiq-text">
                     {row.subject.name}{" "}
-                    <span className="text-xs text-codiq-text-muted" dir="ltr">
-                      {row.subject.code}
-                    </span>{" "}
                     <Badge size="sm" className={`ml-2 ${stateTone(row.state)}`}>
                       {OVERRIDE_LABELS[row.state as keyof typeof OVERRIDE_LABELS] ?? row.state}
                     </Badge>

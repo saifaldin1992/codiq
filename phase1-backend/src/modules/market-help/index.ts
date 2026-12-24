@@ -8,6 +8,6 @@ import { registerMarketHelpRoutes } from "./routes.js";
 export const marketHelpModule = defineModule({
   id: "market-help",
   domain: "storefront",
-  title: "السوق — المفضّلة والإشعارات والمساعدة",
+  title: "السوق — المفضلة والإشعارات والمساعدة",
   register: registerMarketHelpRoutes,
 });

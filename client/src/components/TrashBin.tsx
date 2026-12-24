@@ -200,7 +200,7 @@ export function TrashBin({
       } catch (error) {
         if (ticket !== request.current) return;
         if (!after) setRows(null);
-        setFailure(error instanceof TrashApiError ? readableError(error) : "تعذر الاتصال بالخادم.");
+        setFailure(error instanceof TrashApiError ? readableError(error) : "تعذر الاتصال.");
       } finally {
         if (ticket === request.current) {
           setLoading(false);
@@ -420,7 +420,7 @@ function TrashRowCard({
     } catch (error) {
       if (!(error instanceof TrashApiError)) {
         setConflictCode("NETWORK");
-        setConflictMessage("تعذر الاتصال بالخادم — أعد المحاولة.");
+        setConflictMessage("تعذر الاتصال — أعد المحاولة.");
         setBusy(false);
         return;
       }
@@ -584,7 +584,7 @@ function TrashRowCard({
                 return (
                   <label key={key} className="block text-right">
                     <span className="mb-1.5 block text-xs font-bold text-codiq-warning">
-                      {conflict.scope === "variant" ? "رمز المتغيّر" : "رمز المنتج"} «{conflict.sku}
+                      {conflict.scope === "variant" ? "رمز الخيار" : "رمز المنتج"} «{conflict.sku}
                       » يحمله الآن: {conflict.liveName}
                     </span>
                     <TextField

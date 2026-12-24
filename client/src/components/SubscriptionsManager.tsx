@@ -78,7 +78,7 @@ function MerchantSubscriptionRow({
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Badge tone="neutral">متاجر: {merchant.storeCount}</Badge>
-        <Badge tone="accent">{merchant.plan?.name ?? "بلا خطة"}</Badge>
+        <Badge tone="accent">{merchant.plan?.name ?? "بلا باقة"}</Badge>
         {merchant.isTrial && merchant.subscriptionEndsAt ? (
           <Badge data-testid="subscription-trial-badge" tone="warning">
             تجربة حتى {dayFormat.format(new Date(merchant.subscriptionEndsAt))}

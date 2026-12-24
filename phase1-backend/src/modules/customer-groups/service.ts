@@ -59,7 +59,7 @@ function groupInUse(): never {
   throw new HttpError(
     409,
     "CUSTOMER_GROUP_IN_USE",
-    "كوبون مخصّص لهذه المجموعة. افتحه لكل العملاء أو احذفه أوّلاً."
+    "كوبون مخصّص لهذه المجموعة. افتحه لكل الزبائن أو احذفه أوّلاً."
   );
 }
 
@@ -106,7 +106,7 @@ export async function setGroupMembers(
   if (add.length) {
     const own = await db.customer.count({ where: { storeId, id: { in: add } } });
     if (own !== add.length)
-      throw new HttpError(422, "VALIDATION_FAILED", "بعض العملاء ليسوا من عملاء هذا المتجر.");
+      throw new HttpError(422, "VALIDATION_FAILED", "بعض الزبائن ليسوا من زبائن هذا المتجر.");
   }
   await db.$transaction([
     db.customerGroupMember.createMany({

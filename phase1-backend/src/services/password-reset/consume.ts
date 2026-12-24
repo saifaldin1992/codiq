@@ -60,7 +60,7 @@ export async function consumePasswordReset(input: {
     new HttpError(
       422,
       "INVALID_RESET_TOKEN",
-      "هذا الرابط لم يعد صالحاً. اطلب رابطاً جديداً لاستعادة كلمة السر."
+      "هذا الرابط لم يعد صالحاً. اطلب رابطاً جديداً لاستعادة كلمة المرور."
     );
   if (typeof input.token !== "string" || !input.token) throw invalid();
   const tokenHash = sha256(input.token);

@@ -245,7 +245,7 @@ export async function setCollectionItems(id: string, productIds: string[]) {
   const known = new Map(products.map((product) => [product.id, product.storeId]));
   const missing = unique.filter((productId) => !known.has(productId));
   if (missing.length)
-    throw new HttpError(422, "PRODUCT_NOT_FOUND", "منتجات غير موجودة في الكتالوج.", {
+    throw new HttpError(422, "PRODUCT_NOT_FOUND", "منتجات غير موجودة في السوق.", {
       productIds: missing,
     });
   await prisma.$transaction([

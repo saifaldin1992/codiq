@@ -72,7 +72,7 @@ export function MarketAccountPage() {
         <MarketSignIn />
       </div>
     );
-  const copy = () => copyAndNotify(shopper.publicId, "نُسخ معرّف الحساب.");
+  const copy = () => copyAndNotify(shopper.publicId, "نُسخ رقم الحساب.");
   return (
     <div className="space-y-4" data-testid="market-account">
       <Card as="section" look="md" className="flex items-center gap-3">
@@ -102,7 +102,7 @@ export function MarketAccountPage() {
           size="xs"
           type="button"
           onClick={() => void copy()}
-          aria-label="نسخ معرّف الحساب"
+          aria-label="نسخ رقم الحساب"
         >
           <Copy className="h-3 w-3" /> {shopper.publicId}
         </Button>
@@ -125,7 +125,7 @@ export function MarketAccountPage() {
         <MenuLink
           href="/favourites"
           icon={Heart}
-          label="المفضّلة"
+          label="المفضلة"
           testId="market-account-favourites-link"
         />
         <MenuLink

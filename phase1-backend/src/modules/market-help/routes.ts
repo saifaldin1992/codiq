@@ -58,7 +58,7 @@ import {
 } from "./schema.js";
 
 export function registerMarketHelpRoutes(app: Express) {
-  // ── «المفضّلة» ──────────────────────────────────────────────────────────
+  // ── «المفضلة» ──────────────────────────────────────────────────────────
   app.get(
     "/market/favourites/products",
     asyncRoute(async (request, response) => {

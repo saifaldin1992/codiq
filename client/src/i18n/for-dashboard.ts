@@ -2,6 +2,7 @@
 import { addWords } from "./index";
 import { arDashboard } from "./ar-dashboard";
 import { arCatalogList } from "./ar-catalog-list";
+import { arDevices } from "./ar-devices";
 import { arDigital } from "./ar-digital";
 import { arEmpty } from "./ar-empty";
 import { arFieldNames } from "./ar-field-names";
@@ -19,6 +20,7 @@ import { arShell } from "./ar-shell";
 addWords(
   arDashboard,
   arCatalogList,
+  arDevices,
   arDigital,
   arEmpty,
   arFieldNames,

@@ -7,13 +7,19 @@ import { t } from "@/i18n";
 import { useState, useCallback, useEffect } from "react";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { type IncidentView, api, parseCodes, label, severityTone, STATUS_OPTIONS } from "./shared";
+import { type IncidentView, api, label, severityTone, STATUS_OPTIONS } from "./shared";
+import {
+  SubjectList,
+  subjectNames,
+  useServices,
+} from "@/components/platform-services/subject-picker";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { LOCALE } from "@/lib/locale";
 
 export function IncidentsTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
+  const services = useServices();
   const [incidents, setIncidents] = useState<IncidentView[] | null>(null);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
@@ -22,7 +28,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
     title: "",
     severity: "minor",
     publicMessage: "",
-    affects: "",
+    affects: [] as string[],
     blocks: false,
   });
   const [updates, setUpdates] = useState<
@@ -58,16 +64,16 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
           title: form.title,
           severity: form.severity,
           publicMessage: form.publicMessage,
-          affects: parseCodes(form.affects),
+          affects: form.affects,
           blocks: form.blocks,
         }),
       });
       notify(
         form.blocks
-          ? "فُتح الحادث — القدرات المتأثّرة موقوفة حتى يُحلّ."
+          ? "فُتح الحادث — الميزات المتأثّرة متوقّفة حتى يُحلّ."
           : "فُتح الحادث — التجّار يقرؤونه في لوحاتهم."
       );
-      setForm({ title: "", severity: "minor", publicMessage: "", affects: "", blocks: false });
+      setForm({ title: "", severity: "minor", publicMessage: "", affects: [], blocks: false });
       await load();
     } catch (error) {
       notify(error instanceof Error ? error.message : "تعذر فتح الحادث.", true);
@@ -100,7 +106,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
           <CircleAlert className="h-4 w-4 text-codiq-danger" /> حادث جديد
         </p>
         <p className="mt-1 text-xs leading-5 text-codiq-text-muted">
-          الرسالة العامّة يقرؤها التجّار في لوحاتهم فوراً؛ إن اخترت «يحجب» تتوقّف القدرات المتأثّرة
+          الرسالة العامّة يقرؤها التجّار في لوحاتهم فوراً؛ إن اخترت «يحجب» تتوقّف الميزات المتأثّرة
           فعلاً حتى تحلّه.
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -134,16 +140,16 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
               data-testid="incident-message"
             />
           </label>
-          <label className="block sm:col-span-2">
-            <span className={label}>يؤثّر في (رموز خدمات أو قدرات، فارغ = الكلّ)</span>
-            <TextField
-              value={form.affects}
-              onChange={(e) => setForm({ ...form, affects: e.target.value })}
-              placeholder="delivery.cod_reconciliation, pos"
-              dir="ltr"
-              data-testid="incident-affects"
+          <div className="sm:col-span-2">
+            <SubjectList
+              services={services}
+              label={t("subjects.incidentOn")}
+              labelClass={label}
+              chosen={form.affects}
+              onChange={(affects) => setForm({ ...form, affects })}
+              testId="incident-affects"
             />
-          </label>
+          </div>
           <label className="flex items-center gap-2 self-end pb-2 text-sm font-bold text-codiq-text">
             <input
               type="checkbox"
@@ -151,7 +157,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
               onChange={(e) => setForm({ ...form, blocks: e.target.checked })}
               data-testid="incident-blocks"
             />{" "}
-            يحجب القدرات المتأثّرة
+            يوقف الميزات المتأثّرة
           </label>
         </div>
         <Button
@@ -211,8 +217,8 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
                         <Badge tone="danger" size="sm" className="mr-1">يحجب</Badge>
                       ) : null}
                     </p>
-                    <p className="text-xs text-codiq-text-muted" dir="ltr">
-                      {incident.affects.length ? incident.affects.join(", ") : "المنصّة كلّها"}
+                    <p className="text-xs text-codiq-text-muted">
+                      {subjectNames(services, incident.affects) || "المنصّة كلّها"}
                     </p>
                   </div>
                   <p className="mt-1 text-codiq-text-secondary">

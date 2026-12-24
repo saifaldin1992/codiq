@@ -50,8 +50,8 @@ const AWAITING_LABEL: Record<string, { label: string; hint: string; icon: typeof
     icon: UserCheck,
   },
   upgrade_requests: {
-    label: "طلبات ترقية خطة",
-    hint: "تاجر طلب خطة أعلى وينتظر اعتمادها.",
+    label: "طلبات ترقية باقة",
+    hint: "تاجر طلب باقة أعلى وينتظر اعتمادها.",
     icon: TrendingUp,
   },
   identity_requests: {
@@ -252,7 +252,7 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
       </section>
       <p className="flex items-center gap-1.5 text-[11px] text-codiq-text-muted">
         <Store className="h-3 w-3" />
-        كل رقم أعلاه مجموع من قاعدة البيانات كاملةً، لا عدّ صفحة واحدة في المتصفح.
+        كل رقم أعلاه مجموع كلّ المتاجر.
       </p>
     </div>
   );

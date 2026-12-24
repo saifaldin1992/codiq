@@ -255,7 +255,7 @@ try {
       .map((section) => [section.key, section.enabled, section.title]),
     [
       ["best_selling", true, "الأكثر طلباً"],
-      ["reviews", false, "آراء العملاء"],
+      ["reviews", false, "آراء الزبائن"],
     ],
     "stored entries lead in their order; an untitled one keeps its default title"
   );

@@ -76,7 +76,7 @@ function RequestCard({
         </div>
         <div className="text-left">
           <p className="text-sm font-bold text-codiq-accent">
-            إلى خطة «{request.requestedPlan.name}»
+            إلى باقة «{request.requestedPlan.name}»
           </p>
           <p className="text-xs text-codiq-text-muted">
             {request.requestedPlan.monthlyPriceIqd === 0
@@ -192,7 +192,7 @@ export function UpgradeRequestsPanel() {
       });
       setNotice(
         action === "approve"
-          ? "اعتُمد الطلب وأُسندت الخطة الجديدة — الحدود نافذة فوراً."
+          ? "اعتُمد الطلب وأُسندت الباقة الجديدة — الحدود نافذة فوراً."
           : "رُفض الطلب، ولم يتغير اشتراك التاجر."
       );
       await load();

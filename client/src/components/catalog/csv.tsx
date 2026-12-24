@@ -86,8 +86,8 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
       <Notice tone="danger" testId="csv-error">{failure}</Notice>
       {result ? (
         <Notice tone="success" testId="csv-import-success">
-          تم الاستيراد بالكامل: {result.createdProducts} منتج جديد و{result.createdVariants} متغير
-          إضافي داخل المتجر الحالي.
+          تم الاستيراد بالكامل: {result.createdProducts} منتج جديد و{result.createdVariants} خيار
+          إضافي في متجرك.
         </Notice>
       ) : null}
       <Card as="section" look="xl">
@@ -96,9 +96,9 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
           <div>
             <h2 className="font-bold text-codiq-text">استيراد منتجات من CSV</h2>
             <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
-              صف لكل متغير مع تجميع بعمود product_sku؛ أول صف لكل منتج ينشئه (إنشاء فقط — SKU
-              الموجود يُرفض). حتى 2000 صف وملف 2 MB بترميز UTF-8. category_path بصيغة «أب &gt; فرع
-              &gt; ورقة» حتى ثلاثة مستويات. المعاينة إلزامية والتنفيذ كل-أو-لا-شيء.
+              سطر لكل خيار، وسطور المنتج الواحد تحمل رمزه نفسه. الاستيراد يضيف منتجات جديدة ولا
+              يغيّر الموجود. حتى 2000 سطر و2 ميغابايت، والتصنيف يُكتب «ملابس &gt; رجالي &gt; قمصان».
+              تعاين الملف أولاً، ثم يدخل كلّه أو لا يدخل منه شيء.
             </p>
           </div>
         </div>
@@ -146,7 +146,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
               className="rounded-2xl bg-codiq-canvas px-4 py-3 text-sm font-semibold text-codiq-text-secondary"
             >
               المعاينة: {preview.totalRows} صف بيانات — {preview.newProducts} منتج جديد و
-              {preview.newVariants} متغير إضافي ·{" "}
+              {preview.newVariants} خيار إضافي ·{" "}
               {preview.errors.length
                 ? `${preview.errors.length} خطأ يمنع الاستيراد`
                 : "لا أخطاء — يمكن تأكيد الاستيراد"}
@@ -195,8 +195,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
           <div>
             <h2 className="font-bold text-codiq-text">تصدير المنتجات</h2>
             <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
-              ملف CSV ببث تدريجي بنفس أعمدة الاستيراد (يعاد استيراده كما هو) مع BOM لسلامة العربية
-              في Excel.
+              ملف CSV يُفتح في Excel بعربيّة سليمة، وتستطيع استيراده كما هو.
             </p>
           </div>
         </div>
@@ -207,7 +206,7 @@ export function CsvTransferPanel({ storeSlug }: { storeSlug?: string }) {
           className={buttonLook({ variant: "outline-accent", className: "mt-5" })}
         >
           <FileDown className="h-4 w-4" />
-          تنزيل products.csv
+          تنزيل ملف المنتجات
         </a>
       </Card>
       {storeSlug ? <FullExportCard storeSlug={storeSlug} /> : null}

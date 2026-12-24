@@ -19,7 +19,7 @@ const uuidCsv = (max: number) =>
           (id) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
         )
       ) {
-        context.addIssue({ code: "custom", message: `حتّى ${max} معرّفاً صحيحاً` });
+        context.addIssue({ code: "custom", message: `حتّى ${max} رقماً صحيحاً` });
         return z.NEVER;
       }
       return Array.from(new Set(ids));

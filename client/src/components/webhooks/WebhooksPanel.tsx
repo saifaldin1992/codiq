@@ -1,5 +1,5 @@
 /**
- * ق-331 (24-د) — «روابط Webhooks»: the store's owner adds an https address, picks what it hears,
+ * ق-331 (24-د) — «روابط الإشعار»: the store's owner adds an https address, picks what it hears,
  * copies the signing secret once, sends a test, and reads the last twenty deliveries.
  */
 import { useState } from "react";
@@ -7,6 +7,7 @@ import { useDashboardResource } from "@/lib/use-dashboard-resource";
 import { Webhook as WebhookIcon } from "lucide-react";
 import { t } from "@/i18n";
 import { askDelete } from "@/components/ui/confirm-dialog";
+import { DeveloperNote } from "@/components/ui/developer-note";
 import { OneTimeSecret } from "@/components/ui/one-time-secret";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
@@ -57,13 +58,8 @@ function Intro() {
         <WebhookIcon className="h-5 w-5 text-codiq-accent" /> {t("menu.webhooks")}
       </h2>
       <p className="text-sm leading-6 text-codiq-text-secondary">{t("webhooks.intro")}</p>
-      <p className="text-xs leading-5 text-codiq-text-muted">
-        {t("webhooks.signing")}{" "}
-        <code dir="ltr" className="rounded bg-codiq-surface-sunken px-1">
-          Codiq-Signature: t=…,v1=…
-        </code>{" "}
-        {t("webhooks.thin")}
-      </p>
+      <p className="text-xs leading-5 text-codiq-text-muted">{t("webhooks.thin")}</p>
+      <DeveloperNote code="Codiq-Signature: t=…,v1=…">{t("webhooks.forDeveloper")}</DeveloperNote>
     </>
   );
 }

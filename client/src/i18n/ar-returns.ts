@@ -9,7 +9,7 @@ export const arReturns = {
   "returns.notInstant":
     "هذا طلب يُرسل إلى التاجر، وليس إرجاعاً فورياً. سيقرأ سببك ويوافق أو يرفض، وسيصلك ردّه هنا.",
   "returns.reasonLabel": "سبب الإرجاع (مطلوب)",
-  "returns.reasonPlaceholder": "مثال: المقاس غير مناسب، أو المنتج وصل به عيب",
+  "returns.reasonPlaceholder": "مثال: القياس غير مناسب، أو المنتج وصل به عيب",
   "returns.send": "إرسال الطلب",
   "returns.cancel": "إلغاء",
   "returns.open": "اطلب إرجاعاً",

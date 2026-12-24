@@ -57,7 +57,7 @@ async function couponGroupId(
     typeof value === "string"
       ? await db.customerGroup.findFirst({ where: { id: value, storeId }, select: { id: true } })
       : null;
-  if (!group) throw new HttpError(422, "INVALID_INPUT", "مجموعة العملاء غير موجودة في هذا المتجر.");
+  if (!group) throw new HttpError(422, "INVALID_INPUT", "مجموعة الزبائن غير موجودة في هذا المتجر.");
   return group.id;
 }
 

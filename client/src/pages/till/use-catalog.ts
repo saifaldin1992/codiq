@@ -37,7 +37,7 @@ async function readCatalog(base: string, queue: TillQueue): Promise<Read> {
     const snapshot = await queue.loadCatalog<CatalogProduct>();
     if (snapshot)
       return { products: snapshot.products, at: snapshot.fetchedAt, fromSnapshot: true };
-    return { error: error instanceof Error ? error.message : "تعذر تحميل الكتالوج." };
+    return { error: error instanceof Error ? error.message : "تعذر تحميل المنتجات." };
   }
 }
 

@@ -5,6 +5,6 @@ import { registerCustomerGroupRoutes } from "./routes.js";
 export const customerGroupsModule = defineModule({
   id: "customer-groups",
   domain: "marketing",
-  title: "مجموعات العملاء",
+  title: "مجاميع الزبائن",
   register: registerCustomerGroupRoutes,
 });

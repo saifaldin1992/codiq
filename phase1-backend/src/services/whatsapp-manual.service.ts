@@ -127,7 +127,7 @@ export function validateWhatsappTemplatesInput(raw: unknown): Record<string, str
     while ((match = tokenPattern.exec(trimmed)) !== null) {
       const token = (match[1] ?? "").trim();
       if (!TEMPLATE_VARIABLES.includes(token as (typeof TEMPLATE_VARIABLES)[number])) {
-        throw new HttpError(422, "INVALID_INPUT", `متغيّر غير معروف في القالب: {{${token}}}`);
+        throw new HttpError(422, "INVALID_INPUT", `كلمة غير معروفة في القالب: {{${token}}}`);
       }
     }
     stored[key] = trimmed;

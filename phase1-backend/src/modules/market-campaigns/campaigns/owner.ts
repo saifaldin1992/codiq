@@ -68,7 +68,7 @@ export async function ownerCampaigns() {
 
 export async function createCampaign(input: CampaignInput) {
   if (await prisma.marketCampaign.findUnique({ where: { slug: input.slug }, select: { id: true } }))
-    throw new HttpError(409, "CAMPAIGN_SLUG_TAKEN", "يوجد حملة بهذا المعرّف.");
+    throw new HttpError(409, "CAMPAIGN_SLUG_TAKEN", "توجد حملة أخرى بهذا الرابط.");
   return { campaign: await prisma.marketCampaign.create({ data: input }) };
 }
 
@@ -85,7 +85,7 @@ export async function updateCampaign(id: string, input: CampaignInput) {
     input.slug !== campaign.slug &&
     (await prisma.marketCampaign.findUnique({ where: { slug: input.slug }, select: { id: true } }))
   )
-    throw new HttpError(409, "CAMPAIGN_SLUG_TAKEN", "يوجد حملة بهذا المعرّف.");
+    throw new HttpError(409, "CAMPAIGN_SLUG_TAKEN", "توجد حملة أخرى بهذا الرابط.");
   // An hour already inside the campaign may not fall outside it.
   const outside = await prisma.marketDealSlot.count({
     where: {

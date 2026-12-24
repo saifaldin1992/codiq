@@ -561,7 +561,7 @@ export default function Home() {
               ابدأ تجارتك اليوم.
             </h2>
             <p className="mx-auto mt-4 max-w-lg text-[15px] leading-8 text-codiq-text-secondary">
-              أنشئ حسابك ومتجرك الأول في خطوة واحدة — تبدأ على الخطة المجانية وتستطيع الترقية متى
+              أنشئ حسابك ومتجرك الأول في خطوة واحدة — تبدأ على الباقة المجانية وتستطيع الترقية متى
               شئت.
             </p>
           </Reveal>

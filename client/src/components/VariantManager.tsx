@@ -30,17 +30,17 @@ import { Card } from "@/components/ui/card";
  */
 
 const variantGuardMessages: Record<string, string> = {
-  DEFAULT_VARIANT_PROTECTED: "لا يمكن حذف المتغير الافتراضي للمنتج.",
-  VARIANT_REFERENCED_BY_ORDER: "لا يمكن حذف متغير مرتبط بطلب أو حجز سابق.",
-  VARIANT_IN_USE: "لا يمكن حذف متغير موجود حاليًا في سلال العملاء.",
-  DUPLICATE_VARIANT_SKU: "يوجد متغير آخر بنفس SKU داخل هذا المتجر.",
+  DEFAULT_VARIANT_PROTECTED: "لا يمكن حذف الخيار الافتراضي للمنتج.",
+  VARIANT_REFERENCED_BY_ORDER: "لا يمكن حذف خيار مرتبط بطلب أو حجز سابق.",
+  VARIANT_IN_USE: "لا يمكن حذف خيار موجود حاليًا في سلال الزبائن.",
+  DUPLICATE_VARIANT_SKU: "يوجد خيار آخر بهذا الرمز في متجرك.",
   INVALID_INPUT: "تحقق من القيم المدخلة: الأسعار والكميات يجب أن تكون أرقامًا موجبة.",
 };
 
 /** The shared call, with the guard codes said the variant editor's way. */
 async function variantApi<T>(url: string, init?: RequestInit): Promise<T> {
   try {
-    return await dashboardFetch<T>(url, init, "تعذر إتمام عملية المتغير.");
+    return await dashboardFetch<T>(url, init, "تعذر إتمام عملية الخيار.");
   } catch (error) {
     const guard = error instanceof DashboardApiError && variantGuardMessages[error.code];
     throw guard ? new Error(guard) : error;
@@ -86,14 +86,14 @@ function VariantForm({
     >
       <VariantField
         required
-        label="اسم المتغير"
+        label="اسم الخيار"
         value={draft.name}
         onChange={(event) => setDraft({ ...draft, name: event.target.value })}
       />
       <VariantField
         required={!includeStock}
         placeholder={t("productForm.codeAuto")}
-        label="SKU المتغير"
+        label="رمز الخيار"
         value={draft.sku}
         onChange={(event) => setDraft({ ...draft, sku: event.target.value })}
       />
@@ -128,7 +128,7 @@ function VariantForm({
           onChange={(event) => setDraft({ ...draft, isActive: event.target.checked })}
           className="h-4 w-4 accent-codiq-accent"
         />
-        متغير فعّال في المتجر
+        خيار فعّال في المتجر
       </label>
       <QuantityNoteField
         value={draft.quantityNote}
@@ -141,7 +141,7 @@ function VariantForm({
       />
       <div className="flex gap-2 sm:col-span-2">
         <Button disabled={busy} type="submit" size="sm">
-          {busy ? <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" /> : null}حفظ المتغير
+          {busy ? <LoaderCircle className="ml-1 h-3.5 w-3.5 animate-spin" /> : null}حفظ الخيار
         </Button>
         <Button disabled={busy} type="button" variant="outline" size="sm" onClick={onCancel}>
           إلغاء
@@ -170,7 +170,7 @@ function VariantMeta({ variant }: { variant: ProductVariantRecord }) {
   return (
     <>
       <p className="mt-1.5 text-xs text-codiq-text-muted">
-        SKU: {variant.sku} · المخزون: {variant.stockQuantity} · حد التنبيه:{" "}
+        الرمز: {variant.sku} · المخزون: {variant.stockQuantity} · حد التنبيه:{" "}
         {variant.lowStockThreshold}
       </p>
       {optionEntries.length ? (
@@ -210,7 +210,7 @@ export function VariantManager({
       const data = await variantApi<{ variants: ProductVariantRecord[] }>(variantsUrl);
       setVariants(data.variants);
     } catch (error) {
-      setMessage(refusal(error, "تعذر تحميل متغيرات المنتج."));
+      setMessage(refusal(error, "تعذر تحميل خيارات المنتج."));
     } finally {
       setLoading(false);
     }
@@ -228,7 +228,7 @@ export function VariantManager({
       onChanged?.();
       return true;
     } catch (error) {
-      setMessage(refusal(error, "تعذر إتمام عملية المتغير."));
+      setMessage(refusal(error, "تعذر إتمام عملية الخيار."));
       return false;
     } finally {
       setBusy(false);
@@ -246,7 +246,7 @@ export function VariantManager({
             stockQuantity: requireWhole(draft.stockQuantity, t("variants.formStock")),
           }),
         }),
-      "تم إنشاء المتغير داخل المنتج الحالي."
+      "تم إنشاء الخيار داخل المنتج الحالي."
     );
     if (done) {
       setCreating(false);
@@ -262,7 +262,7 @@ export function VariantManager({
           headers: { "content-type": "application/json" },
           body: JSON.stringify(bodyFromDraft(draft)),
         }),
-      "تم تحديث المتغير."
+      "تم تحديث الخيار."
     );
     if (done) setEditingId(null);
   }
@@ -275,7 +275,7 @@ export function VariantManager({
     setBusy(false);
     onChanged?.();
     if (refused) return refused;
-    setMessage("تم تحديث مخزون المتغير.");
+    setMessage("تم تحديث مخزون الخيار.");
     setInventoryId(null);
     return null;
   }
@@ -288,22 +288,22 @@ export function VariantManager({
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ isActive: !variant.isActive }),
         }),
-      variant.isActive ? "تم تعطيل المتغير في المتجر." : "تم تفعيل المتغير في المتجر."
+      variant.isActive ? "تم تعطيل الخيار في المتجر." : "تم تفعيل الخيار في المتجر."
     );
   }
 
   async function removeVariant(variant: ProductVariantRecord) {
-    if (!(await askDelete("هل تريد إزالة هذا المتغير؟", "إزالة"))) return;
+    if (!(await askDelete("هل تريد إزالة هذا الخيار؟", "إزالة"))) return;
     await run(
       () => variantApi(`${variantsUrl}/${variant.id}`, { method: "DELETE" }),
-      "تمت إزالة المتغير."
+      "تمت إزالة الخيار."
     );
   }
 
   if (loading)
     return (
       <LoadingLine className="mt-4 rounded-2xl bg-codiq-surface-sunken p-4 text-xs">
-        جارٍ تحميل متغيرات المنتج…
+        جارٍ تحميل خيارات المنتج…
       </LoadingLine>
     );
 
@@ -315,8 +315,8 @@ export function VariantManager({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-sm font-bold text-codiq-text-secondary">
           <Boxes className="h-4 w-4 text-codiq-accent" />
-          متغيرات المنتج
-          <span className="text-xs font-normal text-codiq-text-muted">{variants.length} متغير</span>
+          خيارات المنتج
+          <span className="text-xs font-normal text-codiq-text-muted">{variants.length} خيار</span>
         </span>
         {!creating ? (
           <Button
@@ -331,7 +331,7 @@ export function VariantManager({
             }}
           >
             <Plus className="ml-1 h-3.5 w-3.5" />
-            إضافة متغير
+            إضافة خيار
           </Button>
         ) : null}
       </div>
@@ -413,7 +413,7 @@ export function VariantManager({
                 variant="outline"
                 size="sm"
                 disabled={busy || variant.isDefault}
-                title={variant.isDefault ? "المتغير الافتراضي محمي من الحذف." : undefined}
+                title={variant.isDefault ? "الخيار الافتراضي محمي من الحذف." : undefined}
                 className="border-codiq-danger-border text-codiq-danger-hover hover:bg-codiq-danger-soft"
                 onClick={() => void removeVariant(variant)}
               >
@@ -441,7 +441,7 @@ export function VariantManager({
           </div>
         ))}
         {!variants.length ? (
-          <p className="text-xs text-codiq-text-muted">لا توجد متغيرات بعد.</p>
+          <p className="text-xs text-codiq-text-muted">لا توجد خيارات بعد.</p>
         ) : null}
       </div>
     </div>
@@ -471,7 +471,7 @@ export function VariantInventoryPanel({
     setBusy(false);
     onChanged?.();
     if (refused) return refused;
-    setMessage("تم تحديث مخزون المتغير.");
+    setMessage("تم تحديث مخزون الخيار.");
     setOpenId(null);
     return null;
   }

@@ -358,7 +358,7 @@ export function registerCatalogRoutes(app: ExpressApp) {
       const { store } = await requireStoreActor(request, "catalog.products.create");
       await assertCapabilityAvailable("data.csv", store);
       if (!request.file?.buffer?.length)
-        throw new HttpError(422, "CSV_FILE_REQUIRED", "أرفق ملف CSV في الحقل «file».");
+        throw new HttpError(422, "CSV_FILE_REQUIRED", "أرفق ملف CSV.");
       const validation = await validateProductsCsv(store.id, request.file.buffer);
       const preview = {
         totalRows: validation.totalRows,

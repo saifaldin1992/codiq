@@ -112,7 +112,7 @@ try {
       response.url().endsWith(`/api/merchant/stores/${storeSlug}/customers/manual`) &&
       response.request().method() === "POST"
   );
-  await merchantPage.getByRole("button", { name: "إضافة عميل للمتجر" }).click();
+  await merchantPage.getByRole("button", { name: "إضافة زبون للمتجر" }).click();
   const customerResponse = await customerResponsePromise;
   const customerPayload = await customerResponse.json();
   if (customerResponse.status() !== 201)

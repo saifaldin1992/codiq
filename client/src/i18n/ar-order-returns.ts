@@ -37,7 +37,7 @@ export const arOrderReturns = {
     changed_mind: "غيّر الزبون رأيه بعد الاستلام",
     defective: "المنتج معيب أو تالف",
     not_as_described: "لا يطابق الوصف",
-    wrong_size: "المقاس أو اللون غير مناسب",
+    wrong_size: "القياس أو اللون غير مناسب",
     wrong_item_sent: "أُرسل منتج خاطئ",
     other: "سبب آخر",
     return_request: "طلب إرجاع قبله المتجر",

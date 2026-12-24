@@ -227,7 +227,7 @@ export function MerchantsDirectory({ navigate }: { navigate: (path: string) => v
                 <Badge tone="neutral">
                   <Store className="h-3 w-3" /> متاجر: {merchant.storeCount}
                 </Badge>
-                <Badge tone="accent">{merchant.plan?.name ?? "بلا خطة"}</Badge>
+                <Badge tone="accent">{merchant.plan?.name ?? "بلا باقة"}</Badge>
                 {pending ? (
                   <>
                     <Button

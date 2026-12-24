@@ -6,7 +6,7 @@ export const arPrescription = {
   "prescription.order.notUploaded": "لم يرفع الزبون الوصفة بعد؛ يظهر الملف هنا فور رفعه.",
   "prescription.pending_upload.title": "بانتظار رفع الوصفة",
   "prescription.pending_upload.detail":
-    "يتضمن الطلب منتجًا بوصفة طبية. ارفع صورة واضحة للوصفة (JPEG/PNG/WebP حتى 5 MB) ليبدأ المتجر بالمعالجة.",
+    "يتضمن الطلب منتجًا بوصفة طبية. ارفع صورة واضحة للوصفة (JPEG أو PNG أو WebP، حتى 5 ميغابايت) ليبدأ المتجر بالمعالجة.",
   "prescription.pending_review.title": "الوصفة قيد المراجعة",
   "prescription.pending_review.detail": "استلم المتجر وصفتك وسيراجعها قبل بدء المعالجة.",
   "prescription.approved.title": "الوصفة معتمدة",

@@ -31,7 +31,7 @@ export const ERROR_TEXT: Partial<Record<ApiErrorCode, string>> = {
   PRESCRIPTION_NOT_REQUIRED: "هذا الطلب لا يتطلب وصفة طبية.",
   PRESCRIPTION_ALREADY_SUBMITTED: "الوصفة مرفوعة بالفعل وهي قيد المراجعة أو معتمدة.",
   INVALID_PRESCRIPTION_IMAGE:
-    "ملف الوصفة يجب أن يكون صورة JPEG أو PNG أو WebP بحجم لا يتجاوز 5 MB.",
+    "ملف الوصفة يجب أن يكون صورة JPEG أو PNG أو WebP بحجم لا يتجاوز 5 ميغابايت.",
   PRESCRIPTION_NOT_APPROVED: "لا يمكن معالجة الطلب قبل اعتماد الوصفة الطبية.",
   INVALID_TRACKING_REQUEST: "أدخل رقم الطلب ورقم الهاتف المستخدم عند الطلب.",
   ORDER_NOT_CANCELLABLE:

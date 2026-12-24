@@ -112,7 +112,7 @@ export function OrderWhatsappPanel({
       {!panel.waReady ? (
         <p className="mt-4 rounded-2xl bg-codiq-canvas px-4 py-3 text-sm leading-7 text-codiq-text-secondary">
           {panel.reason === "no_phone" ? (
-            "لا يوجد رقم هاتف مسجل لهذا الطلب — أُنشئ من نقطة البيع أو دون رقم."
+            "لا يوجد رقم هاتف مسجل لهذا الطلب — أُنشئ من الكاشير أو دون رقم."
           ) : (
             <>
               رقم الهاتف المسجل غير صالح للإرسال:{" "}

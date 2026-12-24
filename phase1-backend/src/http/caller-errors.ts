@@ -10,7 +10,7 @@ type Refusal = { status: number; error: { code: string; message: string }; mappe
 
 const NOT_JSON: Refusal = {
   status: 400,
-  error: { code: "INVALID_JSON_BODY", message: "جسم الطلب ليس JSON صالحاً." },
+  error: { code: "INVALID_JSON_BODY", message: "البيانات المرسلة غير مقروءة." },
   mapped: true,
 };
 const TOO_LARGE: Refusal = {

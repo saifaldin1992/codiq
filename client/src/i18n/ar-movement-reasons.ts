@@ -1,8 +1,8 @@
 /** The reasons the platform writes; a merchant's own adjustment note is shown as he typed it. */
 export const arMovementReasons: Record<string, string> = {
   initial_stock: "رصيد افتتاحي",
-  pos_sale: "بيع من نقطة البيع",
-  pos_returned_restored: "مرتجع نقطة البيع أُعيد إلى المخزون",
+  pos_sale: "بيع من الكاشير",
+  pos_returned_restored: "مرتجع الكاشير أُعيد إلى المخزون",
   storefront_cod_completed: "طلب من المتجر اكتمل",
   storefront_returned_restored: "مرتجع من المتجر أُعيد إلى المخزون",
   storefront_returned_written_off: "مرتجع من المتجر شُطب (تالف)",

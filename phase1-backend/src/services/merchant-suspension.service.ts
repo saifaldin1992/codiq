@@ -134,7 +134,7 @@ export async function setMerchantSuspension(
     throw new HttpError(
       409,
       "REGISTRATION_NOT_DECIDED",
-      "هذا التاجر لم يُعتمد بعد — قرار طلبه يُتّخذ من طابور التسجيل."
+      "هذا التاجر لم يُعتمد بعد — قرار طلبه يُتّخذ من «طلبات التسجيل»."
     );
   }
   if (merchant.isActive === !suspended) {

@@ -112,8 +112,8 @@ try {
   await owner.getByTestId("collection-title").fill("أسبوع الأجهزة المنزليّة");
   await owner.getByTestId("collection-slug").fill(`${runId}-week`);
   await owner.locator("select").filter({ hasText: "مجموعة مختارة" }).selectOption("discount");
-  await owner.getByPlaceholder("«خصومات لحدّ» ٪ (اختياريّ)").fill("40");
-  await owner.getByPlaceholder("«خصومات لحدّ» ٪ (اختياريّ)").press("Tab");
+  await owner.getByPlaceholder("«خصومات حتى» ٪ (اختياريّ)").fill("40");
+  await owner.getByPlaceholder("«خصومات حتى» ٪ (اختياريّ)").press("Tab");
   const endsAt = new Date(Date.now() + 3 * 86_400_000);
   // The owner types Baghdad wall clock (review batch 7, ت-١), whatever the browser's zone.
   const local = new Date(endsAt.getTime() + 3 * 3_600_000).toISOString().slice(0, 16);
@@ -171,7 +171,7 @@ try {
   await shopper.getByTestId("market-collection-page").waitFor();
   assert.match(
     await shopper.getByTestId("market-collection-page").innerText(),
-    /خصومات لحدّ ٤٠٪|خصومات لحدّ ٤٠%/
+    /خصومات حتى ٤٠٪|خصومات حتى ٤٠%/
   );
   await shopper.getByTestId("market-collection-countdown").waitFor();
   await shopper.getByTestId(`market-product-card-${product.id}`).click();

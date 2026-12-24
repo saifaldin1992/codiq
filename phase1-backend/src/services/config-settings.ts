@@ -26,7 +26,7 @@ export const SETTINGS = [
   {
     code: "stores.max",
     label: "عدد المتاجر",
-    description: "كم متجراً يفتح التاجر — الخطّة تقول، والمنصّة تستطيع أن تضع سقفاً فوق كلّ الخطط.",
+    description: "كم متجراً يفتح التاجر — الباقة تقول، والمنصّة تستطيع أن تضع سقفاً فوق كلّ الباقات.",
     type: "integer",
     rule: "cap",
     default: 3,

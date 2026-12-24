@@ -48,10 +48,10 @@ export function ManualCustomerForm({ storeSlug }: { storeSlug?: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4" aria-label="نموذج إضافة عميل يدويًا">
+    <form onSubmit={submit} className="space-y-4" aria-label="نموذج إضافة زبون يدويًا">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
-          <span>اسم العميل</span>
+          <span>اسم الزبون</span>
           <Input required name="fullName" minLength={2} placeholder="الاسم الكامل" />
         </label>
         <label className="space-y-1.5 text-sm font-semibold text-codiq-text-secondary">

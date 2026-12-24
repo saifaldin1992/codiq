@@ -237,7 +237,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   // variants with fresh `-COPY…` SKUs. The copy starts at ZERO stock and WITHOUT
   // images — both stated up-front so the merchant is never surprised.
   async function duplicate(product: Product) {
-    const question = `سيتم إنشاء نسخة من «${product.name}» بكل متغيراتها.`;
+    const question = `سيتم إنشاء نسخة من «${product.name}» بكل خياراتها.`;
     if (!base || !(await askConfirm(question, { detail: COPY_DETAIL, confirmLabel: "نسخ" })))
       return;
     setBusy(true);
@@ -247,7 +247,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
       });
       await refresh();
       setMessage(
-        `تم إنشاء نسخة «${created.product.name}» بـ SKU ${created.product.sku} — مسودّة غير منشورة، المخزون صفر والصور غير منسوخة.`
+        `تم إنشاء نسخة «${created.product.name}» بالرمز ${created.product.sku} — مسودّة غير منشورة، المخزون صفر والصور غير منسوخة.`
       );
     } catch (error) {
       setMessage(refusal(error, "تعذر نسخ المنتج."));
@@ -262,11 +262,10 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
     return (
       <div className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm leading-7 text-codiq-danger-hover">
         <ShieldAlert className="mb-3 h-6 w-6" />
-        اختر متجرًا من «متاجري» قبل إدارة المنتجات. لا تُحمّل واجهة المنتجات بيانات من دون سياق متجر
-        صريح.
+        اختر متجرًا من «متاجري» قبل إدارة المنتجات.
       </div>
     );
-  if (loading) return <LoadingSkeleton label="جارٍ تحميل كتالوج المتجر…" boxed />;
+  if (loading) return <LoadingSkeleton label="جارٍ تحميل المنتجات…" boxed />;
 
   return (
     <div className="space-y-5">

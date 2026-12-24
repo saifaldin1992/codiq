@@ -72,6 +72,7 @@ GitHub Actions:  ci  ──(نجح على release)──►  deploy: هجرات 
 ## ٣. البريد
 Cloudflare لا يرسل بريد التطبيق ولا Supabase. استخدم **Resend** (`CODIQ_RESEND_API_KEY`) أو أيّ SMTP (`CODIQ_SMTP_*`)،
 وتحقّق من النطاق المرسِل (SPF/DKIM). اختبر: `pnpm mail:probe`.
+لتصل شكاوى البريد إلى «الرسائل»: أضف في Resend عنوان إشعار `<CODIQ_PUBLIC_BASE_URL>/api/webhooks/resend` للحدث `email.complained`، وضع سرّه في `CODIQ_RESEND_WEBHOOK_SECRET`.
 
 ## ٤. GitHub
 

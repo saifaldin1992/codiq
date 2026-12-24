@@ -3,10 +3,10 @@ export const arHomePayments = {
   "homePayments.upcoming": "قيد العمل — لم يُفعّل بعد",
   "homePayments.soon": "قريباً",
   "homePayments.disclaimerBefore":
-    "الدفع الإلكتروني — كي كارد، زين كاش، والمحافظ العراقية — ضمن خطة تطوير المنصة و",
+    "الدفع الإلكتروني — كي كارد، زين كاش، والمحافظ العراقية — ضمن ما نعمل عليه و",
   "homePayments.disclaimerNotSigned": "لم تُوقَّع اتفاقياته بعد",
   "homePayments.disclaimerAfter": "، فلا تظهر هذه الخيارات لزبائنك اليوم.",
-  "home.selectedPlan": "الخطة المختارة: {name}",
-  "home.clearPlan": "إلغاء اختيار الخطة",
+  "home.selectedPlan": "الباقة المختارة: {name}",
+  "home.clearPlan": "إلغاء اختيار الباقة",
   "status.link": "حالة المنصّة",
 } as const;

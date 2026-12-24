@@ -20,7 +20,7 @@ import { DeleteStoreAccount } from "@/components/storefront/DeleteStoreAccount";
 const SOURCE_TEXT: Record<string, string> = {
   default: "الإعداد الافتراضيّ",
   platform: "قرار المنصّة",
-  plan: "خطّة المتجر",
+  plan: "باقة المتجر",
   merchant: "قرار صاحب المتجر",
   store: "إعداد المتجر",
   customer: "اختيارك أنت",

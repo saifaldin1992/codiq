@@ -2,7 +2,7 @@
  * ق-285 in a real browser: a quick confirmation is a toast that leaves on its own; an error
  * is not — it stays beside the thing that caused it.
  *
- * The landing page's «الترقية إلى هذه الخطة» used to report a refusal with `toast.error`,
+ * The landing page's «الترقية إلى هذه الباقة» used to report a refusal with `toast.error`,
  * a red line that vanished in four seconds. Now the refusal stays under that plan's button,
  * and only the success pops up.
  */
@@ -35,7 +35,7 @@ try {
   const merchant = await session.phone("merchant");
   await signInMerchantOnPage(merchant, base, email, password);
   await merchant.goto(`${base}/`);
-  const upgrade = merchant.getByRole("button", { name: "الترقية إلى هذه الخطة" }).first();
+  const upgrade = merchant.getByRole("button", { name: "الترقية إلى هذه الباقة" }).first();
   await upgrade.waitFor();
   const planCode = (await upgrade.getAttribute("data-testid")).replace("plan-cta-", "");
 

@@ -42,7 +42,7 @@ function renewalTermsMessage(payload: Record<string, unknown>) {
   return {
     subject: `تجديد اشتراكك في Codiq يوم ${from}`,
     body:
-      `يتجدّد اشتراكك في خطة «${String(payload.planName ?? "")}» يوم ${from}.` +
+      `يتجدّد اشتراكك في باقة «${String(payload.planName ?? "")}» يوم ${from}.` +
       `\n\nمن ذلك اليوم ${price}` +
       (rows.length ? `\n\nويتغيّر معه:${rows.join("")}` : "") +
       `\n\nحتى ذلك اليوم يبقى سعرك وحدودك كما هي، وإن دفعت قبله.`,

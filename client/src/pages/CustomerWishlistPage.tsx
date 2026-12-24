@@ -1,5 +1,5 @@
 /**
- * CD-2 «قائمة رغباتي» — the shopper's saved variants.
+ * CD-2 «المفضلة» — the shopper's saved variants.
  *
  * Two states live on every row and they are not the same thing: the item is
  * SAVED, and separately the shopper has asked to be PAGED when it returns.
@@ -56,7 +56,7 @@ export default function CustomerWishlistPage() {
     return (
       <SignInFirst
         storeSlug={slug}
-        title="قائمة رغباتي"
+        title="المفضلة"
         why="سجّل الدخول لترى ما حفظته."
       />
     );
@@ -64,7 +64,7 @@ export default function CustomerWishlistPage() {
   return (
     <section className="space-y-4">
       <h1 className="flex items-center gap-2 text-lg font-black text-[var(--storefront-text)]">
-        <Heart className="h-5 w-5" /> قائمة رغباتي
+        <Heart className="h-5 w-5" /> المفضلة
       </h1>
       <Notice tone="danger">{failure}</Notice>
       {!items ? (

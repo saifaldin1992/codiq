@@ -16,12 +16,12 @@ import { ERASED_NAME } from "../../../services/erased-name.js";
 import { issueCoupon } from "../../market-rewards/rewards.service.js";
 import { openWheel } from "./play.js";
 
-// ── «الجوائز مالتك» ────────────────────────────────────────────────────────
+// ── «جوائزك» ────────────────────────────────────────────────────────
 
 const WIN_LABEL: Record<string, string> = {
   pending: "بانتظار استلامك",
   claimed: "استلمتها",
-  shipping: "بالطريق إلك",
+  shipping: "في الطريق إليك",
   delivered: "وصلتك",
   cancelled: "انلغت",
   expired: "خلص وقت استلامها",
@@ -125,7 +125,7 @@ export async function claimWin(
     });
     if (win.status !== "pending")
       throw new HttpError(409, "WIN_ALREADY_CLAIMED", "استلمت هذه الجائزة مسبقاً.");
-    if (now > win.claimBy) throw new HttpError(409, "WIN_EXPIRED", "خلص وقت استلام هذه الجائزة.");
+    if (now > win.claimBy) throw new HttpError(409, "WIN_EXPIRED", "انتهى وقت استلام هذه الجائزة.");
     const data: Prisma.WheelWinUncheckedUpdateInput = { claimedAt: now, status: "claimed" };
     if (win.prize.kind === "coupon" && win.prize.couponId) {
       await issueCoupon(tx, win.prize.couponId, now);

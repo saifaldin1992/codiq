@@ -5,7 +5,7 @@ export const arDeliveryRates = {
   "deliveryRates.hint":
     "لا يقبل المتجر أي طلب شراء لمحافظة غير مفعّلة هنا. فعّل المحافظات التي تغطيها وحدّد سعر التوصيل بالدينار العراقي.",
   "deliveryRates.noStore": "افتح اللوحة عبر مسار متجر محدد قبل إدارة التوصيل.",
-  "deliveryRates.denied": "هذه الجلسة لا تملك صلاحية إدارة الإعدادات (403).",
+  "deliveryRates.denied": "لا تملك صلاحية إدارة الإعدادات.",
   "deliveryRates.failed": "تعذر تنفيذ الطلب.",
   "deliveryRates.badAmount": "سعر التوصيل يجب أن يكون رقمًا صحيحًا غير سالب بالدينار العراقي.",
   "deliveryRates.saved": "حُفظ سعر التوصيل لمحافظة {governorate}.",

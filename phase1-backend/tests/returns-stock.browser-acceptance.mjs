@@ -139,15 +139,15 @@ try {
 
   // ── 4. the stock of an option ────────────────────────────────────────────
   await page.goto(`${dashboard}/products`);
-  await page.getByRole("button", { name: "المتغيرات (1)" }).click();
+  await page.getByRole("button", { name: "الخيارات (1)" }).click();
   await page.getByRole("button", { name: "ضبط المخزون" }).click();
-  const box = page.getByLabel("الكمية الجديدة للمتغير");
-  const save = page.getByRole("button", { name: "حفظ مخزون المتغير" });
+  const box = page.getByLabel("الكمية الجديدة للخيار");
+  const save = page.getByRole("button", { name: "حفظ مخزون الخيار" });
   const refused = page.getByTestId("stock-form-failure");
   assert.equal(await box.inputValue(), "6");
   await box.fill("");
   await save.click();
-  await refused.getByText("الكمية الجديدة للمتغير").waitFor();
+  await refused.getByText("الكمية الجديدة للخيار").waitFor();
   assert.equal(await stock(), 6, "ق-479: an empty box is not a zero");
   await prisma.productVariant.update({ where: { id: variant.id }, data: { stockQuantity: 4 } });
   await box.fill("20");
@@ -157,7 +157,7 @@ try {
   assert.equal(await box.inputValue(), "20", "ق-479: what he typed stays");
   await shot("stock-refused");
   await save.click();
-  await page.getByText("تم تحديث مخزون المتغير.").waitFor();
+  await page.getByText("تم تحديث مخزون الخيار.").waitFor();
   assert.equal(await stock(), 20);
 
   assert.deepEqual(errors, [], "no script errors");

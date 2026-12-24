@@ -30,7 +30,7 @@ export function FavouriteHeart({
       size="icon-xs"
       type="button"
       aria-pressed={on}
-      aria-label={on ? "إزالة من المفضّلة" : "إضافة إلى المفضّلة"}
+      aria-label={on ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
       onClick={async (event) => {
         event.preventDefault();
         event.stopPropagation();

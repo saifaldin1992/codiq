@@ -419,7 +419,7 @@ try {
       () =>
         !document
           .querySelector('[data-testid="delete-sheet-consequences"]')
-          ?.textContent?.includes("جارٍ قراءة")
+          ?.textContent?.includes("جارٍ حساب")
     );
   });
   const sheetText = await page.getByTestId("delete-sheet-consequences").textContent();
@@ -509,7 +509,7 @@ try {
     () =>
       !document
         .querySelector('[data-testid="delete-sheet-consequences"]')
-        ?.textContent?.includes("جارٍ قراءة")
+        ?.textContent?.includes("جارٍ حساب")
   );
   const keptPromise = await page.getByTestId("delete-sheet-consequences").textContent();
   assert.ok(
@@ -559,7 +559,7 @@ try {
   // ع-4: the restore under a new SKU says both, before and after.
   await page
     .getByTestId("activity-entry")
-    .filter({ hasText: "SKU: SKU-300 ← SKU-300-1" })
+    .filter({ hasText: "الرمز: SKU-300 ← SKU-300-1" })
     .waitFor();
   await page.waitForFunction(
     (count) => document.querySelectorAll('[data-testid="activity-entry"]').length >= count,

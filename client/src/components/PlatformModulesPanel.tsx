@@ -12,6 +12,8 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { t } from "@/i18n";
+import type { MessageKey } from "@/i18n/ar";
 
 type InstalledModule = {
   id: string;
@@ -21,12 +23,17 @@ type InstalledModule = {
   listensTo: string[];
 };
 
+const listensLine = (events: string[]) =>
+  t("modules.listens", {
+    events: events.map((event) => t(`moduleEvent.${event}` as MessageKey)).join("، "),
+  });
+
 const DOMAIN_LABELS: Record<string, string> = {
   identity: "الهويّة والأمان",
   storefront: "واجهة المتجر",
-  catalog: "الكتالوج",
+  catalog: "المنتجات",
   orders: "الطلبات",
-  pos: "نقطة البيع",
+  pos: "الكاشير",
   finance: "المال",
   marketing: "التسويق",
   team: "الفرق",
@@ -55,8 +62,7 @@ export function PlatformModulesPanel() {
   return (
     <div className="max-w-[1030px] space-y-5" data-testid="platform-modules">
       <SectionLabel icon={Boxes}>
-        {modules.length} وحدة مركّبة بترتيب تركيبها — الإضافة من
-        الشيفرة لا من هنا
+        {modules.length} جزءاً تعمل به المنصّة، بترتيب تشغيلها
       </SectionLabel>
       {domains.map((domain) => (
         <Card as="section" key={domain}>
@@ -74,13 +80,10 @@ export function PlatformModulesPanel() {
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-codiq-text">{module.title}</p>
-                    <p className="text-[11px] text-codiq-text-muted" dir="ltr">
-                      #{module.position + 1} · {module.id}
-                    </p>
                   </div>
                   {module.listensTo.length ? (
-                    <Badge tone="accent" dir="ltr">
-                      <Radio className="h-3 w-3" /> {module.listensTo.join(" · ")}
+                    <Badge tone="accent">
+                      <Radio className="h-3 w-3" /> {listensLine(module.listensTo)}
                     </Badge>
                   ) : null}
                 </div>

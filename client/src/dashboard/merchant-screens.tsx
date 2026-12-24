@@ -279,7 +279,7 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
       <p className="mb-2 text-xs font-bold tracking-wide text-codiq-accent">
         إضافة يدوية مقيدة بالمتجر
       </p>
-      <h2 className="mb-5 text-xl font-bold text-codiq-text">إضافة عميل إلى المتجر الحالي</h2>
+      <h2 className="mb-5 text-xl font-bold text-codiq-text">إضافة زبون إلى المتجر الحالي</h2>
       <ManualCustomerForm storeSlug={storeSlug} />
     </Card>
   ),

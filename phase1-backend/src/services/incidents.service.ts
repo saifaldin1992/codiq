@@ -77,7 +77,7 @@ function parseBlocks(value: unknown): boolean {
 async function parseAffects(value: unknown, client: DbClient): Promise<string[]> {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value) || value.some((code) => typeof code !== "string"))
-    throw new HttpError(422, "INVALID_INCIDENT", "«يؤثّر في» قائمةُ رموز خدماتٍ أو قدرات.");
+    throw new HttpError(422, "INVALID_INCIDENT", "«يؤثّر في» قائمة رموز خدمات أو ميزات.");
   const codes = Array.from(
     new Set((value as string[]).map((code) => code.trim().toLowerCase()).filter(Boolean))
   );
@@ -93,7 +93,7 @@ async function parseAffects(value: unknown, client: DbClient): Promise<string[]>
   ]);
   const unknown = codes.filter((code) => !known.has(code));
   if (unknown.length)
-    throw new HttpError(422, "INVALID_INCIDENT", `رموزٌ ليست في الكتالوج: ${unknown.join("، ")}.`);
+    throw new HttpError(422, "INVALID_INCIDENT", `رموز ليست في القائمة: ${unknown.join("، ")}.`);
   return codes;
 }
 function affectsOf(value: unknown): string[] {
@@ -213,7 +213,7 @@ export async function addIncidentUpdate(
     where: { id },
     select: { id: true, status: true, title: true },
   });
-  if (!existing) throw new HttpError(404, "INCIDENT_NOT_FOUND", "لا حادث بهذا المعرّف.");
+  if (!existing) throw new HttpError(404, "INCIDENT_NOT_FOUND", "لا حادث بهذا الرقم.");
   if (existing.status === "resolved")
     throw new HttpError(409, "INCIDENT_RESOLVED", "الحادث حُلّ — افتح حادثاً جديداً إن عاد.");
   const status = parseStatus(input.status);

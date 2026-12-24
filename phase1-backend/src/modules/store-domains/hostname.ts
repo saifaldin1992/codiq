@@ -39,11 +39,11 @@ export function cleanHostname(
     .replace(/\.$/, "");
   const labels = hostname.split(".");
   if (hostname.length > 253 || labels.length < 2 || !labels.every((label) => LABEL.test(label)))
-    return { problem: "اكتب اسم النطاق فقط، مثل shop.example.com" };
-  if (/^[0-9]+$/.test(labels[labels.length - 1])) return { problem: "اكتب اسم نطاق، لا رقم IP." };
+    return { problem: "اكتب اسم الدومين فقط، مثل shop.example.com" };
+  if (/^[0-9]+$/.test(labels[labels.length - 1])) return { problem: "اكتب اسم دومين، لا رقم IP." };
   const own = platformHosts(environment).find(
     (host) => hostname === host || hostname.endsWith(`.${host}`)
   );
-  if (own) return { problem: "هذا النطاق تابع للمنصّة نفسها." };
+  if (own) return { problem: "هذا الدومين تابع للمنصّة نفسها." };
   return { hostname };
 }

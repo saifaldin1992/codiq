@@ -83,11 +83,7 @@ export async function subscribeMerchantToDefaultPlan(
     select: { id: true, isActive: true },
   });
   if (!freePlan || !freePlan.isActive)
-    throw new HttpError(
-      500,
-      "DEFAULT_PLAN_MISSING",
-      "الخطة الافتراضية غير موجودة؛ تحقق من ترحيل قاعدة البيانات."
-    );
+    throw new HttpError(500, "DEFAULT_PLAN_MISSING", "لا توجد باقة افتراضيّة. راجع فريق المنصّة.");
   await client.merchantSubscription.create({
     data: { merchantId, planId: freePlan.id, status: "active" },
   });

@@ -193,7 +193,7 @@ export function MerchantCommandPalette({
       <DialogContent className="overflow-hidden p-0 sm:max-w-xl" showCloseButton={false}>
         <DialogTitle className="sr-only">البحث الشامل في المتجر الحالي</DialogTitle>
         <DialogDescription className="sr-only">
-          ابحث في المنتجات والطلبات والزبائن ضمن متجر الجلسة فقط.
+          ابحث في المنتجات والطلبات والزبائن ضمن هذا المتجر فقط.
         </DialogDescription>
         <div>
           {/* shouldFilter=false: the server already filtered and ranked; cmdk must
@@ -258,7 +258,7 @@ export function MerchantCommandPalette({
                           {product.name}
                         </span>
                         <span className="truncate text-[11px] text-codiq-text-muted">
-                          SKU: {product.sku} · {iqd(product.priceIqd)}
+                          الرمز: {product.sku} · {iqd(product.priceIqd)}
                           {product.isActive ? "" : " · غير منشور"}
                         </span>
                       </span>
@@ -318,7 +318,7 @@ export function MerchantCommandPalette({
               data-testid="global-search-footer"
               className="border-t border-codiq-border px-4 py-2 text-[11px] leading-5 text-codiq-text-muted"
             >
-              نتائج متجر الجلسة فقط · البحث يشمل {searchedLabel} · حتى 5 نتائج لكل نوع
+              نتائج هذا المتجر فقط · البحث يشمل {searchedLabel} · حتى 5 نتائج لكل نوع
               {truncatedLabel ? (
                 <span className="block font-bold text-codiq-warning">
                   هناك مطابقات إضافية في {truncatedLabel} خارج أول 5 — أكمل كتابة البحث لتضييقه.

@@ -1,5 +1,5 @@
 /**
- * CD-2 «قائمة الرغبات» — saved variants, and «نبّهني عند التوفر».
+ * CD-2 «المفضلة» — saved variants, and «نبّهني عند التوفر».
  *
  * SAVED AT THE VARIANT, NOT THE PRODUCT. «نبّهني عند التوفر» is a question about
  * a size or a colour. A product-level answer would page a shopper the moment
@@ -159,7 +159,7 @@ export async function addToWishlist(
     throw new HttpError(
       422,
       "WISHLIST_FULL",
-      `قائمة رغباتك بلغت ${WISHLIST_LIMIT} عنصراً. احذف شيئاً قبل الإضافة.`
+      `في مفضلتك ${WISHLIST_LIMIT} عنصراً، وهو أقصى عدد. احذف شيئاً قبل الإضافة.`
     );
   }
 

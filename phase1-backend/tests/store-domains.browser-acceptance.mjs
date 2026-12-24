@@ -4,7 +4,7 @@
  *   The owner finds it under «الإعدادات», types his domain (with https:// and capitals — it is
  *   cleaned), and is shown the two records to copy. «تحقّق الآن» says which record is missing
  *   (the name is on .invalid, so no record is ever found and Cloudflare is never asked). A live
- *   domain reads «يعمل» and the store's address; «احذف النطاق» asks first and frees the store.
+ *   domain reads «يعمل» and the store's address; «احذف الدومين» asks first and frees the store.
  *
  *   ق-419: his domain opens his store — from its root, and from a dashboard's address typed on it.
  *   One missing record shows the table again with what is missing. A plan without the feature shows
@@ -41,8 +41,8 @@ try {
   const { page, store } = desk;
 
   await openFromMenu(page, "متجري", "الدومين", "/settings/domain", "domain");
-  await page.getByLabel("النطاق").fill(`HTTPS://${hostname.toUpperCase()}/`);
-  await page.getByRole("button", { name: "اربط النطاق" }).click();
+  await page.getByLabel("الدومين").fill(`HTTPS://${hostname.toUpperCase()}/`);
+  await page.getByRole("button", { name: "اربط الدومين" }).click();
   const records = page.getByTestId("domain-records");
   await records.waitFor();
   const saved = await prisma.storeDomain.findUniqueOrThrow({ where: { storeId: store.id } });
@@ -102,9 +102,9 @@ try {
   assert.deepEqual(refused, [], "the storefront asks its own domain for nothing it is refused");
   summary.visitor = true;
 
-  await page.getByRole("button", { name: "احذف النطاق" }).click();
+  await page.getByRole("button", { name: "احذف الدومين" }).click();
   await page.getByTestId("confirm-accept").click();
-  await page.getByRole("button", { name: "اربط النطاق" }).waitFor();
+  await page.getByRole("button", { name: "اربط الدومين" }).waitFor();
   assert.equal(await prisma.storeDomain.count({ where: { storeId: store.id } }), 0);
   const after = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
   assert.equal(after.customDomain, null, "the store stops answering on the name");
@@ -122,7 +122,7 @@ try {
   await page.reload();
   const gate = page.getByTestId("plan-gate-custom_domain");
   await gate.waitFor();
-  assert.ok(await gate.getByRole("button", { name: "اربط النطاق" }).isDisabled());
+  assert.ok(await gate.getByRole("button", { name: "اربط الدومين" }).isDisabled());
   assert.ok(await gate.getByTestId("plan-gate-upgrade").isVisible());
   summary.locked = true;
 

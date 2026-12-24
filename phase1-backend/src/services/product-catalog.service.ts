@@ -617,7 +617,7 @@ async function assertVariantSkuAvailable(storeId: string, sku: string, exceptVar
     select: { id: true },
   });
   if (duplicate)
-    throw new HttpError(409, "DUPLICATE_VARIANT_SKU", "يوجد خيار بهذا الرمز (SKU) في المتجر.");
+    throw new HttpError(409, "DUPLICATE_VARIANT_SKU", "يوجد خيار بهذا الرمز في المتجر.");
 }
 
 export async function listVariants(storeId: string, productId: string) {
@@ -822,7 +822,7 @@ async function allocateCopySku(
   throw new HttpError(
     409,
     "DUPLICATE_SKU_EXHAUSTED",
-    "تعذر توليد SKU فريد للنسخة — عدّل SKU المنتج الأصلي ثم أعِد المحاولة."
+    "تعذر وضع رمز جديد للنسخة — عدّل رمز المنتج الأصلي ثم أعِد المحاولة."
   );
 }
 

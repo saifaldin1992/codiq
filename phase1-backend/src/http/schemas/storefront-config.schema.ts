@@ -48,7 +48,7 @@ export const HOME_SECTION_DEFAULT_TITLES: Record<HomeSectionKey, string> = {
   best_selling: "الأكثر مبيعاً",
   banners_mid: "",
   top_rated: "الأعلى تقييماً",
-  reviews: "آراء العملاء",
+  reviews: "آراء الزبائن",
 };
 
 const text = (max: number) => z.string().trim().max(max).nullish();

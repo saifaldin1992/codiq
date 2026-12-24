@@ -104,7 +104,7 @@ export async function merchantStoreForSwitch(
   storeSlug: unknown
 ): Promise<MerchantStoreSummary> {
   if (typeof storeSlug !== "string" || !storeSlug) {
-    throw new HttpError(422, "INVALID_STORE_SLUG", "معرّف المتجر مطلوب.");
+    throw new HttpError(422, "INVALID_STORE_SLUG", "رابط المتجر مطلوب.");
   }
   const store = await prisma.store.findFirst({
     // A store he closed himself is opened again from inside it (ق-416).

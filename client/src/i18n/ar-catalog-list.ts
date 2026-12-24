@@ -6,7 +6,7 @@ export const arCatalogList = {
   "catalogList.countFiltered": "{count} منتج يطابق التصفية في كامل المتجر",
   "catalogList.searching": "جارٍ البحث…",
   "catalogList.searchLabel": "البحث في منتجات المتجر",
-  "catalogList.searchPlaceholder": "ابحث بالاسم أو SKU…",
+  "catalogList.searchPlaceholder": "ابحث بالاسم أو رمز المنتج…",
   "catalogList.clearSearch": "مسح",
   "catalogList.refresh": "تحديث",
   "catalogList.category": "التصنيف",
@@ -19,7 +19,7 @@ export const arCatalogList = {
   "catalogList.lowStock": "المخزون المنخفض فقط",
   "catalogList.cardFields": "ما تعرضه كلّ بطاقة",
   "list.col.photo": "الصورة",
-  "list.col.pricing": "SKU والسعر والكمية",
+  "list.col.pricing": "الرمز والسعر والكمية",
   "list.col.shelf": "التصنيف وعدد الصور",
   "list.col.stock": "حالة المخزون",
 };

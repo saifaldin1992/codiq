@@ -39,7 +39,7 @@ const ROLE_LABELS = { store_manager: "مدير متجر", store_staff: "موظف
 
 const errorText = (error: unknown) =>
   teamErrorText(error, {
-    STAFF_PERMISSION_DENIED: "هذه الجلسة لا تملك صلاحية إدارة الفريق (403).",
+    STAFF_PERMISSION_DENIED: "لا تملك صلاحية إدارة الفريق.",
     EMAIL_RESERVED_FOR_PLATFORM_OWNER:
       "هذا البريد محجوز لهوية أخرى في المنصة ولا يمكن استخدامه لموظف.",
     DUPLICATE_IDENTITY: "هذا البريد محجوز لهوية أخرى في المنصة ولا يمكن استخدامه لموظف.",
@@ -184,7 +184,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
       />
       <Card look="xl">
         <SectionLabel icon={UserPlus} className="mb-2">
-          إنشاء موظف بكلمة مرور مؤقتة (D14-05)
+          إنشاء موظف بكلمة مرور مؤقتة
         </SectionLabel>
         <h2 className="mb-5 text-xl font-bold text-codiq-text">إضافة عضو إلى فريق المتجر الحالي</h2>
         <form onSubmit={submitCreate} className="grid gap-4 sm:grid-cols-2">
@@ -318,7 +318,7 @@ export function StoreTeamManager({ storeSlug }: { storeSlug?: string }) {
                           });
                         },
                         membership.isActive
-                          ? "أُوقفت العضوية وأُبطلت جلساتها فوراً (D14-07). الموظف يبقى في القائمة."
+                          ? "أُوقف الموظف وخرج من كلّ أجهزته فوراً. اسمه يبقى في القائمة."
                           : "أُعيد تفعيل العضوية."
                       )
                     }

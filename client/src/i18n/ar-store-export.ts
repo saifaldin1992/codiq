@@ -15,7 +15,7 @@ export const arStoreExport = {
   restoreRun: "استعادة",
   restoreBusy: "جارٍ القراءة…",
   restorePlan:
-    "سيُضاف {products} منتج ({variants} متغيّر) و{images} صورة، ويُتخطّى {skipped} منتج موجود.",
+    "سيُضاف {products} منتج ({variants} خيار) و{images} صورة، ويُتخطّى {skipped} منتج موجود.",
   restoreExtras: "و{categories} تصنيف و{coupons} كوبون و{collections} مجموعة و{bundles} حزمة.",
   restoreSettings: "وتعود هذه الإعدادات إلى ما في النسخة: {settings}.",
   restoreDoneExtras:

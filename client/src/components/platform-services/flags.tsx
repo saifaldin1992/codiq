@@ -7,6 +7,9 @@ import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Flag, ToggleLeft } from "lucide-react";
 import { type FeatureFlag, api, label, stateTone } from "./shared";
+import { SubjectSelect, subjectName, useServices } from "./subject-picker";
+import { PlanSelect, usePlanNames } from "./plan-select";
+import { t } from "@/i18n";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -15,6 +18,8 @@ const shownAs = (flag: { enabledDefault: boolean }) =>
   stateTone(flag.enabledDefault ? "available" : "coming_soon");
 
 export function FlagsTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
+  const services = useServices();
+  const plans = usePlanNames();
   const [flags, setFlags] = useState<FeatureFlag[] | null>(null);
   const [code, setCode] = useState("");
   const [description, setDescription] = useState("");
@@ -29,7 +34,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
     try {
       setFlags((await api<{ flags: FeatureFlag[] }>("/api/platform/feature-flags")).flags);
     } catch (error) {
-      notify(error instanceof Error ? error.message : "تعذر تحميل الأعلام.", true);
+      notify(error instanceof Error ? error.message : "تعذر تحميل القائمة.", true);
     }
   }, [notify]);
   useEffect(() => {
@@ -42,12 +47,12 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
         method: "PUT",
         body: JSON.stringify({ description, enabledDefault: false }),
       });
-      notify("أُنشئ العلم — مطفأ افتراضاً حتى تفتحه بقاعدة.");
+      notify("أُضيفت الميزة إلى القائمة. تبقى مطفأة حتى تفتحها بقاعدة.");
       setCode("");
       setDescription("");
       await load();
     } catch (error) {
-      notify(error instanceof Error ? error.message : "تعذر إنشاء العلم.", true);
+      notify(error instanceof Error ? error.message : "تعذرت إضافة الميزة.", true);
     }
   }
   async function addRule() {
@@ -83,16 +88,15 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
   return (
     <div className="space-y-5" data-testid="flags-tab">
       <div className="grid gap-3 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4 sm:grid-cols-[1fr_2fr_auto]">
-        <label className="block">
-          <span className={label}>رمز العلم (رمز القدرة عادةً)</span>
-          <TextField
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder="delivery.manifest"
-            dir="ltr"
-            data-testid="flag-code"
-          />
-        </label>
+        <SubjectSelect
+          services={services}
+          kind="capability"
+          label={t("subjects.feature")}
+          labelClass={label}
+          value={code}
+          onChange={setCode}
+          testId="flag-code"
+        />
         <label className="block">
           <span className={label}>الوصف</span>
           <TextField value={description} onChange={(e) => setDescription(e.target.value)} />
@@ -111,7 +115,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
       </div>
       <div className="grid gap-3 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4 sm:grid-cols-5">
         <label className="block">
-          <span className={label}>العلم</span>
+          <span className={label}>{t("subjects.feature")}</span>
           <SelectField
             value={rule.flag}
             onChange={(e) => setRule({ ...rule, flag: e.target.value })}
@@ -120,22 +124,22 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
             <option value="">— اختر —</option>
             {(flags ?? []).map((flag) => (
               <option key={flag.code} value={flag.code}>
-                {flag.code}
+                {subjectName(services, flag.code)}
               </option>
             ))}
           </SelectField>
         </label>
         <label className="block">
-          <span className={label}>النطاق</span>
+          <span className={label}>على من</span>
           <SelectField
             value={rule.scope}
-            onChange={(e) => setRule({ ...rule, scope: e.target.value })}
+            onChange={(e) => setRule({ ...rule, scope: e.target.value, target: "" })}
             data-testid="rule-scope"
           >
             <option value="merchant">تاجر</option>
             <option value="beta">تاجر تجريبيّ</option>
             <option value="store">متجر</option>
-            <option value="plan">خطّة</option>
+            <option value="plan">باقة</option>
             <option value="percentage">نسبة</option>
             <option value="global">الجميع</option>
           </SelectField>
@@ -159,15 +163,25 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
               {rule.scope === "store"
                 ? "رابط المتجر"
                 : rule.scope === "plan"
-                  ? "رمز الخطّة"
+                  ? t("subjects.plan")
                   : "بريد التاجر"}
             </span>
-            <TextField
-              value={rule.target}
-              onChange={(e) => setRule({ ...rule, target: e.target.value })}
-              dir="ltr"
-              data-testid="rule-target"
-            />
+            {rule.scope === "plan" ? (
+              <PlanSelect
+                plans={plans}
+                value={rule.target}
+                onChange={(target) => setRule({ ...rule, target })}
+                empty={t("subjects.choose")}
+                testId="rule-plan"
+              />
+            ) : (
+              <TextField
+                value={rule.target}
+                onChange={(e) => setRule({ ...rule, target: e.target.value })}
+                dir="ltr"
+                data-testid="rule-target"
+              />
+            )}
           </label>
         )}
         <label className="flex items-end gap-2 pb-2 text-sm font-bold text-codiq-text-secondary">
@@ -195,7 +209,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
         <LoadingLine />
       ) : flags.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">
-          لا أعلام بعد — كلّ قدرةٍ متاحة تُطرح للجميع مباشرةً.
+          لا شيء على دفعات الآن — كلّ ميزة متاحة تصل الجميع مباشرةً.
         </p>
       ) : (
         <ul className="space-y-3">
@@ -205,8 +219,8 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
               className="rounded-[20px] border border-codiq-border p-4"
               data-testid={`flag-${flag.code}`}
             >
-              <p className="text-sm font-bold text-codiq-text" dir="ltr">
-                {flag.code}{" "}
+              <p className="text-sm font-bold text-codiq-text">
+                {subjectName(services, flag.code)}{" "}
                 <Badge size="sm" className={shownAs(flag)}>
                   {flag.enabledDefault ? "مفتوح افتراضاً" : "مطفأ افتراضاً"}
                 </Badge>
@@ -223,7 +237,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
                         : r.scope === "percentage"
                           ? `${r.percentage}% من التجّار`
                           : r.scope === "plan"
-                            ? `خطّة ${r.plan?.name ?? ""}`
+                            ? `باقة ${r.plan?.name ?? ""}`
                             : r.scope === "store"
                               ? `متجر ${r.store?.slug ?? ""}`
                               : `تاجر ${r.merchant?.email ?? ""}`}{" "}

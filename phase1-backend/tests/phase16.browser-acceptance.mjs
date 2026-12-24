@@ -103,7 +103,7 @@ try {
   // and through the UI in `phase6:browser`).
   merchantPassword = await ownProvisionedPassword(base, merchantEmail, merchantPassword);
   // ق-128 grants every new merchant a free MONTH on «growth», and this suite
-  // asserts the subscription screen reads «خطة «المجانية»». It is about the
+  // asserts the subscription screen reads «باقة «المجانية»». It is about the
   // entitlements SCREEN, not about the trial, so the plan is pinned rather
   // than the expectation re-baselined — otherwise the assertion would move
   // again the next time the trial plan changes.
@@ -157,7 +157,7 @@ try {
   await merchantPage.waitForURL(`**/merchant/stores/${storeSlug}/dashboard`);
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/settings/subscription`);
   await merchantPage.getByTestId("subscription-plan").waitFor();
-  await merchantPage.getByText("خطة «المجانية»").waitFor();
+  await merchantPage.getByText("باقة «المجانية»").waitFor();
   await merchantPage.getByTestId("entitlement-max_stores").waitFor();
   await merchantPage.getByTestId("entitlement-max_monthly_orders").waitFor();
   await merchantPage.screenshot({

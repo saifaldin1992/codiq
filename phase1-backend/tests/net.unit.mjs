@@ -75,7 +75,7 @@ mock.timers.reset();
 
 // a dropped connection, through each surface's own call: Arabic, never the browser's words
 globalThis.fetch = dropped;
-const WHY = /^لا اتصال بالخادم/;
+const WHY = /^لا اتصال\. تحقّق/;
 const MISSING = /^لم تصل البيانات\.$/; // a page's own read: the bar over the page says why (ق-457)
 for (const [name, call, words] of [
   ["dashboard read", () => dashboardApi("/api/a"), MISSING],

@@ -109,10 +109,10 @@ export function MerchantStoreSwitcher({
         <IconTile icon={StoreIcon} size="sm" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-xs font-bold text-codiq-text">
-            {loading ? "جارٍ تحميل المتاجر…" : (activeStore?.name ?? "متجر الجلسة الحالي")}
+            {loading ? "جارٍ تحميل المتاجر…" : (activeStore?.name ?? "المتجر المفتوح")}
           </span>
           <span className="block pt-0.5 text-[10px] text-codiq-text-muted">
-            {activeStore?.slug ?? activeStoreSlug ?? "سياق التاجر"}
+            {activeStore?.slug ?? activeStoreSlug ?? "حساب التاجر"}
           </span>
         </span>
         {loading ? (

@@ -147,7 +147,7 @@ export function PlatformMarketCouponsPanel() {
           <TextField
             value={draft.code}
             onChange={(event) => setDraft({ ...draft, code: event.target.value.toUpperCase() })}
-            placeholder="الرمز (WELCOME10)"
+            placeholder="الرمز، مثل: WELCOME10"
             dir="ltr"
             data-testid="coupon-new-code"
           />
@@ -226,7 +226,7 @@ export function PlatformMarketCouponsPanel() {
         <TextField
           value={draft.storeSlugs}
           onChange={(event) => setDraft({ ...draft, storeSlugs: event.target.value })}
-          placeholder="متاجر محدّدة (معرّفاتها، فارغ = كلّ المتاجر)"
+          placeholder="متاجر محدّدة (أرقامها، فارغ = كلّ المتاجر)"
           dir="ltr"
         />
         <Button

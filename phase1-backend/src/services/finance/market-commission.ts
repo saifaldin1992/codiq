@@ -36,7 +36,7 @@ export async function setMarketCommissionBps(raw: unknown, actor: PlatformActor)
     throw new HttpError(
       422,
       "VALIDATION_FAILED",
-      "عمولة السوق رقم صحيح بين 0 و3000 نقطة أساس (0٪ إلى 30٪)."
+      "عمولة السوق رقم صحيح بين 0 و3000 (كلّ 100 = 1٪، والأعلى 30٪)."
     );
   return prisma.$transaction(async (tx) => {
     const before = await marketCommissionBps(tx);

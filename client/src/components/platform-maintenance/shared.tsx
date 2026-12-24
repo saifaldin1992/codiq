@@ -55,7 +55,7 @@ export const label = "mb-1 block text-xs font-bold text-codiq-text-muted";
 export const SCOPE_LABELS = {
   platform: "المنصّة كلّها",
   service: "خدمة",
-  capability: "قدرة",
+  capability: "ميزة",
   merchant: "تاجر بكلّ متاجره",
   store: "متجر واحد",
 } as const;
@@ -90,9 +90,3 @@ export const severityTone = (severity: IncidentView["severity"]) =>
 
 /** Review batch 7, ت-١: a datetime-local wall clock is BAGHDAD's — the server prints it back so. */
 export const toIso = fromBaghdadInput;
-
-export const parseCodes = (value: string) =>
-  value
-    .split(/[,\s،]+/)
-    .map((code) => code.trim().toLowerCase())
-    .filter(Boolean);

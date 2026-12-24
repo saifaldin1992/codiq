@@ -393,7 +393,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
             </div>
             <div className={SUNKEN}>
               <p className="mb-1 text-xs font-bold text-codiq-text-secondary">
-                رابط otpauth (للتطبيقات التي تقبل لصق الرابط)
+                رابط التطبيق (للتطبيقات التي تقبل لصق الرابط)
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <code
@@ -418,9 +418,8 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
             {qr
               ? "وإن تعذّر المسح، أضف المفتاح يدوياً"
               : "أضف المفتاح إلى تطبيق مصادقة على هاتفك (Google Authenticator أو ما يماثله)"}{" "}
-            — واختر <strong>«الاستناد للوقت»</strong> لا «الاستناد للعدد»، فالخادم يحسب الرمز من
-            الساعة. ستّ خانات، تتجدّد كل ثلاثين ثانية. ولا شيء يُفعَّل قبل أن يثبت الرمز أن التطبيق
-            يعمل.
+            — واختر <strong>«الاستناد للوقت»</strong> لا «الاستناد للعدد»، فالرمز يُحسب من الساعة.
+            ستّ خانات، تتجدّد كل ثلاثين ثانية. ولا شيء يُفعَّل قبل أن يثبت الرمز أن التطبيق يعمل.
           </p>
           <form onSubmit={confirm} className="mt-5 space-y-5" noValidate>
             <div className="space-y-1.5">

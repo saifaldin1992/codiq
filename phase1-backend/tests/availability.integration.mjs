@@ -5,7 +5,8 @@
  * inside its target.
  *
  * WHAT IS ASSERTED:
- *   1. the catalogue is seeded: eight services, WhatsApp «coming soon» honestly
+ *   1. the catalogue is seeded: eight services, WhatsApp «coming soon» honestly, and every
+ *      name and line of it in the words the screens use (ق-487)
  *   2. an owner switch on a capability closes the gated route (423) for every
  *      merchant, and the merchant's view says the source is the platform
  *   3. a merchant-scope override closes it for ONE merchant only; a store-scope
@@ -24,6 +25,7 @@
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { jsonRequest } from "./helpers/json-request.mjs";
+import { plainWordProblems } from "./helpers/plain-words.mjs";
 
 const testId = `avail-${Date.now()}`;
 const suffix = String(Date.now()).slice(-8);
@@ -203,6 +205,15 @@ try {
       "team",
     ],
     "the eight services, in the owner's order"
+  );
+  const told = catalogue.payload.services.flatMap((service) => [
+    ...[service, ...service.capabilities].flatMap((entry) => [entry.name, entry.description]),
+    ...service.dependencies.map((dependency) => dependency.note ?? ""),
+  ]);
+  assert.deepEqual(
+    told.flatMap((text) => plainWordProblems(text, { screen: true })),
+    [],
+    "what the owner and the merchant read about each service"
   );
   const whatsapp = catalogue.payload.services
     .find((s) => s.code === "communication")

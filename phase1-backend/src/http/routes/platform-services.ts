@@ -82,12 +82,12 @@ async function resolveStoreBySlug(value: unknown): Promise<string | null> {
 }
 async function resolvePlanByCode(value: unknown): Promise<string | null> {
   if (value === undefined || value === null || value === "") return null;
-  if (typeof value !== "string") throw new HttpError(422, "INVALID_FLAG_RULE", "رمز الخطّة نصّ.");
+  if (typeof value !== "string") throw new HttpError(422, "INVALID_FLAG_RULE", "رمز الباقة نصّ.");
   const plan = await prisma.plan.findUnique({
     where: { code: value.trim() },
     select: { id: true },
   });
-  if (!plan) throw new HttpError(404, "PLAN_NOT_FOUND", "لا خطّة بهذا الرمز.");
+  if (!plan) throw new HttpError(404, "PLAN_NOT_FOUND", "لا باقة بهذا الرمز.");
   return plan.id;
 }
 

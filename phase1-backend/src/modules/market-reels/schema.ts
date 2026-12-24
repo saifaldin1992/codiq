@@ -21,7 +21,7 @@ export const reelQueueQuerySchema = z.object({
 export const reelFeedQuerySchema = z.object({
   store: z.string().trim().max(120).optional(),
   /** One product's reels — its page shows them. */
-  product: z.string().uuid("معرّف المنتج غير صالح.").optional(),
+  product: z.string().uuid("رقم المنتج غير صحيح.").optional(),
   /** «views»: «الأكثر رواجاً الآن», a top list without a cursor. Default: newest first. */
   sort: z.enum(["new", "views"]).optional(),
   /** S-7: the products filters' «عروض» and rating floors, the same values and meaning. */

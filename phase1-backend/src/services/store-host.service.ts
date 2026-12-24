@@ -72,7 +72,7 @@ export async function storeForHost(rawHost: unknown) {
           select: { slug: true, name: true, customDomain: true },
         })
       : null;
-  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "لا يوجد متجر مرتبط بهذا النطاق.");
+  if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "لا يوجد متجر مرتبط بهذا الدومين.");
   const { slug, name, customDomain } = store;
   const matchedBy = customDomain === nameIn(rawHost) ? "custom_domain" : "default_subdomain";
   return { slug, name, matchedBy } as const;

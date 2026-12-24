@@ -129,7 +129,7 @@ function decodeUtf8Strict(buffer: Buffer): string {
     throw new HttpError(
       422,
       "CSV_INVALID_ENCODING",
-      "الملف ليس بترميز UTF-8 صالح. احفظ الملف بترميز UTF-8 (مع أو دون BOM) ثم أعِد المحاولة."
+      "حروف الملف غير مقروءة. احفظه من Excel بصيغة «CSV UTF-8» ثم أعِد المحاولة."
     );
   }
 }
@@ -249,7 +249,7 @@ export async function validateProductsCsv(
         row,
         "variant_sku",
         "MISSING_VALUE",
-        "variant_sku مطلوب لكل متغير إضافي (حتى 80 حرفاً)."
+        "variant_sku مطلوب لكل خيار إضافي (حتى 80 حرفاً)."
       );
       return;
     }
@@ -261,7 +261,7 @@ export async function validateProductsCsv(
         row,
         "variant_name",
         "MISSING_VALUE",
-        "variant_name مطلوب لكل متغير إضافي (حتى 240 حرفاً)."
+        "variant_name مطلوب لكل خيار إضافي (حتى 240 حرفاً)."
       );
       return;
     }
@@ -329,7 +329,7 @@ export async function validateProductsCsv(
           row,
           "options_json",
           "INVALID_OPTIONS",
-          "options_json يجب أن يكون كائن JSON صالحاً (حتى 2000 حرف)."
+          "عمود options_json يُكتب هكذا: {\"اللون\":\"أحمر\"} (حتى 2000 حرف)."
         );
         return;
       }
@@ -396,7 +396,7 @@ export async function validateProductsCsv(
         first.row,
         "product_sku",
         "DUPLICATE_SKU_IN_FILE",
-        `SKU «${group.productSku}» مكرر داخل الملف (ظهر أول مرة في الصف ${priorClaim}).`
+        `الرمز «${group.productSku}» مكرر داخل الملف (ظهر أول مرة في السطر ${priorClaim}).`
       );
     else claimed.set(group.productSku, first.row);
     for (const record of group.rows) {
@@ -408,7 +408,7 @@ export async function validateProductsCsv(
           record.row,
           "variant_sku",
           "DUPLICATE_SKU_IN_FILE",
-          `SKU «${record.variantSku}» مكرر داخل الملف (ظهر أول مرة في الصف ${variantClaim}).`
+          `الرمز «${record.variantSku}» مكرر داخل الملف (ظهر أول مرة في السطر ${variantClaim}).`
         );
       else claimed.set(record.variantSku, record.row);
     }
@@ -440,7 +440,7 @@ export async function validateProductsCsv(
         first.row,
         "product_sku",
         "SKU_EXISTS",
-        `SKU «${group.productSku}» موجود بالفعل في المتجر — الاستيراد إنشاء فقط (v1) ولا يُحدّث الموجود.`
+        `الرمز «${group.productSku}» موجود في المتجر — الاستيراد يضيف الجديد ولا يغيّر الموجود.`
       );
     for (const record of group.rows) {
       if (record.variantSku !== group.productSku && taken.has(record.variantSku))
@@ -449,7 +449,7 @@ export async function validateProductsCsv(
           record.row,
           "variant_sku",
           "SKU_EXISTS",
-          `SKU «${record.variantSku}» موجود بالفعل في المتجر — الاستيراد إنشاء فقط (v1).`
+          `الرمز «${record.variantSku}» موجود في المتجر — الاستيراد يضيف الجديد ولا يغيّر الموجود.`
         );
     }
   }

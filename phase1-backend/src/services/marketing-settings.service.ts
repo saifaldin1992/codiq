@@ -29,26 +29,26 @@ const PIXEL_FIELDS = [
   {
     key: "metaPixelId",
     pattern: META_PIXEL_ID_PATTERN,
-    label: "Meta Pixel",
+    label: "رقم بكسل Meta",
     hint: "أرقام فقط (5–20 خانة)",
   },
   {
     key: "tiktokPixelId",
     pattern: TIKTOK_PIXEL_ID_PATTERN,
-    label: "TikTok Pixel",
-    hint: "أحرف لاتينية كبيرة وأرقام (10–30 خانة)",
+    label: "رقم بكسل TikTok",
+    hint: "أحرف إنجليزية كبيرة وأرقام (10–30 خانة)",
   },
   {
     key: "ga4MeasurementId",
     pattern: GA4_MEASUREMENT_ID_PATTERN,
-    label: "GA4 Measurement ID",
-    hint: "بصيغة G-XXXXXXX (أحرف كبيرة وأرقام)",
+    label: "رقم القياس في Google Analytics",
+    hint: "يبدأ بحرف G وبعده شرطة، ثم أحرف كبيرة وأرقام",
   },
   {
     key: "snapPixelId",
     pattern: SNAP_PIXEL_ID_PATTERN,
-    label: "Snap Pixel",
-    hint: "بصيغة UUID: ثماني خانات ثم أربع ثم أربع ثم أربع ثم اثنتا عشرة",
+    label: "رقم بكسل Snapchat",
+    hint: "انسخه كما يظهر: ثماني خانات ثم أربع ثم أربع ثم أربع ثم اثنتا عشرة",
   },
 ] as const;
 type PixelFieldKey = (typeof PIXEL_FIELDS)[number]["key"];
@@ -105,14 +105,14 @@ export async function updateMarketingSettings(
       throw new HttpError(
         422,
         "INVALID_PIXEL_FORMAT",
-        `صيغة معرّف ${field.label} غير صالحة — ${field.hint}. لا يُقبل أي محتوى آخر.`
+        `${field.label} غير صحيح — ${field.hint}.`
       );
     }
     data[field.key] = candidate;
   }
   if (body.isEnabled !== undefined) {
     if (typeof body.isEnabled !== "boolean")
-      throw new HttpError(422, "INVALID_INPUT", "isEnabled يجب أن يكون قيمة منطقية.");
+      throw new HttpError(422, "INVALID_INPUT", "isEnabled يجب أن يكون true أو false.");
     data.isEnabled = body.isEnabled;
   }
   const saved = await prisma.storeMarketingSettings.upsert({

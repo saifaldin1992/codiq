@@ -120,7 +120,7 @@ export function SignupForm({
         <BadgeCheck className="mx-auto h-10 w-10 text-codiq-success" />
         <p className="mt-3 text-lg font-bold text-codiq-success-hover">تم إنشاء متجرك بنجاح!</p>
         <p className="mt-2 text-sm text-codiq-success-hover">
-          معرّف متجرك:{" "}
+          رابط متجرك:{" "}
           <span className="font-bold" dir="ltr">
             {result.storeSlug}
           </span>
@@ -130,7 +130,7 @@ export function SignupForm({
             data-testid="signup-upgrade-requested"
             className="mx-auto mt-3 max-w-sm rounded-xl bg-codiq-surface/70 px-4 py-2.5 text-xs font-semibold leading-6 text-codiq-success-hover"
           >
-            أُرسل طلب ترقيتك إلى خطة «{selectedPlan?.name}» وسيراجعه فريق المنصة — تبدأ على الخطة
+            أُرسل طلب ترقيتك إلى باقة «{selectedPlan?.name}» وسيراجعه فريق المنصة — تبدأ على الباقة
             المجانية حتى الموافقة.
           </p>
         ) : null}
@@ -139,7 +139,7 @@ export function SignupForm({
             data-testid="signup-upgrade-failed"
             className="mx-auto mt-3 max-w-sm rounded-xl bg-codiq-warning-soft px-4 py-2.5 text-xs font-semibold leading-6 text-codiq-warning"
           >
-            تعذّر إرسال طلب الترقية تلقائياً — يمكنك طلب خطة «{selectedPlan?.name}» من لوحة التاجر
+            تعذّر إرسال طلب الترقية تلقائياً — يمكنك طلب باقة «{selectedPlan?.name}» من لوحة التاجر
             بعد الدخول.
           </p>
         ) : null}
@@ -158,7 +158,7 @@ export function SignupForm({
         <Clock4 className="mx-auto h-10 w-10 text-codiq-warning" />
         <p className="mt-3 text-lg font-bold text-codiq-warning">استلمنا طلبك!</p>
         <p className="mt-2 text-sm leading-6 text-codiq-warning">
-          طلب تسجيلك قيد مراجعة إدارة المنصة. ستتمكن من الدخول فور الموافقة، ومعرّف متجرك المحجوز:{" "}
+          طلب تسجيلك قيد مراجعة إدارة المنصة. ستتمكن من الدخول فور الموافقة، ورابط متجرك المحجوز:{" "}
           <span className="font-bold" dir="ltr">
             {result.storeSlug}
           </span>
@@ -267,7 +267,7 @@ export function SignupForm({
             <LoaderCircle className="h-4 w-4 animate-spin" />
           ) : (
             <>
-              أنشئ متجرك الآن — خطة «{defaultPlan?.name ?? "المجانية"}»{" "}
+              أنشئ متجرك الآن — باقة «{defaultPlan?.name ?? "المجانية"}»{" "}
               <ArrowLeft className="mr-2 h-4 w-4" />
             </>
           )}

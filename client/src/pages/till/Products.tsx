@@ -13,7 +13,7 @@ export function Products({ till }: { till: TillView }) {
     <section className="min-w-0 flex-1">
       <ScanBox till={till} />
 
-      {products === null && !catalogError && <LoadingSkeleton label="جارٍ تحميل الكتالوج…" boxed />}
+      {products === null && !catalogError && <LoadingSkeleton label="جارٍ تحميل المنتجات…" boxed />}
       <CatalogFailed till={till} />
       <NothingFound till={till} />
 
@@ -48,7 +48,7 @@ function ScanBox({ till: { scanRef, search, setSearch, scanned } }: { till: Till
           event.preventDefault();
           scanned();
         }}
-        placeholder="امسح الباركود أو ابحث بالاسم أو SKU…"
+        placeholder="امسح الباركود أو ابحث بالاسم أو رمز المنتج…"
         className="h-14 rounded-2xl border-codiq-field-line bg-codiq-surface ps-12 text-lg font-semibold shadow-[0_16px_44px_color-mix(in_srgb,var(--codiq-shade)_5.5%,transparent)]"
         autoComplete="off"
       />

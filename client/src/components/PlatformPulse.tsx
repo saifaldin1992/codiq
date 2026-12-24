@@ -279,8 +279,7 @@ export function PlatformPulse() {
 
       <p className="flex items-start gap-1.5 text-[11px] leading-5 text-codiq-text-muted">
         <Info className="mt-0.5 h-3 w-3 shrink-0" />
-        التعريفات أعلاه تأتي من الخادم نفسه، لا من هذه الشاشة — فلا يمكن أن يختلف ما يُحسب عمّا
-        يُقرأ.
+        الأرقام محسوبة بهذه التعريفات نفسها.
       </p>
     </div>
   );

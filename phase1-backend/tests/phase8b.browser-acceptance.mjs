@@ -49,7 +49,7 @@ async function browserLogin(page, kind, { email, password, storeSlug }) {
   await page.goto(`${base}/${kind === "merchant" ? "merchant" : "platform"}/login`);
   // P27-21: the merchant door no longer asks for a store, and its identity field
   // accepts a phone too — so the two kinds no longer share a label. (The owner's
-  // ORDER FILTER further down still says «معرّف المتجر» and is a different
+  // ORDER FILTER further down still says «رابط المتجر» and is a different
   // control entirely; it is deliberately untouched.)
   await page
     .getByLabel(kind === "merchant" ? "البريد الإلكتروني أو رقم الهاتف" : "البريد الإلكتروني")
@@ -416,7 +416,7 @@ try {
   // ج-8: the invoice customizer redraws its preview as the merchant types, and keeps the choice.
   await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/settings/invoice`);
   const preview = merchantPage.getByTestId("invoice");
-  await merchantPage.getByLabel("سطر تحت الترويسة").fill("شكراً لتسوّقك معنا");
+  await merchantPage.getByLabel("سطر تحت اسم المتجر").fill("شكراً لتسوّقك معنا");
   await preview.getByText("شكراً لتسوّقك معنا").waitFor();
   await merchantPage.getByTestId("invoice-showQr").check();
   await preview.getByTestId("invoice-qr").waitFor();
@@ -458,7 +458,7 @@ try {
     .waitFor();
   assert.equal(await merchantPage.getByTestId("customer-birthday").count(), 1, "only his row");
   await merchantPage.getByRole("button", { name: "إدارة المجموعات" }).click();
-  await merchantPage.getByLabel("اسم مجموعة جديدة (مثل: كبار العملاء)").fill("VIP");
+  await merchantPage.getByLabel("اسم مجموعة جديدة (مثل: كبار الزبائن)").fill("VIP");
   await merchantPage.getByRole("button", { name: "إضافة", exact: true }).click();
   const vipChip = merchantPage.getByTestId("customer-group-chip");
   await vipChip.filter({ hasText: "VIP · 0" }).waitFor();
@@ -493,9 +493,9 @@ try {
     .filter({ has: merchantPage.getByTestId("customer-activity") })
     .getByTestId("customer-activity");
   assert.equal(await outsiderBadge.getAttribute("data-activity"), "prospect");
-  const segments = merchantPage.getByRole("group", { name: "شرائح العملاء" });
+  const segments = merchantPage.getByRole("group", { name: "شرائح الزبائن" });
   await segments.getByRole("button", { name: "معرّضون للفقد" }).click();
-  await merchantPage.getByText("لا يوجد عملاء ضمن هذه الشريحة.").waitFor();
+  await merchantPage.getByText("لا يوجد زبائن ضمن هذه الشريحة.").waitFor();
   await merchantPage.getByTestId("customers-empty").getByTestId("empty-state-action").click();
   await merchantPage.getByText("عميل خارج المجموعة").waitFor();
   await segments.getByRole("button", { name: "المحتملون" }).click();
@@ -504,7 +504,7 @@ try {
   await merchantPage.getByTestId("list-view").click();
   await merchantPage.getByTestId("list-col-contact").uncheck();
   await merchantPage.getByTestId("customer-row-contact").first().waitFor({ state: "detached" });
-  await merchantPage.getByLabel("البحث في العملاء").fill("خارج");
+  await merchantPage.getByLabel("البحث في الزبائن").fill("خارج");
   await merchantPage.getByRole("button", { name: "بحث", exact: true }).click();
   await merchantPage.getByTestId("applied-filters").filter({ hasText: "2 فلتر مطبَّق" }).click();
   await merchantPage.getByText(customerA.fullName).waitFor();
@@ -552,7 +552,7 @@ try {
   await merchantPage.goto(`${base}/merchant/stores/${storeB.slug}/dashboard/orders`);
   await merchantPage.getByText("ليست لديك صلاحية الوصول إلى هذه الطلبات.").waitFor();
   await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard/orders/${orderB.id}`);
-  await merchantPage.getByText("الطلب المطلوب غير موجود ضمن نطاق المتجر الحالي.").waitFor();
+  await merchantPage.getByText("لم نجد هذا الطلب.").waitFor();
   // ق-171: the owner shell no longer draws for another identity. A merchant
   // who types its URL is sent to the owner login BEFORE any screen mounts —
   // the in-page refusal this used to wait for can no longer be reached.
@@ -642,7 +642,7 @@ try {
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد المعالجة»" }).click();
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد التجهيز»" }).waitFor();
   await stalePage.getByRole("button", { name: "نقل إلى «قيد المعالجة»" }).click();
-  await stalePage.getByText("تم تحديث الطلب في جلسة أو نافذة أخرى.").waitFor();
+  await stalePage.getByText("تغيّر الطلب من جهاز أو نافذة أخرى.").waitFor();
   await stalePage.close();
   const stockAfter = await prisma.product.findUniqueOrThrow({
     where: { id: productA.id },
@@ -673,6 +673,25 @@ try {
     /مشتركة[\s\S]*متجر/,
     "the shared environment, with its store count"
   );
+  // ق-487: a feature is chosen by its name, and no code of it reaches the owner's screens
+  await ownerPage.goto(`${base}/platform/dashboard/services`);
+  await ownerPage.getByTestId("services-tab").waitFor();
+  const servicesText = await ownerPage.getByTestId("services-tab").innerText();
+  assert.doesNotMatch(servicesText, /[a-z]+[._][a-z_]+/, "names alone, no codes");
+  await ownerPage.getByTestId("tab-overrides").click();
+  await ownerPage.getByTestId("override-scope").selectOption("platform");
+  await ownerPage.getByTestId("override-subject").selectOption({ label: "بيان الشحنات" });
+  await ownerPage.getByTestId("override-state").selectOption("AVAILABLE");
+  await ownerPage.getByTestId("override-reason").fill("تجربة الاختيار بالاسم");
+  await ownerPage.getByTestId("override-submit").click();
+  const override = ownerPage.getByTestId("override-row").filter({ hasText: "بيان الشحنات" });
+  await override.waitFor();
+  assert.doesNotMatch(await override.innerText(), /delivery/, "the feature by its name");
+  await override.getByTestId("override-revoke").click();
+  await override.waitFor({ state: "detached" });
+  await ownerPage.goto(`${base}/platform/dashboard/maintenance`);
+  await ownerPage.getByTestId("window-affects").selectOption({ label: "الكاشير: كلها" });
+  await ownerPage.getByRole("button", { name: "إزالة الكاشير" }).click();
   // platform review: the shell's session probe read only the status and left its body
   // unread, holding a connection open — no owner page ever went quiet
   await ownerPage.goto(`${base}/platform/dashboard/orders`, {
@@ -695,14 +714,14 @@ try {
   }
   await ownerPage.goto(`${base}/platform/dashboard/orders`);
   await ownerPage.getByTestId("orders-filters").click();
-  await ownerPage.getByLabel("معرّف المتجر").fill(storeB.slug);
+  await ownerPage.getByLabel("رابط المتجر").fill(storeB.slug);
   await ownerPage.getByRole("button", { name: "اعرض النتائج" }).click();
   await ownerPage.getByText("UI-B-FOREIGN").waitFor();
   assert.equal(await ownerPage.getByText("UI-A-NEW").count(), 0);
   await ownerPage.getByTestId("orders-filters").click();
   await ownerPage.getByRole("button", { name: "مسح", exact: true }).click();
   await ownerPage.getByText("UI-A-PAGE-26").waitFor();
-  await ownerPage.getByLabel("معرّف التاجر").fill(merchantA.merchant.id);
+  await ownerPage.getByLabel("رقم التاجر").fill(merchantA.merchant.id);
   const merchantFilterResponse = ownerPage.waitForResponse(
     (response) =>
       response.url().includes("/api/platform/orders?") &&
@@ -732,7 +751,7 @@ try {
   await ownerPage.goto(`${base}/platform/dashboard/orders/${newOrder.id}/history`);
   await ownerPage.getByText("سجل الحالة").waitFor();
   await ownerPage.goto(`${base}/platform/dashboard/orders/00000000-0000-0000-0000-000000000000`);
-  await ownerPage.getByText("الطلب المطلوب غير موجود").waitFor();
+  await ownerPage.getByText("لم نجد هذا الطلب.").waitFor();
 
   // U-01 to U-04: mobile navigation, keyboard focus, empty/error presentation, and active order navigation.
   await merchantPage.setViewportSize({ width: 390, height: 844 });
@@ -755,12 +774,11 @@ try {
   await ownerPage.getByLabel("فتح القائمة").click();
   await ownerPage.getByLabel("التنقل الرئيسي").last().waitFor();
   // platform review: the finance screens' date range fitted a desktop only, 54px past a phone
-  // and the settings page's webhook address, one unbroken word 22px wider than a phone
   for (const [screen, ready] of [
     ["settlements", 'input[type="date"]'],
     ["financial-reports", 'input[type="date"]'],
     ["commissions", 'input[type="date"]'],
-    ["platform-settings", "code"],
+    ["platform-settings", "[data-testid=email-complaints]"],
   ]) {
     await ownerPage.goto(`${base}/platform/dashboard/${screen}`);
     await ownerPage.locator(ready).first().waitFor();

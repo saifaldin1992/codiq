@@ -62,7 +62,7 @@ export function webhookUrlProblem(raw: string, environment = process.env): strin
   if (url.protocol !== "https:") return "العنوان يجب أن يبدأ بـ https://";
   if (url.username || url.password) return "لا تضع اسم مستخدم أو كلمة مرور داخل العنوان.";
   if (url.host === webhookTestHost(environment)) return null;
-  if (isIP(url.hostname.replace(/^\[|\]$/g, "")) !== 0) return "استعمل اسم نطاق لا رقم IP.";
+  if (isIP(url.hostname.replace(/^\[|\]$/g, "")) !== 0) return "استعمل اسم دومين لا رقم IP.";
   if (!url.hostname.includes(".") || /\.(local|internal|localhost)$/i.test(url.hostname))
     return "هذا العنوان داخليّ ولا يُرسَل إليه.";
   return null;

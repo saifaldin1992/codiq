@@ -90,7 +90,7 @@ export const posProductSearchQuerySchema = z.object({
 export const catalogProductSearchQuerySchema = z.object({
   q: optionalSearchNeedleSchema,
   /** ك-9: the product picker narrows to one category. */
-  categoryId: z.string().uuid("معرّف التصنيف غير صالح.").optional(),
+  categoryId: z.string().uuid("رقم التصنيف غير صحيح.").optional(),
   /** ل-10: live in the shop, a draft never published, or hidden after publishing. */
   status: z.enum(PRODUCT_LIST_STATUSES).optional(),
 });

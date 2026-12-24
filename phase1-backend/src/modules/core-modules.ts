@@ -68,7 +68,7 @@ export const CORE_MODULES = [
   defineModule({
     id: "pos",
     domain: "pos",
-    title: "نقطة البيع (الكاشير) وأجهزتها",
+    title: "الكاشير وأجهزته",
     register: registerPosRoutes,
   }),
   defineModule({
@@ -80,7 +80,7 @@ export const CORE_MODULES = [
   defineModule({
     id: "storefront",
     domain: "storefront",
-    title: "واجهة المتجر: الكتالوج والسلّة والشراء وحساب الزبون",
+    title: "واجهة المتجر: المنتجات والسلّة والشراء وحساب الزبون",
     register: registerStorefrontRoutes,
   }),
   defineModule({
@@ -92,13 +92,13 @@ export const CORE_MODULES = [
   defineModule({
     id: "platform",
     domain: "platform",
-    title: "لوحة المالك: التجّار والخطط والمال",
+    title: "لوحة المالك: التجّار والباقات والمال",
     register: registerPlatformRoutes,
   }),
   defineModule({
     id: "public",
     domain: "platform",
-    title: "صفحات المنصّة العامّة (الخطط، التواصل، التسجيل)",
+    title: "صفحات المنصّة العامّة (الباقات، التواصل، التسجيل)",
     register: registerPublicRoutes,
   }),
   defineModule({
@@ -152,7 +152,7 @@ export const CORE_MODULES = [
   defineModule({
     id: "reviews-wishlist",
     domain: "storefront",
-    title: "التقييمات والمفضّلة والولاء",
+    title: "التقييمات والمفضلة والولاء",
     register: registerReviewAndWishlistRoutes,
   }),
   defineModule({
@@ -176,13 +176,13 @@ export const CORE_MODULES = [
   defineModule({
     id: "openapi",
     domain: "operations",
-    title: "وثيقة الواجهة البرمجيّة",
+    title: "وثيقة الربط للمبرمجين",
     register: registerOpenApiRoutes,
   }),
   defineModule({
     id: "platform-services",
     domain: "platform",
-    title: "الخدمات والإتاحة وأعلام الميزات والصيانة",
+    title: "الخدمات والميزات والإطلاق على دفعات والصيانة",
     register: registerPlatformServicesRoutes,
   }),
   defineModule({

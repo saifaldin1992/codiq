@@ -17,12 +17,12 @@ import { Chip } from "@/components/ui/chip";
 type Tab = "services" | "overrides" | "flags" | "config" | "maintenance" | "incidents";
 type Notify = (message: string, failed?: boolean) => void;
 const LABELS: Record<Tab, string> = {
-  services: "الخدمات والقدرات",
+  services: "الخدمات والميزات",
   overrides: "التجاوزات",
-  flags: "أعلام الطرح",
+  flags: "الإطلاق على دفعات",
   maintenance: "الصيانة",
   incidents: "الحوادث",
-  config: "التهيئة",
+  config: "الحدود",
 };
 const PARTS: Record<Tab, ComponentType<{ notify: Notify }>> = {
   services: ServicesTab,
@@ -76,8 +76,8 @@ function AvailabilityIntro() {
         الخدمات والإتاحة
       </h2>
       <p className="mt-1 max-w-2xl text-sm leading-6 text-codiq-text-muted">
-        ما تقدّمه المنصّة، وهل هو متاح الآن ولمن — من هنا كإعدادات لا كود. الأعلى يغلب: قيدُ
-        المنصّة فوق التاجر فوق المتجر فوق الحالة الافتراضيّة فوق علم الطرح.
+        ما تقدّمه المنصّة، وهل هو متاح الآن ولمن. الأعلى يغلب: قرار المنصّة، ثمّ التاجر، ثمّ المتجر،
+        ثمّ الحالة المعتادة، ثمّ الإطلاق على دفعات.
       </p>
     </div>
   );

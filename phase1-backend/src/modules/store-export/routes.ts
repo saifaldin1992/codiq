@@ -92,8 +92,7 @@ export function registerStoreExportRoutes(app: Express) {
       const store = await requireOwner(request);
       await assertCapabilityAvailable("data.csv", store);
       const copy = request.file;
-      if (!copy?.size)
-        throw new HttpError(422, "RESTORE_FILE_REQUIRED", "أرفق ملف النسخة (ZIP) في الحقل «file».");
+      if (!copy?.size) throw new HttpError(422, "RESTORE_FILE_REQUIRED", "أرفق ملف النسخة (ZIP).");
       const dryRun = request.query.dryRun === "true";
       const result = await copyTurn(() =>
         restoreStoreCopy(store, copy.path, { dryRun, restoreBundles })

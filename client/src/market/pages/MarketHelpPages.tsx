@@ -1,5 +1,5 @@
 /**
- * Marketplace M7a — «المفضّلة»، «الإشعارات»، «المساعدة»، «تواصل معنا» و«قيّم التطبيق».
+ * Marketplace M7a — «المفضلة»، «الإشعارات»، «المساعدة»، «تواصل معنا» و«قيّم التطبيق».
  */
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -70,7 +70,7 @@ export function MarketFavouritesPage() {
   const list = tab === "products" ? productsList : storesList;
   return (
     <div className="space-y-4" data-testid="market-favourites">
-      <h1 className="text-xl font-black text-codiq-text">المفضّلة</h1>
+      <h1 className="text-xl font-black text-codiq-text">المفضلة</h1>
       <div className="flex gap-2">
         <Chip
           on={tab === "products"}
@@ -92,7 +92,7 @@ export function MarketFavouritesPage() {
         tab === "products" ? (
           <MarketEmptyState
             icon={Heart}
-            title="لا منتجات في المفضّلة"
+            title="لا منتجات في المفضلة"
             body="اضغط على القلب في أيّ منتج ليُحفظ هنا."
             action={
               <MarketButtonLink href="/">تسوّق الآن</MarketButtonLink>

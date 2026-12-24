@@ -92,14 +92,14 @@ export default function CustomerAuthPage() {
         className="inline-flex items-center gap-2 text-sm font-bold text-codiq-text-secondary hover:text-codiq-accent"
       >
         <ArrowRight className="h-4 w-4" />
-        العودة للكتالوج
+        العودة إلى المنتجات
       </Link>
       <div className="mt-5 overflow-hidden rounded-[30px] border border-codiq-border bg-codiq-surface shadow-[0_18px_48px_color-mix(in_srgb,var(--codiq-shade)_8%,transparent)]">
         <div className="bg-codiq-accent-soft px-6 py-7 sm:px-9">
           <div className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent text-codiq-on-fill">
             <UserRound className="h-5 w-5" />
           </div>
-          <p className="mt-5 text-sm font-bold text-codiq-accent">حساب العميل</p>
+          <p className="mt-5 text-sm font-bold text-codiq-accent">حساب الزبون</p>
           <h1 className="mt-1 text-3xl font-black text-codiq-accent-strong">
             {registerMode ? "أنشئ حسابك" : "مرحبًا بعودتك"}
           </h1>
@@ -224,7 +224,7 @@ export default function CustomerAuthPage() {
                 data-testid="customer-forgot-password"
                 className="font-bold text-codiq-accent hover:underline"
               >
-                هل نسيت كلمة السر؟
+                هل نسيت كلمة المرور؟
               </Link>
             </p>
           )}

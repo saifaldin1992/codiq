@@ -60,19 +60,19 @@ const planLimitsSchema = z.partialRecord(z.enum(PLAN_TERM_CODES), planLimitValue
 });
 
 const planNameSchema = z
-  .string("اسم الخطة غير صالح.")
+  .string("اسم الباقة غير صالح.")
   .trim()
-  .min(2, "اسم الخطة غير صالح.")
-  .max(120, "اسم الخطة غير صالح.");
+  .min(2, "اسم الباقة غير صالح.")
+  .max(120, "اسم الباقة غير صالح.");
 const planPriceSchema = z
-  .number("سعر الخطة يجب أن يكون عدداً صحيحاً غير سالب.")
-  .int("سعر الخطة يجب أن يكون عدداً صحيحاً غير سالب.")
-  .min(0, "سعر الخطة يجب أن يكون عدداً صحيحاً غير سالب.");
+  .number("سعر الباقة يجب أن يكون عدداً صحيحاً غير سالب.")
+  .int("سعر الباقة يجب أن يكون عدداً صحيحاً غير سالب.")
+  .min(0, "سعر الباقة يجب أن يكون عدداً صحيحاً غير سالب.");
 const planCommissionSchema = z
-  .number("عمولة الخطة يجب أن تكون بين 0 و10000 نقطة أساس.")
-  .int("عمولة الخطة يجب أن تكون بين 0 و10000 نقطة أساس.")
-  .min(0, "عمولة الخطة يجب أن تكون بين 0 و10000 نقطة أساس.")
-  .max(10_000, "عمولة الخطة يجب أن تكون بين 0 و10000 نقطة أساس.");
+  .number("عمولة الباقة يجب أن تكون بين 0 و10000 (كلّ 100 = 1%).")
+  .int("عمولة الباقة يجب أن تكون بين 0 و10000 (كلّ 100 = 1%).")
+  .min(0, "عمولة الباقة يجب أن تكون بين 0 و10000 (كلّ 100 = 1%).")
+  .max(10_000, "عمولة الباقة يجب أن تكون بين 0 و10000 (كلّ 100 = 1%).");
 
 /**
  * Creating a merchant by hand (the third creation path, and the easiest to
@@ -97,8 +97,8 @@ export const updatePlanSchema = z.object({
   name: planNameSchema.optional(),
   monthlyPriceIqd: planPriceSchema.optional(),
   commissionBps: planCommissionSchema.optional(),
-  isActive: z.boolean("isActive يجب أن يكون قيمة منطقية.").optional(),
-  isRecommended: z.boolean("isRecommended يجب أن يكون قيمة منطقية.").optional(),
+  isActive: z.boolean("isActive يجب أن يكون true أو false.").optional(),
+  isRecommended: z.boolean("isRecommended يجب أن يكون true أو false.").optional(),
   limits: planLimitsSchema.optional(),
   annualMonthsFree: z.number().int().optional(),
 });
@@ -106,18 +106,18 @@ export const updatePlanSchema = z.object({
 /** Creating a plan — OWNER-ONLY at the route, for the reason stated there. */
 export const createPlanSchema = z.object({
   code: z
-    .string("رمز الخطة يجب أن يكون بأحرف إنجليزية صغيرة وأرقام وشرطات فقط (حتى 40 حرفاً).")
+    .string("رمز الباقة يجب أن يكون بأحرف إنجليزية صغيرة وأرقام وشرطات فقط (حتى 40 حرفاً).")
     .regex(
       PLAN_CODE_PATTERN,
-      "رمز الخطة يجب أن يكون بأحرف إنجليزية صغيرة وأرقام وشرطات فقط (حتى 40 حرفاً)."
+      "رمز الباقة يجب أن يكون بأحرف إنجليزية صغيرة وأرقام وشرطات فقط (حتى 40 حرفاً)."
     ),
   name: planNameSchema,
   monthlyPriceIqd: planPriceSchema.optional(),
   commissionBps: planCommissionSchema.optional(),
   sortOrder: z
-    .number("ترتيب الخطة يجب أن يكون عدداً صحيحاً غير سالب.")
-    .int("ترتيب الخطة يجب أن يكون عدداً صحيحاً غير سالب.")
-    .min(0, "ترتيب الخطة يجب أن يكون عدداً صحيحاً غير سالب.")
+    .number("ترتيب الباقة يجب أن يكون عدداً صحيحاً غير سالب.")
+    .int("ترتيب الباقة يجب أن يكون عدداً صحيحاً غير سالب.")
+    .min(0, "ترتيب الباقة يجب أن يكون عدداً صحيحاً غير سالب.")
     .optional(),
   limits: planLimitsSchema.optional(),
 });

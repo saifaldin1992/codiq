@@ -9,8 +9,15 @@ import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useState, useCallback, useEffect } from "react";
 import { CalendarClock, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { type WindowView, api, label, parseCodes, toIso } from "./shared";
+import { type WindowView, api, label, toIso } from "./shared";
 import { PHASE_LABELS, SCOPE_LABELS, phaseTone } from "./shared";
+import {
+  SubjectList,
+  SubjectSelect,
+  subjectNames,
+  useServices,
+} from "@/components/platform-services/subject-picker";
+import { t } from "@/i18n";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -20,6 +27,7 @@ export function MaintenanceTab({
 }: {
   notify: (message: string, failed?: boolean) => void;
 }) {
+  const services = useServices();
   const [windows, setWindows] = useState<WindowView[] | null>(null);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [live, setLive] = useState(true);
@@ -34,7 +42,7 @@ export function MaintenanceTab({
     endsAt: "",
     messageAr: "",
     messageEn: "",
-    affects: "",
+    affects: [] as string[],
   });
 
   const load = useCallback(
@@ -70,13 +78,13 @@ export function MaintenanceTab({
       if (form.scope === "merchant") body.merchantEmail = form.merchantEmail;
       if (form.scope === "store") body.storeSlug = form.storeSlug;
       if (form.scope === "platform" || form.scope === "merchant" || form.scope === "store")
-        body.affects = parseCodes(form.affects);
+        body.affects = form.affects;
       await api("/api/platform/maintenance-windows", {
         method: "POST",
         body: JSON.stringify(body),
       });
       notify("سُجّلت نافذة الصيانة — من يمسّه الأمر يصله إشعار.");
-      setForm((current) => ({ ...current, messageAr: "", messageEn: "", affects: "" }));
+      setForm((current) => ({ ...current, messageAr: "", messageEn: "", affects: [] }));
       await load();
     } catch (error) {
       notify(error instanceof Error ? error.message : "تعذر تسجيل النافذة.", true);
@@ -117,7 +125,7 @@ export function MaintenanceTab({
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <label className="block">
-            <span className={label}>النطاق</span>
+            <span className={label}>على من</span>
             <SelectField
               value={form.scope}
               onChange={(e) => setForm({ ...form, scope: e.target.value })}
@@ -131,28 +139,26 @@ export function MaintenanceTab({
             </SelectField>
           </label>
           {form.scope === "service" ? (
-            <label className="block">
-              <span className={label}>رمز الخدمة</span>
-              <TextField
-                value={form.serviceCode}
-                onChange={(e) => setForm({ ...form, serviceCode: e.target.value })}
-                placeholder="delivery"
-                dir="ltr"
-                data-testid="window-service"
-              />
-            </label>
+            <SubjectSelect
+              services={services}
+              kind="service"
+              label={t("subjects.service")}
+              labelClass={label}
+              value={form.serviceCode}
+              onChange={(serviceCode) => setForm({ ...form, serviceCode })}
+              testId="window-service"
+            />
           ) : null}
           {form.scope === "capability" ? (
-            <label className="block">
-              <span className={label}>رمز القدرة</span>
-              <TextField
-                value={form.capabilityCode}
-                onChange={(e) => setForm({ ...form, capabilityCode: e.target.value })}
-                placeholder="delivery.manifest"
-                dir="ltr"
-                data-testid="window-capability"
-              />
-            </label>
+            <SubjectSelect
+              services={services}
+              kind="capability"
+              label={t("subjects.feature")}
+              labelClass={label}
+              value={form.capabilityCode}
+              onChange={(capabilityCode) => setForm({ ...form, capabilityCode })}
+              testId="window-capability"
+            />
           ) : null}
           <TargetField
             form={form}
@@ -184,7 +190,7 @@ export function MaintenanceTab({
               value={form.messageAr}
               onChange={(e) => setForm({ ...form, messageAr: e.target.value })}
               maxLength={500}
-              placeholder="مثال: نرقّي خوادم التوصيل — بيان الشحنات يعود في الموعد المذكور"
+              placeholder="مثال: نرقّي خدمة التوصيل — بيان الشحنات يعود في الموعد المذكور"
               data-testid="window-message"
             />
           </label>
@@ -198,16 +204,14 @@ export function MaintenanceTab({
             />
           </label>
           {form.scope === "platform" || form.scope === "merchant" || form.scope === "store" ? (
-            <label className="block">
-              <span className={label}>يقتصر على (رموز، اختياريّ)</span>
-              <TextField
-                value={form.affects}
-                onChange={(e) => setForm({ ...form, affects: e.target.value })}
-                placeholder="delivery.manifest, pos"
-                dir="ltr"
-                data-testid="window-affects"
-              />
-            </label>
+            <SubjectList
+              services={services}
+              label={t("subjects.windowOnly")}
+              labelClass={label}
+              chosen={form.affects}
+              onChange={(affects) => setForm({ ...form, affects })}
+              testId="window-affects"
+            />
           ) : null}
         </div>
         <Button
@@ -267,7 +271,7 @@ export function MaintenanceTab({
                   <p className="text-xs text-codiq-text-muted">
                     <FromTo from={row.startsAtLocal} to={row.endsAtLocal} />{" "}
                     (بغداد) · {row.messageAr}
-                    {row.affects.length ? <span dir="ltr"> · {row.affects.join(", ")}</span> : null}
+                    {row.affects.length ? ` · ${subjectNames(services, row.affects)}` : ""}
                   </p>
                 </div>
                 {row.phase === "upcoming" || row.phase === "active" ? (

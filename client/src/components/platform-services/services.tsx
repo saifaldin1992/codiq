@@ -24,14 +24,18 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
     void load();
   }, [load]);
 
-  async function setState(kind: "service" | "capability", code: string, state: ServiceState) {
+  async function setState(
+    kind: "service" | "capability",
+    { code, name }: { code: string; name: string },
+    state: ServiceState
+  ) {
     setBusy(code);
     try {
       await api(
         `/api/platform/${kind === "service" ? "services" : "capabilities"}/${encodeURIComponent(code)}`,
         { method: "PATCH", body: JSON.stringify({ state }) }
       );
-      notify(`حُفظت حالة ${code}: ${SERVICE_STATE_LABELS[state]}.`);
+      notify(`حُفظت حالة «${name}»: ${SERVICE_STATE_LABELS[state]}.`);
       await load();
     } catch (error) {
       notify(error instanceof Error ? error.message : "تعذر الحفظ.", true);
@@ -50,12 +54,7 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-base font-bold text-codiq-text">
-                {service.name}{" "}
-                <span className="text-xs font-medium text-codiq-text-muted" dir="ltr">
-                  {service.code}
-                </span>
-              </p>
+              <p className="text-base font-bold text-codiq-text">{service.name}</p>
               <p className="mt-0.5 text-xs text-codiq-text-muted">{service.description}</p>
             </div>
             <label className="flex items-center gap-2 text-xs font-bold text-codiq-text-secondary">
@@ -64,7 +63,7 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
                 value={service.state}
                 disabled={busy === service.code}
                 onChange={(event) =>
-                  void setState("service", service.code, event.target.value as ServiceState)
+                  void setState("service", service, event.target.value as ServiceState)
                 }
                 className="w-auto"
                 data-testid={`service-state-${service.code}`}
@@ -79,10 +78,7 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
           </div>
           {service.dependencies.length ? (
             <p className="mt-2 text-[11px] text-codiq-text-muted">
-              تعتمد على:{" "}
-              {service.dependencies
-                .map((d) => `${d.target}${d.note ? ` — ${d.note}` : ""}`)
-                .join(" · ")}
+              تعتمد على: {service.dependencies.map((d) => d.note ?? d.target).join(" · ")}
             </p>
           ) : null}
           <ul className="mt-3 divide-y divide-codiq-border">
@@ -92,10 +88,7 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
                 className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
               >
                 <div>
-                  <span className="font-semibold text-codiq-text">{capability.name}</span>{" "}
-                  <span className="text-xs text-codiq-text-muted" dir="ltr">
-                    {capability.code}
-                  </span>
+                  <span className="font-semibold text-codiq-text">{capability.name}</span>
                   <p className="text-xs text-codiq-text-muted">{capability.description}</p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -107,11 +100,7 @@ export function ServicesTab({ notify }: { notify: (message: string, failed?: boo
                     value={capability.state}
                     disabled={busy === capability.code}
                     onChange={(event) =>
-                      void setState(
-                        "capability",
-                        capability.code,
-                        event.target.value as ServiceState
-                      )
+                      void setState("capability", capability, event.target.value as ServiceState)
                     }
                     fieldSize="sm"
                     className="w-auto"

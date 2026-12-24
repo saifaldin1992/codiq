@@ -24,7 +24,7 @@ const PLACEMENTS: Record<string, string> = {
 const LINKS: Record<string, string> = {
   none: "بلا رابط",
   store: "متجر (الرابط المختصر)",
-  product: "منتج (المعرّف)",
+  product: "منتج (رقمه)",
   category: "فئة (الرابط)",
   collection: "مجموعة (الرابط)",
   mall: "مول (الرابط)",

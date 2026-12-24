@@ -79,8 +79,8 @@ function NewThread({ onOpened }: { onOpened: (id: string) => void }) {
       <TextField
         value={storeSlug}
         onChange={(event) => setStoreSlug(event.target.value)}
-        placeholder="عنوان المتجر (slug)"
-        aria-label="عنوان المتجر"
+        placeholder="رابط المتجر"
+        aria-label="رابط المتجر"
         dir="ltr"
         data-testid="desk-new-store"
       />

@@ -70,7 +70,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
       setEveryStore(view.everyStore);
     } catch (error) {
       setNotice({
-        message: error instanceof Error ? error.message : "تعذر تحميل التهيئة.",
+        message: error instanceof Error ? error.message : "تعذر تحميل الحدود.",
         failed: true,
       });
     }
@@ -108,11 +108,11 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
       <Card look="xl">
         <h2 className="flex items-center gap-2 text-xl font-bold text-codiq-text">
           <SlidersHorizontal className="h-5 w-5 text-codiq-accent" />
-          التهيئة
+          الحدود
         </h2>
         <p className="mt-1 max-w-2xl text-sm leading-6 text-codiq-text-muted">
-          ما ينطبق على متجرك ومَن قرّره: المنصّة، ثمّ خطّتك، ثمّ حسابك، ثمّ المتجر نفسه. السقوف تضيق
-          ولا تتّسع، والسماح يُغلق ولا يُفتح — فلا تكسر إعداداتك ما فوقها.
+          ما ينطبق على متجرك ومَن قرّره: المنصّة، ثمّ باقتك، ثمّ حسابك، ثمّ المتجر نفسه. تستطيع أن
+          تضيّق الحدّ، لا أن توسّعه.
         </p>
         {notice ? (
           <Notice
@@ -136,7 +136,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                 data-testid={`config-${setting.code}`}
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-codiq-text" title={setting.code}>
+                  <p className="text-sm font-bold text-codiq-text">
                     {setting.label}
                   </p>
                   <p className="mt-0.5 text-xs leading-5 text-codiq-text-muted">

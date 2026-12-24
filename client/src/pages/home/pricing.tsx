@@ -58,7 +58,7 @@ export function PricingSection({
     <section id="pricing" className="mx-auto max-w-6xl px-5 pt-24 lg:pt-32">
       <Reveal className="text-center">
         <h2 className="text-[1.8rem] font-bold text-codiq-text sm:text-[2.5rem]">
-          خطط واضحة. بلا مفاجآت.
+          باقات واضحة. بلا مفاجآت.
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-[15px] leading-8 text-codiq-text-secondary">
           تبدأ مجاناً وترقّي حين تنمو مبيعاتك. بلا عمولة على طلبات متجرك، والحدود تُفرض بعدالة على
@@ -101,7 +101,7 @@ export function PricingSection({
             className="col-span-full text-center text-codiq-text-secondary"
             testId="plans-loading"
           >
-            جارٍ تحميل الخطط…
+            جارٍ تحميل الباقات…
           </LoadingLine>
         ) : null}
         {/* An explicit, recoverable failure. Swallowing the rejection used to leave
@@ -115,7 +115,7 @@ export function PricingSection({
           >
             <TriangleAlert className="mx-auto h-8 w-8 text-codiq-danger" />
             <p className="mt-3 text-[15px] font-bold text-codiq-danger-hover">
-              تعذّر تحميل خطط الأسعار
+              تعذّر تحميل باقات الأسعار
             </p>
             <p className="mt-2 text-[13px] leading-7 text-codiq-danger-on-soft">
               قد يكون الاتصال بالإنترنت منقطعاً أو الخادم مشغولاً. الأسعار تُقرأ مباشرة من المنصة،
@@ -136,7 +136,7 @@ export function PricingSection({
             data-testid="plans-empty"
             className="text-center text-sm text-codiq-text-secondary col-span-full"
           >
-            لا توجد خطط منشورة حالياً.
+            لا توجد باقات منشورة حالياً.
           </p>
         ) : null}
         {plans.map((plan, index) => {
@@ -247,7 +247,7 @@ export function PricingSection({
                         variant="outline"
                         className="w-full border-codiq-border-strong text-codiq-text-muted disabled:opacity-100"
                       >
-                        خطتك الحالية
+                        باقتك الحالية
                       </Button>
                     ) : (
                       <Button
@@ -256,7 +256,7 @@ export function PricingSection({
                         onClick={() => onUpgrade(plan)}
                         className="cq-cta w-full bg-codiq-accent py-5 font-bold text-codiq-on-fill hover:bg-codiq-accent-hover"
                       >
-                        الترقية إلى هذه الخطة
+                        الترقية إلى هذه الباقة
                       </Button>
                     )
                   ) : (
@@ -270,7 +270,7 @@ export function PricingSection({
                           : "cq-cta--ghost w-full border-codiq-border-strong bg-codiq-surface py-5 font-bold text-codiq-accent hover:bg-codiq-surface-sunken"
                       }
                     >
-                      ابدأ بهذه الخطة <ArrowLeft className="mr-2 h-4 w-4" />
+                      ابدأ بهذه الباقة <ArrowLeft className="mr-2 h-4 w-4" />
                     </Button>
                   )}
                   {merchantSession && ctaFailure?.plan === plan.code ? (
@@ -286,7 +286,7 @@ export function PricingSection({
       </div>
       <Reveal delay={120}>
         <p className="mt-6 text-center text-xs leading-7 text-codiq-text-muted">
-          الأسعار والحدود تُقرأ مباشرة من خطط المنصة لحظة فتح الصفحة، وتُفرض على الخادم لا على
+          الأسعار والحدود تُقرأ مباشرة من باقات المنصة لحظة فتح الصفحة، وتُفرض على الخادم لا على
           الواجهة.
         </p>
       </Reveal>

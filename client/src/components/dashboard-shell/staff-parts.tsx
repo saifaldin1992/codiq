@@ -5,6 +5,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { DashboardGate } from "./frame";
 import { menuRowClass } from "./menu-row";
 import { ON_BAR } from "./on-bar";
 import { Badge } from "@/components/ui/badge";
@@ -109,9 +110,14 @@ export function StaffActions(props: { badge: string; onLogout: () => void; testI
   );
 }
 
-export function SessionCheck({ children }: { children: ReactNode }) {
+/** The screen while the sign-in is being read. */
+export function SessionCheck() {
   return (
-    <LoadingLine className="font-semibold text-codiq-text-secondary">{children}</LoadingLine>
+    <DashboardGate>
+      <LoadingLine className="font-semibold text-codiq-text-secondary">
+        {t("shell.staff.checking")}
+      </LoadingLine>
+    </DashboardGate>
   );
 }
 

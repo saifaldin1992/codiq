@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { fetchPage } from "@/lib/paged-list";
 import { dashboardApi as call } from "@/lib/dashboard-api";
+import { t } from "@/i18n";
 import { LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
@@ -99,7 +100,7 @@ export function PlatformMarketReelsPanel() {
               <h3 className="text-sm font-black text-codiq-text">{reel.store.name}</h3>
               <span className="text-xs text-codiq-text-muted">
                 {new Date(reel.createdAt).toLocaleString(LOCALE, { timeZone: "Asia/Baghdad" })} ·{" "}
-                {(reel.videoByteSize / 1048576).toFixed(1)} MB
+                {t("ownerForms.megabytes", { n: (reel.videoByteSize / 1048576).toFixed(1) })}
               </span>
             </div>
             {reel.caption ? (

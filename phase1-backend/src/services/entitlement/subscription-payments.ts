@@ -45,12 +45,12 @@ export async function lockSubscription(tx: Prisma.TransactionClient, merchantId:
 
 function assertBilled(subscription: { endsAt: Date | null }, monthlyPriceIqd: number) {
   if (monthlyPriceIqd <= 0)
-    throw new HttpError(409, "PLAN_NOT_BILLED", "الخطة المجانية لا تُدفع — انقله إلى خطة مدفوعة.");
+    throw new HttpError(409, "PLAN_NOT_BILLED", "الباقة المجانية لا تُدفع. انقله إلى غيرها.");
   if (subscription.endsAt)
     throw new HttpError(
       409,
       "PLAN_NOT_BILLED",
-      "التاجر في شهر التجربة — انقله إلى خطة مدفوعة أولاً ثمّ سجّل الدفعة."
+      "التاجر في شهر التجربة — انقله إلى باقة مدفوعة أولاً ثمّ سجّل الدفعة."
     );
 }
 

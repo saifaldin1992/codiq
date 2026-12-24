@@ -3,7 +3,7 @@ export const arProductForm = {
   "productForm.title": "إضافة منتج",
   "productForm.intro": "المنتج وصوره ومخزونه تُحفظ في متجرك الحالي.",
   "productForm.name": "اسم المنتج",
-  "productForm.code": "رمز المنتج (SKU)",
+  "productForm.code": "رمز المنتج",
   "productForm.codeAuto": "يُكتب وحده إن تركته فارغاً",
   "productForm.price": "السعر بالدينار العراقي",
   "productForm.stock": "كمية المخزون",
@@ -14,7 +14,8 @@ export const arProductForm = {
   "productForm.prescriptionHint":
     "يطلب المتجر من الزبون رفع صورة الوصفة بعد إنشاء الطلب، ولا يمكن نقل الطلب إلى «قيد المعالجة» قبل اعتمادها.",
   "productForm.pictures": "صور المنتج",
-  "productForm.picturesLimit": "JPEG أو PNG أو WebP، حتى {mb} MB للصورة، و{max} صور كحد أقصى.",
+  "productForm.picturesLimit":
+    "JPEG أو PNG أو WebP، حتى {mb} ميغابايت للصورة، و{max} صور كحد أقصى.",
   "productForm.publish": "احفظ وانشر",
   "productForm.draft": "احفظ كمسودة",
   "productForm.published": "نُشر المنتج، وهو ظاهر للزبائن الآن.",
@@ -31,7 +32,7 @@ export const arProductForm = {
   "productForm.updateFailed": "تعذر تحديث المنتج.",
   "productPictures.tooMany": "للمنتج {max} صور كحد أقصى، وعليه الآن {held}.",
   "productPictures.badFile":
-    "الصور المسموحة هي JPEG أو PNG أو WebP وبحجم لا يتجاوز {mb} MB للصورة.",
+    "الصور المسموحة هي JPEG أو PNG أو WebP وبحجم لا يتجاوز {mb} ميغابايت للصورة.",
   "productPictures.count": "{count} من {max}",
   "productPictures.hint": "الصورة الأولى هي التي تظهر في المتجر. كل تغيير هنا يُحفظ فوراً.",
   "productPictures.none": "لا صور لهذا المنتج بعد.",

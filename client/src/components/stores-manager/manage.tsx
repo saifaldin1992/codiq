@@ -29,7 +29,7 @@ export function StoreManagePanel({ storeSlug }: { storeSlug?: string }) {
       const current = payload.stores.find((row) => row.slug === storeSlug) ?? null;
       setStore(current);
       setName(current?.name ?? "");
-      setFailure(current ? null : "متجر الجلسة غير موجود ضمن متاجرك.");
+      setFailure(current ? null : "المتجر المفتوح ليس ضمن متاجرك.");
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "تعذر تحميل بيانات المتجر.");
     }

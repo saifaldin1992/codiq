@@ -154,8 +154,8 @@ export const ORDER_NOTE_MAX_LENGTH = 2000;
  */
 export const bulkFailureLabels: Record<string, string> = {
   INVALID_ORDER_TRANSITION: "الانتقال غير مسموح من حالة الطلب الحالية.",
-  ORDER_VERSION_CONFLICT: "تغيّر الطلب في جلسة أخرى — أعِد المحاولة بعد التحديث.",
-  INVALID_ORDER_VERSION: "تعذّرت قراءة إصدار الطلب — حدّث القائمة وأعِد المحاولة.",
+  ORDER_VERSION_CONFLICT: "تغيّر الطلب من جهاز آخر — أعِد المحاولة بعد التحديث.",
+  INVALID_ORDER_VERSION: "تعذّرت قراءة الطلب كما هو الآن — حدّث القائمة وأعِد المحاولة.",
   PRESCRIPTION_NOT_APPROVED: "بانتظار اعتماد الوصفة الطبية قبل المعالجة.",
   RESOURCE_NOT_FOUND: "الطلب غير موجود ضمن هذا المتجر.",
   INSUFFICIENT_AVAILABLE_STOCK: "المخزون المحجوز لم يعد كافياً لإكمال الطلب.",
@@ -236,7 +236,7 @@ export function labelForActor(kind: string) {
         ? "موظف المتجر"
         : kind === "system"
           ? "النظام"
-          : "عميل";
+          : "زبون";
 }
 
 export function formatAmount(value: number) {
@@ -283,10 +283,10 @@ export function LoadingCard({ text = "جارٍ تحميل الطلبات…" }: 
 export function errorMessage(error: unknown) {
   if (!(error instanceof ApiError)) return "تعذر الاتصال بخدمة الطلبات. حاول مرة أخرى.";
   if (error.code === "ORDER_VERSION_CONFLICT")
-    return "تم تحديث الطلب في جلسة أو نافذة أخرى. أُعيد تحميل أحدث حالة له.";
+    return "تغيّر الطلب من جهاز أو نافذة أخرى. هذه أحدث حالة له.";
   if (error.code === "INVALID_ORDER_TRANSITION")
     return "هذا الانتقال لم يعد متاحاً لحالة الطلب الحالية.";
-  if (error.code === "RESOURCE_NOT_FOUND") return "الطلب المطلوب غير موجود ضمن نطاق المتجر الحالي.";
+  if (error.code === "RESOURCE_NOT_FOUND") return "لم نجد هذا الطلب.";
   if (error.code === "STORE_BOUNDARY_DENIED" || error.code === "IDENTITY_BOUNDARY_DENIED")
     return "ليست لديك صلاحية الوصول إلى هذه الطلبات.";
   return error.message;

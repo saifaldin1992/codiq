@@ -86,7 +86,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
     } catch (error) {
       setFailure(
         error instanceof ApiError && error.code === "STAFF_PERMISSION_DENIED"
-          ? "هذه الجلسة لا تملك صلاحية إدارة الإعدادات (403)."
+          ? "لا تملك صلاحية إدارة الإعدادات."
           : error instanceof Error
             ? error.message
             : "خطأ غير متوقع."
@@ -146,11 +146,11 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
     <div className="max-w-[1030px] space-y-5">
       <Card look="xl">
         <SectionLabel icon={BellRing} className="mb-2">
-          إشعارات المتجر (Outbox موثوق المعاملات)
+          إشعارات المتجر
         </SectionLabel>
         <h2 className="mb-1 text-xl font-bold text-codiq-text">ماذا يصلك من أحداث متجرك؟</h2>
         <p className="mb-5 text-sm leading-6 text-codiq-text-muted">
-          يُسجل كل حدث داخل معاملة العملية نفسها ثم يُرسل عبر عامل مستقل بإعادة محاولات تلقائية.
+          نرسل الإشعار فور وقوع الحدث، وإن لم يصل نعيد المحاولة تلقائياً.
         </p>
         <Notice tone="danger" className="mb-4" testId="notif-error">{failure}</Notice>
         <Notice tone="success" className="mb-4" testId="notif-notice">{notice}</Notice>
@@ -248,9 +248,9 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
             <p className="flex items-center gap-2 rounded-2xl bg-codiq-neutral-soft px-4 py-3 text-xs font-semibold text-codiq-text-muted">
               <MailCheck className="h-4 w-4 text-codiq-accent" />
               {settings.emailProviderConfigured
-                ? "قناة البريد مفعّلة على مستوى المنصة."
-                : "قناة البريد غير مهيأة بعد على مستوى المنصة؛ ستُعلَّم الرسائل «تخطي» حتى إضافة بيانات SMTP."}{" "}
-              قناة SMS العراقية ستُفعل مع مرحلة التكاملات.
+                ? "البريد مفعّل على المنصّة."
+                : "البريد غير مفعّل على المنصّة بعد، فلا تُرسل رسائله الآن."}{" "}
+              الرسائل النصّية ليست مفعّلة بعد.
             </p>
             {settings.caps ? (
               <p
@@ -277,7 +277,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                 </Badge>
               </div>
               <p className="mt-2 text-xs leading-6 text-codiq-text-secondary">
-                الرسالة التي تُجهَّز لك من صفحة الطلب لكل مناسبة. المتغيرات المتاحة:
+                الرسالة التي تُجهَّز لك من صفحة الطلب لكل مناسبة. كلمات تتبدّل وحدها:
                 {WHATSAPP_VARIABLES.map((token) => (
                   <code
                     key={token}

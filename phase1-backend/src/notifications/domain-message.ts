@@ -13,17 +13,17 @@ export function domainMessage(
   linkLine: LinkLine
 ) {
   const hostname = String(payload.hostname ?? "");
-  const settings = linkLine("شاشة «نطاقك الخاصّ»:", payload.settingsPath);
+  const settings = linkLine("شاشة «دومينك الخاصّ»:", payload.settingsPath);
   if (eventType === "store.domain_failing") {
     const record = (payload.record ?? {}) as DnsRecord;
     const until = baghdadDay(new Date(String(payload.until)));
     return {
-      subject: `سجلّ ناقص في نطاق متجرك ${hostname}`,
+      subject: `سجلّ ناقص في دومين متجرك ${hostname}`,
       body:
         `لم نجد سجلّ ${record.type} الذي يربط ${hostname} بمتجر ${storeName}.` +
-        `\n\nأضفه عند مزوّد نطاقك كما هو:` +
+        `\n\nأضفه عند مزوّد دومينك كما هو:` +
         `\nالنوع: ${record.type}\nالاسم: ${record.name}\nالقيمة: ${record.value}` +
-        `\n\nإن لم يرجع قبل ${until}، ينفصل النطاق عن متجرك.` +
+        `\n\nإن لم يرجع قبل ${until}، ينفصل الدومين عن متجرك.` +
         " متجرك يبقى مفتوحاً على عنوانه في المنصّة." +
         settings,
     };

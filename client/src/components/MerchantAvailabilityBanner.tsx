@@ -136,7 +136,7 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
             <p className="mt-0.5 leading-6">{incident.publicMessage}</p>
             {incident.blocks ? (
               <p className="mt-0.5 text-xs font-semibold">
-                القدرات المتأثّرة موقوفة حتى يُحلّ الحادث
+                ما يتأثّر بالحادث متوقّف حتى يُحلّ
                 {incident.affects.length ? `: ${incident.affects.join("، ")}` : "."}
               </p>
             ) : null}

@@ -55,7 +55,7 @@ function ProductSummary(props: { product: Product; base: string | null; shows: S
             className="mt-1 text-xs text-codiq-text-muted"
             data-testid={`product-pricing-${product.sku}`}
           >
-            SKU: {product.sku} · {iqd(product.priceIqd)} · الكمية: {product.stockQuantity}
+            الرمز: {product.sku} · {iqd(product.priceIqd)} · الكمية: {product.stockQuantity}
           </p>
         ) : null}
         {shows("shelf") ? (
@@ -159,7 +159,7 @@ function ProductActions({
         aria-expanded={variantsOpen}
       >
         <Boxes className="ml-1 h-3.5 w-3.5" />
-        المتغيرات ({product.variants?.length ?? 1})
+        الخيارات ({product.variants?.length ?? 1})
       </Button>
     </div>
   );

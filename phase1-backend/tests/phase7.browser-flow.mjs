@@ -147,7 +147,7 @@ try {
   await page.getByText("تم حفظ تعديلات التصنيف.").waitFor();
   await page.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products/add`);
   await page.getByLabel("اسم المنتج").fill("قهوة واجهة حية");
-  await page.getByLabel("SKU").fill(`UI-${Date.now()}`);
+  await page.getByLabel("رمز المنتج").fill(`UI-${Date.now()}`);
   await page.getByLabel("السعر بالدينار العراقي").fill("17500");
   await page.getByLabel("كمية المخزون").fill("4");
   await page.getByLabel("حد تنبيه المخزون").fill("5");

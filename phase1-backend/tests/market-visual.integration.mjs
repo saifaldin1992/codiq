@@ -308,7 +308,7 @@ try {
   assert.deepEqual([tooBig.status, tooBig.payload.error.code], [422, "INVALID_SEARCH_IMAGE"]);
   assert.match(
     tooBig.payload.error.message,
-    /8 MB/,
+    /8 ميغابايت/,
     "the search photo's own ceiling, not the product picture's"
   );
   assert.ok(

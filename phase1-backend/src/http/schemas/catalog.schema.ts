@@ -86,7 +86,7 @@ const categoryReference = z.union([z.string().uuid(), z.literal(""), z.null()]).
 /** Phase 20A: free-form variant axes («اللون»: «أحمر»). An object, and a small one. */
 const variantOptions = z
   .looseObject({})
-  .refine((value) => JSON.stringify(value).length <= 2000, "الحد الأقصى 2000 حرف لخصائص المتغير.");
+  .refine((value) => JSON.stringify(value).length <= 2000, "الحد الأقصى 2000 حرف لخصائص الخيار.");
 // Ideas study ك-2: a colour drawn on the picker button; null clears it.
 const variantSwatch = z
   .string()

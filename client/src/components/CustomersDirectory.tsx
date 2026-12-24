@@ -71,7 +71,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         setNextCursor(result.nextCursor);
         setFailure(null);
       } catch (error) {
-        setFailure(error instanceof Error ? error.message : "تعذر تحميل العملاء.");
+        setFailure(error instanceof Error ? error.message : "تعذر تحميل الزبائن.");
         if (!cursor) setCustomers(null);
       } finally {
         setLoadingMore(false);
@@ -86,7 +86,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
   if (!storeSlug) {
     return (
       <div className="max-w-[640px] rounded-2xl border border-codiq-border-strong bg-codiq-canvas px-4 py-3 text-sm leading-6 text-codiq-text-secondary">
-        اختر متجراً من «متاجري» قبل قراءة العملاء.
+        اختر متجراً من «متاجري» قبل قراءة الزبائن.
       </div>
     );
   }
@@ -107,7 +107,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
     <div className="max-w-[860px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionLabel icon={UsersRound}>
-          عملاء المتجر الحالي — شرائح وبحث داخل صفحة واحدة
+          زبائن المتجر الحالي — شرائح وبحث داخل صفحة واحدة
         </SectionLabel>
         <div className="flex flex-wrap items-center gap-2">
           <AppliedFiltersChip count={filterCount} onClear={clearFilters} />
@@ -115,7 +115,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
           <RefreshButton onClick={() => void load()} />
         </div>
       </div>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="شرائح العملاء">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="شرائح الزبائن">
         {SEGMENT_CHIPS.map((chip) => (
           <Chip
             on={segment === chip.value}
@@ -146,7 +146,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
         <div className="relative flex-1">
           <Search className="absolute right-3 top-3 h-4 w-4 text-codiq-text-muted" />
           <TextField
-            aria-label="البحث في العملاء"
+            aria-label="البحث في الزبائن"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="بحث بالاسم أو الهاتف أو البريد…"

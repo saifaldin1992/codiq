@@ -61,29 +61,8 @@ export function EmailComplaintsSection() {
         من ضغط «هذا بريد مزعج»، وعلى أيّ متجر
       </h2>
       <p className="mb-4 text-sm leading-7 text-codiq-text-muted">
-        يصلنا من Resend فور وقوعه، ويُوقف عنوان الشاكي عن ذلك المتجر تلقائياً. ليصل شيء هنا: في لوحة
-        Resend ← Webhooks ← أضف
-        <code
-          className="mx-1 break-all rounded bg-codiq-neutral-soft px-1.5 py-0.5 text-[12px]"
-          dir="ltr"
-        >
-          {window.location.origin}/api/webhooks/resend
-        </code>
-        بحدث{" "}
-        <code
-          className="mx-1 rounded bg-codiq-neutral-soft px-1.5 py-0.5 text-[12px]"
-          dir="ltr"
-        >
-          email.complained
-        </code>
-        ، وضع سرّه في أسرار الخادم على Cloudflare باسم{" "}
-        <code
-          className="mx-1 rounded bg-codiq-neutral-soft px-1.5 py-0.5 text-[12px]"
-          dir="ltr"
-        >
-          CODIQ_RESEND_WEBHOOK_SECRET
-        </code>
-        .
+        يصلنا فور وقوعه، ويُوقف عنوان الشاكي عن ذلك المتجر تلقائياً. إن لم يصل شيء أبداً، فمبرمج
+        المنصّة لم يربط شكاوى البريد بعد.
       </p>
       <Notice tone="danger" className="mb-4">{failure}</Notice>
       {rows === null && !failure ? (
@@ -91,7 +70,7 @@ export function EmailComplaintsSection() {
       ) : null}
       {rows?.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">
-          لا شكاوى — أو لم يُربط الـwebhook بعد.
+          لا شكاوى.
         </p>
       ) : null}
       <ul className="space-y-3" data-testid="email-complaints-list">

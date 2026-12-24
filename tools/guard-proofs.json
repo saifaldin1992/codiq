@@ -763,5 +763,23 @@
       "text": "export const sheet = { file: \"guard_proof.csv\" };\n"
     },
     "expect": "guard_proof.csv"
+  },
+  {
+    "guard": "plain-words:guard",
+    "why": "a screen calls the domain by its other name",
+    "plant": {
+      "file": "client/src/guard-proof.ts",
+      "text": "export const title = \"اربط نطاقك\";\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
+    "guard": "plain-words:guard",
+    "why": "the server answers with a programmer's word",
+    "plant": {
+      "file": "phase1-backend/src/guard-proof.ts",
+      "text": "export const refusal = \"تعذّر الاتّصال بالخادم.\";\n"
+    },
+    "expect": "guard-proof.ts"
   }
 ]

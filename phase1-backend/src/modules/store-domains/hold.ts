@@ -67,8 +67,8 @@ async function release(row: Row, why: Why, now: Date) {
         lastCheckedAt: now,
         lastProblem:
           why === "moved"
-            ? "أثبت متجر آخر أن النطاق له، فانفصل عن متجرك."
-            : "غاب أحد السجلّين أسبوعاً، فانفصل النطاق عن متجرك — احذفه وابدأ من جديد.",
+            ? "أثبت متجر آخر أن الدومين له، فانفصل عن متجرك."
+            : "غاب أحد السجلّين أسبوعاً، فانفصل الدومين عن متجرك — احذفه وابدأ من جديد.",
       },
     });
     if (letGo.count === 0) return;
@@ -111,7 +111,7 @@ export async function claim(db: Db, row: Row, now: Date) {
       if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002"))
         throw error;
     }
-  await note(db, row.id, "النطاق يعمل على متجر آخر في المنصّة. افصله من هناك أوّلاً.", now);
+  await note(db, row.id, "الدومين يعمل على متجر آخر في المنصّة. افصله من هناك أوّلاً.", now);
   return false;
 }
 

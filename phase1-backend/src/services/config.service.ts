@@ -56,7 +56,7 @@ const PLATFORM_SETTING_PREFIX = "config.";
 const LEVEL_LABELS_AR: Record<ConfigLevel | "default", string> = {
   default: "الافتراضيّ",
   platform: "المنصّة",
-  plan: "الخطّة",
+  plan: "الباقة",
   merchant: "حساب التاجر",
   store: "المتجر",
   customer: "الزبون",
@@ -371,7 +371,7 @@ export async function setMerchantSetting(
     throw new HttpError(
       422,
       "SETTING_LEVEL_NOT_ALLOWED",
-      `«${definition.label}» ليس للتاجر رأيٌ فيه — تقرّره المنصّة${"planFeature" in definition && definition.planFeature ? " والخطّة" : ""}.`
+      `«${definition.label}» ليس للتاجر رأيٌ فيه — تقرّره المنصّة${"planFeature" in definition && definition.planFeature ? " والباقة" : ""}.`
     );
   if (rawValue === null || rawValue === undefined) {
     await writeMerchantSetting(merchantId, actor, definition, null);

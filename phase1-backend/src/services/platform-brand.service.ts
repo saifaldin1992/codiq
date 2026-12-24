@@ -24,7 +24,7 @@
  *    for want of a stored file.
  */
 import { GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
-import { sharedS3Client } from "./storage/s3-client.js";
+import { client, s3Config } from "./storage/bucket.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import type { PlatformActor } from "../auth/platform-permissions.js";
@@ -41,34 +41,6 @@ interface PlatformLogo {
   width: number | null;
   height: number | null;
   byteSize: number;
-}
-
-function s3Config() {
-  const endpoint = process.env.PRODUCT_S3_ENDPOINT;
-  const bucket = process.env.PRODUCT_S3_BUCKET;
-  const accessKeyId = process.env.PRODUCT_S3_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.PRODUCT_S3_SECRET_ACCESS_KEY;
-  if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) {
-    throw new HttpError(
-      503,
-      "IMAGE_STORAGE_NOT_CONFIGURED",
-      "تخزين الصور غير مهيأ على هذه البيئة."
-    );
-  }
-  return {
-    endpoint,
-    bucket,
-    accessKeyId,
-    secretAccessKey,
-    region: process.env.PRODUCT_S3_REGION ?? "us-east-1",
-  };
-}
-
-function client(config: ReturnType<typeof s3Config>) {
-  return sharedS3Client({
-    ...config,
-    forcePathStyle: process.env.PRODUCT_S3_FORCE_PATH_STYLE !== "false",
-  });
 }
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);

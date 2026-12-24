@@ -36,7 +36,7 @@ export const arStorefront = {
   "storefront.title.login": "تسجيل الدخول",
   "storefront.title.register": "حساب جديد",
   "storefront.title.orders": "طلباتي",
-  "storefront.title.wishlist": "قائمة رغباتي",
+  "storefront.title.wishlist": "المفضلة",
   "storefront.title.returns": "إرجاعاتي",
   "storefront.title.addresses": "عناويني",
   "storefront.title.preferences": "تفضيلاتي",

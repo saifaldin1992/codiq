@@ -188,7 +188,7 @@ export function MarketHomePage() {
                       </p>
                       <p className="text-[11px] text-codiq-text-muted">
                         {collection.headlineDiscountPercent
-                          ? `خصومات لحدّ ${num(collection.headlineDiscountPercent)}% · `
+                          ? `خصومات حتى ${num(collection.headlineDiscountPercent)}% · `
                           : ""}
                         {num(collection.products)} منتج
                       </p>

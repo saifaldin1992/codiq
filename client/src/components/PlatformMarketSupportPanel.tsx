@@ -354,7 +354,7 @@ function HelpTab({ report }: { report: Report }) {
           <TextField
             value={newSection.slug}
             onChange={(event) => setNewSection({ ...newSection, slug: event.target.value })}
-            placeholder="المعرّف (delivery)"
+            placeholder="الرابط بالإنجليزية، مثل: delivery"
             dir="ltr"
           />
           <Button

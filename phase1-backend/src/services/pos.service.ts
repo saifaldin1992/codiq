@@ -198,7 +198,7 @@ export async function ingestPosTicket(
 ) {
   // ---- shape and arithmetic, before any transaction ----
   if (typeof input.deviceId !== "string" || typeof input.ticketId !== "string") {
-    throw new HttpError(422, "INVALID_TICKET", "معرّف الجهاز ومعرّف التذكرة مطلوبان.");
+    throw new HttpError(422, "INVALID_TICKET", "رقم الجهاز ورقم التذكرة مطلوبان.");
   }
   if (!Array.isArray(input.lines) || input.lines.length === 0 || input.lines.length > 100) {
     throw new HttpError(
@@ -331,7 +331,7 @@ export async function ingestPosTicket(
                   throw new HttpError(
                     409,
                     "TICKET_REUSED",
-                    "معرّف التذكرة استُعمل سابقاً لبيعة مختلفة."
+                    "رقم التذكرة استُعمل سابقاً لبيعة مختلفة."
                   );
                 }
                 // The PERSISTED shortfalls ride the replay. The replay path exists

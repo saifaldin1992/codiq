@@ -163,12 +163,12 @@ export default function DashboardLogin({
         <Card as="form" look="xl" onSubmit={submit}>
           <h1 className="text-2xl font-bold text-codiq-text">{copy.title}</h1>
           <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
-            تُنشأ جلسة محمية تلقائياً بعد نجاح التحقق.
+            اكتب بياناتك لتدخل إلى لوحتك.
           </p>
           <div className="mt-6 space-y-4">
             {copy.needsStore ? (
               <label className="block space-y-1.5 text-sm font-semibold text-codiq-text-secondary">
-                <span>معرّف المتجر</span>
+                <span>رابط المتجر</span>
                 <Input
                   name="storeSlug"
                   required
@@ -235,7 +235,7 @@ export default function DashboardLogin({
             {pending ? "جارٍ التحقق…" : "تسجيل الدخول"}
           </Button>
           {/* PR-1: it has arrived. This link was withheld until the feature
-              behind it existed — a dead «هل نسيت كلمة السر؟» is exactly the
+              behind it existed — a dead «هل نسيت كلمة المرور؟» is exactly the
               invented promise ق-10 forbids — and until today a merchant who
               forgot his password needed a manual edit against the production
               database.
@@ -251,7 +251,7 @@ export default function DashboardLogin({
               data-testid="login-forgot-password"
               className="font-semibold text-codiq-accent hover:underline"
             >
-              هل نسيت كلمة السر؟
+              هل نسيت كلمة المرور؟
             </a>
           </p>
           {copy.signUp ? (

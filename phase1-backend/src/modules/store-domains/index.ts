@@ -5,6 +5,6 @@ import { registerDomainRoutes } from "./routes.js";
 export const storeDomainsModule = defineModule({
   id: "store-domains",
   domain: "identity",
-  title: "نطاق المتجر الخاصّ",
+  title: "دومين المتجر الخاصّ",
   register: registerDomainRoutes,
 });

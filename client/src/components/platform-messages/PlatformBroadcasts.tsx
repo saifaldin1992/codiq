@@ -11,6 +11,8 @@ import { GOVERNORATES } from "@shared/geo/governorates";
 import { usePaged } from "@/messaging/usePaged";
 import { LOCALE } from "@/lib/locale";
 import { Notice } from "@/components/ui/notice";
+import { t } from "@/i18n";
+import { PlanSelect, planName, usePlanNames } from "@/components/platform-services/plan-select";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 
 type Broadcast = {
@@ -27,15 +29,15 @@ const n = (value: number) => value.toLocaleString(LOCALE);
 const governorateName = (key: string | null) =>
   GOVERNORATES.find((entry) => entry.key === key)?.ar ?? key;
 
-function audienceOf(row: Broadcast) {
+function audienceOf(row: Broadcast, plans: ReturnType<typeof usePlanNames>) {
   const parts = [
     row.audienceGovernorate ? `محافظة ${governorateName(row.audienceGovernorate)}` : null,
-    row.audiencePlan ? `خطّة ${row.audiencePlan}` : null,
+    row.audiencePlan ? `باقة ${planName(plans, row.audiencePlan)}` : null,
   ].filter(Boolean);
   return parts.length ? parts.join(" و") : "كلّ التجّار";
 }
 
-/** Who receives it: a governorate, a plan code, both, or — left empty — every merchant. */
+/** Who receives it: a governorate, a plan, both, or — left empty — every merchant. */
 function AudienceFields({
   governorate,
   plan,
@@ -61,12 +63,12 @@ function AudienceFields({
           </option>
         ))}
       </SelectField>
-      <TextField
+      <PlanSelect
+        plans={usePlanNames()}
         value={plan}
-        onChange={(event) => onPlan(event.target.value)}
-        placeholder="رمز الخطّة (اختياريّ)"
-        aria-label="رمز الخطّة"
-        dir="ltr"
+        onChange={onPlan}
+        empty={t("subjects.anyPlan")}
+        testId="broadcast-plan"
       />
     </div>
   );
@@ -85,7 +87,7 @@ function Composer({ onSent }: { onSent: () => void }) {
         title: title.trim(),
         body: body.trim(),
         ...(governorate ? { governorate } : {}),
-        ...(plan.trim() ? { plan: plan.trim() } : {}),
+        ...(plan ? { plan } : {}),
       }),
     })
       .then(() => {
@@ -130,6 +132,7 @@ function Composer({ onSent }: { onSent: () => void }) {
 
 export function PlatformBroadcasts() {
   const list = usePaged<Broadcast>("/api/platform/messages/broadcasts", "broadcasts");
+  const plans = usePlanNames();
   return (
     <div className="space-y-4" data-testid="platform-broadcasts">
       <Composer onSent={() => void list.reload()} />
@@ -139,7 +142,7 @@ export function PlatformBroadcasts() {
           <li key={row.id} className="rounded-xl border border-codiq-border p-3">
             <p className="font-bold">{row.title}</p>
             <p className="text-xs text-codiq-text-muted" data-testid="broadcast-reads">
-              {audienceOf(row)} · قرأه {n(row.reads)} من {n(row.recipients)}
+              {audienceOf(row, plans)} · قرأه {n(row.reads)} من {n(row.recipients)}
             </p>
             <p className="mt-1 whitespace-pre-wrap text-sm">{row.body}</p>
           </li>

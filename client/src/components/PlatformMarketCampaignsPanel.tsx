@@ -141,7 +141,7 @@ export function PlatformMarketCampaignsPanel() {
               <TextField
                 value={draft.slug}
                 onChange={(event) => setDraft({ ...draft, slug: event.target.value })}
-                placeholder="المعرّف (winter-sale)"
+                placeholder="الرابط بالإنجليزية، مثل: winter-sale"
                 dir="ltr"
                 data-testid="campaign-new-slug"
               />

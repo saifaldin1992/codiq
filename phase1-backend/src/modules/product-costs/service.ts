@@ -59,12 +59,12 @@ export async function setVariantCosts(
   const db = await dbForStoreWrite(storeId);
   const ids = Array.from(new Set(costs.map((cost) => cost.variantId)));
   if (ids.length !== costs.length)
-    throw new HttpError(422, "DUPLICATE_VARIANT", "ذُكر المتغيّر نفسه أكثر من مرّة.");
+    throw new HttpError(422, "DUPLICATE_VARIANT", "ذُكر الخيار نفسه أكثر من مرّة.");
   const owned = await db.productVariant.count({
     where: { storeId, productId, id: { in: ids }, ...LIVE },
   });
   if (owned !== ids.length)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "المتغيّر غير موجود في هذا المنتج.");
+    throw new HttpError(404, "RESOURCE_NOT_FOUND", "الخيار غير موجود في هذا المنتج.");
   await db.$transaction(
     costs.map(({ variantId, costIqd }) =>
       costIqd === null

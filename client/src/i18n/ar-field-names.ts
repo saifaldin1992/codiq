@@ -26,7 +26,7 @@ export const arFieldNames = {
   "fieldName.prizeCoupon": "كوبون الجائزة",
   "fieldName.prizeAddress": "عنوان توصيل الجائزة",
   "fieldName.memberRole": "دور {name}",
-  "fieldName.merchantPlan": "خطّة {name}",
+  "fieldName.merchantPlan": "باقة {name}",
   "fieldName.previewUrl": "رابط المعاينة",
   "fieldName.incidentStatus": "حالة الحادث «{name}»",
   "fieldName.serviceState": "حالة خدمة «{name}»",

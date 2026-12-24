@@ -150,7 +150,7 @@ try {
   });
   await ownerPage.goto(`${base}/platform/dashboard/platform-settings`);
   const lostRow = ownerPage.getByTestId(`failed-mail-${lost.id}`);
-  await lostRow.getByText("استعادة كلمة السرّ").waitFor();
+  await lostRow.getByText("استعادة كلمة المرور").waitFor();
   await lostRow.getByText("رفضها مزوّد البريد (422:validation_error).").waitFor();
   await ownerPage
     .getByTestId("undelivered-mail")

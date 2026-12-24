@@ -188,7 +188,7 @@ export async function createManualCustomer(input: {
     throw new HttpError(
       409,
       "CUSTOMER_PHONE_TAKEN",
-      `هذا الرقم مسجَّل في متجرك باسم «${existing.fullName}» — افتحه من دليل العملاء بدل إنشاء صفٍّ ثانٍ له.`
+      `هذا الرقم مسجَّل في متجرك باسم «${existing.fullName}» — افتحه من دليل الزبائن بدل إنشاء صفٍّ ثانٍ له.`
     );
   }
 

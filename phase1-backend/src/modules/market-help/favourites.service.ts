@@ -1,5 +1,5 @@
 /**
- * Marketplace M7 «المفضّلة» — products the shopper saved and stores he follows.
+ * Marketplace M7 «المفضلة» — products the shopper saved and stores he follows.
  * Lists page by when they were saved, newest first, and are shown with the
  * same cards as the rest of the market; anything no longer in the market
  * (unlisted store, deleted product) simply drops out of the page.
@@ -45,7 +45,7 @@ export async function addFavouriteProduct(shopperId: string, productId: string) 
       throw new HttpError(
         409,
         "FAVOURITES_FULL",
-        `المفضّلة ممتلئة (${FAVOURITES_CAP} منتج). احذف بعضها أولاً.`
+        `المفضلة ممتلئة (${FAVOURITES_CAP} منتج). احذف بعضها أولاً.`
       );
   }
   await prisma.shopperFavouriteProduct.createMany({

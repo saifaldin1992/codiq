@@ -172,6 +172,7 @@
 | `word-surfaces` | `pnpm words:guard` | كلّ صفحة تجلب مع شيفرتها كلماتِها هي (`client/src/i18n/for-*.ts`)، والمشترك وحده مع الصفحة الأولى: لا كلمة تُطلب ولم تُجلَب، ولا ملفّ كلماتٍ يُجلب بلا شاشة، ولا كلمة لا يطلبها أحد (ق-446) |
 | `ui-conventions` | `pnpm ui:guard` | قرارات واجهةٍ يسهل كسرها ويصعب ملاحظتها |
 | `copy-tone` | `pnpm tone:test` | المنصّة تخاطب التاجر بالمذكَّر (ق-96) |
+| `plain-words` | `pnpm plain-words:guard` | اسم واحد لكلّ شيء (زبون، باقة، الكاشير، المفضلة، الدومين…)، ولا كلمة مبرمجين ولا رمز إنجليزيّ في شاشة، والسوق بالفصحى وحدها. الكلمات في `phase1-backend/tests/helpers/plain-words.mjs` (ق-487) |
 | `brand-name` | `pnpm brand:guard` | الاسم يُكتب `Codiq` (ق-161) |
 | `outcome-vocabulary` | `pnpm outcome:vocabulary` | كلّ سببٍ يكتبه العامل يقرؤه التاجر (ق-165) |
 | `migration-rollback` | `pnpm rollback:guard` | كلّ هجرة بعد `RELEASED` تُبقي الشيفرة المنشورة تعمل، فالتراجع بالـWorker آمن (ق-341)؛ وكلّ هجرة جديدة تبدأ بـ`SET lock_timeout` (ق-461) |

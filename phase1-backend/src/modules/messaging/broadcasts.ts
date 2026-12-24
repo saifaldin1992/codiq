@@ -31,7 +31,7 @@ async function assertAudience({ plan, governorate }: Audience) {
   if (governorate && !GOVERNORATE_KEYS.includes(governorate))
     throw new HttpError(422, "UNKNOWN_GOVERNORATE", "المحافظة غير معروفة.");
   if (plan && !(await prisma.plan.findUnique({ where: { code: plan }, select: { id: true } })))
-    throw new HttpError(422, "UNKNOWN_PLAN", "الخطّة غير موجودة.");
+    throw new HttpError(422, "UNKNOWN_PLAN", "الباقة غير موجودة.");
 }
 
 /** Every active, approved merchant in the segment — the same SQL counts and delivers. */

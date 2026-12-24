@@ -153,7 +153,7 @@ export async function updateCapabilityState(
       where: { code },
       select: { id: true, name: true, state: true },
     });
-    if (!before) throw new HttpError(404, "CAPABILITY_NOT_FOUND", "القدرة المطلوبة غير موجودة.");
+    if (!before) throw new HttpError(404, "CAPABILITY_NOT_FOUND", "الميزة المطلوبة غير موجودة.");
     const capability = await tx.capability.update({
       where: { id: before.id },
       data: { state },

@@ -171,8 +171,7 @@ export function registerPlatformRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { actor } = await requirePlatformActor(request, "brand.manage");
-      if (!request.file)
-        throw new HttpError(422, "INVALID_PLATFORM_LOGO", "أرفق ملف الشعار في الحقل «file».");
+      if (!request.file) throw new HttpError(422, "INVALID_PLATFORM_LOGO", "أرفق ملف الشعار.");
       response.status(200).json({ logo: await putPlatformLogo(actor, request.file, new Date()) });
     })
   );
