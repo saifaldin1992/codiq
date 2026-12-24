@@ -128,7 +128,9 @@ for (const file of all) {
   const link = (spec, names, typeOnly = false) => {
     const target = resolve(file, spec);
     if (!target) {
-      if (!spec.startsWith(".") && !spec.startsWith("node:")) {
+      // `@/assets/logo.svg` is this repository's own file, not a package.
+      const ours = spec.startsWith(".") || spec.startsWith("@/") || spec.startsWith("@shared/");
+      if (!ours && !spec.startsWith("node:")) {
         bare.add(packageName(spec));
         imported.set(packageName(spec), imported.get(packageName(spec)) || !typeOnly);
       }
@@ -271,13 +273,13 @@ for (const [file, names] of exportsOf) {
 }
 unusedExports.sort();
 
-// Stylesheets import packages too (`@import "tailwindcss"`).
+// Stylesheets take from packages too (`@import "tailwindcss"`, a font's `url("@fontsource/…")`).
 for (const dir of ["client/src", "client"]) {
   if (!existsSync(dir)) continue;
   for (const name of readdirSync(dir)) {
     if (!name.endsWith(".css")) continue;
     for (const match of readFileSync(join(dir, name), "utf8").matchAll(
-      /@(?:import|plugin)\s+["']([^"'./][^"']*)["']/g
+      /(?:@(?:import|plugin)\s+|\burl\()["']([^"'./:#][^"':]*)["']/g
     ))
       bare.add(
         match[1].startsWith("@")

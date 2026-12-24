@@ -15,7 +15,7 @@ import { Card } from "@/components/ui/card";
 const t = (key: keyof typeof arHomeStory): string => arHomeStory[key];
 const PROBLEMS = [1, 2, 3] as const;
 const FAQ = ["card", "cod", "online", "team", "domain", "market"] as const;
-const H2 = "text-[1.8rem] font-bold tracking-[-0.03em] text-codiq-text sm:text-[2.5rem]";
+const H2 = "text-[1.8rem] font-bold text-codiq-text sm:text-[2.5rem]";
 
 export function ProblemSolution() {
   return (

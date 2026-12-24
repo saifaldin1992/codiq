@@ -53,7 +53,7 @@ const OBSERVE = `
 const WIDE_FALLBACK = `
   new MutationObserver((_, seen) => {
     if (!document.documentElement) return;
-    document.documentElement.style.setProperty("--font-sans", '"Inter", "Rubik", "DejaVu Sans"');
+    document.documentElement.style.setProperty("--font-sans", '"Vazirmatn", "DejaVu Sans"');
     seen.disconnect();
   }).observe(document, { childList: true });
 `;
@@ -107,13 +107,13 @@ try {
   }
 
   // The landing's hero must not move when its web font arrives late: on slow 3G that swap lands
-  // seconds after first paint, and in CI it pushed / past the CLS budget (its h1 now holds three
-  // lines on a phone, min-h-[3lh]). Measured directly, so it holds whatever fallback font the
+  // seconds after first paint, and in CI it pushed / past the CLS budget (its h1 is three
+  // short lines on a phone, whatever the font). Measured directly, so it holds whatever fallback font the
   // machine has: where the lede under the heading stands with the web font blocked, and where it
   // stands once the font has loaded.
   const ledeTop = async (blockFonts) => {
     const context = await browser.newContext({ ...devices["Pixel 5"] });
-    if (blockFonts) await context.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+    if (blockFonts) await context.route(/\.woff2$/, (r) => r.abort());
     const page = await context.newPage();
     await page.goto(`${base}/`);
     await page.locator("h1").first().waitFor();

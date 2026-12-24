@@ -474,7 +474,7 @@ export function DeleteConfirmSheet({
       <DialogContent
         showCloseButton={false}
         data-testid="delete-confirm-sheet"
-        className="top-auto bottom-0 max-h-[92vh] w-full max-w-full translate-y-0 gap-0 overflow-y-auto rounded-b-none rounded-t-[26px] border-codiq-surface bg-codiq-surface p-6 text-right shadow-[0_-12px_44px_rgba(31,55,98,0.14)] sm:top-[50%] sm:bottom-auto sm:max-w-[560px] sm:translate-y-[-50%] sm:rounded-[26px] sm:p-8 sm:shadow-[0_18px_52px_rgba(31,55,98,0.18)]"
+        className="top-auto bottom-0 max-h-[92vh] w-full max-w-full translate-y-0 gap-0 overflow-y-auto rounded-b-none rounded-t-[26px] border-codiq-surface bg-codiq-surface p-6 text-right shadow-[0_-12px_44px_color-mix(in_srgb,var(--codiq-shade)_14%,transparent)] sm:top-[50%] sm:bottom-auto sm:max-w-[560px] sm:translate-y-[-50%] sm:rounded-[26px] sm:p-8 sm:shadow-[0_18px_52px_color-mix(in_srgb,var(--codiq-shade)_18%,transparent)]"
       >
         <div className="flex items-start gap-3">
           <IconTile icon={Trash2} tone="danger" />

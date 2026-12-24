@@ -161,7 +161,7 @@ export function HandoverCode({ code, pickup }: { code: string; pickup: boolean }
       </p>
       <p
         dir="ltr"
-        className="text-4xl font-black tracking-[0.4em] text-codiq-accent"
+        className="font-display text-4xl font-extrabold tracking-[0.4em] text-codiq-accent"
         data-testid="market-handover-code"
       >
         {code}

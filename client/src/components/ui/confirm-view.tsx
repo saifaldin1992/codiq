@@ -107,7 +107,7 @@ function ConfirmField(props: { label: string; value: string; onChange: (value: s
       autoFocus
       value={props.value}
       onChange={(event) => props.onChange(event.target.value)}
-      className="rounded-xl border border-codiq-border-strong bg-codiq-surface px-3 py-2 text-codiq-text"
+      className="rounded-xl border border-codiq-field-line bg-codiq-surface px-3 py-2 text-codiq-text"
     />
   );
 }

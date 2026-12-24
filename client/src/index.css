@@ -1,4 +1,4 @@
-/* Design reminder — codiq phase 2: light Samsung One UI surfaces, calm Signal Blue accents, and generous Arabic whitespace. */
+/* Codiq's identity «نبض» (ق-406, ق-485): the brand guide 1.3's colours, fonts and shapes. */
 @import "tailwindcss";
 @import "tw-animate-css";
 /* ق-283: the night palette, generated from :root below by tools/night-palette.mjs. */
@@ -10,17 +10,49 @@
 @custom-variant dark (&:is(.dark *));
 
 /**
- * Platform typography — the single source of truth (owner decision 2026-08-27).
- * Inter renders Latin and Rubik renders Arabic: Inter carries no Arabic glyphs,
- * so Arabic text falls straight through to Rubik. Every surface (landing, the
- * three dashboards, the storefront) inherits this from `body`; nothing else in
- * client/ may name a font family, so changing these two names re-themes the
- * whole platform in one edit. Declared in `@theme` so the `font-sans` utility
- * and `var(--font-sans)` both resolve here.
+ * ق-485: Codiq's two typefaces, named here and nowhere else in client/. **Vazirmatn** is what is
+ * read (400, 600, 700) and **Beiruti** 800 is the headings and the large numbers (`font-display`).
+ * Both carry the Kurdish letters. The files are src/fonts.css, served from this origin (ق-326).
+ * A store keeps its own font for both (theme-store.css).
  */
 @theme {
-  --font-sans:
-    "Inter", "Rubik", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Vazirmatn", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Beiruti", "Vazirmatn", "Noto Sans Arabic", system-ui, sans-serif;
+}
+
+/**
+ * ق-485: a solid colour has two faces. `--codiq-accent` is the one words, lines and icons are
+ * drawn with, light enough at night to be read on a dark page; `--codiq-accent-fill` is the one
+ * that stands behind white words. `bg-codiq-accent` takes the fill by itself, so a screen names
+ * one role. The stores have no fill of their own: theirs is the colour itself.
+ */
+@theme inline {
+  --background-color-codiq-accent: var(--codiq-accent-fill, var(--codiq-accent));
+  --background-color-codiq-accent-hover: var(--codiq-accent-hover-fill, var(--codiq-accent-hover));
+  --background-color-codiq-accent-strong: var(
+    --codiq-accent-strong-fill,
+    var(--codiq-accent-strong)
+  );
+  --background-color-codiq-success: var(--codiq-success-fill, var(--codiq-success));
+  --background-color-codiq-success-hover: var(
+    --codiq-success-hover-fill,
+    var(--codiq-success-hover)
+  );
+  --background-color-codiq-danger: var(--codiq-danger-fill, var(--codiq-danger));
+  --background-color-codiq-danger-hover: var(--codiq-danger-hover-fill, var(--codiq-danger-hover));
+  --background-color-codiq-highlight: var(--codiq-highlight-fill, var(--codiq-highlight));
+  --background-color-primary: var(--codiq-accent-fill, var(--primary));
+  --background-color-destructive: var(--codiq-danger-fill, var(--destructive));
+  --accent-color-codiq-accent: var(--codiq-accent-fill, var(--codiq-accent));
+  /* Lines with one job: a card's edge (night only) and a field's (3:1 against the page). */
+  --border-color-codiq-card-line: var(--codiq-card-line, var(--codiq-border));
+  --border-color-codiq-field-line: var(--codiq-field-line, var(--codiq-border-strong));
+  --border-color-codiq-filled-line: var(--codiq-field-line, transparent);
+  --ring-color-codiq-card-line: var(--codiq-card-line, transparent);
+  --background-color-primary-pressed: var(
+    --codiq-accent-hover-fill,
+    color-mix(in oklab, var(--primary) 90%, transparent)
+  );
 }
 
 @theme inline {
@@ -72,6 +104,9 @@
   --color-codiq-on-fill: var(--codiq-on-fill);
   --color-codiq-deep-positive: var(--codiq-deep-positive);
   --color-codiq-deep-caution: var(--codiq-deep-caution);
+  --color-codiq-vivid: var(--codiq-vivid);
+  --color-codiq-on-vivid: var(--codiq-on-vivid);
+  --color-codiq-phone-head: var(--codiq-phone-head);
   --color-codiq-canvas: var(--codiq-canvas);
   --color-codiq-danger: var(--codiq-danger);
   --color-codiq-danger-border: var(--codiq-danger-border);
@@ -96,137 +131,118 @@
   --color-codiq-warning-soft: var(--codiq-warning-soft);
 }
 
+/**
+ * Codiq's colours by day: the brand guide 1.3 (ق-406, ق-485). This block is the only place in
+ * client/ where one is written; everything else names a role (`pnpm theme:guard`). Their night is
+ * theme-night.css, made by tools/night-palette.mjs, which also holds the guide's night values.
+ *
+ * Roles, not colours: a screen says what a thing IS (`text-codiq-text-muted`), never what it looks
+ * like. The status colours are not the brand's and did not change with it.
+ */
 :root {
-  /* ==========================================================================
-   * CODIQ dashboard tokens — the semantic layer for the owner, merchant and
-   * staff panels.
-   *
-   * WHY THESE EXIST. Before this file the dashboards carried 2,545 raw hex
-   * values across 73 components, spread over 489 DISTINCT colours — 226 of them
-   * used exactly once. That is not a palette, it is drift: every screen picked
-   * "a blue that looked right", and no two agreed. Phase 21 has to collapse them
-   * anyway (its acceptance gate forbids raw colour outright), and that decision
-   * gets harder with every screen added, so the roles are fixed here first.
-   *
-   * THE SHAPE IS NOT INVENTED. It mirrors `--storefront-*`, which has carried
-   * the whole shopper-facing surface since phase 12 and survived every feature
-   * since. The dashboards get the same roles plus the status colours they need.
-   *
-   * THE LIGHT VALUES ARE TODAY'S DOMINANT COLOURS, deliberately: converting a
-   * component must change how it is written, never how it looks. Where a screen
-   * had drifted a shade or two off, it snaps back to the role — which is the
-   * point of doing this at all.
-   *
-   * Dark values land in phase 21-ج. Nothing here presumes them; a component that
-   * names a role rather than a colour is already ready for that.
-   * ========================================================================== */
-
   /* surfaces */
-  --codiq-canvas: #f4f7fb; /* page behind the cards */
+  --codiq-canvas: #f0f2fa; /* page behind the cards */
   --codiq-surface: #ffffff; /* a card */
-  --codiq-surface-sunken: #f7f9fc; /* a well inside a card */
+  --codiq-surface-sunken: #f6f7fd; /* a well inside a card */
+  --codiq-neutral-soft: #ebeefa; /* an inert chip */
 
   /* text, darkest to lightest */
-  --codiq-text: #1e2d45;
-  --codiq-text-secondary: #53617a;
-  --codiq-text-muted: #637084;
+  --codiq-text: #0b1338;
+  --codiq-text-secondary: #454e75;
+  --codiq-text-muted: #626b8f;
 
   /* lines */
-  --codiq-border: #e7ecf4;
-  --codiq-border-strong: #dce5f1;
+  --codiq-border: #dde2f2;
+  --codiq-border-strong: #c9d0e8;
+  --codiq-card-line: #ffffff00; /* a card has an edge at night only */
+  --codiq-field-line: #7f88b0; /* a field's edge, and a field's alone (ق-453, 2) */
+
+  --codiq-shade: #0b1338; /* a shadow's ink, always thinned with color-mix() */
 
   /* brand */
-  --codiq-accent: #1e6fdb;
-  --codiq-accent-hover: #155fc4;
-  --codiq-accent-strong: #123a6b; /* headings and deep fills */
-  --codiq-accent-soft: #eaf2ff; /* tinted background */
-  --codiq-accent-on-soft: #155fc4; /* text on that background */
-  --codiq-accent-tint: #c9d9f0; /* a placeholder bar in a drawn screen, between soft and border */
-  --codiq-on-fill: #ffffff; /* words on a solid fill: accent, accent-strong, success, danger, highlight */
+  --codiq-accent: #1450ff;
+  --codiq-accent-hover: #0b3fe0; /* pressed */
+  --codiq-accent-strong: #0b1338; /* headings and deep fills */
+  --codiq-accent-soft: #e5ecff; /* tinted background */
+  --codiq-accent-on-soft: #0f3fd0; /* text on that background */
+  --codiq-accent-tint: #c3d1ff; /* a placeholder bar in a drawn screen, between soft and border */
+  --codiq-vivid: #12c76a; /* the live green: a shape (the add button), never words */
+  --codiq-on-vivid: #06210f; /* words and icons on it */
+  --codiq-phone-head: #1450ff; /* the bar at the top of a dashboard on a phone */
 
-  /* status — each a pair: a readable foreground and its tint */
+  /* fills: what stands behind white words */
+  --codiq-on-fill: #ffffff;
+  --codiq-accent-fill: #1450ff;
+  --codiq-accent-hover-fill: #0b3fe0;
+  --codiq-accent-strong-fill: #0b1338;
+  --codiq-success-fill: #287453;
+  --codiq-success-hover-fill: #1f5c41;
+  --codiq-danger-fill: #b62e3f;
+  --codiq-danger-hover-fill: #9e2836;
+  --codiq-highlight-fill: #6955b7;
+
+  /* status — each a readable foreground, its tint and its edge */
   --codiq-success: #287453;
+  --codiq-success-hover: #1f5c41;
   --codiq-success-soft: #ecf8f1;
+  --codiq-success-border: #d3ebdc;
   --codiq-danger: #b62e3f;
+  --codiq-danger-hover: #9e2836;
   --codiq-danger-soft: #fff0f1;
   --codiq-danger-border: #e4c7ce;
-  /* ق-225: the pressed state of the two decision buttons on the merchants
-     directory (suspend / resume). Defined here rather than written inline,
-     because a hover that names a variable nobody declared resolves to
-     nothing and the design-token guard — which counts raw hex — cannot see
-     a dead rule. */
-  --codiq-danger-hover: #9e2836;
-  --codiq-success-hover: #1f5c41;
+  --codiq-danger-on-soft: #b44b40; /* text on danger-soft, as accent-on-soft is on accent-soft */
   --codiq-warning: #93601f;
   --codiq-warning-soft: #fff6e7;
-  /* ق-228: the edge of a «هذا البريد مسجَّل — هل هو الشخص نفسه؟» panel. Declared
-     here for the reason ق-225's two hover tokens were: a rule that names a
-     variable nobody declared resolves to nothing, and the design-token guard
-     counts raw hex, so it cannot see a border that is not there. */
   --codiq-warning-border: #f0dcb4;
 
-  /* Roles the first sweep uncovered. Each was a colour with no home — jamming
-   * them into "danger" would have been the same drift in a new coat: a
-   * trend-down arrow is not an error, and an empty star is not a disabled
-   * control. */
+  /* neither brand nor status: a trend-down arrow is not an error, an empty star not a disabled one */
   --codiq-rating: #e8a31c; /* a filled star */
   --codiq-rating-empty: #c9d3e0; /* an unfilled one */
   --codiq-favourite: #d8556f; /* a saved heart */
   --codiq-negative: #a45268; /* down, unmet — softer than danger */
   --codiq-negative-icon: #b0788a;
-  --codiq-neutral-soft: #f1f4f9; /* an inert chip */
-  --codiq-success-border: #d3ebdc; /* a success panel edge, like danger-border */
-  --codiq-danger-on-soft: #b44b40; /* text on danger-soft, as accent-on-soft is on accent-soft */
   --codiq-highlight: #6955b7; /* the non-status hue: prescription, retry */
   --codiq-highlight-strong: #4b3e7e; /* highlight as a heading or a label */
   --codiq-highlight-soft: #f2effa; /* behind highlight-strong: the prescription note */
-  --codiq-scrim: #0b1a2f; /* behind a dialog, always with an opacity: bg-codiq-scrim/45 */
+  --codiq-scrim: #070b1f; /* behind a dialog, always with an opacity: bg-codiq-scrim/45 */
 
-  /* المرحلة 21 — THE BRAND MARK, and the one rule that separates it from
-   * everything above: these three must NEVER be redefined per theme.
-   *
-   * `BrandMark` draws a white 'C' and a pale dot ON a blue disc. Mapping that
-   * white to `--codiq-surface` — the obvious move, since #FFFFFF is exactly
-   * what surface holds today — would flip it dark under a dark theme and erase
-   * the letter inside its own coin. The logo's colours are relationships
-   * between each other, not between the logo and the page behind it.
-   *
-   * They are tokens rather than literals so the mark is defined in ONE place:
-   * a rebrand is three lines here, not a search across every surface that
-   * happens to draw it. */
-  --codiq-brand-coin: #1e6fdb; /* the disc */
-  --codiq-brand-ink: #ffffff; /* the letter on it */
-  --codiq-brand-spark: #8fc2ff; /* the dot in the letter's mouth */
-  /* The product share card (an image that leaves the platform): its gradient runs from deep to
-   * coin, and the photo sits in a well. Fixed for the same reason as the mark. */
-  --codiq-brand-deep: #123a6b;
-  --codiq-brand-well: #0e2e56;
+  /* The brand's own picture, the same by day and at night: the product share card runs from deep to
+   * coin and its photo sits in a well; hero panels stand on deep. The mark itself is a file
+   * (docs/brand, BrandMark.tsx) and is never redrawn from these. */
+  --codiq-brand-coin: #1450ff;
+  --codiq-brand-ink: #ffffff;
+  --codiq-brand-spark: #3df08f;
+  --codiq-brand-deep: #0b1338;
+  --codiq-brand-well: #121a3b;
   /* Words on the deep panel (brand-deep): fixed like it, so they never re-theme (ق-372). */
   --codiq-deep-positive: #a7f3d0; /* a saving */
   --codiq-deep-caution: #fef3c7; /* a note to heed */
 
   --radius: 1.15rem;
+  --codiq-field-width: 1px; /* a filled field's edge */
   /* ق-385: the corners of every button; full pill. Read by components/ui/button.tsx only. */
   --codiq-button-radius: 9999px;
-  --background: oklch(0.973 0.008 251);
-  --foreground: oklch(0.25 0.03 259);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.25 0.03 259);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.25 0.03 259);
-  --primary: oklch(0.515 0.178 258);
-  --primary-foreground: oklch(0.985 0.005 260);
-  --secondary: oklch(0.95 0.016 252);
-  --secondary-foreground: oklch(0.31 0.04 259);
-  --muted: oklch(0.956 0.009 251);
-  --muted-foreground: oklch(0.56 0.03 259);
-  --accent: oklch(0.93 0.024 254);
-  --accent-foreground: oklch(0.34 0.08 258);
-  --destructive: oklch(0.59 0.22 27);
-  --destructive-foreground: oklch(0.985 0.005 260);
-  --border: oklch(0.91 0.013 251);
-  --input: oklch(0.91 0.013 251);
-  --ring: oklch(0.515 0.178 258);
+
+  /* The names components/ui was written with: each is a role above. */
+  --background: var(--codiq-canvas);
+  --foreground: var(--codiq-text);
+  --card: var(--codiq-surface);
+  --card-foreground: var(--codiq-text);
+  --popover: var(--codiq-surface);
+  --popover-foreground: var(--codiq-text);
+  --primary: var(--codiq-accent);
+  --primary-foreground: var(--codiq-on-fill);
+  --secondary: var(--codiq-neutral-soft);
+  --secondary-foreground: var(--codiq-text);
+  --muted: var(--codiq-neutral-soft);
+  --muted-foreground: var(--codiq-text-muted);
+  --accent: var(--codiq-accent-soft);
+  --accent-foreground: var(--codiq-accent-on-soft);
+  --destructive: var(--codiq-danger);
+  --destructive-foreground: var(--codiq-on-fill);
+  --border: var(--codiq-border);
+  --input: var(--codiq-border-strong);
+  --ring: var(--codiq-accent);
 }
 
 /* HeroUI-skin fix (2026-09-02): this universal default was UNLAYERED, and
@@ -253,6 +269,21 @@ body {
   font-family: var(--font-sans);
 }
 
+/* ق-485: headings are Beiruti (its one weight, 800, whatever weight the screen asks for). */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
+
+/* ق-485: a card has no line by day, except where it stands on another surface: there its line is
+   the only thing that shows its edge. */
+:root:not(.store-colours) [data-surface] > * {
+  --codiq-card-line: var(--codiq-border);
+}
+
 button:not(:disabled),
 a[href] {
   cursor: pointer;
@@ -262,7 +293,7 @@ a[href] {
   width: 6px;
 }
 .codiq-scroll::-webkit-scrollbar-thumb {
-  background: #d9e2f0;
+  background: var(--codiq-border-strong);
   border-radius: 999px;
 }
 
@@ -308,12 +339,12 @@ a[href] {
 @media (hover: hover) {
   .cq-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 22px 48px rgba(28, 52, 96, 0.11);
-    border-color: #d9e5f6;
+    box-shadow: 0 22px 48px color-mix(in srgb, var(--codiq-shade) 11%, transparent);
+    border-color: var(--codiq-border-strong);
   }
   .cq-card:hover .cq-card__icon {
     transform: scale(1.06) rotate(-3deg);
-    background: #e3eeff;
+    background: var(--codiq-accent-soft);
   }
 }
 .cq-card__icon {
@@ -332,7 +363,7 @@ a[href] {
 @media (hover: hover) {
   .cq-cta:hover {
     transform: translateY(-2px);
-    box-shadow: 0 14px 30px rgba(30, 111, 219, 0.26);
+    box-shadow: 0 14px 30px color-mix(in srgb, var(--codiq-accent-fill) 26%, transparent);
   }
 }
 .cq-cta:active {
@@ -347,7 +378,7 @@ a[href] {
 @media (hover: hover) {
   .cq-cta--ghost:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 26px rgba(28, 52, 96, 0.1);
+    box-shadow: 0 12px 26px color-mix(in srgb, var(--codiq-shade) 11%, transparent);
   }
 }
 
@@ -548,7 +579,7 @@ a[href] {
   transition-delay: calc(var(--cq-delay, 0ms) + 220ms);
 }
 .cq-panel[data-active="true"] .cq-toggle[data-on="true"] .cq-toggle__track {
-  fill: #1e6fdb;
+  fill: var(--codiq-accent-fill);
 }
 .cq-panel[data-active="true"] .cq-toggle[data-on="true"] .cq-toggle__knob {
   transform: translateX(-36px);
@@ -564,11 +595,11 @@ a[href] {
 @media (hover: hover) {
   .cq-pay--live:hover {
     transform: translateY(-3px);
-    border-color: #a9d8c1;
+    border-color: var(--codiq-success-border);
   }
   .cq-pay:not(.cq-pay--live):hover {
-    border-color: #cbd6e6;
-    background: #f5f8fc;
+    border-color: var(--codiq-border-strong);
+    background: var(--codiq-surface-sunken);
   }
 }
 
@@ -578,20 +609,20 @@ a[href] {
     background-color 260ms ease,
     color 260ms ease,
     box-shadow 260ms ease;
-  color: #51607a;
+  color: var(--codiq-text-secondary);
 }
 .cq-billing__option[aria-pressed="true"] {
-  background: #1e6fdb;
-  color: #ffffff;
-  box-shadow: 0 8px 18px rgba(30, 111, 219, 0.24);
+  background: var(--codiq-accent-fill);
+  color: var(--codiq-on-fill);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--codiq-accent-fill) 24%, transparent);
 }
 .cq-billing__option:disabled {
-  color: #63718a;
+  color: var(--codiq-text-muted);
 }
 @media (hover: hover) {
   .cq-billing__option:not(:disabled):not([aria-pressed="true"]):hover {
-    background: #f4f7fb;
-    color: #1e6fdb;
+    background: var(--codiq-canvas);
+    color: var(--codiq-accent);
   }
 }
 
@@ -649,8 +680,8 @@ a[href] {
 }
 .cq-faq[data-open="true"] .cq-faq__icon {
   transform: rotate(135deg);
-  background: #1e6fdb;
-  color: #ffffff;
+  background: var(--codiq-accent-fill);
+  color: var(--codiq-on-fill);
 }
 
 /* ---- numbered steps ---------------------------------------------------- */
@@ -662,7 +693,7 @@ a[href] {
 @media (hover: hover) {
   .cq-step:hover .cq-step__num {
     transform: translateY(-3px);
-    color: #1e6fdb;
+    color: var(--codiq-accent);
   }
 }
 
@@ -688,7 +719,7 @@ a[href] {
   inset-block: 26px 0;
   inset-inline-start: 12px;
   width: 2px;
-  background: linear-gradient(#cfe0f7, #e8eff9);
+  background: linear-gradient(var(--codiq-accent-tint), var(--codiq-border));
   transform: scaleY(0);
   transform-origin: top;
   transition: transform 620ms cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -709,8 +740,8 @@ a[href] {
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  background: #1e6fdb;
-  box-shadow: 0 0 0 4px #eaf2ff;
+  background: var(--codiq-accent-fill);
+  box-shadow: 0 0 0 4px var(--codiq-accent-soft);
   opacity: 0;
   transform: scale(0.5);
   transition:
@@ -753,8 +784,8 @@ a[href] {
   min-width: 0;
   contain: inline-size;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
 }
 .cq-marquee__track {
   display: flex;
@@ -924,7 +955,7 @@ a[href] {
     transition: none !important;
   }
   .cq-toggle[data-on="true"] .cq-toggle__track {
-    fill: #1e6fdb;
+    fill: var(--codiq-accent-fill);
   }
   .cq-toggle[data-on="true"] .cq-toggle__knob {
     transform: translateX(-36px) !important;

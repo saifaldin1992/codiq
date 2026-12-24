@@ -1,12 +1,12 @@
 /** The merchant's marketing group — split from navigation.ts, which lists it in its place. */
-import { Megaphone } from "lucide-react";
+import { sectionIcon } from "@/components/ui/section-icon";
 import { t } from "@/i18n";
 import type { NavGroup } from "./navigation";
 
 export const merchantMarketingGroup: NavGroup = {
   id: "marketing",
   label: t("marketingNav.group"),
-  icon: Megaphone,
+  icon: sectionIcon("megaphone"),
   entries: [
     {
       label: t("marketingNav.coupons"),

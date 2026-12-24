@@ -28,7 +28,8 @@ import { fetchFile } from "@/lib/net";
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
-const FONT = '"Inter", "Rubik", "Noto Sans Arabic", system-ui, sans-serif';
+const FONT = '"Vazirmatn", "Noto Sans Arabic", system-ui, sans-serif';
+const FONT_BIG = `"Beiruti", ${FONT}`;
 /** The brand's fixed colours (index.css, never redefined per theme): a canvas takes no class. */
 const brand = (name: "deep" | "coin" | "well" | "ink") =>
   getComputedStyle(document.documentElement).getPropertyValue(`--codiq-brand-${name}`).trim();
@@ -128,9 +129,11 @@ export function ProductShareCard({
     }
     setBusy(true);
     try {
-      // Without this the first render can measure and draw in a fallback face
-      // and the card comes out in a font the merchant never chose.
-      if (document.fonts?.ready) await document.fonts.ready;
+      // A canvas asks for no font by itself: without this the first card comes out in a fallback
+      // face. The words are named, since each font file holds only its own letters.
+      const words = `${product.name}${storeName}${productUrl}${iqd(product.priceIqd)}`;
+      const faces = [`600 40px ${FONT}`, `700 40px ${FONT}`, `800 40px ${FONT_BIG}`];
+      await Promise.allSettled(faces.map((face) => document.fonts.load(face, words)));
 
       ctx.clearRect(0, 0, WIDTH, HEIGHT);
       const background = ctx.createLinearGradient(0, 0, 0, HEIGHT);
@@ -187,18 +190,18 @@ export function ProductShareCard({
         cursor += 76;
       }
 
-      ctx.font = `900 84px ${FONT}`;
+      ctx.font = `800 92px ${FONT_BIG}`;
       ctx.fillText(iqd(product.priceIqd), right, cursor + 26);
 
       // ---- store name and the link a shopper types
       ctx.font = `600 34px ${FONT}`;
-      ctx.fillStyle = "rgba(255,255,255,0.82)";
+      ctx.globalAlpha = 0.85;
       ctx.fillText(storeName ?? storeSlug, right, HEIGHT - 118);
       ctx.direction = "ltr";
       ctx.textAlign = "left";
-      ctx.font = `500 30px ${FONT}`;
-      ctx.fillStyle = "rgba(255,255,255,0.7)";
+      ctx.font = `600 30px ${FONT}`;
       ctx.fillText(productUrl.replace(/^https?:\/\//, ""), 80, HEIGHT - 118);
+      ctx.globalAlpha = 1;
 
       const generated = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, "image/png")

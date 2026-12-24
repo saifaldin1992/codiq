@@ -165,7 +165,7 @@ export default function OwnerDashboard() {
       widthClass="w-[310px]"
       menu={(close) => <OwnerMenu location={location} navigate={navigate} close={close} />}
       actions={
-        <div className="flex items-center gap-2 rounded-full bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-muted shadow-sm">
+        <div className="hidden items-center gap-2 rounded-full bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-muted shadow-sm lg:flex">
           <BadgeCheck className="h-4 w-4 text-codiq-accent" /> منصة Codiq
         </div>
       }

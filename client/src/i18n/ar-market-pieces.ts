@@ -17,4 +17,12 @@ export const arMarketPieces = {
   "market.messages": "الرسائل",
   "market.messages.unread": "الرسائل، {count} غير مقروءة",
   "market.searchByPhoto": "البحث بالصورة",
+  "market.welcome.hello": "أهلاً بك في السوق",
+  "market.welcome.title1": "تسوّق من كل متاجر العراق",
+  "market.welcome.title2": "بسلّة وحدة",
+  "market.welcome.stores": "تصفّح المتاجر",
+  "market.welcome.onePlace": "كل المتاجر في مكان واحد",
+  "market.welcome.offers": "عروض جديدة كل يوم",
+  "market.welcome.delivery": "توصيل لباب بيتك",
+  "market.welcome.cash": "ادفع نقداً عند الاستلام",
 } as const;

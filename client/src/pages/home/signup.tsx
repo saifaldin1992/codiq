@@ -128,7 +128,7 @@ export function SignupForm({
         {result.upgrade === "requested" ? (
           <p
             data-testid="signup-upgrade-requested"
-            className="mx-auto mt-3 max-w-sm rounded-xl bg-white/70 px-4 py-2.5 text-xs font-semibold leading-6 text-codiq-success-hover"
+            className="mx-auto mt-3 max-w-sm rounded-xl bg-codiq-surface/70 px-4 py-2.5 text-xs font-semibold leading-6 text-codiq-success-hover"
           >
             أُرسل طلب ترقيتك إلى خطة «{selectedPlan?.name}» وسيراجعه فريق المنصة — تبدأ على الخطة
             المجانية حتى الموافقة.
@@ -187,7 +187,7 @@ export function SignupForm({
           <Button
             variant="ghost"
             onClick={() => navigate("/demo")}
-            className="font-bold text-codiq-accent-hover hover:bg-white/70"
+            className="font-bold text-codiq-accent-hover hover:bg-codiq-surface/70"
           >
             جرّب اللوحة كضيف
           </Button>

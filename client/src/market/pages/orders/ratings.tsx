@@ -96,7 +96,7 @@ export function MarketRatingsPage() {
                     <span className="text-sm font-black text-codiq-text">
                       {row.store.name}
                     </span>
-                    <span className="rounded-full bg-codiq-accent px-3 py-1 text-[11px] font-bold text-codiq-surface">
+                    <span className="rounded-full bg-codiq-accent px-3 py-1 text-[11px] font-bold text-codiq-on-fill">
                       قيّم الآن
                     </span>
                   </div>

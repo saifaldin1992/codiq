@@ -10,7 +10,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const LOOK = [
-  "w-full border border-codiq-border-strong bg-codiq-surface text-codiq-text outline-none transition",
+  "w-full border border-codiq-field-line bg-codiq-surface text-codiq-text outline-none transition",
   "focus:border-codiq-accent focus:ring-4 focus:ring-codiq-accent/10",
   "disabled:cursor-not-allowed disabled:opacity-60",
 ].join(" ");

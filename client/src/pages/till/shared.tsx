@@ -237,7 +237,7 @@ export function TillDialog(props: {
     <div
       ref={box}
       tabIndex={-1}
-      className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4 outline-none"
+      className="fixed inset-0 z-50 grid place-items-center bg-codiq-scrim/50 p-4 outline-none"
       role="dialog"
       aria-modal="true"
       aria-label={props.label}

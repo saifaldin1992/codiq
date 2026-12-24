@@ -121,7 +121,7 @@ export function ProductBrowser({
         >
           <SlidersHorizontal className="h-4 w-4" /> الفلاتر{" "}
           {active ? (
-            <span className="rounded-full bg-codiq-accent px-1.5 text-[10px] text-codiq-surface">
+            <span className="rounded-full bg-codiq-accent px-1.5 text-[10px] text-codiq-on-fill">
               {num(active)}
             </span>
           ) : null}

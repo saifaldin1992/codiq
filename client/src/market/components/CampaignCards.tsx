@@ -23,7 +23,7 @@ export function CampaignCards() {
         <Link
           key={campaign.slug}
           href={`/campaign/${encodeURIComponent(campaign.slug)}`}
-          className="block space-y-1 rounded-[24px] bg-codiq-accent p-4 text-codiq-surface shadow-sm"
+          className="block space-y-1 rounded-[24px] bg-codiq-accent p-4 text-codiq-on-fill shadow-sm"
           data-testid={`market-home-campaign-${campaign.slug}`}
         >
           <p className="inline-flex items-center gap-1 text-[11px] font-bold opacity-90">

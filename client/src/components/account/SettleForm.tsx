@@ -48,7 +48,7 @@ function PreviewCard({ preview }: { preview: SettlementPreview }) {
       </p>
       <p
         data-testid="finance-settle-amount"
-        className="mt-1 text-2xl font-black tabular-nums text-codiq-text"
+        className="mt-1 font-display text-2xl font-extrabold tabular-nums text-codiq-text"
       >
         {say("amount", { amount: money.format(Math.abs(preview.netPayoutIqd)) })}
       </p>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { BrandLockup } from "@/components/BrandMark";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -273,7 +273,7 @@ export default function DashboardLogin({
             </>
           ) : null}
         </Card>
-        <BrandLockup />
+        <BrandLogo className="mx-auto mt-7" />
       </div>
     </main>
   );

@@ -94,7 +94,7 @@ export default function CustomerAuthPage() {
         <ArrowRight className="h-4 w-4" />
         العودة للكتالوج
       </Link>
-      <div className="mt-5 overflow-hidden rounded-[30px] border border-codiq-border bg-codiq-surface shadow-[0_18px_48px_rgba(35,63,104,.08)]">
+      <div className="mt-5 overflow-hidden rounded-[30px] border border-codiq-border bg-codiq-surface shadow-[0_18px_48px_color-mix(in_srgb,var(--codiq-shade)_8%,transparent)]">
         <div className="bg-codiq-accent-soft px-6 py-7 sm:px-9">
           <div className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent text-codiq-on-fill">
             <UserRound className="h-5 w-5" />

@@ -8,18 +8,7 @@
  * into in-page filter chips, duplicate entries merged, and EVERY entry now carries an honest
  * `status` — either "implemented" or `{ phase }` rendered as a «قريباً — المرحلة X» badge (B-13).
  */
-import {
-  CircleUserRound,
-  ClipboardList,
-  CreditCard,
-  Layers3,
-  PackageSearch,
-  ShieldCheck,
-  Store,
-  UserRound,
-  UsersRound,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { sectionIcon, type SectionIcon } from "@/components/ui/section-icon";
 import { t } from "@/i18n";
 import { merchantFinanceGroup } from "./merchant-finance-nav";
 import { merchantMarketingGroup } from "./merchant-marketing-nav";
@@ -36,7 +25,7 @@ export type NavEntry = {
   status: NavEntryStatus;
   capability?: string;
 };
-export type NavGroup = { id: string; label: string; icon: LucideIcon; entries: NavEntry[] };
+export type NavGroup = { id: string; label: string; icon: SectionIcon; entries: NavEntry[] };
 
 export type { StorePermissionCode } from "./store-permission-codes";
 
@@ -58,7 +47,7 @@ export const ownerNavGroups: NavGroup[] = [
   {
     id: "merchants",
     label: "التجار والمتاجر",
-    icon: Store,
+    icon: sectionIcon("storefront"),
     entries: [
       // «إدارة التجار» merged into «التجار»، و«التحقق» merged into «طلبات التسجيل» (pass A).
       { label: "التجار", path: "/platform/dashboard/merchants", status: "implemented" },
@@ -111,7 +100,7 @@ export const ownerNavGroups: NavGroup[] = [
   {
     id: "finance",
     label: "الاشتراكات والمالية",
-    icon: CreditCard,
+    icon: sectionIcon("wallet"),
     entries: [
       { label: "الاشتراكات", path: "/platform/dashboard/subscriptions", status: "implemented" },
       { label: "الخطط", path: "/platform/dashboard/plans", status: "implemented" },
@@ -134,7 +123,7 @@ export const ownerNavGroups: NavGroup[] = [
   {
     id: "platform",
     label: "المنصة",
-    icon: Layers3,
+    icon: sectionIcon("stack"),
     entries: [
       // Six site-builder entries → one placeholder (pass A); it rides the phase-21+ content work.
       { label: "الموقع التعريفي", path: "/platform/dashboard/site", status: { phase: "21+" } },
@@ -171,7 +160,7 @@ export const ownerNavGroups: NavGroup[] = [
     // together, and the name says both — nobody looks for his phone number under «حسابي».
     id: "account",
     label: "حسابي ومعلومات التواصل",
-    icon: UserRound,
+    icon: sectionIcon("user-circle"),
     entries: [
       {
         label: "الملف الشخصي",
@@ -236,7 +225,7 @@ export const merchantNavGroups: NavGroup[] = [
   {
     id: "orders",
     label: "الطلبات",
-    icon: ClipboardList,
+    icon: sectionIcon("receipt"),
     entries: [
       // His inbox, and therefore first: the only screen that answers «ما الذي ينتظرني الآن؟».
       {
@@ -271,7 +260,7 @@ export const merchantNavGroups: NavGroup[] = [
   {
     id: "reliability",
     label: t("reliability.nav"),
-    icon: ShieldCheck,
+    icon: sectionIcon("shield-check"),
     entries: [
       {
         label: t("reliability.navCheck"),
@@ -283,7 +272,7 @@ export const merchantNavGroups: NavGroup[] = [
   {
     id: "products",
     label: "المنتجات",
-    icon: PackageSearch,
+    icon: sectionIcon("package"),
     entries: [
       { label: "جميع المنتجات", path: "/merchant/dashboard/products", status: "implemented" },
       { label: "إضافة منتج", path: "/merchant/dashboard/products/add", status: "implemented" },
@@ -331,7 +320,7 @@ export const merchantNavGroups: NavGroup[] = [
   {
     id: "customers",
     label: "العملاء",
-    icon: UsersRound,
+    icon: sectionIcon("users-three"),
     entries: [
       { label: "جميع العملاء", path: "/merchant/dashboard/customers", status: "implemented" },
       { label: "إضافة عميل", path: "/merchant/dashboard/customers/add", status: "implemented" },
@@ -350,7 +339,7 @@ export const merchantNavGroups: NavGroup[] = [
     // ق-204: a group of its own — several stores per merchant is a first-order promise.
     id: "stores",
     label: "المتاجر",
-    icon: Store,
+    icon: sectionIcon("storefront"),
     entries: [
       { label: "جميع المتاجر", path: "/merchant/dashboard/stores", status: "implemented" },
       { label: "إنشاء متجر", path: "/merchant/dashboard/stores/create", status: "implemented" },
@@ -359,7 +348,7 @@ export const merchantNavGroups: NavGroup[] = [
   {
     id: "account",
     label: "حسابي",
-    icon: CircleUserRound,
+    icon: sectionIcon("user-circle"),
     entries: [
       { label: "الأمان", path: "/merchant/dashboard/account/security", status: "implemented" },
       { label: "فريقي الإداري", path: "/merchant/dashboard/account/team", status: "implemented" },

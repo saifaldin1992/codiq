@@ -5,11 +5,9 @@
  * parallel; «شاهدته مؤخراً» and «مقترح لك» are built from this browser's own
  * history and stay hidden until there is one.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import {
-  Building2, ChevronLeft, Percent, ShoppingBag, Sparkles, Store, Truck, Wallet,
-} from "lucide-react";
+import { Building2, ChevronLeft, Percent, Sparkles } from "lucide-react";
 import { marketGet } from "../market-api";
 import { useShopper } from "../market-shopper";
 import { CampaignCards } from "../components/CampaignCards";
@@ -22,6 +20,7 @@ import { ProductShelf } from "../components/ProductShelf";
 import { StoreShelf } from "../components/StoreShelf";
 import { ReelsShelf } from "../components/ReelBits";
 import { MallLogos } from "../components/MallLogos";
+import { MarketWelcome } from "../components/MarketWelcome";
 import { quietPosition, type LatLng } from "../market-geo";
 import { Card } from "@/components/ui/card";
 import { MapDoors } from "@/market/components/MapDoors";
@@ -71,7 +70,8 @@ export function MarketHomePage() {
   const recent = useMemo(() => readRecentProducts(), []);
   const { shopper } = useShopper();
 
-  useEffect(() => {
+  // Before the page is laid out: on a slow line its content is asked for ahead of its fonts.
+  useLayoutEffect(() => {
     marketGet<{ sections: Section[] }>("/api/market/home")
       .then((body) => setSections(body.sections))
       .catch(() => setFailure(true));
@@ -84,7 +84,7 @@ export function MarketHomePage() {
   return (
     <div className="space-y-6 [&>[data-waiting]~*]:hidden" data-testid="market-home">
       <CampaignCards />
-      {failure || (sections && !hasHero) ? <Welcome /> : null}
+      {failure || (sections && !hasHero) ? <MarketWelcome /> : null}
       {sections?.map((section) => {
         const all = (href: string) => (
           <Link href={href} className="text-xs font-bold text-codiq-accent">
@@ -116,7 +116,7 @@ export function MarketHomePage() {
                       look="sm soft"
                       key={category.slug}
                       href={`/c/${category.slug}`}
-                      className="shrink-0 text-xs font-bold text-codiq-text"
+                      className="w-36 shrink-0 truncate text-center text-xs font-bold"
                     >
                       {category.name}
                     </Card>
@@ -279,44 +279,6 @@ export function MarketHomePage() {
           تصفّح كل الفئات <ChevronLeft className="h-4 w-4" />
         </Card>
       ) : null}
-    </div>
-  );
-}
-
-function Welcome() {
-  const promises = [
-    { icon: ShoppingBag, text: "كل المتاجر في مكان واحد" },
-    { icon: Sparkles, text: "عروض جديدة كل يوم" },
-    { icon: Truck, text: "توصيل لباب بيتك" },
-    { icon: Wallet, text: "ادفع نقداً عند الاستلام" },
-  ];
-  return (
-    <div className="space-y-4" data-testid="market-home-welcome">
-      <section className="rounded-[28px] bg-codiq-accent p-6 text-codiq-surface shadow-sm">
-        <p className="text-xs font-bold opacity-80">أهلاً بك في السوق</p>
-        <h1 className="mt-2 text-2xl font-black leading-tight">
-          تسوّق من كل متاجر العراق بسلّة وحدة
-        </h1>
-        <Link
-          href="/stores"
-          className="mt-5 inline-flex items-center gap-2 rounded-full bg-codiq-surface px-5 py-2.5 text-sm font-bold text-codiq-accent"
-          data-testid="market-home-browse-stores"
-        >
-          <Store className="h-4 w-4" /> تصفّح المتاجر
-        </Link>
-      </section>
-      <ul className="grid grid-cols-2 gap-3">
-        {promises.map(({ icon: Icon, text }) => (
-          <Card
-            as="li"
-            look="sm soft"
-            key={text}
-            className="flex items-center gap-2 text-xs font-semibold text-codiq-text-secondary"
-          >
-            <Icon className="h-5 w-5 shrink-0 text-codiq-accent" /> {text}
-          </Card>
-        ))}
-      </ul>
     </div>
   );
 }

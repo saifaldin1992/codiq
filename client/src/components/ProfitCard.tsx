@@ -24,7 +24,7 @@ function ChannelLine({ label, channel }: { label: string; channel: Channel }) {
   return (
     <div className="space-y-1">
       <p className="text-xs font-bold text-codiq-text-secondary">{label}</p>
-      <p className="text-2xl font-bold tracking-[-0.02em] text-codiq-text">
+      <p className="font-display text-2xl font-extrabold text-codiq-text">
         {t("cost.profit.amount", { amount: number.format(channel.profitIqd) })}
       </p>
       <p className="text-[11px] leading-5 text-codiq-text-muted">

@@ -307,7 +307,7 @@ async function main() {
   assert.equal(
     svgBytes.status,
     200,
-    "and the logo still serves, so <img> in BrandMark keeps drawing it"
+    "and the logo still serves, so <img> in BrandLogo keeps drawing it"
   );
 
   // A top-level navigation DOWNLOADS it instead of rendering a document.
@@ -651,6 +651,18 @@ async function main() {
   assert.ok((await request("/sitemap.xml")).raw.includes(`${home}<`));
   await prisma.store.update({ where: { slug: seoSlug }, data: { customDomain: null } });
   summary.marketCanonical = "market product and store pages name the store's own page canonical";
+
+  // ق-485: Codiq's pages are shared with Codiq's picture, at its full address; a store's never are.
+  const cardsIn = (page) => [...page.matchAll(/<meta\s+name="twitter:card"/g)].length;
+  const front = await html("/");
+  const picture = /<meta\s+property="og:image"\s+content="(https?:[^"]+)"/.exec(front)?.[1];
+  assert.ok(picture?.endsWith("/codiq-share.png"), `Codiq's share picture: ${picture}`);
+  assert.equal(cardsIn(front), 1);
+  for (const path of [`/store/${seoSlug}`, `/market/s/${seoSlug}`]) {
+    const page = await html(path);
+    assert.ok(!page.includes("codiq-share.png"), `${path} does not show Codiq's picture`);
+    assert.equal(cardsIn(page), 1, `${path} names one card`);
+  }
 
   // ق-433: the shared picture is the picture, not a page of the app.
   const pictured = await prisma.productImage.create({

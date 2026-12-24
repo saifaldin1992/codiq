@@ -6,6 +6,8 @@
 import { LayoutGrid } from "lucide-react";
 import { useState } from "react";
 import { t } from "@/i18n";
+import { ON_BAR } from "@/components/dashboard-shell/on-bar";
+import { Button } from "@/components/ui/button";
 import { merchantNavGroups } from "@/config/navigation";
 import {
   Dialog,
@@ -15,7 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-export function AllSectionsButton(props: { className: string; go: (path: string) => void }) {
+export function AllSectionsButton(props: { go: (path: string) => void }) {
   const [open, setOpen] = useState(false);
   const pick = (path: string) => {
     setOpen(false);
@@ -23,16 +25,18 @@ export function AllSectionsButton(props: { className: string; go: (path: string)
   };
   return (
     <>
-      <button
+      <Button
+        variant="outline"
+        size="xs"
         type="button"
-        className={props.className}
+        className={ON_BAR}
         data-testid="top-all-sections"
         aria-label={t("shell.sections.title")}
         onClick={() => setOpen(true)}
       >
         <LayoutGrid className="h-4 w-4" />
-        <span className="hidden sm:inline">{t("shell.sections.title")}</span>
-      </button>
+        <span className="hidden lg:inline">{t("shell.sections.title")}</span>
+      </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader>
@@ -47,7 +51,7 @@ export function AllSectionsButton(props: { className: string; go: (path: string)
               return (
                 <section key={group.id} className="space-y-1">
                   <h3 className="flex items-center gap-2 text-sm font-bold text-codiq-text">
-                    <Icon className="h-4 w-4 text-codiq-accent" strokeWidth={1.9} />
+                    <Icon className="h-5 w-5 text-codiq-accent" />
                     {group.label}
                   </h3>
                   <ul className="space-y-0.5">

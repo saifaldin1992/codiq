@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import {
+  applyPlatformShare,
   applySeoToShell,
   robotsTxt,
   sitemapXml,
@@ -227,6 +228,7 @@ async function startServer() {
   // and on metered mobile data.
   app.use(
     express.static(staticPath, {
+      index: false, // `/` is a page like any other: the shell below writes its head
       setHeaders(res, filePath) {
         res.setHeader(
           "cache-control",
@@ -291,16 +293,13 @@ async function startServer() {
     res.setHeader("cache-control", "no-cache");
     storefrontSeoFor(req.path, originOf(req))
       .then((seo) => {
-        if (!seo) {
-          res.sendFile(shellPath, { cacheControl: false });
-          return;
-        }
         // Read per request rather than cached at boot: the shell changes on
         // deploy, and a stale copy in memory would outlive it.
         // ق-286: the header says it before the page does; crawlers honour either.
-        if (!seo.indexable) res.setHeader("x-robots-tag", "noindex");
+        if (seo && !seo.indexable) res.setHeader("x-robots-tag", "noindex");
         return readFile(shellPath, "utf8").then((html) => {
-          res.type("html").send(applySeoToShell(html, seo));
+          const page = seo ? applySeoToShell(html, seo) : applyPlatformShare(html, originOf(req));
+          res.type("html").send(page);
         });
       })
       // A metadata failure must never cost the visitor his page.

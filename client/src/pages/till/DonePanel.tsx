@@ -64,7 +64,7 @@ function ReceiptNumber({ done }: { done: DoneSale }) {
     </div>
   ) : (
     <p
-      className="mb-4 text-3xl font-bold tabular-nums tracking-wide text-codiq-accent-strong"
+      className="mb-4 font-display text-3xl font-extrabold tabular-nums tracking-wide text-codiq-accent-strong"
       dir="ltr"
       data-testid="till-order-number"
     >

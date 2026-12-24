@@ -11,7 +11,7 @@
  * authority on scope — the palette sends nothing but the query string.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LoaderCircle, PackageSearch, Receipt, Search, UserRound } from "lucide-react";
+import { LoaderCircle, PackageSearch, Receipt, UserRound } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -23,7 +23,6 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { iqd } from "@/lib/locale";
 import { Notice } from "@/components/ui/notice";
-import { Button } from "@/components/ui/button";
 import { dashboardApi, failureText } from "@/lib/dashboard-api";
 
 const MIN_QUERY_LENGTH = 2;
@@ -86,27 +85,6 @@ const orderStatusLabels: Record<string, string> = {
   rejected: "مرفوضة",
   returned: "مرتجعة",
 };
-
-export function MerchantCommandPaletteButton({ onOpen }: { onOpen: () => void }) {
-  return (
-    <Button
-      variant="outline"
-      size="xs"
-      type="button"
-      data-testid="global-search-open"
-      onClick={onOpen}
-    >
-      <Search className="h-4 w-4 text-codiq-accent" />
-      <span>بحث شامل</span>
-      <kbd
-        className="hidden rounded-md bg-codiq-neutral-soft px-1.5 py-0.5 text-[10px] font-bold text-codiq-text-muted sm:inline"
-        dir="ltr"
-      >
-        Ctrl K
-      </kbd>
-    </Button>
-  );
-}
 
 export function useMerchantCommandPalette() {
   const [open, setOpen] = useState(false);

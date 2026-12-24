@@ -74,7 +74,7 @@ export function MessagesLink() {
       <MessagesSquare className="h-5 w-5" />
       {unread ? (
         <span
-          className="absolute -left-1 -top-0.5 min-w-4 rounded-full bg-codiq-danger px-1 text-center text-[9px] font-black leading-4 text-codiq-surface"
+          className="absolute -left-1 -top-0.5 min-w-4 rounded-full bg-codiq-danger px-1 text-center text-[9px] font-black leading-4 text-codiq-on-fill"
           data-testid="market-messages-badge"
         >
           {unread > 99 ? "99+" : unread.toLocaleString(LOCALE)}

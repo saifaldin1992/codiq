@@ -32,7 +32,9 @@ function Missing({ words }: { words: (typeof WORDS)[keyof typeof WORDS] }) {
     >
       <Card look="xl" className="w-full max-w-md text-center">
         <IconTile icon={Compass} size="lg" className="mx-auto" />
-        <p className="mt-5 text-4xl font-black tabular-nums text-codiq-text">404</p>
+        <p className="mt-5 font-display text-4xl font-extrabold tabular-nums text-codiq-text">
+          404
+        </p>
         <h1 className="mt-2 text-xl font-bold text-codiq-text">{t(words.title)}</h1>
         <p className="mt-3 text-sm leading-7 text-codiq-text-muted">{t(words.body)}</p>
         <Link href="/" className={buttonLook({ className: "mt-6" })}>

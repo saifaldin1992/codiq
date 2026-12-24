@@ -4,7 +4,7 @@ import { optional } from "@/lib/net";
 /**
  * P27-20 (ق-107) — the owner's uploaded logo, read once per page load.
  *
- * The fetch is cached at MODULE level rather than per component. `<BrandMark/>`
+ * The fetch is cached at MODULE level rather than per component. `<BrandLogo/>`
  * renders in the header of all three dashboards, on the landing page, on the
  * sign-in card and in the storefront footer, and a hook that fetched per mount
  * would fire the same request five times on one screen.

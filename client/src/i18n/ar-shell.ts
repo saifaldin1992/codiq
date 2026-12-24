@@ -1,5 +1,6 @@
 /** The merchant dashboard's frame — ل-1's top bar and ل-2's menu dots. */
 export const arShell = {
+  "shell.search": "بحث شامل",
   "shell.quick.title": "إنشاء سريع",
   "shell.sections.title": "كلّ الأقسام",
   "shell.sections.hint": "كلّ شاشات اللوحة في مكان واحد، مجمّعةً كما في القائمة الجانبيّة.",

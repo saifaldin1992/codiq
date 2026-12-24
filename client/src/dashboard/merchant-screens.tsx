@@ -10,7 +10,7 @@
  * to the same screen.
  */
 import type { ReactNode } from "react";
-import { ClipboardList, MessagesSquare } from "lucide-react";
+import { sectionIcon } from "@/components/ui/section-icon";
 import { isSettingsPath, SettingsTabs } from "@/components/merchant-shell/settings-tabs";
 import { PlanGate } from "@/components/plans/PlanGate";
 import { Notice } from "@/components/ui/notice";
@@ -293,11 +293,13 @@ const MESSAGE_PAGES: Record<string, string> = {
   "رسائل Codiq": "خيط متجرك مع فريق Codiq، وما يبثّه الفريق إلى التجّار.",
   "رسائل الفريق": "غرفة فريق المتجر، ورسائلك الفرديّة مع كلّ زميل.",
 };
+const MESSAGES = sectionIcon("chat-circle-dots");
+const ORDERS = sectionIcon("receipt");
 export function orderGroupPresentation(label: string) {
   const messages = MESSAGE_PAGES[label];
-  if (messages) return { icon: MessagesSquare, eyebrow: "الرسائل", detail: messages };
+  if (messages) return { icon: MESSAGES, eyebrow: "الرسائل", detail: messages };
   return {
-    icon: ClipboardList,
+    icon: ORDERS,
     eyebrow: "سير الطلبات",
     detail: "طلبات متجرك من وصولها حتى التسليم، وكلّ خطوة منها محفوظة بوقتها.",
   };

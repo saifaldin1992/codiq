@@ -15,6 +15,7 @@ import {
   type AttentionCounts,
 } from "@/lib/store-attention";
 import { Badge } from "@/components/ui/badge";
+import { ON_BAR } from "@/components/dashboard-shell/on-bar";
 import { Button } from "@/components/ui/button";
 
 const QUICK = [
@@ -24,8 +25,6 @@ const QUICK = [
 
 type Props = { counts: AttentionCounts | null; go: (path: string) => void };
 
-const pill =
-  "flex items-center gap-1.5 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-bold text-codiq-text-secondary hover:border-codiq-accent hover:text-codiq-accent";
 const panel =
   "absolute left-0 top-full z-40 mt-2 min-w-52 rounded-2xl border border-codiq-border bg-codiq-surface p-1.5 shadow-lg";
 const row =
@@ -40,7 +39,7 @@ export function MerchantTopActions({ counts, go }: Props) {
   };
   const total = attentionTotal(counts);
   return (
-    <div className="relative flex items-center gap-2">
+    <div className="relative flex items-center gap-1.5 sm:gap-2">
       <MessageArrived counts={counts} go={go} />
       <Button
         variant="outline"
@@ -49,9 +48,10 @@ export function MerchantTopActions({ counts, go }: Props) {
         aria-expanded={open === "create"}
         aria-label={t("shell.quick.title")}
         onClick={() => toggle("create")}
+        className={ON_BAR}
       >
         <Plus className="h-4 w-4" />
-        <span className="hidden sm:inline">{t("shell.quick.title")}</span>
+        <span className="hidden lg:inline">{t("shell.quick.title")}</span>
       </Button>
       {counts ? (
         <Button
@@ -62,31 +62,36 @@ export function MerchantTopActions({ counts, go }: Props) {
           data-testid="top-attention"
           aria-label={t("shell.attention.title")}
           onClick={() => toggle("attention")}
+          className={ON_BAR}
         >
-          <BellDot className={`h-4 w-4 ${total ? "text-codiq-danger" : ""}`} />
-          <span className="hidden sm:inline">{t("shell.attention.title")}</span>
-          <Badge tone="neutral" size="sm" className="tabular-nums">
+          <BellDot className={`h-4 w-4 ${total ? "lg:text-codiq-danger" : ""}`} />
+          <span className="hidden lg:inline">{t("shell.attention.title")}</span>
+          <Badge tone={total ? "danger" : "neutral"} size="sm" className="tabular-nums">
             {total}
           </Badge>
         </Button>
       ) : null}
-      <AllSectionsButton className={pill} go={go} />
-      {open === "create" ? (
-        <div className={panel} role="menu">
-          {QUICK.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              role="menuitem"
-              className={row}
-              onClick={() => pick(item.path)}
-            >
-              {t(`shell.quick.${item.key}`)}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      <AllSectionsButton go={go} />
+      {open === "create" ? <QuickPanel pick={pick} /> : null}
       {open === "attention" && counts ? <AttentionPanel counts={counts} pick={pick} /> : null}
+    </div>
+  );
+}
+
+function QuickPanel({ pick }: { pick: (path: string) => void }) {
+  return (
+    <div className={panel} role="menu">
+      {QUICK.map((item) => (
+        <button
+          key={item.key}
+          type="button"
+          role="menuitem"
+          className={row}
+          onClick={() => pick(item.path)}
+        >
+          {t(`shell.quick.${item.key}`)}
+        </button>
+      ))}
     </div>
   );
 }

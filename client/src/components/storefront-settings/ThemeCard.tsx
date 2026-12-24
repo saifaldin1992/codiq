@@ -66,7 +66,7 @@ function ColourField({ accent, set }: { accent: string | null; set: (v: string |
           aria-label={arStoreTheme.colour}
           value={accent ?? STORE_ACCENT}
           onChange={(event) => set(event.target.value.toLowerCase())}
-          className="h-10 w-14 cursor-pointer rounded-lg border border-codiq-border bg-codiq-surface"
+          className="h-10 w-14 cursor-pointer rounded-lg border border-codiq-field-line bg-codiq-surface"
         />
         <code dir="ltr" className="text-xs text-codiq-text-secondary">
           {accent ?? STORE_ACCENT}
@@ -104,7 +104,7 @@ function FontField({ font, set }: { font: StoreFont; set: (font: StoreFont) => v
             <span className="block text-sm" style={{ fontFamily: fontStack(option) }}>
               {arStoreTheme.sample}
             </span>
-            <span dir="ltr" className="text-[10px] text-codiq-text-muted">
+            <span dir="ltr" className="text-[10px] text-codiq-text-secondary">
               {FONT_FAMILIES[option].family.replaceAll('"', "")}
             </span>
           </button>

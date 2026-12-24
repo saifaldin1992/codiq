@@ -29,7 +29,9 @@ export function HomeBalance({ wallet, onOpen }: { wallet: AccountNow; onOpen: ()
     <div data-testid="home-balance" className="max-sm:w-full">
       <p className="text-[11px] font-bold text-codiq-text-muted">{label}</p>
       <div className="flex flex-wrap items-baseline gap-x-3 max-sm:justify-between">
-        <p className="text-2xl font-black tabular-nums text-codiq-text sm:text-xl">{value}</p>
+        <p className="font-display text-2xl font-extrabold tabular-nums text-codiq-text sm:text-xl">
+          {value}
+        </p>
         <Button type="button" variant="text" onClick={onOpen}>
           {t("homeBalance.open")}
         </Button>

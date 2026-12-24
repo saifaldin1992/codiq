@@ -62,7 +62,7 @@ export function BannerCarousel({ banners, testId }: { banners: MarketBanner[]; t
         {banners.map((banner, at) => {
           const href = marketHref(banner.link);
           const body = (
-            <div className="relative aspect-[2/1] w-full overflow-hidden rounded-[24px] bg-codiq-accent text-codiq-surface shadow-sm">
+            <div className="relative aspect-[2/1] w-full overflow-hidden rounded-[24px] bg-codiq-accent text-codiq-on-fill shadow-sm">
               {banner.imageUrl ? (
                 <img
                   src={banner.imageUrl}
@@ -72,7 +72,9 @@ export function BannerCarousel({ banners, testId }: { banners: MarketBanner[]; t
                 />
               ) : (
                 <div className="flex h-full flex-col justify-end p-5">
-                  <p className="text-xl font-black leading-tight">{banner.title}</p>
+                  <p className="font-display text-xl font-extrabold leading-tight">
+                    {banner.title}
+                  </p>
                   {banner.subtitle ? (
                     <p className="mt-1 text-sm opacity-85">{banner.subtitle}</p>
                   ) : null}

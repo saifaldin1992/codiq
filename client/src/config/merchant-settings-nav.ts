@@ -1,12 +1,12 @@
 /** The merchant's settings group — split from navigation.ts, which lists it in its place. */
-import { Settings2 } from "lucide-react";
+import { sectionIcon } from "@/components/ui/section-icon";
 import { t } from "@/i18n";
 import type { NavGroup } from "./navigation";
 
 export const merchantSettingsGroup: NavGroup = {
   id: "settings",
   label: t("settingsNav.group"),
-  icon: Settings2,
+  icon: sectionIcon("gear-six"),
   entries: [
     // ق-199/ق-204: the shop's FACE first — everything a shopper sees that differs from shop to
     // shop (name, logo, slides, contact, policies, home sections…) is edited here and only here.

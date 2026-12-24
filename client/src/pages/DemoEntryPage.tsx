@@ -11,7 +11,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { TriangleAlert } from "lucide-react";
-import { BrandMark } from "@/components/BrandMark";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useDemoMode } from "@/components/DemoBanner";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Card } from "@/components/ui/card";
@@ -41,7 +41,7 @@ export default function DemoEntryPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-codiq-canvas p-5">
       <Card look="xl" className="w-full max-w-md text-center">
-        <BrandMark className="mx-auto h-12 w-12 rounded-2xl shadow-[0_8px_18px_rgba(30,111,219,0.22)]" />
+        <BrandLogo className="mx-auto h-11" />
         <h1 className="mt-4 text-2xl font-bold text-codiq-text">
           الجولة التجريبية في Codiq
         </h1>

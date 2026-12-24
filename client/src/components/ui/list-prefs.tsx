@@ -78,7 +78,7 @@ function ViewPanel<Column extends string>({
           data-testid="list-page-size"
           value={prefs.pageSize}
           onChange={(event) => prefs.setPageSize(Number(event.target.value) as PageSize)}
-          className="mt-1 w-full rounded-xl border border-codiq-border-strong bg-codiq-surface px-2 py-1.5 text-codiq-text"
+          className="mt-1 w-full rounded-xl border border-codiq-field-line bg-codiq-surface px-2 py-1.5 text-codiq-text"
         >
           {PAGE_SIZES.map((size) => (
             <option key={size} value={size}>

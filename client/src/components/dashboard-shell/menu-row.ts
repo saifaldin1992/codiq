@@ -4,7 +4,7 @@ const ROW =
 
 export function menuRowClass(active: boolean): string {
   const tone = active
-    ? "bg-codiq-accent-soft text-codiq-accent-on-soft shadow-[inset_-3px_0_0_var(--codiq-accent)]"
+    ? "bg-codiq-accent text-codiq-on-fill"
     : "text-codiq-text-secondary hover:bg-codiq-canvas";
   return `${ROW} ${tone}`;
 }

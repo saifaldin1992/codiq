@@ -442,7 +442,7 @@ export function MarketTicketPage() {
         {ticket.comments.map((comment) => (
           <div
             key={comment.id}
-            className={`max-w-[85%] rounded-[20px] p-3 text-xs leading-6 ${comment.side === "shopper" ? "mr-auto bg-codiq-accent text-codiq-surface" : "ml-auto bg-codiq-surface text-codiq-text shadow-sm"}`}
+            className={`max-w-[85%] rounded-[20px] p-3 text-xs leading-6 ${comment.side === "shopper" ? "mr-auto bg-codiq-accent text-codiq-on-fill" : "ml-auto bg-codiq-surface text-codiq-text shadow-sm"}`}
           >
             <p className="text-[10px] font-bold opacity-80">
               {comment.side === "shopper" ? "أنت" : "فريق الدعم"} —{" "}

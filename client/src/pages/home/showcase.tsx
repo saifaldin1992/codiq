@@ -37,11 +37,11 @@ export function StatCounter({
       style={delayStyle(delay)}
       className="cq-reveal"
     >
-      <p className="text-3xl font-bold tracking-[-0.03em] text-codiq-text sm:text-[2.35rem]">
+      <p className="font-display text-3xl font-extrabold text-codiq-text sm:text-[2.35rem]">
         <span dir="ltr" className="inline-block tabular-nums">
           {value === null ? "—" : formatter.format(animated)}
           {suffix ? (
-            <span className="text-xl font-bold text-codiq-accent sm:text-2xl">
+            <span className="font-display text-xl font-extrabold text-codiq-accent sm:text-2xl">
               {suffix}
             </span>
           ) : null}

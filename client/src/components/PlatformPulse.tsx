@@ -65,7 +65,7 @@ function Figure({
   return (
     <div className={`rounded-[20px] border p-5 ${colours}`}>
       <p className="text-[12px] font-semibold opacity-80">{label}</p>
-      <p className="mt-1.5 text-2xl font-bold">{money.format(value)}</p>
+      <p className="mt-1.5 font-display text-2xl font-extrabold">{money.format(value)}</p>
       <p className="mt-1.5 text-[11px] leading-5 opacity-75">{hint}</p>
       {onOpen ? (
         <Button
@@ -191,7 +191,7 @@ export function PlatformPulse() {
             <UserPlus className="h-3.5 w-3.5" />
             من التسجيل إلى أول طلب
           </p>
-          <p className="mt-2 text-2xl font-bold text-codiq-text">
+          <p className="mt-2 font-display text-2xl font-extrabold text-codiq-text">
             {conversionRate === null ? "—" : `${money.format(conversionRate)}٪`}
           </p>
           <p className="mt-1.5 text-[11px] leading-5 text-codiq-text-muted">

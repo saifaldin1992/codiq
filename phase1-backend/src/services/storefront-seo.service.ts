@@ -210,6 +210,17 @@ export async function storefrontSeoFor(
   };
 }
 
+/** ق-485: Codiq's own pages share Codiq's picture, by its full address: a crawler wants one. */
+export function applyPlatformShare(html: string, origin: string): string {
+  return html.replace(
+    /(<meta\s+property="og:image"\s+content=")\//,
+    (_m, open: string) => `${open}${escapeHtml(origin)}/`
+  );
+}
+
+/** What the shell says of its own share picture: a store's page never shows Codiq's. */
+const SHARE_PICTURE = /\s*<meta\s+(?:property="og:image[^"]*"|name="twitter:card")[^>]*>/g;
+
 /**
  * Rewrites the static shell's head. The tags are REPLACED rather than appended:
  * two `<title>` elements or two `og:title`s leave the crawler to pick, and it
@@ -237,6 +248,7 @@ export function applySeoToShell(html: string, seo: StorefrontSeo): string {
    * chain inherits for free, where the escape would have to be remembered.
    */
   let out = html
+    .replace(SHARE_PICTURE, () => "")
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title}</title>`)
     .replace(
       /(<meta\s+name="description"\s+content=")[\s\S]*?(")/,
@@ -278,7 +290,7 @@ export function applySeoToShell(html: string, seo: StorefrontSeo): string {
           `<meta name="twitter:image" content="${escapeHtml(seo.image)}" />`,
           `<meta name="twitter:card" content="summary_large_image" />`,
         ]
-      : []),
+      : [`<meta name="twitter:card" content="summary" />`]),
     ...seo.jsonLd.map(
       (block) => `<script type="application/ld+json">${escapeJsonLd(block)}</script>`
     ),

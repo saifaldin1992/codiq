@@ -134,7 +134,7 @@ const NOT_CACHED =
   '<meta name="viewport" content="width=device-width,initial-scale=1"><title>كودك</title>' +
   '<body style="font:16px/1.8 system-ui;display:grid;place-content:center;min-height:90vh;text-align:center">' +
   "<p>لا اتصال بالخادم. تحقّق من الإنترنت ثمّ أعد المحاولة.</p>" +
-  '<p><a href="" style="padding:.6rem 1.4rem;border-radius:1rem;background:#1e6fdb;color:#fff;text-decoration:none">أعد المحاولة</a></p>';
+  '<p><a href="" style="padding:.6rem 1.4rem;border-radius:1rem;background:#1450ff;color:#fff;text-decoration:none">أعد المحاولة</a></p>';
 
 /* ق-257: a server that ANSWERS with a 5xx is as unusable as one that does not
    answer — the edge reachable, the app down or mid-deploy. The till boots from

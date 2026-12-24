@@ -34,7 +34,7 @@ function teamUrl(route: TeamRoute): string {
 }
 const badge = (count: number) =>
   count ? (
-    <span className="rounded-full bg-codiq-accent px-1.5 text-[10px] text-codiq-surface">
+    <span className="rounded-full bg-codiq-accent px-1.5 text-[10px] text-codiq-on-fill">
       {count}
     </span>
   ) : null;

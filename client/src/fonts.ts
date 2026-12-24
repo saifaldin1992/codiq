@@ -1,10 +1,9 @@
 /**
- * Decision ق-326 — the platform's fonts are served from this origin, three weights each (400,
- * 600, 700), instead of five from Google. Rubik carries Arabic and Inter Latin (index.css,
- * --font-sans); each file below declares one weight of one script with its unicode-range, so a
- * page downloads only the faces its text uses. 300 and 500 are gone: the browser draws them
- * with the nearest weight there is.
+ * The fonts are served from this origin, never a font host (ق-326). Codiq's own are fonts.css
+ * (ق-485); Rubik and Inter are the stores' (theme-store.css, ق-482), and the browser fetches a
+ * file only when a page has text in it.
  */
+import "./fonts.css";
 import "@fontsource/rubik/arabic-400.css";
 import "@fontsource/rubik/arabic-600.css";
 import "@fontsource/rubik/arabic-700.css";

@@ -92,7 +92,7 @@ export function MarketCollectionPage() {
     );
   return (
     <div className="space-y-4" data-testid="market-collection-page">
-      <section className="space-y-2 rounded-[24px] bg-codiq-accent p-5 text-codiq-surface">
+      <section className="space-y-2 rounded-[24px] bg-codiq-accent p-5 text-codiq-on-fill">
         <p className="flex items-center gap-1 text-xs font-bold opacity-85">
           {collection.kind === "discount" ? (
             <>

@@ -124,7 +124,7 @@ function ArchitectureMap({
       </div>
 
       <div className="mt-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(250px,0.7fr)]">
-        <div className="relative overflow-hidden rounded-[24px] border border-codiq-border bg-[radial-gradient(circle_at_88%_8%,rgba(197,219,255,0.56),transparent_34%),linear-gradient(135deg,var(--codiq-surface-sunken),var(--codiq-canvas))] p-4 sm:p-5">
+        <div className="relative overflow-hidden rounded-[24px] border border-codiq-border bg-[radial-gradient(circle_at_88%_8%,color-mix(in_srgb,var(--codiq-accent-fill)_18%,transparent),transparent_34%),linear-gradient(135deg,var(--codiq-surface-sunken),var(--codiq-canvas))] p-4 sm:p-5">
           <div className="absolute bottom-0 left-8 top-0 w-px bg-gradient-to-b from-transparent via-codiq-border-strong to-transparent" />
           <div className="relative space-y-3">
             {architectureLayers.map((layer, index) => {
@@ -140,7 +140,7 @@ function ArchitectureMap({
                   <button
                     type="button"
                     onClick={() => onLayerChange(layer)}
-                    className={`group flex min-w-0 flex-1 items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-right transition-all duration-200 active:scale-[0.99] ${active ? `${tone.surface} ${tone.ring} shadow-[0_8px_18px_rgba(40,62,98,0.07)]` : "border-codiq-surface bg-white/75 hover:border-codiq-border-strong hover:bg-codiq-surface"}`}
+                    className={`group flex min-w-0 flex-1 items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-right transition-all duration-200 active:scale-[0.99] ${active ? `${tone.surface} ${tone.ring} shadow-[0_8px_18px_color-mix(in_srgb,var(--codiq-shade)_7%,transparent)]` : "border-codiq-surface bg-white/75 hover:border-codiq-border-strong hover:bg-codiq-surface"}`}
                     aria-pressed={active}
                   >
                     <span className="min-w-0">
@@ -220,7 +220,7 @@ function StageCard({
     <button
       type="button"
       onClick={() => onSelect(stage)}
-      className={`group relative w-full overflow-hidden rounded-[22px] border p-4 text-right transition-all duration-200 active:scale-[0.99] ${selected ? "border-codiq-accent/40 bg-codiq-canvas shadow-[0_12px_28px_rgba(41,95,177,0.1)]" : "border-codiq-border bg-codiq-surface hover:-translate-y-0.5 hover:border-codiq-border-strong hover:shadow-[0_12px_26px_rgba(31,55,98,0.065)]"}`}
+      className={`group relative w-full overflow-hidden rounded-[22px] border p-4 text-right transition-all duration-200 active:scale-[0.99] ${selected ? "border-codiq-accent/40 bg-codiq-canvas shadow-[0_12px_28px_color-mix(in_srgb,var(--codiq-accent-fill)_10%,transparent)]" : "border-codiq-border bg-codiq-surface hover:-translate-y-0.5 hover:border-codiq-border-strong hover:shadow-[0_12px_26px_color-mix(in_srgb,var(--codiq-shade)_6.5%,transparent)]"}`}
       aria-pressed={selected}
     >
       <span
@@ -272,7 +272,7 @@ export default function EngineeringArchitectureDashboard() {
       <header className="sticky top-0 z-40 border-b border-codiq-border bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-5 py-3.5 sm:px-8 lg:px-10">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent text-codiq-on-fill shadow-[0_10px_20px_rgba(30,111,219,0.25)]">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-codiq-accent text-codiq-on-fill shadow-[0_10px_20px_color-mix(in_srgb,var(--codiq-accent-fill)_25%,transparent)]">
               <Layers3 className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -308,7 +308,7 @@ export default function EngineeringArchitectureDashboard() {
       </header>
 
       <main className="mx-auto max-w-[1500px] px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
-        <section className="relative overflow-hidden rounded-[32px] border border-codiq-border-strong bg-codiq-brand-deep px-6 py-7 text-white shadow-[0_20px_50px_rgba(26,53,94,0.19)] sm:px-9 sm:py-9">
+        <section className="relative overflow-hidden rounded-[32px] border border-codiq-border-strong bg-codiq-brand-deep px-6 py-7 text-white shadow-[0_20px_50px_color-mix(in_srgb,var(--codiq-shade)_19%,transparent)] sm:px-9 sm:py-9">
           <div className="absolute -left-20 -top-28 h-64 w-64 rounded-full bg-codiq-accent/30 blur-3xl" />
           <div className="absolute bottom-0 right-1/4 h-52 w-52 rounded-full bg-codiq-success/15 blur-3xl" />
           <div className="relative grid gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(390px,0.8fr)] xl:items-end">
@@ -547,7 +547,7 @@ export default function EngineeringArchitectureDashboard() {
         />
       ) : null}
       <aside
-        className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-w-3xl rounded-t-[30px] bg-codiq-surface p-6 shadow-[0_-18px_50px_rgba(22,44,80,0.2)] transition-transform duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${mobileOpen ? "translate-y-0" : "translate-y-full"}`}
+        className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-w-3xl rounded-t-[30px] bg-codiq-surface p-6 shadow-[0_-18px_50px_color-mix(in_srgb,var(--codiq-shade)_20%,transparent)] transition-transform duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${mobileOpen ? "translate-y-0" : "translate-y-full"}`}
         aria-label="تفاصيل البوابة المحددة"
       >
         <div className="flex items-start justify-between gap-4">

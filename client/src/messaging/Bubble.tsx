@@ -23,7 +23,7 @@ function Words({ message }: { message: Message }) {
       </p>
     );
   const look = message.mine
-    ? "bg-codiq-accent text-codiq-surface"
+    ? "bg-codiq-accent text-codiq-on-fill"
     : "bg-codiq-surface text-codiq-text";
   return (
     <p className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3 py-2 text-sm ${look}`}>

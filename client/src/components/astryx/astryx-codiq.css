@@ -19,7 +19,7 @@
 
   --color-accent: var(--storefront-accent, var(--codiq-accent));
   --color-accent-muted: var(--storefront-accent-soft, var(--codiq-accent-soft));
-  --color-on-accent: #fff;
+  --color-on-accent: var(--codiq-on-fill);
   --color-text-accent: var(--storefront-accent, var(--codiq-accent));
   --color-icon-accent: var(--storefront-accent, var(--codiq-accent));
 

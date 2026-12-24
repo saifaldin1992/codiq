@@ -158,7 +158,7 @@ export default function StorefrontProductPage() {
     <>
       <section className="space-y-5">
         <Crumbs storeSlug={storeSlug} categories={crumbs} here={product.name} />
-        <div className="grid gap-7 rounded-[30px] border border-[var(--storefront-border)] bg-[var(--storefront-surface)] p-4 shadow-[0_16px_40px_rgba(30,45,69,.06)] md:grid-cols-2 md:p-7">
+        <div className="grid gap-7 rounded-[30px] border border-[var(--storefront-border)] bg-[var(--storefront-surface)] p-4 shadow-[0_16px_40px_color-mix(in_srgb,var(--codiq-shade)_6%,transparent)] md:grid-cols-2 md:p-7">
           <ProductGallery key={product.id} slug={storeSlug} product={product}>
             {isNewProduct(product) ? (
               <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-[var(--storefront-accent)] px-3 py-1 text-xs font-bold text-codiq-on-fill shadow">

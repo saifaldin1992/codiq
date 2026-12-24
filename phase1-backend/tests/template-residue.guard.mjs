@@ -59,12 +59,8 @@ const SCANNED_ROOTS = [
   "package.json",
 ];
 const SKIP_DIRECTORIES = new Set(["node_modules", ".git", "dist", ".vite"]);
-/**
- * ONE allowance, and it is a sentence of history rather than a live reference:
- * `BrandMark.tsx` explains what its inline mark REPLACED. Deleting the sentence
- * would delete the reason the component exists.
- */
-const ALLOWED = new Set(["client/src/components/BrandMark.tsx"]);
+/** Files that may name the old scaffold, each with its reason. None today. */
+const ALLOWED = new Set([]);
 
 function* filesUnder(relative) {
   const absolute = at(relative);

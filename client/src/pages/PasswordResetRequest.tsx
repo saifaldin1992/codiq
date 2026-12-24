@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "wouter";
-import { BrandLockup } from "@/components/BrandMark";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -129,7 +129,7 @@ export default function PasswordResetRequest() {
               <Button
                 disabled={pending}
                 data-testid="reset-request-submit"
-                className="mt-6 h-11 w-full bg-codiq-accent text-base text-codiq-surface hover:bg-codiq-accent-hover"
+                className="mt-6 h-11 w-full bg-codiq-accent text-base text-codiq-on-fill hover:bg-codiq-accent-hover"
               >
                 {pending ? "جارٍ الإرسال…" : "أرسل رابط الاستعادة"}
               </Button>
@@ -174,7 +174,7 @@ export default function PasswordResetRequest() {
             </Link>
           </p>
         </Card>
-        <BrandLockup />
+        <BrandLogo className="mx-auto mt-7" />
       </div>
     </main>
   );

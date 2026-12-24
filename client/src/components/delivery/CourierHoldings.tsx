@@ -24,7 +24,10 @@ export function CourierHoldings({
         </h2>
         <RefreshButton iconOnly onClick={onRefresh} />
       </div>
-      <p className="mt-1 text-2xl font-black tabular-nums text-codiq-text" data-testid="held-total">
+      <p
+        className="mt-1 font-display text-2xl font-extrabold tabular-nums text-codiq-text"
+        data-testid="held-total"
+      >
         {iqd(totalIqd)}
       </p>
       <p className="mt-1 text-xs leading-5 text-codiq-text-muted">

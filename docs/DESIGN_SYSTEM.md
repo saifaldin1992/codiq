@@ -1,7 +1,9 @@
 # نظام التصميم
 
 Codiq مبنيّة على React 19 وTailwind 4 ومكوّنات Radix، بثلاث طبقات ألوان: ألوان المنصّة للوحات، ولون كلّ متجر
-لواجهته، ووضع ليليّ يُشتقّ من النهار. الخطّ Rubik وNoto Sans Arabic بثلاثة أوزان، مستضافان من المنصّة نفسها (ق-326).
+لواجهته، ووضع ليليّ يُشتقّ من النهار. هويّة المنصّة «نبض» (دليل الهويّة 1.3،
+ق-406 وق-485): **Vazirmatn** للكلام بأوزان 400 و600 و700، و**Beiruti** 800 للعناوين والأرقام الكبيرة
+(`font-display`)، مستضافان من المنصّة نفسها. وخطّ كلّ متجر من اختيار صاحبه.
 
 ## الألوان أدوار لا قيم
 
@@ -9,7 +11,7 @@ Codiq مبنيّة على React 19 وTailwind 4 ومكوّنات Radix، بثل�
 
 | بدل | اكتب |
 |---|---|
-| `text-[#1E6FDB]` | `text-codiq-accent` |
+| `text-[#1450FF]` | `text-codiq-accent` |
 | `bg-[#FFF0F1]` | `bg-codiq-danger-soft` |
 | `bg-white` لبطاقة | `bg-codiq-surface` |
 | `text-[var(--codiq-accent)]` | `text-codiq-accent` (الصيغة الطويلة مرفوضة) |
@@ -17,15 +19,19 @@ Codiq مبنيّة على React 19 وTailwind 4 ومكوّنات Radix، بثل�
 **الأدوار الرئيسيّة:**
 - **الأسطح:** `canvas` (الصفحة) و`surface` (البطاقة) و`surface-sunken` (بئر داخل بطاقة).
 - **النصّ:** `text` و`text-secondary` (تسميات الحقول) و`text-muted` (نصّ مساعد).
-- **الحوافّ:** `border` و`border-strong`.
+- **الحوافّ:** `border` للفواصل و`border-strong`، و`field-line` لحدّ الحقول وحدها (تباين 3 على الأقلّ)، و`card-line`
+  لخطّ البطاقة: يظهر ليلاً، ونهاراً لبطاقة فوق بطاقة فقط.
+- **الحيّ:** `vivid` للأشكال وحدها، والكلام فوقه `on-vivid`. و`phone-head` لشريط الهاتف العلويّ.
+- **الظلّ:** لونه `shade` بشفافيّة: `shadow-[0_12px_28px_color-mix(in_srgb,var(--codiq-shade)_6%,transparent)]`.
 - **الهويّة:** `accent` بدرجاته `-hover` و`-strong` و`-soft` و`-on-soft` و`-tint`.
 - **الحالات:** `success` و`warning` و`danger`، ولكلٍّ منها `-soft` للخلفيّة و`-border` للحافّة.
 - **الكلام على تعبئة:** `on-fill` لكلّ نصٍّ على `accent` أو `accent-strong` أو `success` أو `danger` المصمتة؛
-  أبيض نهاراً وداكن ليلاً (لأنّ التعبئات تفتح ليلاً فيضيع الأبيض عليها).
+  و`bg-codiq-accent` يأخذ لون التعبئة وحده: ليلاً تعبئة `accent` `#2B5FFF` وكلامه `#A9C0FF`.
 - **أخرى:** `highlight` للّون غير الحالّ (وصفة، إعادة محاولة) و`highlight-soft` خلفه، و`rating` للنجمة، و`scrim` خلف النافذة بشفافيّة
   (`bg-codiq-scrim/45`).
 
-**الحارس:** `pnpm theme:guard` يرفض أيّ لون مكتوب بقيمته (`#RRGGBB`) في أيّ ملفّ — سجلّ الاستثناءات
+**الحارس:** `pnpm theme:guard` يرفض أيّ لون مكتوب بقيمته (`#RRGGBB` أو `rgba(…)`) في أيّ ملفّ،
+وفي ملفّات CSS خارج لوحات الألوان (ق-485) — سجلّ الاستثناءات
 (`tests/theme-tokens.legacy.json`) فارغ منذ ق-368؛ ويرفض منذ ق-372 ألوان Tailwind الجاهزة (`bg-violet-50`،
 `text-emerald-200`) لأنّها لونٌ خام باسمٍ آخر. السجلّ: ق-157 وق-340 وق-343 وق-368 وق-372.
 
@@ -46,7 +52,8 @@ Codiq مبنيّة على React 19 وTailwind 4 ومكوّنات Radix، بثل�
 
 `client/src/theme-night.css` **مولَّد** من ألوان النهار (`node tools/night-palette.mjs`، ق-283): غيّر لون النهار
 وأعد التوليد، ولا تحرّر ملفّ الليل باليد. الوضع يُختار من زرّ السمة (`ThemeContext`) فيضع الصنف `dark` على الجذر.
-ولأنّ المكوّن يسمّي دوراً، يتبع الليل بلا سطر إضافيّ. الاختبار: `theme-toggle.browser-acceptance.mjs`.
+ولأنّ المكوّن يسمّي دوراً، يتبع الليل بلا سطر إضافيّ. الاختبار: `theme-toggle.browser-acceptance.mjs`،
+و`identity.browser-acceptance.mjs` يفتح صفحات كودك نهاراً وليلاً ويقيس كلّ كلمة ظاهرة.
 
 ## لون المتجر وخطّه
 
@@ -77,7 +84,12 @@ Codiq مبنيّة على React 19 وTailwind 4 ومكوّنات Radix، بثل�
 - **نتيجة الفعل:** `<Notice tone="danger">` أو `"success"` أو `"warning"` — لا تكتب السطر باليد (`ui:guard`، ق-374).
 - **Astryx** (نظام Meta، تجريبيّ): بابٌ واحد `components/astryx/AstryxScope.tsx`، ويُحمَّل كسولاً فقط. متى يجوز
   استعماله وكيف: [`adr/ADR-008-astryx-design-system.md`](adr/ADR-008-astryx-design-system.md).
-- **العلامة:** `components/BrandMark.tsx` (`BrandMark` و`BrandLockup`)، ومواصفاتها في [`brand/`](brand/).
+- **الشعار:** `<BrandLogo>`، و`onDark` على أرضيّة زرقاء أو غامقة. الملفّ الرسميّ كما هو (ق-463)، ونسختُه في
+  `client/src/assets/brand/` تطابق [`brand/`](brand/) حرفاً بحرف (`pnpm night:test`).
+- **أيقونات الأقسام:** `sectionIcon("house")` من `ui/section-icon.tsx`، مملوءة من Phosphor. اسم جديد يُضاف هناك ثمّ
+  `pnpm section:icons`. وبقيّة الأيقونات من lucide.
+- **زرّ في الشريط العلويّ:** يأخذ `ON_BAR` من `dashboard-shell/on-bar.ts` فيُقرأ على شريط الهاتف الأزرق.
+- **صورة الرابط:** `client/public/codiq-share.png` يرسمها `pnpm share:picture`؛ لصفحات كودك وحدها.
 
 ## الاتّجاه والتخطيط
 

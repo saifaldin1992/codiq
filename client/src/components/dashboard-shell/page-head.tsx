@@ -3,18 +3,19 @@
  * pages opened for one number (ق-457): on a phone they keep the name alone, so the number is
  * seen before any scrolling.
  */
-import { ChevronLeft, type LucideIcon } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
+import type { SectionIcon } from "@/components/ui/section-icon";
 
 const BARE =
-  "max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none";
+  "max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none max-sm:ring-0";
 
 export function PageHead(props: {
   page: { group: string; label: string };
   detail: string;
-  icon?: LucideIcon;
+  icon?: SectionIcon;
   background?: CSSProperties;
   small: boolean;
 }) {
@@ -32,7 +33,7 @@ export function PageHead(props: {
         {props.icon ? (
           <IconTile
             icon={props.icon}
-            className={`shadow-[0_8px_18px_rgba(30,111,219,0.11)] ${roomy}`}
+            className={`shadow-[0_8px_18px_color-mix(in_srgb,var(--codiq-accent-fill)_11%,transparent)] ${roomy}`}
           />
         ) : null}
         <div>
@@ -44,7 +45,7 @@ export function PageHead(props: {
             <span className="text-codiq-accent">{page.label}</span>
           </div>
           <h1
-            className={`font-bold tracking-[-0.04em] text-codiq-text sm:text-[34px] ${small ? "text-lg" : "text-3xl"}`}
+            className={`font-bold text-codiq-text sm:text-[34px] ${small ? "text-lg" : "text-3xl"}`}
           >
             {page.label}
           </h1>

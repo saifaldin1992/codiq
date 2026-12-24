@@ -521,7 +521,7 @@ function FeedbackTab() {
   const top = Math.max(1, ...data.distribution.map((row) => row.count));
   return (
     <Card as="section" className="space-y-3" data-testid="market-support-feedback">
-      <p className="text-2xl font-black text-codiq-text">
+      <p className="font-display text-2xl font-extrabold text-codiq-text">
         {data.average === null ? "—" : num(data.average)}{" "}
         <Star className="inline h-5 w-5 fill-codiq-rating text-codiq-rating" />{" "}
         <span className="text-sm font-normal text-codiq-text-muted">

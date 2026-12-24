@@ -16,7 +16,7 @@
     <meta
       name="description"
       content="أطلق متجرك الإلكتروني في العراق خلال دقائق: أسعار توصيل لكل محافظة، متاجر متعددة بحساب واحد، فريق بصلاحيات دقيقة، وسجل مالي شفاف — بواجهة عربية كاملة." />
-    <meta name="theme-color" content="#1E6FDB" />
+    <meta name="theme-color" content="#1450FF" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Codiq" />
@@ -27,8 +27,13 @@
     <meta
       property="og:description"
       content="أطلق متجرك الإلكتروني خلال دقائق: أسعار توصيل لكل محافظة، متاجر متعددة بحساب واحد، وسجل مالي شفاف — بلا بطاقة ائتمان." />
+    <!-- The picture of a shared link: the server writes its full address, and a store's page
+         carries the store's own instead (applySeoToShell, applyPlatformShare). -->
+    <meta property="og:image" content="/codiq-share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
 
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
       content="Codiq — منصة المتاجر الإلكترونية في العراق" />
@@ -36,17 +41,11 @@
       name="twitter:description"
       content="أطلق متجرك الإلكتروني خلال دقائق: أسعار توصيل لكل محافظة، متاجر متعددة بحساب واحد، وسجل مالي شفاف — بلا بطاقة ائتمان." />
 
-    <!-- Inline SVG favicon: the ق-138 circular mark in its SMALL-SIZE form —
-         thicker stroke (13) and NO coin, because at 16px the coin smears into
-         noise (docs/brand/CODIQ_LOGO_GUIDELINES.pdf, «الأحجام»). Same mark as
-         <BrandMark />, no extra request and no raster asset (vector-only rule). -->
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Ccircle cx='48' cy='48' r='48' fill='%231E6FDB'/%3E%3Cpath d='M64.5 31.2a22.6 22.6 0 1 0 0 33.6' fill='none' stroke='%23fff' stroke-width='13' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <!-- ق-485: the tab's icon is the brand guide's small icon, the file itself (docs/brand/). -->
+    <link rel="icon" type="image/svg+xml" href="/codiq-icon-small.svg" />
 
-    <!-- Owner decision (2026-08-27): Rubik carries Arabic across the whole platform, with Inter
-         as the Latin companion, declared once in index.css as --font-sans. ق-326: both are
-         served from this origin (src/fonts.ts), three weights each — no font host at all. -->
+    <!-- ق-485: Vazirmatn for the words, Beiruti for the headings and the big numbers, both served
+         from this origin (src/fonts.css); a store keeps its own fonts (src/fonts.ts). -->
 
     <!-- Video tip #31: what a slow phone shows before the JavaScript has arrived and run. On
          slow 3G that is seconds, and an empty #root painted nothing at all until then. React

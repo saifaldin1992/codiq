@@ -71,7 +71,7 @@ export function Kpi({
         <p className="text-xs font-bold text-codiq-text-secondary">{label}</p>
         <IconTile icon={Icon} size="sm" />
       </div>
-      <p className="mt-3 text-xl sm:text-2xl font-black tabular-nums tracking-[-0.02em] text-codiq-text">
+      <p className="mt-3 font-display text-xl sm:text-2xl font-extrabold tabular-nums text-codiq-text">
         {value}
       </p>
       <div className="mt-2">{children}</div>

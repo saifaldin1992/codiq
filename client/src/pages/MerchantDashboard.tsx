@@ -4,20 +4,7 @@
  */
 import "@/i18n/for-merchant"; // first: its words
 import type { OrderListPreset } from "@/lib/order-list-preset";
-import {
-  Archive,
-  Box,
-  CircleUserRound,
-  FileText,
-  Gift,
-  LayoutDashboard,
-  PackageSearch,
-  Settings2,
-  Sparkles,
-  ShoppingBag,
-  StoreIcon,
-  UsersRound,
-} from "lucide-react";
+import { Box, FileText } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardFrame, DashboardGate } from "@/components/dashboard-shell/frame";
@@ -34,7 +21,6 @@ import { PageHead } from "@/components/dashboard-shell/page-head";
 import { MerchantHome } from "@/components/MerchantHome";
 import {
   MerchantCommandPalette,
-  MerchantCommandPaletteButton,
   useMerchantCommandPalette,
 } from "@/components/MerchantCommandPalette";
 import { MerchantStoreSwitcher } from "@/components/MerchantStoreSwitcher";
@@ -48,10 +34,12 @@ import {
   merchantRoadmap as roadmap,
   merchantRoadmapEntry as roadmapEntry,
 } from "@/config/navigation";
+import { SearchButton } from "@/components/merchant-shell/search-button";
 import { MerchantTopActions } from "@/components/merchant-shell/top-actions";
 import { t } from "@/i18n";
 import { useStoreAttention } from "@/lib/store-attention";
 import { IconTile } from "@/components/ui/icon-tile";
+import { sectionIcon } from "@/components/ui/section-icon";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { exchange } from "@/lib/net";
@@ -76,7 +64,7 @@ const MONEY_PAGES = new Set([
 ]);
 const HEAD_LIGHT = {
   backgroundImage:
-    "radial-gradient(circle at 92% 28%, rgba(30,111,219,0.12), transparent 27%), radial-gradient(circle at 78% 90%, rgba(111,106,255,0.08), transparent 23%)",
+    "radial-gradient(circle at 92% 28%, color-mix(in srgb, var(--codiq-accent-fill) 12%, transparent), transparent 27%)",
 };
 
 const pageIndex = new Map<string, DashboardPage>([
@@ -100,28 +88,40 @@ const pageIndex = new Map<string, DashboardPage>([
   ],
 ]);
 
+const ICONS = {
+  gearSix: sectionIcon("gear-six"),
+  house: sectionIcon("house"),
+  megaphone: sectionIcon("megaphone"),
+  package: sectionIcon("package"),
+  sparkle: sectionIcon("sparkle"),
+  storefront: sectionIcon("storefront"),
+  trash: sectionIcon("trash"),
+  userCircle: sectionIcon("user-circle"),
+  usersThree: sectionIcon("users-three"),
+};
+
 function getPagePresentation(page: { label: string; group: string; missing: boolean }) {
   // ق-380
-  if (page.missing) return { icon: LayoutDashboard, eyebrow: "", detail: t("notFound.body") };
+  if (page.missing) return { icon: ICONS.house, eyebrow: "", detail: t("notFound.body") };
   // The roadmap is a REAL page: the generic «هيكل تنقل» blurb would call it empty while it
   // lists fourteen destinations (ق-10).
   if (page.group === "قريباً")
     return {
-      icon: Sparkles,
+      icon: ICONS.sparkle,
       eyebrow: "خارطة الطريق",
       detail: "الوجهات المجدولة التي لم تُبنَ بعد، مجموعة في مكان واحد بدل أن تتناثر داخل القوائم.",
     };
   // ق-204: home and «واجهة المتجر» are real screens; the blurb below would say «no store data».
   if (page.label === "الرئيسية")
     return {
-      icon: LayoutDashboard,
+      icon: ICONS.house,
       eyebrow: "اليوم",
       detail:
         "نبض متجرك اليوم مقارنة بالأمس، ومؤشراته على مدى تختاره، وآخر طلباته ورصيدك — في شاشة واحدة.",
     };
   if (page.label === "واجهة المتجر")
     return {
-      icon: ShoppingBag,
+      icon: ICONS.storefront,
       eyebrow: "واجهة المتجر",
       detail:
         "كل ما يراه زبونك ويختلف من متجر لآخر — الاسم والشعار والصور الكبيرة والإعلان والتواصل والسياسات وأقسام الرئيسية — يُحرَّر هنا ويظهر في متجرك فوراً.",
@@ -129,20 +129,20 @@ function getPagePresentation(page: { label: string; group: string; missing: bool
   // ق-249: «الخدمات» is a real screen — the generic settings blurb below would call it structure-only.
   if (page.label === "الخدمات")
     return {
-      icon: Settings2,
+      icon: ICONS.gearSix,
       eyebrow: "الخدمات والإتاحة",
       detail:
         "ما يعمل في متجرك الآن وما ينتظر — كلّ قدرةٍ بحالتها وسببها كما تقرّرها المنصّة، لا كما تخمّنها الشاشة.",
     };
   if (page.label === "التهيئة")
     return {
-      icon: Settings2,
+      icon: ICONS.gearSix,
       eyebrow: "التهيئة",
       detail: "ما ينطبق على متجرك ومَن قرّره — المنصّة ثمّ خطّتك ثمّ حسابك ثمّ المتجر — ورأيك حيث لك رأي.",
     };
   if (page.label === "الدفع")
     return {
-      icon: Settings2,
+      icon: ICONS.gearSix,
       eyebrow: "وسائل الدفع",
       detail:
         "شغّل ما يقبله متجرك: الدفع عند الاستلام، والتحويل إلى محفظتك؛ البوابات الإلكترونية تُربط في مرحلتها.",
@@ -153,52 +153,52 @@ function getPagePresentation(page: { label: string; group: string; missing: bool
   // outside this mandate — see the debt register — so this page states its own.
   if (page.label === "سلة المحذوفات")
     return {
-      icon: Archive,
+      icon: ICONS.trash,
       eyebrow: "الاستعادة والتدقيق",
       detail:
         "كل ما أزلته من هذا المتجر قابل للاستعادة حتى موعد تنقيته، ومعه سجل «من فعل ماذا» غير القابل للتعديل.",
     };
   if (page.group.includes("صفحات المتجر"))
     return {
-      icon: FileText,
+      icon: ICONS.storefront,
       eyebrow: "محتوى المتجر",
       detail:
         "هذه مساحة صفحات المتجر المحدد فقط؛ وهي منفصلة بنيويًا عن صفحات الموقع التعريفي في لوحة المالك.",
     };
   if (page.group === "المتاجر")
     return {
-      icon: StoreIcon,
+      icon: ICONS.storefront,
       eyebrow: "إدارة المتاجر",
       detail: "متاجرك في مكان واحد: أنشئ متجراً، وبدّل بينها، وأدِر كل متجر وفريقه.",
     };
   if (page.group === "الطلبات") return orderGroupPresentation(page.label);
   if (page.group === "المنتجات")
     return {
-      icon: PackageSearch,
+      icon: ICONS.package,
       eyebrow: "كتالوج المتجر",
       detail: "منتجات المتجر ومخزونه ومراجعاته، وما تعرضه منها في Codiq ماركت.",
     };
   if (page.group === "العملاء")
     return {
-      icon: UsersRound,
+      icon: ICONS.usersThree,
       eyebrow: "عملاء المتجر",
       detail: "هذه الوجهة تخص عملاء متاجر التاجر فقط، ولا تمثل قسم عملاء عامًا للمنصة.",
     };
   if (page.group === "التسويق")
     return {
-      icon: Gift,
+      icon: ICONS.megaphone,
       eyebrow: "التسويق",
       detail: "القسائم والعروض والتقارير التي تجلب الزبون وتعيده.",
     };
   if (page.group === "المتجر والمحتوى")
     return {
-      icon: ShoppingBag,
+      icon: ICONS.storefront,
       eyebrow: "واجهة المتجر",
       detail: "واجهة متجرك كما يراها الزبون، ومحتواها.",
     };
   if (page.group === "الإعدادات")
     return {
-      icon: Settings2,
+      icon: ICONS.gearSix,
       eyebrow: "إعدادات التاجر",
       detail: "الدفع والتوصيل والإشعارات والتكاملات والكاشير — كل منها يُحفظ لمتجرك.",
     };
@@ -206,13 +206,13 @@ function getPagePresentation(page: { label: string; group: string; missing: bool
   // كان ينفي وجود أي إجراء أمني صار كاذباً (ق-10) — والباقي في المجموعة ما يزال بنية.
   if (page.group === "حسابي")
     return {
-      icon: CircleUserRound,
+      icon: ICONS.userCircle,
       eyebrow: "حساب التاجر",
       detail:
         "الأمان والجلسات والأجهزة تعمل فعلياً: غيّر كلمة مرورك، وشاهد ما هو داخل إلى حسابك وأنهِ ما ليس أنت. بقية وجهات هذه المجموعة ما تزال بنية تنقل.",
     };
   return {
-    icon: LayoutDashboard,
+    icon: ICONS.house,
     eyebrow: "مساحة التاجر",
     detail: "من هنا تدير متجرك؛ وما لم يُبنَ بعد يقول ذلك في مكانه.",
   };
@@ -350,7 +350,7 @@ export default function MerchantDashboard() {
   const actions = (
     <>
       <MerchantTopActions counts={attention} go={goTo} />
-      <MerchantCommandPaletteButton onOpen={() => setSearchOpen(true)} />
+      <SearchButton onOpen={() => setSearchOpen(true)} />
     </>
   );
   if (productMode)
@@ -412,14 +412,14 @@ export default function MerchantDashboard() {
         ) : (
           (merchantScreenFor(resolvedLocation, { storeSlug, navigate }) ?? (
             <div className="grid max-w-[1030px] gap-5 xl:grid-cols-[minmax(0,1fr)_260px]">
-              <div className="overflow-hidden rounded-[26px] border border-codiq-surface bg-codiq-surface shadow-[0_16px_44px_rgba(31,55,98,0.055)]">
+              <div className="overflow-hidden rounded-[26px] border border-codiq-surface bg-codiq-surface shadow-[0_16px_44px_color-mix(in_srgb,var(--codiq-shade)_5.5%,transparent)]">
                 <div className="flex items-start gap-5 p-7 sm:p-9">
                   <IconTile icon={PageIcon} size="lg" />
                   <div>
                     <p className="text-xs font-bold tracking-wide text-codiq-accent">
                       {pageMeta.eyebrow}
                     </p>
-                    <p className="mt-2 text-xl font-bold text-codiq-text">
+                    <p className="mt-2 font-display text-xl font-extrabold text-codiq-text">
                       {`مساحة ${currentPage.label} قادمة ضمن الخطة`}
                     </p>
                     <p className="mt-2 max-w-xl text-sm leading-7 text-codiq-text-muted">

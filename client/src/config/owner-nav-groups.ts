@@ -2,14 +2,14 @@
  * The owner's «الطلبات» and «الزبائن» groups — split from navigation.ts, which is over the size
  * limit and lists them in their place. و-2 / و-3 (ق-366): the platform's customers, by phone.
  */
-import { ShoppingBag, UsersRound } from "lucide-react";
+import { sectionIcon } from "@/components/ui/section-icon";
 import { t } from "@/i18n";
 import type { NavGroup } from "./navigation";
 
 export const ownerOrdersGroup: NavGroup = {
   id: "orders",
   label: t("ownerNav.orders"),
-  icon: ShoppingBag,
+  icon: sectionIcon("receipt"),
   entries: [
     // Status sub-menus live as filter chips inside the orders page now (pass A).
     { label: t("ownerNav.allOrders"), path: "/platform/dashboard/orders", status: "implemented" },
@@ -40,7 +40,7 @@ export const ownerOrdersGroup: NavGroup = {
 export const ownerCustomersGroup: NavGroup = {
   id: "customers",
   label: t("platformCustomers.nav"),
-  icon: UsersRound,
+  icon: sectionIcon("users-three"),
   entries: [
     {
       label: t("platformCustomers.navAll"),

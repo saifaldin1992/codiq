@@ -3,7 +3,7 @@
  * capability states (ق-251), the one roadmap row, his profile and the way out.
  */
 import type { ReactNode } from "react";
-import { LogOut, Sparkles } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { MenuHead } from "@/components/dashboard-shell/frame";
 import { NavGroups, NavRow } from "@/components/dashboard-shell/nav-groups";
 import { ProfileDrawer } from "@/components/merchant-profile/ProfileDrawer";
@@ -22,6 +22,9 @@ import { attentionForPath, useStoreAttention } from "@/lib/store-attention";
 import { useNavAvailability } from "./nav-availability";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { sectionIcon } from "@/components/ui/section-icon";
+
+const ROADMAP = sectionIcon("sparkle");
 
 export function MerchantMenu(props: {
   location: string;
@@ -72,7 +75,7 @@ export function MerchantMenu(props: {
       >
         {/* One row for everything scheduled, so no «soon» badge sits among working screens. */}
         <NavRow
-          icon={Sparkles}
+          icon={ROADMAP}
           label={merchantRoadmapEntry.label}
           active={roadmapOpen}
           onClick={() => open(merchantRoadmapEntry.path)}

@@ -5,14 +5,21 @@
  */
 import { useState, type ReactNode } from "react";
 import { Menu } from "lucide-react";
-import { BrandMark } from "@/components/BrandMark";
+import { BrandLogo } from "@/components/BrandLogo";
 import { MobileDrawer } from "@/components/MobileDrawer";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
+import { ON_BAR } from "./on-bar";
 
 const ASIDE = [
   "sticky top-0 z-30 hidden h-screen shrink-0 border-l border-codiq-border-strong",
-  "bg-codiq-surface shadow-[-16px_0_38px_rgba(36,52,82,0.055)] lg:block",
+  "bg-codiq-surface shadow-[-16px_0_38px_color-mix(in_srgb,var(--codiq-shade)_5.5%,transparent)] lg:block",
+].join(" ");
+
+/** On a phone the top bar is the brand's own, with its logo; on a wide screen it is the page's. */
+const HEAD = [
+  "flex items-center justify-between gap-1.5 px-3 py-3 sm:gap-2 sm:px-8 lg:px-10 lg:pb-4 lg:pt-5",
+  "max-lg:mb-4 max-lg:bg-codiq-phone-head max-lg:text-codiq-on-fill",
 ].join(" ");
 
 export function DashboardFrame(props: {
@@ -32,17 +39,18 @@ export function DashboardFrame(props: {
         {props.menu(close)}
       </MobileDrawer>
       <main className="min-h-screen min-w-0 flex-1">
-        <header className="flex items-center justify-between px-5 pb-4 pt-5 sm:px-8 lg:px-10">
+        <header className={HEAD}>
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setOpen(true)}
-            className="lg:hidden"
+            className={`lg:hidden ${ON_BAR}`}
             aria-label={t("menu.open")}
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <div className="mr-auto flex items-center gap-2">{props.actions}</div>
+          <BrandLogo onDark className="h-7 max-[339px]:hidden sm:h-8 lg:hidden" />
+          <div className="mr-auto flex items-center gap-1.5 sm:gap-2">{props.actions}</div>
         </header>
         {props.children}
       </main>
@@ -57,22 +65,15 @@ export function DashboardGate({ children }: { children: ReactNode }) {
   );
 }
 
-/** The menu's head: the lockup (ق-138: mark before word, so the row is ltr), and whose it is. */
+/** The menu's head: the logo, and whose menu it is. */
 export function MenuHead(props: { caption: string; aside?: ReactNode; children?: ReactNode }) {
   return (
     <div className="border-b border-codiq-border px-5 pb-4 pt-5">
       <div className="flex items-center gap-3">
-        <div dir="ltr" className="flex items-center gap-3">
-          <BrandMark className="h-11 w-11 rounded-2xl shadow-[0_8px_18px_rgba(30,111,219,0.22)]" />
-          <div>
-            <p className="text-[21px] font-bold tracking-[-0.04em] text-codiq-text">Codiq</p>
-            <p className="mt-0.5 text-xs font-medium text-codiq-text-muted" dir="auto">
-              {props.caption}
-            </p>
-          </div>
-        </div>
+        <BrandLogo className="h-10" />
         {props.aside}
       </div>
+      <p className="mt-2.5 text-xs font-medium text-codiq-text-muted">{props.caption}</p>
       {props.children}
     </div>
   );

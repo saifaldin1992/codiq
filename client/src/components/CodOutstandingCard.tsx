@@ -32,7 +32,7 @@ export function CodOutstandingCard({ storeSlug, href }: { storeSlug?: string; hr
         <HandCoins className="h-4 w-4 text-codiq-accent" />
         {t("codOutstanding.title")}
       </p>
-      <p className="mt-2 text-2xl font-black tabular-nums text-codiq-text">
+      <p className="mt-2 font-display text-2xl font-extrabold tabular-nums text-codiq-text">
         {formatIqd.format(heldIqd)} {t("codOutstanding.currency")}
       </p>
       <p className="mt-1 text-[11px] text-codiq-text-muted">{t("codOutstanding.hint")}</p>

@@ -321,7 +321,7 @@ export function TrashBin({
                 {entry.id === "activity" ? <History className="ml-1.5 inline h-3.5 w-3.5" /> : null}
                 {entry.label}
                 {entry.id === "activity" || !counts ? null : (
-                  <span className="mr-1.5 text-[11px] font-bold text-codiq-text-muted">
+                  <span className="mr-1.5 text-[11px] font-bold">
                     {ar(counts.get(entry.id as TrashEntityType) ?? 0)}
                   </span>
                 )}

@@ -42,7 +42,10 @@ export function ReliabilityCard({
       </p>
       {record.rated && record.level && record.receivedPercent !== null ? (
         <div className="flex flex-wrap items-center gap-3">
-          <span data-testid="reliability-percent" className="text-3xl font-black text-codiq-text">
+          <span
+            data-testid="reliability-percent"
+            className="font-display text-3xl font-extrabold text-codiq-text"
+          >
             {t("reliability.percent", { percent: n(record.receivedPercent) })}
           </span>
           <span className="text-xs text-codiq-text-muted">{t("reliability.percentLabel")}</span>

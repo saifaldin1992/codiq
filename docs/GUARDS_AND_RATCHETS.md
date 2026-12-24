@@ -154,10 +154,10 @@
 
 | الحارس | الأمر | القاعدة |
 |---|---|---|
-| `theme-tokens` | `pnpm theme:guard` | لا لونَ خامّ جديد — سقّاطة |
+| `theme-tokens` | `pnpm theme:guard` | لا لونَ خامّ: لا `#RRGGBB` ولا `rgba(…)` في شاشة، ولا في CSS خارج لوحات الألوان (ق-485) |
 | `native-dialogs` | `pnpm dialogs:guard` | لا `window.confirm`/`alert`/`prompt` في الواجهة — نافذة التطبيق بدلها |
 | `notify` | `pnpm notify:guard` | ق-285: التأكيد السريع رسالة منبثقة عبر `lib/notify.ts` وحدها، ولا رسالة خطأ منبثقة أبداً، والنسخ إلى الحافظة يمرّ بـ`copyAndNotify` |
-| `night-palette` | `pnpm night:test` | ق-283: ألوان الليل مشتقّة بقاعدة واحدة (`tools/night-palette.mjs`)، لكلّ لون نهاري نظيره، وكلّ زوج نصّ/خلفية فوق حدّ التباين، و`theme-night.css` مطابق لما تعطيه القاعدة. والقواعد نفسها على ألوان المتاجر (`theme-store.css`)، وفيها سطر لكلّ دور في `index.css` (ق-482) |
+| `night-palette` | `pnpm night:test` | ق-283: ألوان الليل مشتقّة بقاعدة واحدة (`tools/night-palette.mjs`)، لكلّ لون نهاري نظيره، وكلّ زوج نصّ/خلفية فوق حدّ التباين، و`theme-night.css` مطابق لما تعطيه القاعدة. والقواعد نفسها على ألوان المتاجر (`theme-store.css`)، وفيها سطر لكلّ دور في `index.css` (ق-482). وألوان كودك هي ألوان دليل الهويّة، والشعارات والأيقونات في الواجهة نسخ مطابقة لـ`docs/brand` (ق-485) |
 | `dashboard-api` | `pnpm dashboard-api:guard` | لا نسخة محلية من نداء الـAPI ولا صنف خطأ خاص في الشاشات — `lib/dashboard-api.ts` وحده (D-52) |
 | `fetch` | `pnpm fetch:guard` | كلّ طلبٍ من المتصفّح يخرج من `lib/net.ts` (والكاشير من `lib/till-queue.ts`): له مهلة، وانقطاعه يُقال بالعربيّ — لا `fetch` في غيرهما (ق-443) |
 | `page-direction` | `pnpm direction:guard` | اتجاه الصفحة على `<html>` وحده — لا `dir="rtl"` في المكوّنات (D-22) |

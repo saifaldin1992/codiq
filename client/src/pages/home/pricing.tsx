@@ -57,7 +57,7 @@ export function PricingSection({
   return (
     <section id="pricing" className="mx-auto max-w-6xl px-5 pt-24 lg:pt-32">
       <Reveal className="text-center">
-        <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-codiq-text sm:text-[2.5rem]">
+        <h2 className="text-[1.8rem] font-bold text-codiq-text sm:text-[2.5rem]">
           خطط واضحة. بلا مفاجآت.
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-[15px] leading-8 text-codiq-text-secondary">
@@ -67,7 +67,7 @@ export function PricingSection({
       </Reveal>
 
       <Reveal delay={80} className="mt-8 flex justify-center">
-        <div className="cq-billing inline-flex items-center gap-1 rounded-full border border-codiq-border-strong bg-codiq-surface p-1.5 shadow-[0_8px_24px_rgba(31,55,98,0.05)]">
+        <div className="cq-billing inline-flex items-center gap-1 rounded-full border border-codiq-border-strong bg-codiq-surface p-1.5 shadow-[0_8px_24px_color-mix(in_srgb,var(--codiq-shade)_5%,transparent)]">
           <Button
             variant="ghost"
             size="xs"
@@ -152,7 +152,7 @@ export function PricingSection({
                 look="xl line"
                 data-testid={`landing-plan-${plan.code}`}
                 data-recommended={recommended ? "true" : "false"}
-                className={`cq-plan cq-card flex h-full flex-col ${recommended ? "border-codiq-accent shadow-[0_26px_60px_rgba(30,111,219,0.16)] ring-4 ring-codiq-accent/10" : "border-codiq-neutral-soft shadow-[0_16px_44px_rgba(31,55,98,0.055)]"}`}
+                className={`cq-plan cq-card flex h-full flex-col ${recommended ? "border-codiq-accent shadow-[0_26px_60px_color-mix(in_srgb,var(--codiq-accent-fill)_16%,transparent)] ring-4 ring-codiq-accent/10" : "border-codiq-neutral-soft shadow-[0_16px_44px_color-mix(in_srgb,var(--codiq-shade)_5.5%,transparent)]"}`}
               >
                 {recommended ? (
                   <p
@@ -165,7 +165,7 @@ export function PricingSection({
                 <p className="text-lg font-bold text-codiq-text">{plan.name}</p>
 
                 <div className="cq-price mt-3" key={`${plan.code}-${billing}`}>
-                  <p className="flex flex-wrap items-baseline gap-x-2 text-[2.35rem] font-bold leading-none tracking-[-0.035em] text-codiq-text">
+                  <p className="flex flex-wrap items-baseline gap-x-2 font-display text-[2.35rem] font-extrabold leading-none text-codiq-text">
                     {plan.monthlyPriceIqd === 0 ? (
                       "مجاناً"
                     ) : (

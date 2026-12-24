@@ -227,7 +227,7 @@ function StatCard({
         <p className="text-xs font-bold text-codiq-text-secondary">{label}</p>
         <IconTile icon={Icon} size="sm" />
       </div>
-      <p className="mt-3 text-2xl font-bold tracking-[-0.02em] text-codiq-text">{value}</p>
+      <p className="mt-3 font-display text-2xl font-extrabold text-codiq-text">{value}</p>
       <p className="mt-2 text-[11px] leading-5 text-codiq-text-muted">{hint}</p>
     </Card>
   );

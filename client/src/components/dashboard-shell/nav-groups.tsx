@@ -4,7 +4,6 @@
  * and `groupMark`.
  */
 import { useState, type ReactNode } from "react";
-import { LayoutDashboard, type LucideIcon } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -12,8 +11,11 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { comingSoonLabel, type NavEntry, type NavGroup } from "@/config/navigation";
+import { sectionIcon, type SectionIcon } from "@/components/ui/section-icon";
 import { menuRowClass } from "./menu-row";
 import { Badge } from "@/components/ui/badge";
+
+const HOME = sectionIcon("house");
 
 type Marks = {
   /** Shown at the row's end in place of the usual badge or dot; null keeps those. */
@@ -62,7 +64,7 @@ export function NavGroups(
   return (
     <nav aria-label={props.label} className="codiq-scroll flex-1 overflow-y-auto px-3 py-4">
       <NavRow
-        icon={LayoutDashboard}
+        icon={HOME}
         label={home.label}
         active={location === home.path}
         onClick={() => onNavigate(home.path)}
@@ -94,7 +96,7 @@ export function NavGroups(
 
 /** A top-level row that is a page itself: home, the roadmap. */
 export function NavRow(props: {
-  icon: LucideIcon;
+  icon: SectionIcon;
   label: string;
   active: boolean;
   onClick: () => void;
@@ -109,7 +111,7 @@ export function NavRow(props: {
       className={`flex w-full items-center gap-3 ${menuRowClass(props.active)} ${props.className}`}
       aria-current={props.active ? "page" : undefined}
     >
-      <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
+      <Icon className="h-5 w-5 shrink-0" />
       <span>{props.label}</span>
       {props.children}
     </button>
@@ -135,7 +137,7 @@ function NavGroupItem(
         className={`group rounded-2xl px-3.5 py-3 text-right no-underline hover:no-underline ${tone}`}
       >
         <span className="flex items-center gap-3 text-sm font-semibold">
-          <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
+          <Icon className="h-5 w-5 shrink-0" />
           {group.label}
           {props.groupMark?.(group)}
         </span>

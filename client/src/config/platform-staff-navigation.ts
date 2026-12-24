@@ -8,31 +8,13 @@
  * The PlatformPermissionCode type lives in ./platform-permission-labels beside the names
  * the team screen shows for it.
  */
-import {
-  Activity,
-  Boxes,
-  CircleUserRound,
-  ClipboardList,
-  CreditCard,
-  Layers3,
-  MessagesSquare,
-  PackageSearch,
-  Palette,
-  Power,
-  ScrollText,
-  Settings2,
-  ShieldAlert,
-  ShoppingBag,
-  Store,
-  UserRound,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { sectionIcon, type SectionIcon } from "@/components/ui/section-icon";
 import type { PlatformPermissionCode } from "@/config/platform-permission-labels";
 
 type PlatformStaffNavEntry = {
   id: string;
   label: string;
-  icon: LucideIcon;
+  icon: SectionIcon;
   /** Appended to /platform/staff/dashboard — empty string is the home entry. */
   segment: string;
   /** Server permission required to show the entry; null means always visible. */
@@ -51,7 +33,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "home",
     label: "الرئيسية",
-    icon: CircleUserRound,
+    icon: sectionIcon("house"),
     segment: "",
     permission: null,
     status: "implemented",
@@ -61,7 +43,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "overview",
     label: "نبض الأعمال",
-    icon: Activity,
+    icon: sectionIcon("chart-bar"),
     segment: "overview",
     permission: "overview.view",
     status: "implemented",
@@ -69,7 +51,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "registrations",
     label: "طلبات التسجيل",
-    icon: ClipboardList,
+    icon: sectionIcon("user-plus"),
     segment: "registrations",
     permission: "registrations.approve",
     status: "implemented",
@@ -77,7 +59,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "merchants",
     label: "التجار",
-    icon: Store,
+    icon: sectionIcon("users-three"),
     segment: "merchants",
     permission: "merchants.manage",
     status: "implemented",
@@ -85,7 +67,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "stores",
     label: "المتاجر",
-    icon: Boxes,
+    icon: sectionIcon("storefront"),
     segment: "stores",
     permission: "merchants.manage",
     status: "implemented",
@@ -94,7 +76,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "messages",
     label: "رسائل التجّار",
-    icon: MessagesSquare,
+    icon: sectionIcon("chat-circle-dots"),
     segment: "messages",
     permission: "merchants.message",
     status: "implemented",
@@ -102,7 +84,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "moderation",
     label: "البلاغات والتصعيد",
-    icon: ShieldAlert,
+    icon: sectionIcon("warning-octagon"),
     segment: "moderation",
     permission: "messages.moderate",
     status: "implemented",
@@ -110,7 +92,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "orders",
     label: "الطلبات",
-    icon: ShoppingBag,
+    icon: sectionIcon("receipt"),
     segment: "orders",
     permission: "orders.oversee",
     status: "implemented",
@@ -118,7 +100,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "plans",
     label: "الخطط",
-    icon: Layers3,
+    icon: sectionIcon("stack"),
     segment: "plans",
     permission: "plans.manage",
     status: "implemented",
@@ -126,7 +108,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "subscriptions",
     label: "الاشتراكات",
-    icon: CreditCard,
+    icon: sectionIcon("crown"),
     segment: "subscriptions",
     permission: "plans.manage",
     status: "implemented",
@@ -134,7 +116,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "upgrade-requests",
     label: "طلبات الترقية",
-    icon: PackageSearch,
+    icon: sectionIcon("sparkle"),
     segment: "upgrade-requests",
     permission: "plans.manage",
     status: "implemented",
@@ -142,7 +124,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "finance",
     label: "المالية",
-    icon: CreditCard,
+    icon: sectionIcon("wallet"),
     segment: "finance",
     permission: "finance.view",
     status: "implemented",
@@ -153,7 +135,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "brand",
     label: "هوية المنصة",
-    icon: Palette,
+    icon: sectionIcon("palette"),
     segment: "brand",
     permission: "brand.manage",
     status: "implemented",
@@ -162,7 +144,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "team-messages",
     label: "رسائل الفريق",
-    icon: MessagesSquare,
+    icon: sectionIcon("chat-circle-dots"),
     segment: "team-messages",
     permission: null,
     status: "implemented",
@@ -170,7 +152,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "audit",
     label: "سجل التدقيق",
-    icon: ScrollText,
+    icon: sectionIcon("clock-counter-clockwise"),
     segment: "audit",
     permission: "audit.view",
     status: "implemented",
@@ -180,7 +162,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "services",
     label: "الخدمات والإتاحة",
-    icon: Power,
+    icon: sectionIcon("power"),
     segment: "services",
     permission: "services.manage",
     status: "implemented",
@@ -188,7 +170,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "security",
     label: "الأمان",
-    icon: Settings2,
+    icon: sectionIcon("lock-key"),
     segment: "account/security",
     permission: null,
     status: "implemented",
@@ -196,7 +178,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   {
     id: "sessions-devices",
     label: "الجلسات والأجهزة",
-    icon: UserRound,
+    icon: sectionIcon("devices"),
     segment: "account/sessions-devices",
     permission: null,
     status: "implemented",

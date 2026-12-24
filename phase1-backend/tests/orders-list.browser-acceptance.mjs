@@ -82,6 +82,8 @@ try {
   assert.equal(await count.innerText(), "عدد الطلبات: ٣٠ · ظهر ٢٥ من ٣٠");
   await page.getByRole("button", { name: "بحاجة لإجراء ٧" }).click();
   await count.filter({ hasText: "عدد الطلبات: ٧" }).waitFor();
+  // The number changes before the rows do: first the old page of rows goes, then the seven come.
+  await rows.nth(7).waitFor({ state: "detached" });
   await rows.nth(6).waitFor();
   assert.equal(await rows.count(), 7);
   await page.getByRole("button", { name: "الكل ٣٠" }).click();

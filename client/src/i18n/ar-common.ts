@@ -1,5 +1,6 @@
 /** Words every surface uses: money, the confirm dialog, loading, and what a failed call says. */
 export const arCommon = {
+  "brand.name": "كودك",
   "money.iqd": "{amount} د.ع",
   "money.minus": "− {amount} د.ع",
   "common.loading": "جارٍ التحميل…",

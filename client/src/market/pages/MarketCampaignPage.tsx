@@ -91,7 +91,7 @@ export function MarketCampaignPage() {
   const { campaign } = page;
   return (
     <div className="space-y-5" data-testid="market-campaign">
-      <section className="space-y-2 rounded-[26px] bg-codiq-accent p-5 text-codiq-surface shadow-sm">
+      <section className="space-y-2 rounded-[26px] bg-codiq-accent p-5 text-codiq-on-fill shadow-sm">
         <p className="inline-flex items-center gap-1 text-xs font-bold opacity-90">
           <Megaphone className="h-4 w-4" />{" "}
           {campaign.status === "live"

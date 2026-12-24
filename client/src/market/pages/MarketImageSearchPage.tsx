@@ -80,7 +80,7 @@ export function MarketImageSearchPage() {
           <PhotoPickerButton
             onPick={setPhoto}
             testId="market-image-search-pick"
-            className="inline-flex items-center gap-2 rounded-full bg-codiq-accent px-4 py-2 text-sm font-bold text-codiq-surface"
+            className="inline-flex items-center gap-2 rounded-full bg-codiq-accent px-4 py-2 text-sm font-bold text-codiq-on-fill"
           />
         </Card>
       ) : (

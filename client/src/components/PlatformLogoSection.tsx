@@ -1,4 +1,4 @@
-import { BrandMark } from "@/components/BrandMark";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { invalidatePlatformBrand, usePlatformBrand } from "@/hooks/usePlatformBrand";
@@ -60,8 +60,8 @@ export function PlatformLogoSection() {
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-4">
-            <div className="grid h-20 w-20 place-items-center rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-2">
-              <BrandMark className="h-full w-full" />
+            <div className="grid h-20 min-w-20 place-items-center rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-4">
+              <BrandLogo className="h-11" />
             </div>
             <div className="text-sm text-codiq-text-muted">
               <p className="font-semibold text-codiq-text">

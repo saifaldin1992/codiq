@@ -1,12 +1,12 @@
 /** The merchant sidebar's «المالية»: his numbers, his cash, his account with Codiq, his plan. */
-import { CreditCard } from "lucide-react";
+import { sectionIcon } from "@/components/ui/section-icon";
 import { t } from "@/i18n";
 import type { NavGroup } from "./navigation";
 
 export const merchantFinanceGroup: NavGroup = {
   id: "finance",
   label: t("shell.finance"),
-  icon: CreditCard,
+  icon: sectionIcon("wallet"),
   entries: [
     // ONE reports home. There were two «التقارير» in two different groups, and
     // a merchant had to guess which of them held his numbers.

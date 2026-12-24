@@ -6,7 +6,7 @@
   "start_url": "/market",
   "scope": "/market",
   "display": "standalone",
-  "theme_color": "#1E6FDB",
+  "theme_color": "#1450FF",
   "background_color": "#ffffff",
   "icons": [{ "src": "/market-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

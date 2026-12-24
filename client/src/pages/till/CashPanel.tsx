@@ -17,7 +17,7 @@ export function CashPanel({ till }: { till: TillView }) {
       <TillDialog label="تحصيل المبلغ" panel="cash">
         <div className="mb-5 text-center">
           <p className="mb-1 text-xs font-bold text-codiq-text-muted">المطلوب</p>
-          <p className="text-4xl font-bold tabular-nums text-codiq-accent-strong">
+          <p className="font-display text-4xl font-extrabold tabular-nums text-codiq-accent-strong">
             {money.format(total)} <span className="text-lg">د.ع</span>
           </p>
         </div>
@@ -76,7 +76,7 @@ function Received({
           }
         }}
         placeholder="0"
-        className="h-14 rounded-2xl text-center text-2xl font-bold tabular-nums"
+        className="h-14 rounded-2xl text-center font-display text-2xl font-extrabold tabular-nums"
         autoComplete="off"
       />
     </>

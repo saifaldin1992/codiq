@@ -1,18 +1,20 @@
 /** What the two staff dashboards (a store's team, the platform's team) share beyond the frame. */
 import type { ReactNode } from "react";
-import { BadgeCheck, CircleUserRound, LogOut, type LucideIcon } from "lucide-react";
+import { BadgeCheck, CircleUserRound, LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { menuRowClass } from "./menu-row";
+import { ON_BAR } from "./on-bar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import type { SectionIcon } from "@/components/ui/section-icon";
 
 type StaffMenuEntry = {
   id: string;
   label: string;
-  icon: LucideIcon;
+  icon: SectionIcon;
   status: "implemented" | "placeholder";
 };
 
@@ -46,7 +48,7 @@ export function StaffMenu<Entry extends StaffMenuEntry>(props: {
             aria-current={active ? "page" : undefined}
           >
             <span className="flex items-center gap-3">
-              <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
+              <Icon className="h-5 w-5 shrink-0" />
               {entry.label}
             </span>
             {entry.status === "placeholder" ? (
@@ -90,15 +92,15 @@ export function MenuContext(props: { title: string; detail: string; children?: R
 export function StaffActions(props: { badge: string; onLogout: () => void; testId: string }) {
   return (
     <>
-      <div className="flex items-center gap-2 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary shadow-sm">
+      <div className="hidden items-center gap-2 rounded-full border border-codiq-border bg-codiq-surface px-3 py-1.5 text-xs font-semibold text-codiq-text-secondary shadow-sm sm:flex">
         <BadgeCheck className="h-4 w-4 text-codiq-accent" /> {props.badge}
       </div>
-      <ThemeToggle />
+      <ThemeToggle className={ON_BAR} />
       <Button
         variant="ghost"
         size="sm"
         onClick={props.onLogout}
-        className="text-codiq-text-secondary"
+        className={ON_BAR}
         data-testid={props.testId}
       >
         <LogOut className="ml-1 h-4 w-4" /> {t("shell.signOut")}

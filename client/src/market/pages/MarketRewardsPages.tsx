@@ -297,7 +297,7 @@ export function MarketCouponPage() {
   }
   return (
     <div className="space-y-4" data-testid="market-coupon-page">
-      <section className="space-y-2 rounded-[26px] bg-codiq-accent p-5 text-center text-codiq-surface shadow-sm">
+      <section className="space-y-2 rounded-[26px] bg-codiq-accent p-5 text-center text-codiq-on-fill shadow-sm">
         <Ticket className="mx-auto h-8 w-8" />
         <h1 className="text-xl font-black">{coupon.title}</h1>
         <p className="text-sm">
@@ -408,14 +408,14 @@ export function MarketPointsPage() {
     : 100;
   return (
     <div className="space-y-4" data-testid="market-points">
-      <section className="space-y-2 rounded-[26px] bg-codiq-accent p-5 text-codiq-surface shadow-sm">
+      <section className="space-y-2 rounded-[26px] bg-codiq-accent p-5 text-codiq-on-fill shadow-sm">
         <p className="inline-flex items-center gap-1 text-xs font-bold opacity-90">
           <Crown className="h-4 w-4" /> مستوى {points.tier.label}
           {points.tier.multiplierPct > 100
             ? ` — نقاطك ×${num(points.tier.multiplierPct / 100)}`
             : ""}
         </p>
-        <p className="text-3xl font-black" data-testid="market-points-balance">
+        <p className="font-display text-3xl font-extrabold" data-testid="market-points-balance">
           {num(points.balance)} <span className="text-sm font-bold">نقطة</span>
         </p>
         <PendingPointsNote points={points} />

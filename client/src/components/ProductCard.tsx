@@ -62,7 +62,7 @@ export function ProductCard({
   return (
     <article
       data-testid="product-card"
-      className="group flex h-full flex-col rounded-[22px] border border-[var(--storefront-border)] bg-[var(--storefront-surface)] p-3 shadow-[0_10px_28px_rgba(30,45,69,.05)] transition hover:shadow-[0_16px_36px_rgba(30,45,69,.09)]"
+      className="group flex h-full flex-col rounded-[22px] border border-[var(--storefront-border)] bg-[var(--storefront-surface)] p-3 shadow-[0_10px_28px_color-mix(in_srgb,var(--codiq-shade)_5%,transparent)] transition hover:shadow-[0_16px_36px_color-mix(in_srgb,var(--codiq-shade)_9%,transparent)]"
     >
       <Link href={`/store/${slug}/products/${product.id}`} className="block flex-1">
         <div className="relative aspect-square overflow-hidden rounded-[16px] bg-[var(--storefront-accent-soft)]">

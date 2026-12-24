@@ -22,6 +22,10 @@ import path from "node:path";
 
 const CLIENT_SRC = fileURLToPath(new URL("../../client/src", import.meta.url));
 const HEX = /#[0-9A-Fa-f]{6}\b/g;
+/** ق-485: a colour written as a function is a raw colour too: `rgba(…)`, `oklch(…)`. */
+const COLOUR_CALL = /(?<!-)\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(\s*[\d.]/g;
+/** Where a palette may be written; every other rule in a stylesheet names a role. */
+const PALETTES = new Set(["theme-night.css", "theme-store.css", "theme-store-night.css"]);
 /**
  * A SECOND axis, counted but not enforced. `bg-white` is exactly as unthemeable
  * as `bg-[#FFFFFF]` — it just is not a hex, so the gate above cannot see it.
@@ -53,22 +57,38 @@ const LEGACY = JSON.parse(
   readFileSync(new URL("./theme-tokens.legacy.json", import.meta.url), "utf8")
 );
 
-function walk(dir) {
+function walk(dir, wanted) {
   const out = [];
   for (const entry of readdirSync(dir)) {
     const full = path.join(dir, entry);
-    if (statSync(full).isDirectory()) out.push(...walk(full));
-    else if (/\.(tsx|ts)$/.test(entry)) out.push(full);
+    if (statSync(full).isDirectory()) out.push(...walk(full, wanted));
+    else if (wanted.test(entry)) out.push(full);
   }
   return out;
 }
 
+/** The colours a stylesheet writes outside a palette: a file of one, or index.css's `:root`. */
+function rawInStyles(relative, source) {
+  if (PALETTES.has(relative)) return [];
+  const rules = source
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(relative === "index.css" ? /:root \{[^}]*--codiq-canvas:[^}]*\}/ : /$^/, "");
+  return rules.match(/#[0-9a-f]{3,8}\b(?=[^{}]*;)|(?<!-)\b(?:rgba?|hsla?|oklch)\(\s*[\d.]/gi) ?? [];
+}
+
 const failures = [];
 const improved = [];
+
+for (const file of walk(CLIENT_SRC, /\.css$/)) {
+  const relative = path.relative(CLIENT_SRC, file).split(path.sep).join("/");
+  const raw = rawInStyles(relative, readFileSync(file, "utf8"));
+  if (raw.length)
+    failures.push(`${relative}: ${raw.length} raw colours (${raw[0]}…) — name a role instead`);
+}
 let remaining = 0;
 let literals = 0;
 
-for (const file of walk(CLIENT_SRC)) {
+for (const file of walk(CLIENT_SRC, /\.(tsx|ts)$/)) {
   const relative = path.relative(CLIENT_SRC, file).split(path.sep).join("/");
   const source = readFileSync(file, "utf8");
   const count = (source.match(HEX) ?? []).length;
@@ -79,6 +99,13 @@ for (const file of walk(CLIENT_SRC)) {
     failures.push(
       `${relative}: ${longRoles[0]} — write the role as a colour: ` +
         `${longRoles[0].replace(/-\[var\(--(codiq-[a-z-]+)\)\]$/, "-$1")}`
+    );
+
+  const calls = source.match(COLOUR_CALL) ?? [];
+  if (calls.length)
+    failures.push(
+      `${relative}: ${calls.length} colours written as a function (${calls[0]}…) — thin a role: ` +
+        `color-mix(in_srgb,var(--codiq-shade)_6%,transparent)`
     );
 
   const palette = source.match(PALETTE) ?? [];
@@ -98,7 +125,7 @@ for (const file of walk(CLIENT_SRC)) {
     failures.push(
       `${relative}: ${count} raw colour${count === 1 ? "" : "s"} in a file with no legacy allowance.\n` +
         `    Every screen written from now on names a ROLE, not a colour:\n` +
-        `    text-[#1E6FDB] → text-codiq-accent · bg-[#FFF0F1] → bg-codiq-danger-soft\n` +
+        `    text-[#1450FF] → text-codiq-accent · bg-[#FFF0F1] → bg-codiq-danger-soft\n` +
         `    The roles are defined and explained at the top of client/src/index.css.`
     );
   } else if (count > allowed) {

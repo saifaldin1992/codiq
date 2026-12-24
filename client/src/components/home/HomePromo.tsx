@@ -17,7 +17,7 @@ export function HomePromo({
         type="button"
         aria-label="إخفاء إعلان واجهة المتجر"
         onClick={dismissPromo}
-        className="absolute left-3 top-3 rounded-full p-1 text-codiq-text-muted hover:bg-white/70"
+        className="absolute left-3 top-3 rounded-full p-1 text-codiq-text-muted hover:bg-codiq-surface/70"
       >
         <X className="h-4 w-4" />
       </button>

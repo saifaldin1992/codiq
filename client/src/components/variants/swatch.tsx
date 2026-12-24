@@ -50,7 +50,7 @@ export function SwatchField({
           aria-label={t("variants.swatch")}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="h-9 w-14 cursor-pointer rounded-lg border border-codiq-border-strong bg-codiq-surface"
+          className="h-9 w-14 cursor-pointer rounded-lg border border-codiq-field-line bg-codiq-surface"
         />
       ) : null}
     </div>

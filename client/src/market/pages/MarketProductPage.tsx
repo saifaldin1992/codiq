@@ -251,7 +251,7 @@ export function MarketProductPage() {
         </div>
         <ProductTitle product={product} />
         <div className="flex flex-wrap items-baseline gap-2" data-testid="market-product-price">
-          <span className="text-2xl font-black text-codiq-text">{iqd(price)}</span>
+          <span className="font-display text-2xl font-extrabold text-codiq-text">{iqd(price)}</span>
           {compare ? (
             <>
               <span className="text-sm text-codiq-text-muted line-through">{iqd(compare)}</span>

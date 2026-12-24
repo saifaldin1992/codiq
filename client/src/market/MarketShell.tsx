@@ -9,13 +9,8 @@ import { MessagesLink } from "./components/MessageButtons";
 import {
   Bell,
   ChevronDown,
-  Grid2x2,
-  House,
   MapPin,
   Search,
-  ShoppingBag,
-  Store,
-  UserRound,
 } from "lucide-react";
 import { useUnreadCount } from "./use-unread-count";
 import { useShopper } from "./market-shopper";
@@ -25,16 +20,18 @@ import { useMarketCart } from "./market-cart";
 import { PhotoPickerButton } from "./components/PhotoPickerButton";
 import { setPendingPhoto } from "./market-photo";
 import { LOCALE } from "@/lib/locale";
+import { BrandLogo } from "@/components/BrandLogo";
 import { PageBoundary } from "@/components/ErrorBoundary";
 import { useWebManifest } from "@/lib/web-manifest";
 import { Button } from "@/components/ui/button";
+import { sectionIcon } from "@/components/ui/section-icon";
 
 const TABS = [
-  { href: "/", label: "الرئيسية", icon: House, testId: "home" },
-  { href: "/stores", label: "المتاجر", icon: Store, testId: "stores" },
-  { href: "/categories", label: "الفئات", icon: Grid2x2, testId: "categories" },
-  { href: "/cart", label: "السلة", icon: ShoppingBag, testId: "cart" },
-  { href: "/account", label: "حسابي", icon: UserRound, testId: "account" },
+  { href: "/", label: "الرئيسية", icon: sectionIcon("house"), testId: "home" },
+  { href: "/stores", label: "المتاجر", icon: sectionIcon("storefront"), testId: "stores" },
+  { href: "/categories", label: "الفئات", icon: sectionIcon("squares-four"), testId: "categories" },
+  { href: "/cart", label: "السلة", icon: sectionIcon("shopping-bag"), testId: "cart" },
+  { href: "/account", label: "حسابي", icon: sectionIcon("user"), testId: "account" },
 ] as const;
 
 function isActive(tab: string, location: string) {
@@ -69,10 +66,11 @@ export function MarketShell({ children }: { children: ReactNode }) {
             <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
               <Link
                 href="/"
-                className="text-lg font-black tracking-tight text-codiq-accent"
+                className="flex items-center gap-2 font-bold text-codiq-text"
                 data-testid="market-brand"
               >
-                Codiq ماركت
+                <BrandLogo className="h-7" />
+                ماركت
               </Link>
               {shopper ? (
                 <Link
@@ -84,7 +82,7 @@ export function MarketShell({ children }: { children: ReactNode }) {
                   <Bell className="h-5 w-5" />
                   {unread ? (
                     <span
-                      className="absolute -left-1 -top-0.5 min-w-4 rounded-full bg-codiq-danger px-1 text-center text-[9px] font-black leading-4 text-codiq-surface"
+                      className="absolute -left-1 -top-0.5 min-w-4 rounded-full bg-codiq-danger px-1 text-center text-[9px] font-black leading-4 text-codiq-on-fill"
                       data-testid="market-bell-badge"
                     >
                       {unread > 99 ? "99+" : unread.toLocaleString(LOCALE)}
@@ -158,10 +156,10 @@ export function MarketShell({ children }: { children: ReactNode }) {
                     className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${active ? "text-codiq-accent" : "text-codiq-text-muted"}`}
                   >
                     <span className="relative">
-                      <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.8} />
+                      <Icon className="h-6 w-6" />
                       {tab.testId === "cart" && cart && cart.count > 0 ? (
                         <span
-                          className="absolute -left-2 -top-1.5 min-w-4 rounded-full bg-codiq-danger px-1 text-center text-[9px] font-black leading-4 text-codiq-surface"
+                          className="absolute -left-2 -top-1.5 min-w-4 rounded-full bg-codiq-danger px-1 text-center text-[9px] font-black leading-4 text-codiq-on-fill"
                           data-testid="market-cart-badge"
                         >
                           {cart.count > 99 ? "99+" : cart.count.toLocaleString(LOCALE)}

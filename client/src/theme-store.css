@@ -12,6 +12,7 @@
 .store-colours {
   --font-sans:
     "Inter", "Rubik", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-sans);
   --codiq-canvas: #f4f7fb;
   --codiq-surface: #ffffff;
   --codiq-surface-sunken: #f7f9fc;
@@ -52,6 +53,23 @@
   --codiq-brand-deep: #123a6b;
   --codiq-deep-positive: #a7f3d0;
   --codiq-deep-caution: #fef3c7;
+  /* Roles a store has no value of its own for: it falls back to the colour beside each in
+   * index.css (`bg-codiq-accent` is then the accent itself), or draws nothing with it. */
+  --codiq-accent-fill: initial;
+  --codiq-accent-hover-fill: initial;
+  --codiq-accent-strong-fill: initial;
+  --codiq-success-fill: initial;
+  --codiq-success-hover-fill: initial;
+  --codiq-danger-fill: initial;
+  --codiq-danger-hover-fill: initial;
+  --codiq-highlight-fill: initial;
+  --codiq-card-line: initial;
+  --codiq-field-line: initial;
+  --codiq-vivid: initial;
+  --codiq-on-vivid: initial;
+  --codiq-phone-head: initial;
+  --codiq-shade: #1f3762;
+  --codiq-field-width: 2px;
   --radius: 1.15rem;
   --codiq-button-radius: 9999px;
   --background: oklch(0.973 0.008 251);

@@ -146,7 +146,7 @@ export function StoreStatusPanel({ storeSlug }: { storeSlug: string }) {
                   <span className="block text-xs font-bold text-codiq-text">
                     {option.label}
                   </span>
-                  <span className="block text-[11px] leading-5 text-codiq-text-muted">
+                  <span className="block text-[11px] leading-5 text-codiq-text-secondary">
                     {option.detail}
                   </span>
                 </span>

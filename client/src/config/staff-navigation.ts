@@ -3,28 +3,13 @@
  * only the lazy staff page needs this). Each entry carries the permission that gates it; the
  * filter is presentation only — the server's resolver stays the sole authority.
  */
-import {
-  Banknote,
-  Boxes,
-  CircleUserRound,
-  ClipboardList,
-  MessagesSquare,
-  MonitorSmartphone,
-  PackageSearch,
-  ScrollText,
-  Settings2,
-  ShieldCheck,
-  Store,
-  Trash2,
-  UsersRound,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { sectionIcon, type SectionIcon } from "@/components/ui/section-icon";
 import type { StorePermissionCode } from "./navigation";
 
 type StaffNavEntry = {
   id: string;
   label: string;
-  icon: LucideIcon;
+  icon: SectionIcon;
   /** Appended to /staff/stores/:storeSlug/dashboard — empty string is the home entry. */
   segment: string;
   /** Server permission required to show the entry; null means always visible. */
@@ -42,7 +27,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "home",
     label: "الرئيسية",
-    icon: CircleUserRound,
+    icon: sectionIcon("house"),
     segment: "",
     permission: null,
     status: "implemented",
@@ -50,7 +35,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "orders",
     label: "الطلبات",
-    icon: ClipboardList,
+    icon: sectionIcon("receipt"),
     segment: "orders",
     permission: "orders.view",
     status: "implemented",
@@ -58,7 +43,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "till",
     label: "الكاشير",
-    icon: Store,
+    icon: sectionIcon("cash-register"),
     segment: "",
     permission: "pos.sell",
     status: "implemented",
@@ -67,7 +52,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "products",
     label: "المنتجات",
-    icon: PackageSearch,
+    icon: sectionIcon("package"),
     segment: "products",
     permission: "catalog.products.view",
     status: "implemented",
@@ -75,7 +60,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "inventory",
     label: "المخزون",
-    icon: Boxes,
+    icon: sectionIcon("stack"),
     segment: "inventory",
     permission: "inventory.update",
     status: "implemented",
@@ -83,7 +68,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "customers",
     label: "العملاء",
-    icon: UsersRound,
+    icon: sectionIcon("users-three"),
     segment: "customers",
     permission: "customers.view",
     status: "implemented",
@@ -92,7 +77,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "team-messages",
     label: "رسائل الفريق",
-    icon: MessagesSquare,
+    icon: sectionIcon("chat-circle-dots"),
     segment: "team-messages",
     permission: null,
     status: "implemented",
@@ -100,7 +85,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "messages",
     label: "رسائل الزبائن",
-    icon: MessagesSquare,
+    icon: sectionIcon("chat-circle-dots"),
     segment: "messages",
     permission: "messages.reply",
     status: "implemented",
@@ -109,7 +94,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "trash",
     label: "سلة المحذوفات",
-    icon: Trash2,
+    icon: sectionIcon("trash"),
     segment: "trash",
     permission: "catalog.trash.view",
     status: "implemented",
@@ -117,7 +102,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "activity",
     label: "سجل النشاط",
-    icon: ScrollText,
+    icon: sectionIcon("clock-counter-clockwise"),
     segment: "activity",
     permission: "catalog.audit.view",
     status: "implemented",
@@ -125,7 +110,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "team",
     label: "فريق المتجر",
-    icon: UsersRound,
+    icon: sectionIcon("identification-badge"),
     segment: "team",
     permission: "team.manage",
     status: "implemented",
@@ -133,7 +118,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "settings",
     label: "الإشعارات والإعدادات",
-    icon: Settings2,
+    icon: sectionIcon("gear-six"),
     segment: "settings",
     permission: "settings.manage",
     status: "implemented",
@@ -142,7 +127,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "finance",
     label: "الماليّة",
-    icon: Banknote,
+    icon: sectionIcon("wallet"),
     segment: "finance",
     permission: null,
     status: "implemented",
@@ -151,7 +136,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "security",
     label: "الأمان",
-    icon: ShieldCheck,
+    icon: sectionIcon("lock-key"),
     segment: "security",
     permission: null,
     status: "implemented",
@@ -159,7 +144,7 @@ const staffNavEntries: StaffNavEntry[] = [
   {
     id: "sessions",
     label: "الجلسات والأجهزة",
-    icon: MonitorSmartphone,
+    icon: sectionIcon("devices"),
     segment: "sessions",
     permission: null,
     status: "implemented",

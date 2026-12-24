@@ -60,7 +60,9 @@ function Headline({ label, amount, testId }: { label: string; amount: number; te
   return (
     <div data-testid={testId}>
       <p className="text-[13px] font-semibold text-white/85">{label}</p>
-      <p className="mt-0.5 text-3xl font-black tabular-nums sm:text-4xl">{iqd(amount)}</p>
+      <p className="mt-0.5 font-display text-3xl font-extrabold tabular-nums sm:text-4xl">
+        {iqd(amount)}
+      </p>
     </div>
   );
 }

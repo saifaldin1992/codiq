@@ -1,6 +1,6 @@
 /** ق-381 — the soft square an icon stands on, beside a card's title or over an empty screen. */
-import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { SectionIcon } from "./section-icon";
 
 const TONES = {
   accent: "bg-codiq-accent-soft text-codiq-accent-on-soft",
@@ -18,7 +18,7 @@ const SIZES = {
 };
 
 export function IconTile(props: {
-  icon: LucideIcon;
+  icon: SectionIcon;
   tone?: keyof typeof TONES;
   size?: keyof typeof SIZES;
   /** Places it, or makes it round (`rounded-full`, the market's way). */

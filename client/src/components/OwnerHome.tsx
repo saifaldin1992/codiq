@@ -106,7 +106,7 @@ function Metric({
   return (
     <Card look="lg line">
       <p className="text-[12px] font-semibold text-codiq-text-muted">{label}</p>
-      <p className="mt-2 text-2xl font-bold text-codiq-text">
+      <p className="mt-2 font-display text-2xl font-extrabold text-codiq-text">
         {value}
         {suffix ? (
           <span className="mr-1 text-sm font-semibold text-codiq-text-muted">{suffix}</span>

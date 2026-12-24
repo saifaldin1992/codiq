@@ -136,7 +136,7 @@ function ShelfCard({ reel, rank }: { reel: MarketReel; rank?: number }) {
         <Clapperboard className="m-auto mt-16 h-8 w-8 text-codiq-surface" />
       )}
       {rank ? (
-        <span className="absolute right-1.5 top-1.5 rounded-full bg-codiq-accent px-2 py-0.5 text-[11px] font-black text-codiq-surface">
+        <span className="absolute right-1.5 top-1.5 rounded-full bg-codiq-accent px-2 py-0.5 text-[11px] font-black text-codiq-on-fill">
           #{rank}
         </span>
       ) : null}

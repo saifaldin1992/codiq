@@ -89,7 +89,10 @@ export function MarketPayPage() {
           <CreditCard className="h-5 w-5 text-codiq-accent" />{" "}
           {payment.order ? `طلب ${payment.order.orderNumber} من ${payment.order.storeName}` : "طلب"}
         </p>
-        <p className="text-2xl font-black text-codiq-text" data-testid="market-pay-amount">
+        <p
+          className="font-display text-2xl font-extrabold text-codiq-text"
+          data-testid="market-pay-amount"
+        >
           {iqd(payment.amountIqd)}
         </p>
         <p className="text-xs font-bold" data-testid="market-pay-status">

@@ -33,19 +33,19 @@ export function ProductCard({ product, width }: { product: MarketProductCard; wi
         )}
         {product.deal ? (
           <span
-            className="absolute right-2 top-2 inline-flex items-center gap-0.5 rounded-full bg-codiq-danger px-2 py-0.5 text-[10px] font-black text-codiq-surface"
+            className="absolute right-2 top-2 inline-flex items-center gap-0.5 rounded-full bg-codiq-danger px-2 py-0.5 text-[10px] font-black text-codiq-on-fill"
             data-testid={`market-product-deal-${product.id}`}
           >
             <Zap className="h-3 w-3" /> عرض الساعة {product.deal.percentOff.toLocaleString(LOCALE)}
             %
           </span>
         ) : product.discountPercent > 0 ? (
-          <span className="absolute right-2 top-2 rounded-full bg-codiq-danger px-2 py-0.5 text-[10px] font-black text-codiq-surface">
+          <span className="absolute right-2 top-2 rounded-full bg-codiq-danger px-2 py-0.5 text-[10px] font-black text-codiq-on-fill">
             خصم {product.discountPercent.toLocaleString(LOCALE)}%
           </span>
         ) : null}
         {product.isPreorder ? (
-          <span className="absolute bottom-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-codiq-accent px-2 py-0.5 text-[10px] font-bold text-codiq-surface">
+          <span className="absolute bottom-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-codiq-accent px-2 py-0.5 text-[10px] font-bold text-codiq-on-fill">
             <Clock className="h-3 w-3" /> طلب مسبق
           </span>
         ) : product.sellsFast ? (

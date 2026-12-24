@@ -101,7 +101,7 @@ function CartSums({
       </label>
       <div className="flex items-center justify-between pt-1">
         <span className="text-sm font-bold">الإجمالي</span>
-        <span className="text-2xl font-bold tabular-nums text-codiq-accent-strong">
+        <span className="font-display text-2xl font-extrabold tabular-nums text-codiq-accent-strong">
           {iqd(total)}
         </span>
       </div>

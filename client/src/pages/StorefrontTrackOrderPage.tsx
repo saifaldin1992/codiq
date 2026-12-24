@@ -82,7 +82,7 @@ export default function StorefrontTrackOrderPage() {
         العودة للكتالوج
       </Link>
 
-      <div className="overflow-hidden rounded-[30px] border border-codiq-border bg-codiq-surface shadow-[0_18px_48px_rgba(35,63,104,.08)]">
+      <div className="overflow-hidden rounded-[30px] border border-codiq-border bg-codiq-surface shadow-[0_18px_48px_color-mix(in_srgb,var(--codiq-shade)_8%,transparent)]">
         <div className="bg-codiq-accent-soft px-6 py-7 sm:px-9">
           <div className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent text-codiq-on-fill">
             <PackageSearch className="h-5 w-5" />

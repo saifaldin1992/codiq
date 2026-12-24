@@ -9,6 +9,9 @@
  * fall under its WCAG contrast floor, the foreground is moved away from its background in
  * lightness, a step at a time, until it clears. Nothing else is tuned.
  *
+ * Codiq's own night is the brand guide's (1.3, ق-485): `GUIDE_NIGHT` holds the values it names, and
+ * the rule fills in the roles it does not. The stores' night is the rule alone.
+ *
  * Not turned over: the brand mark (its colours are relative to each other — `index.css` says
  * why), the scrim (already a dark overlay) and non-colours (`--radius`).
  *
@@ -19,11 +22,66 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
+/**
+ * ق-485 — Codiq at night, by the brand guide 1.3. A `-fill` stands behind white words, so it stays
+ * deep while the role beside it turns light (index.css says why there are two).
+ */
+const GUIDE_NIGHT = {
+  "--codiq-canvas": "#070b1f",
+  "--codiq-surface": "#121a3b",
+  "--codiq-surface-sunken": "#0d1431",
+  "--codiq-neutral-soft": "#1a2348",
+  "--codiq-text": "#ffffff",
+  "--codiq-text-secondary": "#bac3e6",
+  "--codiq-text-muted": "#98a3cc",
+  "--codiq-border": "#263160",
+  "--codiq-border-strong": "#35417a",
+  "--codiq-card-line": "#263160",
+  "--codiq-field-line": "#5f6ca3",
+  "--codiq-accent": "#a9c0ff",
+  "--codiq-accent-hover": "#c6d5ff",
+  "--codiq-accent-strong": "#ffffff",
+  "--codiq-accent-soft": "#1b2a63",
+  "--codiq-accent-on-soft": "#a9c0ff",
+  "--codiq-accent-tint": "#2f4284",
+  "--codiq-vivid": "#3df08f",
+  "--codiq-on-vivid": "#06210f",
+  "--codiq-phone-head": "#1238c9",
+  "--codiq-on-fill": "#ffffff",
+  "--codiq-accent-fill": "#2b5fff",
+  "--codiq-accent-hover-fill": "#0b3fe0",
+  "--codiq-accent-strong-fill": "#1b2a63",
+  "--codiq-success-fill": "#2a7e59",
+  "--codiq-success-hover-fill": "#287453",
+  "--codiq-danger-fill": "#cc3a4c",
+  "--codiq-danger-hover-fill": "#b62e3f",
+  "--codiq-highlight-fill": "#7763c7",
+  "--codiq-success": "#6fe3a9",
+  "--codiq-success-hover": "#93edc0",
+  "--codiq-success-soft": "#12392a",
+  "--codiq-success-border": "#1f5a41",
+  "--codiq-danger": "#ff9c94",
+  "--codiq-danger-hover": "#ffb8b2",
+  "--codiq-danger-soft": "#431c1f",
+  "--codiq-danger-border": "#6b2c31",
+  "--codiq-danger-on-soft": "#ffb3ab",
+  "--codiq-warning": "#ffc978",
+  "--codiq-warning-soft": "#3b2a0e",
+  "--codiq-warning-border": "#5e4415",
+  "--codiq-rating": "#f0b544",
+  "--codiq-rating-empty": "#3a4679",
+  "--codiq-favourite": "#ff7d95",
+  "--codiq-highlight": "#b9acff",
+  "--codiq-highlight-strong": "#d6ceff",
+  "--codiq-highlight-soft": "#2a2450",
+};
+
 /** Each day palette: the file and block that hold it, and the night file made from it. */
 export const PALETTES = [
   {
     from: "client/src/index.css",
-    day: /:root\s*\{([\s\S]*?)\n\}/,
+    day: /\n:root\s*\{([\s\S]*?)\n\}/,
+    fixed: GUIDE_NIGHT,
     out: "client/src/theme-night.css",
     // :root.dark, not .dark — the :root block is read after this file and would win a tie.
     selector: ":root.dark",
@@ -43,7 +101,7 @@ export const PALETTES = [
     ],
   },
 ];
-/** Never re-coloured at night: the brand mark, the deep panel and its words, the scrim. */
+/** Never re-coloured at night: the brand mark, the deep panel, its words, the scrim, a shadow. */
 export const KEEP = new Set([
   "--codiq-brand-coin",
   "--codiq-brand-ink",
@@ -53,6 +111,7 @@ export const KEEP = new Set([
   "--codiq-deep-positive",
   "--codiq-deep-caution",
   "--codiq-scrim",
+  "--codiq-shade",
 ]);
 const FLOOR = 0.2;
 const SPAN = 0.97;
@@ -124,7 +183,8 @@ export const contrast = (x, y) => {
 // ---------------------------------------------------------------- reading the day palette
 function parseValue(raw) {
   const value = raw.trim();
-  if (/^#[0-9a-f]{3,6}$/i.test(value)) return { kind: "hex", lch: rgbToOklch(hexToRgb(value)) };
+  if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value))
+    return { kind: "hex", lch: rgbToOklch(hexToRgb(value.slice(0, 7))) };
   const ok = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/.exec(value);
   if (ok) return { kind: "oklch", lch: ok.slice(1).map(Number) };
   return null;
@@ -181,18 +241,28 @@ export const PAIRS = [
   ["--primary", ["--background", "--card"], 3],
 ];
 
-export function nightPalette(day) {
+/** What a role is drawn with when it stands behind words: its fill, in a palette that has one. */
+export const behindWords = (palette, name) => (palette.has(`${name}-fill`) ? `${name}-fill` : name);
+
+/** `fixed` names the roles whose night was chosen; the rule never touches them. */
+export function nightPalette(day, fixed = {}) {
   const night = new Map();
   for (const [name, { kind, lch }] of day) {
+    if (fixed[name]) {
+      night.set(name, { ...parseValue(fixed[name]), written: fixed[name] });
+      continue;
+    }
     const [L, C, H] = lch;
     night.set(name, { kind, lch: [Math.min(0.98, FLOOR + (1 - L) * SPAN), C, H] });
   }
   const rgb = (name) => oklchToRgb(night.get(name).lch);
   for (const [fg, backgrounds, floor] of PAIRS) {
-    if (!night.has(fg)) continue;
+    if (!night.has(fg) || fixed[fg]) continue;
     for (let step = 0; step < 60; step += 1) {
       const worst = Math.min(
-        ...backgrounds.filter((b) => night.has(b)).map((b) => contrast(rgb(fg), rgb(b)))
+        ...backgrounds
+          .filter((b) => night.has(b))
+          .map((b) => contrast(rgb(fg), rgb(behindWords(night, b))))
       );
       if (worst >= floor) break;
       const [L, C, H] = night.get(fg).lch;
@@ -202,13 +272,14 @@ export function nightPalette(day) {
   return night;
 }
 
-const format = ({ kind, lch }) =>
-  kind === "hex"
-    ? rgbToHex(oklchToRgb(lch))
-    : `oklch(${lch[0].toFixed(3)} ${lch[1].toFixed(3)} ${lch[2].toFixed(0)})`;
+const format = ({ kind, lch, written }) => {
+  if (written) return written;
+  if (kind === "hex") return rgbToHex(oklchToRgb(lch));
+  return `oklch(${lch[0].toFixed(3)} ${lch[1].toFixed(3)} ${lch[2].toFixed(0)})`;
+};
 
 export function nightCss(palette) {
-  const lines = [...nightPalette(dayPalette(palette))].map(
+  const lines = [...nightPalette(dayPalette(palette), palette.fixed)].map(
     ([name, value]) => `  ${name}: ${format(value)};`
   );
   return [

@@ -24,7 +24,7 @@ import { optional } from "@/lib/net";
 import { notifyDone } from "@/lib/notify";
 import { StorefrontPanel, PermissionsPanel } from "@/components/landing/PanelDiagram";
 import { OrderRail } from "@/components/landing/OrderRail";
-import { BrandMark } from "@/components/BrandMark";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/landing/Reveal";
 import { UpcomingPayments } from "./upcoming-payments";
@@ -183,7 +183,7 @@ export default function Home() {
       >
         {STORY_BEATS[index].eyebrow}
       </p>
-      <h3 className="mt-3 text-[1.55rem] font-bold leading-[1.4] tracking-[-0.03em] text-codiq-text sm:text-[1.9rem]">
+      <h3 className="mt-3 text-[1.55rem] font-bold leading-[1.4] text-codiq-text sm:text-[1.9rem]">
         {STORY_BEATS[index].title}
       </h3>
       <p className="mt-4 text-[15px] leading-8 text-codiq-text-secondary">
@@ -225,21 +225,10 @@ export default function Home() {
     <div className="min-h-screen bg-codiq-canvas font-sans text-codiq-text">
       {/* 1 ------------------------------------------------------------ sticky nav */}
       <header
-        className={`cq-nav sticky top-0 z-40 border-b bg-white/85 backdrop-blur-xl ${navElevated ? "border-codiq-border-strong shadow-[0_10px_30px_rgba(28,52,96,0.07)]" : "border-transparent"}`}
+        className={`cq-nav sticky top-0 z-40 border-b bg-codiq-surface/85 backdrop-blur-xl ${navElevated ? "border-codiq-border-strong shadow-[0_10px_30px_color-mix(in_srgb,var(--codiq-shade)_7%,transparent)]" : "border-transparent"}`}
       >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2.5 sm:px-5 sm:py-4">
-          {/* Owner correction (2026-09-01, amending ق-138): the lockup reads in
-              LATIN order like the Pinterest reference — mark on the LEFT, word
-              to its right — even inside this RTL page, hence dir="ltr". And the
-              wordmark is «Codiq»: capital C, lowercase rest (supersedes the old
-              all-caps rule for the lockup; prose and <title> are untouched). */}
-          <div dir="ltr" className="flex shrink-0 items-center gap-2.5">
-            <BrandMark className="h-8 w-8 rounded-xl sm:h-10 sm:w-10" />
-            {/* The wordmark steps aside below `sm`; the mark itself never leaves. */}
-            <p className="hidden text-lg font-bold tracking-[-0.04em] text-codiq-text sm:block sm:text-xl">
-              Codiq
-            </p>
-          </div>
+          <BrandLogo className="h-8 sm:h-10" />
           {/*
             Four destinations need ~298px of intrinsic width, but a 320px phone
             leaves only ~240px in this row — and the old fix (a horizontal
@@ -301,18 +290,26 @@ export default function Home() {
       <section className="relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -top-40 h-[560px] bg-[radial-gradient(62%_60%_at_50%_0%,rgba(30,111,219,0.11),rgba(30,111,219,0))]"
+          className="pointer-events-none absolute inset-x-0 -top-40 h-[560px] bg-[radial-gradient(62%_60%_at_50%_0%,color-mix(in_srgb,var(--codiq-accent-fill)_11%,transparent),color-mix(in_srgb,var(--codiq-accent-fill)_0%,transparent))]"
         />
         <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-10 text-center lg:pb-20 lg:pt-16">
           <Reveal>
-            <Badge tone="accent" size="lg" className="border border-codiq-border-strong">
+            <Badge
+              tone="accent"
+              size="lg"
+              className="mx-auto flex border border-codiq-border-strong"
+            >
               <LayoutGrid className="h-3.5 w-3.5" /> منصة عراقية لبناء المتاجر الإلكترونية
             </Badge>
           </Reveal>
           <Reveal delay={90}>
-            <h1 className="mx-auto mt-5 min-h-[3lh] max-w-3xl text-[2.05rem] font-bold leading-[1.32] tracking-[-0.035em] text-codiq-text sm:min-h-0 sm:text-[3.4rem] sm:leading-[1.18]">
-              متجر حقيقي لصفحتك على السوشيال{" "}
-              <span className="whitespace-nowrap text-codiq-accent">خلال دقائق</span>
+            <h1 className="mx-auto mt-5 max-w-3xl text-[2.05rem] font-bold leading-[1.32] text-codiq-text sm:text-[3.4rem] sm:leading-[1.18]">
+              {/* Three lines on a phone, in any font: the web font moves nothing when it lands. */}
+              <span className="block sm:inline">متجر حقيقي</span>{" "}
+              <span className="block sm:inline">لصفحتك على السوشيال</span>{" "}
+              <span className="block whitespace-nowrap text-codiq-accent sm:inline">
+                خلال دقائق
+              </span>
             </h1>
           </Reveal>
           <Reveal delay={170}>
@@ -361,7 +358,7 @@ export default function Home() {
       <section id="product" className="border-y border-codiq-border bg-codiq-surface">
         <div className="mx-auto max-w-6xl px-5 py-20 lg:py-28">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-codiq-text sm:text-[2.5rem]">
+            <h2 className="text-[1.8rem] font-bold text-codiq-text sm:text-[2.5rem]">
               متجر أمام زبونك. لوحة تحكم خلفه.
             </h2>
             <p className="mt-4 text-[15px] leading-8 text-codiq-text-secondary">
@@ -409,7 +406,7 @@ export default function Home() {
       {/* 4 --------------------------------------- pillars: a ruled type ledger */}
       <section className="mx-auto max-w-4xl px-5 pt-20 lg:pt-28">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-codiq-text sm:text-[2.5rem]">
+          <h2 className="text-[1.8rem] font-bold text-codiq-text sm:text-[2.5rem]">
             يفرضها الخادم. لا الواجهة.
           </h2>
           <p className="mt-4 text-[15px] leading-8 text-codiq-text-secondary">
@@ -422,7 +419,7 @@ export default function Home() {
               <div
                 className={`grid gap-2 py-7 sm:grid-cols-[220px_1fr] sm:gap-10 ${index > 0 ? "border-t border-codiq-border" : ""}`}
               >
-                <p className="text-[1.15rem] font-bold leading-7 tracking-[-0.02em] text-codiq-text">
+                <p className="font-display text-[1.15rem] font-extrabold leading-7 text-codiq-text">
                   {pillar.title}
                 </p>
                 <p className="text-[15px] leading-8 text-codiq-text-secondary">{pillar.text}</p>
@@ -437,7 +434,7 @@ export default function Home() {
         <Card look="xl" className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 py-10">
           <div>
             <Reveal>
-              <h2 className="text-[1.6rem] font-bold tracking-[-0.03em] text-codiq-text sm:text-[2.1rem]">
+              <h2 className="text-[1.6rem] font-bold text-codiq-text sm:text-[2.1rem]">
                 أرقام من داخل المنصة، لا من إعلان.
               </h2>
             </Reveal>
@@ -489,7 +486,7 @@ export default function Home() {
       {/* 6 --------------------------------------------- how: a typographic rail */}
       <section id="how" className="mx-auto max-w-6xl px-5 pt-20 lg:pt-28">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 className="text-[1.8rem] font-bold tracking-[-0.03em] text-codiq-text sm:text-[2.5rem]">
+          <h2 className="text-[1.8rem] font-bold text-codiq-text sm:text-[2.5rem]">
             من التسجيل إلى أول طلب. جلسة واحدة.
           </h2>
           <p className="mt-4 text-[15px] leading-8 text-codiq-text-secondary">
@@ -512,7 +509,7 @@ export default function Home() {
               <Reveal key={step.title} delay={index * 100}>
                 <div>
                   <p
-                    className="text-[3.2rem] font-bold leading-none tracking-[-0.03em] text-codiq-text-muted opacity-40"
+                    className="font-display text-[3.2rem] font-extrabold leading-none text-codiq-text-muted opacity-40"
                     dir="ltr"
                     style={{ textAlign: "start" }}
                   >
@@ -556,11 +553,11 @@ export default function Home() {
       <section id="signup" className="relative mt-20 overflow-hidden lg:mt-28">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_80%_at_50%_0%,rgba(30,111,219,0.16),rgba(30,111,219,0))]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_80%_at_50%_0%,color-mix(in_srgb,var(--codiq-accent-fill)_16%,transparent),color-mix(in_srgb,var(--codiq-accent-fill)_0%,transparent))]"
         />
         <div className="relative mx-auto max-w-3xl px-5 py-20">
           <Reveal className="text-center">
-            <h2 className="text-[1.9rem] font-bold leading-[1.35] tracking-[-0.035em] text-codiq-text sm:text-[2.6rem]">
+            <h2 className="text-[1.9rem] font-bold leading-[1.35] text-codiq-text sm:text-[2.6rem]">
               ابدأ تجارتك اليوم.
             </h2>
             <p className="mx-auto mt-4 max-w-lg text-[15px] leading-8 text-codiq-text-secondary">
@@ -570,9 +567,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={100} className="mt-10">
             <Card look="xl">
-              <h3 className="text-xl font-bold tracking-[-0.03em] text-codiq-text">
-                سجّل تاجراً جديداً
-              </h3>
+              <h3 className="text-xl font-bold text-codiq-text">سجّل تاجراً جديداً</h3>
               {selectedPlan ? (
                 <SelectedPlanBadge name={selectedPlan.name} onClear={() => setSelectedPlan(null)} />
               ) : null}
@@ -588,9 +583,8 @@ export default function Home() {
       <footer className="border-t border-codiq-border bg-codiq-surface">
         <div className="mx-auto max-w-6xl px-5 py-9">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div dir="ltr" className="flex items-center gap-2.5">
-              <BrandMark className="h-8 w-8 rounded-lg" />
-              <p className="text-sm font-bold tracking-[-0.03em] text-codiq-text">Codiq</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <BrandLogo className="h-8" />
               <p className="text-xs font-semibold leading-6 text-codiq-text-secondary">
                 منصة المتاجر الإلكترونية في العراق
               </p>

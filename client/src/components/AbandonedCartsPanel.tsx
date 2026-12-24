@@ -271,7 +271,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                 </p>
                 <p
                   data-testid="abandoned-stat-sent"
-                  className="mt-1 text-2xl font-bold text-codiq-text"
+                  className="mt-1 font-display text-2xl font-extrabold text-codiq-text"
                 >
                   {number.format(panel.stats.sent)}
                 </p>
@@ -283,7 +283,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                 </p>
                 <p
                   data-testid="abandoned-stat-recovered"
-                  className="mt-1 text-2xl font-bold text-codiq-success"
+                  className="mt-1 font-display text-2xl font-extrabold text-codiq-success"
                 >
                   {number.format(panel.stats.recovered)}
                 </p>

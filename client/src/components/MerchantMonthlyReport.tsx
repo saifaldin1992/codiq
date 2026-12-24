@@ -76,7 +76,9 @@ function Headline({
   return (
     <Card look="sm line" className="break-inside-avoid">
       <p className="text-[11px] font-semibold text-codiq-text-secondary">{label}</p>
-      <p className="mt-1 text-2xl font-black tabular-nums text-codiq-text">{shown}</p>
+      <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-codiq-text">
+        {shown}
+      </p>
       <p className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-codiq-text-secondary">
         {change.changePercent === null ? (
           // No previous month to compare against — said plainly rather than

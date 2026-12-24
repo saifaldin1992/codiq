@@ -49,7 +49,7 @@ function ScanBox({ till: { scanRef, search, setSearch, scanned } }: { till: Till
           scanned();
         }}
         placeholder="امسح الباركود أو ابحث بالاسم أو SKU…"
-        className="h-14 rounded-2xl border-codiq-border-strong bg-codiq-surface ps-12 text-lg font-semibold shadow-[0_16px_44px_rgba(31,55,98,0.055)]"
+        className="h-14 rounded-2xl border-codiq-field-line bg-codiq-surface ps-12 text-lg font-semibold shadow-[0_16px_44px_color-mix(in_srgb,var(--codiq-shade)_5.5%,transparent)]"
         autoComplete="off"
       />
     </div>
