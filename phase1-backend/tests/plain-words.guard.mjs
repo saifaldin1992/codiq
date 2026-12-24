@@ -25,8 +25,7 @@ const NOT_A_SCREEN = [
   [/src\/config\/(environment|session|database)-/, "the server's own log at start"],
 ];
 /** The front page has its own words, for its own reader; the names are the same (ق-487). */
-const FRONT_PAGE =
-  /pages\/home\/|components\/landing\/|i18n\/ar-(home-(numbers|story)|landing)\.ts$/;
+const FRONT_PAGE = /pages\/home\/|components\/landing\/|i18n\/ar-(home-(numbers|story)|landing)\./;
 const SHOWN = new Set(["title", "label", "alt", "aria-label", "hint", "description", "heading"]);
 const ARABIC = /[\u0621-\u064a]/;
 

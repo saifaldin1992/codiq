@@ -421,7 +421,8 @@ restoreSink();
   const loggerUrl = pathToFileURL(
     path.join(repoRoot, "phase1-backend", "src", "logging", "logger.ts")
   ).href;
-  const script = path.join(os.tmpdir(), `codiq-log-volume-${process.pid}.mjs`);
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "codiq-log-volume-"));
+  const script = path.join(folder, "volume.mjs");
   fs.writeFileSync(
     script,
     `const { logger } = await import(${JSON.stringify(loggerUrl)});\n` +
@@ -453,7 +454,7 @@ restoreSink();
       ["info", "error"]
     );
   } finally {
-    fs.rmSync(script, { force: true });
+    fs.rmSync(folder, { recursive: true, force: true });
   }
 }
 

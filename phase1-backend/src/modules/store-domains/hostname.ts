@@ -31,12 +31,12 @@ export function cleanHostname(
   raw: string,
   environment: NodeJS.ProcessEnv = process.env
 ): { hostname: string } | { problem: string } {
-  const hostname = raw
+  const [host] = raw
     .trim()
     .toLowerCase()
     .replace(/^https?:\/\//, "")
-    .replace(/\/.*$/, "")
-    .replace(/\.$/, "");
+    .split("/", 1);
+  const hostname = host.replace(/\.$/, "");
   const labels = hostname.split(".");
   if (hostname.length > 253 || labels.length < 2 || !labels.every((label) => LABEL.test(label)))
     return { problem: "اكتب اسم الدومين فقط، مثل shop.example.com" };
