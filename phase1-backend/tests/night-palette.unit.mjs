@@ -65,7 +65,9 @@ const drawn = PALETTES.map((palette) => {
     nightCss(palette),
     `${palette.out} is stale — run node tools/night-palette.mjs`
   );
-  return { from: palette.from, day, night };
+  // `initial`: a role of Codiq's own screens that no store page draws, such as the add button
+  const without = [...blockOf(palette).matchAll(/(--codiq-[a-z-]+):\s*initial;/g)];
+  return { from: palette.from, day, night, unused: new Set(without.map(([, name]) => name)) };
 });
 const [{ day, night: codiqNight }] = drawn;
 
@@ -191,7 +193,7 @@ const weak = [];
 for (const [key, where] of screenPairs) {
   const [fg, , bg] = key.split(" ");
   const floor = SHAPES.has(fg.slice(11)) ? 3 : 4.5;
-  for (const palette of drawn)
+  for (const palette of drawn.filter(({ unused }) => !unused.has(roleOf(bg))))
     for (const when of ["day", "night"]) {
       const colourOf = (name) => oklchToRgb((palette[when].get(name) ?? palette.day.get(name)).lch);
       const text = fg === "text-white" ? WHITE : colourOf(`--codiq-${fg.slice(11)}`);
