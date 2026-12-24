@@ -6,7 +6,6 @@ export const arCampaign = {
   "campaign.emptyTitle": "لا منتجات في هذا العرض الآن",
   "campaign.emptyDetail": "ربّما انتهى العرض أو نفدت منتجاته. تصفّح كلّ منتجات المتجر.",
   "campaign.allProducts": "كلّ المنتجات",
-  "campaign.more": "تحميل المزيد",
   "campaign.home": "العودة إلى الرئيسية",
   "campaign.added": "تمت إضافة المنتج إلى السلة.",
   "campaign.menu": "العروض",

@@ -33,7 +33,7 @@ import { DeliveryToMe } from "../components/DeliveryToMe";
 import { shopperOrSignIn, useShopper } from "../market-shopper";
 import { cartWrite } from "../market-cart";
 import { MarketEmptyState } from "../MarketEmptyState";
-import { ModalOverlay } from "../components/ModalOverlay";
+import { ModalOverlay } from "@/components/ui/modal-overlay";
 import { ProductBuyBox } from "../components/ProductBuyBox";
 import { ReelsShelf } from "../components/ReelBits";
 import { VariantLabel } from "@/components/variants/label";

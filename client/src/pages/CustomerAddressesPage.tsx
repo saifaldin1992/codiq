@@ -9,9 +9,9 @@
  * back a return request — had its button; this one did not.
  */
 import "@/i18n/for-customer-account"; // first: its words
+import { SignInFirst } from "@/components/storefront/sign-in-first";
 import { useDeliveryAreas } from "@/components/storefront/use-delivery-areas";
 import { useCallback, useEffect, useState } from "react";
-import { useLocation } from "wouter";
 import { CircleAlert, LoaderCircle, MapPin, Pencil, Plus, Star, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AddressForm, emptyAddress, type AddressDraft } from "@/components/AddressForm";
@@ -35,7 +35,6 @@ const draftOf = (address: Address): AddressDraft => ({
 
 export default function CustomerAddressesPage() {
   const { slug, customer, loading, setNotice } = useStorefront();
-  const [, navigate] = useLocation();
   const [addresses, setAddresses] = useState<Address[] | null>(null);
   const where = useDeliveryAreas(slug, Boolean(customer));
   const [editing, setEditing] = useState<Editing>(null);
@@ -130,11 +129,7 @@ export default function CustomerAddressesPage() {
   if (loading) return <LoadingState />;
   if (!customer)
     return (
-      <EmptyState
-        title="سجّل الدخول لإدارة عناوينك"
-        detail="العناوين المحفوظة تخصّ حسابك في هذا المتجر."
-        action={{ label: "تسجيل الدخول", onClick: () => navigate(`/store/${slug}/account/login`) }}
-      />
+      <SignInFirst storeSlug={slug} title="عناويني" why="سجّل الدخول لترى عناوينك المحفوظة." />
     );
 
   return (

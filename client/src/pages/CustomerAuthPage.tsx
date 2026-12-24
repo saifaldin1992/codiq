@@ -131,9 +131,6 @@ export default function CustomerAuthPage() {
                 required
                 className="h-12 rounded-xl"
               />
-              {registerMode ? (
-                <PasswordStrengthMeter value={password} id="customer-password-strength" />
-              ) : null}
             </div>
           ) : null}
           <div className="space-y-2">
@@ -187,6 +184,9 @@ export default function CustomerAuthPage() {
               required
               className="h-12 rounded-xl"
             />
+            {registerMode ? (
+              <PasswordStrengthMeter value={password} id="customer-password-strength" />
+            ) : null}
           </div>
           {registerMode ? (
             <div className="space-y-2">

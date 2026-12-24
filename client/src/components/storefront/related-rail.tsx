@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link } from "wouter";
+import { RailCard } from "@/components/storefront/rail-card";
 import { t } from "@/i18n";
-import { iqd } from "@/lib/locale";
-import { storefrontApi, type RelatedProduct } from "@/lib/storefront-api";
+import { storefrontApi, type RailProduct } from "@/lib/storefront-api";
 
 /** ق-200 «عناصر قد تعجبك» — siblings, with no evidence claimed (that is BoughtTogether's job). */
 export function RelatedRail({ slug, productId }: { slug: string; productId: string }) {
-  const [items, setItems] = useState<RelatedProduct[]>([]);
+  const [items, setItems] = useState<RailProduct[]>([]);
   useEffect(() => {
     let alive = true;
     storefrontApi
@@ -30,27 +29,7 @@ export function RelatedRail({ slug, productId }: { slug: string; productId: stri
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {items.map((item) => (
           <li key={item.productId}>
-            <Link
-              href={`/store/${slug}/products/${item.productId}`}
-              className="block h-full rounded-2xl border border-[var(--storefront-border)] bg-[var(--storefront-surface)] p-3 transition hover:shadow-md"
-            >
-              <div className="grid aspect-square place-items-center overflow-hidden rounded-xl bg-[var(--storefront-accent-soft)]">
-                {item.imageId ? (
-                  <img
-                    src={storefrontApi.imageUrl(slug, item.productId, item.imageId)}
-                    alt=""
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                ) : null}
-              </div>
-              <p className="mt-2 line-clamp-2 text-center text-sm font-bold text-[var(--storefront-text)]">
-                {item.name}
-              </p>
-              <p className="mt-0.5 text-center text-sm font-black tabular-nums text-[var(--storefront-accent)]">
-                {iqd(item.priceIqd)}
-              </p>
-            </Link>
+            <RailCard slug={slug} item={item} />
           </li>
         ))}
       </ul>

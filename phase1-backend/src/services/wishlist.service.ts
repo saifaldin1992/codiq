@@ -20,6 +20,7 @@ import {
   parseListLimit,
   readListCursor,
 } from "./list-page.js";
+import { livePrices } from "./live-price.js";
 
 const LIVE = { deletedAt: null } as const;
 /** A wishlist a person actually uses; past this it is a hoard, and a mail-out. */
@@ -27,6 +28,12 @@ export const WISHLIST_LIMIT = 200;
 
 /** The cursor's list kind. One per list, so a cursor cannot cross lists. */
 const WISHLIST_KIND = "storefront.account.wishlist";
+
+/** ق-483: the price now, and the list price beside it while a sale or a deal lowers it. */
+function sellsAt(variant: { id: string; priceIqd: number }, live: Map<string, number>) {
+  const priceIqd = live.get(variant.id) ?? variant.priceIqd;
+  return { priceIqd, listPriceIqd: priceIqd < variant.priceIqd ? variant.priceIqd : null };
+}
 
 /**
  * D-18: capped at WISHLIST_LIMIT with no page 2. A shopper who saves things for
@@ -66,6 +73,10 @@ export async function listWishlist(
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(WISHLIST_KIND, last.createdAt, last.id)
   );
+  const live = await livePrices(
+    prisma,
+    page.map((item) => item.variant.id)
+  );
   return {
     nextCursor,
     items: page
@@ -88,7 +99,7 @@ export async function listWishlist(
         variantId: item.variant.id,
         variantName: item.variant.isDefault ? null : item.variant.name,
         sku: item.variant.sku,
-        priceIqd: item.variant.priceIqd,
+        ...sellsAt(item.variant, live),
         inStock: item.variant.stockQuantity > 0,
       })),
   };

@@ -96,6 +96,7 @@ export const UNITS = {
   "phase1-backend/src/modules/merchant-profile": "ملفّ التاجر: اسمه واسم نشاطه في مكانهما",
   "phase1-backend/src/modules/customer-groups": "مجموعات العملاء اليدويّة (VIP، جملة…) وأعضاؤها",
   "phase1-backend/src/modules/customer-birthday": "تاريخ ميلاد الزبون الاختياريّ (ق-316)",
+  "phase1-backend/src/modules/marketing-choice": "كلمة الزبون في عروض المتجر على بريده (ق-483)",
   "phase1-backend/src/modules/return-policy": "مدّة الإرجاع التي يحدّدها المتجر (ق-315)",
   "phase1-backend/src/modules/push-notifications": "إشعارات الهاتف للمتسوّق (ق-322)",
   "phase1-backend/src/modules/api-keys": "مفاتيح API للمتجر (ق-323)",

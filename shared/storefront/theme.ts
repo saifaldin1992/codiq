@@ -26,11 +26,7 @@ export const FONT_FAMILIES: Record<StoreFont, { family: string }> = {
 };
 
 export const HEX_COLOUR = /^#[0-9a-f]{6}$/;
-/**
- * ق-453 (1), ق-482: the colour of a store that chose none. It is the stores' own, fixed: Codiq's
- * colour may change without it. client/src/theme-store.css draws every other shade beside it.
- */
-export const STORE_ACCENT = "#1e6fdb";
+export { STORE_ACCENT } from "./accent.js";
 
 /** م-3: four ready looks — a colour and a font, applied together, then tuned at will. */
 export const STORE_THEME_PRESETS = [

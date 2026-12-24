@@ -27,13 +27,25 @@
  * truth that goes stale exactly when a merchant changes his catalogue.
  */
 import { prisma } from "../db/prisma.js";
+import { cardPrices, type CardPrice } from "./card-price.js";
 import { categoryFilterIds } from "./storefront.service.js";
 
-interface RelatedProduct {
+interface RelatedProduct extends CardPrice {
   productId: string;
   name: string;
-  priceIqd: number;
   imageId: string | null;
+}
+
+/** Each row with what its card says it costs (ق-483). */
+async function priced<T extends { productId: string }>(storeId: string, rows: T[]) {
+  const prices = await cardPrices(
+    storeId,
+    rows.map((row) => row.productId)
+  );
+  return rows.flatMap((row) => {
+    const price = prices.get(row.productId);
+    return price ? [{ ...row, ...price }] : []; // gone between the two reads: not offered
+  });
 }
 
 /**
@@ -75,17 +87,18 @@ export async function relatedByCategory(
     select: {
       id: true,
       name: true,
-      priceIqd: true,
       images: { select: { id: true }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], take: 1 },
     },
   });
   return {
-    related: rows.map((row) => ({
-      productId: row.id,
-      name: row.name,
-      priceIqd: row.priceIqd,
-      imageId: row.images[0]?.id ?? null,
-    })),
+    related: await priced(
+      storeId,
+      rows.map((row) => ({
+        productId: row.id,
+        name: row.name,
+        imageId: row.images[0]?.id ?? null,
+      }))
+    ),
   };
 }
 
@@ -95,10 +108,9 @@ const MIN_ORDERS_TOGETHER = 3;
 const DEFAULT_LIMIT = 4;
 const MAX_LIMIT = 12;
 
-interface Recommendation {
+interface Recommendation extends CardPrice {
   productId: string;
   name: string;
-  priceIqd: number;
   /** Separate orders in which the two were bought together. Sent so the UI can be specific. */
   ordersTogether: number;
   imageId: string | null;
@@ -115,14 +127,12 @@ export async function boughtTogether(
     Array<{
       product_id: string;
       name: string;
-      price_iqd: number;
       orders_together: bigint;
       image_id: string | null;
     }>
   >`
     SELECT other.product_id                AS product_id,
            MAX(p.name)                     AS name,
-           MAX(p.price_iqd)                AS price_iqd,
            count(DISTINCT o.id)            AS orders_together,
            -- The COVER image, the one the product page itself shows: lowest
            -- sort_order, tie-broken by id. An aggregate over all images would
@@ -171,12 +181,14 @@ export async function boughtTogether(
     // Shipped to the client so the screen can state the rule it is applying
     // instead of leaving a shopper to wonder why a section is missing.
     minOrdersTogether: MIN_ORDERS_TOGETHER,
-    recommendations: rows.map((row) => ({
-      productId: row.product_id,
-      name: row.name,
-      priceIqd: row.price_iqd,
-      ordersTogether: Number(row.orders_together),
-      imageId: row.image_id,
-    })),
+    recommendations: await priced(
+      storeId,
+      rows.map((row) => ({
+        productId: row.product_id,
+        name: row.name,
+        ordersTogether: Number(row.orders_together),
+        imageId: row.image_id,
+      }))
+    ),
   };
 }

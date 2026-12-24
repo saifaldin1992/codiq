@@ -1,15 +1,18 @@
 /**
  * ق-251 (المرحلة 29-3) — «تفضيلاتي»: what applies to this customer in this
- * shop and who decided it. Marketing mail is his own last word (the unsubscribe
- * link in every message); guest checkout and loyalty are the shop's and the
- * platform's, shown here so «why can't I…» has an answer he can read.
+ * shop and who decided it. Marketing mail is his own last word (a switch here,
+ * ق-483, and the unsubscribe link in every message); guest checkout and loyalty
+ * are the shop's and the platform's, shown so «why can't I…» has an answer.
  */
 import "@/i18n/for-customer-account"; // first: its words
-import { useEffect, useState } from "react";
-import { BellRing, Gift, SlidersHorizontal, UserRoundCheck } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Gift, SlidersHorizontal, UserRoundCheck } from "lucide-react";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { errorMessage, storefrontApi, type CustomerPreferences } from "@/lib/storefront-api";
+import { MarketingCard } from "@/components/storefront/marketing-card";
+import { SignInFirst } from "@/components/storefront/sign-in-first";
+import { t } from "@/i18n";
 import { BirthdayCard } from "@/components/storefront/birthday-card";
 import { StorePushCard } from "@/components/push/PushCard";
 import { DeleteStoreAccount } from "@/components/storefront/DeleteStoreAccount";
@@ -24,37 +27,28 @@ const SOURCE_TEXT: Record<string, string> = {
 };
 
 export default function CustomerPreferencesPage() {
-  const { slug } = useStorefront();
+  const { slug, customer, loading } = useStorefront();
   const [preferences, setPreferences] = useState<CustomerPreferences | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    storefrontApi
-      .preferences(slug)
-      .then((payload) => {
-        if (!cancelled) setPreferences(payload.preferences);
-      })
-      .catch((error) => {
-        if (!cancelled) setFailure(errorMessage(error));
-      });
-    return () => {
-      cancelled = true;
-    };
+  const signedIn = Boolean(customer);
+  const load = useCallback(() => {
+    setFailure(null);
+    storefrontApi.preferences(slug).then(
+      (payload) => setPreferences(payload.preferences),
+      (error) => setFailure(errorMessage(error))
+    );
   }, [slug]);
+  useEffect(() => {
+    if (signedIn) load();
+  }, [signedIn, load]);
 
-  if (failure) return <ErrorState message={failure} />;
+  if (!loading && !signedIn)
+    return <SignInFirst storeSlug={slug} title="تفضيلاتي" why={t("marketingChoice.signIn")} />;
+  if (failure) return <ErrorState message={failure} retry={load} />;
   if (!preferences) return <LoadingState />;
 
   const rows = [
-    {
-      icon: BellRing,
-      title: "الرسائل التسويقيّة",
-      entry: preferences.marketingOptIn,
-      on: "تصلك عروض المتجر ورسائله",
-      off: "لا تصلك رسائل تسويقيّة من هذا المتجر",
-      hint: "كلمتك الأخيرة: رابط «إلغاء الاشتراك» في أيّ رسالة يوقفها، ورسائل طلباتك تصلك دائماً.",
-    },
     {
       icon: UserRoundCheck,
       title: "الشراء دون حساب",
@@ -83,6 +77,7 @@ export default function CustomerPreferencesPage() {
         ما ينطبق عليك في هذا المتجر، ومن قرّره.
       </p>
       <ul className="space-y-3">
+        <MarketingCard slug={slug} preferences={preferences} onChange={setPreferences} />
         {rows.map((row) => {
           const Icon = row.icon;
           return (

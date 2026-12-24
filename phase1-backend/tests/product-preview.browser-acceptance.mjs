@@ -70,7 +70,7 @@ try {
     "nothing to buy"
   );
   await friend.goto(`${base}/store/${store.slug}/products/${product.id}`);
-  await friend.getByRole("alert").waitFor();
+  await friend.getByText("هذا المنتج غير متاح").waitFor();
   assert.equal(await friend.getByTestId("product-availability").count(), 0, "no public page");
 
   await prisma.$executeRaw`

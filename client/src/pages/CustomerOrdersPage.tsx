@@ -12,6 +12,7 @@ import { useReorder } from "@/lib/use-reorder";
 import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { Notice } from "@/components/ui/notice";
 import { iqd } from "@/lib/locale";
 
 export default function CustomerOrdersPage() {
@@ -68,7 +69,8 @@ export default function CustomerOrdersPage() {
         }}
       />
     );
-  if (pageError) return <ErrorState message={pageError} retry={() => void load()} />;
+  if (pageError && !orders.length)
+    return <ErrorState message={pageError} retry={() => void load()} />;
   if (!orders.length)
     return (
       <EmptyState
@@ -129,6 +131,7 @@ export default function CustomerOrdersPage() {
           </Card>
         ))}
       </div>
+      <Notice tone="danger">{pageError}</Notice>
       <LoadMoreButton
         cursor={cursor}
         busy={moreLoading}

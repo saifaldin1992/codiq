@@ -75,7 +75,7 @@ import {
 
 import { limitOrders, limitPerson, limitSignIn, phoneKey } from "../customer-limits.js";
 import { clientIp } from "../client-ip.js";
-import { customerPreferencesView } from "../../services/config.service.js";
+import { customerPreferences } from "../../services/marketing-choice.js";
 // Phase 20B-1: prescription uploads reuse the product-image constraints (same
 // max size, same content types) — validation authority is the magic-byte check
 // inside the service, exactly like product images.
@@ -402,7 +402,7 @@ export function registerStorefrontRoutes(app: Express) {
       const { store, customer } = await requireStorefrontCustomer(request);
       response.status(200).json({
         storeSlug: store.slug,
-        preferences: await customerPreferencesView(
+        preferences: await customerPreferences(
           { id: store.id, merchantId: store.merchantId },
           customer.email ?? null
         ),

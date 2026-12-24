@@ -11,6 +11,7 @@ export const arOrders = {
   "orders.group": "الطلبات",
   "orders.address": "عنوان التسليم",
   "orders.address.none": "لا توجد بيانات عنوان مسجلة لهذا الطلب.",
+  "orders.notFound": "تعذر العثور على الطلب.",
   "orders.path.hint": "كلّ خطوة يخطوها طلبك تظهر هنا بوقتها.",
   "orders.detailPage": "تفاصيل الطلب",
   "orders.board.title": "تصفية أدقّ",

@@ -24,6 +24,9 @@ import { PrescriptionSection } from "@/components/storefront/order/prescription-
 import { StorefrontDigitalItems } from "@/components/digital/received-items";
 import { RequestReturnPanel } from "@/components/storefront/request-return-panel";
 import { CancelOrderSection } from "@/components/storefront/order/cancel-order-section";
+import { DeliveryCard } from "@/components/storefront/order/delivery-card";
+import { Notice } from "@/components/ui/notice";
+import { usePageName } from "@/hooks/usePageName";
 import { t } from "@/i18n";
 import { lineName } from "@/lib/line-name";
 import { iqd } from "@/lib/locale";
@@ -37,9 +40,10 @@ export default function CustomerOrderDetailPage() {
   const [order, setOrder] = useState<CustomerOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState<string | null>(null);
+  usePageName(order?.orderNumber);
+  // ق-483: an order already on the screen stays there while it is read again.
   const load = useCallback(async () => {
     if (!customer) return;
-    setLoading(true);
     try {
       const result = await storefrontApi.order(storeSlug, orderId);
       setOrder(result.order);
@@ -51,6 +55,8 @@ export default function CustomerOrderDetailPage() {
     }
   }, [customer, orderId, storeSlug]);
   useEffect(() => {
+    setOrder(null);
+    setLoading(true);
     void load();
   }, [load]);
   if (storefrontLoading || (loading && customer))
@@ -69,8 +75,8 @@ export default function CustomerOrderDetailPage() {
         }}
       />
     );
-  if (pageError) return <ErrorState message={pageError} retry={() => void load()} />;
-  if (!order) return <ErrorState message="تعذر العثور على الطلب." />;
+  if (!order)
+    return <ErrorState message={pageError ?? t("orders.notFound")} retry={() => void load()} />;
   return (
     <section className="mx-auto max-w-4xl space-y-6">
       <Link
@@ -93,10 +99,12 @@ export default function CustomerOrderDetailPage() {
           </span>
         </div>
       </div>
+      <Notice tone="danger">{pageError}</Notice>
       <GuestPasswordCard />
       <PrescriptionSection slug={storeSlug} order={order} onChanged={load} />
       <StorefrontDigitalItems storeSlug={storeSlug} orderId={order.id} />
       <CancelOrderSection slug={storeSlug} order={order} onCancelled={load} />
+      <DeliveryCard order={order} />
       <div className="grid gap-6 md:grid-cols-[1fr_300px]">
         <Card look="lg line">
           <div className="flex items-center gap-2">

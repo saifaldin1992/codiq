@@ -19,6 +19,8 @@
  */
 import { prisma } from "../db/prisma.js";
 import { dbForMarket } from "../db/tenant-router.js";
+import { cardPrice, CARD_PRICE_COLUMNS } from "./card-price.js";
+import { livePrices } from "./live-price.js";
 
 const LIVE = { deletedAt: null, isActive: true } as const;
 
@@ -118,13 +120,17 @@ export async function storefrontSeoFor(
         name: true,
         description: true,
         sku: true,
-        priceIqd: true,
+        ...CARD_PRICE_COLUMNS,
         stockQuantity: true,
         images: { select: { id: true }, take: 1 },
         category: { select: { name: true } },
       },
     });
     if (productRow) {
+      const live = await livePrices(
+        prisma,
+        productRow.variants.map((variant) => variant.id)
+      );
       const productUrl = `${storeUrl}/products/${encodeURIComponent(productRow.id)}`;
       const image = productRow.images[0]
         ? `${storeUrl.replace("/store/", "/api/store/")}/products/${encodeURIComponent(productRow.id)}/images/${encodeURIComponent(productRow.images[0].id)}`
@@ -147,7 +153,7 @@ export async function storefrontSeoFor(
               "@type": "Offer",
               url: productUrl,
               priceCurrency: "IQD",
-              price: productRow.priceIqd,
+              price: cardPrice(productRow, live).minPriceIqd, // ق-483
               // The real thing, from the real column — not a constant.
               availability:
                 productRow.stockQuantity > 0

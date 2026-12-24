@@ -38,6 +38,7 @@ import { arLoading } from "./ar-loading";
 import { arManualForms } from "./ar-manual-forms";
 import { arManualOrder } from "./ar-manual-order";
 import { arMarketContent } from "./ar-market-content";
+import { arMarketingChoice } from "./ar-marketing-choice";
 import { arMarketMap } from "./ar-market-map";
 import { arMarketPieces } from "./ar-market-pieces";
 import { arMarketProfile } from "./ar-market-profile";
@@ -124,6 +125,7 @@ export const ar = {
   ...arLoading,
   ...arManualForms,
   ...arManualOrder,
+  ...arMarketingChoice,
   ...arMarketContent,
   ...arMarketMap,
   ...arMarketPieces,

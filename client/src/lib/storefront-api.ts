@@ -184,12 +184,11 @@ export type StoreReview = {
   createdAt: string;
   product: { id: string; name: string };
 };
-export type RelatedProduct = {
-  productId: string;
-  name: string;
-  priceIqd: number;
-  imageId: string | null;
-};
+/** ق-483: a product on a rail, with what its card says it costs. */
+export type RailProduct = Pick<
+  StorefrontProduct,
+  "name" | "priceIqd" | "compareAtPriceIqd" | "listPriceIqd" | "minPriceIqd" | "maxPriceIqd"
+> & { productId: string; imageId: string | null };
 export type Address = {
   id: string;
   recipientName: string;
@@ -239,9 +238,10 @@ export type CustomerOrder = OrderListItem & {
   }>;
   statusEvents: TimelineEvent[];
   customerName: string;
-  recipientPhone: string;
-  shippingGovernorate: string;
-  shippingAddressLine1: string;
+  recipientPhone: string | null;
+  fulfilment?: "delivery" | "pickup"; // ق-483
+  shippingGovernorate: string | null;
+  shippingAddressLine1: string | null;
   shippingAddressLine2?: string | null;
   shippingLandmark?: string | null;
 };
@@ -270,6 +270,9 @@ function path(...segments: string[]) {
   return `/api/store/${segments.map(encodeURIComponent).join("/").replace(/%2F/g, "/")}`;
 }
 
+/** The page of a list that comes after `cursor`, in its address. */
+const after = (cursor?: string | null) => (cursor ? `&cursor=${encodeURIComponent(cursor)}` : "");
+
 /** ق-251: what applies to this customer and who decided it. */
 type CustomerPreferenceEntry = {
   value: number | boolean;
@@ -280,6 +283,7 @@ export type CustomerPreferences = {
   marketingOptIn: CustomerPreferenceEntry;
   guestCheckout: CustomerPreferenceEntry;
   loyalty: CustomerPreferenceEntry;
+  marketingChange: "free" | "no_email" | "stopped_by_mail" | "closed"; // ق-483
 };
 
 export const storefrontApi = {
@@ -307,7 +311,7 @@ export const storefrontApi = {
     storefrontRequest<{ reviews: StoreReview[] }>(`${path(slug, "reviews")}?limit=${limit}`),
   // ق-200: same-category siblings — «عناصر قد تعجبك», no evidence claimed.
   related: (slug: string, productId: string) =>
-    storefrontRequest<{ related: RelatedProduct[] }>(path(slug, "products", productId, "related")),
+    storefrontRequest<{ related: RailProduct[] }>(path(slug, "products", productId, "related")),
   // ق-199: one of the store's written policies.
   policy: (slug: string, kind: PolicyKind) =>
     storefrontRequest<{ policy: { kind: PolicyKind; title: string; body: string } }>(
@@ -349,7 +353,7 @@ export const storefrontApi = {
     variant?: "thumb" | "card" | "full"
   ) => `${path(slug, "products", productId, "images", imageId)}${variant ? `?v=${variant}` : ""}`,
   // CD-2 — reading is public, writing needs a session scoped to this store.
-  productReviews: (slug: string, productId: string) =>
+  productReviews: (slug: string, productId: string, cursor?: string | null) =>
     storefrontRequest<{
       summary: {
         average: number | null;
@@ -369,7 +373,7 @@ export const storefrontApi = {
         photos?: { id: string }[]; // س-6
       }[];
       nextCursor: string | null;
-    }>(path(slug, "products", productId, "reviews")),
+    }>(`${path(slug, "products", productId, "reviews")}?limit=20${after(cursor)}`),
   // ق-175: the review routes had no caller — a shopper could never take a review back.
   deleteReview: (slug: string, reviewId: string) =>
     storefrontRequest<void>(path(slug, "reviews", reviewId), { method: "DELETE" }),
@@ -405,19 +409,11 @@ export const storefrontApi = {
         order: { id: string; orderNumber: string };
       }[];
       nextCursor: string | null;
-    }>(
-      `${path(slug, "account", "loyalty")}?limit=25${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
-    ),
+    }>(`${path(slug, "account", "loyalty")}?limit=25${after(cursor)}`),
   recommendations: (slug: string, productId: string) =>
     storefrontRequest<{
       minOrdersTogether: number;
-      recommendations: {
-        productId: string;
-        name: string;
-        priceIqd: number;
-        ordersTogether: number;
-        imageId: string | null;
-      }[];
+      recommendations: (RailProduct & { ordersTogether: number })[];
     }>(path(slug, "products", productId, "recommendations")),
   writeReview: (slug: string, productId: string, body: { rating: number; body?: string }) =>
     storefrontRequest<{ review: { id: string } }>(
@@ -432,15 +428,13 @@ export const storefrontApi = {
         productName: string;
         variantId: string;
         variantName: string | null;
-        sku: string;
         priceIqd: number;
+        listPriceIqd: number | null; // ق-483
         inStock: boolean;
         notifyOnRestock: boolean;
       }[];
       nextCursor: string | null;
-    }>(
-      `${path(slug, "account", "wishlist")}?limit=25${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
-    ),
+    }>(`${path(slug, "account", "wishlist")}?limit=25${after(cursor)}`),
   addToWishlist: (slug: string, body: { variantId: string; notifyOnRestock?: boolean }) =>
     storefrontRequest<{ item: { id: string } }>(path(slug, "account", "wishlist"), {
       method: "POST",
@@ -461,9 +455,7 @@ export const storefrontApi = {
         order: { id: string; orderNumber: string; totalIqd: number };
       }[];
       nextCursor: string | null;
-    }>(
-      `${path(slug, "account", "returns")}?limit=25${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
-    ),
+    }>(`${path(slug, "account", "returns")}?limit=25${after(cursor)}`),
   requestReturn: (slug: string, orderId: string, body: { reason: string; kind?: string }) =>
     storefrontRequest<{ request: { id: string; status: string } }>(
       path(slug, "account", "orders", orderId, "returns"),
@@ -556,7 +548,7 @@ export const storefrontApi = {
     path(slug, "account", "orders", orderId, "prescription"),
   orders: (slug: string, cursor?: string | null) =>
     storefrontRequest<{ orders: OrderListItem[]; nextCursor: string | null }>(
-      `${path(slug, "account", "orders")}?limit=10${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
+      `${path(slug, "account", "orders")}?limit=10${after(cursor)}`
     ),
   order: (slug: string, orderId: string) =>
     storefrontRequest<{ order: CustomerOrder }>(path(slug, "account", "orders", orderId)),

@@ -16,10 +16,13 @@ import { useLocation, useParams } from "wouter";
 import { RouteLoading } from "@/components/ui/skeleton";
 import { StorefrontProvider, useStorefront } from "../components/StorefrontProvider";
 import { StorefrontShell } from "../components/StorefrontShell";
+import { FaceNotice } from "../components/storefront/face-notice";
 import { StoreNotFound } from "./NotFound";
 import StorefrontHomePage from "./StorefrontHomePage";
 import StorefrontCatalogPage from "./StorefrontCatalogPage";
 import StorefrontProductPage from "./StorefrontProductPage";
+import { ErrorState } from "@/components/StorefrontStates";
+import { t } from "@/i18n";
 import { useWebManifest } from "@/lib/web-manifest";
 // ق-339: pages a click reaches load on demand; home, catalog and product stay
 // in the first wave because a shopper lands on them.
@@ -43,8 +46,22 @@ const StorefrontHelpPage = lazyPage(() => import("./StorefrontHelpPage"));
 
 /** The shop around its page — or, for a link to no store, the plain «no such store» (ق-380). */
 function Shop({ children }: { children: ReactNode }) {
-  if (useStorefront().faceProblem === "missing") return <StoreNotFound />;
-  return <StorefrontShell>{children}</StorefrontShell>;
+  const [location] = useLocation();
+  const { faceProblem, customer, accountUnread, loading, refreshAll } = useStorefront();
+  if (faceProblem === "missing") return <StoreNotFound />;
+  // ق-483: his own pages ask nobody to sign in because the answer to «who is he» was lost.
+  const his = /\/account\/(?!login$|register$)/.test(location);
+  const unread = his && accountUnread && !customer && !loading;
+  return (
+    <StorefrontShell>
+      <FaceNotice />
+      {unread ? (
+        <ErrorState message={t("storefront.accountUnread")} retry={() => void refreshAll()} />
+      ) : (
+        children
+      )}
+    </StorefrontShell>
+  );
 }
 
 export default function StorefrontWrapper() {

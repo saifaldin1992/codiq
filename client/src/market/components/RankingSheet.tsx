@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { marketGet } from "../market-api";
-import { ModalOverlay } from "./ModalOverlay";
+import { ModalOverlay } from "@/components/ui/modal-overlay";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 

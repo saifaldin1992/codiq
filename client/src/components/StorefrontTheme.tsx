@@ -6,7 +6,8 @@
  * has one. The browser's bar takes the store's colour as well, never Codiq's (ق-482).
  */
 import { useEffect } from "react";
-import { STORE_ACCENT, type StoreFont } from "@shared/storefront/theme";
+import { STORE_ACCENT } from "@shared/storefront/accent";
+import type { StoreFont } from "@shared/storefront/theme";
 
 export function StorefrontTheme({ theme }: { theme?: { accent?: string; font?: StoreFont } }) {
   const accent = theme?.accent;

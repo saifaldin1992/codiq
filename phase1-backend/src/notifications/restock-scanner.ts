@@ -33,6 +33,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { runJobPass } from "../logging/context.js";
 import { logger } from "../logging/logger.js";
+import { livePriceOf } from "../services/live-price.js";
 
 export const RESTOCK_SCAN_INTERVAL_MS = 10 * 60 * 1000;
 /** Waiting shoppers read per round trip; the pass pages until exhausted. */
@@ -143,7 +144,8 @@ export async function scanRestocks(): Promise<RestockScanResult> {
                 productName: item.variant.isDefault
                   ? item.product.name
                   : `${item.product.name} — ${item.variant.name}`,
-                priceIqd: item.variant.priceIqd,
+                // ق-483: what he would pay now, a running sale included.
+                priceIqd: await livePriceOf(tx, item.variantId, item.variant.priceIqd),
                 productUrl: `/store/${item.store.slug}/products/${item.productId}`,
               },
             },

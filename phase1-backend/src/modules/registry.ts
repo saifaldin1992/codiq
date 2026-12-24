@@ -43,6 +43,7 @@ import { merchantIndicatorsModule } from "./merchant-indicators/index.js";
 import { deliveryStagesModule } from "./delivery-stages/index.js";
 import { customerGroupsModule } from "./customer-groups/index.js";
 import { customerBirthdayModule } from "./customer-birthday/index.js";
+import { marketingChoiceModule } from "./marketing-choice/index.js";
 import { returnPolicyModule } from "./return-policy/index.js";
 import { storeCouriersModule } from "./store-couriers/index.js";
 import { merchantProfileModule } from "./merchant-profile/index.js";
@@ -130,6 +131,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   deliveryStagesModule,
   customerGroupsModule,
   customerBirthdayModule,
+  marketingChoiceModule,
   returnPolicyModule,
   storeCouriersModule,
   merchantProfileModule,

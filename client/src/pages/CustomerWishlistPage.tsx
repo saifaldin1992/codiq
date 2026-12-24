@@ -20,7 +20,7 @@ import { Notice } from "@/components/ui/notice";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { storefrontApi } from "@/lib/storefront-api";
 import type { WishlistItem } from "@/lib/storefront-rows";
-import { iqd } from "@/lib/locale";
+import { iqd, numberFormat as number } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 
 export default function CustomerWishlistPage() {
@@ -91,7 +91,11 @@ export default function CustomerWishlistPage() {
                   ) : null}
                 </Link>
                 <p className="mt-0.5 text-xs text-[var(--storefront-muted)]">
-                  {iqd(item.priceIqd)} ·{" "}
+                  {iqd(item.priceIqd)}
+                  {item.listPriceIqd ? (
+                    <span className="mr-1.5 line-through">{number.format(item.listPriceIqd)}</span>
+                  ) : null}{" "}
+                  ·{" "}
                   {item.inStock ? (
                     <span className="font-bold text-codiq-success">متوفر</span>
                   ) : (

@@ -6,9 +6,9 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 259,
-  "oversizeFiles": 71,
-  "longFunctions": 391
+  "longLines": 255,
+  "oversizeFiles": 69,
+  "longFunctions": 388
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -696,11 +696,6 @@
    "oversize": 0,
    "longFunctions": 2
   },
-  "client/src/components/BoughtTogether.tsx": {
-   "longLines": 0,
-   "oversize": 0,
-   "longFunctions": 1
-  },
   "client/src/components/CustomersDirectory.tsx": {
    "longLines": 0,
    "oversize": 0,
@@ -940,11 +935,6 @@
    "longLines": 0,
    "oversize": 0,
    "longFunctions": 1
-  },
-  "client/src/components/ProductReviews.tsx": {
-   "longLines": 0,
-   "oversize": 8,
-   "longFunctions": 2
   },
   "client/src/components/ProductShareCard.tsx": {
    "longLines": 0,
@@ -1237,8 +1227,8 @@
    "longFunctions": 1
   },
   "client/src/lib/storefront-api.ts": {
-   "longLines": 8,
-   "oversize": 323,
+   "longLines": 4,
+   "oversize": 314,
    "longFunctions": 0
   },
   "client/src/lib/till-queue.ts": {
@@ -1418,7 +1408,7 @@
   },
   "client/src/pages/CustomerAddressesPage.tsx": {
    "longLines": 0,
-   "oversize": 26,
+   "oversize": 21,
    "longFunctions": 2
   },
   "client/src/pages/CustomerAuthPage.tsx": {
@@ -1508,7 +1498,7 @@
   },
   "client/src/pages/StorefrontProductPage.tsx": {
    "longLines": 0,
-   "oversize": 3,
+   "oversize": 0,
    "longFunctions": 1
   },
   "client/src/pages/StorefrontTrackOrderPage.tsx": {

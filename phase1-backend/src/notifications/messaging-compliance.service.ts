@@ -25,6 +25,7 @@ import { HttpError } from "../auth/auth.errors.js";
 import { buildKeys } from "../auth/keys.js";
 import { config } from "../config.js";
 import { prisma } from "../db/prisma.js";
+import { dbForStoreWrite } from "../db/tenant-router.js";
 
 export type NotificationKind = "marketing" | "operational";
 
@@ -186,15 +187,22 @@ export async function isUnsubscribed(storeId: string, email: string): Promise<bo
 export async function recordUnsubscribe(
   storeId: string,
   email: string,
-  source: "link" | "complaint" | "owner"
+  source: "link" | "complaint" | "owner" | "account"
 ): Promise<void> {
   const emailNormalized = normalizeEmail(email);
+  const db = await dbForStoreWrite(storeId);
   // Idempotent: pressing the link twice is the same intent, not an error.
-  await prisma.notificationUnsubscribe.upsert({
+  await db.notificationUnsubscribe.upsert({
     where: { storeId_emailNormalized: { storeId, emailNormalized } },
     update: {},
     create: { storeId, emailNormalized, source },
   });
+  // ق-483: the inbox's own word stands over the one given on the account's page.
+  if (source !== "account")
+    await db.notificationUnsubscribe.updateMany({
+      where: { storeId, emailNormalized, source: "account" },
+      data: { source },
+    });
 }
 
 export const DEFAULT_MARKETING_DAILY_CAP = 200;

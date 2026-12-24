@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.58.0",
+  "version": "1.59.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -243,6 +243,7 @@
     "customer-invoice:test": "tsx phase1-backend/tests/customer-invoice.integration.mjs",
     "store-brands:test": "tsx phase1-backend/tests/store-brands.integration.mjs",
     "product-sale:test": "tsx phase1-backend/tests/product-sale.integration.mjs",
+    "shopper-prices:test": "tsx phase1-backend/tests/shopper-prices.integration.mjs",
     "merchant-attention:test": "tsx phase1-backend/tests/merchant-attention.integration.mjs",
     "invoice-settings:test": "tsx phase1-backend/tests/invoice-settings.integration.mjs",
     "variant-swatch:test": "tsx phase1-backend/tests/variant-swatch.integration.mjs",
@@ -369,6 +370,7 @@
     "plan-switches:test": "tsx phase1-backend/tests/plan-switches.integration.mjs",
     "platform-landing:test": "tsx phase1-backend/tests/platform-landing.integration.mjs",
     "store-theme:unit": "tsx phase1-backend/tests/store-theme.unit.mjs",
+    "store-pages:browser": "pnpm build && node --import tsx phase1-backend/tests/store-pages.browser-acceptance.mjs",
     "store-colours:browser": "pnpm build && node --import tsx phase1-backend/tests/store-colours.browser-acceptance.mjs",
     "free-delivery:test": "tsx phase1-backend/tests/free-delivery.integration.mjs",
     "delivery-days:test": "tsx phase1-backend/tests/delivery-days.integration.mjs",

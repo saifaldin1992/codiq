@@ -11,7 +11,7 @@ import { queryString, useMarketList } from "../use-market-list";
 import type { MarketProductCard } from "../market-products";
 import { ProductCard } from "./ProductCard";
 import { MarketEmptyState } from "../MarketEmptyState";
-import { ModalOverlay } from "./ModalOverlay";
+import { ModalOverlay } from "@/components/ui/modal-overlay";
 import { MoreButton } from "./MoreButton";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";

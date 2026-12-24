@@ -5,32 +5,44 @@
  * checkout then take the saving off for as long as the cart holds the bundle whole.
  */
 import "@/i18n/for-customer-buying"; // first: its words
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { Boxes, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { ErrorState, LoadingState } from "@/components/StorefrontStates";
+import { Notice } from "@/components/ui/notice";
+import { usePageName } from "@/hooks/usePageName";
 import { t } from "@/i18n";
 import { fetchShopperBundle, type ShopperBundle } from "@/lib/bundles";
-import { errorMessage, formatIqd, storefrontApi } from "@/lib/storefront-api";
+import {
+  type Cart,
+  errorMessage,
+  formatIqd,
+  StorefrontApiError,
+  storefrontApi,
+} from "@/lib/storefront-api";
 import { notifyDone } from "@/lib/notify";
 
 function useBundle(slug: string, bundleId: string) {
   const [bundle, setBundle] = useState<ShopperBundle | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ gone: boolean; message: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     setBundle(null);
     setError(null);
     fetchShopperBundle(slug, bundleId)
       .then((found) => live && setBundle(found))
-      .catch((caught) => live && setError(errorMessage(caught)));
+      .catch((caught) => {
+        const gone = caught instanceof StorefrontApiError && caught.status === 404;
+        if (live) setError({ gone, message: errorMessage(caught) });
+      });
     return () => {
       live = false;
     };
-  }, [slug, bundleId]);
-  return { bundle, error };
+  }, [slug, bundleId, attempt]);
+  return { bundle, error, retry: () => setAttempt((count) => count + 1) };
 }
 
 function BundleItems({ slug, bundle }: { slug: string; bundle: ShopperBundle }) {
@@ -88,41 +100,52 @@ function PriceBlock({ bundle }: { bundle: ShopperBundle }) {
   );
 }
 
-/** Puts each of the bundle's products in the shopper's own cart, then opens the cart. */
+const held = (cart: Cart, variantId: string) =>
+  cart.items.find((line) => line.variantId === variantId)?.quantity ?? 0;
+
+/**
+ * Puts the bundle's products in the shopper's own cart, then opens the cart. ق-483: a press that
+ * stops half way is finished by the next one. What was in the cart before the first press is kept,
+ * so the next adds only what has not gone in.
+ */
 function useAddBundle(storeSlug: string) {
-  const { setCart, setNotice } = useStorefront();
+  const { setCart } = useStorefront();
   const [, navigate] = useLocation();
   const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const before = useRef<Cart | null>(null);
   async function addAll(target: ShopperBundle) {
     setBusy(true);
+    setFailure(null);
     try {
-      for (const item of target.items)
-        setCart(
-          (
-            await storefrontApi.addCartItem(
-              storeSlug,
-              item.productId,
-              item.quantity,
-              item.variantId
-            )
-          ).cart
-        );
+      let { cart } = await storefrontApi.cart(storeSlug);
+      const start = (before.current ??= cart);
+      for (const { productId, variantId, quantity } of target.items) {
+        const added = Math.max(0, held(cart, variantId) - held(start, variantId));
+        if (added >= quantity) continue;
+        const missing = quantity - added;
+        ({ cart } = await storefrontApi.addCartItem(storeSlug, productId, missing, variantId));
+        setCart(cart);
+      }
+      before.current = null;
       notifyDone(t("bundles.page.added"));
       navigate(`/store/${storeSlug}/cart`);
     } catch (caught) {
-      setNotice(errorMessage(caught));
+      setFailure(errorMessage(caught));
     } finally {
       setBusy(false);
     }
   }
-  return { busy, addAll };
+  return { busy, failure, addAll };
 }
 
 export default function StorefrontBundlePage() {
   const { storeSlug, bundleId } = useParams<{ storeSlug: string; bundleId: string }>();
   const [, navigate] = useLocation();
-  const { bundle, error } = useBundle(storeSlug, bundleId);
-  const { busy, addAll } = useAddBundle(storeSlug);
+  const { bundle, error, retry } = useBundle(storeSlug, bundleId);
+  const { busy, failure, addAll } = useAddBundle(storeSlug);
+  usePageName(bundle?.name);
+  if (error && !error.gone) return <ErrorState message={error.message} retry={retry} />;
   if (error)
     return (
       <ErrorState
@@ -153,6 +176,7 @@ export default function StorefrontBundlePage() {
         </h2>
         <BundleItems slug={storeSlug} bundle={bundle} />
       </section>
+      <Notice tone="danger">{failure}</Notice>
       <Button
         type="button"
         data-testid="bundle-page-add"

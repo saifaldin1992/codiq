@@ -1,6 +1,7 @@
 /** The storefront's front-page slider (ق-198, ق-210), shared by the opening and middle strips. */
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "wouter";
 import {
   Carousel,
   CarouselContent,
@@ -25,13 +26,17 @@ function BannerSlide(props: { banner: StoreBanner; name: string; hero: boolean }
       loading={hero ? "eager" : "lazy"}
     />
   );
-  return banner.linkUrl ? (
-    <a href={banner.linkUrl} className={frame} aria-label={banner.altText ?? name}>
-      {image}
-    </a>
-  ) : (
-    <div className={frame}>{image}</div>
-  );
+  if (!banner.linkUrl) return <div className={frame}>{image}</div>;
+  const link = { className: frame, "aria-label": banner.altText ?? name, children: image };
+  // ق-483: a link inside this store opens its page without loading the store again.
+  const inside = ownPath(banner.linkUrl);
+  return inside ? <Link href={inside} {...link} /> : <a href={banner.linkUrl} {...link} />;
+}
+
+/** The merchant wrote the link: it is read as text, never parsed as an address that may be none. */
+function ownPath(linkUrl: string): string | null {
+  const { origin } = window.location;
+  return linkUrl.startsWith(`${origin}/store/`) ? linkUrl.slice(origin.length) : null;
 }
 
 /**
@@ -39,8 +44,8 @@ function BannerSlide(props: { banner: StoreBanner; name: string; hero: boolean }
  *
  * The opening slider is full-bleed and tall; the middle strip is inset and short,
  * the way a promotional band between two rails is. Everything else about them is
- * the same — autoplay, pause on hover, the arrows, the optional link — so they are
- * one component with a `variant`, and not two that drift apart.
+ * the same — autoplay, pause under a mouse, a finger or the keyboard, the arrows, the optional
+ * link — so they are one component with a `variant`, and not two that drift apart.
  */
 export function BannerSlider({
   banners,
@@ -73,6 +78,11 @@ export function BannerSlider({
       }
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+      onTouchCancel={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
     >
       <Carousel setApi={setApi} opts={{ direction: "rtl", loop: true }}>
         <CarouselContent className="ml-0">

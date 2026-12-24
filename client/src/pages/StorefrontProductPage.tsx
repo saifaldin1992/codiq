@@ -5,15 +5,17 @@
 import { Crumbs } from "@/components/storefront/crumbs";
 import { BoughtTogether } from "@/components/BoughtTogether";
 import { WishlistButton } from "@/components/WishlistButton";
-import { ProductReviews, Stars } from "@/components/ProductReviews";
-import { useEffect, useMemo, useState } from "react";
+import { Stars } from "@/components/reviews/stars";
+import { ProductGallery } from "@/components/storefront/product-gallery";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useLocation, useParams } from "wouter";
 import { Minus, Plus } from "lucide-react";
 import { ProductActions } from "@/components/storefront/landing/actions";
 import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { isNewProduct, BeforePrice } from "@/components/ProductCard";
-import { ErrorState, LoadingState } from "@/components/StorefrontStates";
+import { LoadingState } from "@/components/StorefrontStates";
+import { ProductNotShown } from "@/components/storefront/product-not-shown";
 import { StorefrontVariantPicker } from "@/components/variants/storefront-picker";
 import { ProductTaxonomy } from "@/components/storefront/product-taxonomy";
 import { SaleCountdown } from "@/components/storefront/sale-countdown";
@@ -21,6 +23,7 @@ import { ProductBadges } from "@/components/storefront/product-badges";
 import { RelatedRail } from "@/components/storefront/related-rail";
 import { ProductDetails } from "@/components/storefront/product-details";
 import { categoryPath } from "@/lib/category-tree";
+import { lazyScreen } from "@/lib/lazy-page";
 import {
   errorMessage,
   formatIqd,
@@ -29,9 +32,16 @@ import {
   storefrontApi,
 } from "@/lib/storefront-api";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
+import { usePageName } from "@/hooks/usePageName";
 import { trackAddToCart } from "@/lib/storefront-pixels";
 import { numberFormat as number } from "@/lib/locale";
 import { AvailabilityBadge } from "@/components/storefront/availability-badge";
+
+// Below the fold: read after the product itself has opened.
+const ProductReviews = lazyScreen(
+  () => import("@/components/ProductReviews"),
+  "ProductReviews"
+);
 
 // Phase 20A: the available default, else the first available, else the default (sold out).
 function initialVariantId(variants: ProductVariantOption[]) {
@@ -50,11 +60,11 @@ export default function StorefrontProductPage() {
   const [, navigate] = useLocation();
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
-  const [imageId, setImageId] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState<"cart" | "buy" | null>(null);
+  usePageName(product?.name);
   const latest = useLatestOnly(); // product A's late answer must not paint product B's page
   async function load() {
     setLoading(true);
@@ -64,9 +74,8 @@ export default function StorefrontProductPage() {
       const data = await latest(storefrontApi.product(storeSlug, productId));
       setProduct(data.product);
       setSelectedVariantId(initialVariantId(data.product.variants ?? []));
-      setImageId(data.product.images[0]?.id ?? null);
     } catch (caught) {
-      setError(errorMessage(caught));
+      setError(caught);
     } finally {
       setLoading(false);
     }
@@ -139,8 +148,7 @@ export default function StorefrontProductPage() {
 
   if (loading) return <LoadingState label="جارٍ تحميل المنتج…" />;
   if (error || !product)
-    return <ErrorState message={error ?? "المنتج غير متاح."} retry={() => void load()} />;
-  const shown = product.images.find((image) => image.id === imageId) ?? product.images[0];
+    return <ProductNotShown slug={storeSlug} error={error} retry={() => void load()} />;
   const displayPriceIqd = priced?.priceIqd ?? product.priceIqd;
   const available = selectedVariant ? selectedVariant.isAvailable : product.isAvailable;
   const rating = product.rating ?? { average: null, count: 0 };
@@ -151,46 +159,13 @@ export default function StorefrontProductPage() {
       <section className="space-y-5">
         <Crumbs storeSlug={storeSlug} categories={crumbs} here={product.name} />
         <div className="grid gap-7 rounded-[30px] border border-[var(--storefront-border)] bg-[var(--storefront-surface)] p-4 shadow-[0_16px_40px_rgba(30,45,69,.06)] md:grid-cols-2 md:p-7">
-          <div className="space-y-3">
-            <div className="relative aspect-square overflow-hidden rounded-[22px] bg-[var(--storefront-accent-soft)]">
-              {shown ? (
-                <img loading="eager"
-                  src={storefrontApi.imageUrl(storeSlug, product.id, shown.id, "full")}
-                  alt={product.name}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="grid h-full place-items-center text-sm font-bold text-[var(--storefront-muted)]">
-                  لا توجد صورة
-                </div>
-              )}
-              {isNewProduct(product) ? (
-                <span className="absolute right-3 top-3 rounded-full bg-[var(--storefront-accent)] px-3 py-1 text-xs font-bold text-codiq-on-fill shadow">
-                  جديد
-                </span>
-              ) : null}
-            </div>
-            {product.images.length > 1 ? (
-              <ul className="flex gap-2 overflow-auto" aria-label="صور المنتج">
-                {product.images.map((image) => (
-                  <li key={image.id}>
-                    <button
-                      type="button"
-                      aria-pressed={image.id === shown?.id}
-                      onClick={() => setImageId(image.id)}
-                      className={`block h-16 w-16 overflow-hidden rounded-xl border-2 ${image.id === shown?.id ? "border-[var(--storefront-accent)]" : "border-transparent"}`}
-                    >
-                      <img loading="lazy"
-                        src={storefrontApi.imageUrl(storeSlug, product.id, image.id, "thumb")}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+          <ProductGallery key={product.id} slug={storeSlug} product={product}>
+            {isNewProduct(product) ? (
+              <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-[var(--storefront-accent)] px-3 py-1 text-xs font-bold text-codiq-on-fill shadow">
+                جديد
+              </span>
             ) : null}
-          </div>
+          </ProductGallery>
           <div className="flex flex-col justify-center">
             <ProductTaxonomy
               storeSlug={storeSlug}
@@ -263,7 +238,6 @@ export default function StorefrontProductPage() {
               </div>
               <WishlistButton
                 slug={storeSlug}
-                productId={product.id}
                 variantId={selectedVariant?.id ?? variants[0]?.id ?? null}
                 inStock={available}
                 signedIn={customer !== null}
@@ -301,7 +275,9 @@ export default function StorefrontProductPage() {
         <RelatedRail slug={storeSlug} productId={product.id} />
       </div>
       <div className="mt-8">
-        <ProductReviews slug={storeSlug} productId={product.id} signedIn={customer !== null} />
+        <Suspense fallback={null}>
+          <ProductReviews slug={storeSlug} productId={product.id} signedIn={customer !== null} />
+        </Suspense>
       </div>
     </>
   );

@@ -12,17 +12,15 @@ import { Link, useParams } from "wouter";
 import { ArrowRight, FileText } from "lucide-react";
 import { ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { useStorefront } from "@/components/StorefrontProvider";
+import { usePageName } from "@/hooks/usePageName";
 import { errorMessage, PolicyKind, storefrontApi } from "@/lib/storefront-api";
 
-export default function StorefrontPolicyPage() {
-  const { storeSlug, kind, pageSlug } = useParams<{
-    storeSlug: string;
-    kind?: string;
-    pageSlug?: string;
-  }>();
-  const { config } = useStorefront();
-  const [document, setDocument] = useState<{ title: string; body: string } | null>(null);
+type Written = { title: string; body: string };
+
+function useWritten(storeSlug: string, kind?: string, pageSlug?: string) {
+  const [document, setDocument] = useState<Written | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let cancelled = false;
     setDocument(null);
@@ -40,8 +38,20 @@ export default function StorefrontPolicyPage() {
     return () => {
       cancelled = true;
     };
-  }, [storeSlug, kind, pageSlug]);
-  if (error) return <ErrorState message={error} />;
+  }, [storeSlug, kind, pageSlug, attempt]);
+  return { document, error, retry: () => setAttempt((count) => count + 1) };
+}
+
+export default function StorefrontPolicyPage() {
+  const { storeSlug, kind, pageSlug } = useParams<{
+    storeSlug: string;
+    kind?: string;
+    pageSlug?: string;
+  }>();
+  const { config } = useStorefront();
+  const { document, error, retry } = useWritten(storeSlug, kind, pageSlug);
+  usePageName(document?.title);
+  if (error) return <ErrorState message={error} retry={retry} />;
   if (!document) return <LoadingState label="جارٍ تحميل الصفحة…" />;
   return (
     <article className="mx-auto max-w-3xl space-y-6">

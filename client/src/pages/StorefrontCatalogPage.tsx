@@ -11,7 +11,9 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
 import { ArrowRight, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { useLatestRequest } from "@/hooks/useLatestRequest";
+import { usePageName } from "@/hooks/usePageName";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { ProductGrid } from "@/components/storefront/product-grid";
 import { BrandChips, SubcategoryChips } from "@/components/storefront/catalog-chips";
@@ -80,6 +82,7 @@ export default function StorefrontCatalogPage() {
       const isCurrent = beginRequest();
       try {
         append ? setMoreLoading(true) : setLoading(true);
+        if (!append) setProducts([]); // ق-483: a failed «more» keeps the list, a new list does not
         setError(null);
         const data = await storefrontApi.listProducts(
           storeSlug,
@@ -138,6 +141,7 @@ export default function StorefrontCatalogPage() {
     go({ q: queryDraft.trim(), categoryId: "" });
   }
   const title = query ? `نتائج البحث عن «${query}»` : current ? current.name : "كل المنتجات";
+  usePageName(title);
   const hasFilters = Boolean(query || categoryId || brandId || sort !== "newest");
 
   return (
@@ -199,7 +203,7 @@ export default function StorefrontCatalogPage() {
       </div>
       {loading ? (
         <LoadingState label="جارٍ تحميل المنتجات…" />
-      ) : error ? (
+      ) : error && !products.length ? (
         <ErrorState message={error} retry={() => void load()} />
       ) : !products.length ? (
         <EmptyState
@@ -210,6 +214,7 @@ export default function StorefrontCatalogPage() {
       ) : (
         <>
           <ProductGrid slug={storeSlug} products={products} />
+          <Notice tone="danger">{error}</Notice>
           <LoadMoreButton
             cursor={cursor}
             busy={moreLoading}

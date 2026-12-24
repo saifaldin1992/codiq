@@ -1337,6 +1337,9 @@ jobs:
       - name: Integration — ك-4 a scheduled sale, charged only inside its window
         run: pnpm product-sale:test
 
+      - name: "Integration — one price wherever a shopper sees it, and his word on the store's offers (ق-483)"
+        run: pnpm shopper-prices:test
+
       - name: Integration — ك-2 a variant's colour swatch, on the merchant's editor and the product page
         run: pnpm variant-swatch:test
 
@@ -1815,6 +1818,9 @@ jobs:
 
       - name: "Browser — a store's look is its own, whatever Codiq's colours become (ق-482)"
         run: node --import tsx phase1-backend/tests/store-colours.browser-acceptance.mjs
+
+      - name: "Browser — every page of a store on a phone, and the network gone under it (ق-483)"
+        run: node --import tsx phase1-backend/tests/store-pages.browser-acceptance.mjs
 
       - name: "Browser — phase 33 a draft's preview link: seen, not bought, then dead (ق-281)"
         run: node --import tsx phase1-backend/tests/product-preview.browser-acceptance.mjs

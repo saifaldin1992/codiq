@@ -10,18 +10,12 @@
  * pairing seen in three orders differently from one seen in ninety.
  */
 import { useEffect, useState } from "react";
-import { Link } from "wouter";
-import { storefrontApi } from "@/lib/storefront-api";
-import { iqd, numberFormat as money } from "@/lib/locale";
+import { RailCard } from "@/components/storefront/rail-card";
+import { t } from "@/i18n";
+import { storefrontApi, type RailProduct } from "@/lib/storefront-api";
+import { numberFormat as money } from "@/lib/locale";
 
-type Recommendation = {
-  productId: string;
-  name: string;
-  priceIqd: number;
-  ordersTogether: number;
-  imageId: string | null;
-};
-
+type Recommendation = RailProduct & { ordersTogether: number };
 
 export function BoughtTogether({ slug, productId }: { slug: string; productId: string }) {
   const [items, setItems] = useState<Recommendation[] | null>(null);
@@ -53,31 +47,12 @@ export function BoughtTogether({ slug, productId }: { slug: string; productId: s
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((item) => (
           <li key={item.productId}>
-            <Link
-              href={`/store/${slug}/products/${item.productId}`}
-              className="block h-full rounded-2xl bg-[var(--storefront-surface)] p-3 transition hover:shadow-md"
-            >
-              <div className="grid h-32 place-items-center overflow-hidden rounded-xl bg-[var(--storefront-accent-soft)]">
-                {item.imageId ? (
-                  <img
-                    src={`/api/store/${encodeURIComponent(slug)}/products/${item.productId}/images/${item.imageId}?v=thumb`}
-                    alt=""
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                ) : null}
-              </div>
-              <p className="mt-2 line-clamp-2 text-sm font-bold text-[var(--storefront-text)]">
-                {item.name}
-              </p>
-              <p className="mt-0.5 text-sm font-black tabular-nums text-[var(--storefront-text)]">
-                {iqd(item.priceIqd)}
-              </p>
+            <RailCard slug={slug} item={item}>
               {/* The evidence, not just the claim. */}
               <p className="mt-0.5 text-[11px] text-[var(--storefront-muted)]">
-                اشتراه معه {money.format(item.ordersTogether)} زبوناً
+                {t("storefront.together.orders", { n: money.format(item.ordersTogether) })}
               </p>
-            </Link>
+            </RailCard>
           </li>
         ))}
       </ul>

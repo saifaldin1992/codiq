@@ -1,8 +1,8 @@
 /**
- * The market's hand-built sheets and zoom: an `aria-modal` overlay hides the page from a screen
- * reader, so focus must go INTO it, stay there, leave with Escape, and come back to what opened
- * it. Before this, focus stayed on the hidden page and Escape did nothing — a keyboard user was
- * stuck behind his own sheet.
+ * A hand-built sheet or zoom, the market's and the stores': an `aria-modal` overlay hides the page
+ * from a screen reader, so focus must go INTO it, stay there, leave with Escape, and come back to
+ * what opened it. Without that, focus stays on the hidden page and Escape does nothing: a keyboard
+ * user is stuck behind his own sheet.
  */
 import { useRef, type ReactNode } from "react";
 import { useFocusTrap, useReturnFocus } from "@/hooks/useFocusTrap";

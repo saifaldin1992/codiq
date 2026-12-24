@@ -14,7 +14,7 @@ import { useStorefront } from "@/components/StorefrontProvider";
 import { BannerSlider } from "@/components/StoreBannerSlider";
 import { StoreCollectionRails } from "@/components/StoreCollectionRails";
 import { ProductRail, SectionTitle } from "@/components/ProductRail";
-import { Stars } from "@/components/ProductReviews";
+import { Stars } from "@/components/reviews/stars";
 import { StoreFaceWait } from "@/components/StorefrontStates";
 import { buildCategoryTree } from "@/lib/category-tree";
 import {
