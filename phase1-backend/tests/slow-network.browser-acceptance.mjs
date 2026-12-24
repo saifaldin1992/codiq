@@ -48,12 +48,15 @@ const OBSERVE = `
 
 /**
  * The stand-in font until ours arrives is the machine's own. CI's is DejaVu Sans, the widest, and
- * there the market's name wrapped and pushed the page down (ق-384): every machine measures with it.
+ * there the market's name wrapped and pushed the page down (ق-384): every machine measures with it,
+ * for the words and for the headings.
  */
 const WIDE_FALLBACK = `
   new MutationObserver((_, seen) => {
     if (!document.documentElement) return;
-    document.documentElement.style.setProperty("--font-sans", '"Vazirmatn", "DejaVu Sans"');
+    const { style } = document.documentElement;
+    style.setProperty("--font-sans", '"Vazirmatn", "DejaVu Sans"');
+    style.setProperty("--font-display", '"Beiruti", "DejaVu Sans"');
     seen.disconnect();
   }).observe(document, { childList: true });
 `;
@@ -108,13 +111,14 @@ try {
 
   // The landing's hero must not move when its web font arrives late: on slow 3G that swap lands
   // seconds after first paint, and in CI it pushed / past the CLS budget (its h1 is three
-  // short lines on a phone, whatever the font). Measured directly, so it holds whatever fallback font the
-  // machine has: where the lede under the heading stands with the web font blocked, and where it
-  // stands once the font has loaded.
+  // short lines on a phone, whatever the font). Measured directly, with the widest stand-in font:
+  // where the lede under the heading stands with the web font blocked, and where it stands once
+  // the font has loaded.
   const ledeTop = async (blockFonts) => {
     const context = await browser.newContext({ ...devices["Pixel 5"] });
     if (blockFonts) await context.route(/\.woff2$/, (r) => r.abort());
     const page = await context.newPage();
+    await page.addInitScript(WIDE_FALLBACK);
     await page.goto(`${base}/`);
     await page.locator("h1").first().waitFor();
     await page.evaluate(() => document.fonts.ready);

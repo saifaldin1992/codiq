@@ -306,7 +306,9 @@ export default function Home() {
             <h1 className="mx-auto mt-5 max-w-3xl text-[2.05rem] font-bold leading-[1.32] text-codiq-text sm:text-[3.4rem] sm:leading-[1.18]">
               {/* Three lines on a phone, in any font: the web font moves nothing when it lands. */}
               <span className="block sm:inline">متجر حقيقي</span>{" "}
-              <span className="block sm:inline">لصفحتك على السوشيال</span>{" "}
+              <span className="-mx-5 block whitespace-nowrap sm:mx-0 sm:inline sm:whitespace-normal">
+                لصفحتك على السوشيال
+              </span>{" "}
               <span className="block whitespace-nowrap text-codiq-accent sm:inline">
                 خلال دقائق
               </span>
