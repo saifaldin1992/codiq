@@ -99,7 +99,7 @@
  "phase1-backend/src/services/storefront/catalog.ts": 7,
  "phase1-backend/src/services/storefront/checkout.ts": 1,
  "phase1-backend/src/services/storefront/orders.ts": 3,
- "phase1-backend/src/services/storefront-seo.service.ts": 2,
+ "phase1-backend/src/services/storefront-seo.service.ts": 1,
  "phase1-backend/src/services/whatsapp-manual.service.ts": 5,
  "phase1-backend/src/services/wishlist.service.ts": 7
 }

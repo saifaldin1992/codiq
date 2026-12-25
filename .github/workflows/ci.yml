@@ -1393,6 +1393,9 @@ jobs:
       - name: Integration — PG-2 soft delete, trash bin, purge
         run: pnpm pg2:test
 
+      - name: Integration — ق-507 a shared link and its picture
+        run: pnpm link-sharing:test
+
       - name: Integration — P27-20 platform logo
         run: pnpm brand:test
 

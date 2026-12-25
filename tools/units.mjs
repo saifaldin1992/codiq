@@ -73,6 +73,7 @@ export const UNITS = {
   "phase1-backend/src/modules/merchant-team": "فريق التاجر فوق متاجره — المدير والمحاسب",
   "phase1-backend/src/modules/store-collections": "مجموعات المتجر اليدويّة على واجهته",
   "phase1-backend/src/modules/product-previews": "رابط معاينة المنتج غير المنشور ٢٤ ساعة",
+  "phase1-backend/src/modules/link-sharing": "صورة الرابط حين يُشارَك في واتساب وفيسبوك",
   "phase1-backend/src/modules/delivery-rates": "سعر توصيل واحد لكلّ المحافظات بخطوة واحدة",
   "phase1-backend/src/modules/product-costs": "كلفة كلّ متغيّر (خاصّة بالتاجر) وربح البضاعة",
   "phase1-backend/src/modules/product-insights": "أداء المنتج: مبيعه وربحه وتقييمه وآخر طلباته",

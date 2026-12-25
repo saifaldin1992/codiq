@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 243,
+  "longLines": 242,
   "oversizeFiles": 63,
   "longFunctions": 366
  },
@@ -667,7 +667,7 @@
    "longFunctions": 0
   },
   "phase1-backend/src/services/storefront-seo.service.ts": {
-   "longLines": 2,
+   "longLines": 1,
    "oversize": 0,
    "longFunctions": 2
   },

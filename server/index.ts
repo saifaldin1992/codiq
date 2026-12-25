@@ -2,11 +2,14 @@ import { readFile } from "node:fs/promises";
 import {
   applyPlatformShare,
   applySeoToShell,
+  storefrontSeoFor,
+} from "../phase1-backend/src/services/storefront-seo.service.js";
+import {
+  pagesSitemapXml,
   robotsTxt,
   sitemapXml,
   storeSitemapXml,
-  storefrontSeoFor,
-} from "../phase1-backend/src/services/storefront-seo.service.js";
+} from "../phase1-backend/src/services/crawler-files.js";
 import { spawn } from "child_process";
 import compression from "compression";
 import express from "express";
@@ -199,6 +202,11 @@ async function startServer() {
   // `/api/v1/orders`, hand the app `/v1/orders`, match nothing, and answer the
   // 404 net. See `phase1-backend/src/http/api-version.ts`.
   const codiqApi = createCodiqApi();
+  // ق-507: data is read, not listed in a search; only the picture of a shared link may be.
+  app.use(API_MOUNT_LEGACY, (_req, res, next) => {
+    res.setHeader("x-robots-tag", "noindex");
+    next();
+  });
   app.use(API_MOUNT_V1, codiqApi);
   app.use(API_MOUNT_LEGACY, codiqApi);
   const stopOutboxWorker = startOutboxWorkerProcess();
@@ -249,6 +257,9 @@ async function startServer() {
     sitemapXml(originOf(req))
       .then((xml) => res.type("application/xml").send(xml))
       .catch(next);
+  });
+  app.get("/sitemap-pages.xml", (req, res) => {
+    res.type("application/xml").send(pagesSitemapXml(originOf(req)));
   });
   app.get("/store/:slug/sitemap.xml", (req, res, next) => {
     storeSitemapXml(req.params.slug, originOf(req))

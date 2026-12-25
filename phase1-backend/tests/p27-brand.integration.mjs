@@ -544,7 +544,7 @@ async function main() {
     "…and says so in the header too, which a crawler reads before the page"
   );
   assert.ok(
-    !(await request("/sitemap.xml")).raw.includes(`/store/${seoSlug}<`),
+    !(await request("/sitemap.xml")).raw.includes(`/store/${seoSlug}/`),
     "ق-286: a hidden store is not in the platform sitemap"
   );
   assert.equal(
@@ -648,7 +648,7 @@ async function main() {
   assert.equal(await canonicalOf(`/store/${seoSlug}/products/${seoProductId}`), itsProduct);
   assert.equal(await canonicalOf(`/market/p/${seoProductId}`), itsProduct);
   assert.ok((await request(`/store/${seoSlug}/sitemap.xml`)).raw.includes(`${itsProduct}<`));
-  assert.ok((await request("/sitemap.xml")).raw.includes(`${home}<`));
+  assert.ok((await request("/sitemap.xml")).raw.includes(`${home}/sitemap.xml<`));
   await prisma.store.update({ where: { slug: seoSlug }, data: { customDomain: null } });
   summary.marketCanonical = "market product and store pages name the store's own page canonical";
 
@@ -677,7 +677,7 @@ async function main() {
   const shared = /<meta property="og:image" content="([^"]+)" \/>/.exec(
     await html(`/store/${seoSlug}/products/${seoProductId}`)
   )?.[1];
-  assert.ok(shared?.endsWith(`/images/${pictured.id}`), shared);
+  assert.ok(shared?.endsWith(`/images/${pictured.id}/share.jpg`), shared);
   assert.doesNotMatch((await fetch(shared)).headers.get("content-type"), /text\/html/);
   await prisma.productImage.delete({ where: { id: pictured.id } });
 
@@ -714,7 +714,7 @@ async function main() {
   const dollarName = "Widget $& $` $' $1 $2 END";
   const dollarNameEscaped = "Widget $&amp; $` $&#39; $1 $2 END";
   const dollarDescription = "Price $100 and $& and $2 TAIL";
-  const dollarDescriptionEscaped = "Price $100 and $&amp; and $2 TAIL";
+  const dollarDescriptionEscaped = "٣١٬٠٠٠ د.ع — Price $100 and $&amp; and $2 TAIL";
   const seoStoreName = (
     await prisma.store.findFirst({ where: { slug: seoSlug }, select: { name: true } })
   ).name;

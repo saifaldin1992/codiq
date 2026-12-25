@@ -25,7 +25,7 @@ import { livePrices } from "./live-price.js";
 const LIVE = { deletedAt: null, isActive: true } as const;
 
 /** Escapes a value for insertion into an HTML attribute or a text node. */
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value.replace(
     /[&<>"']/g,
     (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!
@@ -38,6 +38,7 @@ function escapeJsonLd(value: unknown): string {
 }
 
 interface StorefrontSeo {
+  storeName: string;
   title: string;
   description: string;
   canonical: string;
@@ -48,8 +49,18 @@ interface StorefrontSeo {
 }
 
 /** ق-433: a store's pages have ONE address: under its own domain from the day that domain works. */
-const storeUrlOf = (store: { slug: string; customDomain: string | null }, origin: string) =>
+export const storeUrlOf = (store: { slug: string; customDomain: string | null }, origin: string) =>
   `${store.customDomain ? `https://${store.customDomain}` : origin}/store/${encodeURIComponent(store.slug)}`;
+
+const money = new Intl.NumberFormat("ar-IQ");
+
+/** ق-507: a shared product says its price, the one its page shows. */
+const priceOf = ({ minPriceIqd, maxPriceIqd }: { minPriceIqd: number; maxPriceIqd: number }) =>
+  `${maxPriceIqd > minPriceIqd ? "من " : ""}${money.format(minPriceIqd)} د.ع`;
+
+/** A new logo is a new address: the old picture is cached for a year. */
+const pictureVersion = (objectKey: string) =>
+  encodeURIComponent(objectKey.split("/").pop()!.split(".")[0]!);
 
 function truncate(text: string, max = 300): string {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -102,6 +113,7 @@ export async function storefrontSeoFor(
       slug: true,
       customDomain: true,
       searchIndexingEnabled: true,
+      logoObjectKey: true,
     },
   });
   // An unknown or deactivated store gets the untouched shell: the SPA renders
@@ -109,6 +121,7 @@ export async function storefrontSeoFor(
   if (!row) return null;
 
   const storeUrl = storeUrlOf(row, origin);
+  const apiUrl = storeUrl.replace("/store/", "/api/store/"); // ق-507: pictures to share
   const storeDescription = truncate(`تسوّق من ${row.name} — الطلب والتوصيل داخل العراق.`);
 
   const product = /^\/store\/[^/?#]+\/products\/([^/?#]+)/.exec(pathname);
@@ -122,7 +135,7 @@ export async function storefrontSeoFor(
         sku: true,
         ...CARD_PRICE_COLUMNS,
         stockQuantity: true,
-        images: { select: { id: true }, take: 1 },
+        images: { select: { id: true }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], take: 1 },
         category: { select: { name: true } },
       },
     });
@@ -131,13 +144,15 @@ export async function storefrontSeoFor(
         prisma,
         productRow.variants.map((variant) => variant.id)
       );
+      const price = cardPrice(productRow, live);
       const productUrl = `${storeUrl}/products/${encodeURIComponent(productRow.id)}`;
       const image = productRow.images[0]
-        ? `${storeUrl.replace("/store/", "/api/store/")}/products/${encodeURIComponent(productRow.id)}/images/${encodeURIComponent(productRow.images[0].id)}`
+        ? `${apiUrl}/products/${productRow.id}/images/${productRow.images[0].id}/share.jpg`
         : null;
       return {
+        storeName: row.name,
         title: `${productRow.name} — ${row.name}`,
-        description: truncate(productRow.description || `${productRow.name} من ${row.name}.`),
+        description: truncate(`${priceOf(price)} — ${productRow.description || productRow.name}`),
         canonical: productUrl,
         image,
         indexable: row.searchIndexingEnabled,
@@ -153,7 +168,7 @@ export async function storefrontSeoFor(
               "@type": "Offer",
               url: productUrl,
               priceCurrency: "IQD",
-              price: cardPrice(productRow, live).minPriceIqd, // ق-483
+              price: price.minPriceIqd, // ق-483
               // The real thing, from the real column — not a constant.
               availability:
                 productRow.stockQuantity > 0
@@ -193,10 +208,13 @@ export async function storefrontSeoFor(
   }
 
   return {
+    storeName: row.name,
     title: `${row.name} — متجر إلكتروني في العراق`,
     description: storeDescription,
     canonical: storeUrl,
-    image: null,
+    image: row.logoObjectKey
+      ? `${apiUrl}/logo/share.jpg?v=${pictureVersion(row.logoObjectKey)}`
+      : null,
     indexable: row.searchIndexingEnabled,
     jsonLd: [
       {
@@ -274,6 +292,10 @@ export function applySeoToShell(html: string, seo: StorefrontSeo): string {
       /(<meta\s+name="twitter:description"\s*\n?\s*content=")[\s\S]*?(")/,
       (_m, open: string, close: string) => `${open}${description}${close}`
     )
+    .replace(
+      /(<meta\s+property="og:site_name"\s+content=")[\s\S]*?(")/,
+      (_m, open: string, close: string) => `${open}${escapeHtml(seo.storeName)}${close}`
+    )
     // The shell already ships a canonical for the landing page. It must be
     // REPLACED, never joined by a second one: a crawler that finds two canonical
     // links honours neither, which is worse than having none at all.
@@ -288,6 +310,9 @@ export function applySeoToShell(html: string, seo: StorefrontSeo): string {
       ? [
           `<meta property="og:image" content="${escapeHtml(seo.image)}" />`,
           `<meta name="twitter:image" content="${escapeHtml(seo.image)}" />`,
+          `<meta property="og:image:type" content="image/jpeg" />`,
+          `<meta property="og:image:width" content="800" />`,
+          `<meta property="og:image:height" content="800" />`,
           `<meta name="twitter:card" content="summary_large_image" />`,
         ]
       : [`<meta name="twitter:card" content="summary" />`]),
@@ -300,67 +325,4 @@ export function applySeoToShell(html: string, seo: StorefrontSeo): string {
   // as a regex one does, and `extra` carries the product name inside the JSON-LD.
   // Same callback rule, same reason.
   return out.replace("</head>", () => `  ${extra}\n  </head>`);
-}
-
-/** A real text file. Serving HTML here told every crawler the file was a page. */
-export function robotsTxt(origin: string): string {
-  return [
-    "User-agent: *",
-    // The dashboards are behind sessions and carry nothing a crawler should index.
-    "Disallow: /platform/",
-    "Disallow: /merchant/",
-    "Disallow: /staff/",
-    "Disallow: /api/",
-    "Allow: /",
-    "",
-    `Sitemap: ${origin}/sitemap.xml`,
-    "",
-  ].join("\n");
-}
-
-/**
- * One sitemap listing the landing page and every ACTIVE store. Per-store product
- * sitemaps are a separate file per store so a large catalogue never inflates
- * this one past the 50k-URL limit.
- */
-export async function sitemapXml(origin: string): Promise<string> {
-  const stores = await prisma.store.findMany({
-    // ق-286: a store its merchant keeps out of search is not advertised to crawlers.
-    where: { isActive: true, searchIndexingEnabled: true },
-    select: { slug: true, customDomain: true, updatedAt: true },
-    orderBy: { createdAt: "asc" },
-    take: 45_000,
-  });
-  const urls = [
-    `<url><loc>${escapeHtml(origin)}/</loc></url>`,
-    ...stores.map(
-      (store) =>
-        `<url><loc>${escapeHtml(storeUrlOf(store, origin))}</loc><lastmod>${store.updatedAt.toISOString()}</lastmod></url>`
-    ),
-  ];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
-}
-
-/** A store's own products, so a catalogue is crawlable without a giant index. */
-export async function storeSitemapXml(slug: string, origin: string): Promise<string | null> {
-  const store = await prisma.store.findFirst({
-    where: { slug, isActive: true, searchIndexingEnabled: true },
-    select: { id: true, slug: true, customDomain: true },
-  });
-  if (!store) return null;
-  const products = await prisma.product.findMany({
-    where: { storeId: store.id, ...LIVE },
-    select: { id: true, updatedAt: true },
-    orderBy: { createdAt: "asc" },
-    take: 45_000,
-  });
-  const storeUrl = storeUrlOf(store, origin);
-  const urls = [
-    `<url><loc>${escapeHtml(storeUrl)}</loc></url>`,
-    ...products.map(
-      (product) =>
-        `<url><loc>${escapeHtml(`${storeUrl}/products/${encodeURIComponent(product.id)}`)}</loc><lastmod>${product.updatedAt.toISOString()}</lastmod></url>`
-    ),
-  ];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
