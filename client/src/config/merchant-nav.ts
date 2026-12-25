@@ -246,6 +246,7 @@ const setup: NavGroup[] = [
         path: "/merchant/dashboard/account/security",
         views: [{ word: "menu.devices", path: "/merchant/dashboard/account/sessions-devices" }],
       },
+      { word: "menu.privacy", path: "/merchant/dashboard/settings/privacy" }, // ق-505
       { word: "menu.trash", path: "/merchant/dashboard/settings/trash" },
       // ق-323, ق-331: the owner's own integrations; staff never see this menu.
       {

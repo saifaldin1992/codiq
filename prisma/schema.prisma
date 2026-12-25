@@ -341,6 +341,9 @@ model Store {
   announcementEnabled       Boolean                   @default(false) @map("announcement_enabled")
   announcementText          String?                   @map("announcement_text") @db.Text
   orderThanksText           String?                   @map("order_thanks_text") @db.Text
+  /// ق-505: who stands behind the store, at the foot of its pages.
+  legalName                 String?                   @map("legal_name") @db.Text
+  licenceNumber             String?                   @map("licence_number") @db.Text
   supportEmail              String?                   @map("support_email") @db.Text
   supportPhone              String?                   @map("support_phone") @db.Text
   supportWhatsapp           String?                   @map("support_whatsapp") @db.Text
@@ -517,6 +520,7 @@ model Store {
   webhooks           StoreWebhook[]
   domain             StoreDomain?
   reliabilityLookups CustomerReliabilityLookup[]
+  erasureRequests    CustomerErasureRequest[]
 
   @@index([merchantId])
   // 20-3: the platform store directory pages (createdAt, id) desc across all tenants.
@@ -559,34 +563,34 @@ model StoreAuditEvent {
 }
 
 model Customer {
-  id                 String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId            String                @map("store_id") @db.Uuid
-  email              String?               @db.Text
+  id                 String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId            String                   @map("store_id") @db.Uuid
+  email              String?                  @db.Text
   /// ق-201: NULL for a guest — a shopper who bought without choosing a password.
   /// `customers_guest_or_password` CHECK: a row is a guest or it has a password.
-  passwordHash       String?               @map("password_hash") @db.Text
-  fullName           String                @map("full_name") @db.Text
-  phone              String?               @db.Text
-  phoneNormalized    String?               @map("phone_normalized") @db.Text
-  phoneVerifiedAt    DateTime?             @map("phone_verified_at") @db.Timestamptz(6)
+  passwordHash       String?                  @map("password_hash") @db.Text
+  fullName           String                   @map("full_name") @db.Text
+  phone              String?                  @db.Text
+  phoneNormalized    String?                  @map("phone_normalized") @db.Text
+  phoneVerifiedAt    DateTime?                @map("phone_verified_at") @db.Timestamptz(6)
   /// ق-201: a shadow row keyed on the phone, created by guest checkout. Becomes a
   /// full account — orders included — the moment the shopper chooses a password.
-  isGuest            Boolean               @default(false) @map("is_guest")
+  isGuest            Boolean                  @default(false) @map("is_guest")
   /// PG-6 (ق-74): GENERATED ALWAYS AS (codiq_ar_normalize_v1(full_name)) STORED — migration 20260904090000.
   /// Read-only. NEVER name this field in a `data:` object; Postgres rejects a write to a generated column.
-  searchFullName     String?               @default(dbgenerated()) @map("search_full_name") @db.Text
+  searchFullName     String?                  @default(dbgenerated()) @map("search_full_name") @db.Text
   /// PG-6: GENERATED ALWAYS AS (codiq_ar_normalize_v1(email)) STORED — migration 20260904090000. Read-only.
-  searchEmail        String?               @default(dbgenerated()) @map("search_email") @db.Text
-  isActive           Boolean               @default(true) @map("is_active")
+  searchEmail        String?                  @default(dbgenerated()) @map("search_email") @db.Text
+  isActive           Boolean                  @default(true) @map("is_active")
   /// ق-316: optional, given by the customer; the merchant sees it and acts on it himself.
-  birthDate          DateTime?             @map("birth_date") @db.Date
+  birthDate          DateTime?                @map("birth_date") @db.Date
   /// ق-420: he deleted his account. The row stays for his orders and holds nothing that names him.
-  erasedAt           DateTime?             @map("erased_at") @db.Timestamptz(6)
-  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
-  store              Store                 @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  erasedAt           DateTime?                @map("erased_at") @db.Timestamptz(6)
+  createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store              Store                    @relation(fields: [storeId], references: [id], onDelete: Restrict)
   sessions           CustomerSession[]
-  orders             StoreOrder[]          @relation("CustomerOrders")
+  orders             StoreOrder[]             @relation("CustomerOrders")
   conversations      Conversation[]
   shoppingCarts      ShoppingCart[]
   addresses          CustomerAddress[]
@@ -596,18 +600,19 @@ model Customer {
   productReviews     ProductReview[]
   wishlistItems      WishlistItem[]
   /// Marketplace M4: the market shopper this store customer is, when he came through the market.
-  shopperId          String?               @map("shopper_id") @db.Uuid
-  shopper            Shopper?              @relation(fields: [shopperId], references: [id], onDelete: SetNull)
+  shopperId          String?                  @map("shopper_id") @db.Uuid
+  shopper            Shopper?                 @relation(fields: [shopperId], references: [id], onDelete: SetNull)
   returnRequests     ReturnRequest[]
   loyaltyEntries     LoyaltyEntry[]
   /// Phase 32 (ق-277): the platform identity this phone belongs to. Set ONLY by the
   /// `customers_identity` trigger from phone_normalized; any value written here is
   /// recomputed. Internal — no route selects or returns it.
-  identityId         String?               @map("identity_id") @db.Uuid
-  identity           CustomerIdentity?     @relation(fields: [identityId], references: [id], onDelete: Restrict)
+  identityId         String?                  @map("identity_id") @db.Uuid
+  identity           CustomerIdentity?        @relation(fields: [identityId], references: [id], onDelete: Restrict)
   /// ت-2: the merchant's hand-kept groups this customer is in.
   groupMemberships   CustomerGroupMember[]
   pushSubscriptions  PushSubscription[]
+  erasureRequests    CustomerErasureRequest[]
 
   @@unique([id, storeId])
   @@index([storeId, createdAt(sort: Desc), id(sort: Desc)], map: "customers_store_created_id_idx")
@@ -672,6 +677,22 @@ model CustomerErasure {
   // What is still owed has a PARTIAL index in the migration; Prisma cannot say it.
   @@unique([subjectKind, subjectId], map: "customer_erasures_subject_key")
   @@map("customer_erasures")
+}
+
+/// ق-505: «احذف بياناتي» from a shopper with no account, waiting for the store.
+model CustomerErasureRequest {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId    String    @map("store_id") @db.Uuid
+  customerId String    @map("customer_id") @db.Uuid
+  outcome    String?   @db.Text
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  closedAt   DateTime? @map("closed_at") @db.Timestamptz(3)
+  store      Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customer   Customer  @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade, map: "customer_erasure_requests_customer_store_fk")
+
+  // One open request a customer: a PARTIAL unique index in the migration; Prisma cannot say it.
+  @@index([storeId, createdAt], map: "customer_erasure_requests_store_idx")
+  @@map("customer_erasure_requests")
 }
 
 /// ق-417: a change of sign-in address, open until both mailboxes confirm it.

@@ -6,14 +6,18 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (2)
+## المسارات (6)
 
 - `POST /market/me/erase`
+- `POST /merchant/stores/:storeSlug/customers/:customerId/erase`
+- `GET /merchant/stores/:storeSlug/privacy/erasure-requests`
+- `POST /merchant/stores/:storeSlug/privacy/erasure-requests/:requestId/decline`
 - `POST /store/:storeSlug/account/erase`
+- `POST /store/:storeSlug/privacy/erasure-requests`
 
-## الجداول (49)
+## الجداول (50)
 
-`cart_items`، `checkout_tokens`، `customer_addresses`، `customer_erasures`، `customer_group_members`، `customer_sessions`، `customers`، `email_change_requests`، `inventory_reservations`، `market_app_feedback`، `market_carts`، `market_contact_messages`، `market_payments`، `merchants`، `notification_complaints`، `notification_outbox`، `notification_unsubscribes`، `order_notes`، `order_prescriptions`، `order_ratings`، `order_status_events`، `order_tags`، `order_whatsapp_sends`، `password_reset_tokens`، `platform_owners`، `platform_staff`، `product_review_photos`، `product_reviews`، `push_subscriptions`، `return_requests`، `shopper_addresses`، `shopper_email_confirmations`، `shopper_favourite_products`، `shopper_followed_stores`، `shopper_inbox_reads`، `shopper_inbox_state`، `shopper_marketing_pushes`، `shopper_partner_links`، `shopper_sessions`، `shoppers`، `shopping_carts`، `staff`، `store_audit_events`، `store_orders`، `support_ticket_attachments`، `support_ticket_comments`، `support_tickets`، `wheel_wins`، `wishlist_items`
+`cart_items`، `checkout_tokens`، `customer_addresses`، `customer_erasure_requests`، `customer_erasures`، `customer_group_members`، `customer_sessions`، `customers`، `email_change_requests`، `inventory_reservations`، `market_app_feedback`، `market_carts`، `market_contact_messages`، `market_payments`، `merchants`، `notification_complaints`، `notification_outbox`، `notification_unsubscribes`، `order_notes`، `order_prescriptions`، `order_ratings`، `order_status_events`، `order_tags`، `order_whatsapp_sends`، `password_reset_tokens`، `platform_owners`، `platform_staff`، `product_review_photos`، `product_reviews`، `push_subscriptions`، `return_requests`، `shopper_addresses`، `shopper_email_confirmations`، `shopper_favourite_products`، `shopper_followed_stores`، `shopper_inbox_reads`، `shopper_inbox_state`، `shopper_marketing_pushes`، `shopper_partner_links`، `shopper_sessions`، `shoppers`، `shopping_carts`، `staff`، `store_audit_events`، `store_orders`، `support_ticket_attachments`، `support_ticket_comments`، `support_tickets`، `wheel_wins`، `wishlist_items`
 
 ## الاختبارات
 

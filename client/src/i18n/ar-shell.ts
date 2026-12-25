@@ -18,6 +18,7 @@ export const arShell = {
   "shell.attention.returns": "طلبات إرجاع",
   "shell.attention.tickets": "تذاكر دعم بانتظارك",
   "shell.attention.messages": "رسائل زبائن غير مقروءة",
+  "shell.attention.privacy": "طلبات حذف بيانات",
   "shell.attention.clear": "لا شيء ينتظرك الآن.",
   "shell.message.arrived": "وصلتك رسالة من زبون",
   "shell.message.dismiss": "إخفاء التنبيه",

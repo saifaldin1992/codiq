@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**190 جدولاً**، منها **98** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**191 جدولاً**، منها **99** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -29,6 +29,7 @@
 | `coupon_redemptions` | `CouponRedemption` | 8 | ✓ | `Coupon`، `Customer`، `Store`، `StoreOrder` |  |
 | `coupons` | `Coupon` | 22 | ✓ | `CustomerGroup`، `Store`، `StoreAuditEvent` |  |
 | `customer_addresses` | `CustomerAddress` | 12 | ✓ | `Customer`، `Store` |  |
+| `customer_erasure_requests` | `CustomerErasureRequest` | 6 | ✓ | `Customer`، `Store` | ق-505: «احذف بياناتي» from a shopper with no account, waiting for the store. |
 | `customer_erasures` | `CustomerErasure` | 6 |  |  | ق-420: an account deleted by its owner, and what is still owed for it — `object_keys` to delete and the note kept outside the database — until `completed_at`… |
 | `customer_group_members` | `CustomerGroupMember` | 4 | ✓ | `Customer`، `CustomerGroup` | Ideas study ت-2 — one customer in one group; both keys carry the store. |
 | `customer_groups` | `CustomerGroup` | 4 | ✓ | `Store` | Ideas study ت-2 — a group of customers the merchant keeps by hand (VIP, wholesale, …). |
@@ -188,7 +189,7 @@
 | `store_webhook_deliveries` | `StoreWebhookDelivery` | 12 |  | `StoreWebhook` | ق-331: one event sent to one endpoint, with its attempts. |
 | `store_webhooks` | `StoreWebhook` | 9 | ✓ | `Store` | ق-331 (24-د): a store's webhook endpoint — https only, signed, at most five per store. |
 | `storefront_rate_limits` | `StorefrontRateLimit` | 5 |  |  |  |
-| `stores` | `Store` | 81 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
+| `stores` | `Store` | 83 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
 | `subscription_events` | `SubscriptionEvent` | 7 |  | `Merchant`، `MerchantSubscription` | Phase 30 (ق-269): one change of billing state and why. Append-only. |
 | `subscription_payment_corrections` | `SubscriptionPaymentCorrection` | 5 |  | `SubscriptionPayment` | ق-410: a payment recorded by mistake, and why. Append-only; one per payment. |
 | `subscription_payments` | `SubscriptionPayment` | 16 |  | `Merchant`، `MerchantSubscription`، `PlanVersion` | Phase 30 (ق-272): one payment the owner recorded. Append-only. |

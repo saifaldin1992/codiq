@@ -1,5 +1,10 @@
 /** Storefront words: the catalog's chips (ك-3) and the phone's tab bar (م-6). */
 export const arStorefront = {
+  "footer.privacy": "خصوصيتك وحذف بياناتك",
+  "footer.terms": "شروط الاستخدام",
+  "footer.legalName": "الاسم القانوني: {name}",
+  "footer.cookies": "إعدادات ملفّات الارتباط",
+  "footer.licence": "رقم الإجازة:",
   "storefront.motion.pause": "إيقاف الحركة",
   "storefront.motion.play": "تشغيل الحركة",
   "storefront.product.goneTitle": "هذا المنتج غير متاح",

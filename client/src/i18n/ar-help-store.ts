@@ -77,6 +77,13 @@ export const arHelpStore = {
   "guide.account-sessions-devices.2": "أخرج أي جهاز لا تعرفه، ثم غيّر كلمة المرور.",
   "guide.account-sessions-devices.q1": "ظهر جهاز لا أعرفه، ماذا أفعل؟",
   "guide.account-sessions-devices.a1": "أخرجه فوراً، وغيّر كلمة المرور من «الأمان».",
+  "guide.settings-privacy.1": "زبون يطلب حذف بياناته من أسفل متجرك، فيظهر طلبه هنا.",
+  "guide.settings-privacy.2": "اضغط «احذف بياناته»، واقرأ ما يُمحى وما يبقى، ثم أكّد.",
+  "guide.settings-privacy.q1": "هل تنقص مبيعاتي بعد الحذف؟",
+  "guide.settings-privacy.a1": "لا. تبقى أرقام الطلبات ومبالغها كما هي، بلا اسم صاحبها.",
+  "guide.settings-privacy.q2": "لماذا لا أستطيع حذف زبون؟",
+  "guide.settings-privacy.a2":
+    "لأن له طلباً لم يكتمل أو إرجاعاً ينتظر ردّك. أنهِه أولاً. ومن اشترى عبر السوق يحذف حسابه بنفسه.",
   "guide.settings-trash.1": "ما حذفته يبقى هنا مدة، ويمكنك إرجاعه.",
   "guide.settings-trash.2": "موعد الحذف النهائي مكتوب عند كل سطر.",
   "guide.settings-trash.q1": "لماذا لا أستطيع حذف منتج نهائياً؟",

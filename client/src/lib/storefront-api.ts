@@ -136,6 +136,7 @@ export type StorefrontConfig = {
   subline?: string;
   announcement?: { text: string };
   orderThanks?: string; // ج-9: the merchant's words after an order
+  legal?: { name?: string; licence?: string }; // ق-505
   contact?: {
     email?: string;
     phone?: string;
@@ -561,12 +562,6 @@ export const storefrontApi = {
   // ق-199: …and now everything the merchant owns about his shop's face, so the
   // shell and the home page make ONE request between them.
   publicConfig: (slug: string) => storefrontRequest<StorefrontConfig>(path(slug, "public-config")),
-  // CD-1a: public «أين طلبي؟» lookup — no session, no cookie needed.
-  trackOrder: (slug: string, orderNumber: string, phone: string) =>
-    storefrontRequest<{ order: TrackedOrder }>(path(slug, "orders", "track"), {
-      method: "POST",
-      body: JSON.stringify({ orderNumber, phone }),
-    }),
   // CD-1c: one-click reorder from the customer's own order history.
   reorder: (slug: string, orderId: string) =>
     storefrontRequest<{ cart: Cart; skipped: ReorderSkip[]; addedCount: number }>(

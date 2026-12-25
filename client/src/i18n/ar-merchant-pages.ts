@@ -28,5 +28,4 @@ export const arMerchantPages = {
   "coming.landing": "صفحات الإعلان",
   "coming.storeIdentity": "هويّة متجري",
   "coming.orderLimits": "قيود الدفع والتوصيل",
-  "coming.privacy": "خصوصيّة الزبائن",
 } as const;

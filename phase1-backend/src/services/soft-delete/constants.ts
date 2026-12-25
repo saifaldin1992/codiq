@@ -76,6 +76,7 @@ export type AuditAction =
   // ق-179: blocking a shopper is policy, and policy is logged.
   | "customer.blocked"
   | "customer.unblocked"
+  | "customer.erased" // ق-505
   | "setting.changed";
 
 /** What an employee is told when what he touches is outside his permissions. */

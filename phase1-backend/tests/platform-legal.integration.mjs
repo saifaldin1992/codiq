@@ -54,12 +54,19 @@ try {
     }
     assert.match(page.payload.body, /العراق/);
     assert.ok(page.payload.body.length > 1000, `${kind} default is a real text`);
+    // ق-505: a visitor reads whole sentences, with no blank left for somebody to fill.
+    assert.doesNotMatch(page.payload.body, /[[\]]/, `${kind} has a blank in it`);
   }
   assert.match((await visitor("/legal/terms")).payload.body, /رقم ١ لسنة ٢٠١٠/);
   // The default privacy text follows what the platform does: sign-in is phone and password
   // with a confirmed email (ق-261, no login codes), and chats are kept and only opened by
   // Codiq support on escalation or a report (ق-262, ق-264).
   const privacy = (await visitor("/legal/privacy")).payload.body;
+  assert.match(privacy, /موقعك على الخريطة.*يُحفظ مع عنوانك/, "ق-505: it is kept, and why");
+  // ق-392: delivery cash is the merchant's, and never passes through the platform.
+  const merchants = (await visitor("/legal/merchant_terms")).payload.body;
+  assert.doesNotMatch(merchants, /تُجرى التسوية|تعليق التسوية/);
+  assert.match(merchants, /نقد التوصيل لك/);
   assert.doesNotMatch(privacy, /رمز الدخول|رموز الدخول/, "no login codes are sent any more");
   assert.match(privacy, /المحادثات/);
   assert.match(privacy, /دعم المنصّة لا يقرأ محادثتك/);

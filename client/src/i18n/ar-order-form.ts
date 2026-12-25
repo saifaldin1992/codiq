@@ -11,6 +11,7 @@ export const arOrderForm = {
   "landing.form.total": "الإجمالي عند الاستلام",
   "landing.form.submit": "تأكيد الطلب",
   "landing.form.sending": "جارٍ إرسال الطلب…",
+  "landing.form.cash": "الدفع عند الاستلام",
   "landing.form.alone": "يُطلب هذا المنتج وحده؛ ما في سلّتك يبقى فيها.",
   "landing.placed": "تم إنشاء الطلب {number}. تابعه من «أين طلبي؟» برقم الطلب ورقم هاتفك.",
 } as const;

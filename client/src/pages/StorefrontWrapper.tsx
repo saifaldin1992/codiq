@@ -43,6 +43,7 @@ const CustomerOrderDetailPage = lazyPage(() => import("./CustomerOrderDetailPage
 const StorefrontTrackOrderPage = lazyPage(() => import("./StorefrontTrackOrderPage"));
 // ع-15 — built from Astryx; lazy, so the design system's stylesheet comes only with it.
 const StorefrontHelpPage = lazyPage(() => import("./StorefrontHelpPage"));
+const StorefrontPrivacyPage = lazyPage(() => import("./StorefrontPrivacyPage")); // ق-505
 
 /** The shop around its page — or, for a link to no store, the plain «no such store» (ق-380). */
 function Shop({ children }: { children: ReactNode }) {
@@ -94,6 +95,7 @@ export default function StorefrontWrapper() {
   // needs no customer session of any kind.
   else if (/\/track$/.test(location)) page = <StorefrontTrackOrderPage />;
   else if (/\/help$/.test(location)) page = <StorefrontHelpPage />;
+  else if (/\/store\/[^/]+\/privacy$/.test(location)) page = <StorefrontPrivacyPage />;
   return (
     <StorefrontProvider slug={storeSlug}>
       <Shop>

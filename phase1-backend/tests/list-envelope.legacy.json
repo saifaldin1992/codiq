@@ -668,7 +668,16 @@
     "unpaginated": [
       {
         "route": "GET /merchant/stores/:storeSlug/attention",
-        "reason": "AGGREGATE — at most four counts (orders, returns, tickets, messages). No row reaches the client."
+        "reason": "AGGREGATE — at most six counts (orders, unconfirmed, returns, tickets, messages, privacy). No row reaches the client."
+      }
+    ],
+    "missingStoreSlug": []
+  },
+  "modules/customer-erasure/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/privacy/erasure-requests",
+        "reason": "BOUNDED — the hundred oldest open requests (SHOWN in requests.ts), one open at most per customer (ق-505). It is a queue: answering one takes it off and brings the next, so there is no older page to turn to."
       }
     ],
     "missingStoreSlug": []

@@ -271,10 +271,13 @@ try {
     null,
     { timeout: 15000 }
   );
-  await submit.click();
-  await pause(1200);
-  await submit.click();
-  await pause(1200);
+  const tap = async () => {
+    await submit.click();
+    await shopper.getByTestId("order-review-confirm").click(); // ق-505
+    await pause(1200);
+  };
+  await tap();
+  await tap();
   assert.equal(keys.length, 2, "both taps reached the server");
   assert.notEqual(keys[0], keys[1], "the second tap goes under a new key");
   await shopper.unroute(`**/api/store/${runId}/checkout`);

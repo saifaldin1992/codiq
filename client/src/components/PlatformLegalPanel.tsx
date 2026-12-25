@@ -33,8 +33,8 @@ type AdminDoc = {
   versions: Version[];
 };
 const INTRO = [
-  "نصوص مبدئية مكتوبة للعراق. املأ ما بين [ ] (اسم الشركة، رقم التسجيل، المحافظة،",
-  "وسائل التواصل) ويُستحسن أن يراجعها محامٍ قبل الإطلاق.",
+  "نصوص مبدئية مكتوبة للعراق، ويقرؤها الزوّار كما هي. أضف اسم الشركة ورقم تسجيلها حين",
+  "يصدران، ويُستحسن أن يراجعها محامٍ قبل الإطلاق.",
   "كل حفظ ينشر نسخة جديدة وتبقى السابقة محفوظة.",
 ].join(" ");
 const statusRow =
@@ -183,9 +183,7 @@ function LegalEditor(props: {
           data-testid="legal-title"
         />
         <BodyField body={body} preview={preview} onChange={setBody} />
-        {notice ? (
-          <Notice tone={notice.ok ? "success" : "danger"}>{notice.text}</Notice>
-        ) : null}
+        {notice ? <Notice tone={notice.ok ? "success" : "danger"}>{notice.text}</Notice> : null}
         <EditorActions
           busy={busy}
           canPublish={changed || (doc.current.isDefault && !published)}
@@ -222,9 +220,7 @@ function VersionList({ slug, versions }: { slug: string; versions: Version[] }) 
           ))}
         </ul>
       ) : (
-        <p className="mt-3 text-xs text-codiq-text-muted">
-          لا نسخ بعد — يُعرض النص المبدئي.
-        </p>
+        <p className="mt-3 text-xs text-codiq-text-muted">لا نسخ بعد — يُعرض النص المبدئي.</p>
       )}
     </Card>
   );

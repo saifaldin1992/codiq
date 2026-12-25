@@ -123,6 +123,7 @@ export function ProductActions(props: Props) {
           <Suspense fallback={null}>
             <LandingOrderForm
               storeSlug={props.storeSlug}
+              productName={props.product.name}
               variantId={props.variantId as string}
               quantity={props.quantity}
               unitPriceIqd={props.unitPriceIqd}

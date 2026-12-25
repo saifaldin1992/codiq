@@ -91,6 +91,8 @@ const BOXES: Readonly<Record<string, string>> = {
   label: "الاسم",
   lateAfterDaysBaghdad: "أيّام بغداد",
   lateAfterDaysOther: "أيّام باقي المحافظات",
+  legalName: "الاسم القانوني",
+  licenceNumber: "رقم الإجازة",
   limits: "حدود الباقة",
   line1: "العنوان",
   linkTarget: "الرابط",

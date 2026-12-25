@@ -394,6 +394,7 @@ try {
   await shopperPage.getByLabel("المحافظة").selectOption("Baghdad");
   await shopperPage.getByText("التوصيل — بغداد").waitFor();
   await shopperPage.getByRole("button", { name: "تأكيد الطلب — الدفع عند الاستلام" }).click();
+  await shopperPage.getByTestId("order-review-confirm").click();
   await shopperPage.waitForURL(new RegExp(`/store/${storeSlug}/account/orders/`));
   const orderId = new URL(shopperPage.url()).pathname.split("/").at(-1);
   assert.ok(orderId);
@@ -490,6 +491,7 @@ try {
   await shopperPage.getByRole("button", { name: "إتمام الطلب" }).click();
   await shopperPage.getByText("التوصيل — بغداد").waitFor();
   await shopperPage.getByRole("button", { name: "تأكيد الطلب — الدفع عند الاستلام" }).click();
+  await shopperPage.getByTestId("order-review-confirm").click();
   await shopperPage.waitForURL(new RegExp(`/store/${storeSlug}/account/orders/`));
   const soloOrderId = new URL(shopperPage.url()).pathname.split("/").at(-1);
   const soloDefaultVariant = await prisma.productVariant.findFirst({

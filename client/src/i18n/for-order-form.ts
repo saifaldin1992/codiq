@@ -3,5 +3,6 @@ import { addWords } from "./index";
 import { arCheckout } from "./ar-checkout";
 import { arDeliveryAreas } from "./ar-delivery-areas";
 import { arOrderForm } from "./ar-order-form";
+import { arOrderReview } from "./ar-order-review";
 
-addWords(arCheckout, arDeliveryAreas, arOrderForm);
+addWords(arCheckout, arDeliveryAreas, arOrderForm, arOrderReview);

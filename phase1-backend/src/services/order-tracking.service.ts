@@ -45,7 +45,7 @@ export const ORDER_TRACKING_KEYS = [
 ] as const;
 export const ORDER_TRACKING_TIMELINE_KEYS = ["toStatus", "createdAt"] as const;
 
-interface OrderTrackingQuery {
+export interface OrderTrackingQuery {
   orderNumber: string;
   /** null when the supplied phone is not valid E.164 — treated as "no match". */
   phoneNormalized: string | null;
@@ -111,15 +111,24 @@ function notFound(): never {
   throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود.");
 }
 
-export async function trackPublicOrder(
+/** What `find` answers for his phone; a miss is counted against the day, and is a plain 404. */
+export async function foundWithin<T>(
   storeId: string,
-  query: OrderTrackingQuery
-): Promise<OrderTrackingView> {
+  query: OrderTrackingQuery,
+  find: (phone: string) => Promise<T | null>
+): Promise<T> {
   if (!query.phoneNormalized) notFound();
   const today = { scope: "order_track_day", rawKey: `${storeId}:${query.rateLimitKey}` };
   await consumeStorefrontRateLimit({ ...today, limit: ORDER_TRACK_DAY_MISSES, windowMs: DAY_MS });
-  const order = await prisma.storeOrder.findFirst({
-    where: { storeId, orderNumber: query.orderNumber, recipientPhone: query.phoneNormalized },
+  const found = await find(query.phoneNormalized);
+  if (found === null) notFound();
+  await refundStorefrontRateLimit(today); // the day counts the misses
+  return found;
+}
+
+const trackedOrder = (storeId: string, orderNumber: string, recipientPhone: string) =>
+  prisma.storeOrder.findFirst({
+    where: { storeId, orderNumber, recipientPhone },
     select: {
       orderNumber: true,
       status: true,
@@ -132,8 +141,14 @@ export async function trackPublicOrder(
       statusEvents: { select: { toStatus: true, createdAt: true }, orderBy: { createdAt: "asc" } },
     },
   });
-  if (!order) notFound();
-  await refundStorefrontRateLimit(today); // the day counts the misses
+
+export async function trackPublicOrder(
+  storeId: string,
+  query: OrderTrackingQuery
+): Promise<OrderTrackingView> {
+  const order = await foundWithin(storeId, query, (phone) =>
+    trackedOrder(storeId, query.orderNumber, phone)
+  );
   return {
     orderNumber: order.orderNumber,
     status: order.status,

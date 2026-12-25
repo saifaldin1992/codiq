@@ -15,7 +15,7 @@ export const merchantComing: ComingPart[] = [
   },
   { word: "menu.marketing", items: ["coming.tools", "coming.offers", "coming.landing"] },
   { word: "menu.store", items: ["coming.storeIdentity"] },
-  { word: "menu.settings", items: ["coming.orderLimits", "coming.privacy"] },
+  { word: "menu.settings", items: ["coming.orderLimits"] },
 ];
 
 /** Older addresses and the page each one opens now. */

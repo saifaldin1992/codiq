@@ -19,6 +19,7 @@ import {
   CouponsManager,
   CustomerGroupsScreen,
   CustomerReliabilityPanel,
+  CustomerPrivacyPanel,
   CustomersDirectory,
   DeliveryCenter,
   DeliveryRatesManager,
@@ -261,6 +262,9 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
     </PlanGate>
   ),
   "/merchant/dashboard/settings/domain": ({ storeSlug }) => <DomainPanel storeSlug={storeSlug} />,
+  "/merchant/dashboard/settings/privacy": inStore(({ storeSlug }) => (
+    <CustomerPrivacyPanel storeSlug={storeSlug ?? ""} />
+  )),
   "/merchant/dashboard/settings/trash": ({ storeSlug }) => <TrashBin storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/subscription": () => <SubscriptionPanel />,
   "/merchant/dashboard/orders/settlements": ({ storeSlug }) => (

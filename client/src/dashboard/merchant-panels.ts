@@ -155,6 +155,10 @@ export const StockForecastPanel = lazyScreen(
   () => import("@/components/StockForecastPanel"),
   "StockForecastPanel"
 );
+export const CustomerPrivacyPanel = lazyScreen(
+  () => import("@/components/privacy/CustomerPrivacyPanel"),
+  "CustomerPrivacyPanel"
+);
 export const StoreBrandsManager = lazyScreen(
   () => import("@/components/catalog/brands"),
   "StoreBrandsManager"

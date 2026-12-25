@@ -133,6 +133,11 @@ export async function forgetCustomers(tx: Tx, customers: string[]): Promise<stri
   await forgetOrders(tx, orders);
   const photos = await forgetReturnsAndReviews(tx, customers);
   const prescriptions = await dropWhatServedHim(tx, customers);
+  // ق-505: whoever deleted him, his own request for it is answered.
+  await tx.customerErasureRequest.updateMany({
+    where: { customerId: { in: customers }, closedAt: null },
+    data: { outcome: "erased", closedAt: new Date() },
+  });
   await tx.$executeRaw`
     UPDATE customers
        SET full_name = ${ERASED_NAME}, email = NULL, phone = NULL, phone_normalized = NULL,

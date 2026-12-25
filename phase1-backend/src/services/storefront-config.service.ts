@@ -29,17 +29,18 @@ import { deleteStoreLogoObjects, putStoreLogo } from "./product-image-storage.se
 import { enabledPaymentMethods, type EnabledPaymentMethod } from "./payment-methods.service.js";
 import { THEME_SELECT, publicTheme, themeSettings, themeUpdate } from "./storefront-theme.js";
 import { THANKS_SELECT, thanksSettings, thanksUpdate } from "./storefront-thanks.js";
+import { LEGAL_SELECT, legalSettings, legalUpdate, publicLegal } from "./storefront-legal.js";
 import type { PublicStoreTheme } from "./storefront-theme.js";
 import {
-  HOME_SECTION_DEFAULT_TITLES,
-  HOME_SECTION_KEYS,
+  resolveCustomPages,
+  resolveHomeSections,
+  type HomeSectionView,
+} from "./storefront-saved-lists.js";
+import {
   SOCIAL_PREFIXES,
   POLICY_KINDS,
   POLICY_TITLES,
-  customPagesSchema,
-  homeSectionsSchema,
   type CustomPageInput,
-  type HomeSectionKey,
   type PolicyKind,
   type UpdateStorefrontSettingsInput,
 } from "../http/schemas/storefront-config.schema.js";
@@ -77,6 +78,8 @@ export const STOREFRONT_FIELDS: Record<keyof UpdateStorefrontSettingsInput, read
   trustBadges: ["trustBadges"], // م-5: the strip above the footer
   themeAccent: ["theme"], // م-2: StorefrontTheme sets the store's shades and font
   themeFont: ["theme"],
+  legalName: ["legal"], // ق-505: the last lines of every page
+  licenceNumber: ["legal"],
   orderThanksText: ["orderThanks"], // ج-9: read by checkout after the order
 };
 
@@ -113,51 +116,10 @@ const SETTINGS_SELECT = {
   trustBadges: true,
   ...THEME_SELECT,
   ...THANKS_SELECT,
+  ...LEGAL_SELECT,
 } satisfies Prisma.StoreSelect;
 
 type StoreRow = Prisma.StoreGetPayload<{ select: typeof SETTINGS_SELECT }>;
-
-interface HomeSectionView {
-  key: HomeSectionKey;
-  enabled: boolean;
-  title: string;
-}
-
-/**
- * The stored list is a DELTA, not the truth: it may be empty, partial, or from
- * before a section existed. The resolved list is always complete and ordered —
- * stored entries first in their order, then every section the merchant never
- * mentioned, on, with its default title.
- */
-function resolveHomeSections(stored: unknown): HomeSectionView[] {
-  const parsed = homeSectionsSchema.safeParse(stored);
-  const chosen = parsed.success ? parsed.data : [];
-  const seen = new Set<HomeSectionKey>();
-  const out: HomeSectionView[] = [];
-  for (const entry of chosen) {
-    if (seen.has(entry.key)) continue;
-    seen.add(entry.key);
-    out.push({
-      key: entry.key,
-      enabled: entry.enabled,
-      title: entry.title?.trim() || HOME_SECTION_DEFAULT_TITLES[entry.key],
-    });
-  }
-  for (const key of HOME_SECTION_KEYS) {
-    if (!seen.has(key)) out.push({ key, enabled: true, title: HOME_SECTION_DEFAULT_TITLES[key] });
-  }
-  return out;
-}
-
-/**
- * ق-211 — the stored pages, read defensively for the same reason the sections
- * are: the column is JSONB, and a payload that predates a rule must not take a
- * whole storefront down. A page that no longer parses is dropped, not repaired.
- */
-function resolveCustomPages(stored: unknown): CustomPageInput[] {
-  const parsed = customPagesSchema.safeParse(stored);
-  return parsed.success ? parsed.data : [];
-}
 
 /** The path the browser fetches; `v` changes with every new upload so the bytes may be cached as immutable. */
 export function logoUrl(slug: string, objectKey: string): string {
@@ -209,6 +171,7 @@ function settingsView(row: StoreRow): StorefrontSettingsView {
     trustBadges: row.trustBadges,
     ...themeSettings(row),
     ...thanksSettings(row),
+    ...legalSettings(row),
   };
 }
 
@@ -293,7 +256,7 @@ export async function updateStorefrontSettings(
   if (input.searchIndexingEnabled !== undefined)
     data.searchIndexingEnabled = input.searchIndexingEnabled;
   if (input.trustBadges !== undefined) data.trustBadges = input.trustBadges;
-  Object.assign(data, themeUpdate(input), thanksUpdate(input));
+  Object.assign(data, themeUpdate(input), thanksUpdate(input), legalUpdate(input));
   if (input.homeSections !== undefined) {
     data.homeSections = input.homeSections.map((section) => ({
       key: section.key,
@@ -403,6 +366,7 @@ interface PublicStorefrontConfig {
   trustBadges?: string[];
   theme?: PublicStoreTheme;
   orderThanks?: string;
+  legal?: { name?: string; licence?: string };
 }
 
 function compact<T extends Record<string, string | undefined>>(entries: T): T | undefined {
@@ -462,6 +426,7 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
     ...(row.trustBadges.length ? { trustBadges: row.trustBadges } : {}),
     ...(publicTheme(row) ? { theme: publicTheme(row) } : {}), // م-2: absent on the platform's look
     ...(row.orderThanksText ? { orderThanks: row.orderThanksText } : {}), // ج-9
+    ...(publicLegal(row) ? { legal: publicLegal(row) } : {}), // ق-505
     paymentMethods: methods,
     guestCheckout: await guestCheckoutAllowed(storeId), // what checkout accepts
     homeSections: resolveHomeSections(row.homeSections).filter((section) => section.enabled),

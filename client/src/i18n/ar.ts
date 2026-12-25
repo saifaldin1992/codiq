@@ -14,6 +14,7 @@ import { arCampaign } from "./ar-campaign";
 import { arCancelOrder } from "./ar-cancel-order";
 import { arCatalogList } from "./ar-catalog-list";
 import { arCheckout } from "./ar-checkout";
+import { arOrderReview } from "./ar-order-review";
 import { arCommon } from "./ar-common";
 import { arCosts } from "./ar-costs";
 import { arCoupons } from "./ar-coupons";
@@ -119,6 +120,7 @@ export const ar = {
   ...arCancelOrder,
   ...arCatalogList,
   ...arCheckout,
+  ...arOrderReview,
   ...arCommon,
   ...arCosts,
   ...arCoupons,

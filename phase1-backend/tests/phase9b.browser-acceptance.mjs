@@ -220,6 +220,7 @@ try {
   await pageA.getByText("التوصيل — بغداد").waitFor();
   await pageA.getByText("٣٬٠٠٠ د.ع", { exact: true }).waitFor();
   await pageA.getByRole("button", { name: "تأكيد الطلب — الدفع عند الاستلام" }).click();
+  await pageA.getByTestId("order-review-confirm").click();
   await pageA.waitForURL(new RegExp(`/store/${storeA.slug}/account/orders/`));
   // 20-2: this used to wait for «تفاصيل الطلب», which appears ONLY in this
   // page's loading placeholder («جارٍ تحميل تفاصيل الطلب…»). It asserted that a

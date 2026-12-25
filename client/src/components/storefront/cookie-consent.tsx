@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { arCookieConsent as t } from "@/i18n/ar-cookie-consent";
 import type { PixelConsent } from "@/lib/pixel-consent";
 
-export function CookieConsent({ onAnswer }: { onAnswer: (answer: PixelConsent) => void }) {
+export default function CookieConsent({ onAnswer }: { onAnswer: (answer: PixelConsent) => void }) {
   return (
     <div
       role="dialog"

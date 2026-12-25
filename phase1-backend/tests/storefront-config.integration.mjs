@@ -165,6 +165,7 @@ try {
     "headline",
     "trustBadges",
     "theme",
+    "legal",
   ])
     assert.equal(
       key in freshPublic.payload,
@@ -264,6 +265,16 @@ try {
     HOME_SECTION_KEYS.length,
     "…and every section the merchant never mentioned follows, on"
   );
+  // ق-505: who stands behind the store; one of the two alone is enough.
+  const legal = (body) => request(merchantPath, { method: "PUT", token: tokenA, body });
+  const named = await legal({ legalName: "  شركة الواجهة للتجارة ", licenceNumber: "ت-1187" });
+  assert.equal(named.status, 200, JSON.stringify(named.payload));
+  assert.equal(named.payload.storefront.legalName, "شركة الواجهة للتجارة");
+  const footer = async () => (await request(`/store/${storeA.slug}/public-config`)).payload.legal;
+  assert.deepEqual(await footer(), { name: "شركة الواجهة للتجارة", licence: "ت-1187" });
+  assert.equal((await legal({ legalName: "" })).payload.storefront.legalName, null);
+  assert.deepEqual(await footer(), { licence: "ت-1187" });
+  assert.equal((await legal({ licenceNumber: "9".repeat(61) })).status, 422);
   summary.written = ["identity", "announcement", "contact", "social", "policies", "sections"];
 
   // ── 3. …and the shopper sees exactly that, in the storefront's shape ──────

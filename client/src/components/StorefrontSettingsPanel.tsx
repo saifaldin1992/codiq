@@ -20,6 +20,7 @@ import { BannersCard } from "./storefront-settings/BannersCard";
 import { ContactCard } from "./storefront-settings/ContactCard";
 import { IdentityCard } from "./storefront-settings/IdentityCard";
 import { call, type Settings } from "./storefront-settings/kit";
+import { LegalCard } from "./storefront-settings/LegalCard";
 import { OrderThanksCard } from "./storefront-settings/OrderThanksCard";
 import { PagesCard } from "./storefront-settings/PagesCard";
 import { PoliciesCard } from "./storefront-settings/PoliciesCard";
@@ -93,6 +94,7 @@ export const StorefrontSettingsPanel = ({ storeSlug }: { storeSlug?: string }) =
         <BannersCard storeSlug={slug} />
         <SectionsCard {...card} />
         <ContactCard {...card} />
+        <LegalCard {...card} />
         <SocialCard {...card} />
         <ReachCards {...card} />
       </>

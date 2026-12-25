@@ -15,19 +15,14 @@ import { ArrowRight, MapPin, PackageSearch, Search, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import {
-  errorMessage,
-  StorefrontApiError,
-  storefrontApi,
-  TrackedOrder,
-} from "@/lib/storefront-api";
+import { errorMessage, StorefrontApiError, TrackedOrder } from "@/lib/storefront-api";
+import { trackOrder } from "@/lib/order-lookup-api";
 import { OrderStatusTimeline } from "@/components/OrderStatusTimeline";
 import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 import { Notice } from "@/components/ui/notice";
 import { t } from "@/i18n";
 import { iqd } from "@/lib/locale";
 import { governorateLabel } from "@shared/geo/governorates";
-
 
 // One neutral sentence for every miss — the anti-enumeration guarantee reaches
 // all the way to the copy.
@@ -58,7 +53,7 @@ export default function StorefrontTrackOrderPage() {
     }
     setPending(true);
     try {
-      const result = await storefrontApi.trackOrder(storeSlug, orderNumber.trim(), phone.trim());
+      const result = await trackOrder(storeSlug, orderNumber.trim(), phone.trim());
       setOrder(result.order);
       setSearched(true);
     } catch (error) {
@@ -166,9 +161,7 @@ export default function StorefrontTrackOrderPage() {
               </div>
               <div>
                 <span className="block text-white/70">الإجمالي</span>
-                <strong className="mt-1 block text-base">
-                  {iqd(order.totalIqd)}
-                </strong>
+                <strong className="mt-1 block text-base">{iqd(order.totalIqd)}</strong>
               </div>
               <div>
                 <span className="block text-white/70">المحافظة</span>

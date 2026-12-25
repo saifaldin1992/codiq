@@ -108,6 +108,7 @@ const LEFT_OUT = {
   NotificationOutbox: "mail already sent or waiting; it is made from the orders",
   NotificationUnsubscribe: "a customer's choice the platform keeps for him",
   NotificationComplaint: "a customer's choice the platform keeps for him",
+  CustomerErasureRequest: "a shopper's request, answered on its screen; it ends by deleting him",
   StorePushBroadcast: "a notice already sent",
   CustomerReliabilityLookup: "who looked a number up, kept to answer for the lookup",
   StoreAuditEvent: "the record kept about the store, which stays where it cannot be edited",

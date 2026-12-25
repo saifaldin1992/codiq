@@ -11,10 +11,8 @@ import { Link } from "wouter";
 import { t } from "@/i18n";
 import { displayPhone, whatsappHref } from "@/lib/contact-links";
 import { APP_VERSION, copyrightYear } from "@/lib/app-version";
-import { arCookieConsent } from "@/i18n/ar-cookie-consent";
 import { forgetPixelConsent } from "@/lib/pixel-consent";
-import { CookieConsent } from "@/components/storefront/cookie-consent";
-import { useStorefront } from "@/components/StorefrontProvider";
+import { CookieBar } from "@/components/storefront/cookie-bar";
 import {
   Banknote,
   Facebook,
@@ -32,6 +30,7 @@ import {
   Youtube,
 } from "lucide-react";
 import type { StorefrontConfig } from "@/lib/storefront-api";
+import { FooterLegal, FooterPrivacyLinks } from "./storefront/footer-legal";
 import { StorefrontTrustStrip } from "./StorefrontTrustStrip";
 
 export function StorefrontFooter({
@@ -47,7 +46,6 @@ export function StorefrontFooter({
   // ق-211: the merchant's own pages, after the policies, in the order he put them.
   const pages = config?.pages ?? [];
   const methods = config?.paymentMethods ?? [];
-  const { consentPending, answerConsent } = useStorefront();
   return (
     <footer className="mt-14 border-t border-[var(--storefront-border)] bg-[var(--storefront-surface)]">
       <StorefrontTrustStrip badges={config?.trustBadges} />
@@ -111,6 +109,7 @@ export function StorefrontFooter({
                 </Link>
               </li>
             ))}
+            <FooterPrivacyLinks slug={slug} />
             {config?.pixels ? (
               <li>
                 {/* H-5: forget the answer and reload; the consent bar asks afresh. */}
@@ -123,7 +122,7 @@ export function StorefrontFooter({
                   }}
                   className="hover:text-[var(--storefront-accent)]"
                 >
-                  {arCookieConsent.settings}
+                  {t("footer.cookies")}
                 </button>
               </li>
             ) : null}
@@ -277,6 +276,7 @@ export function StorefrontFooter({
         </div>
       </div>
       <div className="border-t border-[var(--storefront-border)]">
+        <FooterLegal legal={config?.legal} />
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-[var(--storefront-muted)] sm:px-6">
           <span>
             الحقوق محفوظة © {copyrightYear()} {config?.name ?? slug}
@@ -292,7 +292,7 @@ export function StorefrontFooter({
           </a>
         </div>
       </div>
-      {consentPending ? <CookieConsent onAnswer={answerConsent} /> : null}
+      <CookieBar />
     </footer>
   );
 }

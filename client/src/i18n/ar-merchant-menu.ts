@@ -71,6 +71,7 @@ export const arMerchantMenu = {
   "menu.account": "حسابي والأمان",
   "menu.security": "الأمان",
   "menu.devices": "الجلسات والأجهزة",
+  "menu.privacy": "خصوصية الزبائن",
   "menu.trash": "سلّة المحذوفات",
   "menu.integrations": "الربط والتكامل",
   "menu.apiKeys": "مفاتيح الربط",

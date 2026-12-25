@@ -45,7 +45,7 @@ try {
     assert.equal(answer.status, 200, JSON.stringify(answer.payload));
     return answer.payload.counts;
   };
-  const nothing = { orders: 0, unconfirmed: 0, returns: 0, tickets: 0, messages: 0 };
+  const nothing = { orders: 0, unconfirmed: 0, returns: 0, tickets: 0, messages: 0, privacy: 0 };
   assert.deepEqual(await attention(A.api, A), nothing);
 
   const marketOrder = await buy(shopper, A); // «new»
@@ -106,10 +106,12 @@ try {
       body: { body },
     });
 
-  const full = { orders: 2, unconfirmed: 2, returns: 1, tickets: 2, messages: 1 };
+  const full = { orders: 2, unconfirmed: 2, returns: 1, tickets: 2, messages: 1, privacy: 0 };
   assert.deepEqual(await attention(A.api, A), full, "the owner sees them all");
-  assert.deepEqual(await attention(staffA, A), full, "an employee with messages.reply too");
-  const { messages, ...withoutMessages } = full;
+  // ق-505: a request to delete a shopper's data is the store's own to answer.
+  const { privacy: _privacy, ...forStaff } = full;
+  assert.deepEqual(await attention(staffA, A), forStaff, "an employee with messages.reply too");
+  const { messages, ...withoutMessages } = forStaff;
   assert.equal(messages, 1);
   assert.deepEqual(
     await attention(staffNoCode, A),

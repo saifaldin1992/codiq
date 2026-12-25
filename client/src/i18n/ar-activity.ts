@@ -11,6 +11,7 @@ export const arActivity = {
   "activity.action.verification.revoked": "سحب توثيق",
   "activity.action.customer.blocked": "حظر",
   "activity.action.customer.unblocked": "رفع الحظر",
+  "activity.action.customer.erased": "حذف البيانات",
   "activity.action.setting.changed": "تغيير",
   "activity.action.review.hidden": "إخفاء",
   "activity.action.review.unhidden": "إظهار",

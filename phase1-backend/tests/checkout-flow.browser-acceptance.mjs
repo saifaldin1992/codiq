@@ -13,6 +13,8 @@
  *   7. ق-469, ق-470: he follows it by its short number, typed in his own digits, and the place
  *      he named is on the label the merchant prints.
  *
+ * ق-505: every order is reviewed first — who, where, how much — and only the review sends it.
+ *
  * Run: pnpm checkout-flow:browser
  */
 import assert from "node:assert/strict";
@@ -87,6 +89,11 @@ try {
   };
   const cartItems = async (page) => (await (await page.request.get(`${api}/cart`)).json()).cart;
   const submit = (page) => page.getByTestId("checkout-submit");
+  /** Presses «تأكيد الطلب», and says yes on the review it opens. */
+  const order = async (page, button = submit(page)) => {
+    await button.click();
+    await page.getByTestId("order-review-confirm").click();
+  };
   const typeAddress = async (page) => {
     await page.getByTestId("checkout-governorate").selectOption("Baghdad");
     await page.getByLabel("المدينة").fill("بغداد");
@@ -122,8 +129,17 @@ try {
   await typeAddress(guest);
   await submit(guest).getByText("تأكيد الطلب").waitFor();
   await guest.getByText(iqd(45000)).first().waitFor();
-  await change(lamp, { priceIqd: 22000 });
+  // ق-505: nothing is sent by the first press; the review names him, the place and the sum.
   await submit(guest).click();
+  const review = guest.getByTestId("order-review");
+  for (const said of [NAME, STREET, "مصباح مكتب", iqd(45000), "الدفع عند الاستلام"])
+    await review.getByText(said).first().waitFor();
+  assert.equal(await prisma.storeOrder.count({ where: inStore }), 0, "a look is not an order");
+  await guest.getByTestId("order-review-edit").click();
+  await review.waitFor({ state: "detached" });
+  assert.equal(await guest.getByLabel("العنوان التفصيلي").inputValue(), STREET, "still there");
+  await change(lamp, { priceIqd: 22000 });
+  await order(guest);
   const alert = guest.getByTestId("checkout-price-moved");
   await alert.waitFor();
   const line = guest.getByTestId("checkout-refused-lines");
@@ -139,7 +155,7 @@ try {
   assert.ok(await inView(alert), "the news is on the screen, not a scroll above it");
   await guest.getByText(iqd(49000)).first().waitFor();
   assert.equal(await prisma.storeOrder.count({ where: inStore }), 0, "nothing was charged yet");
-  await submit(guest).click();
+  await order(guest);
   await guest.waitForURL(/\/account\/orders\/[0-9a-f-]{36}$/);
   assert.equal((await orderOf(NAME)).totalIqd, 49000);
   await guest.getByTestId("customer-invoice-open").click();
@@ -157,7 +173,7 @@ try {
   await refused.getByTestId("guest-phone").fill(`0772${digits}`);
   await typeAddress(refused);
   await change(clock, { stockQuantity: 2 });
-  await submit(refused).click();
+  await order(refused);
   await refused.getByTestId("checkout-refused-lines").getByText("ساعة حائط").waitFor();
   assert.deepEqual(
     (await cartItems(refused)).items.map((item) => item.quantity).sort(),
@@ -178,7 +194,7 @@ try {
   assert.equal(await required(refused.locator("form")), 7);
   await refused.getByLabel("اسم المستلم").fill("والدة الزبون");
   await refused.getByLabel("هاتف المستلم").fill(`0773${digits}`);
-  await submit(refused).click();
+  await order(refused);
   await refused.waitForURL(/\/account\/orders\/[0-9a-f-]{36}$/);
   const gift = await orderOf("والدة الزبون");
   assert.equal(gift.recipientPhone, `+964773${digits}`);
@@ -200,7 +216,7 @@ try {
   assert.equal(await member.getByLabel("اسم المستلم").inputValue(), "سارة علي حسن");
   await typeAddress(member);
   await member.getByText(iqd(14000)).first().waitFor();
-  await submit(member).click();
+  await order(member);
   await member.waitForURL(/\/account\/orders\/[0-9a-f-]{36}$/);
   const hers = await orderOf("سارة علي حسن");
   assert.equal(hers.totalIqd, 14000, "one press, one order");
@@ -228,7 +244,7 @@ try {
   await visitor.getByTestId("landing-landmark").fill(LANDMARK);
   await total.getByText(iqd(14000)).waitFor();
   await rate(6500);
-  await visitor.getByTestId("landing-submit").click();
+  await order(visitor, visitor.getByTestId("landing-submit"));
   const said = form.getByRole("alert");
   await said.getByText(iqd(15500)).waitFor();
   assert.ok((await said.innerText()).includes(iqd(14000)), "what it was, beside what it is");
@@ -248,10 +264,10 @@ try {
     await route.fetch();
     return route.abort();
   });
-  await visitor.getByTestId("landing-submit").click();
+  await order(visitor, visitor.getByTestId("landing-submit"));
   await said.getByText("لم يصلنا جواب").waitFor();
   await name.fill("علي كريم حسين");
-  await visitor.getByTestId("landing-submit").click();
+  await order(visitor, visitor.getByTestId("landing-submit"));
   await visitor.waitForURL(/\/track\?order=/);
   const once = await prisma.storeOrder.findMany({
     where: { ...inStore, customer: { phoneNormalized: `+964775${digits}` } },

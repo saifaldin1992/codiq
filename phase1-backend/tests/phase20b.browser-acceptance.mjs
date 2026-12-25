@@ -571,6 +571,7 @@ try {
     fullPage: true,
   });
   await shopperPage.getByRole("button", { name: "تأكيد الطلب — الدفع عند الاستلام" }).click();
+  await shopperPage.getByTestId("order-review-confirm").click();
   await shopperPage.waitForURL(new RegExp(`/store/${storeSlug}/account/orders/`));
   // ج-9: the platform's line, then the merchant's words.
   assert.equal(
@@ -637,6 +638,7 @@ try {
   await shopperPage.getByRole("button", { name: "إتمام الطلب" }).click();
   await shopperPage.getByText("التوصيل — بغداد").waitFor();
   await shopperPage.getByRole("button", { name: "تأكيد الطلب — الدفع عند الاستلام" }).click();
+  await shopperPage.getByTestId("order-review-confirm").click();
   await shopperPage.waitForURL(new RegExp(`/store/${storeSlug}/account/orders/`));
   const rxOrderId = new URL(shopperPage.url()).pathname.split("/").at(-1);
   await shopperPage.getByTestId("prescription-section").waitFor();

@@ -52,6 +52,9 @@ export type Settings = {
   themeFont: StoreFont;
   /** ج-9: the merchant's words after an order. */
   orderThanksText: string | null;
+  /** ق-505: who stands behind the store. */
+  legalName: string | null;
+  licenceNumber: string | null;
 };
 
 /** A string body is JSON; a FormData upload (the logo, the slides) sets its own type. */

@@ -903,6 +903,7 @@ try {
     path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu"}/phase8b-landing.png`,
   });
   await guestPage.getByTestId("landing-submit").click();
+  await guestPage.getByTestId("order-review-confirm").click();
   await guestPage.waitForURL(/\/account\/orders\/[0-9a-f-]{36}$/);
   const landingOrder = await prisma.storeOrder.findFirstOrThrow({
     where: { storeId: storeA.id, customerName: "ضيف الإعلان" },
@@ -938,6 +939,7 @@ try {
     path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu"}/free-delivery-landing.png`,
   });
   await freePage.getByTestId("landing-submit").click();
+  await freePage.getByTestId("order-review-confirm").click();
   await freePage.waitForURL(/\/account\/orders\/[0-9a-f-]{36}$/);
   const freeOrder = await prisma.storeOrder.findFirstOrThrow({
     where: { storeId: storeA.id, customerName: "ضيف التوصيل المجاني" },

@@ -19,6 +19,7 @@ import {
 } from "@/lib/storefront-api";
 import { trackPurchase } from "@/lib/storefront-pixels";
 import { Notice } from "@/components/ui/notice";
+import { OrderReview, type Reviewed } from "../order-review";
 import { placeLandingOrder, type LandingForm } from "./api";
 import { AreasProblem } from "../areas-problem";
 import { DeliveryWindow } from "../delivery-window";
@@ -39,6 +40,7 @@ const FIELD =
 
 type Shown = {
   storeSlug: string;
+  productName: string;
   variantId: string;
   quantity: number;
   unitPriceIqd: number;
@@ -161,6 +163,22 @@ function useSum({ quantity, unitPriceIqd, freeDelivery, variantId }: Shown, area
   return { fee, total, agree: (now: ServerSums) => tellTotal(order, now) };
 }
 
+type Sum = { area: string; fee: number; total: number };
+
+function reviewed(shown: Shown, form: LandingForm, { area, fee, total }: Sum): Reviewed {
+  const { productName: name, quantity, unitPriceIqd, variantId: key } = shown;
+  const goods = unitPriceIqd * quantity;
+  return {
+    lines: [{ key, name, quantity, totalIqd: goods }],
+    who: [form.fullName.trim(), form.phone.trim()],
+    address: [area, form.city, form.fullAddress, form.landmark].map((part) => part.trim()),
+    payment: t("landing.form.cash"),
+    discountIqd: goods + fee - total,
+    feeIqd: fee,
+    totalIqd: total,
+  };
+}
+
 export function LandingOrderForm({ onStale, ...props }: Shown & { onStale: () => void }) {
   const where = useDeliveryAreas(props.storeSlug);
   const [form, setForm] = useState<LandingForm>(EMPTY);
@@ -172,11 +190,13 @@ export function LandingOrderForm({ onStale, ...props }: Shown & { onStale: () =>
     onStale();
   };
   const { busy, error, submit } = useLandingSubmit({ ...props, onMoved });
+  const [reviewing, setReviewing] = useState(false); // ق-505
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     // An empty field never gets here: the browser stops at it and points it out.
-    if (fee !== null && !busy) void submit(form, total);
+    if (fee !== null && !busy) setReviewing(true);
   }
+  const confirm = () => submit(form, total).finally(() => setReviewing(false));
   const field = { draft: form, set: setForm, required: true };
   return (
     <form
@@ -204,6 +224,14 @@ export function LandingOrderForm({ onStale, ...props }: Shown & { onStale: () =>
       >
         {busy ? t("landing.form.sending") : t("landing.form.submit")}
       </Button>
+      {reviewing && fee !== null ? (
+        <OrderReview
+          order={reviewed(props, form, { area: area?.name ?? "", fee, total })}
+          busy={busy}
+          onConfirm={() => void confirm()}
+          onClose={() => setReviewing(false)}
+        />
+      ) : null}
     </form>
   );
 }

@@ -7,10 +7,13 @@
  * bundles (م-4), and the summary whose total is the one the server will compute.
  */
 import "@/i18n/for-customer-buying"; // first: its words
+import { useState, type FormEvent } from "react";
 import { t } from "@/i18n";
 import * as extras from "@/components/storefront/checkout-extras";
 import { card, signInHref } from "@/components/storefront/checkout/look";
-import { submitOrder } from "@/components/storefront/checkout/place-order";
+import { readyToReview, submitOrder } from "@/components/storefront/checkout/place-order";
+import { reviewed } from "@/components/storefront/checkout/reviewed";
+import { OrderReview } from "@/components/storefront/order-review";
 import { orderView, type OrderView } from "@/components/storefront/checkout/sums";
 import { useCheckout } from "@/components/storefront/checkout/use-checkout";
 import { EmptyState, ErrorState, StoreFaceWait } from "@/components/StorefrontStates";
@@ -51,6 +54,13 @@ export default function StorefrontCheckoutPage() {
 
 function CheckoutForm({ order }: { order: OrderView }) {
   const { digitalOnly } = order;
+  const [reviewing, setReviewing] = useState(false); // ق-505
+  function review(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!order.submitting && readyToReview(order)) setReviewing(true);
+  }
+  // A refusal closes it: what changed is on the page behind.
+  const confirm = () => submitOrder(order).finally(() => setReviewing(false));
 
   return (
     <section className="space-y-6">
@@ -60,10 +70,7 @@ function CheckoutForm({ order }: { order: OrderView }) {
         <p className="mt-2 text-sm leading-6 text-codiq-text-muted">{t("checkout.lead")}</p>
       </div>
       <Refusal order={order} />
-      <form
-        className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]"
-        onSubmit={(event) => void submitOrder(order, event)}
-      >
+      <form className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]" onSubmit={review}>
         <div className="space-y-4">
           <GuestCard order={order} />
           {digitalOnly ? <extras.DigitalNoAddress className={card} /> : null}
@@ -73,6 +80,14 @@ function CheckoutForm({ order }: { order: OrderView }) {
         </div>
         <SummaryCard order={order} />
       </form>
+      {reviewing ? (
+        <OrderReview
+          order={reviewed(order)}
+          busy={order.submitting}
+          onConfirm={() => void confirm()}
+          onClose={() => setReviewing(false)}
+        />
+      ) : null}
     </section>
   );
 }

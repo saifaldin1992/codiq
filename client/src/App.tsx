@@ -237,6 +237,7 @@ function Router() {
           <Route path={"/store/:storeSlug/checkout"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/track"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug/help"} component={StorefrontWrapper} />
+          <Route path={"/store/:storeSlug/privacy"} component={StorefrontWrapper} />
           <Route path={"/store/:storeSlug"} component={StorefrontWrapper} />
           <Route path={"/platform/dashboard/:section/:subsection/:detail"}>
             {() => (
