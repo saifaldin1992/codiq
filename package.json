@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.73.0",
+  "version": "1.74.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -387,6 +387,7 @@
     "store-pages:browser": "pnpm build && node --import tsx phase1-backend/tests/store-pages.browser-acceptance.mjs",
     "identity:browser": "pnpm build && node --import tsx phase1-backend/tests/identity.browser-acceptance.mjs",
     "platform-look:browser": "pnpm build && node --import tsx phase1-backend/tests/platform-look.browser-acceptance.mjs",
+    "store-look:browser": "pnpm build && node --import tsx phase1-backend/tests/store-look.browser-acceptance.mjs",
     "store-colours:browser": "pnpm build && node --import tsx phase1-backend/tests/store-colours.browser-acceptance.mjs",
     "free-delivery:test": "tsx phase1-backend/tests/free-delivery.integration.mjs",
     "delivery-days:test": "tsx phase1-backend/tests/delivery-days.integration.mjs",

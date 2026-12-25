@@ -1,4 +1,8 @@
+import { useEffect, type CSSProperties } from "react";
+import { storePalette, type StoreFont } from "@shared/storefront/theme";
 import { t } from "@/i18n";
+import { fontStack, loadStoreFont } from "@/lib/store-theme";
+import { cn } from "@/lib/utils";
 import type { InvoiceChoice } from "@/lib/invoice-settings";
 import { lineName } from "@/lib/line-name";
 import { iqd, LOCALE, numberFormat as money } from "@/lib/locale";
@@ -45,7 +49,15 @@ export type PrintOrder = {
   items: Item[];
 };
 export type Sheet = {
-  store: { slug: string; name: string; businessName: string; contactPhone: string | null };
+  store: {
+    slug: string;
+    name: string;
+    businessName: string;
+    contactPhone: string | null;
+    /** ق-509: what the merchant chose in «هوية متجري». */
+    logoUrl?: string | null;
+    theme?: { accent?: string; font?: StoreFont };
+  };
   orders: PrintOrder[];
   picking: {
     key: string;
@@ -80,12 +92,45 @@ export const SHEET =
 /** B-21: what one invoice needs from the sheet — the customer's copy carries only this. */
 export type InvoiceSheet = Pick<Sheet, "store" | "invoice">;
 
+/** The store's colour and font on its paper, always by day: paper is white. */
+export function usePaperLook({ theme }: Sheet["store"]): CSSProperties {
+  const { accent, font } = theme ?? {};
+  useEffect(() => {
+    if (font) loadStoreFont(font);
+  }, [font]);
+  return {
+    ...(accent ? storePalette(accent)?.day : {}),
+    ...(font ? { fontFamily: fontStack(font) } : {}),
+  };
+}
+
+/** The logo and the name, over a line of the store's colour when it has one. */
 export function Header({ sheet }: { sheet: Pick<Sheet, "store"> }) {
+  const { logoUrl, theme } = sheet.store;
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-codiq-border-strong pb-2.5">
-      <div>
-        <p className="text-base font-black">{sheet.store.name}</p>
-        <p className="text-[11px] text-codiq-text-secondary">{sheet.store.businessName}</p>
+    <div
+      className={cn(
+        "flex items-start justify-between gap-3 border-b pb-2.5",
+        theme?.accent ? "border-codiq-accent" : "border-codiq-border-strong"
+      )}
+    >
+      <div className="flex items-center gap-2.5">
+        {logoUrl ? (
+          <img
+            src={logoUrl}
+            alt=""
+            loading="eager"
+            data-testid="paper-logo"
+            className="h-12 w-12 rounded-lg object-contain"
+            onError={(event) => (event.currentTarget.hidden = true)}
+          />
+        ) : null}
+        <div>
+          <p className={cn("text-base font-black", theme?.accent && "text-codiq-accent")}>
+            {sheet.store.name}
+          </p>
+          <p className="text-[11px] text-codiq-text-secondary">{sheet.store.businessName}</p>
+        </div>
       </div>
       {sheet.store.contactPhone ? (
         <p className="text-[11px] font-semibold text-codiq-text-secondary">
@@ -119,7 +164,7 @@ export function Address({ order }: { order: PrintOrder }) {
 export function Label({ sheet, order }: { sheet: Sheet; order: PrintOrder }) {
   const pieces = order.items.reduce((count, item) => count + item.quantity, 0);
   return (
-    <article className={SHEET}>
+    <article className={SHEET} style={usePaperLook(sheet.store)}>
       <Header sheet={sheet} />
       <div className="mt-3 flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
@@ -178,10 +223,7 @@ export function InvoiceTotals({ order }: { order: PrintOrder }) {
         />
       ) : null}
       {order.loyaltyDiscountIqd > 0 ? (
-        <Row
-          label={`خصم النقاط${points}`}
-          value={`− ${iqd(order.loyaltyDiscountIqd)}`}
-        />
+        <Row label={`خصم النقاط${points}`} value={`− ${iqd(order.loyaltyDiscountIqd)}`} />
       ) : null}
       {order.platformDiscountIqd ? (
         <Row
@@ -208,7 +250,7 @@ function Row({ label, value }: { label: string; value: string }) {
 
 export function PickingList({ sheet }: { sheet: Sheet }) {
   return (
-    <article className={SHEET}>
+    <article className={SHEET} style={usePaperLook(sheet.store)}>
       <Header sheet={sheet} />
       <p className="mt-3 text-sm font-black">
         قائمة تجهيز — {money.format(sheet.totals.orders)} طلب ·{" "}

@@ -2,8 +2,8 @@
  * ق-199 — the routes behind «واجهة المتجر».
  *
  * Two audiences, split exactly as the banner routes are:
- *  · the MERCHANT reads and writes every field, and replaces or removes the
- *    logo — behind `settings.manage`, because the shop's face is its policy;
+ *  · the MERCHANT reads and writes every field — behind `settings.manage`, because the shop's
+ *    face is its policy; its logo, colour and pictures are «هوية متجري» (modules/store-look);
  *  · the SHOPPER reads the logo bytes and the written policies, unauthenticated,
  *    through `resolveStorefrontStore` so a disabled store vanishes whole.
  *
@@ -11,13 +11,9 @@
  * (marketing.ts), which spreads `publicStorefrontConfig` into the payload it
  * already had — one fetch, not two.
  */
-import multer from "multer";
-import type { Express as ExpressApp, Request } from "express";
+import type { Express as ExpressApp } from "express";
 import {
   asyncRoute,
-  authenticatedUpload,
-  limitUpload,
-  uploadLimits,
   requireTrustedWriteOrigin,
   resolveStorefrontStore,
   cachePublicStorefront,
@@ -26,30 +22,14 @@ import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { parseOrThrow } from "../validate.js";
 import { updateStorefrontSettingsSchema } from "../schemas/storefront-config.schema.js";
 import {
-  removeStoreLogo,
-  setStoreLogo,
   storeCustomPage,
   storeLogoObject,
   storePolicy,
   storefrontSettings,
   updateStorefrontSettings,
 } from "../../services/storefront-config.service.js";
-import {
-  getStoreLogoBytes,
-  storeImageConstraints,
-} from "../../services/product-image-storage.service.js";
+import { getStoreLogoBytes } from "../../services/product-image-storage.service.js";
 import { storeAppFace, storeIconSvg, storeWebManifest } from "../../services/storefront-web-app.js";
-
-const logoUpload = multer({
-  storage: multer.memoryStorage(),
-  limits: uploadLimits({ fileSize: storeImageConstraints.maxBytes, files: 1 }),
-});
-
-async function guardLogoUpload(request: Request) {
-  requireTrustedWriteOrigin(request);
-  const { store, actor } = await requireStoreActor(request, "settings.manage");
-  await limitUpload("store_logo_upload", `${store.id}:${actor.kind}:${actor.id}`);
-}
 
 export function registerStorefrontConfigRoutes(app: ExpressApp) {
   app.get(
@@ -68,38 +48,10 @@ export function registerStorefrontConfigRoutes(app: ExpressApp) {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "settings.manage");
       const body = parseOrThrow(updateStorefrontSettingsSchema, request.body ?? {});
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          storefront: await updateStorefrontSettings(store.id, body),
-        });
-    })
-  );
-
-  app.post(
-    "/merchant/stores/:storeSlug/storefront/logo",
-    authenticatedUpload(guardLogoUpload, logoUpload.single("image")),
-    asyncRoute(async (request, response) => {
-      requireTrustedWriteOrigin(request);
-      const { store } = await requireStoreActor(request, "settings.manage");
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          storefront: await setStoreLogo(store.id, store.merchantId, request.file),
-        });
-    })
-  );
-
-  app.delete(
-    "/merchant/stores/:storeSlug/storefront/logo",
-    asyncRoute(async (request, response) => {
-      requireTrustedWriteOrigin(request);
-      const { store } = await requireStoreActor(request, "settings.manage");
-      response
-        .status(200)
-        .json({ storeSlug: store.slug, storefront: await removeStoreLogo(store.id) });
+      response.status(200).json({
+        storeSlug: store.slug,
+        storefront: await updateStorefrontSettings(store.id, body),
+      });
     })
   );
 
@@ -158,12 +110,10 @@ export function registerStorefrontConfigRoutes(app: ExpressApp) {
     asyncRoute(async (request, response) => {
       const store = await resolveStorefrontStore(request.params.storeSlug);
       cachePublicStorefront(response);
-      response
-        .status(200)
-        .json({
-          storeSlug: store.slug,
-          page: await storeCustomPage(store.id, request.params.pageSlug),
-        });
+      response.status(200).json({
+        storeSlug: store.slug,
+        page: await storeCustomPage(store.id, request.params.pageSlug),
+      });
     })
   );
 }

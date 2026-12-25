@@ -1,6 +1,13 @@
 /** ق-499 — «ساعدني» — the shop's look and its settings. Steps, then questions. */
 export const arHelpStore = {
-  "guide.settings-storefront.1": "غيّر الشعار والألوان والصور، والمعاينة أمامك.",
+  "guide.settings-look.1": "ارفع شعارك، واختر لونك وخطك. المعاينة تتغيّر أمامك.",
+  "guide.settings-look.2": "انتقل في المعاينة بين المتجر والوصل والبريد ورابط واتساب.",
+  "guide.settings-look.3": "اضغط «حفظ» مرة واحدة، فيتغيّر كل ذلك معاً.",
+  "guide.settings-look.q1": "حفظت، ولم يتغيّر متجري؟",
+  "guide.settings-look.a1": "انتظر دقيقة، ثم حدّث صفحة المتجر.",
+  "guide.settings-look.q2": "لماذا بقيت الصورة القديمة مع الرابط في واتساب؟",
+  "guide.settings-look.a2": "واتساب يحتفظ بصورة الرابط الذي سبق إرساله، وقد يتأخر في تحديثها.",
+  "guide.settings-storefront.1": "اكتب اسم متجرك وترحيبه، وأضف صور العروض.",
   "guide.settings-storefront.2": "رتّب أقسام الصفحة الرئيسية كما تريد.",
   "guide.settings-storefront.3": "ما تحفظه يظهر في متجرك فوراً.",
   "guide.settings-storefront.q1": "ما قياس الصور الكبيرة؟",

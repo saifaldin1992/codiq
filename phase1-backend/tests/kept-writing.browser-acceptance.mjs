@@ -198,23 +198,6 @@ async function theMarketProfile({ page, id, open, refused, saved, holds }) {
   await open("/settings/market");
   await id("market-latitude").fill("33.3");
   await id("market-longitude").fill("44.4");
-  // The picture itself is the bucket's business; what comes back is the profile as saved.
-  await page.route("**/market-profile/cover", async (route) => {
-    const url = route
-      .request()
-      .url()
-      .replace(/\/cover$/, "");
-    const answer = await page.request.get(url);
-    await route.fulfill({ status: 200, json: await answer.json() });
-  });
-  await id("market-cover-input").setInputFiles({
-    name: "cover.png",
-    mimeType: "image/png",
-    buffer: Buffer.from("cover"),
-  });
-  await id("market-profile-notice").waitFor();
-  await holds(id("market-latitude"), "33.3", "the cover's upload leaves the form as written");
-
   await id("market-latitude").fill("بغداد");
   await id("market-profile-save").click();
   await id("market-profile-error").getByText("الإحداثيّات", { exact: false }).waitFor();

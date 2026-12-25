@@ -15,7 +15,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const theme = await import("../../shared/storefront/theme.ts");
-const { storePalette, contrastWithWhite, STORE_THEME_PRESETS, STORE_FONTS } = theme;
+const { storePalette, contrastWithWhite, STORE_SWATCHES } = theme;
 const { HEX_COLOUR, STORE_ACCENT } = theme;
 
 const hue = (hex) => {
@@ -59,11 +59,9 @@ assert.ok(lightness(night["--codiq-accent-strong"]) > lightness(day["--codiq-acc
 for (const bad of ["red", "#fff", "#GGGGGG", "1e6fdb", "#1E6FDB"])
   assert.equal(storePalette(bad), null);
 
-// 5. the ready looks
-for (const preset of STORE_THEME_PRESETS) {
-  assert.ok(STORE_FONTS.includes(preset.font), preset.key);
-  if (preset.accent !== null) assert.ok(storePalette(preset.accent), preset.key);
-}
+// 5. the colours offered
+for (const { key, accent } of STORE_SWATCHES)
+  if (accent !== null) assert.ok(storePalette(accent), key);
 
 // 6. the store's own colour, as the stores' stylesheet has it
 const css = readFileSync(new URL("../../client/src/theme-store.css", import.meta.url), "utf8");

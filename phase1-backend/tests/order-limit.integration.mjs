@@ -49,7 +49,9 @@ try {
     ladder.map((plan) => plan.isRecommended),
     [false, false, true, false]
   );
-  for (const plan of await prisma.plan.findMany({ include: { features: true, versions: true } })) {
+  const include = { features: true, versions: true };
+  // What is on sale: `renewal-terms` leaves its own plans behind, off the prices.
+  for (const plan of await prisma.plan.findMany({ where: { isActive: true }, include })) {
     const newest = plan.versions.sort((a, b) => b.version - a.version)[0];
     const now = Object.fromEntries(plan.features.map((row) => [row.featureCode, row.limitValue]));
     assert.deepEqual(newest.limits, now, `${plan.code}: the newest version is what is sold`);

@@ -202,6 +202,7 @@ const setup: NavGroup[] = [
     tabs: true,
     entries: [
       // ق-199/ق-204: what a shopper sees that differs from shop to shop is edited here alone.
+      { word: "menu.identity", path: "/merchant/dashboard/settings/look" },
       { word: "menu.look", path: "/merchant/dashboard/settings/storefront" },
       { word: "menu.collections", path: "/merchant/dashboard/settings/collections" },
       { word: "menu.pages", path: "/merchant/dashboard/settings/pages" },

@@ -1,7 +1,7 @@
 {
   "@typescript-eslint/no-explicit-any": 8,
   "@typescript-eslint/no-unused-vars": 59,
-  "no-useless-assignment": 22,
+  "no-useless-assignment": 21,
   "prefer-const": 2,
   "security/detect-non-literal-fs-filename": 4,
   "security/detect-non-literal-regexp": 44,

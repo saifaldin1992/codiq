@@ -1,6 +1,7 @@
 /**
  * ق-199/ق-198/ق-204/ق-210/ق-211/م-2 — where a merchant shapes what his shoppers see, on the two
- * pages ق-407 names. «شكل المتجر»: identity, the colour and font, the announcement strip, the
+ * pages ق-407 names (the logo, colour and font are «هوية متجري», ق-509). «شكل المتجر»: the name and
+ * welcome, the announcement strip, the
  * large slides in BOTH placements, the home sections, contact, social handles, and whether a
  * stranger may buy without an account. «الصفحات والسياسات»: the written policies and his own
  * footer pages. Every field is a key in the storefront's `public-config`, and the
@@ -27,7 +28,6 @@ import { PoliciesCard } from "./storefront-settings/PoliciesCard";
 import { ReachCards } from "./storefront-settings/ReachCards";
 import { SectionsCard } from "./storefront-settings/SectionsCard";
 import { SocialCard } from "./storefront-settings/SocialCard";
-import { ThemeCard } from "./storefront-settings/ThemeCard";
 
 type CardProps = { settings: Settings; base: string; onSaved: (next: Settings) => void };
 
@@ -88,7 +88,6 @@ export const StorefrontSettingsPanel = ({ storeSlug }: { storeSlug?: string }) =
     cards={(card, slug) => (
       <>
         <IdentityCard {...card} />
-        <ThemeCard {...card} />
         <AnnouncementCard {...card} />
         <OrderThanksCard {...card} />
         <BannersCard storeSlug={slug} />

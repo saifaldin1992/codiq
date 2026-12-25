@@ -26,6 +26,5 @@ export const arMerchantPages = {
   "coming.tools": "كلّ الأدوات والمناسبات",
   "coming.offers": "العروض",
   "coming.landing": "صفحات الإعلان",
-  "coming.storeIdentity": "هويّة متجري",
   "coming.orderLimits": "قيود الدفع والتوصيل",
 } as const;

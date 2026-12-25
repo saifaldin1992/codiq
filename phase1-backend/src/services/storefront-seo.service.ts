@@ -17,6 +17,7 @@
  * because those are real, and carries NO rating fields, because reviews do not
  * exist yet (they are CD-2). An empty `aggregateRating` is a fabricated one.
  */
+import { storeSharePath } from "./store-pictures.js";
 import { prisma } from "../db/prisma.js";
 import { dbForMarket } from "../db/tenant-router.js";
 import { cardPrice, CARD_PRICE_COLUMNS } from "./card-price.js";
@@ -57,10 +58,6 @@ const money = new Intl.NumberFormat("ar-IQ");
 /** ق-507: a shared product says its price, the one its page shows. */
 const priceOf = ({ minPriceIqd, maxPriceIqd }: { minPriceIqd: number; maxPriceIqd: number }) =>
   `${maxPriceIqd > minPriceIqd ? "من " : ""}${money.format(minPriceIqd)} د.ع`;
-
-/** A new logo is a new address: the old picture is cached for a year. */
-const pictureVersion = (objectKey: string) =>
-  encodeURIComponent(objectKey.split("/").pop()!.split(".")[0]!);
 
 function truncate(text: string, max = 300): string {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -114,6 +111,7 @@ export async function storefrontSeoFor(
       customDomain: true,
       searchIndexingEnabled: true,
       logoObjectKey: true,
+      themeAccent: true,
     },
   });
   // An unknown or deactivated store gets the untouched shell: the SPA renders
@@ -121,6 +119,7 @@ export async function storefrontSeoFor(
   if (!row) return null;
 
   const storeUrl = storeUrlOf(row, origin);
+  const sharePath = storeSharePath(row);
   const apiUrl = storeUrl.replace("/store/", "/api/store/"); // ق-507: pictures to share
   const storeDescription = truncate(`تسوّق من ${row.name} — الطلب والتوصيل داخل العراق.`);
 
@@ -212,9 +211,7 @@ export async function storefrontSeoFor(
     title: `${row.name} — متجر إلكتروني في العراق`,
     description: storeDescription,
     canonical: storeUrl,
-    image: row.logoObjectKey
-      ? `${apiUrl}/logo/share.jpg?v=${pictureVersion(row.logoObjectKey)}`
-      : null,
+    image: sharePath && `${new URL(storeUrl).origin}${sharePath}`,
     indexable: row.searchIndexingEnabled,
     jsonLd: [
       {

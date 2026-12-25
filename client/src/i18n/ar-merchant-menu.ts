@@ -51,6 +51,7 @@ export const arMerchantMenu = {
   "menu.pixels": "بكسلات الإعلان",
   "menu.till": "الكاشير",
   "menu.store": "متجري",
+  "menu.identity": "هوية متجري",
   "menu.look": "شكل المتجر",
   "menu.collections": "مجموعات الرئيسيّة",
   "menu.pages": "الصفحات والسياسات",

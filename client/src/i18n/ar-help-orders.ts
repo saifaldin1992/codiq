@@ -68,7 +68,7 @@ export const arHelpOrders = {
   "guide.settings-invoice.2": "اكتب سطراً تحت اسم المتجر، وسطراً في آخر الفاتورة.",
   "guide.settings-invoice.3": "احفظ، فتُطبع كل فاتورة بعدها بهذا الشكل.",
   "guide.settings-invoice.q1": "من أين يأتي شعار الفاتورة؟",
-  "guide.settings-invoice.a1": "من شعار متجرك في «شكل المتجر».",
+  "guide.settings-invoice.a1": "من شعارك في «هوية متجري».",
   "guide.settings-invoice.q2": "هل تتغير الفواتير القديمة؟",
   "guide.settings-invoice.a2":
     "الفاتورة تُجهَّز عند طباعتها، فتخرج بالشكل المحفوظ وقتها. وأرقام الطلب لا تتغير.",

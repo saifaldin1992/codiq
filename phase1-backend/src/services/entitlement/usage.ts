@@ -120,7 +120,7 @@ export async function merchantUsage(
     // The cover too: its upload checks this limit, so what it stores must count (batch 4, ت-١).
     client.store.aggregate({
       where: { merchantId },
-      _sum: { logoByteSize: true, coverByteSize: true },
+      _sum: { logoByteSize: true, coverByteSize: true, appIconByteSize: true },
     }),
     // Marketplace M10: the store's reels (up to 30 MB each) sit in the same bucket. Pending,
     // approved and rejected ones are all still stored; only a removed reel's video is deleted.
@@ -140,6 +140,7 @@ export async function merchantUsage(
         (bannerStorage._sum.byteSize ?? 0) +
         (logoStorage._sum.logoByteSize ?? 0) +
         (logoStorage._sum.coverByteSize ?? 0) +
+        (logoStorage._sum.appIconByteSize ?? 0) +
         (reelStorage._sum.videoByteSize ?? 0)) /
         (1024 * 1024)
     ),

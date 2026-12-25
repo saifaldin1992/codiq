@@ -10,6 +10,7 @@
 import { z } from "zod";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
+import { HEX_COLOUR, STORE_FONTS } from "../../../../shared/storefront/theme.js";
 import { invoiceSettingsSchema } from "../../http/schemas/invoice-settings.schema.js";
 import { loyaltySettingsSchema } from "../../http/schemas/loyalty.schema.js";
 import { updateDeliveryRateSchema } from "../../http/schemas/orders.schema.js";
@@ -59,6 +60,27 @@ async function deliverySection(storeId: string) {
   };
 }
 
+/** ق-509 — the colour and the font of «هوية متجري»; its pictures travel as files. */
+const lookSchema = z
+  .object({
+    accent: z.string().regex(HEX_COLOUR).nullable().optional(),
+    font: z.enum(STORE_FONTS).optional(),
+  })
+  .strict();
+
+const saveLook = async (storeId: string, { accent, font }: z.infer<typeof lookSchema>) =>
+  (await dbForStoreWrite(storeId)).store.update({
+    where: { id: storeId },
+    data: { themeAccent: accent, themeFont: font },
+  });
+
+/** A copy made before ق-509 wrote the colour and the font among the storefront's settings. */
+function withLook(file: Record<string, unknown>) {
+  const { themeAccent: accent, themeFont: font, ...storefront } = Object(file.storefront);
+  if (file.look || (accent === undefined && font === undefined)) return file;
+  return { ...file, storefront, look: { accent, font } };
+}
+
 type Store = { id: string; merchantId: string };
 type Section = {
   name: string;
@@ -69,6 +91,7 @@ type Section = {
 
 const SECTIONS: Section[] = [
   { name: "storefront", schema: updateStorefrontSettingsSchema, apply: updateStorefrontSettings },
+  { name: "look", schema: lookSchema, apply: saveLook },
   {
     name: "orders",
     schema: ordersSchema,
@@ -104,16 +127,20 @@ export async function exportSettingsJson(storeId: string) {
       lateAfterDaysBaghdad: true,
       lateAfterDaysOther: true,
       returnWindowDays: true,
+      themeAccent: true,
+      themeFont: true,
       loyaltyEnabled: true,
       loyaltyEarnPer1000: true,
       loyaltyPointValueIqd: true,
     },
   });
-  const { loyaltyEnabled, loyaltyEarnPer1000, loyaltyPointValueIqd, ...orders } = row;
+  const { loyaltyEnabled, loyaltyEarnPer1000, loyaltyPointValueIqd, ...rest } = row;
+  const { themeAccent: accent, themeFont: font, ...orders } = rest;
   const file = {
     format: FORMAT,
     version: 1,
     storefront,
+    look: { accent, font },
     orders,
     invoice: await readInvoiceSettings(storeId),
     loyalty: {
@@ -130,7 +157,7 @@ function settingsFile(data: Buffer | undefined): Record<string, unknown> | null 
   if (!data) return null;
   try {
     const parsed = JSON.parse(data.toString("utf8")) as Record<string, unknown>;
-    return parsed?.format === FORMAT ? parsed : null;
+    return parsed?.format === FORMAT ? withLook(parsed) : null;
   } catch {
     return null;
   }

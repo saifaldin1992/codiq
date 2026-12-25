@@ -24,11 +24,9 @@ export {
   putStoreBanner,
   getStoreBannerBytes,
   deleteStoreBannerObjects,
-  putStoreLogo,
+  putStoreLookPicture,
   getStoreLogoBytes,
-  deleteStoreLogoObjects,
-  putStoreCover,
-  deleteStoreCoverObjects,
+  deleteStoreLookObjects,
   putMarketImage,
   deleteMarketImageObjects,
 } from "./storage/store-images.js";

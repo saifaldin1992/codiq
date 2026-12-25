@@ -93,7 +93,7 @@ try {
     "what a dialog inherits": [`/store/${plain.slug}`, "body"],
     "a store's forgotten password": [`/store/${plain.slug}/account/forgot-password`, "form"],
   };
-  const PREVIEW = '[data-testid="theme-preview"]';
+  const PREVIEW = '[data-testid="look-preview"]';
 
   /** Every look, by day and by night, in one browser context. */
   async function looks(context) {
@@ -116,7 +116,7 @@ try {
           await page.locator("style[data-store-theme]").waitFor({ state: "attached" });
         seen[`${name}, ${when}`] = await lookOf(page, selector);
       }
-      await page.goto(`${base}/merchant/stores/${plain.slug}/dashboard/settings/storefront`);
+      await page.goto(`${base}/merchant/stores/${plain.slug}/dashboard/settings/look`);
       await page.locator(PREVIEW).waitFor();
       seen[`the preview in the dashboard, ${when}`] = await lookOf(page, PREVIEW);
     }

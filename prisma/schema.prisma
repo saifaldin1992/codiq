@@ -413,6 +413,10 @@ model Store {
   coverObjectKey            String?                   @unique @map("cover_object_key") @db.Text
   coverContentType          String?                   @map("cover_content_type") @db.Text
   coverByteSize             Int?                      @map("cover_byte_size")
+  /// ق-509: the merchant's own icon on a phone's home screen; without it, the logo on the colour.
+  appIconObjectKey          String?                   @map("app_icon_object_key") @db.Text
+  appIconContentType        String?                   @map("app_icon_content_type") @db.Text
+  appIconByteSize           Int?                      @map("app_icon_byte_size")
   governorateKey            String?                   @map("governorate_key") @db.Text
   districtId                Int?                      @map("district_id")
   latitude                  Float?

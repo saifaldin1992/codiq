@@ -2,6 +2,7 @@
  * Outbox worker — batch. Split verbatim from outbox-worker.ts
  * (review batch 5, ت-١); outbox-worker.ts re-exports what it always exported.
  */
+import { customerMailHtml } from "../store-mail.js";
 import crypto from "node:crypto";
 import { type NotificationProvider, type ProviderResult } from "../notification-provider.js";
 import { prisma } from "../../db/prisma.js";
@@ -353,7 +354,7 @@ async function processClaimedRow(
             to: row.recipient,
             subject: message.subject,
             body: message.body,
-            html: message.html,
+            html: message.html ?? (await customerMailHtml(row, message.body)),
             replyTo: await replyToFor(row),
             unsubscribe,
             key: row.id, // ق-427: one message, however many times it is tried

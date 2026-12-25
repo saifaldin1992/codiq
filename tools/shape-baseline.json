@@ -663,7 +663,7 @@
   },
   "phase1-backend/src/services/storefront-config.service.ts": {
    "longLines": 2,
-   "oversize": 85,
+   "oversize": 27,
    "longFunctions": 0
   },
   "phase1-backend/src/services/storefront-seo.service.ts": {
@@ -763,7 +763,7 @@
   },
   "client/src/components/MarketProfilePanel.tsx": {
    "longLines": 0,
-   "oversize": 167,
+   "oversize": 132,
    "longFunctions": 1
   },
   "client/src/components/MarketReelsPanel.tsx": {
@@ -1173,7 +1173,7 @@
   },
   "client/src/lib/storefront-api.ts": {
    "longLines": 4,
-   "oversize": 309,
+   "oversize": 308,
    "longFunctions": 0
   },
   "client/src/lib/till-queue.ts": {

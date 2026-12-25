@@ -23,11 +23,10 @@ import { resolveSetting } from "./config.service.js";
 import { prisma } from "../db/prisma.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { toE164 } from "../auth/identity.js";
-import { assertImageReplacementAllowed } from "./entitlement.service.js";
+import { storeCoverPath, storeLogoPath } from "./store-pictures.js";
 import { assertLandingHasGuestCheckout } from "./landing/rules.js";
-import { deleteStoreLogoObjects, putStoreLogo } from "./product-image-storage.service.js";
 import { enabledPaymentMethods, type EnabledPaymentMethod } from "./payment-methods.service.js";
-import { THEME_SELECT, publicTheme, themeSettings, themeUpdate } from "./storefront-theme.js";
+import { THEME_SELECT, publicTheme } from "./storefront-theme.js";
 import { THANKS_SELECT, thanksSettings, thanksUpdate } from "./storefront-thanks.js";
 import { LEGAL_SELECT, legalSettings, legalUpdate, publicLegal } from "./storefront-legal.js";
 import type { PublicStoreTheme } from "./storefront-theme.js";
@@ -76,8 +75,6 @@ export const STOREFRONT_FIELDS: Record<keyof UpdateStorefrontSettingsInput, read
   searchIndexingEnabled: [],
   homeSections: ["homeSections"],
   trustBadges: ["trustBadges"], // م-5: the strip above the footer
-  themeAccent: ["theme"], // م-2: StorefrontTheme sets the store's shades and font
-  themeFont: ["theme"],
   legalName: ["legal"], // ق-505: the last lines of every page
   licenceNumber: ["legal"],
   orderThanksText: ["orderThanks"], // ج-9: read by checkout after the order
@@ -88,8 +85,7 @@ const SETTINGS_SELECT = {
   slug: true,
   name: true,
   logoObjectKey: true,
-  logoContentType: true,
-  logoByteSize: true,
+  coverObjectKey: true,
   headline: true,
   subline: true,
   announcementEnabled: true,
@@ -121,18 +117,11 @@ const SETTINGS_SELECT = {
 
 type StoreRow = Prisma.StoreGetPayload<{ select: typeof SETTINGS_SELECT }>;
 
-/** The path the browser fetches; `v` changes with every new upload so the bytes may be cached as immutable. */
-export function logoUrl(slug: string, objectKey: string): string {
-  const version = objectKey.split("/").pop()?.split(".")[0] ?? "0";
-  return `/api/store/${encodeURIComponent(slug)}/logo?v=${encodeURIComponent(version)}`;
-}
-
-/** What the merchant's panel reads: the row's own columns, with the logo and lists resolved. */
+/** What the merchant's panel reads: the row's own columns, with the lists resolved; the look is «هوية متجري»'s. */
 type Resolved = "id" | "slug" | "customPages" | "homeSections";
-type LogoColumns = "logoObjectKey" | "logoContentType" | "logoByteSize";
-type StorefrontSettingsView = Omit<StoreRow, Resolved | LogoColumns> & {
+type LookColumns = "logoObjectKey" | "coverObjectKey" | "themeAccent" | "themeFont";
+type StorefrontSettingsView = Omit<StoreRow, Resolved | LookColumns> & {
   storeSlug: string;
-  logo: { url: string; byteSize: number } | null;
   customPages: CustomPageInput[];
   homeSections: HomeSectionView[];
 };
@@ -141,10 +130,6 @@ function settingsView(row: StoreRow): StorefrontSettingsView {
   return {
     storeSlug: row.slug,
     name: row.name,
-    logo:
-      row.logoObjectKey && row.logoByteSize
-        ? { url: logoUrl(row.slug, row.logoObjectKey), byteSize: row.logoByteSize }
-        : null,
     headline: row.headline,
     subline: row.subline,
     announcementEnabled: row.announcementEnabled,
@@ -169,7 +154,6 @@ function settingsView(row: StoreRow): StorefrontSettingsView {
     searchIndexingEnabled: row.searchIndexingEnabled,
     homeSections: resolveHomeSections(row.homeSections),
     trustBadges: row.trustBadges,
-    ...themeSettings(row),
     ...thanksSettings(row),
     ...legalSettings(row),
   };
@@ -256,7 +240,7 @@ export async function updateStorefrontSettings(
   if (input.searchIndexingEnabled !== undefined)
     data.searchIndexingEnabled = input.searchIndexingEnabled;
   if (input.trustBadges !== undefined) data.trustBadges = input.trustBadges;
-  Object.assign(data, themeUpdate(input), thanksUpdate(input), legalUpdate(input));
+  Object.assign(data, thanksUpdate(input), legalUpdate(input));
   if (input.homeSections !== undefined) {
     data.homeSections = input.homeSections.map((section) => ({
       key: section.key,
@@ -269,55 +253,6 @@ export async function updateStorefrontSettings(
     data,
     select: SETTINGS_SELECT,
   });
-  return settingsView(updated);
-}
-
-// ── the logo ────────────────────────────────────────────────────────────────
-
-export async function setStoreLogo(
-  storeId: string,
-  merchantId: string,
-  file: Express.Multer.File | undefined
-): Promise<StorefrontSettingsView> {
-  if (!file) throw new HttpError(422, "INVALID_LOGO_IMAGE", "صورة الشعار مطلوبة.");
-  const current = await loadStore(storeId);
-  // Charged BEFORE the bytes are stored, exactly as product images and slides
-  // are — and the merchant who owns the store pays, whoever the actor is.
-  const replaced = current.logoObjectKey ? current.logoByteSize : null;
-  await assertImageReplacementAllowed(merchantId, file.size, replaced, "لرفع شعار المتجر");
-  const stored = await putStoreLogo(storeId, file);
-  let updated: StoreRow;
-  try {
-    updated = await prisma.store.update({
-      where: { id: storeId },
-      data: {
-        logoObjectKey: stored.objectKey,
-        logoContentType: stored.contentType,
-        logoByteSize: stored.byteSize,
-      },
-      select: SETTINGS_SELECT,
-    });
-  } catch (error) {
-    // The object was written before the row: a failed update must not leave
-    // bytes no row will ever name, charged to the plan with nothing to free them.
-    await deleteStoreLogoObjects([stored.objectKey]);
-    throw error;
-  }
-  // The row first, then the old bytes — a failed delete costs plan space, the
-  // reverse shows every shopper a broken image.
-  if (current.logoObjectKey) await deleteStoreLogoObjects([current.logoObjectKey]);
-  return settingsView(updated);
-}
-
-export async function removeStoreLogo(storeId: string): Promise<StorefrontSettingsView> {
-  const current = await loadStore(storeId);
-  if (!current.logoObjectKey) throw new HttpError(404, "RESOURCE_NOT_FOUND", "لا يوجد شعار لحذفه.");
-  const updated = await prisma.store.update({
-    where: { id: storeId },
-    data: { logoObjectKey: null, logoContentType: null, logoByteSize: null },
-    select: SETTINGS_SELECT,
-  });
-  await deleteStoreLogoObjects([current.logoObjectKey]);
   return settingsView(updated);
 }
 
@@ -339,6 +274,8 @@ export async function storeLogoObject(
 interface PublicStorefrontConfig {
   name: string;
   logoUrl?: string;
+  /** ق-509: the wide picture above the front page. */
+  coverUrl?: string;
   headline?: string;
   subline?: string;
   announcement?: { text: string };
@@ -413,7 +350,8 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
   }));
   return {
     name: row.name,
-    ...(row.logoObjectKey ? { logoUrl: logoUrl(row.slug, row.logoObjectKey) } : {}),
+    logoUrl: storeLogoPath(row.slug, row.logoObjectKey) ?? undefined,
+    coverUrl: storeCoverPath(row.slug, row.coverObjectKey) ?? undefined,
     ...(row.headline ? { headline: row.headline } : {}),
     ...(row.subline ? { subline: row.subline } : {}),
     ...(row.announcementEnabled && row.announcementText

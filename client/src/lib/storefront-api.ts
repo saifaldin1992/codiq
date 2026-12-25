@@ -132,6 +132,7 @@ export type StorefrontConfig = {
   storeSlug: string;
   name: string;
   logoUrl?: string;
+  coverUrl?: string; // ق-509
   headline?: string;
   subline?: string;
   announcement?: { text: string };
@@ -166,8 +167,6 @@ export type StorefrontConfig = {
   };
   verified?: { verifiedAt: string };
 };
-/** ق-210: `placement` says which of the front page's two sliders this slide belongs to. */
-type BannerPlacement = "hero" | "mid";
 export type StoreBanner = {
   id: string;
   url: string;
@@ -175,7 +174,7 @@ export type StoreBanner = {
   altText: string | null;
   isActive: boolean;
   sortOrder: number;
-  placement: BannerPlacement;
+  placement: "hero" | "mid"; // ق-210: which of the front page's two sliders
 };
 export type StoreReview = {
   id: string;

@@ -18,6 +18,7 @@ import {
   stamp,
   type InvoiceSheet,
   type PrintOrder,
+  usePaperLook,
 } from "./documents";
 
 /** `storefront`: the customer's copy (B-21) — its pictures come from the store's public ones. */
@@ -29,7 +30,7 @@ export function Invoice({ sheet, order, storefront = false }: InvoiceProps) {
     ? { ...sheet, store: { ...sheet.store, contactPhone: choice.supportPhone } }
     : sheet;
   return (
-    <article className={SHEET} data-testid="invoice">
+    <article className={SHEET} style={usePaperLook(sheet.store)} data-testid="invoice">
       <Header sheet={shown} />
       {choice.headerNote ? (
         <p className="mt-2 text-center text-[12px] font-semibold">{choice.headerNote}</p>

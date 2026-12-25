@@ -116,10 +116,11 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-domains` | `pnpm domains:test` |
 | `modules/store-export` | — |
 | `modules/store-identity` | `pnpm identity:test` |
+| `modules/store-look` | — |
 | `modules/store-roles` | — |
 | `modules/store-webhooks` | `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
@@ -138,7 +139,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (587)
+## ٥. فهرس رموز الأخطاء (585)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -341,7 +342,6 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_CATEGORY_PARENT` | 422 | التصنيف الأب المحدد غير صالح. | http/check-refusals.ts، modules/market-home/content.service.ts، services/product-catalog.service.ts |
 | `INVALID_COD_BATCH` | 422 | — | services/delivery/reconciliation.ts |
 | `INVALID_COUPON_CODE` | 400 | رمز الكوبون مطلوب. | services/coupon.service.ts |
-| `INVALID_COVER_IMAGE` | 422 | صورة الغلاف مطلوبة. | modules/market-stores/profile.service.ts |
 | `INVALID_CURSOR` | 400 | مؤشر الصفحة غير صالح — أعِد فتح القائمة من بدايتها. | modules/market-catalog/products.service.ts، modules/market-stores/directory.service.ts، services/list-page.ts و1 غيرها |
 | `INVALID_CUSTOMER_CREDENTIALS` | 401 | رقم الهاتف أو كلمة المرور غير صحيحة. | auth/auth.service.ts |
 | `INVALID_CUSTOMER_GROUP` | 422 | المجموعة المطلوبة غير صالحة. | services/customer-directory.service.ts |
@@ -370,7 +370,6 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_INSPECTION_SPLIT` | 422 | — | services/return-inspection.service.ts |
 | `INVALID_JSON_BODY` | 400 | البيانات المرسلة غير مقروءة. | http/caller-errors.ts |
 | `INVALID_LIMIT` | 400 | — | services/list-page.ts |
-| `INVALID_LOGO_IMAGE` | 422 | صورة الشعار مطلوبة. | services/storefront-config.service.ts |
 | `INVALID_LOYALTY_POINTS` | 422 | عدد النقاط يجب أن يكون رقماً صحيحاً موجباً. | services/loyalty.service.ts، services/storefront/loyalty-request.ts |
 | `INVALID_LOYALTY_RATES` | 422 | — | services/loyalty.service.ts |
 | `INVALID_MAINTENANCE_WINDOW` | 422 | «يؤثّر في» قائمة رموز خدمات أو ميزات. | services/maintenance.service.ts |

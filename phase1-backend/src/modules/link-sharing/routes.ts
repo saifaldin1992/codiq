@@ -16,7 +16,9 @@ import {
   getProductImageBytes,
   getStoreLogoBytes,
 } from "../../services/product-image-storage.service.js";
-import { sharePicture } from "./picture.js";
+import { logoOnColour } from "../../services/logo-on-colour.js";
+import { drawnAccent } from "../../services/storefront-theme.js";
+import { SHARE_SIDE, sharePicture } from "./picture.js";
 
 const SEARCH = { searchIndexingEnabled: true } as const;
 /** A store that sells: a disabled one, or a disabled merchant's, shows no picture. */
@@ -60,11 +62,15 @@ export function registerLinkSharingRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       const store = await prisma.store.findFirst({
         where: open(request.params.storeSlug),
-        select: { logoObjectKey: true, ...SEARCH },
+        select: { logoObjectKey: true, themeAccent: true, ...SEARCH },
       });
       const key = store?.logoObjectKey;
       if (!key) throw notFound();
-      const picture = await sharePicture(key, () => getStoreLogoBytes(key));
+      const picture = await logoOnColour(
+        { objectKey: key, read: () => getStoreLogoBytes(key) },
+        drawnAccent(store.themeAccent),
+        { side: SHARE_SIDE, format: "jpeg" }
+      );
       response.setHeader("cache-control", "public, max-age=31536000, immutable");
       send(response, picture, store.searchIndexingEnabled);
     })

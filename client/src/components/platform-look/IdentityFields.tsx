@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
+import { FontTile } from "@/components/ui/font-tile";
 import { Notice } from "@/components/ui/notice";
 import { arPlatformIdentity as words } from "@/i18n/ar-platform-identity";
 import { loadStoreFont } from "@/lib/store-theme";
@@ -75,21 +76,15 @@ export function FontCard({ look, set }: LookProps) {
         {IDENTITY_FONTS.map((font) => {
           const family = identityVariables({ ...look, font }, "day", true)["--font-sans"];
           return (
-            <button
+            <FontTile
               key={font}
-              type="button"
-              aria-pressed={look.font === font}
+              on={look.font === font}
+              family={family}
+              name={words[`font.${font}`]}
+              sample={words.sample}
               data-testid={`identity-font-${font}`}
               onClick={() => set({ font })}
-              style={{ fontFamily: family }}
-              className={
-                "rounded-2xl border border-codiq-field-line p-3 text-start text-codiq-text " +
-                "aria-pressed:border-codiq-accent aria-pressed:bg-codiq-accent-soft"
-              }
-            >
-              <span className="block font-bold">{words[`font.${font}`]}</span>
-              <span className="block text-xs">{words.sample}</span>
-            </button>
+            />
           );
         })}
       </div>

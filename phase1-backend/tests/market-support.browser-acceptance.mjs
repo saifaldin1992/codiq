@@ -451,24 +451,24 @@ try {
   await owner.getByTestId("vitals-row").filter({ hasText: "السوق" }).first().waitFor();
   summary.vitals = marketSamples.map((sample) => sample.metric).sort();
 
-  // ── م-2/م-3: a ready look in «واجهة المتجر» → the preview → the storefront wears it ──
+  // ── م-2/م-3: a colour and a font in «هوية متجري» → the preview → the storefront wears it ──
   const { storePalette } = await import("../../shared/storefront/theme.ts");
   const rose = storePalette("#c2417a").day["--codiq-accent"];
-  await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/settings/storefront`);
-  const themeCard = merchant.getByTestId("storefront-theme");
-  await themeCard.getByTestId("theme-preset-rose").click();
-  const preview = merchant.getByTestId("theme-preview");
+  await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/settings/look`);
+  const editor = merchant.getByTestId("store-look");
+  await editor.getByTestId("look-colour-rose").click();
+  await editor.getByTestId("look-font-tajawal").click();
+  const preview = merchant.getByTestId("look-preview");
   assert.equal(
     await preview.evaluate((el) => el.style.getPropertyValue("--codiq-accent")),
     rose,
     "the phone frame takes the look before it is saved"
   );
-  await themeCard.scrollIntoViewIfNeeded();
   const shots = process.env.CODIQ_TEST_ARTIFACTS_DIR;
-  if (shots) await themeCard.screenshot({ path: `${shots}/store-theme-editor.png` });
+  if (shots) await editor.screenshot({ path: `${shots}/store-theme-editor.png` });
   const [put] = await Promise.all([
-    merchant.waitForResponse((r) => r.request().method() === "PUT" && /storefront/.test(r.url())),
-    themeCard.getByTestId("theme-save").click(),
+    merchant.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith("/look")),
+    editor.getByTestId("look-save").click(),
   ]);
   assert.equal(put.status(), 200, await put.text());
   const saved = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });

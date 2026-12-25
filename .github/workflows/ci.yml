@@ -1869,6 +1869,9 @@ jobs:
       - name: "Browser — Codiq's look tried, published everywhere and brought back (ق-508)"
         run: node --import tsx phase1-backend/tests/platform-look.browser-acceptance.mjs
 
+      - name: Browser acceptance — the merchant's look reaches the store, invoice, mail and link (ق-509)
+        run: node --import tsx phase1-backend/tests/store-look.browser-acceptance.mjs
+
       - name: "Browser — every page of a store on a phone, and the network gone under it (ق-483)"
         run: node --import tsx phase1-backend/tests/store-pages.browser-acceptance.mjs
 

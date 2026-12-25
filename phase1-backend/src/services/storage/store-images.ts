@@ -54,32 +54,25 @@ export async function deleteStoreBannerObjects(objectKeys: readonly string[]) {
 }
 
 /**
- * ق-199 — the store's logo. One per store, replaced rather than listed, and
- * otherwise a banner: same validator, same bucket, same plan meter, own prefix.
+ * ق-199, ق-509 — the pictures of a store's look: one of each per store, replaced rather than
+ * listed, and otherwise a banner. Each has its own prefix, so it is greppable in the bucket.
  */
-export async function putStoreLogo(storeId: string, file: Express.Multer.File) {
-  return putStoreImageUnder(`logos/${storeId}`, file);
+const LOOK_PREFIX = { logo: "logos", icon: "app-icons", cover: "covers" } as const;
+
+export async function putStoreLookPicture(
+  picture: keyof typeof LOOK_PREFIX,
+  storeId: string,
+  file: Express.Multer.File
+) {
+  return putStoreImageUnder(`${LOOK_PREFIX[picture]}/${storeId}`, file);
 }
 
 export async function getStoreLogoBytes(objectKey: string) {
   return getProductImageBytes(objectKey);
 }
 
-export async function deleteStoreLogoObjects(objectKeys: readonly string[]) {
-  await deleteStoredObjects(objectKeys, "store-logo");
-}
-
-/**
- * Marketplace M1 — the store's cover in the market directory and on its market
- * page. A banner in every way that matters (validator, bucket, plan meter); its
- * own prefix so covers/ is greppable in the bucket.
- */
-export async function putStoreCover(storeId: string, file: Express.Multer.File) {
-  return putStoreImageUnder(`covers/${storeId}`, file);
-}
-
-export async function deleteStoreCoverObjects(objectKeys: readonly string[]) {
-  await deleteStoredObjects(objectKeys, "store-cover");
+export async function deleteStoreLookObjects(objectKeys: readonly string[]) {
+  await deleteStoredObjects(objectKeys, "store-look");
 }
 
 /**

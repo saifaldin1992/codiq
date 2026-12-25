@@ -6,7 +6,7 @@
  */
 import { withSharp } from "../../services/image-engine.js";
 
-const SIDE = 800;
+export const SHARE_SIDE = 800;
 const KEPT = 40;
 const made = new Map<string, Buffer>();
 
@@ -17,7 +17,7 @@ export async function sharePicture(objectKey: string, read: () => Promise<Buffer
   const picture = await withSharp((sharp) =>
     sharp(source)
       .rotate()
-      .resize({ width: SIDE, height: SIDE, fit: "contain", background: "#ffffff" })
+      .resize({ width: SHARE_SIDE, height: SHARE_SIDE, fit: "contain", background: "#ffffff" })
       .flatten({ background: "#ffffff" })
       .jpeg({ quality: 80, mozjpeg: true })
       .toBuffer()

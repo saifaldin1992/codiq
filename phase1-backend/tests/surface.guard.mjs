@@ -111,6 +111,10 @@ const EXEMPT = {
     "the URL is minted by the server inside the brand payload and reaches the browser as an <img src>; the client never spells it",
   "/api/store/*/banners/*/image":
     "ق-198: the slide's URL is minted by the server inside the banner payload and reaches the browser as an <img src>; the client never spells it",
+  "/api/store/*/cover":
+    "ق-509: the URL is minted by the server inside the store's payload and reaches the browser as an <img src>",
+  "/api/store/*/icon.png":
+    "ق-509: named by the store's manifest; the phone asks for it when the store goes on its screen",
   "/api/store/*/logo":
     "ق-199: the logo's URL is minted by the server inside public-config and reaches the browser as an <img src>; the client never spells it",
   "/api/store/*/products/*/images/*/share.jpg":

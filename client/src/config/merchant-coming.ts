@@ -14,7 +14,6 @@ export const merchantComing: ComingPart[] = [
     items: ["coming.productReport", "coming.customerReport", "coming.governorates"],
   },
   { word: "menu.marketing", items: ["coming.tools", "coming.offers", "coming.landing"] },
-  { word: "menu.store", items: ["coming.storeIdentity"] },
   { word: "menu.settings", items: ["coming.orderLimits"] },
 ];
 
@@ -27,7 +26,7 @@ export const merchantMoved: Readonly<Record<string, string>> = {
   "/merchant/dashboard/marketing/offers": merchantRoadmap,
   "/merchant/dashboard/marketing/campaigns": merchantRoadmap,
   "/merchant/dashboard/marketing/communication": merchantRoadmap,
-  "/merchant/dashboard/storefront/theme": "/merchant/dashboard/settings/storefront",
+  "/merchant/dashboard/storefront/theme": "/merchant/dashboard/settings/look",
   "/merchant/dashboard/storefront/pages": "/merchant/dashboard/settings/pages",
   "/merchant/dashboard/storefront/page-editor": merchantRoadmap,
   "/merchant/dashboard/storefront/navigation": merchantRoadmap,

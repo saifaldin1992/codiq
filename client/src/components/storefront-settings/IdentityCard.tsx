@@ -1,10 +1,9 @@
 import { FormEvent, useEffect, useState } from "react";
-import { Palette, ShoppingBag, Trash2, Upload } from "lucide-react";
-import { askFirst } from "@/components/ui/confirm-dialog";
-import { Button } from "@/components/ui/button";
+import { Store } from "lucide-react";
+import { LookMoved } from "@/components/store-look/LookMoved";
 import { TextField } from "@/components/ui/field";
 import { label, SaveRow } from "./fields";
-import { call, type Settings, SettingsCard, useSection } from "./kit";
+import { type Settings, SettingsCard, useSection } from "./kit";
 
 export function IdentityCard({
   settings,
@@ -18,107 +17,20 @@ export function IdentityCard({
   const [name, setName] = useState(settings.name);
   const [headline, setHeadline] = useState(settings.headline ?? "");
   const [subline, setSubline] = useState(settings.subline ?? "");
-  const [logoBusy, setLogoBusy] = useState(false);
-  const [logoError, setLogoError] = useState<string | null>(null);
   const { busy, error, save } = useSection(base, onSaved);
   useEffect(() => {
     setName(settings.name);
     setHeadline(settings.headline ?? "");
     setSubline(settings.subline ?? "");
   }, [settings.name, settings.headline, settings.subline]);
-  async function uploadLogo(file: File | undefined) {
-    if (!file) return;
-    setLogoBusy(true);
-    setLogoError(null);
-    try {
-      const form = new FormData();
-      form.append("image", file);
-      const result = await call<{ storefront: Settings }>(
-        `/api/merchant/stores/${encodeURIComponent(settings.storeSlug)}/storefront/logo`,
-        { method: "POST", body: form }
-      );
-      onSaved(result.storefront);
-    } catch (caught) {
-      setLogoError(caught instanceof Error ? caught.message : "تعذر رفع الشعار.");
-    } finally {
-      setLogoBusy(false);
-    }
-  }
-  async function removeLogo() {
-    if (!(await askFirst("storeLogo"))) return;
-    setLogoBusy(true);
-    setLogoError(null);
-    try {
-      const result = await call<{ storefront: Settings }>(
-        `/api/merchant/stores/${encodeURIComponent(settings.storeSlug)}/storefront/logo`,
-        { method: "DELETE" }
-      );
-      onSaved(result.storefront);
-    } catch (caught) {
-      setLogoError(caught instanceof Error ? caught.message : "تعذر حذف الشعار.");
-    } finally {
-      setLogoBusy(false);
-    }
-  }
   return (
     <SettingsCard
-      icon={Palette}
-      title="الهوية"
-      hint="اسم المتجر وشعاره في رأس كل صفحة، والعنوان الذي يستقبل الزبون تحت الصور الكبيرة."
+      icon={Store}
+      title="اسم المتجر وترحيبه"
+      hint="الاسم في رأس كل صفحة، والعنوان الذي يستقبل الزبون في الرئيسية."
       testId="storefront-identity"
     >
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-2xl border border-codiq-border bg-codiq-canvas">
-          {settings.logo ? (
-            <img
-              loading="lazy"
-              src={settings.logo.url}
-              alt="شعار المتجر"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <ShoppingBag className="h-7 w-7 text-codiq-text-muted" />
-          )}
-        </div>
-        <div className="space-y-2">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-codiq-border bg-codiq-surface px-3 py-2 text-xs font-bold text-codiq-text-secondary hover:border-codiq-accent">
-            <Upload className="h-4 w-4" />
-            {logoBusy ? "جارٍ الرفع…" : settings.logo ? "استبدال الشعار" : "رفع شعار"}
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="sr-only"
-              data-testid="logo-input"
-              disabled={logoBusy}
-              onChange={(event) => {
-                void uploadLogo(event.target.files?.[0]);
-                event.target.value = "";
-              }}
-            />
-          </label>
-          {settings.logo ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={logoBusy}
-              className="text-codiq-danger"
-              onClick={() => void removeLogo()}
-            >
-              <Trash2 className="ml-1 h-4 w-4" />
-              حذف الشعار
-            </Button>
-          ) : null}
-          <p className="text-[11px] text-codiq-text-muted">
-            PNG أو JPEG أو WebP، حتى 5 ميغابايت. يُحسب على مساحة الصور في باقتك.
-          </p>
-          {logoError ? (
-            <p role="alert" className="text-xs font-bold text-codiq-danger">
-              {logoError}
-            </p>
-          ) : null}
-        </div>
-      </div>
+      <LookMoved storeSlug={settings.storeSlug} words="store" />
       <form
         className="mt-5 grid gap-4 sm:grid-cols-2"
         onSubmit={(event: FormEvent) => {

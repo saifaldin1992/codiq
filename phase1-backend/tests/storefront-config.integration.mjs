@@ -73,23 +73,19 @@ const PNG = Buffer.from(
 
 const request = jsonRequest(base, { parse: "text" });
 
-async function uploadLogo(slug, token) {
+/** «هوية متجري» (ق-509): the fields and the logo go in one save. */
+async function saveLook(slug, token, fields) {
   const form = new FormData();
-  form.append("image", new Blob([PNG], { type: "image/png" }), "logo.png");
-  const response = await fetch(`${base}/merchant/stores/${slug}/storefront/logo`, {
+  for (const [name, value] of Object.entries(fields)) form.append(name, value);
+  const response = await fetch(`${base}/merchant/stores/${slug}/look`, {
     method: "POST",
     headers: { origin: base, authorization: `Bearer ${token}` },
     body: form,
   });
-  const text = await response.text();
-  let payload = null;
-  try {
-    payload = text ? JSON.parse(text) : null;
-  } catch {
-    payload = text;
-  }
-  return { status: response.status, payload };
+  return { status: response.status, payload: await response.json() };
 }
+const uploadLogo = (slug, token) =>
+  saveLook(slug, token, { logo: new Blob([PNG], { type: "image/png" }) });
 
 const summary = {};
 try {
@@ -133,7 +129,6 @@ try {
   assert.equal(fresh.status, 200, JSON.stringify(fresh.payload));
   const defaults = fresh.payload.storefront;
   assert.equal(defaults.name, "متجر الواجهة");
-  assert.equal(defaults.logo, null);
   assert.equal(defaults.announcementEnabled, false);
   assert.equal(
     defaults.guestCheckoutEnabled,
@@ -342,25 +337,19 @@ try {
   summary.trustBadges = ["cod", "nationwide"];
 
   // م-2: the store's colour and font — stored as chosen, public only off the platform's look.
-  const themed = await request(merchantPath, {
-    method: "PUT",
-    token: tokenA,
-    body: { themeAccent: " #C2417A ", themeFont: "cairo" },
-  });
+  const themed = await saveLook(storeA.slug, tokenA, { accent: " #C2417A ", font: "cairo" });
   assert.equal(themed.status, 200, JSON.stringify(themed.payload));
-  assert.equal(themed.payload.storefront.themeAccent, "#c2417a", "kept lower-case");
-  assert.equal(themed.payload.storefront.themeFont, "cairo");
+  assert.equal(themed.payload.accent, "#c2417a", "kept lower-case");
+  assert.equal(themed.payload.font, "cairo");
   const themePublic = async () => (await request(`/store/${storeA.slug}/public-config`)).payload;
   assert.deepEqual((await themePublic()).theme, { accent: "#c2417a", font: "cairo" });
-  for (const body of [{ themeAccent: "pink" }, { themeAccent: "#fff" }, { themeFont: "comic" }]) {
-    const refused = await request(merchantPath, { method: "PUT", token: tokenA, body });
+  for (const body of [{ accent: "pink" }, { accent: "#fff" }, { font: "comic" }]) {
+    const refused = await saveLook(storeA.slug, tokenA, body);
     assert.equal(refused.status, 422, JSON.stringify(body));
   }
-  await request(merchantPath, {
-    method: "PUT",
-    token: tokenA,
-    body: { themeAccent: null, themeFont: "rubik" },
-  });
+  const crossLook = await saveLook(storeA.slug, tokenB, { accent: "#000000" });
+  assert.ok([403, 404].includes(crossLook.status), `B's session: ${crossLook.status}`);
+  await saveLook(storeA.slug, tokenA, { accent: "default", font: "rubik" });
   assert.equal("theme" in (await themePublic()), false, "the platform's own look sends nothing");
   summary.theme = { accent: "#c2417a", font: "cairo" };
 
@@ -458,13 +447,13 @@ try {
   const logo = await uploadLogo(storeA.slug, tokenA);
   assert.equal(logo.status, 200, JSON.stringify(logo.payload));
   assert.ok(
-    logo.payload.storefront.logo?.url.includes(`/store/${storeA.slug}/logo?v=`),
+    logo.payload.logo?.includes(`/store/${storeA.slug}/logo?v=`),
     "the URL carries a version so the bytes may be cached as immutable"
   );
   const withLogo = await request(`/store/${storeA.slug}/public-config`);
   assert.equal(
     withLogo.payload.logoUrl,
-    logo.payload.storefront.logo.url,
+    logo.payload.logo,
     "ق-199: the shopper is handed the same URL"
   );
   const bytes = await fetch(`${base}${withLogo.payload.logoUrl.replace(/^\/api/, "")}`);
@@ -516,20 +505,15 @@ try {
     firstKey,
     "replacing is a new object under a new URL"
   );
-  const removed = await request(`${merchantPath}/logo`, { method: "DELETE", token: tokenA });
+  const removed = await saveLook(storeA.slug, tokenA, { logo: "none" });
   assert.equal(removed.status, 200, JSON.stringify(removed.payload));
-  assert.equal(removed.payload.storefront.logo, null);
+  assert.equal(removed.payload.logo, null);
   assert.equal(
     "logoUrl" in (await request(`/store/${storeA.slug}/public-config`)).payload,
     false,
     "…and the shopper's payload drops the key"
   );
   assert.equal((await fetch(`${base}/store/${storeA.slug}/logo`)).status, 404);
-  assert.equal(
-    (await request(`${merchantPath}/logo`, { method: "DELETE", token: tokenA })).status,
-    404,
-    "deleting a logo that is not there is a 404, not a silent success"
-  );
   summary.logo = { served: true, metered: true, replaced: true, removed: true };
 
   // ── 7. another tenant sees none of it ─────────────────────────────────────

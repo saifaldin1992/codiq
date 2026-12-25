@@ -9,7 +9,6 @@ import { notifyDone } from "@/lib/notify";
 import { t } from "@/i18n";
 import type { HomeSection } from "@/lib/storefront-api";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
-import type { StoreFont } from "@shared/storefront/theme";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
 
@@ -21,7 +20,6 @@ export type Settings = {
   /** ق-286: may search engines list the store? */
   searchIndexingEnabled: boolean;
   name: string;
-  logo: { url: string; byteSize: number } | null;
   headline: string | null;
   subline: string | null;
   announcementEnabled: boolean;
@@ -47,9 +45,6 @@ export type Settings = {
   homeSections: HomeSection[];
   /** م-5: the promises on the trust strip. */
   trustBadges: TrustBadge[];
-  /** م-2: the store's colour (null: the platform's own) and font. */
-  themeAccent: string | null;
-  themeFont: StoreFont;
   /** ج-9: the merchant's words after an order. */
   orderThanksText: string | null;
   /** ق-505: who stands behind the store. */

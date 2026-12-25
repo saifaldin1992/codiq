@@ -175,6 +175,10 @@ export const StoreCouriersCard = lazyScreen(
   () => import("@/components/StoreCouriersCard"),
   "StoreCouriersCard"
 );
+export const StoreLookPanel = lazyScreen(
+  () => import("@/components/store-look/StoreLookPanel"),
+  "StoreLookPanel"
+);
 export const StorefrontSettingsPanel = lazyScreen(
   () => import("@/components/StorefrontSettingsPanel"),
   "StorefrontSettingsPanel"

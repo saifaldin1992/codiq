@@ -60,6 +60,7 @@ import {
   StoreMessagesWorkspace,
   StorePagesPanel,
   StoreTeamManager,
+  StoreLookPanel,
   StorefrontSettingsPanel,
   StoresManager,
   SubscriptionPanel,
@@ -125,6 +126,7 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
     <StorePagesPanel storeSlug={storeSlug} />
   ),
   "/merchant/dashboard/settings/activity": ({ storeSlug }) => <ActivityLog storeSlug={storeSlug} />,
+  "/merchant/dashboard/settings/look": ({ storeSlug }) => <StoreLookPanel storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/storefront": ({ storeSlug }) => (
     <StorefrontSettingsPanel storeSlug={storeSlug} />
   ),

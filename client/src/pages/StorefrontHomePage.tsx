@@ -163,7 +163,20 @@ export default function StorefrontHomePage() {
   const bannersOn = sections.some((section) => section.key === "banners" && section.enabled);
   return (
     <div className="space-y-12">
-      {!bannersOn || !heroBanners.length ? headline : null}
+      {!bannersOn || !heroBanners.length ? (
+        <div className="space-y-8">
+          {config.coverUrl ? (
+            <img
+              src={config.coverUrl}
+              alt=""
+              loading="eager"
+              data-testid="home-cover"
+              className="aspect-[2/1] w-full rounded-[28px] object-cover sm:aspect-[4/1]"
+            />
+          ) : null}
+          {headline}
+        </div>
+      ) : null}
       {sections.map((section) => {
         if (section.key === "banners") {
           return heroBanners.length ? (

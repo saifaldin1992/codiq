@@ -12,10 +12,8 @@ import {
   CircleCheck,
   Crosshair,
   ExternalLink,
-  ImagePlus,
   LoaderCircle,
   Store,
-  Trash2,
 } from "lucide-react";
 import { BusinessTypeOptions } from "@/components/BusinessTypeOptions";
 import { dashboardCall as call } from "@/lib/dashboard-api";
@@ -30,6 +28,7 @@ import { WEEKDAYS } from "@/market/market-types";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { LookMoved } from "@/components/store-look/LookMoved";
 import { num } from "@/lib/locale";
 import { t } from "@/i18n";
 
@@ -102,7 +101,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
       setBusy(null);
     }
   };
-  const drop = (what: "listing" | "cover", said: string) =>
+  const drop = (what: "listing", said: string) =>
     run(what, () => call<Profile>(`${base}/${what}`, { method: "DELETE" }), said);
 
   if (!base) return <p className="text-sm text-codiq-text-muted">اختر متجراً أولاً.</p>;
@@ -141,17 +140,6 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
           longitude: position.coords.longitude.toFixed(6),
         }),
       () => setFailure("تعذّر تحديد موقعك. اكتب الإحداثيّات يدوياً أو فعّل صلاحيّة الموقع.")
-    );
-  };
-
-  const uploadCover = (file: File | undefined) => {
-    if (!file) return;
-    const form = new FormData();
-    form.append("image", file);
-    void run(
-      "cover",
-      () => call<Profile>(`${base}/cover`, { method: "POST", body: form }),
-      "رُفعت صورة الغلاف."
     );
   };
 
@@ -399,31 +387,7 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
               alt="" className="h-full w-full object-cover" />
           ) : null}
         </div>
-        <div className="flex gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-codiq-border px-3 py-2 text-sm font-semibold text-codiq-text">
-            <ImagePlus className="h-4 w-4" /> {data.profile.coverUrl ? "تغيير الصورة" : "رفع صورة"}
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="hidden"
-              onChange={(event) => uploadCover(event.target.files?.[0])}
-              data-testid="market-cover-input"
-            />
-          </label>
-          {data.profile.coverUrl ? (
-            <Button
-              variant="outline"
-              onClick={async () => {
-                if (await askFirst("storeCover")) void drop("cover", "حُذفت صورة الغلاف.");
-              }}
-            >
-              <Trash2 className="h-4 w-4" /> حذف
-            </Button>
-          ) : null}
-        </div>
-        <p className="text-xs text-codiq-text-muted">
-          تظهر الصورة الغلاف خلف شعار متجرك في السوق. لا يظهر الغلاف قبل قبول متجرك في السوق.
-        </p>
+        <LookMoved storeSlug={storeSlug ?? ""} words="cover" />
       </Card>
 
       <Card as="section" className="space-y-3" data-testid="market-reputation">

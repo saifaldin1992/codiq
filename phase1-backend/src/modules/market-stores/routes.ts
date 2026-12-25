@@ -2,20 +2,12 @@
  * Marketplace M1 routes — three audiences:
  *
  *   shopper  GET  /market/stores · /market/stores/:storeSlug(/reviews|/cover) · /market/ranking
- *   merchant      /merchant/stores/:storeSlug/market-profile(/listing|/cover)   (settings.manage)
+ *   merchant      /merchant/stores/:storeSlug/market-profile(/listing)   (settings.manage)
  *   owner         /platform/market/stores(/:storeId/decision|/flags) · /platform/market/metrics/recompute  (merchants.manage)
  *   owner only    /platform/market/commission  (ق-300)
  */
-import multer from "multer";
 import type { Express, Request } from "express";
-import {
-  asyncRoute,
-  authenticatedUpload,
-  limitUpload,
-  requirePlatformOwner,
-  requireTrustedWriteOrigin,
-  uploadLimits,
-} from "../../http/shared.js";
+import { asyncRoute, requirePlatformOwner, requireTrustedWriteOrigin } from "../../http/shared.js";
 import {
   marketCommissionBps,
   setMarketCommissionBps,
@@ -25,7 +17,6 @@ import { clientIp } from "../../http/client-ip.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { requirePlatformActor } from "../../auth/platform-permissions.js";
-import { storeImageConstraints } from "../../services/product-image-storage.service.js";
 import {
   listedStoreTenant,
   listMarketStores,
@@ -40,9 +31,7 @@ import { assertCapabilityAvailable } from "../../services/availability.service.j
 import {
   leaveMarket,
   marketProfile,
-  removeStoreCover,
   requestMarketListing,
-  setStoreCover,
   updateMarketProfile,
 } from "./profile.service.js";
 import { decideMarketListing, marketQueue, setMarketFlags } from "./moderation.service.js";
@@ -59,17 +48,6 @@ import {
   marketStoreQuerySchema,
 } from "./schema.js";
 import { mapConfig, mapTile } from "./map-tiles.service.js";
-
-const coverUpload = multer({
-  storage: multer.memoryStorage(),
-  limits: uploadLimits({ fileSize: storeImageConstraints.maxBytes, files: 1 }),
-});
-
-async function guardCoverUpload(request: Request) {
-  requireTrustedWriteOrigin(request);
-  const { store, actor } = await requireStoreActor(request, "settings.manage");
-  await limitUpload("store_cover_upload", `${store.id}:${actor.kind}:${actor.id}`);
-}
 
 /**
  * Public lists change with every order; a minute at the edge absorbs a crowd without serving stale
@@ -236,25 +214,6 @@ export function registerMarketStoreRoutes(app: Express) {
     })
   );
 
-  app.post(
-    "/merchant/stores/:storeSlug/market-profile/cover",
-    authenticatedUpload(guardCoverUpload, coverUpload.single("image")),
-    asyncRoute(async (request, response) => {
-      requireTrustedWriteOrigin(request);
-      const { store } = await requireStoreActor(request, "settings.manage");
-      response.status(200).json(await setStoreCover(store.id, store.merchantId, request.file));
-    })
-  );
-
-  app.delete(
-    "/merchant/stores/:storeSlug/market-profile/cover",
-    asyncRoute(async (request, response) => {
-      requireTrustedWriteOrigin(request);
-      const { store } = await requireStoreActor(request, "settings.manage");
-      response.status(200).json(await removeStoreCover(store.id));
-    })
-  );
-
   // ── owner ─────────────────────────────────────────────────────────────────
   app.get(
     "/platform/market/stores",
@@ -312,14 +271,12 @@ export function registerMarketStoreRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const claims = await requirePlatformOwner(request);
       const input = parseOrThrow(marketCommissionSchema, request.body ?? {});
-      response
-        .status(200)
-        .json(
-          await setMarketCommissionBps(input.commissionBps, {
-            kind: "platform_owner",
-            id: claims.subjectId,
-          })
-        );
+      response.status(200).json(
+        await setMarketCommissionBps(input.commissionBps, {
+          kind: "platform_owner",
+          id: claims.subjectId,
+        })
+      );
     })
   );
 }

@@ -28,13 +28,16 @@ export const FONT_FAMILIES: Record<StoreFont, { family: string }> = {
 export const HEX_COLOUR = /^#[0-9a-f]{6}$/;
 export { STORE_ACCENT } from "./accent.js";
 
-/** م-3: four ready looks — a colour and a font, applied together, then tuned at will. */
-export const STORE_THEME_PRESETS = [
-  { key: "codiq", accent: null, font: "rubik" },
-  { key: "rose", accent: "#c2417a", font: "tajawal" },
-  { key: "garden", accent: "#2f7d4f", font: "almarai" },
-  { key: "night", accent: "#3b3355", font: "cairo" },
-] as const satisfies readonly { key: string; accent: string | null; font: StoreFont }[];
+/** ق-509: the colours «هوية متجري» offers; null is the one every store starts with. */
+export const STORE_SWATCHES = [
+  { key: "default", accent: null },
+  { key: "rose", accent: "#c2417a" },
+  { key: "garden", accent: "#2f7d4f" },
+  { key: "night", accent: "#3b3355" },
+  { key: "sea", accent: "#1f6f8b" },
+  { key: "clay", accent: "#b4532a" },
+  { key: "sun", accent: "#f2c230" },
+] as const satisfies readonly { key: string; accent: string | null }[];
 
 type Rgb = [number, number, number];
 type Lch = { l: number; c: number; h: number };

@@ -88,6 +88,8 @@ Codiq مبنيّة على React 19 وTailwind 4 ومكوّنات Radix، بثل�
   `client/src/assets/brand/` تطابق [`brand/`](brand/) حرفاً بحرف (`pnpm night:test`).
 - **هويّة المالك (ق-508):** ما ينشره من «الهوية البصرية» يُكتب فوق ألوان `index.css` في رأس الصفحة، والقاعدة في
   `shared/platform/identity.ts`. دورُ لونٍ رئيسيّ جديد يُضاف هناك نهاراً وليلاً (`pnpm platform-identity:test`).
+- **هويّة المتجر (ق-509):** تُحفظ من `modules/store-look` وحده. ورقة جديدة للمتجر تأخذ `usePaperLook` من
+  `order-print/documents.tsx`، وبريد جديد للزبون يخرج بشكل متجره من `notifications/store-mail.ts` بلا كود إضافيّ.
 - **أيقونات الأقسام:** `sectionIcon("house")` من `ui/section-icon.tsx`، مملوءة من Phosphor. اسم جديد يُضاف هناك ثمّ
   `pnpm section:icons`. وبقيّة الأيقونات من lucide.
 - **زرّ في الشريط العلويّ:** يأخذ `ON_BAR` من `dashboard-shell/on-bar.ts` فيُقرأ على شريط الهاتف الأزرق.

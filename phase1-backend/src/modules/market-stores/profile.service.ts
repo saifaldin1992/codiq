@@ -10,19 +10,14 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
-import { assertImageReplacementAllowed } from "../../services/entitlement.service.js";
 import { governorateLabel, toGovernorateKey } from "../../services/governorates.js";
-import {
-  deleteStoreCoverObjects,
-  putStoreCover,
-} from "../../services/product-image-storage.service.js";
+import { storeCoverPath } from "../../services/store-pictures.js";
 import { freshMetricsFor } from "./metrics.service.js";
 import {
   badgeViews,
   grantedMarks,
   hoursView,
   parseEarnedBadges,
-  storeCoverUrl,
   storeLogoUrl,
   TIER_LABELS,
 } from "./presentation.js";
@@ -94,7 +89,7 @@ async function profileView(row: ProfileRow) {
       longitude: row.longitude,
       pickupEnabled: row.pickupEnabled,
       logoUrl: storeLogoUrl(row.slug, row.logoObjectKey),
-      coverUrl: storeCoverUrl(row.slug, row.coverObjectKey),
+      coverUrl: storeCoverPath(row.slug, row.coverObjectKey),
       openingHours: hoursView(row.openingHours).days,
     },
     listing: {
@@ -218,50 +213,5 @@ export async function leaveMarket(storeId: string) {
     data: { marketStatus: "unlisted", marketStatusAt: new Date(), marketStatusNote: null },
   });
   if (moved.count === 0) throw new HttpError(409, "MARKET_NOT_LISTED", "متجرك ليس في السوق.");
-  return marketProfile(storeId);
-}
-
-export async function setStoreCover(
-  storeId: string,
-  merchantId: string,
-  file: Express.Multer.File | undefined
-) {
-  if (!file) throw new HttpError(422, "INVALID_COVER_IMAGE", "صورة الغلاف مطلوبة.");
-  const current = await prisma.store.findUniqueOrThrow({
-    where: { id: storeId },
-    select: { coverObjectKey: true, coverByteSize: true },
-  });
-  const replaced = current.coverObjectKey ? current.coverByteSize : null;
-  await assertImageReplacementAllowed(merchantId, file.size, replaced, "لرفع صورة الغلاف");
-  const stored = await putStoreCover(storeId, file);
-  try {
-    await prisma.store.update({
-      where: { id: storeId },
-      data: {
-        coverObjectKey: stored.objectKey,
-        coverContentType: stored.contentType,
-        coverByteSize: stored.byteSize,
-      },
-    });
-  } catch (error) {
-    await deleteStoreCoverObjects([stored.objectKey]);
-    throw error;
-  }
-  if (current.coverObjectKey) await deleteStoreCoverObjects([current.coverObjectKey]);
-  return marketProfile(storeId);
-}
-
-export async function removeStoreCover(storeId: string) {
-  const current = await prisma.store.findUniqueOrThrow({
-    where: { id: storeId },
-    select: { coverObjectKey: true },
-  });
-  if (!current.coverObjectKey)
-    throw new HttpError(404, "RESOURCE_NOT_FOUND", "لا توجد صورة غلاف لحذفها.");
-  await prisma.store.update({
-    where: { id: storeId },
-    data: { coverObjectKey: null, coverContentType: null, coverByteSize: null },
-  });
-  await deleteStoreCoverObjects([current.coverObjectKey]);
   return marketProfile(storeId);
 }

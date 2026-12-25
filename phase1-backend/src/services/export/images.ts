@@ -79,6 +79,9 @@ async function storePictures(db: Db, storeId: string, put: Put) {
       coverObjectKey: true,
       coverContentType: true,
       coverByteSize: true,
+      appIconObjectKey: true,
+      appIconContentType: true,
+      appIconByteSize: true,
       banners: { orderBy: [{ placement: "asc" }, { sortOrder: "asc" }] },
     },
   });
@@ -91,6 +94,11 @@ async function storePictures(db: Db, storeId: string, put: Put) {
     objectKey: store.coverObjectKey,
     contentType: store.coverContentType,
     byteSize: store.coverByteSize,
+  });
+  await put("app-icon", "أيقونة الهاتف", {
+    objectKey: store.appIconObjectKey,
+    contentType: store.appIconContentType,
+    byteSize: store.appIconByteSize,
   });
   let banners = csvGuardedLine(["file", "placement", "link_url", "alt_text", "is_active"]);
   let shown = 0;

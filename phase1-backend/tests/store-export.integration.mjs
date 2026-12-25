@@ -196,12 +196,11 @@ try {
   assert.equal(coupon.status, 201, JSON.stringify(coupon.payload));
   const look = await call(`/merchant/stores/${a.slug}/storefront`, "PUT", {
     headline: "أهلاً بكم",
-    themeFont: "cairo",
   });
   assert.equal(look.status, 200, JSON.stringify(look.payload));
   await prisma.store.update({
     where: { id: a.id },
-    data: { returnWindowDays: 10, lateAfterDaysOther: 6 },
+    data: { returnWindowDays: 10, lateAfterDaysOther: 6, themeFont: "cairo" },
   });
 
   // ق-429: a row of each other thing the store keeps.
@@ -428,7 +427,7 @@ try {
   );
   assert.deepEqual(
     [preview.payload.newCategories, preview.payload.newCoupons, preview.payload.settings],
-    [2, 1, ["storefront", "orders", "delivery"]],
+    [2, 1, ["storefront", "look", "orders", "delivery"]],
     "ق-321: the preview names the categories, the coupons and the settings that would change " +
       "(the invoice and loyalty sections already say what store B says)"
   );
@@ -490,6 +489,22 @@ try {
   );
   assert.equal((await inB())[0].images.length, 1);
   // Not a copy, not a ZIP, or a ZIP whose bytes were changed: refused, nothing written.
+  // ق-509: a copy made when the colour and the font sat among the storefront's settings.
+  const lookOnly = (storefront) =>
+    JSON.stringify({ format: "codiq-store-settings", version: 1, storefront });
+  const older = await restore(
+    b.slug,
+    b.token,
+    await zipOf({
+      "products.csv": execFileSync("unzip", ["-p", "copy.zip", "products.csv"], { cwd: dir }),
+      "settings.json": lookOnly({ themeAccent: "#0f766e", themeFont: "tajawal" }),
+    }),
+    false
+  );
+  assert.equal(older.status, 201, JSON.stringify(older.payload));
+  const worn = await prisma.store.findUniqueOrThrow({ where: { id: b.id } });
+  assert.deepEqual([worn.themeAccent, worn.themeFont], ["#0f766e", "tajawal"]);
+
   const notCopy = await restore(b.slug, b.token, await zipOf({ "x.txt": "x" }));
   assert.equal(notCopy.payload?.error?.code, "RESTORE_NOT_A_COPY");
   // A copy whose product rows are broken: the whole restore is refused, rows named.
