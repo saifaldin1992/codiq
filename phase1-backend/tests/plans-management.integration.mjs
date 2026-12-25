@@ -589,7 +589,10 @@ try {
   await deleteTestPlans();
   if (recommendedBefore) {
     await prisma.plan.updateMany({ data: { isRecommended: false } }); // at most one, so clear first
-    await prisma.plan.update({ where: { id: recommendedBefore.id }, data: { isRecommended: true } });
+    await prisma.plan.update({
+      where: { id: recommendedBefore.id },
+      data: { isRecommended: true },
+    });
   }
   await assertSharedStateRestored(prisma, sharedBefore, "plans-management");
   await new Promise((resolve) => server.close(() => resolve()));
