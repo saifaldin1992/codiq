@@ -67,6 +67,11 @@ await prisma.$executeRawUnsafe(
 );
 await deleteTestPlans();
 
+// «نوصي بها» is the platform's, and this suite moves it: the plan that had it gets it back.
+const { sharedState, assertSharedStateRestored } = await import("./helpers/shared-state.ts");
+const sharedBefore = await sharedState(prisma);
+const recommendedBefore = await prisma.plan.findFirst({ where: { isRecommended: true } });
+
 const app = createApp();
 const server = app.listen(0);
 await new Promise((resolve) => server.once("listening", resolve));
@@ -582,6 +587,11 @@ try {
   console.log(JSON.stringify(summary, null, 2));
 } finally {
   await deleteTestPlans();
+  if (recommendedBefore) {
+    await prisma.plan.updateMany({ data: { isRecommended: false } }); // at most one, so clear first
+    await prisma.plan.update({ where: { id: recommendedBefore.id }, data: { isRecommended: true } });
+  }
+  await assertSharedStateRestored(prisma, sharedBefore, "plans-management");
   await new Promise((resolve) => server.close(() => resolve()));
   await prisma.$disconnect();
 }
