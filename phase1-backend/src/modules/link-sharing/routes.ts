@@ -9,6 +9,7 @@
 import type { Express, Response } from "express";
 import { HttpError } from "../../auth/auth.errors.js";
 import { prisma } from "../../db/prisma.js";
+import { dbForStore } from "../../db/tenant-router.js";
 import { asyncRoute } from "../../http/shared.js";
 import { variantObjectKey } from "../../services/image-variants.service.js";
 import {
@@ -17,6 +18,13 @@ import {
 } from "../../services/product-image-storage.service.js";
 import { sharePicture } from "./picture.js";
 
+const SEARCH = { searchIndexingEnabled: true } as const;
+/** A store that sells: a disabled one, or a disabled merchant's, shows no picture. */
+const open = (slug: string) => ({
+  slug,
+  isActive: true,
+  merchant: { isActive: true },
+});
 const notFound = () => new HttpError(404, "RESOURCE_NOT_FOUND", "الصورة غير موجودة.");
 
 /** Each address changes with its picture, so what it answers is kept for a year. */
@@ -30,32 +38,29 @@ export function registerLinkSharingRoutes(app: Express) {
     "/store/:storeSlug/products/:productId/images/:imageId/share.jpg",
     asyncRoute(async (request, response) => {
       const { storeSlug: slug, productId, imageId: id } = request.params;
-      const image = await prisma.productImage.findFirst({
-        where: {
-          id,
-          productId,
-          store: { slug, isActive: true, merchant: { isActive: true } },
-          product: { isActive: true },
-        },
-        select: {
-          objectKey: true,
-          variantSet: true,
-          store: { select: { searchIndexingEnabled: true } },
-        },
+      const store = await prisma.store.findFirst({
+        where: open(slug),
+        select: { id: true, ...SEARCH },
+      });
+      if (!store) throw notFound();
+      const db = await dbForStore(store.id);
+      const image = await db.productImage.findFirst({
+        where: { id, productId, storeId: store.id, product: { isActive: true } },
+        select: { objectKey: true, variantSet: true },
       });
       if (!image) throw notFound();
       const key = image.variantSet ? variantObjectKey(image.objectKey, "card") : image.objectKey;
       const picture = await sharePicture(key, () => getProductImageBytes(key));
       response.setHeader("cache-control", "public, max-age=31536000, immutable");
-      send(response, picture, image.store.searchIndexingEnabled);
+      send(response, picture, store.searchIndexingEnabled);
     })
   );
   app.get(
     "/store/:storeSlug/logo/share.jpg",
     asyncRoute(async (request, response) => {
       const store = await prisma.store.findFirst({
-        where: { slug: request.params.storeSlug, isActive: true, merchant: { isActive: true } },
-        select: { logoObjectKey: true, searchIndexingEnabled: true },
+        where: open(request.params.storeSlug),
+        select: { logoObjectKey: true, ...SEARCH },
       });
       const key = store?.logoObjectKey;
       if (!key) throw notFound();

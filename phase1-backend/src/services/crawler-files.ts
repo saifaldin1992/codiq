@@ -3,6 +3,7 @@
  * app's HTML here told every crawler the file was a page (ق-104).
  */
 import { prisma } from "../db/prisma.js";
+import { dbForStore } from "../db/tenant-router.js";
 import { escapeHtml, storeUrlOf } from "./storefront-seo.service.js";
 
 /** One file names at most fifty thousand addresses. */
@@ -73,7 +74,8 @@ export async function storeSitemapXml(slug: string, origin: string): Promise<str
     select: { id: true, slug: true, customDomain: true },
   });
   if (!store) return null;
-  const products = await prisma.product.findMany({
+  const db = await dbForStore(store.id);
+  const products = await db.product.findMany({
     where: { storeId: store.id, deletedAt: null, isActive: true },
     select: { id: true, updatedAt: true },
     orderBy: { createdAt: "asc" },
