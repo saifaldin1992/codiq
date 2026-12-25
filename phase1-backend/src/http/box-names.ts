@@ -16,6 +16,7 @@ const IN_A_LIST: Readonly<Record<string, string>> = {
 
 /** Every other box, by the last word of its path. */
 const BOXES: Readonly<Record<string, string>> = {
+  accent: "اللون الرئيسي",
   addons: "الإضافات",
   address: "العنوان",
   addressLine: "العنوان",
@@ -89,6 +90,7 @@ const BOXES: Readonly<Record<string, string>> = {
   items: "المنتجات",
   key: "الاسم",
   label: "الاسم",
+  live: "اللون الحيّ",
   lateAfterDaysBaghdad: "أيّام بغداد",
   lateAfterDaysOther: "أيّام باقي المحافظات",
   legalName: "الاسم القانوني",

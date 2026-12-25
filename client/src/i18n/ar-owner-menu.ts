@@ -52,6 +52,7 @@ export const arOwnerMenu = {
   "ownerMenu.modules": "مكوّنات المنصّة",
   "ownerMenu.face": "واجهة كودك",
   "ownerMenu.testimonials": "شهادات التجار",
+  "ownerMenu.look": "الهوية البصرية",
   "ownerMenu.legal": "الشروط والخصوصيّة",
   "ownerMenu.contact": "معلومات التواصل",
   "ownerMenu.settings": "الإعدادات",
@@ -80,7 +81,6 @@ export const arOwnerMenu = {
   "ownerComing.status": "الحالة والأعطال",
   "ownerComing.signIns": "الدخول والمحاولات",
   "ownerComing.alerts": "تنبيهاتي",
-  "ownerComing.identity": "الهويّة البصريّة",
   "ownerComing.help": "مركز المساعدة",
   "ownerComing.integrations": "الربط والتكامل",
 } as const;

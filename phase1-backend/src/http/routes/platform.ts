@@ -8,7 +8,6 @@ import {
 } from "../../services/messaging-caps.service.js";
 import { messagingCapsSchema } from "../schemas/messaging-caps.schema.js";
 import type { Express } from "express";
-import multer from "multer";
 import { HttpError } from "../../auth/auth.errors.js";
 import { requirePlatformActor } from "../../auth/platform-permissions.js";
 import {
@@ -40,12 +39,6 @@ import {
   setSelfRegistrationMode,
 } from "../../services/registration.service.js";
 import {
-  clearPlatformLogo,
-  platformLogoConstraints,
-  putPlatformLogo,
-  readPlatformLogo,
-} from "../../services/platform-brand.service.js";
-import {
   readPlatformContact,
   updatePlatformContact,
 } from "../../services/platform-contact.service.js";
@@ -73,29 +66,10 @@ import {
 } from "../schemas/platform.schema.js";
 import {
   asyncRoute,
-  authenticatedUpload,
-  limitUpload,
-  uploadLimits,
   requirePlatformOwner,
   requireTrustedWriteOrigin,
   requireMerchantSession,
 } from "../shared.js";
-
-/** Memory storage: the logo is validated from its BYTES before it is stored. */
-const platformLogoUpload = multer({
-  storage: multer.memoryStorage(),
-  limits: uploadLimits({ fileSize: platformLogoConstraints.maxBytes, files: 1 }),
-});
-
-/**
- * 19-د (ATTACK-SURFACE): brand.manage is proven before multer buffers a byte —
- * see `authenticatedUpload` in http/shared.ts.
- */
-async function guardLogoUpload(request: import("express").Request) {
-  requireTrustedWriteOrigin(request);
-  const { actor } = await requirePlatformActor(request, "brand.manage");
-  await limitUpload("platform_logo_upload", `${actor.kind}:${actor.id}`);
-}
 
 /**
  * 19-ب: the owner-only fields on the plans surface. `commissionBps` is the
@@ -145,37 +119,6 @@ export function registerPlatformRoutes(app: Express) {
       }
       const { limit, cursor } = parseOrThrow(paginationQuerySchema, request.query);
       response.status(200).json(await pulseCohort(cohort, request.query.days, limit, cursor));
-    })
-  );
-  // P27-20 (ق-107) — the platform's logo, now delegable behind brand.manage.
-  app.get(
-    "/platform/brand/logo",
-    asyncRoute(async (request, response) => {
-      await requirePlatformActor(request, "brand.manage");
-      response
-        .status(200)
-        .json({ logo: await readPlatformLogo(), constraints: platformLogoConstraints });
-    })
-  );
-  app.put(
-    "/platform/brand/logo",
-    authenticatedUpload(guardLogoUpload, platformLogoUpload.single("file")),
-    asyncRoute(async (request, response) => {
-      requireTrustedWriteOrigin(request);
-      const { actor } = await requirePlatformActor(request, "brand.manage");
-      if (!request.file) throw new HttpError(422, "INVALID_PLATFORM_LOGO", "أرفق ملف الشعار.");
-      response.status(200).json({ logo: await putPlatformLogo(actor, request.file, new Date()) });
-    })
-  );
-  app.delete(
-    "/platform/brand/logo",
-    asyncRoute(async (request, response) => {
-      requireTrustedWriteOrigin(request);
-      const { actor } = await requirePlatformActor(request, "brand.manage");
-      await clearPlatformLogo(actor);
-      // 200 with the new state, not 204: the client needs to know it is back on
-      // the built-in mark without a second request.
-      response.status(200).json({ logo: null });
     })
   );
   app.post(

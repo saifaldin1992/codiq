@@ -8,7 +8,7 @@
  */
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { prisma } from "../db/prisma.js";
-import { readPlatformLogo } from "../services/platform-brand.service.js";
+import { identityPictureKeys } from "../modules/platform-identity/index.js";
 import { productImageObjectKeys } from "../services/storage/products.js";
 import { readWorkFile } from "../services/work/files.js";
 import { backupKeyring, decryptBackupStream } from "./backup-envelope.js";
@@ -54,8 +54,7 @@ async function* picturesPointedTo(): AsyncGenerator<string[]> {
       after = rows[rows.length - 1]!.objectKey;
     }
   }
-  const logo = await readPlatformLogo();
-  if (logo) yield [logo.objectKey];
+  yield await identityPictureKeys();
 }
 
 type Buckets = ReturnType<typeof pictureBuckets>;

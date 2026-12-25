@@ -308,6 +308,9 @@ jobs:
       - name: "Guard — the night palette is the rule's, and every text pair stays readable (ق-283)"
         run: pnpm night:test
 
+      - name: "Unit — every colour the owner can publish gives screens that read (ق-508)"
+        run: pnpm platform-identity:test
+
       - name: "Guard — one API call for the dashboards, no screen copies (D-52)"
         run: pnpm dashboard-api:guard
 
@@ -1862,6 +1865,9 @@ jobs:
 
       - name: "Browser — a store's look is its own, whatever Codiq's colours become (ق-482)"
         run: node --import tsx phase1-backend/tests/store-colours.browser-acceptance.mjs
+
+      - name: "Browser — Codiq's look tried, published everywhere and brought back (ق-508)"
+        run: node --import tsx phase1-backend/tests/platform-look.browser-acceptance.mjs
 
       - name: "Browser — every page of a store on a phone, and the network gone under it (ق-483)"
         run: node --import tsx phase1-backend/tests/store-pages.browser-acceptance.mjs

@@ -8,7 +8,7 @@
  "totals": {
   "longLines": 242,
   "oversizeFiles": 63,
-  "longFunctions": 366
+  "longFunctions": 365
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -103,7 +103,7 @@
   },
   "phase1-backend/src/http/routes/platform.ts": {
    "longLines": 0,
-   "oversize": 187,
+   "oversize": 132,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/pos.ts": {
@@ -855,11 +855,6 @@
    "longLines": 0,
    "oversize": 0,
    "longFunctions": 2
-  },
-  "client/src/components/PlatformLogoSection.tsx": {
-   "longLines": 0,
-   "oversize": 0,
-   "longFunctions": 1
   },
   "client/src/components/PlatformMarketCampaignsPanel.tsx": {
    "longLines": 2,

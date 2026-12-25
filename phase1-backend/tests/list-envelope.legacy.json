@@ -551,6 +551,18 @@
     ],
     "missingStoreSlug": []
   },
+  "modules/platform-identity/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /public/brand/logo/:objectKey(*)",
+        "reason": "NOT A LIST — the bytes of one picture (ق-508)."
+      },
+      {
+        "route": "GET /platform/look",
+        "reason": "BOUNDED — the published look and its twenty most recent versions (take: 20); a look is published by the owner's hand, a few times a year."
+      }
+    ]
+  },
   "modules/platform-legal/routes.ts": {
     "unpaginated": [
       {

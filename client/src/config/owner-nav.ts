@@ -126,6 +126,7 @@ const setup: NavGroup[] = [
     icon: sectionIcon("palette"),
     part: "ownerMenu.partPlatform",
     entries: [
+      { word: "ownerMenu.look", path: "/platform/dashboard/look" },
       { word: "ownerMenu.testimonials", path: "/platform/dashboard/testimonials" },
       { word: "ownerMenu.legal", path: "/platform/dashboard/legal" },
       { word: "ownerMenu.contact", path: "/platform/dashboard/account/contact" },
@@ -173,7 +174,7 @@ export const ownerComing: ComingPart[] = [
     word: "ownerMenu.monitoring",
     items: ["ownerComing.status", "ownerComing.signIns", "ownerComing.alerts"],
   },
-  { word: "ownerMenu.face", items: ["ownerComing.identity", "ownerComing.help"] },
+  { word: "ownerMenu.face", items: ["ownerComing.help"] },
   { word: "ownerMenu.settings", items: ["ownerComing.integrations"] },
 ];
 

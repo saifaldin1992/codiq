@@ -4,7 +4,7 @@ import {
   AuditTimeline,
   FinanceCenter,
   PlansManager,
-  PlatformLogoSection,
+  PlatformLookPanel,
   PlatformPulse,
   PlatformStoresDirectory,
   PlatformTeamMessages,
@@ -28,7 +28,7 @@ export const PLATFORM_STAFF_SCREENS: Record<
   "upgrade-requests": { permission: "plans.manage", Screen: UpgradeRequestsPanel },
   finance: { permission: "finance.view", Screen: FinanceCenter },
   overview: { permission: "overview.view", Screen: PlatformPulse },
-  brand: { permission: "brand.manage", Screen: PlatformLogoSection },
+  brand: { permission: "brand.manage", Screen: PlatformLookPanel },
   "team-messages": { permission: null, Screen: PlatformTeamMessages },
   audit: { permission: "audit.view", Screen: AuditTimeline },
 };

@@ -1867,6 +1867,23 @@ model LegalDocument {
   @@map("legal_documents")
 }
 
+/// ق-508: one published look of Codiq itself; the highest version is the one people see.
+model PlatformIdentityVersion {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  version     Int
+  accent      String   @db.Text
+  live        String   @db.Text
+  font        String   @db.Text
+  buttons     String   @db.Text
+  logo        Json?
+  icon        Json?
+  authorLabel String   @map("author_label") @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([version], map: "platform_identity_versions_number")
+  @@map("platform_identity_versions")
+}
+
 model PlatformSetting {
   key       String   @id @db.Text
   value     String   @db.Text

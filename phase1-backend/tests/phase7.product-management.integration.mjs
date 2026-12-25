@@ -426,9 +426,9 @@ try {
       "/store/no-such-store/account/orders/00000000-0000-4000-8000-000000000000/prescription",
       { field: "prescription" }
     ),
-    platformLogo: await probeUploadOrdering("/platform/brand/logo", {
-      method: "PUT",
-      field: "file",
+    platformLogo: await probeUploadOrdering("/platform/look", {
+      method: "POST",
+      field: "logo",
     }),
   };
   for (const [name, probe] of Object.entries(orderingProbes)) {

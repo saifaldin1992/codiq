@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**191 جدولاً**، منها **99** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**192 جدولاً**، منها **99** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -116,6 +116,7 @@
 | `platform_coupon_stores` | `PlatformCouponStore` | 2 | ✓ | `PlatformCoupon`، `Store` |  |
 | `platform_coupons` | `PlatformCoupon` | 18 |  |  | Marketplace M8b: a coupon the PLATFORM funds. |
 | `platform_health_alerts` | `PlatformHealthAlert` | 4 |  |  |  |
+| `platform_identity_versions` | `PlatformIdentityVersion` | 10 |  |  | ق-508: one published look of Codiq itself; the highest version is the one people see. |
 | `platform_owner_recovery_codes` | `PlatformOwnerRecoveryCode` | 5 |  | `PlatformOwner` |  |
 | `platform_owner_sessions` | `PlatformOwnerSession` | 8 |  | `PlatformOwner` |  |
 | `platform_owners` | `PlatformOwner` | 10 |  |  |  |

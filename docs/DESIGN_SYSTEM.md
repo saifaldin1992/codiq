@@ -86,6 +86,8 @@ Codiq مبنيّة على React 19 وTailwind 4 ومكوّنات Radix، بثل�
   استعماله وكيف: [`adr/ADR-008-astryx-design-system.md`](adr/ADR-008-astryx-design-system.md).
 - **الشعار:** `<BrandLogo>`، و`onDark` على أرضيّة زرقاء أو غامقة. الملفّ الرسميّ كما هو (ق-463)، ونسختُه في
   `client/src/assets/brand/` تطابق [`brand/`](brand/) حرفاً بحرف (`pnpm night:test`).
+- **هويّة المالك (ق-508):** ما ينشره من «الهوية البصرية» يُكتب فوق ألوان `index.css` في رأس الصفحة، والقاعدة في
+  `shared/platform/identity.ts`. دورُ لونٍ رئيسيّ جديد يُضاف هناك نهاراً وليلاً (`pnpm platform-identity:test`).
 - **أيقونات الأقسام:** `sectionIcon("house")` من `ui/section-icon.tsx`، مملوءة من Phosphor. اسم جديد يُضاف هناك ثمّ
   `pnpm section:icons`. وبقيّة الأيقونات من lucide.
 - **زرّ في الشريط العلويّ:** يأخذ `ON_BAR` من `dashboard-shell/on-bar.ts` فيُقرأ على شريط الهاتف الأزرق.

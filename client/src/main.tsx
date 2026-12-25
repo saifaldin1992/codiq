@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import type { StoreFont } from "@shared/storefront/theme";
 import App from "./App";
 import "./fonts";
 import "./index.css";
@@ -9,6 +10,11 @@ import { startWebVitals } from "./lib/web-vitals";
 showDatesInBaghdad();
 
 createRoot(document.getElementById("root")!).render(<App />);
+
+// ق-508: the server names the font the owner published; its faces come only then.
+const codiqFont = document.querySelector<HTMLMetaElement>('meta[name="codiq-font"]')?.content;
+if (codiqFont)
+  void import("./lib/store-theme").then((theme) => theme.loadStoreFont(codiqFont as StoreFont));
 
 // ق-327: anonymous speed numbers from real visitors, after the first paint.
 if (document.readyState === "complete") startWebVitals();

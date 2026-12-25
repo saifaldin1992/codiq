@@ -63,9 +63,9 @@ export const PlatformLegalPanel = lazyScreen(
   () => import("@/components/PlatformLegalPanel"),
   "PlatformLegalPanel"
 );
-export const PlatformLogoSection = lazyScreen(
-  () => import("@/components/PlatformLogoSection"),
-  "PlatformLogoSection"
+export const PlatformLookPanel = lazyScreen(
+  () => import("@/components/platform-look/PlatformLookPanel"),
+  "PlatformLookPanel"
 );
 export const PlatformMarketCampaignsPanel = lazyScreen(
   () => import("@/components/PlatformMarketCampaignsPanel"),

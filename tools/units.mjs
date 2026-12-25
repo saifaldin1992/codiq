@@ -58,6 +58,8 @@ export const UNITS = {
   "phase1-backend/src/modules/market-catalog": "السوق — المنتجات والأصناف والبحث",
   "phase1-backend/src/modules/market-geo": "السوق — المحافظات والمناطق والقرب",
   "phase1-backend/src/modules/market-help": "السوق — المساعدة والتواصل والملاحظات",
+  "phase1-backend/src/modules/platform-identity":
+    "الهوية البصرية لكودك: ألوانه وخطّه وأزراره وشعاره وأيقونته، بنسخ",
   "phase1-backend/src/modules/platform-legal": "الشروط والخصوصية وشروط التجّار",
   "phase1-backend/src/modules/market-home": "السوق — الصفحة الرئيسة: البانرات والمجموعات والأقسام",
   "phase1-backend/src/modules/market-orders":

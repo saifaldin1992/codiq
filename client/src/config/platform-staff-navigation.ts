@@ -134,7 +134,7 @@ export const platformStaffNavEntries: PlatformStaffNavEntry[] = [
   // simply did not exist, so a granted permission did nothing.
   {
     id: "brand",
-    label: "هوية المنصة",
+    label: "الهوية البصرية",
     icon: sectionIcon("palette"),
     segment: "brand",
     permission: "brand.manage",

@@ -19,6 +19,7 @@ export const SHARED_TABLES = [
   "plans",
   "plan_features",
   "platform_settings",
+  "platform_identity_versions",
   "market_settings",
   "feature_flags",
   "capabilities",

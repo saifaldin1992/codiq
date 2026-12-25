@@ -576,9 +576,8 @@ try {
     "a code signs in once, even twice at once"
   );
   // …and at the factor itself, with no password hash in front to space the two apart.
-  const { verifyPlatformStaffSecondFactor } = await import(
-    "../src/services/platform-staff-totp.service.ts"
-  );
+  const { verifyPlatformStaffSecondFactor } =
+    await import("../src/services/platform-staff-totp.service.ts");
   await prisma.platformStaff.update({
     where: { id: regId },
     data: { totpLastStep: BigInt(currentStep() - 2) },
@@ -744,7 +743,7 @@ try {
       passStatus: 404,
     },
     "orders.oversee": { method: "GET", path: "/platform/orders" },
-    "brand.manage": { method: "GET", path: "/platform/brand/logo" },
+    "brand.manage": { method: "GET", path: "/platform/look" },
     "audit.view": { method: "GET", path: "/platform/audit-events" },
     // ق-249: the services control room, and the availability overrides behind their own code.
     "services.manage": { method: "GET", path: "/platform/feature-flags" },
@@ -1303,7 +1302,13 @@ try {
   bump();
 
   assert.equal(
-    (await request("/platform/brand/logo", { method: "DELETE", token: supToken })).status,
+    (
+      await request("/platform/look", {
+        method: "POST",
+        token: supToken,
+        body: { logo: "default" },
+      })
+    ).status,
     200
   );
   bump();
@@ -1484,7 +1489,11 @@ try {
   const adjustment = await request("/platform/finance/adjustments", {
     method: "POST",
     token: accToken,
-    body: { storeSlug: store.slug, orderNumber: returnedOrder.orderNumber, note: "تسوية اختبار 19ب" },
+    body: {
+      storeSlug: store.slug,
+      orderNumber: returnedOrder.orderNumber,
+      note: "تسوية اختبار 19ب",
+    },
   });
   assert.equal(adjustment.status, 201, JSON.stringify(adjustment.payload));
   bump();

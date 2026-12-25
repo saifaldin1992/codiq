@@ -14,7 +14,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { killTree } from "./helpers/child-process.mjs";
 import { assertSafeTestDatabaseUrl } from "./helpers/test-database-guard.js";
 import { startWebServer } from "./helpers/web-server.mjs";
@@ -91,7 +91,7 @@ async function request(path, { method = "GET", token, body, headers = {} } = {})
 
 function upload(buffer, filename, type) {
   const form = new FormData();
-  form.append("file", new Blob([buffer], { type }), filename);
+  form.append("logo", new Blob([buffer], { type }), filename);
   return form;
 }
 
@@ -116,7 +116,7 @@ async function main() {
   await s3.send(new CreateBucketCommand({ Bucket: bucket }));
 
   await prisma.$executeRawUnsafe(
-    "TRUNCATE TABLE storefront_rate_limits, platform_settings CASCADE"
+    "TRUNCATE TABLE storefront_rate_limits, platform_settings, platform_identity_versions CASCADE"
   );
   await prisma.$executeRawUnsafe("TRUNCATE TABLE platform_owner_sessions, platform_owners CASCADE");
 
@@ -171,8 +171,8 @@ async function main() {
   summary.defaultState = "public brand endpoint answers null, not an error";
 
   // ---- a raster below the minimum is refused -------------------------------
-  const tooSmall = await request("/api/platform/brand/logo", {
-    method: "PUT",
+  const tooSmall = await request("/api/platform/look", {
+    method: "POST",
     token,
     body: upload(png(256, 256), "small.png", "image/png"),
   });
@@ -189,16 +189,16 @@ async function main() {
   );
 
   // ---- a non-image is refused ---------------------------------------------
-  const notAnImage = await request("/api/platform/brand/logo", {
-    method: "PUT",
+  const notAnImage = await request("/api/platform/look", {
+    method: "POST",
     token,
     body: upload(Buffer.from("GIF89a not really"), "x.gif", "image/gif"),
   });
   assert.equal(notAnImage.status, 422, JSON.stringify(notAnImage.payload));
   assert.equal(notAnImage.payload.error.code, "INVALID_PLATFORM_LOGO");
   // The bytes decide, not the declared type: a GIF renamed .png is still refused.
-  const liar = await request("/api/platform/brand/logo", {
-    method: "PUT",
+  const liar = await request("/api/platform/look", {
+    method: "POST",
     token,
     body: upload(Buffer.from("GIF89a"), "liar.png", "image/png"),
   });
@@ -211,13 +211,13 @@ async function main() {
     "under 512 refused with its real size named; content type read from the bytes";
 
   // ---- a good PNG is accepted and served ----------------------------------
-  const accepted = await request("/api/platform/brand/logo", {
-    method: "PUT",
+  const accepted = await request("/api/platform/look", {
+    method: "POST",
     token,
     body: upload(png(512, 512), "logo.png", "image/png"),
   });
   assert.equal(accepted.status, 200, JSON.stringify(accepted.payload));
-  assert.equal(accepted.payload.logo.width, 512);
+  assert.equal(accepted.payload.current.logo.width, 512);
   const publicBrand = await request("/api/public/brand");
   assert.ok(
     publicBrand.payload.logo?.url,
@@ -245,8 +245,8 @@ async function main() {
 
   // ---- replacing it must actually change what a cached browser sees --------
   await new Promise((r) => setTimeout(r, 1100));
-  const replaced = await request("/api/platform/brand/logo", {
-    method: "PUT",
+  const replaced = await request("/api/platform/look", {
+    method: "POST",
     token,
     body: upload(png(1024, 1024), "logo2.png", "image/png"),
   });
@@ -291,8 +291,8 @@ async function main() {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><script>fetch("/api/platform/staff/team",{method:"POST",credentials:"include"})</script><circle cx="48" cy="48" r="48" fill="#1E6FDB"/></svg>`,
     "utf8"
   );
-  const svgUpload = await request("/api/platform/brand/logo", {
-    method: "PUT",
+  const svgUpload = await request("/api/platform/look", {
+    method: "POST",
     token,
     body: upload(hostileSvg, "logo.svg", "image/svg+xml"),
   });
@@ -301,7 +301,7 @@ async function main() {
     200,
     `the SVG upload itself stays allowed (ق-23) — ${JSON.stringify(svgUpload.payload)}`
   );
-  assert.equal(svgUpload.payload.logo.contentType, "image/svg+xml");
+  assert.equal(svgUpload.payload.current.logo.contentType, "image/svg+xml");
   const svgUrl = (await request("/api/public/brand")).payload.logo.url;
   const svgBytes = await request(svgUrl);
   assert.equal(
@@ -346,8 +346,8 @@ async function main() {
   // ---- permissions ---------------------------------------------------------
   assert.equal(
     (
-      await request("/api/platform/brand/logo", {
-        method: "PUT",
+      await request("/api/platform/look", {
+        method: "POST",
         body: upload(png(512, 512), "l.png", "image/png"),
       })
     ).status,
@@ -355,15 +355,19 @@ async function main() {
     "no session cannot upload a logo"
   );
   assert.equal(
-    (await request("/api/platform/brand/logo", { method: "DELETE" })).status,
+    (await request("/api/platform/look", { method: "POST", body: { logo: "default" } })).status,
     401,
     "nor revert one"
   );
 
   // ---- reverting always works ---------------------------------------------
-  const reverted = await request("/api/platform/brand/logo", { method: "DELETE", token });
+  const reverted = await request("/api/platform/look", {
+    method: "POST",
+    token,
+    body: { logo: "default" },
+  });
   assert.equal(reverted.status, 200, JSON.stringify(reverted.payload));
-  assert.equal(reverted.payload.logo, null);
+  assert.equal(reverted.payload.current.logo, null);
   assert.equal(
     (await request("/api/public/brand")).payload.logo,
     null,
@@ -1061,6 +1065,7 @@ async function main() {
 const { sharedState, assertSharedStateRestored } = await import("./helpers/shared-state.ts");
 const sharedBefore = await sharedState(prisma);
 const settingsBefore = await prisma.platformSetting.findMany();
+const looksBefore = await prisma.platformIdentityVersion.findMany();
 
 main()
   .catch((error) => {
@@ -1072,6 +1077,14 @@ main()
       await prisma.platformSetting.deleteMany({});
       await prisma.platformSetting.createMany({
         data: settingsBefore.map(({ key, value }) => ({ key, value })),
+      });
+      await prisma.platformIdentityVersion.deleteMany({});
+      await prisma.platformIdentityVersion.createMany({
+        data: looksBefore.map(({ logo, icon, ...look }) => ({
+          ...look,
+          logo: logo ?? Prisma.DbNull,
+          icon: icon ?? Prisma.DbNull,
+        })),
       });
       await assertSharedStateRestored(prisma, sharedBefore, "P27 brand");
     } catch (error) {

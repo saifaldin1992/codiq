@@ -3,7 +3,7 @@
  * platform's log once it has succeeded, from the one place that lets it through
  * (`requirePlatformActor`), so a new content route is logged without being told to.
  *
- * The logo and the legal pages write their own line, inside their own transaction.
+ * Codiq's own look and the legal pages write their own line, inside their own transaction.
  */
 import type { Request } from "express";
 import type { PlatformActor } from "../auth/platform-permissions.js";
@@ -12,7 +12,7 @@ import { logger } from "../logging/logger.js";
 import { UUID_PATTERN } from "./keyset-cursor.js";
 import { recordPlatformAuditEvent } from "./platform-audit.service.js";
 
-const LOGGED_BY_THEMSELVES = /^\/platform\/(brand\/logo|legal)\b/;
+const LOGGED_BY_THEMSELVES = /^\/platform\/(look|legal)\b/;
 const CONTENT: [prefix: string, label: string][] = [
   ["/platform/market/banners", "بانرات السوق"],
   ["/platform/market/collections", "مجموعات السوق"],

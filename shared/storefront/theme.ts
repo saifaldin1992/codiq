@@ -88,6 +88,16 @@ const toHex = (rgb: Rgb) =>
     .join("");
 
 const luminance = ([r, g, b]: Rgb) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+/** WCAG contrast of two colours. */
+export function contrastOf(first: string, second: string) {
+  const [a, b] = [first, second].map((hex) => luminance(hexToLinear(hex)) + 0.05);
+  return Math.max(a, b) / Math.min(a, b);
+}
+/** The same hue at another lightness (0 to 1), with no more chroma than `most`. */
+export function shadeOf(hex: string, light: (l: number) => number, most = 1) {
+  const colour = linearToLch(hexToLinear(hex));
+  return toHex(inGamut({ ...colour, l: light(colour.l), c: Math.min(colour.c, most) }));
+}
 /** WCAG contrast of white text on this colour. */
 export const contrastWithWhite = (hex: string) => 1.05 / (luminance(hexToLinear(hex)) + 0.05);
 

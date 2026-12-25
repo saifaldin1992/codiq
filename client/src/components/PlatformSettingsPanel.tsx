@@ -2,7 +2,6 @@
  * codiq menus pass A — «إعدادات المنصة»: one settings home hosting what exists today.
  * What is not built is on «شنو الجاي» (ق-407), never here.
  */
-import { PlatformLogoSection } from "@/components/PlatformLogoSection";
 import { EmailComplaintsSection } from "@/components/EmailComplaintsSection";
 import { UndeliveredMailSection } from "@/components/UndeliveredMailSection";
 import { UserCheck } from "lucide-react";
@@ -31,7 +30,6 @@ export function PlatformSettingsPanel({ navigate }: { navigate: (path: string) =
   return (
     <div className="max-w-[860px] space-y-4">
       <RegistrationPolicySection navigate={navigate} />
-      <PlatformLogoSection />
       <UndeliveredMailSection />
       <EmailComplaintsSection />
     </div>

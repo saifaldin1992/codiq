@@ -1,4 +1,3 @@
-import { platformLogoBytes, readPlatformLogo } from "../../services/platform-brand.service.js";
 import { publicContactView, readPlatformContact } from "../../services/platform-contact.service.js";
 import type { Express } from "express";
 import { loginDemoMerchantGuest } from "../../auth/auth.service.js";
@@ -23,69 +22,6 @@ import {
 
 import { clientIp } from "../client-ip.js";
 export function registerPublicRoutes(app: Express) {
-  // P27-20 — every surface reads the brand from here, without a session: the
-  // storefront and the landing page have no owner to authenticate.
-  app.get(
-    "/public/brand",
-    asyncRoute(async (_request, response) => {
-      const logo = await readPlatformLogo();
-      cachePublicStorefront(response);
-      response.status(200).json({
-        logo: logo
-          ? {
-              url: `/api/public/brand/logo/${encodeURIComponent(logo.objectKey)}`,
-              contentType: logo.contentType,
-              version: logo.version,
-            }
-          : null,
-      });
-    })
-  );
-  app.get(
-    "/public/brand/logo/:objectKey(*)",
-    asyncRoute(async (request, response) => {
-      const { body, contentType } = await platformLogoBytes(request.params.objectKey);
-      // The key carries the version, so the bytes at a given URL never change and
-      // may be cached hard. Changing the logo mints a new URL.
-      response.setHeader("cache-control", "public, max-age=31536000, immutable");
-      response.setHeader("content-type", contentType);
-      /**
-       * 19-د (OUTPUT-SAFETY) — an uploaded logo may be an SVG, and an SVG is not a
-       * picture: it is a SCRIPT-BEARING DOCUMENT. These bytes are proxied through
-       * the app, so they leave the SAME origin that serves the dashboards and
-       * carries `codiq_session` (path "/"). One top-level navigation to this URL
-       * — a link a colleague sends, or «open image in new tab» — used to render
-       * the uploader's `<script>` as the visitor, turning the delegable
-       * `brand.manage` permission into every action the victim can perform.
-       * `X-Content-Type-Options: nosniff` never helped, because the declared type
-       * IS the real one.
-       *
-       * Three headers, set HERE on the response rather than in any global policy,
-       * because this is the one route in the platform that serves bytes a person
-       * uploaded:
-       *   - `attachment` makes a top-level navigation DOWNLOAD the file instead of
-       *     rendering it. Browsers ignore Content-Disposition for `<img src>`
-       *     subresource loads, so BrandMark keeps drawing the logo on every
-       *     surface — the legitimate use is untouched.
-       *   - the per-response CSP leaves no script to run even if some client
-       *     renders the document anyway; `style-src` stays inline so a legitimate
-       *     SVG still looks right when the owner opens the downloaded file.
-       *   - nosniff again, on the response itself, so it cannot be lost.
-       * Headers rather than an upload-time filter, because this also covers the
-       * bytes already sitting in the bucket, which no new filter could reach.
-       */
-      response.setHeader(
-        "content-disposition",
-        `attachment; filename="${contentType === "image/svg+xml" ? "logo.svg" : "logo.png"}"`
-      );
-      response.setHeader(
-        "content-security-policy",
-        "default-src 'none'; style-src 'unsafe-inline'"
-      );
-      response.setHeader("x-content-type-options", "nosniff");
-      response.status(200).end(Buffer.from(body));
-    })
-  );
   /**
    * PC-1 — the platform's contact details, for the landing page's footer.
    *

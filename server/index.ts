@@ -31,6 +31,11 @@ import {
   OUTBOX_SIGNAL_MESSAGE,
   setOutboxSignalSink,
 } from "../phase1-backend/src/jobs/outbox-signal.js";
+import {
+  dressShell,
+  identityAsset,
+  IDENTITY_ASSETS,
+} from "../phase1-backend/src/modules/platform-identity/index.js";
 import { installGracefulShutdown } from "./graceful-shutdown.js";
 import { reportAppRole } from "../phase1-backend/src/db/app-role.js";
 import { prisma } from "../phase1-backend/src/db/prisma.js";
@@ -234,6 +239,18 @@ async function startServer() {
   // `max-age=0` on everything, so the shell's ~15 files each cost a conditional
   // round trip Baghdad→Railway→Baghdad on every navigation, with no CDN in front
   // and on metered mobile data.
+  const builtFile = (name: string) => readFile(path.join(staticPath, name), "utf8");
+  // ق-508 — the tab's icon, the market's and its manifest wear the published colours.
+  app.get(IDENTITY_ASSETS, (req, res, next) => {
+    identityAsset(req.path, builtFile)
+      .then((asset) => {
+        if (!asset) return next();
+        res.setHeader("cache-control", "no-cache");
+        res.type(asset.type).send(asset.body);
+      })
+      .catch(next);
+  });
+
   app.use(
     express.static(staticPath, {
       index: false, // `/` is a page like any other: the shell below writes its head
@@ -274,7 +291,6 @@ async function startServer() {
   // Handle client-side routing — the shell for every route, with its head
   // rewritten from the database for the PUBLIC storefront pages. Without this
   // every store on the platform shared one title: the platform's own.
-  const shellPath = path.join(staticPath, "index.html");
   // ق-223 — A PATH SHAPED LIKE A FILE IS NOT A ROUTE. `express.static` falls
   // through for a file that is not there, and this catch-all used to answer it
   // with 200 text/html: a `/assets/*.js` chunk deleted by the last deploy
@@ -308,14 +324,14 @@ async function startServer() {
         // deploy, and a stale copy in memory would outlive it.
         // ق-286: the header says it before the page does; crawlers honour either.
         if (seo && !seo.indexable) res.setHeader("x-robots-tag", "noindex");
-        return readFile(shellPath, "utf8").then((html) => {
+        return builtFile("index.html").then(async (html) => {
           const page = seo ? applySeoToShell(html, seo) : applyPlatformShare(html, originOf(req));
-          res.type("html").send(page);
+          res.type("html").send(await dressShell(page, seo !== null));
         });
       })
       // A metadata failure must never cost the visitor his page.
       .catch(() => {
-        res.sendFile(shellPath, { cacheControl: false });
+        res.sendFile(path.join(staticPath, "index.html"), { cacheControl: false });
       });
   });
 

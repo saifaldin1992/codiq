@@ -96,6 +96,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/plan-switches` | `pnpm plan-switches:test` |
 | `modules/platform-brands` | `pnpm platform-brands:test` |
 | `modules/platform-customers` | — |
+| `modules/platform-identity` | — |
 | `modules/platform-landing` | `pnpm platform-landing:test` |
 | `modules/platform-legal` | — |
 | `modules/platform-mail` | — |
@@ -137,7 +138,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (583)
+## ٥. فهرس رموز الأخطاء (587)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -304,6 +305,9 @@ pnpm market:cart                               # اختبار واحد
 | `IDENTITY_ALREADY_VERIFIED` | 409 | المتجر موثَّق بالفعل. | modules/store-identity/service.ts |
 | `IDENTITY_BOUNDARY_DENIED` | 403 | — | auth/identity.ts، auth/merchant-context.ts، auth/platform-permissions.ts و1 غيرها |
 | `IDENTITY_REQUEST_PENDING` | 409 | طلبك قيد المراجعة بالفعل. | modules/store-identity/service.ts |
+| `IDENTITY_UNREADABLE` | 422 | الكلام لا يُقرأ على هذا اللون. عدّله قبل النشر. | modules/platform-identity/service.ts |
+| `IDENTITY_VERSION_CONFLICT` | 409 | نُشرت هوية أحدث للتوّ، أعد التحميل | modules/platform-identity/service.ts |
+| `IDENTITY_VERSION_NOT_FOUND` | 404 | هذه النسخة غير موجودة | modules/platform-identity/service.ts |
 | `IMAGE_NOT_FOUND` | 404 | تعذّرت قراءة صورة المنتج. | services/storage/bucket.ts |
 | `IMAGE_PROCESSING_UNAVAILABLE` | 503 | تعذّرت معالجة الصور الآن. حاول بعد قليل. | services/image-engine.ts |
 | `IMAGE_REQUIRED` | 422 | أرفق صورة واضحة للوثيقة. | modules/market-support/tickets.service.ts، modules/market-visual/routes.ts، modules/platform-brands/service.ts و2 غيرها |
@@ -396,7 +400,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_PHONE` | 400، 422 | اكتب الرقم بصيغة 07XXXXXXXXX أو ‎+9647XXXXXXXXX. | auth/contact-normalize.ts، modules/customer-reliability/routes.ts، modules/market-account/account.service.ts و2 غيرها |
 | `INVALID_PIXEL_FORMAT` | 422 | — | services/marketing-settings.service.ts |
 | `INVALID_PLATFORM_CONTACT_PHONE` | 422 | — | services/platform-contact.service.ts |
-| `INVALID_PLATFORM_LOGO` | 422 | أرفق ملف الشعار. | http/routes/platform.ts، services/platform-brand.service.ts |
+| `INVALID_PLATFORM_LOGO` | 422 | ارفع ملف شعار حجمه 2 ميغابايت أو أقل. | modules/platform-identity/pictures.ts |
 | `INVALID_PLATFORM_OWNER_CREDENTIALS` | 401 | بيانات الدخول غير صحيحة. | auth/auth.service.ts |
 | `INVALID_PLATFORM_STAFF_CREDENTIALS` | 401 | بيانات الدخول غير صحيحة. تحقق من البريد وكلمة المرور. | services/platform-staff.service.ts |
 | `INVALID_PLATFORM_STAFF_ROLE` | 422 | أدوار طاقم المنصة هي: مشرف تسجيلات، محاسب، مشرف عام فقط. | auth/platform-permissions.ts |
@@ -547,7 +551,8 @@ pnpm market:cart                               # اختبار واحد
 | `PLATFORM_COUPON_NOT_APPLICABLE` | 422 | — | services/platform-rewards.service.ts |
 | `PLATFORM_COUPON_NOT_HELD` | 404 | هذا الكوبون ليس في كوبوناتك. | services/platform-rewards.service.ts |
 | `PLATFORM_COUPON_USED` | 409 | استُخدم هذا الكوبون في طلب آخر. | services/platform-rewards.service.ts |
-| `PLATFORM_LOGO_TOO_SMALL` | 422 | — | services/platform-brand.service.ts |
+| `PLATFORM_ICON_NOT_SQUARE` | 422 | الأيقونة يجب أن تكون مربّعة. | modules/platform-identity/pictures.ts |
+| `PLATFORM_LOGO_TOO_SMALL` | 422 | — | modules/platform-identity/pictures.ts |
 | `PLATFORM_PERMISSION_DENIED` | 403 | — | auth/platform-permissions.ts |
 | `PLATFORM_THREAD_NOT_FOUND` | 404 | المحادثة غير موجودة. | modules/messaging/platform-desk.ts |
 | `POINTS_NOT_ENOUGH` | 409 | — | modules/market-rewards/rewards/coupons.ts |
@@ -595,7 +600,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و88 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و89 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |
