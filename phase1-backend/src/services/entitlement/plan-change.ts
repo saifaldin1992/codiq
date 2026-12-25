@@ -17,6 +17,7 @@ import { prisma } from "../../db/prisma.js";
 import type { AccountPaymentMethod } from "../finance/payment-methods.js";
 import { UUID_PATTERN } from "../keyset-cursor.js";
 import { addMonths, billingStateAt, setPaidThrough } from "./billing.js";
+import { featuresToStop, mailFeaturesStopping } from "./features-stopping.js";
 import { subscriptionTerms } from "./terms.js";
 
 const DAY_MS = 86_400_000;
@@ -160,6 +161,16 @@ export interface PlanChange {
   recordedByLabel: string;
 }
 
+/** The change was confirmed for the subscription he is on, and not for an earlier one. */
+function assertStillOn(currentId: string | null, change: PlanChange) {
+  if (change.expectedSubscriptionId !== undefined && change.expectedSubscriptionId !== currentId)
+    throw new HttpError(
+      409,
+      "SUBSCRIPTION_CHANGED",
+      "تغيّر اشتراك هذا التاجر قبل التأكيد. حدّث الصفحة وراجع النتيجة ثم أكّد."
+    );
+}
+
 /**
  * The single write path for a merchant's active subscription; runs inside the caller's
  * transaction.
@@ -174,19 +185,11 @@ export async function replaceActiveSubscription(
     SELECT id FROM merchant_subscriptions
      WHERE merchant_id = ${merchantId}::uuid AND status = 'active' FOR UPDATE`;
   const current = await subscriptionAt(tx, { merchantId, status: "active" });
-  if (
-    change.expectedSubscriptionId !== undefined &&
-    change.expectedSubscriptionId !== (current?.id ?? null)
-  )
-    throw new HttpError(
-      409,
-      "SUBSCRIPTION_CHANGED",
-      "تغيّر اشتراك هذا التاجر قبل التأكيد. حدّث الصفحة وراجع النتيجة ثم أكّد."
-    );
+  assertStillOn(current?.id ?? null, change);
   const now = new Date();
   const next = await tx.plan.findUniqueOrThrow({
     where: { id: planId },
-    select: { monthlyPriceIqd: true },
+    select: { monthlyPriceIqd: true, name: true },
   });
   const outcome = planChangeOutcome(current, next, change.paymentReceived, now);
   if (outcome.lostDays > 0 && !change.acceptLostDays)
@@ -195,14 +198,21 @@ export async function replaceActiveSubscription(
       "PAID_DAYS_LEFT",
       `للتاجر ${outcome.lostDays} يوماً مدفوعاً، والباقة المجانية لا تحملها. أكّد ذلك أولاً.`
     );
+  const stopping = await featuresToStop(tx, current, planId, now);
   await tx.merchantSubscription.updateMany({
     where: { merchantId, status: "active" },
     data: { status: "cancelled", endsAt: now },
   });
   const created = await tx.merchantSubscription.create({
-    data: { merchantId, planId, status: "active" },
+    data: {
+      merchantId,
+      planId,
+      status: "active",
+      ...(Object.keys(stopping.days).length ? { featuresStopping: stopping.days } : {}),
+    },
     select: { id: true, merchantId: true, billingState: true, planVersionId: true },
   });
+  await mailFeaturesStopping(tx, merchantId, next.name, stopping);
   if (!outcome.billing) return created;
   const { due, dueDay, base, anchorDay, paidThrough } = outcome.billing;
   await setPaidThrough(tx, created, { paidThrough, anchorDay, now });

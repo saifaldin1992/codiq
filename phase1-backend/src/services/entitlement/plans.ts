@@ -7,6 +7,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { DEFAULT_PLAN_CODE } from "./subscribe.js";
+import { stoppingDays, type StoppingDays } from "./stopping-days.js";
 import { subscriptionTerms, type PlanTerms } from "./terms.js";
 
 export type DbClient = Prisma.TransactionClient | typeof prisma;
@@ -54,6 +55,18 @@ export function switchesFrom(stored: Record<string, unknown>): Record<PlanSwitch
   >;
 }
 
+function openUntilTheirDay(
+  switches: Record<PlanSwitchCode, boolean>,
+  stopping: StoppingDays,
+  now: Date
+) {
+  const open = PLAN_SWITCH_CODES.map((code) => [
+    code,
+    switches[code] || (stopping[code] ?? now) > now,
+  ]);
+  return Object.fromEntries(open) as Record<PlanSwitchCode, boolean>;
+}
+
 export const FEATURE_LABELS: Record<PlanFeatureCode, string> = {
   max_stores: "عدد المتاجر",
   max_products: "عدد المنتجات",
@@ -79,8 +92,10 @@ interface PlanSummary {
   monthlyPriceIqd: number;
   commissionBps: number;
   limits: Record<PlanFeatureCode, number>;
-  /** ل-13: the features this plan opens. */
+  /** ل-13: the features this plan opens, and those still open until their day (ق-511). */
   switches: Record<PlanSwitchCode, boolean>;
+  /** ق-511: the day each feature stops that a larger plan opened and this one does not. */
+  stopping: StoppingDays;
   /**
    * Phase 30: the published version these terms come from; null only for an unversioned fallback.
    */
@@ -94,7 +109,9 @@ interface PlanSummary {
  */
 function versionSummary(
   plan: { id: string; code: string; name: string },
-  version: PlanTerms
+  version: PlanTerms,
+  stopping: StoppingDays,
+  now: Date
 ): PlanSummary {
   const limits = Object.fromEntries(PLAN_FEATURE_CODES.map((code) => [code, 0])) as Record<
     PlanFeatureCode,
@@ -110,7 +127,8 @@ function versionSummary(
     monthlyPriceIqd: version.monthlyPriceIqd,
     commissionBps: version.commissionBps,
     limits,
-    switches: switchesFrom(version.limits),
+    switches: openUntilTheirDay(switchesFrom(version.limits), stopping, now),
+    stopping,
     version: version.version,
   };
 }
@@ -179,8 +197,53 @@ export function planSummary(plan: {
     switches: switchesFrom(
       Object.fromEntries(plan.features.map((feature) => [feature.featureCode, feature.limitValue]))
     ),
+    stopping: {},
     version: null,
   };
+}
+
+/**
+ * ق-239 — A READ MUST NOT DEPEND ON A SWEEPER HAVING RUN.
+ *
+ * `activePlanForMerchant` refuses a subscription whose `endsAt` has passed, and until
+ * now the only thing standing between a merchant and NO_ACTIVE_SUBSCRIPTION on
+ * every single call — a dead dashboard AND a dead storefront checkout — was
+ * how recently `trial-expiry` happened to have swept. That was a ten-minute
+ * window. ق-239 put the eight periodic jobs on one half-hourly tick, which
+ * would have widened it to thirty; the honest fix is not to run the sweeper
+ * faster but to stop the ANSWER depending on it.
+ *
+ * So a lapsed trial resolves to the free plan HERE, which is exactly the row
+ * the sweeper would write. The job still runs and still writes it — it
+ * materialises the state rather than producing it, which is what a background
+ * job should ever be.
+ *
+ * NARROW ON PURPOSE. Only an `active` row whose `endsAt` has passed earns the
+ * fallback. A subscription the owner deliberately deactivated is not a lapsed
+ * trial, and must keep refusing: silently handing it the free plan would undo
+ * a deliberate act by the one person entitled to make it.
+ */
+async function planAfterLapse(client: DbClient, merchantId: string, now: Date) {
+  const lapsed = await client.merchantSubscription.findFirst({
+    where: { merchantId, status: "active", endsAt: { lte: now } },
+    orderBy: { startedAt: "desc" },
+    select: { id: true },
+  });
+  if (!lapsed) return null;
+  const fallback = await client.plan.findFirst({
+    where: { code: DEFAULT_PLAN_CODE, isActive: true },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      monthlyPriceIqd: true,
+      commissionBps: true,
+      features: { select: { featureCode: true, limitValue: true } },
+    },
+  });
+  // And if the free plan itself is missing or archived, the refusal below is
+  // the right answer: that is a platform misconfiguration, not a lapsed trial.
+  return fallback && planSummary(fallback);
 }
 
 export async function activePlanForMerchant(
@@ -191,55 +254,20 @@ export async function activePlanForMerchant(
   const subscription = await client.merchantSubscription.findFirst({
     where: { merchantId, status: "active", OR: [{ endsAt: null }, { endsAt: { gt: now } }] },
     orderBy: { startedAt: "desc" },
-    select: { id: true, plan: { select: { id: true, code: true, name: true } } },
+    select: {
+      id: true,
+      featuresStopping: true,
+      plan: { select: { id: true, code: true, name: true } },
+    },
   });
   if (subscription) {
     const { current } = await subscriptionTerms(client, subscription.id, now);
-    return versionSummary(subscription.plan, current);
+    const stopping = stoppingDays(subscription.featuresStopping);
+    return versionSummary(subscription.plan, current, stopping, now);
   }
 
-  /**
-   * ق-239 — A READ MUST NOT DEPEND ON A SWEEPER HAVING RUN.
-   *
-   * The line above refuses a subscription whose `endsAt` has passed, and until
-   * now the only thing standing between a merchant and NO_ACTIVE_SUBSCRIPTION on
-   * every single call — a dead dashboard AND a dead storefront checkout — was
-   * how recently `trial-expiry` happened to have swept. That was a ten-minute
-   * window. ق-239 put the eight periodic jobs on one half-hourly tick, which
-   * would have widened it to thirty; the honest fix is not to run the sweeper
-   * faster but to stop the ANSWER depending on it.
-   *
-   * So a lapsed trial resolves to the free plan HERE, which is exactly the row
-   * the sweeper would write. The job still runs and still writes it — it
-   * materialises the state rather than producing it, which is what a background
-   * job should ever be.
-   *
-   * NARROW ON PURPOSE. Only an `active` row whose `endsAt` has passed earns the
-   * fallback. A subscription the owner deliberately deactivated is not a lapsed
-   * trial, and must keep refusing: silently handing it the free plan would undo
-   * a deliberate act by the one person entitled to make it.
-   */
-  const lapsed = await client.merchantSubscription.findFirst({
-    where: { merchantId, status: "active", endsAt: { lte: now } },
-    orderBy: { startedAt: "desc" },
-    select: { id: true },
-  });
-  if (lapsed) {
-    const fallback = await client.plan.findFirst({
-      where: { code: DEFAULT_PLAN_CODE, isActive: true },
-      select: {
-        id: true,
-        code: true,
-        name: true,
-        monthlyPriceIqd: true,
-        commissionBps: true,
-        features: { select: { featureCode: true, limitValue: true } },
-      },
-    });
-    // And if the free plan itself is missing or archived, the refusal below is
-    // the right answer: that is a platform misconfiguration, not a lapsed trial.
-    if (fallback) return planSummary(fallback);
-  }
+  const fallback = await planAfterLapse(client, merchantId, now);
+  if (fallback) return fallback;
   throw new HttpError(
     403,
     "NO_ACTIVE_SUBSCRIPTION",

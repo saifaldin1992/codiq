@@ -18,6 +18,7 @@ import { randomUUID } from "node:crypto";
 import { openSecret } from "../../auth/secret-box.js";
 import { prisma } from "../../db/prisma.js";
 import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
+import { storeFeatureStopped } from "../../services/entitlement/switches.js";
 import { logger } from "../../logging/logger.js";
 import { postSigned } from "./send.js";
 
@@ -35,7 +36,7 @@ export async function enqueueWebhookEvent(storeId: string, type: string, data: o
     where: { storeId, disabledAt: null, events: { has: type } },
     select: { id: true, store: { select: { slug: true } } },
   });
-  if (hooks.length === 0) return [];
+  if (hooks.length === 0 || (await storeFeatureStopped(storeId, "webhooks"))) return [];
   const eventId = randomUUID();
   const payload: Payload = {
     id: eventId,

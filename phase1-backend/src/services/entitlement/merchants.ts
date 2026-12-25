@@ -25,6 +25,7 @@ import { activePlanForMerchant } from "./plans.js";
 import { billingSummary } from "./billing.js";
 import { replaceActiveSubscription, type PlanChange } from "./plan-change.js";
 import { termsOf } from "./terms.js";
+import { settleStoreDomains } from "../store-domain-pause.js";
 
 /** The cursor's list kinds. One per list, so a cursor cannot cross lists. */
 const MERCHANTS_KIND = "platform.merchants";
@@ -162,6 +163,7 @@ export async function assignMerchantSubscription(
       });
     }
   });
+  await settleStoreDomains(merchantId);
   return merchantEntitlementsView(merchantId);
 }
 
@@ -315,7 +317,7 @@ export async function decideUpgradeRequest(
   if (!request) throw new HttpError(404, "RESOURCE_NOT_FOUND", "طلب الترقية غير موجود.");
   if (request.status !== "pending")
     throw new HttpError(409, "ALREADY_DECIDED", "هذا الطلب محسوم بالفعل.");
-  return prisma.$transaction(async (tx) => {
+  const decided = await prisma.$transaction(async (tx) => {
     await claimUpgradeRequest(tx, requestId, action === "approve" ? "approved" : "rejected");
     if (action === "approve")
       await applyApprovedPlan(tx, request.merchantId, request.requestedPlan.id, {
@@ -323,7 +325,7 @@ export async function decideUpgradeRequest(
         paymentReceived: options.paymentReceived === true,
         recordedByLabel: await platformActorLabelFor(tx, actor),
       });
-    const decided = await tx.planUpgradeRequest.update({
+    const row = await tx.planUpgradeRequest.update({
       where: { id: requestId },
       data: {
         status: action === "approve" ? "approved" : "rejected",
@@ -342,6 +344,8 @@ export async function decideUpgradeRequest(
       actor,
       metadata: { decision: action, ...planFacts(request.requestedPlan) },
     });
-    return decided;
+    return row;
   });
+  await settleStoreDomains(request.merchantId);
+  return decided;
 }

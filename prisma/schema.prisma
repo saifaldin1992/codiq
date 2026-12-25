@@ -170,6 +170,8 @@ model MerchantSubscription {
   billingStateAt   DateTime?             @map("billing_state_at") @db.Timestamptz(3)
   /// ق-347: the day of the month the subscription is due on (1–31), kept through short months.
   billingAnchorDay Int?                  @map("billing_anchor_day") @db.SmallInt
+  /// ق-511: the day each feature this smaller plan lacks stops, by switch code; null: none does.
+  featuresStopping Json?                 @map("features_stopping")
   createdAt        DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
   merchant         Merchant              @relation(fields: [merchantId], references: [id], onDelete: Restrict)

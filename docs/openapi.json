@@ -12749,7 +12749,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `PLAN_FEATURE_LOCKED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -12762,7 +12762,6 @@
               "IDENTITY_BOUNDARY_DENIED",
               "MERCHANT_DISABLED",
               "NO_ACTIVE_SUBSCRIPTION",
-              "PLAN_FEATURE_LOCKED",
               "STAFF_PERMISSION_DENIED",
               "STORE_BOUNDARY_DENIED"
             ]
@@ -15501,7 +15500,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `PASSWORD_CHANGE_REQUIRED` · `PLAN_FEATURE_LOCKED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `PASSWORD_CHANGE_REQUIRED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -15514,7 +15513,6 @@
               "IDENTITY_BOUNDARY_DENIED",
               "MERCHANT_DISABLED",
               "PASSWORD_CHANGE_REQUIRED",
-              "PLAN_FEATURE_LOCKED",
               "STORE_BOUNDARY_DENIED"
             ]
           },
@@ -17759,7 +17757,7 @@
             ]
           },
           "403": {
-            "description": "`CANNOT_CHANGE_OWN_MEMBERSHIP` · `CSRF_ORIGIN_DENIED` · `DELEGATION_EXCEEDS_OWN` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `PLAN_FEATURE_LOCKED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CANNOT_CHANGE_OWN_MEMBERSHIP` · `CSRF_ORIGIN_DENIED` · `DELEGATION_EXCEEDS_OWN` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -17774,7 +17772,6 @@
               "IDENTITY_BOUNDARY_DENIED",
               "MERCHANT_DISABLED",
               "NO_ACTIVE_SUBSCRIPTION",
-              "PLAN_FEATURE_LOCKED",
               "STAFF_PERMISSION_DENIED",
               "STORE_BOUNDARY_DENIED"
             ]
@@ -33004,7 +33001,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `PASSWORD_CHANGE_REQUIRED` · `PLAN_FEATURE_LOCKED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `PASSWORD_CHANGE_REQUIRED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -33018,7 +33015,6 @@
               "MERCHANT_DISABLED",
               "NO_ACTIVE_SUBSCRIPTION",
               "PASSWORD_CHANGE_REQUIRED",
-              "PLAN_FEATURE_LOCKED",
               "STORE_BOUNDARY_DENIED"
             ]
           },
@@ -34265,7 +34261,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `PLAN_FEATURE_LOCKED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -34278,7 +34274,6 @@
               "IDENTITY_BOUNDARY_DENIED",
               "MERCHANT_DISABLED",
               "NO_ACTIVE_SUBSCRIPTION",
-              "PLAN_FEATURE_LOCKED",
               "STAFF_PERMISSION_DENIED",
               "STORE_BOUNDARY_DENIED"
             ]
@@ -42995,7 +42990,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `PLAN_FEATURE_LOCKED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -43008,7 +43003,6 @@
               "IDENTITY_BOUNDARY_DENIED",
               "MERCHANT_DISABLED",
               "NO_ACTIVE_SUBSCRIPTION",
-              "PLAN_FEATURE_LOCKED",
               "STAFF_PERMISSION_DENIED",
               "STORE_BOUNDARY_DENIED"
             ]
@@ -51056,7 +51050,7 @@
             ]
           },
           "403": {
-            "description": "`CANNOT_CHANGE_OWN_MEMBERSHIP` · `CSRF_ORIGIN_DENIED` · `DELEGATION_EXCEEDS_OWN` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `PLAN_FEATURE_LOCKED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CANNOT_CHANGE_OWN_MEMBERSHIP` · `CSRF_ORIGIN_DENIED` · `DELEGATION_EXCEEDS_OWN` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -51071,7 +51065,6 @@
               "IDENTITY_BOUNDARY_DENIED",
               "MERCHANT_DISABLED",
               "NO_ACTIVE_SUBSCRIPTION",
-              "PLAN_FEATURE_LOCKED",
               "STAFF_PERMISSION_DENIED",
               "STORE_BOUNDARY_DENIED"
             ]
@@ -53307,7 +53300,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `PASSWORD_CHANGE_REQUIRED` · `PLAN_FEATURE_LOCKED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `PASSWORD_CHANGE_REQUIRED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -53321,7 +53314,6 @@
               "MERCHANT_DISABLED",
               "NO_ACTIVE_SUBSCRIPTION",
               "PASSWORD_CHANGE_REQUIRED",
-              "PLAN_FEATURE_LOCKED",
               "STORE_BOUNDARY_DENIED"
             ]
           },
@@ -61886,7 +61878,7 @@
             ]
           },
           "409": {
-            "description": "`PAID_DAYS_LEFT` · `SUBSCRIPTION_CHANGED`",
+            "description": "`PAID_DAYS_LEFT`",
             "content": {
               "application/json": {
                 "schema": {
@@ -61895,8 +61887,7 @@
               }
             },
             "x-codiq-error-codes": [
-              "PAID_DAYS_LEFT",
-              "SUBSCRIPTION_CHANGED"
+              "PAID_DAYS_LEFT"
             ]
           },
           "413": {
@@ -85000,7 +84991,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `PLAN_FEATURE_LOCKED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -85013,7 +85004,6 @@
               "IDENTITY_BOUNDARY_DENIED",
               "MERCHANT_DISABLED",
               "NO_ACTIVE_SUBSCRIPTION",
-              "PLAN_FEATURE_LOCKED",
               "STAFF_PERMISSION_DENIED",
               "STORE_BOUNDARY_DENIED"
             ]
@@ -90418,7 +90408,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `PASSWORD_CHANGE_REQUIRED` · `PLAN_FEATURE_LOCKED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `PASSWORD_CHANGE_REQUIRED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -90432,7 +90422,6 @@
               "MERCHANT_DISABLED",
               "NO_ACTIVE_SUBSCRIPTION",
               "PASSWORD_CHANGE_REQUIRED",
-              "PLAN_FEATURE_LOCKED",
               "STORE_BOUNDARY_DENIED"
             ]
           },
@@ -104962,7 +104951,7 @@
             ]
           },
           "403": {
-            "description": "`CANNOT_CHANGE_OWN_MEMBERSHIP` · `CSRF_ORIGIN_DENIED` · `DELEGATION_EXCEEDS_OWN` · `IDENTITY_BOUNDARY_DENIED` · `MEMBERSHIP_OUTRANKS_YOU` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `PLAN_FEATURE_LOCKED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CANNOT_CHANGE_OWN_MEMBERSHIP` · `CSRF_ORIGIN_DENIED` · `DELEGATION_EXCEEDS_OWN` · `IDENTITY_BOUNDARY_DENIED` · `MEMBERSHIP_OUTRANKS_YOU` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -104978,7 +104967,6 @@
               "MEMBERSHIP_OUTRANKS_YOU",
               "MERCHANT_DISABLED",
               "NO_ACTIVE_SUBSCRIPTION",
-              "PLAN_FEATURE_LOCKED",
               "STAFF_PERMISSION_DENIED",
               "STORE_BOUNDARY_DENIED"
             ]

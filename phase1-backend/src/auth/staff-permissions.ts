@@ -6,6 +6,7 @@
 import { touchSession } from "../services/session.service.js";
 import type { Request } from "express";
 import { prisma } from "../db/prisma.js";
+import { featureStopped } from "../services/entitlement/switches.js";
 import { HttpError } from "./auth.errors.js";
 import { readSessionClaims, verifyTypedSession, type SessionClaims } from "./identity.js";
 import { identityBoundaryMessage } from "./redirects.js";
@@ -103,15 +104,23 @@ export const MEMBERSHIP_PERMISSION_SELECT = {
  * The role's codes — the store's own role when the member holds one (ع-3), else the D14-04
  * matrix — then the member's overrides. One override per code: allow grants, deny removes.
  * `customRole` is required, not optional, so no caller can forget to read it.
+ *
+ * ق-511: once the plan has stopped the store's own roles (`rolesStopped`), one still held gives
+ * what an ordinary employee has too, and nothing it did not give: stopping never opens anything.
  */
-export function resolvePermissionSet(membership: {
-  roleCode: string;
-  permissionOverrides: readonly { permissionCode: string; effect: string }[];
-  customRole: { permissions: readonly string[] } | null;
-}): Set<PermissionCode> {
+export function resolvePermissionSet(
+  membership: {
+    roleCode: string;
+    permissionOverrides: readonly { permissionCode: string; effect: string }[];
+    customRole: { permissions: readonly string[] } | null;
+  },
+  rolesStopped = false
+): Set<PermissionCode> {
   const custom = membership.customRole?.permissions;
+  const ordinary: readonly PermissionCode[] = ROLE_PERMISSION_MATRIX.store_staff;
+  const mayHold = rolesStopped ? ordinary : CUSTOM_ROLE_CODES;
   const base = custom
-    ? CUSTOM_ROLE_CODES.filter((code) => custom.includes(code))
+    ? mayHold.filter((code) => custom.includes(code))
     : (ROLE_PERMISSION_MATRIX[membership.roleCode as StaffRoleCode] ?? []);
   const granted = new Set<PermissionCode>(base);
   for (const override of membership.permissionOverrides) {
@@ -229,7 +238,11 @@ export async function requireStoreStaff(
       roleCode: membership.roleCode,
       permissionVersion: membership.permissionVersion,
     },
-    permissions: resolvePermissionSet(membership),
+    permissions: resolvePermissionSet(
+      membership,
+      membership.customRole !== null &&
+        (await featureStopped({ id: store.merchantId }, "custom_roles"))
+    ),
   });
 }
 

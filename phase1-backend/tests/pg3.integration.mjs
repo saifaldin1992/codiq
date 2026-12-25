@@ -254,6 +254,9 @@ try {
       "subscription.renewal_terms": "operational",
       "subscription.orders_near": "operational",
       "subscription.orders_reached": "operational",
+      "subscription.features_stopping": "operational",
+      "account.registration_accepted": "operational",
+      "account.registration_refused": "operational",
       "identity.waiting": "operational",
     },
     "every event type in use carries an explicit kind"

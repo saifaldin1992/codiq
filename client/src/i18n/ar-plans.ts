@@ -65,4 +65,7 @@ export const arPlans = {
   "plans.limit.back": "يعود وحده أول الشهر القادم، أو حال تفعيل باقة أكبر.",
   "plans.limit.backAlone": "يعود وحده أول الشهر القادم.",
   "plans.limit.raise": "ارفع باقتك",
+  "plans.stopping": "ليست في باقتك الجديدة، وتبقى تعمل حتى {day}: {features}.",
+  "plans.stoppingKept": "إعداداتها محفوظة، وتعود كما كانت مع باقة تشملها.",
+  "plans.stoppingCompare": "قارن الباقات",
 } as const;

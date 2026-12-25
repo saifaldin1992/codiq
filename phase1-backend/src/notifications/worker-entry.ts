@@ -62,6 +62,7 @@ import { dealStartJob } from "../modules/push-notifications/deal-start.js";
 import { broadcastSweepJob } from "../modules/push-notifications/broadcast.js";
 import { webhookSweepJob } from "../modules/store-webhooks/dispatch.js";
 import { domainSweepJob } from "../modules/store-domains/service.js";
+import { settleStoreDomains } from "../services/store-domain-pause.js";
 import { ERASURE_REPLAY_INTERVAL_MS, erasureJob } from "../modules/customer-erasure/job.js";
 import { lenderSweep } from "../modules/market-payments/payments/lender-sync.js";
 import { partnerLinksSweep } from "../modules/market-partner/partner/complete.js";
@@ -216,6 +217,8 @@ const JOBS: ScheduledJob[] = [
   { name: "webhook-delivery", everyMs: 0, run: () => webhookSweepJob() },
   // ق-334: connected domains still waiting for their records or their certificate.
   { name: "domain-check", everyMs: 0, run: () => domainSweepJob() },
+  // ق-511: a domain whose plan no longer opens it, and one whose plan opens it again.
+  { name: "domain-plan", everyMs: 0, run: () => settleStoreDomains() },
   // ق-411: payments whose order ended unheard, and approved plans left without an order — before
   // the lender sweep, which carries what they owe.
   { name: "payments-catch-up", everyMs: 0, run: () => paymentsCatchUp() },

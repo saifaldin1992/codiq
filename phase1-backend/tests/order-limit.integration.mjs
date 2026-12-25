@@ -202,7 +202,9 @@ try {
 
   const provider = new FakeNotificationProvider();
   await processOutboxBatch(provider, { batchSize: 50 });
-  const went = provider.sent.find((sent) => sent.to === row.recipient);
+  const went = provider.sent.find(
+    (sent) => sent.to === row.recipient && sent.subject === mail.subject
+  );
   assert.equal(went.html, mail.html, "the layout goes with the plain words");
   console.log(JSON.stringify({ suite: "order-limit", status: "passed" }));
 } finally {

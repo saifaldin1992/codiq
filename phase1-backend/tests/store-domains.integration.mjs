@@ -20,7 +20,7 @@
  *
  * Run: pnpm domains:test
  */
-import { planChange } from "./helpers/plan-change.js";
+import { noDaysLeft, planChange } from "./helpers/plan-change.js";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { platformOwnerToken } from "./helpers/platform-owner.mjs";
@@ -347,6 +347,7 @@ try {
     body: await planChange(prisma, merchantId, { planCode: code, paymentReceived: true }),
   });
   assert.equal(moved.status, 200, JSON.stringify(moved.payload));
+  await noDaysLeft(prisma, merchantId);
   const locked = await connect(a, `shop2.${testId}.example`);
   assert.equal(locked.status, 403, JSON.stringify(locked.payload));
   assert.equal(locked.payload.error.code, "PLAN_FEATURE_LOCKED");

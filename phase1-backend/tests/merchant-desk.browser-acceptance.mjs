@@ -16,6 +16,7 @@
  */
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { Prisma } from "@prisma/client";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
@@ -263,6 +264,25 @@ async function checkClearedDay(page, desk) {
   }
 }
 
+/** ق-511: while a smaller plan leaves him some days, the line names what stops, and when. */
+async function checkStopping(page, desk, storeId) {
+  const day = new Date(Date.now() + 7 * DAY);
+  const his = { merchant: { stores: { some: { id: storeId } } }, status: "active" };
+  const say = (featuresStopping) =>
+    prisma.merchantSubscription.updateMany({ where: his, data: { featuresStopping } });
+  await say({ bundles: day, custom_domain: day });
+  await page.goto(desk);
+  const line = page.getByTestId("features-stopping");
+  const words = await line.innerText();
+  const said = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeZone: "Asia/Baghdad" });
+  assert.match(words, /دومين خاصّ والحزم/);
+  assert.ok(words.includes(said.format(day)), words);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/stopping.png` });
+  await line.getByRole("button").click();
+  await page.waitForURL(/settings\/subscription/);
+  await say(Prisma.DbNull);
+}
+
 async function checkManualOrder(page, desk) {
   await page.goto(`${desk}/orders/manual`);
   const governorate = page.getByTestId("manual-order-governorate");
@@ -376,6 +396,7 @@ try {
   const desk = `${base}/merchant/stores/${slug}/dashboard`;
   await step("cleared day", () => checkClearedDay(page, desk));
   await step("manual order", () => checkManualOrder(page, desk));
+  await step("features stopping", () => checkStopping(page, desk, storeId));
   await step("report", () => checkReport(page, desk));
   await step("coupon", () => checkCoupon(page, desk));
   await step("bundle", () => checkBundle(page, desk));

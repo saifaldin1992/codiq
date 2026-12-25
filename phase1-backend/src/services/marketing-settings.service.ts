@@ -18,6 +18,7 @@
  */
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
+import { storeFeatureStopped } from "./entitlement/switches.js";
 
 const META_PIXEL_ID_PATTERN = /^[0-9]{5,20}$/;
 const TIKTOK_PIXEL_ID_PATTERN = /^[A-Z0-9]{10,30}$/;
@@ -147,7 +148,7 @@ export async function publicPixelsConfig(
   storeId: string
 ): Promise<PublicPixels | null> {
   const settings = await prisma.storeMarketingSettings.findUnique({ where: { storeId } });
-  if (!settings?.isEnabled) return null;
+  if (!settings?.isEnabled || (await storeFeatureStopped(storeId, "integrations"))) return null;
   const pixels: PublicPixels = {};
   if (settings.metaPixelId && META_PIXEL_ID_PATTERN.test(settings.metaPixelId))
     pixels.metaPixelId = settings.metaPixelId;

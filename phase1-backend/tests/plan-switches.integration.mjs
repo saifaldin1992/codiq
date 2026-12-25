@@ -12,7 +12,7 @@
  *
  * Run: pnpm plan-switches:test
  */
-import { planChange } from "./helpers/plan-change.js";
+import { noDaysLeft, planChange } from "./helpers/plan-change.js";
 import assert from "node:assert/strict";
 import { platformOwnerToken } from "./helpers/platform-owner.mjs";
 
@@ -125,6 +125,7 @@ try {
 
   // ---------- 2. a plan that locks them ----------
   await assign(closed);
+  await noDaysLeft(prisma, merchantId);
   assert.deepEqual(await switchesNow(), Object.fromEntries(SWITCHES.map((code) => [code, false])));
   for (const answer of await writes()) {
     assert.equal(answer.status, 403, JSON.stringify(answer.payload));
@@ -141,6 +142,7 @@ try {
 
   // ---------- 4. terms silent about the switches leave them open ----------
   await assign(silent);
+  await noDaysLeft(prisma, merchantId);
   //    — except an opt-in switch (ق-365), which only a «1» opens: it shows other stores' outcomes.
   const silentView = await switchesNow();
   assert.deepEqual(

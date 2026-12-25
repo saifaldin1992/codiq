@@ -11,6 +11,7 @@
 import { createHash } from "node:crypto";
 import type { Request } from "express";
 import { dbForStore } from "../db/tenant-router.js";
+import { assertFeatureRuns } from "../services/entitlement/switches.js";
 import { consumeStorefrontRateLimit } from "../services/storefront/rate-limit.js";
 import { HttpError } from "./auth.errors.js";
 import { holdsPermissions } from "./permission-check.js";
@@ -54,6 +55,7 @@ export async function resolveApiKeyActor(
   if (key.revokedAt) throw refused(401, "API_KEY_REVOKED", "أُلغي هذا المفتاح.");
   if (!store.merchant.isActive)
     throw refused(403, "MERCHANT_DISABLED", "حساب التاجر موقوف — تواصل مع إدارة المنصة.");
+  await assertFeatureRuns(store.merchantId, "api_keys");
   const allowed = new Set<PermissionCode>(KEY_PERMISSIONS);
   if (!permissions.length || !holdsPermissions(allowed, permissions, mode)) {
     throw refused(403, "API_KEY_NOT_ALLOWED", "مفتاح الربط لا يفتح هذا الطلب.");

@@ -75,7 +75,7 @@ function noticeFor(
 }
 
 /** His plan; null for an account that is on none, which has no month to fill. */
-const planOf = (merchantId: string, now: Date) =>
+export const planOf = (merchantId: string, now: Date) =>
   activePlanForMerchant(prisma, merchantId, now).catch((error: unknown) => {
     if (error instanceof HttpError) return null;
     throw error;

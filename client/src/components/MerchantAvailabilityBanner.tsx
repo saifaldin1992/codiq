@@ -11,6 +11,7 @@ import { Suspense, useEffect, useState } from "react";
 import { CircleAlert, Clock3, Wrench } from "lucide-react";
 import { FromTo } from "@/components/FromTo";
 import type { OrderLimit } from "@/components/plans/OrderLimitNotice";
+import type { FeaturesStopping } from "@/components/plans/FeaturesStoppingNotice";
 import { lazyScreen } from "@/lib/lazy-page";
 import { dayFormat } from "@/lib/locale";
 import { optional } from "@/lib/net";
@@ -46,11 +47,17 @@ type Notices = {
   billing?: BillingNotice;
   /** ق-504: null while his orders are far from the month's limit. */
   orderLimit?: OrderLimit | null;
+  /** ق-511: null unless a smaller plan leaves some features a day to stop on. */
+  featuresStopping?: FeaturesStopping[] | null;
 };
 
 const OrderLimitNotice = lazyScreen(
   () => import("@/components/plans/OrderLimitNotice"),
   "OrderLimitNotice"
+);
+const FeaturesStoppingNotice = lazyScreen(
+  () => import("@/components/plans/FeaturesStoppingNotice"),
+  "FeaturesStoppingNotice"
 );
 
 /** Late or held: he is told plainly, and told that paying brings the store back as it was. */
@@ -115,8 +122,9 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
   }, [storeSlug]);
 
   if (!notices) return null;
-  const { maintenance, incidents, billing, orderLimit } = notices;
-  if (!maintenance.length && !incidents.length && !billing && !orderLimit) return null;
+  const { maintenance, incidents, billing, orderLimit, featuresStopping } = notices;
+  const plan = billing || orderLimit || featuresStopping;
+  if (!maintenance.length && !incidents.length && !plan) return null;
 
   return (
     <div className="mx-5 mt-5 space-y-2 sm:mx-8 lg:mx-10" data-testid="availability-banner">
@@ -124,6 +132,11 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
       {orderLimit && storeSlug ? (
         <Suspense fallback={null}>
           <OrderLimitNotice limit={orderLimit} storeSlug={storeSlug} />
+        </Suspense>
+      ) : null}
+      {featuresStopping && storeSlug ? (
+        <Suspense fallback={null}>
+          <FeaturesStoppingNotice rows={featuresStopping} storeSlug={storeSlug} />
         </Suspense>
       ) : null}
       {incidents.map((incident) => (

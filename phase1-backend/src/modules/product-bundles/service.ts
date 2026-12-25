@@ -7,6 +7,7 @@
  * price must be below its products' at the time it is written — a «bundle» that saves nothing
  * is refused by name rather than shown as an offer it is not.
  */
+import { storeFeatureStopped } from "../../services/entitlement/switches.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { livePrices } from "../../services/live-price.js";
@@ -173,6 +174,7 @@ export async function storefrontBundle(storeId: string, bundleId: string) {
   const db = await dbForStore(storeId);
   const row = await readBundle(db, storeId, bundleId);
   if (!row || !row.isActive) return notFound();
+  if (await storeFeatureStopped(storeId, "bundles")) return notFound();
   const bundle = await priced(db, row);
   if (bundle.items.some((item) => !item.onSale) || bundle.savingIqd <= 0) return notFound();
   const reserved = await db.inventoryReservation.groupBy({

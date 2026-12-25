@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 
 /**
  * ق-410: who changes a merchant's plan answers for the subscription the outcome was read for. A
@@ -15,3 +15,13 @@ export async function planChange<Body extends object>(
   });
   return { ...body, expectedSubscriptionId: current?.id ?? null };
 }
+
+/**
+ * ق-511: a smaller plan leaves what it lacks open for seven days. A suite about the plan itself
+ * goes on as a merchant who never had more.
+ */
+export const noDaysLeft = (prisma: PrismaClient, merchantId: string) =>
+  prisma.merchantSubscription.updateMany({
+    where: { merchantId, status: "active" },
+    data: { featuresStopping: Prisma.DbNull },
+  });

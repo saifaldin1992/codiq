@@ -4,6 +4,7 @@
  * Every mutation runs against a server-resolved storeId; membership disable and role
  * changes revoke the affected staff sessions immediately (D14-07).
  */
+import { storeFeatureStopped } from "./entitlement/switches.js";
 import { prisma } from "../db/prisma.js";
 import { dbForStore } from "../db/tenant-router.js";
 import { mailStaffInvitation } from "./staff-invitation-mail.js";
@@ -36,17 +37,20 @@ const membershipSelect = {
   customRole: { select: { id: true, name: true, permissions: true } },
 } as const;
 
-function membershipPayload(membership: {
-  id: string;
-  roleCode: string;
-  isActive: boolean;
-  permissionVersion: number;
-  invitedAt?: Date | null;
-  createdAt: Date;
-  staff: { id: string; email: string; displayName: string; isActive: boolean };
-  permissionOverrides: { permissionCode: string; effect: string }[];
-  customRole: { id: string; name: string; permissions: string[] } | null;
-}) {
+function membershipPayload(
+  membership: {
+    id: string;
+    roleCode: string;
+    isActive: boolean;
+    permissionVersion: number;
+    invitedAt?: Date | null;
+    createdAt: Date;
+    staff: { id: string; email: string; displayName: string; isActive: boolean };
+    permissionOverrides: { permissionCode: string; effect: string }[];
+    customRole: { id: string; name: string; permissions: string[] } | null;
+  },
+  rolesStopped: boolean
+) {
   return {
     id: membership.id,
     roleCode: membership.roleCode,
@@ -62,9 +66,16 @@ function membershipPayload(membership: {
       id: membership.customRole.id,
       name: membership.customRole.name,
     },
-    permissions: Array.from(resolvePermissionSet(membership)).sort(),
+    permissions: Array.from(resolvePermissionSet(membership, rolesStopped)).sort(),
   };
 }
+
+/** One member, with what his role opens on the plan of today (ق-511). */
+const memberNow = async (storeId: string, membership: Parameters<typeof membershipPayload>[0]) =>
+  membershipPayload(
+    membership,
+    membership.customRole !== null && (await storeFeatureStopped(storeId, "custom_roles"))
+  );
 
 /** One live member of the store's team as the team screen shows him (ع-3 answers with it). */
 export async function storeMembership(storeId: string, membershipId: string) {
@@ -75,7 +86,7 @@ export async function storeMembership(storeId: string, membershipId: string) {
   });
   if (!membership)
     throw new HttpError(404, "RESOURCE_NOT_FOUND", "العضوية غير موجودة في فريق هذا المتجر.");
-  return membershipPayload(membership);
+  return memberNow(storeId, membership);
 }
 
 /**
@@ -103,11 +114,12 @@ export async function listStoreTeam(storeId: string, now = new Date()) {
     },
     _max: { lastSeenAt: true },
   });
+  const rolesStopped = await storeFeatureStopped(storeId, "custom_roles");
   const lastSeen = new Map(seen.map((row) => [row.membershipId, row._max.lastSeenAt]));
   return memberships.map((membership) => {
     const lastSeenAt = lastSeen.get(membership.id) ?? null;
     const online = !!lastSeenAt && now.valueOf() - lastSeenAt.valueOf() <= ONLINE_WINDOW_MS;
-    return { ...membershipPayload(membership), online, lastSeenAt };
+    return { ...membershipPayload(membership, rolesStopped), online, lastSeenAt };
   });
 }
 
@@ -229,7 +241,7 @@ export async function createStoreStaff(
       await mailStaffInvitation(tx, { storeId, membershipId: created.id, email, roleCode });
       return created;
     });
-    return { created: "invitation" as const, membership: membershipPayload(membership) };
+    return { created: "invitation" as const, membership: await memberNow(storeId, membership) };
   }
 
   if (typeof input.displayName !== "string" || input.displayName.trim().length < 2) {
@@ -256,7 +268,7 @@ export async function createStoreStaff(
       select: membershipSelect,
     });
   });
-  return { created: "staff" as const, membership: membershipPayload(membership) };
+  return { created: "staff" as const, membership: await memberNow(storeId, membership) };
 }
 
 async function requireMembershipInStore(storeId: string, membershipId: string) {
@@ -332,7 +344,7 @@ export async function updateStoreMembership(
     }
     return updated;
   });
-  return membershipPayload(membership);
+  return memberNow(storeId, membership);
 }
 
 export async function setMembershipOverrides(
@@ -373,5 +385,5 @@ export async function setMembershipOverrides(
       select: membershipSelect,
     });
   });
-  return membershipPayload(membership);
+  return memberNow(storeId, membership);
 }

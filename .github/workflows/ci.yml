@@ -1094,6 +1094,9 @@ jobs:
       - name: "Integration — ق-504: the month's orders nearly used, then used: a line and a mail each"
         run: pnpm order-limit:test
 
+      - name: "Integration — ق-511: a smaller plan's missing features run seven days, then stop"
+        run: pnpm features-stopping:test
+
       - name: "Integration — ق-409: the merchant's balance and every payment between him and Codiq"
         run: pnpm merchant-account:test
 
