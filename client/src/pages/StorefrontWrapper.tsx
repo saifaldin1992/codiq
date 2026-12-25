@@ -95,7 +95,7 @@ export default function StorefrontWrapper() {
   // needs no customer session of any kind.
   else if (/\/track$/.test(location)) page = <StorefrontTrackOrderPage />;
   else if (/\/help$/.test(location)) page = <StorefrontHelpPage />;
-  else if (/\/store\/[^/]+\/privacy$/.test(location)) page = <StorefrontPrivacyPage />;
+  else if (/\/privacy$/.test(location)) page = <StorefrontPrivacyPage />;
   return (
     <StorefrontProvider slug={storeSlug}>
       <Shop>
