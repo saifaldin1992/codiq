@@ -85,12 +85,13 @@ function ConfirmButtons({
   text: string;
   onCancel: () => void;
 }) {
+  const waits = request?.destructive || request?.final;
   return (
     <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-start">
       <Button
         type="submit"
         data-testid="confirm-accept"
-        autoFocus={!request?.field && !request?.destructive}
+        autoFocus={!request?.field && !waits}
         disabled={Boolean(request?.field) && !text.trim()}
         className={
           request?.destructive
@@ -104,7 +105,7 @@ function ConfirmButtons({
         type="button"
         variant="outline"
         data-testid="confirm-cancel"
-        autoFocus={request?.destructive && !request.field}
+        autoFocus={waits && !request?.field}
         onClick={onCancel}
       >
         {request?.cancelLabel ?? t("common.cancel")}

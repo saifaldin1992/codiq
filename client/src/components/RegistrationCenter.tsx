@@ -11,7 +11,7 @@ import { UserCheck } from "lucide-react";
 import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { askConfirm, askFirst } from "@/components/ui/confirm-dialog";
+import { askConfirm, askFirstWhy } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { NotRead } from "@/components/ui/not-read";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -56,8 +56,12 @@ function PolicyCard() {
 
   return (
     <Card look="xl">
-      <SectionLabel icon={UserCheck} className="mb-2">سياسة التسجيل الذاتي للتجار</SectionLabel>
-      <Notice tone="danger" className="mb-3">{failure}</Notice>
+      <SectionLabel icon={UserCheck} className="mb-2">
+        سياسة التسجيل الذاتي للتجار
+      </SectionLabel>
+      <Notice tone="danger" className="mb-3">
+        {failure}
+      </Notice>
       {read.unread ? <NotRead why={read.unread} onRetry={() => void read.reload()} /> : null}
       {mode === null && !read.unread ? <LoadingLine /> : null}
       {mode ? (
@@ -132,10 +136,12 @@ function Requests() {
       setFailure(null);
       setNotice(null);
       const { businessName: name } = request;
-      if (action === "reject" && !(await askFirst("registrationReject", name))) return;
+      const reason =
+        action === "reject" ? await askFirstWhy("registrationReject", name) : undefined;
+      if (reason === null) return;
       await api(`/api/platform/merchants/${request.id}/approval`, {
         method: "POST",
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action, reason }),
       });
       setNotice(t(SAID[action], { name }));
       await list.reload();
@@ -158,8 +164,12 @@ function Requests() {
         </div>
         <RefreshButton onClick={() => void list.reload()} />
       </div>
-      <Notice tone="danger" className="mb-3">{failure ?? list.failure}</Notice>
-      <Notice tone="success" className="mb-3" testId="registration-notice">{notice}</Notice>
+      <Notice tone="danger" className="mb-3">
+        {failure ?? list.failure}
+      </Notice>
+      <Notice tone="success" className="mb-3" testId="registration-notice">
+        {notice}
+      </Notice>
       {list.rows?.length === 0 ? (
         <p className="text-sm text-codiq-text-muted">
           {shown === "pending" ? "لا توجد طلبات معلقة حالياً." : t("registrations.noneRejected")}

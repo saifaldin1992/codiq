@@ -19,6 +19,7 @@ export const arManualOrder = {
   "manualOrder.delivery": "توصيل",
   "manualOrder.pickup": "استلام من المتجر",
   "manualOrder.governorate": "المحافظة",
+  "manualOrder.governorate.choose": "اختر المحافظة",
   "manualOrder.city": "المدينة أو المنطقة",
   "manualOrder.line1": "العنوان",
   "manualOrder.fee": "أجرة التوصيل (د.ع)",

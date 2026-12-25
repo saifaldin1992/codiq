@@ -2,6 +2,7 @@
  * Platform maintenance and incidents — incidents. Split verbatim from PlatformMaintenancePanel.tsx
  * (review batch 7, ت-٣); PlatformMaintenancePanel.tsx re-exports what it always exported.
  */
+import { SaidSoFar } from "./incident-updates";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { t } from "@/i18n";
 import { askReach } from "@/lib/ask-reach";
@@ -15,11 +16,12 @@ import {
   useServices,
 } from "@/components/platform-services/subject-picker";
 import { SelectField, TextField } from "@/components/ui/field";
+import { Notice } from "@/components/ui/notice";
 import { NotRead } from "@/components/ui/not-read";
 import { usePaged } from "@/messaging/usePaged";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { LoadingLine } from "@/components/ui/loading-line";
-import { LOCALE } from "@/lib/locale";
 
 export function IncidentsTab({ notify }: { notify: (message: string, failed?: boolean) => void }) {
   const services = useServices();
@@ -36,14 +38,22 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
     Record<string, { status: IncidentView["status"]; message: string }>
   >({});
 
+  /** He pressed once: from then on what is missing is said beside its place. */
+  const [asked, setAsked] = useState(false);
   const list = usePaged<IncidentView>(`/api/platform/incidents?open=${open}`, "incidents");
   const { rows: incidents, reload: load } = list;
 
+  const nothingNamed = form.blocks && !form.affects.length;
   async function submit() {
+    setAsked(true);
+    if (nothingNamed) return;
     setSaving(true);
     try {
       // ق-496: every merchant reads it in his dashboard.
-      const question = t("reach.incident", { name: form.title });
+      const question = t(form.blocks ? "reach.incidentStops" : "reach.incident", {
+        name: form.title,
+        what: subjectNames(services, form.affects),
+      });
       if (!(await askReach(question, t("reach.incidentYes")))) return;
       await api("/api/platform/incidents", {
         method: "POST",
@@ -61,6 +71,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
           : "فُتح الحادث — التجّار يقرؤونه في لوحاتهم."
       );
       setForm({ title: "", severity: "minor", publicMessage: "", affects: [], blocks: false });
+      setAsked(false);
       await load();
     } catch (error) {
       notify(error instanceof Error ? error.message : "تعذر فتح الحادث.", true);
@@ -92,10 +103,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
         <p className="flex items-center gap-2 text-sm font-bold text-codiq-text">
           <CircleAlert className="h-4 w-4 text-codiq-danger" /> حادث جديد
         </p>
-        <p className="mt-1 text-xs leading-5 text-codiq-text-muted">
-          الرسالة العامّة يقرؤها التجّار في لوحاتهم فوراً؛ إن اخترت «يحجب» تتوقّف الميزات المتأثّرة
-          فعلاً حتى تحلّه.
-        </p>
+        <p className="mt-1 text-xs leading-5 text-codiq-text-muted">{t("reach.incidentHelp")}</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <label className="block sm:col-span-2">
             <span className={label}>العنوان (للمنصّة)</span>
@@ -130,14 +138,22 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
           <div className="sm:col-span-2">
             <SubjectList
               services={services}
-              label={t("subjects.incidentOn")}
+              label={t(form.blocks ? "subjects.incidentStops" : "subjects.incidentOn")}
               labelClass={label}
               chosen={form.affects}
               onChange={(affects) => setForm({ ...form, affects })}
               testId="incident-affects"
             />
+            <Notice tone="danger" size="sm" className="mt-2" testId="incident-affects-missing">
+              {asked && nothingNamed ? t("subjects.incidentMissing") : null}
+            </Notice>
           </div>
-          <label className="flex items-center gap-2 self-end pb-2 text-sm font-bold text-codiq-text">
+          <label
+            className={cn(
+              "flex items-center gap-2 self-end pb-2",
+              "text-sm font-bold text-codiq-text"
+            )}
+          >
             <input
               type="checkbox"
               checked={form.blocks}
@@ -179,7 +195,9 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
         </div>
         {list.failure ? <NotRead why={list.failure} onRetry={() => void load()} /> : null}
         {!incidents ? (
-          list.failure ? null : <LoadingLine />
+          list.failure ? null : (
+            <LoadingLine />
+          )
         ) : incidents.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">لا حادثَ مفتوحاً — كلّ شيء يعمل.</p>
         ) : (
@@ -202,31 +220,17 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
                         {incident.statusLabel}
                       </Badge>
                       {incident.blocks ? (
-                        <Badge tone="danger" size="sm" className="mr-1">يحجب</Badge>
+                        <Badge tone="danger" size="sm" className="mr-1">
+                          يحجب
+                        </Badge>
                       ) : null}
                     </p>
                     <p className="text-xs text-codiq-text-muted">
                       {subjectNames(services, incident.affects) || "المنصّة كلّها"}
                     </p>
                   </div>
-                  <p className="mt-1 text-codiq-text-secondary">
-                    {incident.publicMessage}
-                  </p>
-                  <ul className="mt-2 space-y-1 border-r-2 border-codiq-border pr-3 text-xs text-codiq-text-muted">
-                    {incident.updates.map((update) => (
-                      <li key={update.id}>
-                        <span className="font-bold text-codiq-text-secondary">
-                          {update.statusLabel}
-                        </span>{" "}
-                        — {update.message}{" "}
-                        <span dir="ltr">
-                          {new Date(update.createdAt).toLocaleString(LOCALE, {
-                            timeZone: "Asia/Baghdad",
-                          })}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <p className="mt-1 text-codiq-text-secondary">{incident.publicMessage}</p>
+                  <SaidSoFar updates={incident.updates} />
                   {incident.status !== "resolved" ? (
                     <div className="mt-3 grid gap-2 sm:grid-cols-[160px_minmax(0,1fr)_auto]">
                       <SelectField
@@ -278,11 +282,7 @@ export function IncidentsTab({ notify }: { notify: (message: string, failed?: bo
             })}
           </ul>
         )}
-        <LoadMoreButton
-          cursor={list.nextCursor}
-          busy={list.busy}
-          onLoad={() => void list.more()}
-        />
+        <LoadMoreButton cursor={list.nextCursor} busy={list.busy} onLoad={() => void list.more()} />
       </div>
     </div>
   );

@@ -9,6 +9,9 @@
  *   4. ق-481: a small picture beside each line that has one, «الخصم» only when there is one, and
  *      «رسالة إلى الزبون» only when the buyer has an account to read it with; «السوق» is the
  *      heading of a market order alone.
+ *   5. ق-510: the WhatsApp message follows the order: its next state and its courier's name are in
+ *      it with no reload, and a message picked by hand stays while the state is the same.
+ *   6. ق-510: «مكتملة» asks first, with the order's number and the money counted as received.
  *
  * Run: pnpm order-page:browser
  */
@@ -109,6 +112,10 @@ try {
     viaMarket: true,
     status: "preparation",
   });
+  const leaving = await another("1028", {
+    status: "preparation",
+    recipientPhone: order.recipientPhone,
+  });
   const now = () => prisma.storeOrder.findUniqueOrThrow({ where: { id: order.id } });
 
   const opened = await phoneBrowser();
@@ -188,6 +195,47 @@ try {
   await open(market.id);
   await heading.waitFor();
   assert.deepEqual(await shown(), [0, 1, 1]);
+
+  // ── 5. the message follows the order ─────────────────────────────────────
+  await open(leaving.id);
+  const occasion = page.getByTestId("order-whatsapp-template");
+  const panel = page.getByTestId("order-whatsapp-panel");
+  assert.equal(await occasion.inputValue(), "orderCreated");
+  const courier = page.getByTestId("delivery-fields").getByRole("combobox").first();
+  await courier.fill("سيف كريم");
+  await page.getByTestId("order-move-out_for_delivery").click();
+  await panel.getByText("سيف كريم").waitFor({ timeout: 5_000 });
+  assert.equal(await occasion.inputValue(), "courierDispatched");
+  await occasion.selectOption("orderCreated");
+  await courier.fill("مروان علي");
+  const again = page.waitForResponse(
+    (response) => response.url().endsWith("/whatsapp") && response.ok()
+  );
+  await page.getByTestId("delivery-save").click();
+  await again;
+  assert.equal(await occasion.inputValue(), "orderCreated", "his own choice stays");
+  await occasion.selectOption("courierDispatched");
+  await panel.getByText("مروان علي").waitFor();
+
+  // ── 6. completing asks first ─────────────────────────────────────────────
+  const states = async (id) =>
+    (await prisma.storeOrder.findUniqueOrThrow({ where: { id } })).status;
+  const asks = page.getByTestId("confirm-dialog");
+  await page.getByTestId("order-move-completed").click();
+  await asks.waitFor({ timeout: 5_000 });
+  const waits = page.getByTestId("confirm-cancel");
+  assert.ok(await waits.evaluate((no) => no === document.activeElement), "it waits on «إلغاء»");
+  const asked = await asks.innerText();
+  assert.ok(asked.includes("1028") && asked.includes("١٥٬٠٠٠"), asked);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/complete.png` });
+  await page.getByTestId("confirm-cancel").click();
+  await asks.waitFor({ state: "detached" });
+  assert.equal(await states(leaving.id), "out_for_delivery", "«لا» leaves it");
+  await page.getByTestId("order-move-completed").click();
+  await page.getByTestId("confirm-accept").click();
+  await page.getByTestId("order-move-completed").waitFor({ state: "detached" });
+  assert.equal(await states(leaving.id), "completed");
+  assert.equal(await occasion.inputValue(), "orderCompleted");
   await open(order.id);
 
   // ── 3. cancelling asks first ─────────────────────────────────────────────

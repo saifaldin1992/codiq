@@ -41,9 +41,8 @@ process.env.CODIQ_POSTGRES_URL = testDatabaseUrl;
 
 const { createApp } = await import("../src/http/app.ts");
 const { prisma } = await import("../src/db/prisma.ts");
-const { tickMaintenanceWindows, windowPhase, formatBaghdad } = await import(
-  "../src/services/maintenance.service.ts"
-);
+const { tickMaintenanceWindows, windowPhase, formatBaghdad } =
+  await import("../src/services/maintenance.service.ts");
 // A platform window mails EVERY active merchant — on a shared database that is every merchant every
 // suite ever registered, and those rows would drain ahead of the next suite's batch. Taken out at both ends.
 const sweepMaintenanceMail = () =>
@@ -767,12 +766,18 @@ try {
   assert.equal(blockedA.status, 423);
   assert.equal(blockedA.payload.error.state, "TEMPORARILY_UNAVAILABLE");
   assert.equal(blockedA.payload.error.source, "incident");
-  assert.equal(
-    blockedA.payload.error.message,
-    "تسليم الطرود للناقل متوقّف مؤقّتاً — نعمل على الحلّ"
-  );
+  assert.equal(blockedA.payload.error.message, "تسليم الطرود للناقل متوقّف مؤقّتاً — نعمل على الحلّ");
   assert.equal((await couriersB()).status, 423, "an incident is platform-wide");
   assert.equal((await manifestA()).status, 200, "what the incident does not name stays open");
+  for (const affects of [undefined, []]) {
+    const everything = await request("/platform/incidents", {
+      method: "POST",
+      token: ownerToken,
+      body: { title: "حادث بلا ميزة", publicMessage: "توقف مؤقت", affects, blocks: true },
+    });
+    assert.equal(everything.status, 422, "an incident that stops says what it stops");
+    assert.equal(everything.payload.error.code, "INCIDENT_SUBJECT_REQUIRED");
+  }
   const notice = await request("/platform/incidents", {
     method: "POST",
     token: ownerToken,

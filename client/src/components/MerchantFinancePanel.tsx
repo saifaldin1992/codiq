@@ -9,8 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { MerchantWalletCard } from "@/components/MerchantWalletCard";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
-import { useMonthToDate } from "@/lib/baghdad-time";
-import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
+import { dayRange, useMonthToDate } from "@/lib/baghdad-time";
 import type { Entry, Totals } from "@/lib/merchant-finance-types";
 import { PaymentsList } from "@/components/account/PaymentsList";
 import { SettlementRow } from "@/components/account/SettlementRow";
@@ -48,8 +47,8 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
   const { from, to } = period;
   /** `load` says which load this is: a page or answer of an older one is never merged into it. */
   const [report, setReport] = useState<(Report & { range: string; load: number }) | null>(null);
-  // A cleared date field is "" — no period to ask for, and dayStartIso("") throws.
-  const range = from && to ? `from=${dayStartIso(from)}&to=${dayEndIso(to)}` : null;
+  const days = dayRange(from, to);
+  const range = days && new URLSearchParams(days).toString();
   const latest = useRef(0);
   const [loadingEntries, setLoadingEntries] = useState(false);
   const [settlements, setSettlements] = useState<SettledPeriod[] | null>(null);
@@ -62,7 +61,7 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
 
   const load = useCallback(async () => {
     const id = ++latest.current;
-    if (!range) return setFailure("اختر تاريخ البداية والنهاية.");
+    if (!range) return setFailure(accountText("pickDays"));
     try {
       const [reportBody, settlementsBody] = await Promise.all([
         dashboardApi<Report>(`/api/merchant/finance/report?${range}`, {}, "تعذر تحميل التقرير."),
@@ -131,16 +130,10 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
       <FinancePeriod
         period={period}
         onRefresh={() => void load()}
-        title={
-          <SectionLabel icon={Banknote}>
-            {accountText("ledger")}
-          </SectionLabel>
-        }
+        title={<SectionLabel icon={Banknote}>{accountText("ledger")}</SectionLabel>}
       />
       <Notice tone="danger">{failure}</Notice>
-      {report === null && !failure ? (
-        <LoadingLine />
-      ) : null}
+      {report === null && !failure ? <LoadingLine /> : null}
       {report ? (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="finance-totals">
@@ -165,10 +158,7 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
           <Card>
             <p className="mb-3 text-sm font-bold text-codiq-text">{accountText("movements")}</p>
             {report.entries.length === 0 ? (
-              <p
-                data-testid="merchant-finance-empty"
-                className="text-sm text-codiq-text-muted"
-              >
+              <p data-testid="merchant-finance-empty" className="text-sm text-codiq-text-muted">
                 {accountText("noMovements")}
               </p>
             ) : null}
@@ -189,11 +179,12 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
                     </span>
                     <span className="text-codiq-text-muted">{entry.store.name}</span>
                     <span className="text-codiq-text-secondary">
-                      مبيعات {money.format(entry.subtotalIqd)} · عمولة{" "}
-                      {iqd(entry.commissionIqd)} (
+                      مبيعات {money.format(entry.subtotalIqd)} · عمولة {iqd(entry.commissionIqd)} (
                       {percent.format(entry.commissionBps / 10000)})
                     </span>
-                    <Badge size="sm" className={kind.className}>{kind.label}</Badge>
+                    <Badge size="sm" className={kind.className}>
+                      {kind.label}
+                    </Badge>
                   </div>
                 );
               })}

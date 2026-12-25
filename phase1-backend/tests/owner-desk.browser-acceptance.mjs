@@ -8,8 +8,11 @@
  *   4. A merchant and a store past the first page are found by name; an override is written for a
  *      store chosen from the names, with no code typed.
  *   5. A refused registration goes back to the queue from its own tab.
+ *      Refusing asks why, and the refused one shows it (ق-510).
  *   6. The log says what was done in Arabic: the state, the plan and the reason, no stored codes.
  *   7. When the home's numbers cannot be read it says so and asks again: it shows no zeros.
+ *
+ *   8. An incident that stops says what it stops, and names it before it does (ق-510).
  *
  * Run: pnpm owner-desk:browser
  */
@@ -26,6 +29,7 @@ const { web, base } = startWebServer({
   env: { CODIQ_ALLOW_OWNER_REGISTRATION: "true" },
 });
 const MINUTE = 60_000;
+const WHY = `تجربة على متجر واحد ${runId}`;
 const DESK = "/platform/dashboard";
 const pictures = process.env.CODIQ_TEST_ARTIFACTS_DIR;
 
@@ -156,14 +160,14 @@ try {
   await page.getByTestId("override-store").fill(far.stores[0].name);
   await page.getByTestId(`override-store-pick-${far.stores[0].slug}`).click();
   await page.getByTestId("override-subject").selectOption({ index: 1 });
-  await page.getByTestId("override-reason").fill("تجربة على متجر واحد");
+  await page.getByTestId("override-reason").fill(WHY);
   await picture("override");
   await page.getByTestId("override-submit").click();
-  await page.getByTestId("override-row").first().waitFor();
+  await page.getByTestId("override-row").filter({ hasText: far.stores[0].name }).waitFor();
   const override = await prisma.availabilityOverride.findFirstOrThrow({
     where: { storeId: far.stores[0].id },
   });
-  assert.equal(override.reason, "تجربة على متجر واحد");
+  assert.equal(override.reason, WHY);
 
   // ---------- 5. a refusal taken back ----------
   await page.goto(`${base}${DESK}/merchants/registration-requests`);
@@ -174,6 +178,16 @@ try {
   await page.getByTestId("registrations-pending").click();
   await row.getByTestId("registration-approve").waitFor();
   await picture("registrations");
+  await row.getByTestId("registration-reject").click();
+  await page.getByTestId("confirm-text").fill("العنوان غير واضح");
+  await picture("refuse");
+  await accept.click();
+  await page.getByTestId("registration-notice").waitFor();
+  await page.getByTestId("registrations-rejected").click();
+  await row.getByText("العنوان غير واضح").waitFor();
+  await picture("refused");
+  await row.getByTestId("registration-reopen").click();
+  await row.waitFor({ state: "detached" });
 
   // ---------- 6. the log ----------
   const { id: actorId } = await prisma.platformOwner.findFirstOrThrow({ where: { email } });
@@ -190,12 +204,35 @@ try {
   });
   await page.goto(`${base}${DESK}/audit`);
   const log = page.getByTestId("platform-audit-list");
-  await log.getByText("تجربة على متجر واحد").waitFor();
+  await log.getByText(WHY).waitFor();
   await picture("log");
   const lines = await log.innerText();
   for (const word of ["صار «معطّلة»", "بإرجاعه إلى الانتظار", "استعادة كلمة المرور"])
     assert.ok(lines.includes(word), word);
   assert.doesNotMatch(lines, /DISABLED|AVAILABLE|platform_|pending|_/, "no stored code");
+
+  // ---------- 8. an incident that stops ----------
+  await page.goto(`${base}${DESK}/maintenance`);
+  await page.getByTestId("tab-incidents").click();
+  await page.getByTestId("incident-title").fill(`عطل ${runId}`);
+  await page.getByTestId("incident-message").fill("نعمل على الحل");
+  await page.getByTestId("incident-blocks").check();
+  writes.length = 0;
+  await page.getByTestId("incident-submit").click();
+  await page.getByTestId("incident-affects-missing").waitFor({ timeout: 5_000 });
+  await picture("incident-nothing-named");
+  assert.equal(await dialog.count(), 0, "not asked before it is complete");
+  const subject = page.getByTestId("incident-affects");
+  const feature = subject.locator("optgroup option").nth(1);
+  const featureName = (await feature.textContent()).trim();
+  await subject.selectOption(await feature.getAttribute("value"));
+  await page.getByTestId("incident-affects-missing").waitFor({ state: "detached" });
+  await page.getByTestId("incident-submit").click();
+  await dialog.waitFor();
+  await picture("incident-asks");
+  assert.ok((await dialog.innerText()).includes(featureName), "the question names what stops");
+  await turnBack();
+  assert.deepEqual(writes, [], "nothing was sent");
 
   // ---------- 7. a home that could not be read ----------
   const overview = "**/api/platform/overview*";

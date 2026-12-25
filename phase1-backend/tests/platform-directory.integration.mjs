@@ -10,7 +10,9 @@
  *   3. «reach» counts the active, approved merchants of a segment — the ones an announcement
  *      reaches — and refuses a plan or a governorate it does not know.
  *   4. A refused registration is listed apart, goes back to the queue once, and opens nothing until
- *      it is accepted; each step is one row of the platform's log.
+ *      it is accepted; each step is one row of the platform's log. Refusing asks for the reason
+ *      (ق-510): it is mailed to the merchant, listed beside him and kept in the log; accepting is
+ *      mailed too.
  *   5. «ما ينتظر قرارك» counts every queue, and each line opens its own page.
  *   6. No session and a merchant are turned away; a member of the platform's team reads what his own
  *      job needs, and no more.
@@ -22,12 +24,14 @@ import assert from "node:assert/strict";
 import { platformOwnerToken } from "./helpers/platform-owner.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
+process.env.CODIQ_PUBLIC_BASE_URL = "https://codiq.example";
 const testId = `pdr${Date.now().toString(36)}`;
 const { startTestApi } = await import("./helpers/json-app.mjs");
 const { prisma, server, request } = await startTestApi(
   process.env.SESSION_JWT_SECRET ?? "platform-directory-test-secret-not-for-production"
 );
 const { createTypedSession } = await import("../src/auth/identity.ts");
+const { renderMessage } = await import("../src/notifications/outbox/render.ts");
 const MINUTE = 60_000;
 const digits = String(Date.now()).slice(-7);
 
@@ -133,11 +137,11 @@ try {
     get(`/platform/merchants/registration-requests?limit=100${status ? `&status=${status}` : ""}`);
   const listed = async (status) =>
     (await asked(status)).requests.some((row) => row.id === refused.id);
-  const decide = (action) =>
+  const decide = (action, reason) =>
     request(`/platform/merchants/${refused.id}/approval`, {
       method: "POST",
       token,
-      body: { action },
+      body: { action, reason },
     });
   const state = async () => {
     const row = await prisma.merchant.findUniqueOrThrow({
@@ -152,6 +156,27 @@ try {
   assert.deepEqual(await state(), ["pending", false, false], "back in the queue, still closed");
   assert.deepEqual([await listed(), await listed("rejected")], [true, false]);
   assert.equal((await decide("reopen")).status, 409, "once");
+
+  // ق-510: a refusal says why, to the merchant and to whoever opens the list after it.
+  const why = "الصور ليست لمنتجات تبيعها";
+  for (const reason of [undefined, "  ", "لا"])
+    assert.equal((await decide("reject", reason)).status, 422, "a refusal without its reason");
+  assert.equal((await decide("reject", why)).status, 200);
+  assert.deepEqual(await state(), ["rejected", false, false]);
+  const refusedRow = (await asked("rejected")).requests.find((entry) => entry.id === refused.id);
+  assert.equal(refusedRow.refusedFor, why);
+  const mails = async () =>
+    (
+      await prisma.notificationOutbox.findMany({
+        where: { recipient: refused.email },
+        orderBy: { createdAt: "asc" },
+      })
+    ).map((mail) => renderMessage(mail));
+  const [no] = await mails();
+  assert.match(no.subject, /لم يُقبل طلب متجرك/);
+  assert.ok(no.body.includes(why) && no.body.includes(refused.businessName), no.body);
+  assert.equal((await decide("reopen")).status, 200);
+  assert.equal((await mails()).length, 1, "back in the queue says nothing to him yet");
   const row = (await get(`/platform/merchants?q=${q(refused.email)}`)).merchants[0];
   assert.deepEqual([row.approvalStatus, row.isActive], ["pending", false]);
 
@@ -180,14 +205,18 @@ try {
   assert.equal(count(after, "registration_requests") >= 1, true);
   assert.equal((await decide("approve")).status, 200);
   assert.deepEqual(await state(), ["approved", true, true]);
+  const yes = (await mails()).at(-1);
+  assert.match(yes.subject, /متجرك/);
+  assert.match(yes.body, /\/merchant\/login/);
   const decisions = await prisma.platformAuditEvent.findMany({
     where: { entityId: refused.id, action: "registration_decided" },
     orderBy: { createdAt: "asc" },
   });
   assert.deepEqual(
     decisions.map((event) => event.metadata.decision),
-    ["pending", "approved"]
+    ["pending", "rejected", "pending", "approved"]
   );
+  assert.equal(decisions[1].metadata.reason, why, "the log keeps the reason");
 
   // 6. Who may ask.
   const member = async (roleCode, overrides = []) => {

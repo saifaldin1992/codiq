@@ -9,6 +9,7 @@ import { HttpError } from "../../auth/auth.errors.js";
 import {
   type DbClient,
   type PlanFeatureCode,
+  QUOTA_EXEMPT_SOURCES,
   QUOTA_EXEMPT_STATUSES,
   activePlanForMerchant,
   FEATURE_LABELS,
@@ -48,7 +49,7 @@ export async function monthlyOrderCount(
     where: {
       storeId: { in: stores.map((store) => store.id) },
       createdAt: { gte: monthStartBaghdad(now) },
-      source: { not: "pos" },
+      source: { notIn: [...QUOTA_EXEMPT_SOURCES] },
       status: { notIn: [...QUOTA_EXEMPT_STATUSES] },
     },
   });

@@ -1,10 +1,12 @@
 /**
  * ق-417 — the mails about an account's own protection: the two links of a change of address, and
  * the news of its second factor. Each says what happened, and what to do if it was not him.
+ * ق-510: what was decided on his registration.
  * ق-434, ق-477: and what waits for the owner himself — documents to decide, a store that wrote.
  */
 import { openSecret } from "../auth/secret-box.js";
 import { ACCOUNT_NOTICE_EVENT, type AccountNotice } from "../services/account-notice.js";
+import { REGISTRATION_EVENTS } from "../services/registration-mail.js";
 import { baghdadDay } from "../services/store-traffic.service.js";
 import { publicUrl } from "./messaging-compliance.service.js";
 
@@ -13,6 +15,7 @@ export const ACCOUNT_EVENTS: readonly string[] = [
   "account.email_change",
   "identity.waiting",
   "platform_message.received",
+  ...REGISTRATION_EVENTS,
 ];
 
 const NOTICES: Record<AccountNotice, { subject: string; body: string }> = {
@@ -62,10 +65,30 @@ function storeWrote(payload: Record<string, unknown>) {
   };
 }
 
+function registrationDecided(eventType: string, payload: Record<string, unknown>) {
+  const name = String(payload.name ?? "");
+  const link = publicUrl("/merchant/login");
+  if (eventType === "account.registration_refused")
+    return {
+      subject: "لم يُقبل طلب متجرك في كودك",
+      body:
+        `راجعنا طلب «${name}» ولم نقبله.` +
+        `\n\nالسبب: ${String(payload.reason ?? "")}` +
+        "\n\nإن تغيّر ما ذكرناه فراسلنا، ونعيد النظر في الطلب.",
+    };
+  return {
+    subject: "قُبل طلبك: متجرك مفتوح في كودك",
+    body:
+      `راجعنا طلب «${name}» وقبلناه، ومتجرك مفتوح الآن.` +
+      (link ? `\n\nادخل إلى لوحتك من هنا: ${link}` : ""),
+  };
+}
+
 export function accountMessage(eventType: string, payload: Record<string, unknown>) {
   if (eventType === ACCOUNT_NOTICE_EVENT) return NOTICES[payload.notice as AccountNotice];
   if (eventType === "identity.waiting") return identityWaiting(payload);
   if (eventType === "platform_message.received") return storeWrote(payload);
+  if (REGISTRATION_EVENTS.includes(eventType)) return registrationDecided(eventType, payload);
   const link = openSecret("email-change-link", String(payload.linkSealed ?? ""));
   const newEmail = String(payload.newEmail ?? "");
   const valid = `\n\nالرابط صالح ${String(payload.hours ?? 24)} ساعة.`;

@@ -704,6 +704,7 @@ try {
   ]) {
     await merchantPage.getByRole("button", { name: label }).click();
   }
+  await merchantPage.getByTestId("confirm-accept").click();
   // See phase20a: «مرتجعة» is already offered at out_for_delivery, so waiting
   // for it does not prove the completion landed — and the completion is what
   // writes the ledger entry the revenue card below is read from.

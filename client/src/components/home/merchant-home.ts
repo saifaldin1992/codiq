@@ -1,7 +1,7 @@
 /** ق-202, ق-204 — the merchant's home: one request, and what the screen makes of it. */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AccountNow } from "@/components/home/HomeBalance";
-import { baghdadDayOf, baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
+import { baghdadToday, dayRange } from "@/lib/baghdad-time";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { LOCALE } from "@/lib/locale";
 import { shareStoreLink } from "@/lib/store-share";
@@ -30,6 +30,8 @@ type Home = {
   };
   today: DaySummary;
   yesterday: DaySummary;
+  /** Counted by the server: `recentOrders` is only the latest few. */
+  waiting: { newToday: number; awaitingTransfer: number };
   range: { from: string; to: string };
   byStatus: { status: string; count: number; totalIqd: number }[];
   byPaymentMethod: { code: string; count: number; totalIqd: number }[];
@@ -56,8 +58,10 @@ type Home = {
 
 const PROMO_KEY = "codiq:merchant-home:promo:v1";
 
+/** The days chosen, for the server; null while one of the two is not. */
 export function rangeQuery(from: string, to: string) {
-  return `from=${encodeURIComponent(dayStartIso(from))}&to=${encodeURIComponent(dayEndIso(to))}`;
+  const range = dayRange(from, to);
+  return range && new URLSearchParams(range).toString();
 }
 
 /** The announcement, until this merchant closes it on this device. */
@@ -94,11 +98,12 @@ export function useMerchantHome(storeSlug: string | undefined, navigate: (path: 
       : `/merchant/dashboard${path}`;
 
   const load = useCallback(async () => {
-    if (!storeSlug) return;
+    const query = rangeQuery(from, to);
+    if (!storeSlug || !query) return;
     setLoading(true);
     try {
       const body = await dashboardApi<{ home: Home }>(
-        `/api/merchant/stores/${encodeURIComponent(storeSlug)}/dashboard/home?${rangeQuery(from, to)}`
+        `/api/merchant/stores/${encodeURIComponent(storeSlug)}/dashboard/home?${query}`
       );
       setHome(body.home);
       setError(null);
@@ -142,16 +147,9 @@ export function homeView(
   page: ReturnType<typeof useMerchantHome> & { storeSlug: string },
   home: Home
 ) {
-  const { store, today, yesterday } = home;
-  const newToday = home.recentOrders.filter(
-    // Review batch 7, ت-١: the order's Baghdad day — its UTC date missed 00:00–03:00 orders.
-    (order) => order.status === "new" && baghdadDayOf(order.createdAt) === today.day
-  ).length;
-  const awaitingTransfer = home.recentOrders.filter(
-    (order) => order.paymentStatus === "awaiting_transfer"
-  ).length;
+  const { store, today, yesterday, waiting } = home;
   const hourMax = Math.max(1, ...home.byHour.map((row) => row.count));
-  return { ...page, home, store, today, yesterday, newToday, awaitingTransfer, hourMax };
+  return { ...page, home, store, today, yesterday, ...waiting, hourMax };
 }
 
 export type HomeView = ReturnType<typeof homeView>;

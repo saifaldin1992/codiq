@@ -35,6 +35,8 @@ import { priceForMonths } from "./entitlement/subscription-payments.js";
 import { switchesFrom } from "./entitlement/plans.js";
 import { assertStoreSlugNotReserved } from "./reserved-slugs.js";
 import { createStoreFoundation } from "./store-bootstrap.service.js";
+import { signalOutboxWork } from "../jobs/outbox-signal.js";
+import { mailRegistrationDecision } from "./registration-mail.js";
 import { domainEvents } from "../events/domain-events.js";
 import { signupSurvey } from "./signup-survey.js";
 import { STORE_SLUG_MESSAGE, STORE_SLUG_PATTERN } from "./store-slug.js";
@@ -256,7 +258,31 @@ async function refusedRequests(rawLimit?: unknown, rawCursor?: unknown) {
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(REFUSED_REQUESTS_KIND, last.createdAt, last.id)
   );
-  return { requests: page, nextCursor };
+  const why = await refusalReasons(page.map((row) => row.id));
+  return {
+    requests: page.map((row) => ({ ...row, refusedFor: why.get(row.id) ?? null })),
+    nextCursor,
+  };
+}
+
+/** The reason of each one's last refusal, from the platform's log; none before ق-510. */
+async function refusalReasons(merchantIds: string[]) {
+  const refusals = await prisma.platformAuditEvent.findMany({
+    where: {
+      entityType: "merchant",
+      entityId: { in: merchantIds },
+      action: "registration_decided",
+      metadata: { path: ["decision"], equals: "rejected" },
+    },
+    orderBy: { createdAt: "asc" },
+    select: { entityId: true, metadata: true },
+  });
+  return new Map(
+    refusals.map((event) => [
+      event.entityId,
+      (event.metadata as { reason?: string } | null)?.reason ?? null,
+    ])
+  );
 }
 
 export async function listRegistrationRequests(
@@ -277,12 +303,24 @@ const DECISIONS = {
   reopen: { from: "rejected", to: "pending" },
 } as const;
 
+/** ق-510: he reads it in his mail, and the platform's team beside his name. */
+function refusalReason(written = "") {
+  const reason = written.trim();
+  if (reason.length >= 3 && reason.length <= 300) return reason;
+  throw new HttpError(
+    422,
+    "REFUSAL_REASON_REQUIRED",
+    "اكتب سبب الرفض بين 3 و300 حرف: يصل إلى التاجر كما هو."
+  );
+}
+
 export async function decideMerchantApproval(
   merchantId: string,
   actor: PlatformActor,
-  { action }: { action: keyof typeof DECISIONS }
+  { action, reason: written }: { action: keyof typeof DECISIONS; reason?: string }
 ) {
   const { from, to } = DECISIONS[action];
+  const reason = action === "reject" ? refusalReason(written) : undefined;
   const merchant = await prisma.merchant.findUnique({
     where: { id: merchantId },
     select: { id: true, approvalStatus: true, businessName: true, email: true },
@@ -312,9 +350,11 @@ export async function decideMerchantApproval(
       entityLabel: merchant.businessName || merchant.email,
       action: "registration_decided",
       actor,
-      metadata: { decision: to },
+      metadata: { decision: to, ...(reason ? { reason } : {}) },
     });
+    if (action !== "reopen") await mailRegistrationDecision(tx, merchant, reason);
   });
+  signalOutboxWork();
   return { merchantId, approvalStatus: to };
 }
 

@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 3843,
-  "blocks": 295,
-  "percent": 1.79
+  "duplicatedLines": 3827,
+  "blocks": 293,
+  "percent": 1.78
  },
  "files": {
   "client/src/components/InventoryMovementsPanel.tsx": 9,
@@ -19,8 +19,6 @@
   "client/src/components/activity/entry.tsx": 8,
   "client/src/components/catalog/categories.tsx": 8,
   "client/src/components/coupons/manager.tsx": 8,
-  "client/src/components/platform-maintenance/incidents.tsx": 8,
-  "client/src/components/platform-maintenance/windows.tsx": 8,
   "client/src/components/storefront-settings-types.ts": 8,
   "client/src/market/pages/MarketTicketsPages.tsx": 8,
   "phase1-backend/scripts/generate-openapi.mjs": 52,

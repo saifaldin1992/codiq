@@ -10,6 +10,8 @@
  *   • nothing on the share image stands on anything else;
  *   • the example order stays until it is closed;
  *   • two presses save once;
+ *   • a day taken out of «من» or «إلى» leaves the screen where it is, asking for the day;
+ *   • an order written by hand has no governorate and no fee until he chooses one;
  *   • the ready products file comes back in as it went out, and a mistake is named by its row.
  */
 import assert from "node:assert/strict";
@@ -233,6 +235,56 @@ async function checkTwoPresses(page, desk, storeId) {
   assert.equal(await prisma.storeSavedReply.count({ where: { storeId } }), 1);
 }
 
+/** Either end of the days, taken out: nothing is asked of the server until it is back. */
+async function checkClearedDay(page, desk) {
+  for (const [path, card] of [
+    ["", "home-indicators"],
+    ["/orders/delivery", "courier-movement"],
+  ]) {
+    await page.goto(`${desk}${path}`);
+    const shown = page.getByTestId(card);
+    await shown.waitFor();
+    await page.waitForLoadState("networkidle");
+    for (const at of [0, 1]) {
+      const day = shown.locator("input[type=date]").nth(at);
+      const was = await day.inputValue();
+      const asked = [];
+      const listen = (request) => request.url().includes("/api/") && asked.push(request.url());
+      page.on("request", listen);
+      await day.fill("");
+      await shown.getByText("اختر تاريخ البداية والنهاية").waitFor({ timeout: 3_000 });
+      await page.waitForTimeout(400);
+      page.off("request", listen);
+      const ranged = asked.filter((url) => /from=|dashboard\/home|indicators/.test(url));
+      assert.deepEqual(ranged, [], `${card}: asked for no days`);
+      await day.fill(was);
+      await shown.getByText("اختر تاريخ البداية والنهاية").waitFor({ state: "detached" });
+    }
+  }
+}
+
+async function checkManualOrder(page, desk) {
+  await page.goto(`${desk}/orders/manual`);
+  const governorate = page.getByTestId("manual-order-governorate");
+  await page.waitForLoadState("networkidle");
+  assert.equal(await governorate.inputValue(), "", "no governorate is chosen for him");
+  await page.getByTestId("manual-order-fullName").fill("زبون الهاتف");
+  await page.getByTestId("manual-order-phone").fill("07712345678");
+  await page.getByTestId("manual-order-search").fill(`${LONG} 7`);
+  await page.getByTestId("manual-order-pick").first().click();
+  await page.getByTestId("manual-order-line1").fill("قرب الجسر");
+  const sent = [];
+  page.on("request", (request) => request.method() === "POST" && sent.push(request.url()));
+  await page.getByTestId("manual-order-submit").click();
+  await page.waitForTimeout(400);
+  assert.deepEqual(sent, [], "nothing is saved without one");
+  assert.ok(await governorate.evaluate((field) => !field.checkValidity()), "it names the field");
+  await governorate.selectOption("Basra");
+  await page.getByTestId("manual-order-fee").fill("5000");
+  await page.getByTestId("manual-order-submit").click();
+  await page.waitForURL(/\/orders\/[0-9a-f-]{36}$/);
+}
+
 async function checkProductsFile(page, desk, storeId) {
   await page.goto(`${desk}/products/import-export`);
   const [download] = await Promise.all([
@@ -322,6 +374,8 @@ try {
   const page = await open("merchant");
   await signInMerchantOnPage(page, base, merchant.email, merchant.password);
   const desk = `${base}/merchant/stores/${slug}/dashboard`;
+  await step("cleared day", () => checkClearedDay(page, desk));
+  await step("manual order", () => checkManualOrder(page, desk));
   await step("report", () => checkReport(page, desk));
   await step("coupon", () => checkCoupon(page, desk));
   await step("bundle", () => checkBundle(page, desk));

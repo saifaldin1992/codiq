@@ -1,11 +1,13 @@
 /**
  * The moves an order may make from where it is. ق-471: one that ends it without a sale —
  * «إلغاء الطلب», «رفض الطلب» — asks first; a return asks for its reason (ق-365).
+ * ق-510: so does «مكتملة», with the money it counts as received.
  */
 import { LoaderCircle } from "lucide-react";
 import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { askConfirm } from "@/components/ui/confirm-dialog";
+import { iqd } from "@/lib/locale";
 import { ReturnButton } from "./return-reason";
 import { statuses, type Order, type OrderStatus } from "./shared";
 
@@ -21,18 +23,27 @@ type Props = {
 const stops = (target: OrderStatus): target is "cancelled" | "rejected" =>
   target === "cancelled" || target === "rejected";
 
+/** ق-491: the question before a move that nothing takes back; null for the others. */
+function questionOf(order: Order, target: OrderStatus) {
+  const { orderNumber: number, totalIqd } = order;
+  if (stops(target))
+    return askConfirm(t(`orderPage.${target}.ask`, { number }), {
+      confirmLabel: t(`orderPage.${target}`),
+      cancelLabel: t("orderPage.stop.keep"),
+      detail: t("orderPage.stop.detail"),
+      destructive: true,
+    });
+  if (target !== "completed") return null;
+  return askConfirm(t("orderPage.completed.ask", { number }), {
+    confirmLabel: t("orderPage.completed"),
+    detail: t("orderPage.completed.detail", { amount: iqd(totalIqd) }),
+    final: true,
+  });
+}
+
 export function MoveButtons({ order, targets, pending, blockedWords, onMove }: Props) {
   async function press(target: OrderStatus) {
-    if (stops(target)) {
-      const sure = await askConfirm(t(`orderPage.${target}.ask`, { number: order.orderNumber }), {
-        confirmLabel: t(`orderPage.${target}`),
-        cancelLabel: t("orderPage.stop.keep"),
-        detail: t("orderPage.stop.detail"),
-        destructive: true,
-      });
-      if (!sure) return;
-    }
-    onMove(target);
+    if ((await questionOf(order, target)) !== false) onMove(target);
   }
   return (
     <div className="mt-4 flex flex-wrap gap-2" data-testid="order-moves">

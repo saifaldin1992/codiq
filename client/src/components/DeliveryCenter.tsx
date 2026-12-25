@@ -14,7 +14,7 @@ import { RefreshButton } from "@/components/RefreshButton";
 import { SelectField } from "@/components/ui/field";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Notice } from "@/components/ui/notice";
-import { baghdadToday, dayEndIso, dayStartIso } from "@/lib/baghdad-time";
+import { baghdadToday, dayRange } from "@/lib/baghdad-time";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { cashText as say } from "@/lib/delivery-cash";
 import { numberFormat } from "@/lib/locale";
@@ -25,20 +25,22 @@ import type { CashOutcome, DeliveryReport } from "./delivery/types";
 
 const api = <T,>(url: string, init?: RequestInit) => dashboardApi<T>(url, init, say("failed"));
 
-/** Whole Baghdad days (review batch 7, ت-١); the server takes instants. */
+/** Whole Baghdad days (review batch 7, ت-١); null while one of the two is not chosen. */
 function movementQuery({ from, to, courier }: MovementFilter) {
-  const params = new URLSearchParams({ from: dayStartIso(from), to: dayEndIso(to) });
+  const range = dayRange(from, to);
+  if (!range) return null;
+  const params = new URLSearchParams(range);
   if (courier) params.set("courier", courier);
   return params.toString();
 }
 
-function useDeliveryReport(base: string | null, query: string) {
+function useDeliveryReport(base: string | null, query: string | null) {
   const [couriers, setCouriers] = useState<string[]>([]);
   const [report, setReport] = useState<DeliveryReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const load = useCallback(async () => {
-    if (!base) return;
+    if (!base || !query) return;
     setLoading(true);
     try {
       const [names, data] = await Promise.all([
@@ -144,7 +146,7 @@ export function DeliveryCenter({ storeSlug }: { storeSlug?: string }) {
           <CourierMovement
             report={report}
             filter={filter}
-            manifestHref={`${base}/manifest.csv?${query}`}
+            manifestHref={query && `${base}/manifest.csv?${query}`}
             onFilter={setFilter}
           />
         </>

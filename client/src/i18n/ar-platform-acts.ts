@@ -17,6 +17,10 @@ export const arPlatformActs = {
   "reach.windowYes": "سجّل الصيانة",
   "reach.windowAll": "المنصة كلها",
   "reach.incident": "إعلان الحادث «{name}»؟",
+  "reach.incidentStops": "إعلان الحادث «{name}» وإيقاف {what}؟",
+  "reach.incidentHelp":
+    "الرسالة العامّة يقرؤها التجّار في لوحاتهم فوراً؛ إن اخترت «يحجب» تتوقّف " +
+    "الميزات المتأثّرة فعلاً حتى تحلّه.",
   "reach.incidentYes": "أعلن الحادث",
   "reach.ruleOpen": "فتح «{name}» لـ{who}؟",
   "reach.ruleClose": "إغلاق «{name}» عن {who}؟",

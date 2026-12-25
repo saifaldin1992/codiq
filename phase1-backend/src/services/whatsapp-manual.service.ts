@@ -57,17 +57,18 @@ const TEMPLATE_DEFAULTS: Record<WhatsappTemplateKey, string> = {
   orderCreated:
     "مرحباً {{اسم_الزبون}}، استلمنا طلبك {{رقم_الطلب}} من {{اسم_المتجر}} بمبلغ {{المبلغ}}. يرجى الرد بكلمة «تأكيد» لنباشر التجهيز.\n{{رابط_التتبع}}",
   courierDispatched:
-    "خرج طلبك {{رقم_الطلب}} من {{اسم_المتجر}} مع مندوب التوصيل وهو الآن في طريقه إليك.\nيرجى تجهيز مبلغ الدفع عند الاستلام: {{المبلغ}}.\n{{رابط_التتبع}}",
+    "خرج طلبك {{رقم_الطلب}} من {{اسم_المتجر}} مع {{اسم_المندوب}} وهو الآن في طريقه إليك.\nيرجى تجهيز مبلغ الدفع عند الاستلام: {{المبلغ}}.\n{{رابط_التتبع}}",
   orderCompleted:
     "شكراً لك {{اسم_الزبون}}! تم تسليم طلبك {{رقم_الطلب}} من {{اسم_المتجر}}. يسعدنا خدمتك مجدداً.",
 };
 
-/** The five variables a template may use — anything else in a saved template is a 422. */
+/** The variables a template may use — anything else in a saved template is a 422. */
 const TEMPLATE_VARIABLES = [
   "اسم_الزبون",
   "رقم_الطلب",
   "اسم_المتجر",
   "المبلغ",
+  "اسم_المندوب",
   "رابط_التتبع",
 ] as const;
 
@@ -141,6 +142,8 @@ type RenderContext = {
   storeName: string;
   storeSlug: string;
   totalIqd: number;
+  /** Who carries it, as typed at the handover; nobody named is «مندوب التوصيل» (ق-510). */
+  courierName: string | null;
   /**
    * Review batch 4, م-٣: when set, {{المبلغ}} is the cash still owed at the door, and a line
    * that names it is dropped when nothing is owed — a paid order is never asked to pay again.
@@ -160,6 +163,7 @@ function renderWhatsappTemplate(template: string, context: RenderContext): strin
     رقم_الطلب: context.orderNumber,
     اسم_المتجر: context.storeName,
     المبلغ: `${money.format(context.cashIqd ?? context.totalIqd)} د.ع`,
+    اسم_المندوب: context.courierName?.trim() || "مندوب التوصيل",
     رابط_التتبع: trackingUrl ?? "",
   };
   const lines = template.split("\n").flatMap((line) => {
@@ -203,6 +207,7 @@ async function scopedOrder(storeId: string, orderId: string) {
       paymentStatus: true,
       paymentMethodCode: true,
       receivedIqd: true,
+      courierName: true,
       status: true,
     },
   });
@@ -286,6 +291,7 @@ export async function whatsappPanelForOrder(storeId: string, orderId: string) {
     storeName: store.name,
     storeSlug: store.slug,
     totalIqd: order.totalIqd,
+    courierName: order.courierName,
   };
   const sends = await prisma.orderWhatsappSend.findMany({
     where: { storeId, orderId },
@@ -350,6 +356,7 @@ export async function recordWhatsappSend(
       storeName: store.name,
       storeSlug: store.slug,
       totalIqd: order.totalIqd,
+    courierName: order.courierName,
     })
   );
   const send = await prisma.orderWhatsappSend.create({

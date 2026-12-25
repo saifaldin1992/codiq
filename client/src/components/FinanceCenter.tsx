@@ -10,8 +10,7 @@ import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
-import { baghdadDayOf as dateOnly, useMonthToDate } from "@/lib/baghdad-time";
-import { dayEndIso, dayStartIso } from "@/lib/baghdad-time";
+import { baghdadDayOf as dateOnly, dayRange, useMonthToDate } from "@/lib/baghdad-time";
 import { netDue, receivedCard } from "./finance-received";
 import { MerchantPayments } from "@/components/account/MerchantPayments";
 import { ReturnAdjustment } from "@/components/account/ReturnAdjustment";
@@ -20,12 +19,7 @@ import { SettlementRow } from "@/components/account/SettlementRow";
 import { accountText, balanceText, type SettledPeriod } from "@/lib/account";
 import { dashboardApi, failureText } from "@/lib/dashboard-api";
 import { usePlatformMay } from "@/lib/platform-may";
-import type {
-  Totals,
-  MerchantRow,
-  Report,
-  SettlementPreview,
-} from "./finance-center-types";
+import type { Totals, MerchantRow, Report, SettlementPreview } from "./finance-center-types";
 import { iqd, num, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -90,9 +84,11 @@ export function FinanceCenter() {
 
   const latest = useLatestOnly();
   const load = useCallback(async () => {
+    const days = dayRange(from, to);
+    if (!days) return setFailure(accountText("pickDays"));
     try {
       const result = await latest(
-        api<Report>(`/api/platform/finance/report?from=${dayStartIso(from)}&to=${dayEndIso(to)}`)
+        api<Report>(`/api/platform/finance/report?${new URLSearchParams(days)}`)
       );
       setReport(result);
       setFailure(null);
@@ -128,6 +124,8 @@ export function FinanceCenter() {
    * figure read here is the figure recorded — or the confirm is refused.
    */
   async function openSettle(merchant: MerchantRow) {
+    const days = dayRange(from, to);
+    if (!days) return setFailure(accountText("pickDays"));
     setSettleFor(merchant);
     setPreview(null);
     setFailure(null);
@@ -136,8 +134,8 @@ export function FinanceCenter() {
       // one after it continues exactly where the previous stopped.
       const anchor = await settlementAnchor(merchant);
       const query = new URLSearchParams({
-        periodFrom: anchor ?? dayStartIso(from),
-        periodTo: dayEndIso(to),
+        periodFrom: anchor ?? days.from,
+        periodTo: days.to,
       });
       const result = await api<{ preview: SettlementPreview }>(
         `/api/platform/finance/settlements/${merchant.merchantId}/preview?${query.toString()}`
@@ -210,18 +208,16 @@ export function FinanceCenter() {
       <FinancePeriod
         period={period}
         onRefresh={() => void load()}
-        title={
-          <SectionLabel icon={Banknote}>
-            السجل المالي — لا يُعدَّل ولا يُحذف
-          </SectionLabel>
-        }
+        title={<SectionLabel icon={Banknote}>السجل المالي — لا يُعدَّل ولا يُحذف</SectionLabel>}
       />
       {report || !failure ? (
         <Notice tone="danger">{failure}</Notice>
       ) : (
         <NotRead why={failure} onRetry={() => void load()} />
       )}
-      <Notice tone="success" testId="finance-notice">{notice}</Notice>
+      <Notice tone="success" testId="finance-notice">
+        {notice}
+      </Notice>
       {report === null && !failure ? <LoadingLine /> : null}
       {report ? (
         <>
@@ -248,12 +244,8 @@ export function FinanceCenter() {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                    <Badge tone="neutral">
-                      مبيعات: {iqd(merchant.totals.subtotalIqd)}
-                    </Badge>
-                    <Badge tone="accent">
-                      عمولة: {iqd(merchant.totals.commissionIqd)}
-                    </Badge>
+                    <Badge tone="neutral">مبيعات: {iqd(merchant.totals.subtotalIqd)}</Badge>
+                    <Badge tone="accent">عمولة: {iqd(merchant.totals.commissionIqd)}</Badge>
                     {merchant.openingBalanceIqd ? (
                       <Badge tone="warning" data-testid="finance-balance">
                         {balanceText(merchant.openingBalanceIqd)}
@@ -296,15 +288,15 @@ export function FinanceCenter() {
                       {accountText("payments")}
                     </Button>
                     {canSettle ? (
-                    <Button
-                      data-testid={`finance-settle-${merchant.email}`}
-                      size="sm"
-                      disabled={busy}
-                      className="bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
-                      onClick={() => void openSettle(merchant)}
-                    >
-                      تسوية الفترة
-                    </Button>
+                      <Button
+                        data-testid={`finance-settle-${merchant.email}`}
+                        size="sm"
+                        disabled={busy}
+                        className="bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
+                        onClick={() => void openSettle(merchant)}
+                      >
+                        تسوية الفترة
+                      </Button>
                     ) : null}
                   </div>
                 </div>

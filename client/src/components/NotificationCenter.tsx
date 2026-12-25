@@ -17,6 +17,7 @@ import type { LogRow, Preferences, SettingsView } from "./notification-center-ty
 import { SelectField, TextAreaField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { arMailEvents } from "@/i18n/ar-mail";
+import { whatsappVariables } from "@/i18n/ar-whatsapp";
 import { mailReason } from "@/lib/mail-reason";
 
 /**
@@ -34,14 +35,6 @@ const WHATSAPP_TEMPLATE_ROWS = [
   },
   { key: "orderCompleted", testid: "whatsapp-template-order-completed", label: "شكر بعد التسليم" },
 ] as const;
-const WHATSAPP_VARIABLES = [
-  "{{اسم_الزبون}}",
-  "{{رقم_الطلب}}",
-  "{{اسم_المتجر}}",
-  "{{المبلغ}}",
-  "{{رابط_التتبع}}",
-];
-
 const STATUS_LABELS: Record<string, { label: string; className: string }> = {
   pending: { label: "بالانتظار", className: "bg-codiq-accent-soft text-codiq-accent-hover" },
   processing: { label: "قيد الإرسال", className: "bg-codiq-warning-soft text-codiq-warning" },
@@ -278,7 +271,7 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
               </div>
               <p className="mt-2 text-xs leading-6 text-codiq-text-secondary">
                 الرسالة التي تُجهَّز لك من صفحة الطلب لكل مناسبة. كلمات تتبدّل وحدها:
-                {WHATSAPP_VARIABLES.map((token) => (
+                {whatsappVariables.map((token) => (
                   <code
                     key={token}
                     dir="ltr"

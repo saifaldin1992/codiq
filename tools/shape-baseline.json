@@ -718,7 +718,7 @@
   },
   "client/src/components/FinanceCenter.tsx": {
    "longLines": 0,
-   "oversize": 56,
+   "oversize": 48,
    "longFunctions": 2
   },
   "client/src/components/GuestPasswordCard.tsx": {
@@ -828,7 +828,7 @@
   },
   "client/src/components/NotificationCenter.tsx": {
    "longLines": 1,
-   "oversize": 94,
+   "oversize": 88,
    "longFunctions": 1
   },
   "client/src/components/OrderPrintSheet.tsx": {

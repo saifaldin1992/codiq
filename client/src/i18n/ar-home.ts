@@ -43,4 +43,5 @@ export const arHome = {
   "dateRange.label": "الفترة",
   "dateRange.from": "من",
   "dateRange.to": "إلى",
+  "dateRange.pick": "اختر تاريخ البداية والنهاية.",
 } as const;

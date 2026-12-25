@@ -109,7 +109,7 @@ export function OrderDetail({ scope, mode, navigate }: Props) {
             onChanged={() => void load()}
           />
           {/* WA-1 (ق-131/ق-139), MD-1: the store's own; the platform's mirror never sees them. */}
-          <OrderWhatsappPanel scope={merchant} {...at} />
+          <OrderWhatsappPanel scope={merchant} {...at} courierName={order.courierName ?? null} />
           <OrderInternalPanel scope={merchant} orderId={order.id} />
         </>
       ) : null}

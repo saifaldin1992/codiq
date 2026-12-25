@@ -405,7 +405,7 @@ try {
     const unknownToken = await request(settingsA, {
       method: "PUT",
       token: tokenA,
-      body: { whatsappTemplates: { orderCreated: "مرحباً {{اسم_المندوب}}" } },
+      body: { whatsappTemplates: { orderCreated: "مرحباً {{اسم_السائق}}" } },
     });
     assert.equal(unknownToken.status, 422);
     const overLength = await request(settingsA, {

@@ -4,6 +4,7 @@
  * screens (they load lazily), so the entry bundle does not carry them.
  */
 export const arAccount = {
+  pickDays: "اختر تاريخ البداية والنهاية.",
   amount: "{amount} د.ع",
   minus: "− {amount} د.ع",
 

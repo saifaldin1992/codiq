@@ -6,6 +6,7 @@
  */
 import { FileDown } from "lucide-react";
 import { CourierName, type CourierRow } from "@/components/delivery-courier";
+import { PickBothDays } from "@/components/home/DateRangeForm";
 import { DateField } from "@/components/ui/date-field";
 import { buttonLook } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -116,15 +117,10 @@ function CourierTable({ rows }: { rows: CourierRow[] }) {
 export function CourierMovement(props: {
   report: DeliveryReport;
   filter: MovementFilter;
-  manifestHref: string;
+  /** null while a day is missing: the table waits for it too. */
+  manifestHref: string | null;
   onFilter: (next: MovementFilter) => void;
 }) {
-  const { totals, couriers: rows } = props.report;
-  const tiles = [
-    ["out", numberFormat.format(totals.handedOver)],
-    ["arrived", numberFormat.format(totals.delivered)],
-    ["collected", iqd(totals.collectedIqd)],
-  ] as const;
   return (
     <Card look="lg soft" data-testid="courier-movement">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -132,16 +128,31 @@ export function CourierMovement(props: {
           <h3 className="text-base font-bold text-codiq-text-secondary">{say("movement")}</h3>
           <p className="mt-1 text-xs text-codiq-text-muted">{say("movementHint")}</p>
         </div>
-        <a
-          href={props.manifestHref}
-          className={buttonLook({ variant: "outline", size: "sm" })}
-          data-testid="manifest-download"
-        >
-          <FileDown className="h-4 w-4" />
-          {say("manifest")}
-        </a>
+        {props.manifestHref ? (
+          <a
+            href={props.manifestHref}
+            className={buttonLook({ variant: "outline", size: "sm" })}
+            data-testid="manifest-download"
+          >
+            <FileDown className="h-4 w-4" />
+            {say("manifest")}
+          </a>
+        ) : null}
       </div>
       <Days filter={props.filter} onFilter={props.onFilter} />
+      {props.manifestHref ? <Moved report={props.report} /> : <PickBothDays />}
+    </Card>
+  );
+}
+
+function Moved({ report: { totals, couriers: rows } }: { report: DeliveryReport }) {
+  const tiles = [
+    ["out", numberFormat.format(totals.handedOver)],
+    ["arrived", numberFormat.format(totals.delivered)],
+    ["collected", iqd(totals.collectedIqd)],
+  ] as const;
+  return (
+    <>
       <div className="my-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {tiles.map(([key, value]) => (
           <div key={key} className="rounded-2xl bg-codiq-surface-sunken px-4 py-3">
@@ -162,6 +173,6 @@ export function CourierMovement(props: {
           <p className="text-sm text-codiq-text-muted">{say("movementNone")}</p>
         )}
       </div>
-    </Card>
+    </>
   );
 }

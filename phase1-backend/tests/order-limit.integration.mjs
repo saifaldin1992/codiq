@@ -4,7 +4,7 @@
  *   1. THE LADDER: 9, 300, 1,500 and 3,000 orders a month, and a year for nine months' price;
  *   2. AT 80% of the month's orders the merchant's dashboard says so and one mail goes to him; on
  *      reaching the limit, another of each. Two passes, or two workers, send each mail once;
- *   3. WHAT COUNTS is what the limit counts: not a till sale, not a cancelled or refused order, not
+ *   3. WHAT COUNTS is what the limit counts: not a till sale, not an exchange (ق-437), not a cancelled or refused order, not
  *      last month's; and every store he has is counted together;
  *   4. a larger plan ends the warning at once and has its own two mails; the platform's ceiling
  *      is a limit like the plan's; the next month starts empty;
@@ -121,6 +121,7 @@ try {
   await shop.orders(200);
   await shop.orders(39, { storeId: second.id });
   await shop.orders(20, { source: "pos" });
+  await shop.orders(20, { source: "exchange" });
   await shop.orders(20, { status: "cancelled" });
   await shop.orders(20, { status: "rejected" });
   await shop.orders(20, { createdAt: new Date(Date.now() - 40 * 86_400_000) });

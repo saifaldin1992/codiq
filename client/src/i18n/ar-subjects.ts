@@ -9,4 +9,6 @@ export const arSubjects = {
   "subjects.feature": "الميزة",
   "subjects.windowOnly": "على ماذا (اتركه فارغاً لكل شيء)",
   "subjects.incidentOn": "ما الذي يتأثر (اتركه فارغاً لكل شيء)",
+  "subjects.incidentStops": "ما الذي يتوقف",
+  "subjects.incidentMissing": "اختر الخدمة أو الميزة التي يوقفها الحادث.",
 };

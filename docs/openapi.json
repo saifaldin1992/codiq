@@ -561,6 +561,7 @@
                   "IMAGE_UNREADABLE",
                   "INCIDENT_NOT_FOUND",
                   "INCIDENT_RESOLVED",
+                  "INCIDENT_SUBJECT_REQUIRED",
                   "INSTALMENT_AMOUNT_CHANGED",
                   "INSTALMENT_CODE_LOCKED",
                   "INSTALMENT_CODE_WRONG",
@@ -835,6 +836,7 @@
                   "REEL_TOO_LARGE",
                   "REEL_TYPE_NOT_ALLOWED",
                   "REEL_VIDEO_REQUIRED",
+                  "REFUSAL_REASON_REQUIRED",
                   "REGISTRATION_NOT_DECIDED",
                   "RELIABILITY_DAILY_LIMIT",
                   "REPORT_ALREADY_DECIDED",
@@ -7100,6 +7102,9 @@
               "reject",
               "reopen"
             ]
+          },
+          "reason": {
+            "type": "string"
           }
         },
         "required": [
@@ -56471,7 +56476,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `INVALID_MAINTENANCE_WINDOW` · `VALIDATION_FAILED`",
+            "description": "`INCIDENT_SUBJECT_REQUIRED` · `INVALID_INCIDENT` · `INVALID_MAINTENANCE_WINDOW` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -56480,6 +56485,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "INCIDENT_SUBJECT_REQUIRED",
               "INVALID_INCIDENT",
               "INVALID_MAINTENANCE_WINDOW",
               "VALIDATION_FAILED"
@@ -94948,7 +94954,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `REFUSAL_REASON_REQUIRED` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -94958,6 +94964,7 @@
             },
             "x-codiq-error-codes": [
               "INVALID_INCIDENT",
+              "REFUSAL_REASON_REQUIRED",
               "VALIDATION_FAILED"
             ]
           },
@@ -109079,6 +109086,14 @@
         "الحادث حُلّ — افتح حادثاً جديداً إن عاد."
       ]
     },
+    "INCIDENT_SUBJECT_REQUIRED": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "الحادث الذي يوقف يحتاج اسم ما يوقفه: اختر خدمة أو ميزة."
+      ]
+    },
     "INSTALMENT_AMOUNT_CHANGED": {
       "statuses": [
         422
@@ -111338,6 +111353,14 @@
       ],
       "messages": [
         "اختر المقطع."
+      ]
+    },
+    "REFUSAL_REASON_REQUIRED": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "اكتب سبب الرفض بين 3 و300 حرف: يصل إلى التاجر كما هو."
       ]
     },
     "REGISTRATION_NOT_DECIDED": {

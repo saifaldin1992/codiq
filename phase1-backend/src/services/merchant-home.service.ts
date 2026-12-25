@@ -19,6 +19,7 @@
 import { Prisma } from "@prisma/client";
 import { fieldLabel } from "./field-labels.js";
 import { prisma } from "../db/prisma.js";
+import { dbForStore } from "../db/tenant-router.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { NON_CONSUMING_STATUSES, topProducts } from "./analytics.service.js";
 import { accountNow, merchantWallet } from "./merchant-wallet.service.js";
@@ -97,6 +98,22 @@ async function daySummary(
   };
 }
 
+/** ق-510 — what waits for him, counted: his new orders of the day, and the transfers due to him. */
+async function waitingOrders(storeId: string, today: string) {
+  const { from, to } = baghdadDayBounds(today);
+  const db = await dbForStore(storeId);
+  const his = { storeId, source: REAL_ORDERS.source };
+  const [newToday, awaitingTransfer] = await Promise.all([
+    db.storeOrder.count({
+      where: { ...his, status: "new", createdAt: { gte: from, lt: to } },
+    }),
+    db.storeOrder.count({
+      where: { ...his, status: REAL_ORDERS.status, paymentStatus: "awaiting_transfer" },
+    }),
+  ]);
+  return { newToday, awaitingTransfer };
+}
+
 /**
  * Audit 14-أ: the wallet is the MERCHANT's money across ALL his stores. The home
  * page is guarded by `orders.view`, which the lowest staff role holds, so the
@@ -132,6 +149,7 @@ export async function merchantHome(
     lowStockCount,
     lowStockProducts,
     recentOrders,
+    waiting,
   ] = await Promise.all([
     // The identity strip and the verification banner: what the shop is called,
     // where it lives, whether the platform has vouched for it, and its address.
@@ -201,6 +219,7 @@ export async function merchantHome(
         paymentStatus: true,
       },
     }),
+    waitingOrders(storeId, today),
   ]);
 
   const byHour = Array.from({ length: 24 }, (_, hour) => ({ hour, count: 0 }));
@@ -244,5 +263,6 @@ export async function merchantHome(
     // The balance is the MERCHANT's, across his stores — one wallet, one payout.
     wallet: wallet ? accountNow(wallet) : null,
     recentOrders,
+    waiting,
   };
 }

@@ -52,27 +52,32 @@ export function OrderWhatsappPanel({
   scope,
   orderId,
   orderStatus,
+  courierName,
 }: {
   scope: Extract<Scope, { kind: "merchant" }>;
   orderId: string;
   orderStatus: OrderStatus;
+  courierName: string | null;
 }) {
   const [panel, setPanel] = useState<WhatsappPanel | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const mayWrite = useMay()("orders.update");
-  const [selectedKey, setSelectedKey] = useState<string>(() =>
-    defaultWhatsappTemplate(orderStatus)
-  );
+  // What he picked by hand holds for the state he picked it in; the next state brings its own.
+  const [picked, setPicked] = useState<{ key: string; at: OrderStatus } | null>(null);
+  const selectedKey =
+    picked?.at === orderStatus ? picked.key : defaultWhatsappTemplate(orderStatus);
   const load = useCallback(async () => {
     try {
       setPanel(await api<WhatsappPanel>(`${basePath(scope)}/${orderId}/whatsapp`));
+      setFailure(null);
     } catch (error) {
       setFailure(errorMessage(error));
     }
   }, [orderId, scope]);
+  // The texts name the state and the courier: the server writes them again when either changes.
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, orderStatus, courierName]);
 
   if (failure)
     return (
@@ -132,7 +137,7 @@ export function OrderWhatsappPanel({
             <SelectField
               data-testid="order-whatsapp-template"
               value={selected?.key}
-              onChange={(event) => setSelectedKey(event.target.value)}
+              onChange={(event) => setPicked({ key: event.target.value, at: orderStatus })}
             >
               {panel.templates.map((template) => (
                 <option key={template.key} value={template.key}>

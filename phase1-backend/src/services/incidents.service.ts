@@ -169,6 +169,13 @@ export async function openIncident(
   const severity = parseSeverity(input.severity);
   const blocks = parseBlocks(input.blocks);
   const affects = await parseAffects(input.affects, prisma);
+  // An empty list is everything: to be told of, and never to be stopped without naming it.
+  if (blocks && !affects.length)
+    throw new HttpError(
+      422,
+      "INCIDENT_SUBJECT_REQUIRED",
+      "الحادث الذي يوقف يحتاج اسم ما يوقفه: اختر خدمة أو ميزة."
+    );
   const row = await prisma.$transaction(async (tx) => {
     const created = await tx.incident.create({
       data: {

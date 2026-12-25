@@ -261,6 +261,8 @@ export const decideMerchantApprovalSchema = z.object({
   action: z.enum(["approve", "reject", "reopen"], {
     error: "action يجب أن يكون approve أو reject أو reopen.",
   }),
+  /** Asked for by a refusal alone: the service says so in its own words. */
+  reason: z.string().optional(),
 });
 
 /**

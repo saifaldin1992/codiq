@@ -1,5 +1,6 @@
 /** The merchant home's «from — to»: two dates, each kept on its own side of the other. */
 import { DateField } from "@/components/ui/date-field";
+import { Notice } from "@/components/ui/notice";
 import { t } from "@/i18n";
 
 export function DateRangeForm(props: {
@@ -39,5 +40,14 @@ export function DateRangeForm(props: {
         </label>
       ))}
     </form>
+  );
+}
+
+/** Said in place of what the days would have shown, while one of them is not chosen. */
+export function PickBothDays() {
+  return (
+    <Notice tone="warning" className="mt-4">
+      {t("dateRange.pick")}
+    </Notice>
   );
 }

@@ -29,6 +29,8 @@ type Options = {
   cancelLabel?: string;
   /** A delete or another act that cannot be taken back: the button is red. */
   destructive?: boolean;
+  /** Not a loss, but nothing takes it back: the question waits on «إلغاء» (ق-491). */
+  final?: boolean;
   /** A second line under the question. */
   detail?: string;
 };
@@ -72,6 +74,11 @@ export function askDelete(message: string, confirmLabel = t("common.delete")): P
 /** ق-491: one of the listed questions, on the thing called `name`. */
 export function askFirst(about: AskFirst, name = ""): Promise<boolean> {
   return ask({ about, message: name, destructive: true }) as Promise<boolean>;
+}
+
+/** The same, answered with the reason for it: the act waits until one is written (ق-510). */
+export function askFirstWhy(about: AskFirst, name = ""): Promise<string | null> {
+  return ask({ about, message: name, destructive: true, field: true }) as Promise<string | null>;
 }
 
 /** Ask for a line of text. Resolves the text, or null when the person cancels. */

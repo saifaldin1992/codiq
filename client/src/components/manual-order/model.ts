@@ -29,6 +29,7 @@ export type Draft = {
   fullName: string;
   phone: string;
   fulfilment: "delivery" | "pickup";
+  /** Empty until he chooses: no governorate is guessed for him. */
   governorate: string;
   city: string;
   line1: string;
@@ -45,7 +46,7 @@ export function emptyDraft(): Draft {
     fullName: "",
     phone: "",
     fulfilment: "delivery",
-    governorate: "Baghdad",
+    governorate: "",
     city: "",
     line1: "",
     fee: "",

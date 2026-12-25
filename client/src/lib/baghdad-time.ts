@@ -45,6 +45,11 @@ export function dayEndIso(day: string): string {
   return new Date(`${day}T23:59:59.999${BAGHDAD_OFFSET}`).toISOString();
 }
 
+/** Whole days, `from` to `to`; null while either field is empty: there is no range to ask for. */
+export function dayRange(from: string, to: string) {
+  return from && to ? { from: dayStartIso(from), to: dayEndIso(to) } : null;
+}
+
 /** A stored instant as the YYYY-MM-DDTHH:mm a `datetime-local` input shows, in Baghdad. */
 export function toBaghdadInput(iso: string | null | undefined): string {
   return iso ? new Date(new Date(iso).getTime() + OFFSET_MS).toISOString().slice(0, 16) : "";

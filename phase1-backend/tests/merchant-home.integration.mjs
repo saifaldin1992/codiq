@@ -288,6 +288,18 @@ try {
     recent: 4,
   };
 
+  // ق-510: the day's new orders, and those whose transfer is awaited, are counted and not read off
+  // the short list of the latest: nine more of today, one of yesterday, twelve awaited.
+  for (let at = 0; at < 9; at += 1) await order("new", "storefront", 1000, null);
+  await order("new", "storefront", 1000, yesterdayAt10);
+  await order("new", "pos", 1000, null, "cash");
+  for (const status of [...Array(12).fill("processing"), "cancelled"]) {
+    const { id } = await order(status, "storefront", 1000, yesterdayAt10, "zaincash");
+    await prisma.storeOrder.update({ where: { id }, data: { paymentStatus: "awaiting_transfer" } });
+  }
+  const busy = (await get(`/merchant/stores/${slug}/dashboard/home`, token)).payload.home;
+  assert.deepEqual(busy.waiting, { newToday: 10, awaitingTransfer: 12 });
+
   // ── 4. a bad range is named; the neighbour cannot read it ────────────────
   assert.equal(
     (await get(`/merchant/stores/${slug}/dashboard/home?from=yesterday`, token)).status,

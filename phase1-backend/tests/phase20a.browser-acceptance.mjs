@@ -428,6 +428,7 @@ try {
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد التوصيل»" }).click();
   await merchantPage.getByRole("button", { name: "نقل إلى «مكتملة»" }).waitFor();
   await merchantPage.getByRole("button", { name: "نقل إلى «مكتملة»" }).click();
+  await merchantPage.getByTestId("confirm-accept").click();
   // NOT the «مرتجعة» button: out_for_delivery already offers both completed and
   // returned, so that button is on screen BEFORE the click and waiting for it
   // proves nothing — the assertions below then race the settlement. Completion

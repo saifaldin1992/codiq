@@ -11,6 +11,8 @@ export type RegistrationRequest = {
   phoneNormalized: string | null;
   businessName: string;
   createdAt: string;
+  /** Only among the refused; null for a refusal older than its reason (ق-510). */
+  refusedFor?: string | null;
   stores: { slug: string; name: string; businessType?: string | null }[];
 } & SurveyAnswers;
 
@@ -51,6 +53,11 @@ export function RequestRow(props: { request: RegistrationRequest; children: Reac
           <span dir="ltr">{request.stores[0]?.slug ?? "—"}</span>
         </p>
         <Contact request={request} />
+        {request.refusedFor ? (
+          <p className="mt-1 text-xs leading-5 text-codiq-danger">
+            {t("registrations.refusedFor", { why: request.refusedFor })}
+          </p>
+        ) : null}
         <SurveyAnswersLine request={request} email={request.email} />
       </div>
       <div className="flex items-center gap-2">{props.children}</div>

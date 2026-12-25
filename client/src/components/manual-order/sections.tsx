@@ -61,10 +61,14 @@ function AddressFields({
     <>
       <Field label={t("manualOrder.governorate")}>
         <SelectField
+          required
           data-testid="manual-order-governorate"
           value={draft.governorate}
           onChange={(event) => edit({ governorate: event.target.value })}
         >
+          <option value="" disabled>
+            {t("manualOrder.governorate.choose")}
+          </option>
           {GOVERNORATES.map((governorate) => (
             <option key={governorate.key} value={governorate.key}>
               {governorate.ar}

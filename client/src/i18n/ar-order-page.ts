@@ -22,6 +22,10 @@ export const arOrderPage = {
   "orderPage.cancelled.ask": "هل تريد إلغاء الطلب {number}؟",
   "orderPage.rejected": "رفض الطلب",
   "orderPage.rejected.ask": "هل تريد رفض الطلب {number}؟",
+  "orderPage.completed": "نعم، اكتمل",
+  "orderPage.completed.ask": "هل اكتمل الطلب {number}؟",
+  "orderPage.completed.detail":
+    "يُحسب {amount} مبيعاً مستلماً، ولا يمكن التراجع بعدها إلا بتسجيله مرتجعاً.",
   "orderPage.stop.detail": "تعود قطعه المحجوزة إلى المخزون، ولا يمكن التراجع بعدها.",
   "orderPage.stop.keep": "لا، أبقِ الطلب",
   "orderPage.rx": "الوصفة الطبية",

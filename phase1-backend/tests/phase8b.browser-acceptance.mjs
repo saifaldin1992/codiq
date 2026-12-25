@@ -598,6 +598,7 @@ try {
   await merchantPage.getByRole("button", { name: "نقل إلى «قيد التوصيل»" }).click();
   await merchantPage.getByRole("button", { name: "نقل إلى «مكتملة»" }).waitFor();
   await merchantPage.getByRole("button", { name: "نقل إلى «مكتملة»" }).click();
+  await merchantPage.getByTestId("confirm-accept").click();
   // See phase20a: «مرتجعة» is already offered at out_for_delivery, so it is a
   // false signal. Completion is what removes the «مكتملة» button.
   await merchantPage
@@ -809,6 +810,7 @@ try {
   await merchantPage.getByTestId("manual-order-pick").first().click();
   await merchantPage.getByTestId("manual-order-quantity").fill("2");
   await merchantPage.getByTestId("manual-order-discount").fill("1000");
+  await merchantPage.getByTestId("manual-order-governorate").selectOption("Baghdad");
   await merchantPage.getByTestId("manual-order-line1").fill("الكرادة، شارع ٦٢");
   await merchantPage.getByTestId("manual-order-fee").fill("3000");
   await merchantPage.getByTestId("manual-order-received").fill("10000");
@@ -843,6 +845,7 @@ try {
   await merchantPage.getByTestId("manual-order-search").fill("حجز مسبق محدود");
   await merchantPage.getByTestId("manual-order-pick").first().click();
   await merchantPage.getByTestId("manual-order-quantity").fill("2");
+  await merchantPage.getByTestId("manual-order-governorate").selectOption("Baghdad");
   await merchantPage.getByTestId("manual-order-line1").fill("الكرادة، شارع ٦٢");
   await merchantPage.getByTestId("manual-order-fee").fill("3000");
   await merchantPage.getByTestId("manual-order-submit").click();

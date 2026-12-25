@@ -1,4 +1,4 @@
-import { DateRangeForm } from "@/components/home/DateRangeForm";
+import { DateRangeForm, PickBothDays } from "@/components/home/DateRangeForm";
 import { PeriodIndicators } from "@/components/home/PeriodIndicators";
 import { Card } from "@/components/ui/card";
 import { iqd, numberFormat as number } from "@/lib/locale";
@@ -10,6 +10,7 @@ import { type HomeView, rangeQuery } from "./merchant-home";
 /** The key indicators, over the days chosen. */
 export function HomeIndicators({ view }: { view: HomeView }) {
   const { loading, from, to, setFrom, setTo, load, storeSlug, home } = view;
+  const query = rangeQuery(from, to);
   return (
     <Card as="section" data-testid="home-indicators">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -21,7 +22,7 @@ export function HomeIndicators({ view }: { view: HomeView }) {
         </div>
         <DateRangeForm {...{ from, to, setFrom, setTo }} submit={() => void load()} />
       </div>
-      <PeriodIndicators storeSlug={storeSlug} query={rangeQuery(from, to)} />
+      {query ? <PeriodIndicators storeSlug={storeSlug} query={query} /> : <PickBothDays />}
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <Panel
           title="الطلبات حسب الحالة"

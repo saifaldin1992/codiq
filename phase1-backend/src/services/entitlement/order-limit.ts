@@ -10,7 +10,7 @@
 import { HttpError } from "../../auth/auth.errors.js";
 import { prisma } from "../../db/prisma.js";
 import { type LimitLevel, limitLevel, nextPlan } from "../../../../shared/plans/order-limit.js";
-import { activePlanForMerchant, QUOTA_EXEMPT_STATUSES } from "./plans.js";
+import { activePlanForMerchant, QUOTA_EXEMPT_SOURCES, QUOTA_EXEMPT_STATUSES } from "./plans.js";
 import { platformCapFor } from "./platform-cap.js";
 import { termsOf } from "./terms.js";
 import { monthlyOrderCount, monthStartBaghdad } from "./usage.js";
@@ -99,7 +99,8 @@ const monthsOrders = (now: Date, after: string) => prisma.$queryRaw<
     SELECT st.merchant_id, count(*)::int AS used
       FROM store_orders o JOIN stores st ON st.id = o.store_id
      WHERE o.created_at >= ${monthStartBaghdad(now)} AND o.created_at <= ${now}
-       AND o.source <> 'pos' AND o.status <> ALL(${[...QUOTA_EXEMPT_STATUSES]}::text[])
+       AND o.source <> ALL(${[...QUOTA_EXEMPT_SOURCES]}::text[])
+       AND o.status <> ALL(${[...QUOTA_EXEMPT_STATUSES]}::text[])
        AND st.merchant_id > ${after}::uuid
      GROUP BY st.merchant_id ORDER BY st.merchant_id LIMIT ${BATCH}
   )

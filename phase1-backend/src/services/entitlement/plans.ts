@@ -69,6 +69,8 @@ export const FEATURE_LABELS: Record<PlanFeatureCode, string> = {
  * same two words this meter does, rather than each keeping its own list.
  */
 export const QUOTA_EXEMPT_STATUSES = ["cancelled", "rejected"] as const;
+/** A till sale never came through the store, and an exchange is the same sale again (ق-437). */
+export const QUOTA_EXEMPT_SOURCES = ["pos", "exchange"] as const;
 
 interface PlanSummary {
   id: string;
