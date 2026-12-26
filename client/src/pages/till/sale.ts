@@ -1,6 +1,13 @@
 /** ق-135, ق-142 — one sale as the till writes it down, and what the screen says once it is kept. */
+import type { Slip } from "@/components/till-paper/SaleSlip";
 import type { getTillQueue, QueueRecord } from "@/lib/till-queue";
-import { type CartLine, type CatalogProduct, type DoneSale, lineLabel } from "./shared";
+import {
+  type CartLine,
+  type CatalogProduct,
+  type DoneSale,
+  lineLabel,
+  type PosDevice,
+} from "./shared";
 
 export type SoldLine = {
   variantId: string;
@@ -28,15 +35,20 @@ export const soldLinesOf = (cart: CartLine[]): SoldLine[] =>
  */
 export function saleRecord(sale: {
   ticketId: string;
-  deviceId: string;
   cart: CartLine[];
   soldLines: SoldLine[];
   discount: number;
   total: number;
   received: number;
+  receiptNumber: number;
+  device: PosDevice;
+  cashier: string;
   ownerKey: QueueRecord["ownerKey"];
 }): QueueRecord {
-  const { ticketId, deviceId, cart, soldLines, discount, total, received, ownerKey } = sale;
+  const { ticketId, device, cart, soldLines, discount, total, received, ownerKey } = sale;
+  const { receiptNumber, cashier } = sale;
+  const deviceId = device.id;
+  const number = `POS-${device.deviceShort}-${receiptNumber}`;
   return {
     ticketId,
     deviceId,
@@ -46,6 +58,7 @@ export function saleRecord(sale: {
       lines: soldLines,
       discountIqd: discount,
       totalIqd: total,
+      receiptNumber,
       deviceReportedAt: new Date().toISOString(),
     }),
     state: "pending",
@@ -58,14 +71,34 @@ export function saleRecord(sale: {
     })),
     totalIqd: total,
     changeDue: Math.max(0, received - total),
+    receipt: { number, receivedIqd: received, cashier, device: device.label },
     result: null,
     ownerKey,
   };
 }
 
+/** The sale's number: the server's once it answered, and until then the one on the paper. */
+export const numberOf = (record: QueueRecord) =>
+  record.result?.orderNumber ?? record.receipt?.number ?? "";
+
+/** What the paper says, from the sale as it was kept: a second copy is the first one again. */
+export function slipOf(record: QueueRecord): Slip {
+  const sale = JSON.parse(record.payload) as { lines: SoldLine[]; discountIqd: number };
+  return {
+    number: numberOf(record),
+    at: record.createdAt,
+    cashier: record.receipt?.cashier ?? "",
+    device: record.receipt?.device ?? "",
+    lines: sale.lines,
+    discountIqd: sale.discountIqd,
+    totalIqd: record.totalIqd,
+    receivedIqd: record.receipt?.receivedIqd ?? 0,
+  };
+}
+
 /** Reads the QUEUE RECORD, never the live cart — a flushed or replayed ticket has no cart. */
 export function doneSale(record: QueueRecord, outcome: Kept): DoneSale {
-  const money = { totalIqd: record.totalIqd, changeDue: record.changeDue };
+  const money = { totalIqd: record.totalIqd, changeDue: record.changeDue, record };
   if (outcome.kind === "queued")
     return {
       orderNumber: null,

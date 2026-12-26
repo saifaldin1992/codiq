@@ -1073,3 +1073,32 @@ a[href] {
     visibility: visible;
   }
 }
+
+/* ق-521: the till's paper, as wide as its roll and black on white in every theme. */
+.cq-paper {
+  box-sizing: border-box;
+  width: 80mm;
+  padding: 3mm 4mm 5mm;
+  background: white;
+  color: black;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.cq-paper[data-paper="58"] {
+  width: 58mm;
+  padding-inline: 5mm;
+  font-size: 11px;
+}
+.cq-print-job {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+@media print {
+  .cq-print-job {
+    position: static;
+    visibility: visible;
+  }
+}

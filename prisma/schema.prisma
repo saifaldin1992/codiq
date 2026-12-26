@@ -376,6 +376,8 @@ model Store {
   hiddenDeliveryStages      String[]                  @default([]) @map("hidden_delivery_stages")
   /// ج-8: the invoice customizer's choices (services/invoice-settings.service.ts).
   invoiceSettings           Json                      @default("{}") @map("invoice_settings")
+  /// ق-521: the till's receipt (paper, logo, printing by itself, the last line).
+  receiptSettings           Json                      @default("{}") @map("receipt_settings")
   customerGroups            CustomerGroup[]
   couriers                  StoreCourier[]
   brands                    StoreBrand[]
@@ -2415,6 +2417,8 @@ model PosTicket {
   requestFingerprint String               @map("request_fingerprint") @db.Text
   status             String               @default("processing") @db.Text
   orderId            String?              @map("order_id") @db.Uuid
+  /// ق-521: the device's own count, printed on the receipt before the sale arrives.
+  receiptNumber      Int?                 @map("receipt_number")
   deviceReportedAt   DateTime             @map("device_reported_at") @db.Timestamptz(6)
   receivedAt         DateTime             @default(now()) @map("received_at") @db.Timestamptz(6)
   createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -2428,6 +2432,7 @@ model PosTicket {
   @@unique([storeId, deviceId, ticketId])
   @@unique([id, storeId])
   @@index([storeId, deviceId, createdAt(sort: Desc)], map: "pos_tickets_lookup_idx")
+  @@index([storeId, deviceId, receiptNumber(sort: Desc)], map: "pos_tickets_receipt_idx")
   @@map("pos_tickets")
 }
 

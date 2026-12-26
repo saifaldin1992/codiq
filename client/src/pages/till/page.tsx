@@ -4,6 +4,7 @@
  */
 import "@/i18n/for-till"; // first: its words
 import { useParams } from "wouter";
+import { PrintPaper } from "@/components/till-paper/PrintPaper";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { SaleNotSaved, SessionEnded } from "./Banners";
 import { Cart } from "./Cart";
@@ -79,6 +80,7 @@ function TillScreen({ till }: { till: TillView }) {
       <QueueDrawer till={till} />
 
       <LeavePanel till={till} />
+      <PrintPaper job={till.printer.printJob} />
     </div>
   );
 }

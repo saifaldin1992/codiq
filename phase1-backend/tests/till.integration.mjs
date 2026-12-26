@@ -2,10 +2,13 @@
  * The till beside the sale itself, over HTTP and against the database:
  *
  *   ق-520  a scanned code is answered by its product, an option's own code too, in this store alone.
+ *   ق-521  the number the till printed is the sale's number; one already used gets a tail, never a
+ *          second sale of the same number. The receipt's settings are the merchant's to change.
  *
  * Run: pnpm till:test
  */
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { jsonRequest } from "./helpers/json-request.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { testDatabase } from "./helpers/web-server.mjs";
@@ -90,6 +93,57 @@ try {
   assert.deepEqual(await scan("SHIRT-L"), [], "one in the bin is not sold");
   const foreign = await request(`/merchant/stores/${a.slug}/pos/scan?code=1`, { token: b.token });
   assert.ok([403, 404].includes(foreign.status), `another merchant: ${foreign.status}`);
+
+  // ── ق-521: the receipt's number, and its settings ─────────────────────────
+  const paired = await a.call("POST", "/devices", { label: "كاشير ١" });
+  const { id: deviceId, deviceShort } = paired.payload.device;
+  const sell = async (receiptNumber, lines = [[shirt.variant, 1]], more = {}) => {
+    const sold = lines.map(([variant, quantity]) => {
+      return { variantId: variant.id, quantity, unitPriceIqd: variant.priceIqd };
+    });
+    const sum = sold.reduce((all, line) => all + line.quantity * line.unitPriceIqd, 0);
+    const discountIqd = more.discountIqd ?? 0;
+    const body = {
+      ...{ deviceId, ticketId: randomUUID(), lines: sold, discountIqd, receiptNumber },
+      ...{ totalIqd: sum - discountIqd, deviceReportedAt: new Date().toISOString() },
+      ...more,
+    };
+    const reply = await a.call("POST", "/tickets", body);
+    assert.ok([200, 201].includes(reply.status), JSON.stringify(reply.payload));
+    return { body, order: reply.payload.order };
+  };
+  const setup = async () => (await a.get("/setup")).payload;
+  assert.equal((await setup()).lastNumbers[deviceId], undefined, "a new device has no number yet");
+  const first = await sell(1001);
+  assert.equal(first.order.orderNumber, `POS-${deviceShort}-1001`);
+  assert.equal((await setup()).lastNumbers[deviceId], 1001);
+  const again = await a.call("POST", "/tickets", { ...first.body, receiptNumber: 1005 });
+  assert.equal(again.status, 200, "the same sale sent again, under any number, is that sale");
+  assert.equal(again.payload.order.orderNumber, `POS-${deviceShort}-1001`);
+  const taken = await sell(1001);
+  assert.match(taken.order.orderNumber, /^POS-[^-]+-1001-[A-Z0-9]{3}$/);
+  const older = await sell(undefined);
+  assert.match(older.order.orderNumber, /^POS-[^-]+-[A-Z0-9]{6,}$/);
+
+  await prisma.store.update({
+    where: { id: a.store.id },
+    data: { addressLine: "الكرادة", city: "بغداد", supportPhone: "+9647705550142" },
+  });
+  const opened = await setup();
+  assert.deepEqual(opened.receipt, { paper: "80", logo: true, auto: false, foot: "" });
+  assert.deepEqual(opened.shop, {
+    ...{ name: a.slug, address: "الكرادة، بغداد", phone: "+9647705550142", logoUrl: null },
+  });
+  assert.equal(opened.cashier, "صاحب المتجر");
+  const wanted = { paper: "58", logo: false, auto: true, foot: "الإرجاع خلال ٧ أيام" };
+  const saved = await a.call("PUT", "/receipt", wanted);
+  assert.equal(saved.status, 200, JSON.stringify(saved.payload));
+  assert.deepEqual((await setup()).receipt, wanted);
+  for (const wrong of [
+    { ...wanted, paper: "70" },
+    { ...wanted, foot: "ا".repeat(61) },
+  ])
+    assert.equal((await a.call("PUT", "/receipt", wrong)).status, 422);
 
   console.log(JSON.stringify({ suite: "till", status: "passed" }));
 } finally {

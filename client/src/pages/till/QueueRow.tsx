@@ -1,12 +1,16 @@
 /** One queued ticket. */
-import { RefreshCw } from "lucide-react";
+import { Printer, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { t } from "@/i18n";
 import { iqd } from "@/lib/locale";
 import type { QueueRecord } from "@/lib/till-queue";
 import { failureHint, timeFormat } from "./shared";
 
-export function QueueRow({ record, onRetry }: { record: QueueRecord; onRetry: () => void }) {
+type Props = { record: QueueRecord; onRetry: () => void; onPrint: () => void };
+
+export function QueueRow({ record, onRetry, onPrint }: Props) {
   return (
     <li
       data-testid={`till-queue-row-${record.ticketId}`}
@@ -31,6 +35,15 @@ export function QueueRow({ record, onRetry }: { record: QueueRecord; onRetry: ()
       </p>
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-bold tabular-nums">{iqd(record.totalIqd)}</span>
+        {record.receipt && (
+          <IconButton
+            icon={Printer}
+            label={t("till.printAgain")}
+            className="ms-auto"
+            data-testid={`till-queue-print-${record.ticketId}`}
+            onClick={onPrint}
+          />
+        )}
         {record.state === "failed" && (
           <Button
             variant="outline"

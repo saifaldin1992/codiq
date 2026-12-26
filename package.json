@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.82.0",
+  "version": "1.83.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -70,6 +70,8 @@
     "phase16:browser": "pnpm build && node --import tsx phase1-backend/tests/phase16.browser-acceptance.mjs",
     "pos:browser": "pnpm build && node --import tsx phase1-backend/tests/pos.browser-acceptance.mjs",
     "till-counter:browser": "pnpm build && node --import tsx phase1-backend/tests/till-counter.browser-acceptance.mjs",
+    "till-receipt:browser": "pnpm build && node --import tsx phase1-backend/tests/till-receipt.browser-acceptance.mjs",
+    "code128:unit": "node --import tsx phase1-backend/tests/code128.unit.mjs",
     "pos-offline:browser": "pnpm build && node --import tsx phase1-backend/tests/pos-offline.browser-acceptance.mjs",
     "phase17:test": "node --import tsx phase1-backend/tests/phase17.finance.integration.ts",
     "checkout-flow:browser": "pnpm build && node --import tsx phase1-backend/tests/checkout-flow.browser-acceptance.mjs",

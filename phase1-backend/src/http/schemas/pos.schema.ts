@@ -32,5 +32,7 @@ export const posTicketSchema = z.object({
   discountIqd: z.number().int().min(0),
   totalIqd: z.number().int().min(0),
   customerName: z.string().trim().max(120).optional(),
+  // ق-521: the number already on the printed receipt.
+  receiptNumber: z.number().int().min(1).max(999_999_999).optional(),
   deviceReportedAt: z.string(),
 });

@@ -17,10 +17,8 @@
  * queue needs `inventory.update`. This panel computes nothing locally — a 403
  * arrives with an Arabic message and is shown where the refused act happened.
  *
- * THE THIRD CARD IS THE OWNER'S: prices the till charged that differ from the
- * catalog, and ticket discounts (`settings.manage`). A cashier whose session
- * cannot read it does not see the card at all — it is not an error he caused,
- * and an empty red box would only tell him there is something he may not see.
+ * THE PRICES CARD IS THE OWNER'S (`settings.manage`): a cashier whose session
+ * cannot read it does not see it at all — it is not an error he caused.
  */
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -38,6 +36,7 @@ import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
+import { ReceiptSettingsCard } from "@/components/till-paper/ReceiptSettingsCard";
 import { PriceDeviationsCard } from "./PosPriceDeviationsCard";
 import { count, formatWhen, ReviewedButton, useReviewQueue } from "./pos-review-queue";
 import { Badge } from "@/components/ui/badge";
@@ -97,6 +96,7 @@ export function PosDevicesPanel({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="max-w-[900px] space-y-5">
       <DevicesCard storeSlug={storeSlug} />
+      <ReceiptSettingsCard storeSlug={storeSlug} />
       <ShortfallsCard storeSlug={storeSlug} />
       <PriceDeviationsCard storeSlug={storeSlug} />
     </div>

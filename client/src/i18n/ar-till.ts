@@ -6,6 +6,8 @@ export const arTill = {
   "till.pairAsk": "اطلب من صاحب المتجر أن يربط جهاز كاشير، ثم افتح هذه الشاشة من جديد.",
   "till.deviceUnknown": "تعذرت المزامنة — الجهاز غير معروف في هذا المتجر، نادِ المدير",
   "till.keptHere": "{sales} لم تُسجَّل بعد — تفاصيلها محفوظة في سجل المزامنة على هذا الجهاز.",
+  "till.print": "اطبع الوصل",
+  "till.printAgain": "اطبع نسخة ثانية",
   "till.notDone": "تعذر إتمام العملية.",
   "till.codeMissing": "الرمز {code} غير موجود",
   "till.codeNotHeld":

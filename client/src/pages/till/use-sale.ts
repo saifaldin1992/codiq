@@ -7,6 +7,7 @@ import { doneSale, saleRecord, soldLinesOf } from "./sale";
 import { type DoneSale, parseIqd, type PosDevice, type TillQueue } from "./shared";
 import type { useTillCart } from "./use-cart";
 import type { useTillCatalog } from "./use-catalog";
+import type { useTillPrint } from "./use-print";
 
 type Needs = {
   queue: TillQueue;
@@ -14,12 +15,13 @@ type Needs = {
   choosing: boolean;
   basket: ReturnType<typeof useTillCart>;
   takeSold: ReturnType<typeof useTillCatalog>["takeSold"];
+  printer: ReturnType<typeof useTillPrint>;
   ticketRef: RefObject<string | null>;
   focusScan: () => void;
 };
 
 export function useTillSale(needs: Needs) {
-  const { queue, device, choosing, basket, takeSold, ticketRef, focusScan } = needs;
+  const { queue, device, choosing, basket, takeSold, printer, ticketRef, focusScan } = needs;
   const { cart, discount, total, emptyCart } = basket;
   const [payment, setPayment] = useState<{ received: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -54,11 +56,13 @@ export function useTillSale(needs: Needs) {
     focusScan();
   }
 
-  async function sell(ticketId: string, deviceId: string) {
+  async function sell(ticketId: string, device: PosDevice) {
     const soldLines = soldLinesOf(cart);
     const ownerKey = queue.activeOwnerKey();
-    const rung = { ticketId, deviceId, cart, soldLines, discount, total, received, ownerKey };
-    const record = saleRecord(rung);
+    const receiptNumber = await printer.takeNumber(ticketId);
+    const money = { discount, total, received };
+    const by = { ownerKey, device, cashier: printer.cashier };
+    const record = saleRecord({ ticketId, receiptNumber, cart, soldLines, ...money, ...by });
     const outcome = await queue.confirmEnqueue(record);
     // Money that would die with a reload — hard failure, never silent:
     // the panel stays open with the lines and total for the paper copy.
@@ -71,6 +75,7 @@ export function useTillSale(needs: Needs) {
     emptyCart();
     setPayment(null);
     ticketRef.current = null;
+    if (printer.look.receipt.auto) printer.printSale(record);
   }
 
   async function confirmSale() {
@@ -85,7 +90,7 @@ export function useTillSale(needs: Needs) {
     setPayError(null);
     setSaveFailed(false);
     try {
-      await sell(ticketId, device.id);
+      await sell(ticketId, device);
     } catch (error) {
       // Cart intact, same ticketId — the confirm button IS the retry.
       setPayError(error instanceof Error ? error.message : "خطأ غير متوقع.");

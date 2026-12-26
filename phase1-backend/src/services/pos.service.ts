@@ -68,6 +68,7 @@ import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { enqueueLowStockIfCrossed } from "../notifications/notification-outbox.service.js";
 import { domainEvents } from "../events/domain-events.js";
+import { posOrderNumber } from "./pos-order-number.js";
 import { recordPriceDeviations } from "./pos-review-queues.service.js";
 import { soldItem, soldVariants } from "./pos-sold-lines.js";
 
@@ -169,6 +170,7 @@ interface PosTicketInput {
   discountIqd: number;
   totalIqd: number;
   customerName?: unknown;
+  receiptNumber?: number;
   deviceReportedAt: unknown;
 }
 
@@ -180,15 +182,6 @@ function ticketFingerprint(input: PosTicketInput): string {
       totalIqd: input.totalIqd,
     })
   );
-}
-
-/** Receipt numbers are per-device and readable: POS-A7K2-M3X9F2. */
-function posOrderNumber(deviceShort: string): string {
-  return `POS-${deviceShort}-${Date.now().toString(36).toUpperCase()}${crypto
-    .randomInt(36 ** 2)
-    .toString(36)
-    .toUpperCase()
-    .padStart(2, "0")}`;
 }
 
 export async function ingestPosTicket(
@@ -366,6 +359,7 @@ export async function ingestPosTicket(
                 ticketId,
                 requestFingerprint: fingerprint,
                 status: "processing",
+                receiptNumber: input.receiptNumber,
                 deviceReportedAt,
               },
             });
@@ -377,7 +371,7 @@ export async function ingestPosTicket(
             const order = await tx.storeOrder.create({
               data: {
                 storeId,
-                orderNumber: posOrderNumber(device.deviceShort),
+                orderNumber: await posOrderNumber(tx, storeId, device, input.receiptNumber),
                 status: "completed",
                 paymentStatus: "paid",
                 // "cash", NOT "cod": ق-135 hangs the no-commission rule off the

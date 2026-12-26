@@ -133,7 +133,7 @@
 | `pos_devices` | `PosDevice` | 8 | ✓ | `Store` | ق-132 — a till the merchant paired. Revocable, never deleted: past sales keep their provenance, and «this device was revoked on X» stays a fact. |
 | `pos_price_deviations` | `PosPriceDeviation` | 11 | ✓ | `PosTicket`، `ProductVariant`، `Store` | A till price that differed from the catalog at sync time, or a ticket-level discount — written beside the sale, never refusing it, reviewed by the owner. |
 | `pos_ticket_shortfalls` | `PosTicketShortfall` | 9 | ✓ | `PosTicket`، `ProductVariant`، `Store` | ق-132 — stock the till sold that the shelf no longer had by sync time. The decrement clamps at zero (the CHECK forbids negatives) and the gap is recorded HER… |
-| `pos_tickets` | `PosTicket` | 11 | ✓ | `PosDevice`، `Store`، `StoreOrder` | ق-132 — device-minted idempotency for a counter sale. The UNIQUE on (store, device, ticket) makes a retry COLLIDE and return the original order instead of se… |
+| `pos_tickets` | `PosTicket` | 12 | ✓ | `PosDevice`، `Store`، `StoreOrder` | ق-132 — device-minted idempotency for a counter sale. The UNIQUE on (store, device, ticket) makes a retry COLLIDE and return the original order instead of se… |
 | `product_addons` | `ProductAddon` | 8 | ✓ | `Product` | Marketplace M2: an optional extra sold with a product. |
 | `product_bundle_items` | `ProductBundleItem` | 5 | ✓ | `ProductBundle`، `ProductVariant` |  |
 | `product_bundles` | `ProductBundle` | 8 | ✓ | `Store` | Ideas study م-4 — several products sold together for one price (services/bundles). |
@@ -193,7 +193,7 @@
 | `store_webhook_deliveries` | `StoreWebhookDelivery` | 12 |  | `StoreWebhook` | ق-331: one event sent to one endpoint, with its attempts. |
 | `store_webhooks` | `StoreWebhook` | 9 | ✓ | `Store` | ق-331 (24-د): a store's webhook endpoint — https only, signed, at most five per store. |
 | `storefront_rate_limits` | `StorefrontRateLimit` | 5 |  |  |  |
-| `stores` | `Store` | 86 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
+| `stores` | `Store` | 87 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
 | `subscription_events` | `SubscriptionEvent` | 7 |  | `Merchant`، `MerchantSubscription` | Phase 30 (ق-269): one change of billing state and why. Append-only. |
 | `subscription_payment_corrections` | `SubscriptionPaymentCorrection` | 5 |  | `SubscriptionPayment` | ق-410: a payment recorded by mistake, and why. Append-only; one per payment. |
 | `subscription_payments` | `SubscriptionPayment` | 16 |  | `Merchant`، `MerchantSubscription`، `PlanVersion` | Phase 30 (ق-272): one payment the owner recorded. Append-only. |

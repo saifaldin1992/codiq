@@ -65,6 +65,8 @@ export type DoneSale = {
   totalIqd: number;
   changeDue: number;
   queuedAt: number | null;
+  /** The sale as it is kept, for its paper. */
+  record: QueueRecord;
 };
 
 export const money = new Intl.NumberFormat(LOCALE);

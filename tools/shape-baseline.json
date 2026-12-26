@@ -573,7 +573,7 @@
   },
   "phase1-backend/src/services/pos.service.ts": {
    "longLines": 0,
-   "oversize": 139,
+   "oversize": 134,
    "longFunctions": 2
   },
   "phase1-backend/src/services/product-catalog.service.ts": {

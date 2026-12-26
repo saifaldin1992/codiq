@@ -25,21 +25,21 @@ import { type AttemptOutcome, sendAlone, sendSale } from "./till-send";
 
 export type QueueShortfall = { variantId: string; shortfallQty: number };
 export type QueueResult = { orderNumber: string; replayed: boolean; shortfalls: QueueShortfall[] };
-type QueueLineLabel = { variantId: string; label: string };
-type QueueRecordState = "pending" | "failed" | "confirmed";
 
 export type QueueRecord = {
   ticketId: string;
   deviceId: string;
   /** The exact serialized POST /pos/tickets body — resent verbatim on retry. */
   payload: string;
-  state: QueueRecordState;
+  state: "pending" | "failed" | "confirmed";
   createdAt: number;
   attempts: number;
   lastError: { code: string; message: string } | null;
-  labels: QueueLineLabel[];
+  labels: { variantId: string; label: string }[];
   totalIqd: number;
   changeDue: number;
+  /** ق-521: what the receipt says beside the payload. Absent on a sale kept by an older till. */
+  receipt?: { number: string; receivedIqd: number; cashier: string; device: string };
   result: QueueResult | null;
   /**
    * WHO RANG IT — `"<kind>:<id>"` of the session signed in at the counter. The

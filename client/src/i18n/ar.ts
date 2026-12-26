@@ -107,6 +107,8 @@ import { arTeam } from "./ar-team";
 import { arTeamPresence } from "./ar-team-presence";
 import { arTestimonials } from "./ar-testimonials";
 import { arTill } from "./ar-till";
+import { arTillPaper } from "./ar-till-paper";
+import { arReceiptSettings } from "./ar-receipt-settings";
 import { arTitles } from "./ar-titles";
 import { arTrust } from "./ar-trust";
 import { arVariants } from "./ar-variants";
@@ -219,6 +221,8 @@ export const ar = {
   ...arTeamPresence,
   ...arTestimonials,
   ...arTill,
+  ...arTillPaper,
+  ...arReceiptSettings,
   ...arTitles,
   ...arTrust,
   ...arVariants,

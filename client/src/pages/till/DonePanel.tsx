@@ -1,20 +1,22 @@
-import { CircleCheck, TriangleAlert } from "lucide-react";
+import { CircleCheck, Printer, TriangleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 import { iqd } from "@/lib/locale";
+import { numberOf } from "./sale";
 import { type DoneSale, piecesPhrase, TillDialog, timeFormat } from "./shared";
 import type { TillView } from "./use-till";
 
 /** The receipt number, big. */
 export function DonePanel({ till }: { till: TillView }) {
-  const { done, newSale } = till;
+  const { done, newSale, printer } = till;
   return (
     done && (
       <TillDialog label="تم تسجيل البيعة" panel="done">
         <CircleCheck className="mx-auto mb-3 h-12 w-12 text-codiq-success" />
         <h2 className="mb-1 text-lg font-bold">تم تسجيل البيعة</h2>
         {/* The screen never claims more than the server confirmed: a queued
-                sale gets the chip and its local time, never an order number. */}
+                sale shows its paper's number with the chip and its local time. */}
         <ReceiptNumber done={done} />
 
         {done.replayed && (
@@ -44,6 +46,15 @@ export function DonePanel({ till }: { till: TillView }) {
         >
           بيعة جديدة
         </Button>
+        <Button
+          variant="outline"
+          data-testid="till-print-receipt"
+          className="mt-2 w-full font-bold"
+          onClick={() => printer.printSale(done.record)}
+        >
+          <Printer className="h-4 w-4" />
+          {t(printer.look.receipt.auto ? "till.printAgain" : "till.print")}
+        </Button>
       </TillDialog>
     )
   );
@@ -51,16 +62,22 @@ export function DonePanel({ till }: { till: TillView }) {
 
 function ReceiptNumber({ done }: { done: DoneSale }) {
   return done.queuedAt !== null ? (
-    <div
-      className="mb-4 flex items-center justify-center gap-2"
-      data-testid="till-queue-pending-chip"
-    >
-      <Badge tone="warning" size="lg" className="text-sm">
-        بانتظار المزامنة
-      </Badge>
-      <span className="text-sm font-bold tabular-nums text-codiq-text-muted" dir="ltr">
-        {timeFormat.format(done.queuedAt)}
-      </span>
+    <div className="mb-4 space-y-2">
+      <p
+        className="font-display text-2xl font-extrabold tabular-nums tracking-wide"
+        dir="ltr"
+        data-testid="till-kept-number"
+      >
+        {numberOf(done.record)}
+      </p>
+      <div className="flex items-center justify-center gap-2" data-testid="till-queue-pending-chip">
+        <Badge tone="warning" size="lg" className="text-sm">
+          بانتظار المزامنة
+        </Badge>
+        <span className="text-sm font-bold tabular-nums text-codiq-text-muted" dir="ltr">
+          {timeFormat.format(done.queuedAt)}
+        </span>
+      </div>
     </div>
   ) : (
     <p

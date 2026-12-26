@@ -5,7 +5,7 @@ import type { TillView } from "./use-till";
 
 /** Every ticket rung on this device, its state, and its receipt. */
 export function QueueDrawer({
-  till: { queueOpen, closeQueue, queueState, queue },
+  till: { queueOpen, closeQueue, queueState, queue, printer },
 }: {
   till: TillView;
 }) {
@@ -38,6 +38,7 @@ export function QueueDrawer({
                   key={record.ticketId}
                   record={record}
                   onRetry={() => void queue.retryTicket(record.ticketId)}
+                  onPrint={() => printer.printSale(record)}
                 />
               ))}
           </ul>

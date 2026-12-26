@@ -222,6 +222,10 @@
       {
         "route": "GET /merchant/stores/:storeSlug/pos/scan",
         "reason": "BOUNDED — the products of one whole scanned code, five at the most; a code names one product."
+      },
+      {
+        "route": "GET /merchant/stores/:storeSlug/pos/setup",
+        "reason": "BOUNDED — one object of settings, with one number for each till device the store paired."
       }
     ]
   },

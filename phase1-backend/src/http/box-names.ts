@@ -68,6 +68,7 @@ const BOXES: Readonly<Record<string, string>> = {
   email: "البريد الإلكتروني",
   endsAt: "وقت النهاية",
   firstStoreName: "اسم المتجر",
+  foot: "السطر الأخير في الوصل",
   footerNote: "السطر في أسفل الفاتورة",
   fullAddress: "العنوان الكامل",
   fullName: "الاسم الكامل",

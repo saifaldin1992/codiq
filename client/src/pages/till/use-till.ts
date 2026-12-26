@@ -20,6 +20,7 @@ import { useTillCatalog } from "./use-catalog";
 import { useTillDevices } from "./use-devices";
 import { useKeptCart } from "./use-kept-cart";
 import { useTillPanels } from "./use-panels";
+import { useTillPrint } from "./use-print";
 import { useTillSale } from "./use-sale";
 import { useTillScan } from "./use-scan";
 import { useTillSearch } from "./use-search";
@@ -91,7 +92,9 @@ function useTillParts(slug: string) {
   // A code still being looked for is a product still missing from the sale.
   const choosing = devices.choosing || scan.asking;
   const { takeSold } = catalog;
-  const sale = useTillSale({ queue, device, choosing, basket, takeSold, ticketRef, focusScan });
+  const printer = useTillPrint({ base, slug, queue, device });
+  const paid = { queue, device, choosing, basket, takeSold, printer };
+  const sale = useTillSale({ ...paid, ticketRef, focusScan });
   useKeptCart({ slug, queue, basket, ticketRef, paying: sale.payment !== null });
   const { cart } = basket;
   const panels = useTillPanels({ slug, isEmployee: devices.isEmployee, cart, focusScan });
@@ -107,6 +110,7 @@ function useTillParts(slug: string) {
     ...scan,
     ...basket,
     ...sale,
+    printer,
     ...panels,
   };
 }
