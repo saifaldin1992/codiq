@@ -122,6 +122,7 @@ const LEFT_OUT = {
   StorePlacement: PLATFORM,
   MarketCollectionItem: PLATFORM,
   MarketMallStore: PLATFORM,
+  MessageCreditEntry: "the merchant's account with Codiq, over all his stores; its page shows it",
   PlatformCouponStore: PLATFORM,
   MarketDeal: PLATFORM,
   MarketPayment: "a payment between the shopper and the platform; the order says it was paid",

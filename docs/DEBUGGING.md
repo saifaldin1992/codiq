@@ -90,6 +90,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/merchant-profile` | — |
 | `modules/merchant-security` | — |
 | `modules/merchant-team` | — |
+| `modules/message-credit` | — |
 | `modules/messaging` | `pnpm messaging:desk`، `pnpm messaging:platform` |
 | `modules/order-board` | — |
 | `modules/order-contact` | — |
@@ -129,9 +130,10 @@ pnpm market:cart                               # اختبار واحد
 | `services/export` | `pnpm product-sheet:test`، `pnpm store-export:test` |
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
 | `services/landing` | `pnpm landing-orders:test` |
+| `services/message-credit` | `pnpm message-credit:test` |
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test`، `pnpm phone-codes:test` |
 | `services/password-reset` | `pnpm domains:test`، `pnpm pr1:test` |
-| `services/phone-codes` | `pnpm phone-codes:test` |
+| `services/phone-codes` | `pnpm message-credit:test`، `pnpm phone-codes:test` |
 | `services/product-sheet` | `pnpm product-sheet:test` |
 | `services/returns` | — |
 | `services/reviews` | — |
@@ -141,7 +143,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (594)
+## ٥. فهرس رموز الأخطاء (595)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -571,6 +573,7 @@ pnpm market:cart                               # اختبار واحد
 | `PRESCRIPTION_NOT_REVIEWABLE` | 422 | تُقبل الوصفة أو تُرفض وهي قيد المراجعة فقط. | services/prescription.service.ts |
 | `PREVIEW_LINK_EXPIRED` | 410 | انتهت صلاحيّة رابط المعاينة (٢٤ ساعة). اطلب من المتجر رابطاً جديداً. | services/product-previews.service.ts |
 | `PREVIEW_LINK_NOT_FOUND` | 404 | رابط المعاينة غير صحيح. | services/product-previews.service.ts |
+| `PRICE_CHANGED` | 409 | تغيّر سعر الرموز. راجع السعر ثم أضف الرصيد. | services/message-credit/topups.ts |
 | `PRINT_BATCH_TOO_LARGE` | 400 | — | services/order-print.service.ts |
 | `PRIZE_ALREADY_WON` | 409 | رُبحت هذه الجائزة؛ لا يتغيّر نوعها ولا قيمتها. أضف جائزة جديدة. | modules/market-wheel/wheel/owner.ts |
 | `PRIZE_NOT_FOUND` | 404 | الجائزة غير موجودة. | modules/market-wheel/wheel/owner.ts |
@@ -610,7 +613,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و89 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و90 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |

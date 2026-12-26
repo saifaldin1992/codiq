@@ -18,6 +18,7 @@ export const LIMIT_LABELS: Record<string, () => string> = {
   max_products: () => t("planTerms.max_products"),
   max_staff: () => t("planTerms.max_staff"),
   max_monthly_orders: () => t("planTerms.max_monthly_orders"),
+  max_monthly_codes: () => t("planTerms.max_monthly_codes"),
   max_image_storage_mb: () => t("planTerms.max_image_storage_mb"),
 };
 
@@ -27,12 +28,17 @@ const label = (key: string) =>
 const limitsAsText = (limits: Record<string, number>): Record<string, string> =>
   Object.fromEntries(Object.entries(limits).map(([key, value]) => [key, String(value)]));
 
-/** ق-498: a plan's terms as they are in force: its counted limits and what it really opens. */
-export const termsAsText = (plan: {
+export type PlanTerms = {
   limits: Record<string, number>;
+  /** ق-516: how many message codes a month of it brings. */
+  monthlyCodes: number;
+  /** What the plan opens, as its merchants have it. */
   switches: Record<string, boolean>;
-}): Record<string, string> => ({
-  ...limitsAsText(plan.limits),
+};
+
+/** ق-498: a plan's terms as they are in force: its counted limits and what it really opens. */
+export const termsAsText = (plan: PlanTerms): Record<string, string> => ({
+  ...limitsAsText({ ...plan.limits, max_monthly_codes: plan.monthlyCodes }),
   ...Object.fromEntries(Object.entries(plan.switches).map(([code, on]) => [code, on ? "1" : "0"])),
 });
 

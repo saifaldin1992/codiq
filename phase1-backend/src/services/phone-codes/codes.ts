@@ -11,6 +11,7 @@ import { config } from "../../config.js";
 import { prisma } from "../../db/prisma.js";
 import { dbForStoreWrite } from "../../db/tenant-router.js";
 import { logger } from "../../logging/logger.js";
+import { giveBack, takeCredit } from "../message-credit/balance.js";
 import { consumeStorefrontRateLimit } from "../storefront/rate-limit.js";
 import { codeSender, type PhoneChannel } from "./provider.js";
 
@@ -64,6 +65,24 @@ async function withinBudgets({ place, phone }: Asked) {
 }
 
 /**
+ * ق-516: a store's code is on the merchant's credit, and the market's on Codiq. Without credit
+ * enough it is not sent, which ends as any number no message reaches; a message that was not
+ * handed over takes nothing.
+ */
+async function paidFor(
+  { storeId }: CodePlace,
+  message: { channel: PhoneChannel; codeId: string },
+  send: () => Promise<boolean>
+) {
+  if (!storeId) return send();
+  const taken = await takeCredit({ storeId, ...message });
+  if (!taken) return false;
+  const sent = await send();
+  if (!sent) await giveBack(taken);
+  return sent;
+}
+
+/**
  * Sends a new code, in the store's or the market's name. Answers false when the message could not
  * be handed over on this channel.
  */
@@ -103,12 +122,13 @@ export async function sendCode(
       },
     });
   });
-  const sent = await sender
-    .send({ to: phone, channel, code, body: words(asked.signedBy, code) })
-    .catch((error: unknown) => {
+  const message = { to: phone, channel, code, body: words(asked.signedBy, code) };
+  const sent = await paidFor(place, { channel, codeId: id }, () =>
+    sender.send(message).catch((error: unknown) => {
       logger.error("phone_code.send_failed", { channel, err: error });
       return false;
-    });
+    })
+  );
   if (!sent) await db.phoneCode.update({ where: { id }, data: { failedAt: new Date() } });
   return sent;
 }
@@ -162,6 +182,19 @@ export async function readCode(asked: Asked, code: string): Promise<void> {
     return null;
   });
   if (refusal) throw refusal;
+}
+
+/** A code he may still type is on its way to him. */
+export async function onItsWay({ place, purpose, phone }: Asked) {
+  const db = await codesOf(place);
+  const alive = await db.phoneCode.findFirst({
+    where: {
+      ...{ storeId: place.storeId, destination: phone, purpose },
+      ...{ failedAt: null, consumedAt: null, expiresAt: { gt: new Date() } },
+    },
+    select: { id: true },
+  });
+  return alive !== null;
 }
 
 /** Did a message by SMS — the last way to reach a number — fail for it a moment ago? */

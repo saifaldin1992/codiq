@@ -163,7 +163,7 @@ try {
   await row(first).getByText("رقم مؤكد", { exact: true }).waitFor();
   await shot(merchant, "code-list");
   await row(his).getByRole("button").first().click();
-  await merchant.getByText("اتصل بالزبون قبل التجهيز.").waitFor();
+  await merchant.getByText("اتصل بالزبون قبل التجهيز، أو أضف رصيداً ليعود الرمز.").waitFor();
   await shot(merchant, "code-order");
   const texts = (await (await merchant.request.get(`${base}${at}/${his.id}/whatsapp`)).json())
     .templates;

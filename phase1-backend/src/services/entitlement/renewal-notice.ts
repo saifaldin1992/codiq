@@ -9,6 +9,7 @@
 import { prisma } from "../../db/prisma.js";
 import {
   FEATURE_LABELS,
+  MONTHLY_CODES,
   PLAN_FEATURE_CODES,
   PLAN_SWITCH_CODES,
   SWITCH_LABELS,
@@ -29,6 +30,13 @@ export interface TermsChange {
   to: number;
 }
 
+const codesRow = (from: number, to: number): TermsChange => ({
+  label: "رموز الشهر",
+  unit: "count",
+  from,
+  to,
+});
+
 /** What differs between two versions beside the price, in the words of the plans screen. */
 export function termsChanges(before: PlanTerms, after: PlanTerms): TermsChange[] {
   const [wasOpen, isOpen] = [switchesFrom(before.limits), switchesFrom(after.limits)];
@@ -39,6 +47,10 @@ export function termsChanges(before: PlanTerms, after: PlanTerms): TermsChange[]
       from: before.limits[code] ?? 0,
       to: after.limits[code] ?? 0,
     })),
+    // Terms published before the codes were named began with the same number (ق-516).
+    ...(MONTHLY_CODES in before.limits && MONTHLY_CODES in after.limits
+      ? [codesRow(before.limits[MONTHLY_CODES], after.limits[MONTHLY_CODES])]
+      : []),
     {
       label: "عمولة طلبات السوق",
       unit: "bps",

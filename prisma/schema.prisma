@@ -73,6 +73,7 @@ model Merchant {
   featureFlagRules           FeatureFlagRule[]
   maintenanceWindows         MaintenanceWindow[]
   subscriptionPayments       SubscriptionPayment[]
+  messageCredit              MessageCreditEntry[]
   ledgerEntries              LedgerEntry[]
   accountPayments            MerchantPayment[]
   subscriptionEvents         SubscriptionEvent[]
@@ -4557,4 +4558,34 @@ model CustomerReliabilityLookup {
 
   @@index([storeId, createdAt(sort: Desc)], map: "customer_reliability_lookups_store_day_idx")
   @@map("customer_reliability_lookups")
+}
+
+/// ق-516 — one line for all that adds to a merchant's message credit or takes from it. Written
+/// once. Partial indexes on the extra credit and on the top-ups live in the migration.
+model MessageCreditEntry {
+  id              String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId      String               @map("merchant_id") @db.Uuid
+  /// Whose message it was. No foreign key: the account outlives a store.
+  storeId         String?              @map("store_id") @db.Uuid
+  /// order_code | topup | returned
+  kind            String               @db.Text
+  /// whatsapp | sms
+  channel         String?              @db.Text
+  /// From the month's codes, and from the extra that does not end with it.
+  monthlyDelta    Int                  @default(0) @map("monthly_delta")
+  extraDelta      Int                  @default(0) @map("extra_delta")
+  codeId          String?              @map("code_id") @db.Uuid
+  /// A message that was not handed over: the line it gives back.
+  reversesId      String?              @unique(map: "message_credit_entries_reversed_once") @map("reverses_id") @db.Uuid
+  amountIqd       Int?                 @map("amount_iqd")
+  recordedByLabel String?              @map("recorded_by_label") @db.Text
+  requestId       String?              @map("request_id") @db.Uuid
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  merchant        Merchant             @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  reverses        MessageCreditEntry?  @relation("returned", fields: [reversesId], references: [id], onDelete: Restrict)
+  returned        MessageCreditEntry?  @relation("returned")
+
+  @@unique([merchantId, requestId], map: "message_credit_entries_request_once")
+  @@index([merchantId, createdAt(sort: Desc), id(sort: Desc)], map: "message_credit_entries_merchant_idx")
+  @@map("message_credit_entries")
 }

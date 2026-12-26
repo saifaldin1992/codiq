@@ -34,7 +34,7 @@ REVOKE INSERT, UPDATE, DELETE ON TABLE _prisma_migrations FROM codiq_app;
 REVOKE UPDATE, DELETE ON TABLE
   coupon_redemptions, customer_reliability_lookups, incident_updates, inventory_movements,
   ledger_entries, loyalty_entries, market_payment_events, merchant_payments,
-  merchant_team_events, order_status_events, order_whatsapp_sends, platform_audit_events,
+  merchant_team_events, message_credit_entries, order_status_events, order_whatsapp_sends, platform_audit_events,
   settlements, shopper_points_entries, store_audit_events, subscription_events,
   subscription_payment_corrections, subscription_payments
 FROM codiq_app;

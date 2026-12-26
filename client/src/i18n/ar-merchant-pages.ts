@@ -17,7 +17,6 @@ export const arMerchantPages = {
   "coming.options": "القياسات والألوان",
   "coming.backInStock": "ينتظرون رجوع المنتج",
   "coming.whatsapp": "رسائل واتساب آليّة",
-  "coming.messageCredit": "رصيد الرسائل",
   "coming.shipments": "الشحنات والتسليم",
   "coming.couriers": "شركات التوصيل",
   "coming.productReport": "تقرير المنتجات",

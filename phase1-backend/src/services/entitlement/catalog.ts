@@ -11,6 +11,8 @@ import { recordPlatformAuditEvent } from "../platform-audit.service.js";
 import { domainEvents } from "../../events/domain-events.js";
 import {
   planSummary,
+  codesIn,
+  MONTHLY_CODES,
   PLAN_FEATURE_CODES,
   PLAN_SWITCH_CODES,
   currentTerms,
@@ -20,6 +22,16 @@ import { DEFAULT_PLAN_CODE } from "./subscribe.js";
 import { versionInForce } from "./terms.js";
 
 // ---------- platform-owner operations ----------
+
+/** The codes a month of this plan brings, as it is sold now. */
+const plansCodes = (plan: {
+  code: string;
+  features: Array<{ featureCode: string; limitValue: number }>;
+}) =>
+  codesIn(
+    Object.fromEntries(plan.features.map((row) => [row.featureCode, row.limitValue])),
+    plan.code
+  );
 
 const planInclude = { features: { select: { featureCode: true, limitValue: true } } } as const;
 
@@ -43,6 +55,8 @@ export async function listPlans() {
     const count = byPlan.get(plan.id);
     return {
       ...planSummary(plan),
+      // ق-516: a term beside the limits, and not one the store stops at.
+      monthlyCodes: plansCodes(plan),
       version: count?.current_version ?? null,
       subscribers: {
         onCurrentVersion: Number(count?.on_current ?? 0),
@@ -93,7 +107,8 @@ function validatedLimitEntries(limits: unknown): [string, number][] {
   const entries: [string, number][] = [];
   for (const [featureCode, limitValue] of Object.entries(limits as Record<string, unknown>)) {
     const isSwitch = (PLAN_SWITCH_CODES as readonly string[]).includes(featureCode);
-    if (!isSwitch && !(PLAN_FEATURE_CODES as readonly string[]).includes(featureCode))
+    const counted: readonly string[] = [...PLAN_FEATURE_CODES, MONTHLY_CODES];
+    if (!isSwitch && !counted.includes(featureCode))
       throw new HttpError(422, "INVALID_INPUT", `ميزة غير معروفة: ${featureCode}`);
     // ل-13: a switch opens (1) or locks (0) — never a count.
     if (isSwitch && limitValue !== 0 && limitValue !== 1)

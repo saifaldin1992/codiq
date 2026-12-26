@@ -10,6 +10,7 @@
  * This file re-exports exactly what it exported before, so no importer changes.
  */
 export {
+  MONTHLY_CODES,
   PLAN_FEATURE_CODES,
   PLAN_SWITCH_CODES,
   activePlanForMerchant,

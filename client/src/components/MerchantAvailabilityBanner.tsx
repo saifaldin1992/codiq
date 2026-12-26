@@ -49,6 +49,8 @@ type Notices = {
   orderLimit?: OrderLimit | null;
   /** ق-511: null unless a smaller plan leaves some features a day to stop on. */
   featuresStopping?: FeaturesStopping[] | null;
+  /** ق-516: null while he has message codes enough. */
+  messageCredit?: { left: number } | null;
 };
 
 const OrderLimitNotice = lazyScreen(
@@ -58,6 +60,10 @@ const OrderLimitNotice = lazyScreen(
 const FeaturesStoppingNotice = lazyScreen(
   () => import("@/components/plans/FeaturesStoppingNotice"),
   "FeaturesStoppingNotice"
+);
+const LowCreditNotice = lazyScreen(
+  () => import("@/components/message-credit/LowCreditNotice"),
+  "LowCreditNotice"
 );
 
 /** Late or held: he is told plainly, and told that paying brings the store back as it was. */
@@ -122,21 +128,22 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
   }, [storeSlug]);
 
   if (!notices) return null;
-  const { maintenance, incidents, billing, orderLimit, featuresStopping } = notices;
-  const plan = billing || orderLimit || featuresStopping;
+  const { maintenance, incidents, billing, orderLimit, featuresStopping, messageCredit } = notices;
+  const plan = billing || orderLimit || featuresStopping || messageCredit;
   if (!maintenance.length && !incidents.length && !plan) return null;
 
   return (
     <div className="mx-5 mt-5 space-y-2 sm:mx-8 lg:mx-10" data-testid="availability-banner">
       {billing ? <BillingBanner billing={billing} /> : null}
-      {orderLimit && storeSlug ? (
+      {plan && storeSlug ? (
         <Suspense fallback={null}>
-          <OrderLimitNotice limit={orderLimit} storeSlug={storeSlug} />
-        </Suspense>
-      ) : null}
-      {featuresStopping && storeSlug ? (
-        <Suspense fallback={null}>
-          <FeaturesStoppingNotice rows={featuresStopping} storeSlug={storeSlug} />
+          {orderLimit ? <OrderLimitNotice limit={orderLimit} storeSlug={storeSlug} /> : null}
+          {featuresStopping ? (
+            <FeaturesStoppingNotice rows={featuresStopping} storeSlug={storeSlug} />
+          ) : null}
+          {messageCredit ? (
+            <LowCreditNotice left={messageCredit.left} storeSlug={storeSlug} />
+          ) : null}
         </Suspense>
       ) : null}
       {incidents.map((incident) => (

@@ -91,6 +91,11 @@ const ATTEMPTS = {
     `(merchant_id, membership_id, action) VALUES ('${id}', '${id}', 'added')`,
     "action = 'removed'",
   ],
+  message_credit_entries: [
+    `(merchant_id, kind, extra_delta, amount_iqd, recorded_by_label, request_id)
+     VALUES ('${id}', 'topup', 500, 15000, 'probe', '${id}')`,
+    "extra_delta = 1000",
+  ],
   customer_reliability_lookups: [
     `(store_id, actor_kind, phone_normalized, source)
      VALUES ('${id}', 'merchant', '+9647700000000', 'lookup')`,
@@ -168,6 +173,9 @@ const WITHOUT_KEY = new Map([
   ["maintenance_windows.created_by_id", ACTOR],
   ["merchant_payments.request_id", PRESS],
   ["merchant_settings.updated_by_id", ACTOR],
+  ["message_credit_entries.code_id", "the code is deleted after 30 days; what it took is kept"],
+  ["message_credit_entries.request_id", PRESS],
+  ["message_credit_entries.store_id", "a record: it stays as written when its store is gone"],
   ["order_contact_marks.actor_id", ACTOR],
   ["order_notes.author_id", ACTOR],
   ["order_prescriptions.reviewed_by_id", ACTOR],

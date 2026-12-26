@@ -25,6 +25,10 @@ export const OwnerBroadcasts = lazyScreen(
   () => import("@/components/platform-messages/PlatformMessagesPanel"),
   "OwnerBroadcasts"
 );
+export const OwnerCredit = lazyScreen(
+  () => import("@/components/message-credit/OwnerCredit"),
+  "OwnerCredit"
+);
 export const OwnerDesk = lazyScreen(
   () => import("@/components/platform-messages/PlatformMessagesPanel"),
   "OwnerDesk"

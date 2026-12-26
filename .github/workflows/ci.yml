@@ -1257,6 +1257,9 @@ jobs:
       - name: Integration — ق-515 a shopper's number is confirmed by a code before his first order
         run: pnpm phone-codes:test
 
+      - name: Integration — ق-516 a merchant's message credit, and the owner's sale of it (ق-517)
+        run: pnpm message-credit:test
+
       - name: Integration — ق-476 a new store takes an order from every governorate
         run: pnpm delivery-first-day:test
 
@@ -1715,6 +1718,10 @@ jobs:
       # ق-515. The code step at the checkout, the store's mark, and the number owner's page.
       - name: "Browser acceptance — a shopper confirms his number (ق-515)"
         run: pnpm phone-codes:browser
+
+      # ق-516, ق-517. The merchant's credit page and the line over his dashboard; the owner's sale.
+      - name: "Browser acceptance — the message credit (ق-516)"
+        run: pnpm message-credit:browser
 
       # ق-476. A new merchant's delivery fees: suggested until he answers, a zero never silent,
       # and one price that switches every governorate on.

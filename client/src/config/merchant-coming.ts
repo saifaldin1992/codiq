@@ -7,7 +7,7 @@ export const merchantComing: ComingPart[] = [
   { word: "menu.home", items: ["coming.shortcuts"] },
   { word: "menu.products", items: ["coming.options", "coming.backInStock"] },
   { word: "menu.customers", items: ["menu.reliability"] },
-  { word: "menu.messages", items: ["coming.whatsapp", "coming.messageCredit"] },
+  { word: "menu.messages", items: ["coming.whatsapp"] },
   { word: "menu.delivery", items: ["coming.shipments", "coming.couriers"] },
   {
     word: "menu.reports",

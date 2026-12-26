@@ -61,6 +61,7 @@ import { arOffer } from "./ar-offer";
 import { arOnboarding } from "./ar-onboarding";
 import { arOrderForm } from "./ar-order-form";
 import { arOrderContact } from "./ar-order-contact";
+import { arMessageCredit } from "./ar-message-credit";
 import { arNumberMark } from "./ar-number-mark";
 import { arPhoneCode } from "./ar-phone-code";
 import { arOrderList } from "./ar-order-list";
@@ -169,6 +170,7 @@ export const ar = {
   ...arOnboarding,
   ...arOrderForm,
   ...arOrderContact,
+  ...arMessageCredit,
   ...arNumberMark,
   ...arPhoneCode,
   ...arOrderList,

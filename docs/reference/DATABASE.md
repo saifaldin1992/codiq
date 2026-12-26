@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**195 جدولاً**، منها **102** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**196 جدولاً**، منها **103** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -88,6 +88,7 @@
 | `merchant_subscriptions` | `MerchantSubscription` | 14 |  | `Merchant`، `Plan`، `PlanVersion` |  |
 | `merchant_team_events` | `MerchantTeamEvent` | 6 |  | `Merchant`، `MerchantMembership` |  |
 | `merchants` | `Merchant` | 17 |  |  |  |
+| `message_credit_entries` | `MessageCreditEntry` | 13 | ✓ | `Merchant`، `MessageCreditEntry` | ق-516 — one line for all that adds to a merchant's message credit or takes from it. Written once. Partial indexes on the extra credit and on the top-ups live… |
 | `notification_complaints` | `NotificationComplaint` | 7 | ✓ | `NotificationOutbox`، `Store` |  |
 | `notification_event_kinds` | `NotificationEventKind` | 4 |  |  | PG-3: whether a notification is marketing (needs consent and an unsubscribe path) or operational (about something the recipient already did themselves). |
 | `notification_outbox` | `NotificationOutbox` | 22 | ✓ | `NotificationEventKind`، `Product`، `ShoppingCart`، `Store`، `StoreOrder` |  |

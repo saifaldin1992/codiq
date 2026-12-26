@@ -15,6 +15,18 @@
   ],
   "lists": [
     {
+      "key": "services/message-credit/entries.ts#creditEntries",
+      "model": "MessageCreditEntry",
+      "column": "created_at",
+      "index": "message_credit_entries_merchant_idx"
+    },
+    {
+      "key": "services/message-credit/topups.ts#recentTopups",
+      "model": "MessageCreditEntry",
+      "column": "created_at",
+      "index": "message_credit_entries_topups_idx"
+    },
+    {
       "key": "http/routes/orders.ts#sendProductsForStore",
       "model": "Product",
       "column": "sku",

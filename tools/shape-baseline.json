@@ -848,7 +848,7 @@
   },
   "client/src/components/PlansManager.tsx": {
    "longLines": 0,
-   "oversize": 99,
+   "oversize": 97,
    "longFunctions": 2
   },
   "client/src/components/PlatformConfigPanel.tsx": {

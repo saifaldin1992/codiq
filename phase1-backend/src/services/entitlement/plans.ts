@@ -20,6 +20,16 @@ export const PLAN_FEATURE_CODES = [
   "max_image_storage_mb",
 ] as const;
 
+/**
+ * ق-516: the month's message codes. A term of the plan like the counts above, but nothing stops at
+ * it: the store goes on selling, and what is left is read in services/message-credit.
+ */
+export const MONTHLY_CODES = "max_monthly_codes";
+/** What each plan began with, for the terms published before they named it. */
+const CODES_AT_FIRST: Record<string, number> = { free: 20, starter: 200, growth: 400, pro: 800 };
+export const codesIn = (terms: Record<string, number>, planCode: string) =>
+  terms[MONTHLY_CODES] ?? CODES_AT_FIRST[planCode] ?? 0;
+
 export type PlanFeatureCode = (typeof PLAN_FEATURE_CODES)[number];
 
 /**

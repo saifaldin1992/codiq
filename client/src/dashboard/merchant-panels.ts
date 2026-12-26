@@ -109,6 +109,10 @@ export const MerchantFinancePanel = lazyScreen(
   () => import("@/components/MerchantFinancePanel"),
   "MerchantFinancePanel"
 );
+export const MerchantCredit = lazyScreen(
+  () => import("@/components/message-credit/MerchantCredit"),
+  "MerchantCredit"
+);
 export const MerchantMonthlyReport = lazyScreen(
   () => import("@/components/MerchantMonthlyReport"),
   "MerchantMonthlyReport"

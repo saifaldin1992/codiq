@@ -98,6 +98,7 @@ const daily: NavGroup[] = [
       { word: "menu.tickets", path: "/merchant/dashboard/orders/support-tickets" },
       { word: "menu.teamMessages", path: "/merchant/dashboard/orders/team" },
       { word: "menu.codiqMessages", path: "/merchant/dashboard/orders/codiq" },
+      { word: "menu.messageCredit", path: "/merchant/dashboard/orders/message-credit" },
     ],
   },
 ];

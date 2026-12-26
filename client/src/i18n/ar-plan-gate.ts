@@ -15,5 +15,6 @@ export const arPlanGate = {
   "planTerms.max_products": "المنتجات",
   "planTerms.max_staff": "الموظفون",
   "planTerms.max_monthly_orders": "طلبات الشهر",
+  "planTerms.max_monthly_codes": "رموز الشهر",
   "planTerms.max_image_storage_mb": "مساحة الصور (ميغابايت)",
 } as const;

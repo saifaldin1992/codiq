@@ -1,0 +1,111 @@
+/**
+ * ق-516 — what a merchant has left, and what one message takes from it: the month's codes first,
+ * then the extra he bought, which waits for him past the month's end. All his stores draw on one
+ * credit. The balance is never stored; it is the sum of its lines.
+ */
+import type { Prisma } from "@prisma/client";
+import { prisma } from "../../db/prisma.js";
+import type { DbClient } from "../entitlement/plans.js";
+import { monthStartBaghdad } from "../entitlement/usage.js";
+import type { PhoneChannel } from "../phone-codes/provider.js";
+import { monthlyCodes } from "./allowance.js";
+import { creditSettings } from "./settings.js";
+
+interface Balance {
+  /** The month's codes, and what is left of them. */
+  allowance: number;
+  monthly: number;
+  extra: number;
+  left: number;
+}
+
+/** Each merchant's balance, in one read for all of them. */
+export async function balancesOf(client: DbClient, merchantIds: string[], now = new Date()) {
+  const his = { merchantId: { in: merchantIds } };
+  const [allowances, months, extras] = await Promise.all([
+    monthlyCodes(client, merchantIds, now),
+    client.messageCreditEntry.groupBy({
+      by: ["merchantId"],
+      where: { ...his, createdAt: { gte: monthStartBaghdad(now) } },
+      _sum: { monthlyDelta: true },
+    }),
+    client.messageCreditEntry.groupBy({
+      by: ["merchantId"],
+      where: { ...his, extraDelta: { not: 0 } },
+      _sum: { extraDelta: true },
+    }),
+  ]);
+  const moved = new Map(months.map((row) => [row.merchantId, row._sum.monthlyDelta ?? 0]));
+  const bought = new Map(extras.map((row) => [row.merchantId, row._sum.extraDelta ?? 0]));
+  const balance = (id: string): Balance => {
+    const allowance = allowances.get(id) ?? 0;
+    // A smaller plan, or last month's message returned this month, may put the sum outside it.
+    const monthly = Math.min(allowance, Math.max(0, allowance + (moved.get(id) ?? 0)));
+    const extra = Math.max(0, bought.get(id) ?? 0);
+    return { allowance, monthly, extra, left: monthly + extra };
+  };
+  return new Map(merchantIds.map((id) => [id, balance(id)]));
+}
+
+export async function balanceOf(client: DbClient, merchantId: string, now = new Date()) {
+  return (await balancesOf(client, [merchantId], now)).get(merchantId) as Balance;
+}
+
+/** Few enough to say so: a tenth of the month's codes, and never fewer than ten. */
+export const isLow = ({ allowance, left }: Balance) => left <= Math.max(10, allowance / 10);
+
+/** What one merchant's credit gains and loses is written one line after another. */
+export const creditInTurn = (tx: Prisma.TransactionClient, merchantId: string) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`message-credit:${merchantId}`}))`;
+
+async function unitsOf(channel: PhoneChannel, client: DbClient = prisma) {
+  return channel === "whatsapp" ? 1 : (await creditSettings(client)).smsUnits;
+}
+
+const merchantOf = async (storeId: string) =>
+  (await prisma.store.findUniqueOrThrow({ where: { id: storeId }, select: { merchantId: true } }))
+    .merchantId;
+
+/**
+ * Takes a message's codes before it is sent; null when they are not all there. The answer is the
+ * line written, for `giveBack`.
+ */
+export async function takeCredit(message: {
+  storeId: string;
+  channel: PhoneChannel;
+  codeId: string;
+}): Promise<string | null> {
+  const { storeId, channel, codeId } = message;
+  const merchantId = await merchantOf(storeId);
+  return prisma.$transaction(async (tx) => {
+    await creditInTurn(tx, merchantId);
+    const [units, balance] = [await unitsOf(channel, tx), await balanceOf(tx, merchantId)];
+    if (balance.left < units) return null;
+    const fromMonth = Math.min(units, balance.monthly);
+    const entry = await tx.messageCreditEntry.create({
+      data: {
+        ...{ merchantId, storeId, channel, codeId, kind: "order_code" },
+        ...{ monthlyDelta: -fromMonth, extraDelta: fromMonth - units },
+      },
+      select: { id: true },
+    });
+    return entry.id;
+  });
+}
+
+/** The message was not handed over: its codes come back, once, to where they were. */
+export async function giveBack(entryId: string) {
+  const taken = await prisma.messageCreditEntry.findUniqueOrThrow({ where: { id: entryId } });
+  const { merchantId, storeId, channel, codeId } = taken;
+  await prisma.messageCreditEntry.create({
+    data: {
+      ...{ merchantId, storeId, channel, codeId, kind: "returned", reversesId: taken.id },
+      ...{ monthlyDelta: -taken.monthlyDelta, extraDelta: -taken.extraDelta },
+    },
+  });
+}
+
+/** Is there not one code left, by the cheapest way? */
+export async function creditSpent(storeId: string) {
+  return (await balanceOf(prisma, await merchantOf(storeId))).left < 1;
+}

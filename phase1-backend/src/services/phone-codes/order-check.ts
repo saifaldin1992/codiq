@@ -3,14 +3,16 @@
  *
  *   · nothing sends codes yet: no question, and the order carries no mark;
  *   · this device typed his number's code in this store: «confirmed»;
- *   · the code cannot reach him: the order passes, marked «unconfirmed» — selling never stops;
+ *   · the code cannot reach him, or the merchant's credit is spent (ق-516): the order passes,
+ *     marked «unconfirmed» — selling never stops;
  *   · otherwise the order waits for the code (428), and nothing of it was written.
  *
  * An order already placed under the same key is not asked again: a repeated press reads it back.
  */
 import { HttpError } from "../../auth/auth.errors.js";
 import { priorSucceededCheckout } from "../storefront/checkout.js";
-import { couldNotReach } from "./codes.js";
+import { creditSpent } from "../message-credit/balance.js";
+import { couldNotReach, onItsWay } from "./codes.js";
 import { knownDevice } from "./devices.js";
 import type { PhoneResult } from "./check-row.js";
 import { codeSender } from "./provider.js";
@@ -28,7 +30,8 @@ export async function phoneCheckFor(asking: Asking): Promise<PhoneResult | undef
   if (!codeSender() || !phone) return undefined;
   if (await knownDevice(store.id, phone, device)) return "confirmed";
   if (await priorSucceededCheckout(store.id, customer.id, idempotencyKey)) return undefined;
-  if (await couldNotReach({ place: { storeId: store.id }, purpose: "order", phone }))
-    return "unconfirmed";
+  const asked = { place: { storeId: store.id }, purpose: "order" as const, phone };
+  if (await couldNotReach(asked)) return "unconfirmed";
+  if ((await creditSpent(store.id)) && !(await onItsWay(asked))) return "unconfirmed";
   throw new HttpError(428, "PHONE_CODE_REQUIRED", "أكّد رقمك برمز يصلك، ثم يُرسل طلبك.");
 }

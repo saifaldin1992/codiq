@@ -13,6 +13,7 @@ export const RECORDS = [
   "market_payment_events",
   "merchant_payments",
   "merchant_team_events",
+  "message_credit_entries",
   "order_status_events",
   "order_whatsapp_sends",
   "platform_audit_events",

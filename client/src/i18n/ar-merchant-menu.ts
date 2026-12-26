@@ -33,6 +33,7 @@ export const arMerchantMenu = {
   "menu.tickets": "تذاكر الدعم",
   "menu.teamMessages": "رسائل الفريق",
   "menu.codiqMessages": "رسائل كودك",
+  "menu.messageCredit": "رصيد الرسائل",
   "menu.delivery": "التوصيل",
   "menu.rates": "أسعار المحافظات",
   "menu.couriers": "مندوبي المتجر",

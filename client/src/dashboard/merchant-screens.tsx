@@ -37,6 +37,7 @@ import {
   MarketReelsPanel,
   MarketingIntegrationsPanel,
   MerchantAnalytics,
+  MerchantCredit,
   MerchantCodiqMessages,
   MerchantConfigPanel,
   MerchantFinancePanel,
@@ -102,6 +103,7 @@ export const ORDER_SCREENS = new Set([
   "messages",
   "codiq",
   "team",
+  "message-credit",
 ]);
 
 const products =
@@ -178,6 +180,7 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/orders/messages": inStore(({ storeSlug }) => (
     <StoreMessagesWorkspace storeSlug={storeSlug ?? ""} />
   )),
+  "/merchant/dashboard/orders/message-credit": () => <MerchantCredit />,
   "/merchant/dashboard/orders/codiq": inStore(({ storeSlug }) => (
     <MerchantCodiqMessages storeSlug={storeSlug ?? ""} />
   )),

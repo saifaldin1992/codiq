@@ -59,6 +59,7 @@ const daily: NavGroup[] = [
         views: [{ word: "ownerMenu.assistant", path: "/platform/dashboard/messages/assistant" }],
       },
       { word: "ownerMenu.broadcasts", path: "/platform/dashboard/messages/broadcasts" },
+      { word: "ownerMenu.messageCredit", path: "/platform/dashboard/messages/credit" },
       {
         word: "ownerMenu.reports",
         path: "/platform/dashboard/messages/reports",
@@ -169,7 +170,6 @@ export const ownerMenu: NavMenu = {
 
 export const ownerComing: ComingPart[] = [
   { word: "ownerMenu.home", items: ["ownerComing.light"] },
-  { word: "ownerMenu.finance", items: ["ownerComing.messageCredit"] },
   {
     word: "ownerMenu.monitoring",
     items: ["ownerComing.status", "ownerComing.signIns", "ownerComing.alerts"],

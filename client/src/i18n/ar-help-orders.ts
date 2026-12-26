@@ -112,6 +112,14 @@ export const arHelpOrders = {
   "guide.orders-support-tickets.q2": "هل أستطيع فتح تذكرة أُغلقت؟",
   "guide.orders-support-tickets.a2":
     "لا، يفتح الزبون تذكرة جديدة. وقبل الإغلاق يُسأل إن حُلّت مشكلته، فإن قال «ليس بعد» عادت إليك.",
+  "guide.orders-message-credit.1": "ترى هنا كم رمزاً بقي لك لتأكيد أرقام الزبائن.",
+  "guide.orders-message-credit.2": "«أين ذهب رصيدي؟» يذكر لكل رمز طلبه.",
+  "guide.orders-message-credit.q1": "ماذا يحدث إذا نفد الرصيد؟",
+  "guide.orders-message-credit.a1":
+    "تستمر طلباتك، لكن عليها «رقم غير مؤكد». اتصل بالزبون قبل التجهيز.",
+  "guide.orders-message-credit.q2": "كيف أزيد رصيدي؟",
+  "guide.orders-message-credit.a2":
+    "اكتب لنا في «رسائل كودك». بعد الدفع نضيف ٥٠٠ رمز أو ١٬٠٠٠، ولا تنتهي بنهاية الشهر.",
   "guide.orders-team.1": "محادثة لك ولفريق متجرك وحدكم.",
   "guide.orders-team.2": "اكتب رسالتك، فتصل كل من في الفريق.",
   "guide.orders-team.q1": "هل يراها الزبون؟",

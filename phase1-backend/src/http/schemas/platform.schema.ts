@@ -35,6 +35,7 @@ import { paginationQuerySchema, searchWordsSchema } from "./list.schema.js";
 import { ACCOUNT_PAYMENT_METHODS } from "../../services/finance/payment-methods.js";
 import {
   PLAN_CODE_PATTERN,
+  MONTHLY_CODES,
   PLAN_FEATURE_CODES,
   PLAN_SWITCH_CODES,
 } from "../../services/entitlement.service.js";
@@ -51,7 +52,7 @@ const planLimitValueSchema = z
   .min(0, "حد الميزة يجب أن يكون عدداً صحيحاً غير سالب.");
 
 // ل-13: the switches ride the same object as 1/0; the service refuses any other number.
-const PLAN_TERM_CODES = [...PLAN_FEATURE_CODES, ...PLAN_SWITCH_CODES] as const;
+const PLAN_TERM_CODES = [...PLAN_FEATURE_CODES, MONTHLY_CODES, ...PLAN_SWITCH_CODES] as const;
 const planLimitsSchema = z.partialRecord(z.enum(PLAN_TERM_CODES), planLimitValueSchema, {
   // Two refusals arrive through the same door — «limits is not an object at all»
   // and «this feature code is not one of ours» — and they are not the same

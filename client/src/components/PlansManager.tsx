@@ -8,6 +8,7 @@ import {
   LIMIT_FIELD,
   LIMIT_LABELS,
   PlanSwitchFields,
+  type PlanTerms,
   commissionBps,
   termsAsText,
   wholeLimits,
@@ -32,7 +33,7 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
-type PlanRow = {
+type PlanRow = PlanTerms & {
   id: string;
   code: string;
   name: string;
@@ -41,9 +42,6 @@ type PlanRow = {
   isActive: boolean;
   /** The owner's «توصية المنصة» pick — server-enforced to at most one plan. */
   isRecommended: boolean;
-  limits: Record<string, number>;
-  /** What the plan opens, as its merchants have it. */
-  switches: Record<string, boolean>;
   /** Phase 30: the latest published version, and who is still on an older one. */
   version?: number | null;
   subscribers?: { onCurrentVersion: number; onOlderVersions: number };
