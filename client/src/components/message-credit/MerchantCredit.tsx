@@ -31,7 +31,7 @@ interface Credit {
 }
 interface Entry {
   id: string;
-  kind: "order_code" | "sign_in_code" | "topup";
+  kind: "order_code" | "sign_in_code" | "topup" | "start_gift";
   channel: Channel | null;
   units: number;
   amountIqd: number | null;
@@ -87,13 +87,15 @@ function EntryRow({ entry }: { entry: Entry }) {
   const spent = orderNumber
     ? t("credit.line.order", { number: orderNumber })
     : t(kind === "sign_in_code" ? "credit.line.signIn" : "credit.line.code");
+  const added =
+    kind === "topup"
+      ? t("credit.line.topup", { amount: iqd(entry.amountIqd ?? 0) })
+      : kind === "start_gift" && t("credit.line.startGift");
   const time = dayTime(entry.createdAt);
   return (
     <Row
       testId={`credit-entry-${kind}`}
-      name={
-        kind === "topup" ? t("credit.line.topup", { amount: iqd(entry.amountIqd ?? 0) }) : spent
-      }
+      name={added || spent}
       hint={channel ? t("credit.line.at", { channel: t(`credit.filter.${channel}`), time }) : time}
     >
       {`${units < 0 ? "−" : "+"} ${num(Math.abs(units))}`}

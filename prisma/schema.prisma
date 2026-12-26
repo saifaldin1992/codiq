@@ -4787,7 +4787,7 @@ model MessageCreditEntry {
   merchantId      String              @map("merchant_id") @db.Uuid
   /// Whose message it was. No foreign key: the account outlives a store.
   storeId         String?             @map("store_id") @db.Uuid
-  /// order_code | topup | returned
+  /// order_code | sign_in_code | topup | returned | start_gift (one for a merchant, ق-540)
   kind            String              @db.Text
   /// whatsapp | sms
   channel         String?             @db.Text

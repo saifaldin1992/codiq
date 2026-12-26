@@ -21,12 +21,15 @@ const FIELDS = [
   ["packPriceIqd", "credit.prices.pack"],
   ["smsUnits", "credit.prices.units"],
   ["trialCodes", "credit.prices.trial"],
+  ["startGiftCodes", "credit.prices.startGift"],
   ["whatsappCostIqd", "credit.prices.whatsapp"],
   ["smsCostIqd", "credit.prices.sms"],
 ] as const;
 type Field = (typeof FIELDS)[number][0];
 /** The company's prices may wait for the day it tells them. */
 const MAY_WAIT: readonly Field[] = ["whatsappCostIqd", "smsCostIqd"];
+/** A free month may bring no codes at all, and a finished path no gift. */
+const MAY_BE_NONE: readonly Field[] = ["trialCodes", "startGiftCodes"];
 const ENOUGH = 3;
 /** The company's price for a message may hold a fraction of a dinar; the rest are whole. */
 const read = (field: Field, text: string) =>
@@ -95,8 +98,7 @@ function usePrices(saved: CreditSettings, onSaved: () => void) {
     for (const [field, word] of FIELDS) {
       const value = read(field, typed[field]);
       const waits = MAY_WAIT.includes(field) && !typed[field].trim();
-      // A free month may bring no codes at all.
-      const none = field === "trialCodes" && value === 0;
+      const none = MAY_BE_NONE.includes(field) && value === 0;
       if (!value && !waits && !none)
         return setFailure(t("credit.prices.wrong", { field: t(word) }));
       body[field] = value;

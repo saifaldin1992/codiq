@@ -333,16 +333,17 @@ try {
     {
       method: "POST",
       headers: bearer(tokenMerchantA),
-      body: JSON.stringify({ stockQuantity: 2, reason: "phase15-low" }),
+      body: JSON.stringify({ stockQuantity: 3, reason: "phase15-low" }),
     }
   );
   assert.equal(lowStockCross.status, 200);
+  // Two are held by the order above, so two is the lowest he may type (ق-533).
   const dropAgain = await request(
     `/merchant/stores/phase15-a-one/catalog/products/${product.id}/inventory`,
     {
       method: "POST",
       headers: bearer(tokenMerchantA),
-      body: JSON.stringify({ stockQuantity: 1, reason: "phase15-still-low" }),
+      body: JSON.stringify({ stockQuantity: 2, reason: "phase15-still-low" }),
     }
   );
   assert.equal(dropAgain.status, 200);

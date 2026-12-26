@@ -5,6 +5,8 @@ export interface CreditSettings {
   /** How many codes one SMS takes. */
   smsUnits: number;
   trialCodes: number;
+  /** What a merchant is given once for finishing his store's first path. */
+  startGiftCodes: number;
   /** What the message company takes for one; null until the owner writes it. */
   whatsappCostIqd: number | null;
   smsCostIqd: number | null;

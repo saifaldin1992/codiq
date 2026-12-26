@@ -12,7 +12,10 @@
  *      has a product: its picture, a governorate he delivers to, and that governorate's fee;
  *   6. «أضف أول منتج» is done once a product was shown to shoppers, not when a draft is saved:
  *      the draft is named so the card can publish it, and hiding it later undoes nothing;
- *   7. a finished path is over for good, whatever happens to the products afterwards.
+ *   7. a finished path is over for good, whatever happens to the products afterwards;
+ *   8. ق-540: with the last step 50 codes are in his credit by themselves, once for the merchant:
+ *      not again on another read, two at once, or a second store of his that finishes too. A card
+ *      he had hidden does not lose him the gift, and the owner's nought gives none.
  *
  * Run: pnpm onboarding-share:test
  */
@@ -166,6 +169,94 @@ try {
   const afterDelete = await read(done);
   assert.equal(stepOf(afterDelete, "first_product").done, false, "his only product is gone");
   assert.equal(afterDelete.visible, false, "…and the finished card does not come back");
+
+  // 8. the gift.
+  const giftsOf = (who) =>
+    prisma.messageCreditEntry.findMany({
+      where: { kind: "start_gift", merchant: { stores: { some: { id: who.id } } } },
+    });
+  const creditOf = async (who) =>
+    (await request("/merchant/message-credit", { token: who.token })).payload;
+  const finishAllButShare = async (store) => {
+    const data = {
+      storeId: store.id,
+      sku: `${testId}-${store.slug}`,
+      name: "حزام",
+      priceIqd: 9000,
+    };
+    const { id: productId } = await prisma.product.create({ data });
+    await prisma.productImage.create({
+      data: {
+        ...{ storeId: store.id, productId, objectKey: `${testId}/${store.slug}.webp` },
+        ...{ contentType: "image/webp", byteSize: 100 },
+      },
+    });
+    const governorate = "Baghdad";
+    await prisma.deliveryRate.create({
+      data: { storeId: store.id, governorate, amountIqd: 3000, isEnabled: true },
+    });
+    await prisma.store.update({
+      where: { id: store.id },
+      data: { isActive: true, onboardingPreviewSeenAt: new Date() },
+    });
+  };
+  assert.equal((await giftsOf(open)).length, 0, "a step is still open");
+  const starter = await merchant("gift", 5);
+  await finishAllButShare(starter);
+  await read(starter);
+  assert.equal((await giftsOf(starter)).length, 0, "five steps are not six");
+  const before = await creditOf(starter);
+  const last = () => request(`${path(starter)}/shared`, { method: "POST", token: starter.token });
+  await Promise.all([last(), last(), last(), read(starter)]);
+  const gifts = await giftsOf(starter);
+  assert.deepEqual(
+    gifts.map((line) => [line.extraDelta, line.monthlyDelta, line.storeId]),
+    [[50, 0, starter.id]],
+    "one gift of fifty, in the extra that does not end with the month"
+  );
+  assert.equal((await creditOf(starter)).left, before.left + 50);
+  await read(starter);
+  const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: starter.id } });
+  const slug = `${starter.slug}-two`;
+  const second = await prisma.store.create({
+    data: { merchantId, name: "فرع ثانٍ", slug, defaultSubdomain: slug },
+  });
+  await finishAllButShare(second);
+  await request(`${path(second)}/shared`, { method: "POST", token: starter.token });
+  assert.equal((await giftsOf(starter)).length, 1, "once for the merchant, not for each store");
+  const lines = await request("/merchant/message-credit/entries", { token: starter.token });
+  assert.deepEqual(
+    lines.payload.entries.map((line) => [line.kind, line.units, line.amountIqd]),
+    [["start_gift", 50, null]],
+    "and he reads where it came from"
+  );
+
+  const hid = await merchant("hid", 6);
+  await request(`${path(hid)}/dismiss`, { method: "POST", token: hid.token });
+  await finishAllButShare(hid);
+  const key = "message_credit";
+  const kept = await prisma.platformSetting.findUnique({ where: { key } });
+  const giftIs = (value) =>
+    prisma.platformSetting.upsert({
+      where: { key },
+      create: { key, value },
+      update: { value },
+    });
+  try {
+    await giftIs(JSON.stringify({ startGiftCodes: 0 }));
+    await request(`${path(hid)}/shared`, { method: "POST", token: hid.token });
+    assert.equal((await giftsOf(hid)).length, 0, "the owner stopped the gift");
+    await giftIs(JSON.stringify({ startGiftCodes: 30 }));
+    await read(hid);
+    assert.deepEqual(
+      (await giftsOf(hid)).map((line) => line.extraDelta),
+      [30],
+      "a hidden card is still his path, and the number is the owner's"
+    );
+  } finally {
+    if (kept) await giftIs(kept.value);
+    else await prisma.platformSetting.deleteMany({ where: { key } });
+  }
 
   console.log("onboarding: six steps, what completes each, and an end that is kept — passed");
 } finally {

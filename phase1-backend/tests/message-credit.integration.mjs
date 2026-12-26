@@ -186,7 +186,7 @@ try {
   // ── a new price is the next sale's, new SMS codes the next message's ─────
   const { settings } = (await request("/platform/message-credit", { token: owner })).payload;
   assert.deepEqual(settings, {
-    ...{ packPriceIqd: 15_000, smsUnits: 6, trialCodes: 100 },
+    ...{ packPriceIqd: 15_000, smsUnits: 6, trialCodes: 100, startGiftCodes: 50 },
     ...{ whatsappCostIqd: null, smsCostIqd: null },
   });
   const write = (change, token = owner) =>

@@ -24,6 +24,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { dbForStore } from "../db/tenant-router.js";
+import { giveStartGift } from "./message-credit/start-gift.js";
 import { LIVE } from "./soft-delete/constants.js";
 import type { MerchantOnboarding, OnboardingStep } from "../../../shared/merchant/onboarding.js";
 
@@ -98,6 +99,7 @@ export async function merchantOnboarding(
     prisma.store.findUniqueOrThrow({
       where: { id: storeId },
       select: {
+        merchantId: true,
         isActive: true,
         onboardingPreviewSeenAt: true,
         onboardingDismissedAt: true,
@@ -129,6 +131,8 @@ export async function merchantOnboarding(
   // «يختفي نهائياً عند اكتماله»: remembered, so an only product deleted months later does not
   // bring a welcome mat back.
   if (finished && !store.onboardingDismissedAt) await dismissOnboarding(storeId);
+  // ق-540: the path is his whether or not he kept its card on the screen.
+  if (finished) await giveStartGift(store.merchantId, storeId);
 
   return {
     visible: !store.onboardingDismissedAt && !finished,

@@ -3,7 +3,7 @@
  "counts": {
   "duplicatedLines": 3811,
   "blocks": 291,
-  "percent": 1.63
+  "percent": 1.62
  },
  "files": {
   "client/src/components/InventoryMovementsPanel.tsx": 9,

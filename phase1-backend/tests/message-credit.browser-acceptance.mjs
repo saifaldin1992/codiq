@@ -111,15 +111,21 @@ try {
   await price("smsCostIqd").fill("120");
   await has(owner, "credit-gain-small", "أقل من ٣ دنانير");
   await price("packPriceIqd").fill("20000");
+  assert.equal(await price("startGiftCodes").inputValue(), "50", "ق-540: his number too");
+  await price("startGiftCodes").fill("0");
   await owner.getByTestId("credit-gain-small").waitFor({ state: "detached" });
   await owner.getByTestId("credit-prices-save").click();
   await has(owner, "credit-prices-saved", "حُفظت الأسعار.");
   await has(owner, "credit-pack-1000", "٤٠٬٠٠٠");
   await shot(owner, "owner");
 
-  // ── 5. what was added ────────────────────────────────────────────────────
+  // ── 5. what was added, and the gift for a finished first path (ق-540) ─────
+  await prisma.messageCreditEntry.create({
+    data: { merchantId, storeId: store.id, kind: "start_gift", extraDelta: 50 },
+  });
   await his.reload();
-  await has(his, "credit-total", "٥٠٠ رمز");
+  await has(his, "credit-total", "٥٥٠ رمزاً");
+  await has(his, "credit-entry-start_gift", "هدية إكمال خطوات متجرك");
   await has(his, "credit-entry-topup", "١٥٬٠٠٠");
   assert.equal(await his.getByTestId("message-credit-low").count(), 0);
   await his.setViewportSize({ width: 390, height: 844 });

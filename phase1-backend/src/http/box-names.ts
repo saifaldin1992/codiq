@@ -185,6 +185,7 @@ const BOXES: Readonly<Record<string, string>> = {
   slug: "الرابط",
   smsCostIqd: "كلفة الرسالة العادية",
   smsUnits: "رموز الرسالة العادية",
+  startGiftCodes: "هدية إكمال خطوات المتجر",
   socialFacebook: "فيسبوك",
   socialInstagram: "إنستغرام",
   socialSnapchat: "سناب شات",
