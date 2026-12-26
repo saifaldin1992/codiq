@@ -32,8 +32,9 @@ export function registerLandingOrderRoutes(app: Express) {
       const input = parseOrThrow(landingOrderSchema, request.body ?? {});
       // The product first: a product the template is off for creates no customer row.
       const variant = await landingVariant(store.id, input.variantId);
-      const placed = await asGuest(store.id, input, async (customer) => {
-        const order = { ...input, ...(await orderingPress(request, store, customer)) };
+      const placed = await asGuest(store.id, input, async (customer, orderer) => {
+        const press = await orderingPress(request, store, customer, orderer);
+        const order = { ...input, ...press };
         return placeLandingOrder(store.id, customer, variant, order);
       });
       const { customer, created, result } = placed;

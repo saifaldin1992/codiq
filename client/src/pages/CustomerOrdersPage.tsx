@@ -3,8 +3,9 @@ import { ReorderNotice } from "@/components/storefront/reorder-notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { ClipboardList, ChevronLeft, RotateCcw } from "lucide-react";
+import { ChevronLeft, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MyOrdersTop, SetPassword } from "@/components/storefront/sign-in/MyOrdersTop";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StorefrontStates";
 import { errorMessage, OrderListItem, storefrontApi } from "@/lib/storefront-api";
@@ -14,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { iqd } from "@/lib/locale";
+import { t } from "@/i18n";
 
 export default function CustomerOrdersPage() {
   const { slug, customer, loading: storefrontLoading } = useStorefront();
@@ -71,27 +73,18 @@ export default function CustomerOrdersPage() {
     );
   if (pageError && !orders.length)
     return <ErrorState message={pageError} retry={() => void load()} />;
-  if (!orders.length)
-    return (
-      <EmptyState
-        title="لا توجد طلبات بعد"
-        detail="عند إتمام أول طلب بالدفع عند الاستلام ستجده هنا."
-        action={{ label: "تصفح المنتجات", onClick: () => navigate(`/store/${slug}`) }}
-      />
-    );
   return (
     <section className="space-y-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-sm font-bold text-codiq-accent">حسابي</p>
-          <h1 className="mt-1 text-3xl font-black text-codiq-text">طلباتي</h1>
-          <p className="mt-2 text-sm text-codiq-text-muted">
-            تُعرض الطلبات الخاصة بحسابك في هذا المتجر فقط.
-          </p>
-        </div>
-        <ClipboardList className="h-8 w-8 text-codiq-text-muted" />
-      </div>
+      <MyOrdersTop customer={customer} />
+      <h2 className="text-xl font-black text-codiq-text">{t("myOrders.list")}</h2>
       <ReorderNotice>{inlineNotice}</ReorderNotice>
+      {orders.length ? null : (
+        <EmptyState
+          title="لا توجد طلبات بعد"
+          detail="عند إتمام أول طلب بالدفع عند الاستلام ستجده هنا."
+          action={{ label: "تصفح المنتجات", onClick: () => navigate(`/store/${slug}`) }}
+        />
+      )}
       <div className="space-y-3">
         {orders.map((order) => (
           <Card as="article" key={order.id} className="transition hover:border-codiq-border-strong">
@@ -138,6 +131,7 @@ export default function CustomerOrdersPage() {
         onLoad={(after) => void load(after, true)}
         tone="storefront"
       />
+      <SetPassword customer={customer} />
     </section>
   );
 }

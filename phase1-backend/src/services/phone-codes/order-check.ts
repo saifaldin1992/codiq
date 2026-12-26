@@ -30,7 +30,7 @@ export async function phoneCheckFor(asking: Asking): Promise<PhoneResult | undef
   if (!codeSender() || !phone) return undefined;
   if (await knownDevice(store.id, phone, device)) return "confirmed";
   if (await priorSucceededCheckout(store.id, customer.id, idempotencyKey)) return undefined;
-  const asked = { place: { storeId: store.id }, purpose: "order" as const, phone };
+  const asked = { place: { storeId: store.id }, purpose: "order" as const, to: phone };
   if (await couldNotReach(asked)) return "unconfirmed";
   if ((await creditSpent(store.id)) && !(await onItsWay(asked))) return "unconfirmed";
   throw new HttpError(428, "PHONE_CODE_REQUIRED", "أكّد رقمك برمز يصلك، ثم يُرسل طلبك.");

@@ -1,15 +1,23 @@
 import "@/i18n/for-customer-account"; // first: its words
 import { FormEvent, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
-import { ArrowRight, LockKeyhole, UserRound } from "lucide-react";
+import { LockKeyhole, UserRound } from "lucide-react";
+import { FormPage } from "@/components/storefront/form-page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordStrengthMeter } from "@/components/ui/password-strength-meter";
+import { SignIn } from "@/components/storefront/sign-in/SignIn";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { t } from "@/i18n";
 import { errorMessage, storefrontApi } from "@/lib/storefront-api";
 import { Notice } from "@/components/ui/notice";
+
+const PAGE = {
+  kind: "حساب الزبون",
+  title: "أنشئ حسابك",
+  lead: "سيساعدك الحساب على إتمام الطلبات ومشاهدة سجلها في هذا المتجر.",
+};
 
 function safeReturnTo(value: string | null, slug: string) {
   const fallback = `/store/${slug}`;
@@ -17,11 +25,27 @@ function safeReturnTo(value: string | null, slug: string) {
   return value;
 }
 
+/** ق-519: the way in is its own page; this one opens a new account. */
 export default function CustomerAuthPage() {
   const { storeSlug } = useParams<{ storeSlug: string }>();
   const [location, navigate] = useLocation();
+  if (location.includes("/account/register")) return <Register />;
+  const asked = new URLSearchParams(window.location.search).get("returnTo");
+  const home = `/store/${storeSlug}/account`;
+  const after = asked ? safeReturnTo(asked, storeSlug) : `${home}/orders`;
+  return (
+    <SignIn
+      registerHref={`${home}/register?returnTo=${encodeURIComponent(after)}`}
+      forgotHref={`${home}/forgot-password`}
+      onDone={() => navigate(after)}
+    />
+  );
+}
+
+function Register() {
+  const { storeSlug } = useParams<{ storeSlug: string }>();
+  const [location, navigate] = useLocation();
   const { setCart, setCustomer, setNotice, refreshAll } = useStorefront();
-  const registerMode = location.includes("/account/register");
   const returnTo = useMemo(
     () =>
       safeReturnTo(
@@ -40,7 +64,7 @@ export default function CustomerAuthPage() {
   const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const alternateHref = `/store/${storeSlug}/account/${registerMode ? "login" : "register"}?returnTo=${encodeURIComponent(returnTo)}`;
+  const alternateHref = `/store/${storeSlug}/account/login?returnTo=${encodeURIComponent(returnTo)}`;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,34 +73,27 @@ export default function CustomerAuthPage() {
       setFormError("أدخل رقم الهاتف وكلمة المرور.");
       return;
     }
-    if (registerMode && !fullName.trim()) {
+    if (!fullName.trim()) {
       setFormError("أدخل الاسم الكامل.");
       return;
     }
-    if (registerMode && password !== confirmPassword) {
+    const typedTwice = password === confirmPassword;
+    if (!typedTwice) {
       setFormError("تأكيد كلمة المرور لا يطابق كلمة المرور.");
       return;
     }
     setPending(true);
     try {
-      if (registerMode) {
-        const result = await storefrontApi.register(storeSlug, {
-          fullName: fullName.trim(),
-          phone: phone.trim(),
-          password,
-          ...(email.trim() ? { email: email.trim() } : {}),
-        });
-        setCart(result.cart);
-        setCustomer(result.account);
-      } else {
-        const result = await storefrontApi.login(storeSlug, phone.trim(), password);
-        setCart(result.cart);
-        setCustomer(result.account ?? result.customer ?? null);
-      }
+      const result = await storefrontApi.register(storeSlug, {
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        password,
+        ...(email.trim() ? { email: email.trim() } : {}),
+      });
+      setCart(result.cart);
+      setCustomer(result.account);
       await refreshAll();
-      setNotice(
-        registerMode ? "تم إنشاء الحساب ودمج السلة الحالية بأمان." : "تم تسجيل الدخول وحدثت السلة."
-      );
+      setNotice("تم إنشاء الحساب ودمج السلة الحالية بأمان.");
       navigate(returnTo);
     } catch (error) {
       setFormError(errorMessage(error));
@@ -87,52 +104,29 @@ export default function CustomerAuthPage() {
 
   return (
     <section className="mx-auto max-w-xl">
-      <Link
-        href={`/store/${storeSlug}`}
-        className="inline-flex items-center gap-2 text-sm font-bold text-codiq-text-secondary hover:text-codiq-accent"
-      >
-        <ArrowRight className="h-4 w-4" />
-        العودة إلى المنتجات
-      </Link>
-      <div className="mt-5 overflow-hidden rounded-[30px] border border-codiq-border bg-codiq-surface shadow-[0_18px_48px_color-mix(in_srgb,var(--codiq-shade)_8%,transparent)]">
-        <div className="bg-codiq-accent-soft px-6 py-7 sm:px-9">
-          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent text-codiq-on-fill">
-            <UserRound className="h-5 w-5" />
-          </div>
-          <p className="mt-5 text-sm font-bold text-codiq-accent">حساب الزبون</p>
-          <h1 className="mt-1 text-3xl font-black text-codiq-accent-strong">
-            {registerMode ? "أنشئ حسابك" : "مرحبًا بعودتك"}
-          </h1>
-          <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
-            {registerMode
-              ? "سيساعدك الحساب على إتمام الطلبات ومشاهدة سجلها في هذا المتجر."
-              : "سجّل الدخول لإتمام الطلبات ومتابعة الطلبات السابقة."}
-          </p>
-        </div>
+      <FormPage slug={storeSlug} icon={UserRound} words={PAGE}>
         <form
           className="space-y-5 px-6 py-7 sm:px-9"
           onSubmit={(event) => void submit(event)}
           noValidate
         >
           <Notice tone="danger">{formError}</Notice>
-          {registerMode ? (
-            <div className="space-y-2">
-              <label
-                htmlFor="customer-full-name"
-                className="text-sm font-bold text-codiq-text-secondary"
-              >
-                الاسم الكامل
-              </label>
-              <Input
-                id="customer-full-name"
-                autoComplete="name"
-                value={fullName}
-                onChange={(event) => setFullName(event.target.value)}
-                required
-                className="h-12 rounded-xl"
-              />
-            </div>
-          ) : null}
+          <div className="space-y-2">
+            <label
+              htmlFor="customer-full-name"
+              className="text-sm font-bold text-codiq-text-secondary"
+            >
+              الاسم الكامل
+            </label>
+            <Input
+              id="customer-full-name"
+              autoComplete="name"
+              value={fullName}
+              onChange={(event) => setFullName(event.target.value)}
+              required
+              className="h-12 rounded-xl"
+            />
+          </div>
           <div className="space-y-2">
             <label htmlFor="customer-phone" className="text-sm font-bold text-codiq-text-secondary">
               رقم الهاتف
@@ -148,27 +142,22 @@ export default function CustomerAuthPage() {
               placeholder="07XXXXXXXXX"
             />
           </div>
-          {registerMode ? (
-            <div className="space-y-2">
-              <label
-                htmlFor="customer-email"
-                className="text-sm font-bold text-codiq-text-secondary"
-              >
-                {t("customerAuth.email")}{" "}
-                <span className="font-normal text-codiq-text-muted">
-                  {t("customerAuth.optional")}
-                </span>
-              </label>
-              <Input
-                id="customer-email"
-                autoComplete="email"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                className="h-12 rounded-xl"
-              />
-            </div>
-          ) : null}
+          <div className="space-y-2">
+            <label htmlFor="customer-email" className="text-sm font-bold text-codiq-text-secondary">
+              {t("customerAuth.email")}{" "}
+              <span className="font-normal text-codiq-text-muted">
+                {t("customerAuth.optional")}
+              </span>
+            </label>
+            <Input
+              id="customer-email"
+              autoComplete="email"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="h-12 rounded-xl"
+            />
+          </div>
           <div className="space-y-2">
             <label
               htmlFor="customer-password"
@@ -178,64 +167,46 @@ export default function CustomerAuthPage() {
             </label>
             <PasswordInput
               id="customer-password"
-              autoComplete={registerMode ? "new-password" : "current-password"}
+              autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               required
               className="h-12 rounded-xl"
             />
-            {registerMode ? (
-              <PasswordStrengthMeter value={password} id="customer-password-strength" />
-            ) : null}
+            <PasswordStrengthMeter value={password} id="customer-password-strength" />
           </div>
-          {registerMode ? (
-            <div className="space-y-2">
-              <label
-                htmlFor="customer-confirm-password"
-                className="text-sm font-bold text-codiq-text-secondary"
-              >
-                تأكيد كلمة المرور
-              </label>
-              <PasswordInput
-                id="customer-confirm-password"
-                autoComplete="new-password"
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-                required
-                className="h-12 rounded-xl"
-              />
-            </div>
-          ) : null}
+          <div className="space-y-2">
+            <label
+              htmlFor="customer-confirm-password"
+              className="text-sm font-bold text-codiq-text-secondary"
+            >
+              تأكيد كلمة المرور
+            </label>
+            <PasswordInput
+              id="customer-confirm-password"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              required
+              className="h-12 rounded-xl"
+            />
+          </div>
           <Button
             type="submit"
             disabled={pending}
             className="h-12 w-full bg-codiq-accent text-base font-black hover:bg-codiq-accent-hover"
           >
             <LockKeyhole className="ml-2 h-4 w-4" />
-            {pending ? "جارٍ التحقق…" : registerMode ? "إنشاء الحساب" : "تسجيل الدخول"}
+            {pending ? "جارٍ التحقق…" : "إنشاء الحساب"}
           </Button>
-          {/* PR-1: offered on the sign-in side only. On the REGISTER side it
-              would be an answer to a question nobody asked, next to a form for
-              an account that does not exist yet. */}
-          {registerMode ? null : (
-            <p className="text-center text-sm">
-              <Link
-                href={`/store/${storeSlug}/account/forgot-password`}
-                data-testid="customer-forgot-password"
-                className="font-bold text-codiq-accent hover:underline"
-              >
-                هل نسيت كلمة المرور؟
-              </Link>
-            </p>
-          )}
           <p className="text-center text-sm text-codiq-text-muted">
-            {registerMode ? "لديك حساب بالفعل؟" : "ليس لديك حساب بعد؟"}{" "}
+            لديك حساب بالفعل؟{" "}
             <Link href={alternateHref} className="font-black text-codiq-accent hover:underline">
-              {registerMode ? "سجّل الدخول" : "أنشئ حسابًا"}
+              سجّل الدخول
             </Link>
           </p>
         </form>
-      </div>
+      </FormPage>
     </section>
   );
 }

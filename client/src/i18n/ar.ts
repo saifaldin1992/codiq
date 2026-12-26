@@ -62,7 +62,9 @@ import { arOnboarding } from "./ar-onboarding";
 import { arOrderForm } from "./ar-order-form";
 import { arOrderContact } from "./ar-order-contact";
 import { arMarketRecover } from "./ar-market-recover";
+import { arStoreSignIn } from "./ar-store-sign-in";
 import { arMessageCredit } from "./ar-message-credit";
+import { arMessageCreditLow } from "./ar-message-credit-low";
 import { arNumberMark } from "./ar-number-mark";
 import { arPhoneCode } from "./ar-phone-code";
 import { arOrderList } from "./ar-order-list";
@@ -172,7 +174,9 @@ export const ar = {
   ...arOrderForm,
   ...arOrderContact,
   ...arMarketRecover,
+  ...arStoreSignIn,
   ...arMessageCredit,
+  ...arMessageCreditLow,
   ...arNumberMark,
   ...arPhoneCode,
   ...arOrderList,

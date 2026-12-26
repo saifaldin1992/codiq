@@ -20,6 +20,7 @@ export const arMailEvents: Record<string, string> = {
   "staff.invited": "دعوة موظّف",
   "merchant_team.invited": "دعوة إلى الفريق الإداريّ",
   "auth.password_reset": "استعادة كلمة المرور",
+  "customer.email_code": "رمز دخول زبون إلى متجر",
   "account.email_change": "تغيير بريد الدخول",
   "account.security_notice": "تنبيه حماية الحساب",
   "account.registration_accepted": "قُبل تسجيل تاجر",

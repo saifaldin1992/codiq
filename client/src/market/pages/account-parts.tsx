@@ -2,7 +2,7 @@
 import { ChevronLeft, type LucideIcon } from "lucide-react";
 import { Link } from "wouter";
 
-export { Problem } from "./sign-in-parts";
+export { Problem } from "@/components/sign-in-parts";
 
 export function Back({ href, label }: { href: string; label: string }) {
   return (

@@ -2,6 +2,7 @@
  * Password recovery — request. Split verbatim from password-reset.service.ts (review batch 3, ت-٢);
  * password-reset.service.ts re-exports what it always exported.
  */
+import { emailOpens, PROVEN } from "../customer-proof.js";
 import crypto from "node:crypto";
 import type { IdentityKind } from "../../auth/redirects.js";
 import { prisma } from "../../db/prisma.js";
@@ -101,9 +102,9 @@ async function resolveIdentity(
   // shopper a link into store B's account.
   const row = await prisma.customer.findFirst({
     where: { storeId: storeId!, email, isActive: true },
-    select: { id: true },
+    select: { id: true, ...PROVEN },
   });
-  return row ? found(row.id) : null;
+  return row && emailOpens(row) ? found(row.id) : null;
 }
 
 /**

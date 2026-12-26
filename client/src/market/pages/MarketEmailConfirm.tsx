@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { CircleCheck, MailCheck } from "lucide-react";
 import { accountCall, loadShopper, useShopper } from "../market-shopper";
-import { Problem, SubmitButton, Form } from "./sign-in-parts";
+import { Problem, SubmitButton, Form } from "@/components/sign-in-parts";
 import { Card } from "@/components/ui/card";
 import { Button, buttonLook } from "@/components/ui/button";
 

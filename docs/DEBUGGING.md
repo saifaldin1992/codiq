@@ -59,6 +59,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/customer-groups` | — |
 | `modules/customer-invoice` | — |
 | `modules/customer-reliability` | — |
+| `modules/customer-sign-in` | — |
 | `modules/data-cells` | — |
 | `modules/delivery-rates` | — |
 | `modules/delivery-stages` | — |
@@ -122,7 +123,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-roles` | — |
 | `modules/store-webhooks` | `pnpm features-stopping:test`، `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm features-stopping:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm features-stopping:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
@@ -130,10 +131,10 @@ pnpm market:cart                               # اختبار واحد
 | `services/export` | `pnpm product-sheet:test`، `pnpm store-export:test` |
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
 | `services/landing` | `pnpm landing-orders:test` |
-| `services/message-credit` | `pnpm message-credit:test` |
+| `services/message-credit` | `pnpm customer-sign-in:test`، `pnpm message-credit:test` |
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test`، `pnpm phone-codes:test` |
 | `services/password-reset` | `pnpm domains:test`، `pnpm pr1:test` |
-| `services/phone-codes` | `pnpm market-number:test`، `pnpm message-credit:test`، `pnpm phone-codes:test` |
+| `services/phone-codes` | `pnpm customer-sign-in:test`، `pnpm market-number:test`، `pnpm message-credit:test`، `pnpm phone-codes:test` |
 | `services/product-sheet` | `pnpm product-sheet:test` |
 | `services/returns` | — |
 | `services/reviews` | — |
@@ -143,7 +144,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (597)
+## ٥. فهرس رموز الأخطاء (600)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -197,10 +198,11 @@ pnpm market:cart                               # اختبار واحد
 | `CATEGORY_NAME_TAKEN` | 409 | — | services/soft-delete/soft-delete.service.ts |
 | `CATEGORY_NOT_FOUND` | 404 | التصنيف غير موجود في سلة المحذوفات. | modules/market-catalog/categories.service.ts، modules/market-catalog/merchant.service.ts، modules/market-home/content.service.ts و3 غيرها |
 | `CODE_EXPIRED` | 410 | انتهت صلاحية الرمز. اطلب رمزاً جديداً. | services/phone-codes/codes.ts |
-| `CODE_SPENT` | 422 | الرمز غير صحيح، وانتهت محاولاته. اطلب رمزاً جديداً. | modules/market-account/recover.ts، services/phone-codes/codes.ts |
+| `CODE_SPENT` | 422 | الرمز غير صحيح، وانتهت محاولاته. اطلب رمزاً جديداً. | modules/customer-sign-in/service.ts، modules/market-account/recover.ts، services/phone-codes/codes.ts |
 | `CODE_TOO_SOON` | 429 | أرسلنا رمزاً قبل قليل. انتظر لحظات ثم اطلب رمزاً جديداً. | services/phone-codes/codes.ts |
 | `CODE_WRONG` | 422 | — | services/phone-codes/codes.ts |
 | `CODES_NOT_PREORDER` | 422 | منتج الرموز لا يُباع طلباً مسبقاً؛ يُباع بعدد رموزه المتوفّرة. | services/digital-codes.ts |
+| `CODES_NOT_SENT` | 409 | لا يُرسل رمز إلى البريد الآن. | modules/customer-sign-in/service.ts |
 | `COLLECTION_LIMIT_REACHED` | 409 | — | services/store-collections.service.ts |
 | `COLLECTION_NOT_FOUND` | 404 | المجموعة غير موجودة. | modules/market-home/home.service.ts، modules/market-home/lists.service.ts، services/store-collections.service.ts |
 | `COLLECTION_PRODUCT_NOT_FOUND` | 422 | أحد المنتجات المختارة ليس من منتجات متجرك أو حُذف. حدّث الصفحة واختر من جديد. | services/store-collections.service.ts |
@@ -240,7 +242,7 @@ pnpm market:cart                               # اختبار واحد
 | `CUSTOMER_IDENTITY_NOT_FOUND` | 404 | لا زبون بهذا الرقم الداخليّ. | modules/platform-customers/service.ts |
 | `CUSTOMER_OF_THE_MARKET` | 409 | — | modules/customer-erasure/erase.ts |
 | `CUSTOMER_PHONE_TAKEN` | 409 | — | services/manual-provisioning.service.ts |
-| `CUSTOMER_PHONE_UNVERIFIED` | 409 | — | auth/customer-phone-holder.ts |
+| `CUSTOMER_PHONE_UNVERIFIED` | 409 | هذا الرقم اشترى من هنا سابقاً. ادخل برمز يصل إليه، وتجد طلباتك. | auth/customer-phone-holder.ts |
 | `CUSTOMER_SESSION_REQUIRED` | 401 | سجّل الدخول لمتابعة هذه الخطوة. | http/shared.ts |
 | `DATA_CELL_NOT_ACTIVE` | 409 | — | http/separation-refusals.ts |
 | `DEAL_CHANGED` | 409 | تغيّر هذا العرض للتوّ — حدّث القائمة. | modules/market-campaigns/campaigns/deals.ts |
@@ -289,6 +291,7 @@ pnpm market:cart                               # اختبار واحد
 | `EMAIL_CHANGE_LINK_INVALID` | 400 | الرابط غير صالح أو انتهى. اطلب تغيير البريد من جديد من صفحة حسابك. | services/email-change.service.ts |
 | `EMAIL_CHANGE_NEEDS_MAIL` | 409 | تغيير البريد يحتاج رسالتي تأكيد، وإرسال البريد غير مفعّل على المنصة الآن. | services/email-change.service.ts |
 | `EMAIL_CONFIRM_LINK_INVALID` | 400 | رابط التأكيد غير صالح أو انتهى — اطلب رابطاً جديداً من صفحة حسابك. | modules/market-account/password-auth.ts |
+| `EMAIL_NOT_CONFIRMED` | 403 | — | modules/customer-sign-in/service.ts |
 | `EMAIL_RESERVED_FOR_MERCHANT` | 409 | — | auth/auth.service.ts |
 | `EMAIL_RESERVED_FOR_PLATFORM_OWNER` | 409 | — | auth/auth.service.ts، http/errors.ts، services/manual-provisioning.service.ts و1 غيرها |
 | `EMAIL_TAKEN` | 409 | هذا البريد مستخدم لحساب آخر في هذا المتجر — اتركه فارغاً أو سجّل الدخول. | services/guest-checkout.service.ts |
@@ -352,7 +355,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_COD_BATCH` | 422 | — | services/delivery/reconciliation.ts |
 | `INVALID_COUPON_CODE` | 400 | رمز الكوبون مطلوب. | services/coupon.service.ts |
 | `INVALID_CURSOR` | 400 | مؤشر الصفحة غير صالح — أعِد فتح القائمة من بدايتها. | modules/market-catalog/products.service.ts، modules/market-stores/directory.service.ts، services/list-page.ts و1 غيرها |
-| `INVALID_CUSTOMER_CREDENTIALS` | 401 | رقم الهاتف أو كلمة المرور غير صحيحة. | auth/auth.service.ts |
+| `INVALID_CUSTOMER_CREDENTIALS` | 401 | البريد أو كلمة المرور غير صحيحة. | auth/auth.service.ts، modules/customer-sign-in/service.ts |
 | `INVALID_CUSTOMER_GROUP` | 422 | المجموعة المطلوبة غير صالحة. | services/customer-directory.service.ts |
 | `INVALID_CUSTOMER_SEARCH` | 422 | اكتب ٣ أرقام على الأقلّ أو الرقم الداخليّ. | modules/platform-customers/service.ts |
 | `INVALID_CUSTOMER_SEGMENT` | 422 | segment يجب أن يكون new أو active أو at_risk أو inactive أو prospect. | services/customer-directory.service.ts |
@@ -496,6 +499,7 @@ pnpm market:cart                               # اختبار واحد
 | `MISSING_SESSION` | 401 | سجّل الدخول لمتابعة هذه الخطوة. | auth/staff-permissions.ts، http/shared.ts |
 | `MISSING_STAFF_MEMBERSHIP_CONTEXT` | 500 | — | auth/identity.ts |
 | `NO_ACTIVE_SUBSCRIPTION` | 403 | لا يوجد اشتراك نشط لهذا التاجر؛ راجِع إدارة المنصة. | services/entitlement/plans.ts |
+| `NO_EMAIL` | 409 | لا بريد في حسابك. | modules/customer-sign-in/service.ts |
 | `NO_SPINS_LEFT` | 409 | انتهت لفّاتك. لفّة جديدة غداً، أو اكسب لفّات بالتسوّق. | modules/market-wheel/wheel/play.ts |
 | `NOT_A_CODES_PRODUCT` | 422 | اجعل المنتج «رموزاً» قبل رفع الرموز. | modules/digital-products/service.ts |
 | `NOTHING_TO_UPDATE` | 422 | لا يوجد تغيير لتطبيقه. | services/store-banner.service.ts |

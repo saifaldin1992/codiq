@@ -71,6 +71,16 @@ export async function limitSignIn(request: Request, scope: string, place: string
   };
 }
 
+/** Codes (ق-515): each message costs, so an address asks for few; reading one back only reads. */
+export async function limitCodes(request: Request, scope: string, work: "send" | "read") {
+  await consumeStorefrontRateLimit({
+    scope: `${scope}_addr`,
+    rawKey: `${request.params.storeSlug}:${clientIp(request)}`,
+    limit: work === "send" ? 40 : ADDRESS_CEILING,
+    windowMs: 60 * 60 * 1000,
+  });
+}
+
 /** The person's own budget and the address's wide wall; a first visit has no name yet. */
 export async function limitPerson(
   request: Request,

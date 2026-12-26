@@ -42,7 +42,7 @@ export const UNITS = {
   "phase1-backend/src/services/message-credit":
     "رصيد رسائل التاجر: كم في شهره، وماذا أخذ منه كلّ رمز، وما أضافه المالك (ق-516)",
   "phase1-backend/src/services/phone-codes":
-    "رمز تأكيد الرقم: الإرسال والقراءة والأجهزة وصاحب الرقم (ق-515)",
+    "رمز تأكيد الرقم أو البريد: الإرسال والقراءة والأجهزة وصاحب الرقم (ق-515)",
   "phase1-backend/src/services/search": "البحث العربيّ في القاعدة",
   "phase1-backend/src/services/soft-delete":
     "سلّة المحذوفات: الحذف والاسترجاع والتفريغ وسجلّ التدقيق",
@@ -97,6 +97,8 @@ export const UNITS = {
   "phase1-backend/src/modules/order-board": "عدّادات تبويبات حالة الطلبات تحت الفلاتر المعروضة",
   "phase1-backend/src/modules/message-credit":
     "صفحة «رصيد الرسائل» عند التاجر، و«رصيد رسائل التجار» عند المالك (ق-516، ق-517)",
+  "phase1-backend/src/modules/customer-sign-in":
+    "دخول الزبون في متجر التاجر برمز على رقمه أو بريده (ق-519)",
   "phase1-backend/src/modules/phone-codes": "رمز يؤكّد رقم الزبون قبل أوّل طلب، وصفحة صاحب الرقم",
   "phase1-backend/src/modules/order-contact": "التأكيد مع الزبون قبل التجهيز (ق-473)",
   "phase1-backend/src/modules/merchant-attention": "ما ينتظر المتجر: نقاط القائمة وعدّاد المتابعة",

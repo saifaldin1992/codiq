@@ -108,7 +108,11 @@ import { logger } from "../logging/logger.js";
  * the session secret and need not live in the same place as the database.
  */
 type LinkPurpose =
-  "password-reset-link" | "unsubscribe-link" | "email-confirm-link" | "email-change-link";
+  | "password-reset-link"
+  | "unsubscribe-link"
+  | "email-confirm-link"
+  | "email-change-link"
+  | "email-code";
 
 /**
  * What a column keeps for years. `pnpm secrets:encrypt` names a column for every one of these, so a

@@ -116,7 +116,7 @@ async function dropWhatServedHim(tx: Tx, customers: string[]): Promise<string[]>
   await tx.$executeRaw`
     DELETE FROM phone_codes p USING customers c
      WHERE c.id = ANY(${customers}::uuid[]) AND p.store_id = c.store_id
-       AND p.destination = c.phone_normalized`;
+       AND p.destination IN (c.phone_normalized, c.email)`;
   await tx.$executeRaw`
     DELETE FROM verified_devices d USING customers c
      WHERE c.id = ANY(${customers}::uuid[]) AND d.store_id = c.store_id
@@ -149,7 +149,8 @@ export async function forgetCustomers(tx: Tx, customers: string[]): Promise<stri
   await tx.$executeRaw`
     UPDATE customers
        SET full_name = ${ERASED_NAME}, email = NULL, phone = NULL, phone_normalized = NULL,
-           phone_verified_at = NULL, password_hash = NULL, birth_date = NULL, shopper_id = NULL,
+           phone_verified_at = NULL, email_verified_at = NULL, password_hash = NULL,
+           birth_date = NULL, shopper_id = NULL,
            is_active = false, erased_at = now(), updated_at = now()
      WHERE id = ANY(${customers}::uuid[])`;
   return [...photos, ...prescriptions];

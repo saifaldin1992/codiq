@@ -125,9 +125,12 @@ export async function consumePasswordReset(input: {
     // A password he chose by reset is not one a provisioner knows: the «change it at first
     // sign-in» demand ends with it, as it does on a change (review batch 3, ت-١).
     const provisioned = kind === "merchant" || kind === "staff";
+    // The link reached the address (ق-519).
+    const proven = kind === "customer" ? { emailVerifiedAt: now } : {};
+    const chosen = provisioned ? { passwordSetByProvisionerAt: null } : {};
     await delegate.update({
       where: { id: row.subjectId },
-      data: { passwordHash, ...(provisioned ? { passwordSetByProvisionerAt: null } : {}) },
+      data: { passwordHash, ...chosen, ...proven },
     });
 
     // Every OTHER outstanding link for this identity dies with the one just

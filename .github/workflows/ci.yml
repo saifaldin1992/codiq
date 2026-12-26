@@ -1263,6 +1263,9 @@ jobs:
       - name: Integration — ق-518 the market's account by its number, and a number set free
         run: pnpm market-number:test
 
+      - name: Integration — ق-519 a store's customer signs in by a code to his number or email
+        run: pnpm customer-sign-in:test
+
       - name: Integration — ق-476 a new store takes an order from every governorate
         run: pnpm delivery-first-day:test
 
@@ -1729,6 +1732,10 @@ jobs:
       # ق-518. Signing up without an email, a new password by a code, and the owner frees a number.
       - name: "Browser acceptance — the market's account by its number (ق-518)"
         run: pnpm market-number:browser
+
+      # ق-519. «ادخل إلى طلباتك»: the code, the orders page, the password forgotten, and by email.
+      - name: "Browser acceptance — a store's customer signs in by a code (ق-519)"
+        run: pnpm customer-sign-in:browser
 
       # ق-476. A new merchant's delivery fees: suggested until he answers, a zero never silent,
       # and one price that switches every governorate on.

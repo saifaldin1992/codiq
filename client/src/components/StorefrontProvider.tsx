@@ -17,6 +17,7 @@ import {
   StorefrontConfig,
   storefrontApi,
 } from "@/lib/storefront-api";
+import { arStorefrontPieces as words } from "@/i18n/ar-storefront-pieces";
 import { trackPageView } from "@/lib/storefront-pixels";
 import { useStoreTitle } from "@/lib/store-title";
 import type { PixelConsent } from "@/lib/pixel-consent";
@@ -179,4 +180,26 @@ export function useStorefront() {
   const context = useContext(StorefrontContext);
   if (!context) throw new Error("StorefrontProvider is required.");
   return context;
+}
+
+/** «خروج»: the session ends, and its cart leaves the page with it (ق-519). */
+const NO_CART: Cart = {
+  ...{ id: null, status: "empty", version: 0, expiresAt: null },
+  ...{ ownerKind: "guest", items: [] },
+};
+
+export function useLeaveStore() {
+  const { slug, setCustomer, setCart, setNotice } = useStorefront();
+  const [, navigate] = useLocation();
+  return async () => {
+    try {
+      await storefrontApi.logout(slug);
+      setCustomer(null);
+      setCart(NO_CART);
+      setNotice(words.left);
+      navigate(`/store/${slug}`);
+    } catch (error) {
+      setNotice(errorMessage(error));
+    }
+  };
 }

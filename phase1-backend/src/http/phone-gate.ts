@@ -5,6 +5,7 @@
 import crypto from "node:crypto";
 import type { Request, Response } from "express";
 import { config } from "../config.js";
+import { numberProven, type Orderer } from "../services/customer-proof.js";
 import { keepDevice } from "../services/phone-codes/devices.js";
 import { phoneCheckFor } from "../services/phone-codes/order-check.js";
 import { readCookie } from "./session-cookie.js";
@@ -38,10 +39,12 @@ export async function rememberDevice(
 export async function orderingPress(
   request: Request,
   store: { id: string },
-  customer: { id: string; phoneNormalized: string | null }
+  customer: { id: string; phoneNormalized: string | null },
+  orderer: Orderer
 ) {
   const idempotencyKey = request.header("idempotency-key");
   const device = deviceToken(request);
   const phoneResult = await phoneCheckFor({ store, customer, device, idempotencyKey });
+  if (phoneResult === "confirmed") await numberProven(store.id, customer.id, orderer);
   return { idempotencyKey, phoneResult };
 }

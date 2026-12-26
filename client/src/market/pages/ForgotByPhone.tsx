@@ -5,18 +5,17 @@
 import "@/i18n/for-market-recover"; // first: its words
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/field";
+import { CodeField, sixDigits } from "@/components/code-field";
 import { useCountdown } from "@/hooks/useCountdown";
 import { t } from "@/i18n";
 import { num } from "@/lib/locale";
 import { accountCall, setShopper, type Shopper } from "../market-shopper";
-import { Form, Problem, SignInField, SubmitButton, useSubmit } from "./sign-in-parts";
+import { Form, Problem, SignInField, SubmitButton, useSubmit } from "@/components/sign-in-parts";
 
 type Channel = "whatsapp" | "sms";
 type Props = { onDone?: (shopper: Shopper) => void; onBack: () => void; onEmail: () => void };
 const CHANNELS: Channel[] = ["whatsapp", "sms"];
 const posted = (body: object) => ({ method: "POST", body: JSON.stringify(body) });
-const sixDigits = (code: string) => code.match(/[0-9\u0660-\u0669\u06f0-\u06f9]/g)?.length === 6;
 
 function useRecovery(onDone: Props["onDone"]) {
   const [phone, setPhone] = useState("");
@@ -78,20 +77,12 @@ function NewPassword({ recovery }: { recovery: Recovery }) {
           {t("recover.change")}
         </Button>
       </p>
-      <label className="block space-y-1">
-        <span className="text-xs font-bold text-codiq-text-secondary">{t("recover.digits")}</span>
-        <TextField
-          autoFocus
-          dir="ltr"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={12}
-          className="text-center text-lg font-black tracking-[0.4em]"
-          data-testid="market-recover-digits"
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-        />
-      </label>
+      <CodeField
+        label={t("recover.digits")}
+        value={code}
+        onChange={setCode}
+        testId="market-recover-digits"
+      />
       <SignInField
         label={t("recover.password")}
         value={password}

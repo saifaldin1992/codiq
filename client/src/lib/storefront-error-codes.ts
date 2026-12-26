@@ -55,6 +55,7 @@ export type ApiErrorCode =
   // ق-201: buying without an account.
   | "GUEST_CHECKOUT_DISABLED"
   | "CUSTOMER_ACCOUNT_EXISTS"
+  | "EMAIL_NOT_CONFIRMED" // ق-519
   | "EMAIL_TAKEN"
   | "INVALID_FULL_NAME"
   | "INVALID_PHONE"

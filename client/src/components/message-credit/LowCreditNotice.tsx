@@ -1,5 +1,5 @@
 /** ق-516 — over every screen of the dashboard: the message codes are nearly spent, or are spent. */
-import "@/i18n/for-message-credit"; // first: its words
+import "@/i18n/for-message-credit-low"; // first: its words
 import { TriangleAlert } from "lucide-react";
 import { Link } from "wouter";
 import { t } from "@/i18n";

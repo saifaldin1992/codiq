@@ -582,6 +582,8 @@ model Customer {
   phone              String?                  @db.Text
   phoneNormalized    String?                  @map("phone_normalized") @db.Text
   phoneVerifiedAt    DateTime?                @map("phone_verified_at") @db.Timestamptz(6)
+  /// ق-519: he typed a code sent to this address.
+  emailVerifiedAt    DateTime?                @map("email_verified_at") @db.Timestamptz(6)
   /// ق-201: a shadow row keyed on the phone, created by guest checkout. Becomes a
   /// full account — orders included — the moment the shopper chooses a password.
   isGuest            Boolean                  @default(false) @map("is_guest")

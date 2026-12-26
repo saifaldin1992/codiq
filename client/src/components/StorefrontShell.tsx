@@ -44,14 +44,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useStorefront } from "@/components/StorefrontProvider";
+import { useLeaveStore, useStorefront } from "@/components/StorefrontProvider";
 import { StorefrontFooter } from "@/components/StorefrontFooter";
 import { StorefrontTheme } from "@/components/StorefrontTheme";
 import { PageBoundary } from "@/components/ErrorBoundary";
 import { StorefrontBottomNav } from "@/components/storefront/bottom-nav";
 import { DrawerCampaigns, DrawerPolicies } from "@/components/storefront/drawer-links";
 import { buildCategoryTree, type TreeNode } from "@/lib/category-tree";
-import { errorMessage, StorefrontCategory, storefrontApi } from "@/lib/storefront-api";
+import type { StorefrontCategory } from "@/lib/storefront-api";
 import { AnnouncementStrip } from "@/components/storefront/announcement";
 import { storefrontVariables } from "@/lib/storefront-variables";
 import { IconButton } from "@/components/ui/icon-button";
@@ -84,13 +84,13 @@ function DrawerCategory({ node, slug }: { node: TreeNode<StorefrontCategory>; sl
 }
 
 /** The signed-in customer's pages, as the mobile drawer lists them. */
-const DRAWER_ACCOUNT_LINKS = [
-  ["orders", "طلباتي"],
-  ["wishlist", "المفضلة"],
-  ["messages", "راسل المتجر"],
-  ["returns", "إرجاعاتي"],
-  ["addresses", "عناويني"],
-  ["preferences", "تفضيلاتي"],
+const ACCOUNT_LINKS = [
+  ["orders", "طلباتي", ShoppingBag],
+  ["wishlist", "المفضلة", Heart],
+  ["messages", "راسل المتجر", MessagesSquare],
+  ["returns", "إرجاعاتي", RotateCcw],
+  ["addresses", "عناويني", MapPin],
+  ["preferences", "تفضيلاتي", SlidersHorizontal],
 ] as const;
 
 export function StorefrontShell({ children }: { children: React.ReactNode }) {
@@ -102,11 +102,10 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
     config,
     categories,
     notice,
-    setCustomer,
-    setCart,
     setNotice,
   } = useStorefront();
   const [location, navigate] = useLocation();
+  const logout = useLeaveStore();
   const [searchDraft, setSearchDraft] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const count = cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
@@ -125,24 +124,6 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
     setSearchOpen(false);
   }, [location]);
 
-  async function logout() {
-    try {
-      await storefrontApi.logout(slug);
-      setCustomer(null);
-      setCart({
-        id: null,
-        status: "empty",
-        version: 0,
-        expiresAt: null,
-        ownerKind: "guest",
-        items: [],
-      });
-      setNotice("تم تسجيل الخروج.");
-      navigate(`/store/${slug}`);
-    } catch (error) {
-      setNotice(errorMessage(error));
-    }
-  }
   function submitSearch(event: FormEvent) {
     event.preventDefault();
     const query = searchDraft.trim();
@@ -262,7 +243,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
                   <ul className="mt-1 space-y-0.5">
                     {customer ? (
                       <>
-                        {DRAWER_ACCOUNT_LINKS.map(([path, label]) => (
+                        {ACCOUNT_LINKS.map(([path, label]) => (
                           <li key={path}>
                             <SheetClose asChild>
                               <Link
@@ -371,66 +352,18 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="min-w-48">
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href={`/store/${slug}/account/orders`}
-                      data-testid="account-menu-orders"
-                      className="cursor-pointer gap-2"
-                    >
-                      <ShoppingBag className="h-4 w-4" />
-                      طلباتي
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href={`/store/${slug}/account/wishlist`}
-                      data-testid="account-menu-wishlist"
-                      className="cursor-pointer gap-2"
-                    >
-                      <Heart className="h-4 w-4" />
-                      المفضلة
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href={`/store/${slug}/account/messages`}
-                      data-testid="account-menu-messages"
-                      className="cursor-pointer gap-2"
-                    >
-                      <MessagesSquare className="h-4 w-4" />
-                      راسل المتجر
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href={`/store/${slug}/account/returns`}
-                      data-testid="account-menu-returns"
-                      className="cursor-pointer gap-2"
-                    >
-                      <RotateCcw className="h-4 w-4" />
-                      إرجاعاتي
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href={`/store/${slug}/account/addresses`}
-                      data-testid="account-menu-addresses"
-                      className="cursor-pointer gap-2"
-                    >
-                      <MapPin className="h-4 w-4" />
-                      عناويني
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href={`/store/${slug}/account/preferences`}
-                      data-testid="account-menu-preferences"
-                      className="cursor-pointer gap-2"
-                    >
-                      <SlidersHorizontal className="h-4 w-4" />
-                      تفضيلاتي
-                    </Link>
-                  </DropdownMenuItem>
+                  {ACCOUNT_LINKS.map(([path, label, Icon]) => (
+                    <DropdownMenuItem key={path} asChild>
+                      <Link
+                        href={`/store/${slug}/account/${path}`}
+                        data-testid={`account-menu-${path}`}
+                        className="cursor-pointer gap-2"
+                      >
+                        <Icon className="h-4 w-4" />
+                        {label}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
                   {/* ق-201: a guest can sign back in only once he has a password. */}
                   {customer.isGuest ? (
                     <DropdownMenuItem asChild>

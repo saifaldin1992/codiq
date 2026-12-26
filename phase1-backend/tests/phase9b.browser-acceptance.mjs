@@ -299,8 +299,8 @@ try {
   // input's own name is exactly «كلمة المرور», so the exact match is the precise
   // query; the loose one was always ambiguous, it just had nothing to collide with.
   await pageB.getByLabel("كلمة المرور", { exact: true }).fill("Phase9BCustomerBPass123!");
-  await pageB.getByRole("button", { name: "تسجيل الدخول" }).click();
-  await pageB.waitForURL(new RegExp(`/store/${storeA.slug}$`));
+  await pageB.getByTestId("sign-in-submit").click();
+  await pageB.waitForURL(new RegExp(`/store/${storeA.slug}/account/orders$`));
   const addressA = await pageA.evaluate(
     async (slug) =>
       (await fetch(`/api/store/${slug}/account/addresses`, { credentials: "same-origin" })).json(),

@@ -1,5 +1,5 @@
 /** ق-386 — where the shopper is: home, all products, then the categories down to here. */
-import { arStorefrontPieces as words } from "@/i18n/ar-shared-pieces";
+import { arStorefrontPieces as words } from "@/i18n/ar-storefront-pieces";
 import type { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { Link } from "wouter";

@@ -10,8 +10,9 @@
  */
 import "@/i18n/for-customer-orders"; // first: its words
 import { FormEvent, useState } from "react";
-import { Link, useParams } from "wouter";
-import { ArrowRight, MapPin, PackageSearch, Search, Truck } from "lucide-react";
+import { useParams } from "wouter";
+import { MapPin, PackageSearch, Search, Truck } from "lucide-react";
+import { FormPage } from "@/components/storefront/form-page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -28,6 +29,12 @@ import { governorateLabel } from "@shared/geo/governorates";
 // all the way to the copy.
 const NO_MATCH =
   "لم نعثر على طلب بهذا الرقم مع رقم الهاتف المُدخل. تحقق من البيانات ثم حاول مجددًا.";
+
+const PAGE = {
+  kind: "تتبّع الطلب",
+  title: "أين طلبي؟",
+  lead: "تابع حالة طلبك دون تسجيل دخول. أدخل رقم الطلب ورقم الهاتف الذي استخدمته عند الطلب.",
+};
 
 export default function StorefrontTrackOrderPage() {
   const { storeSlug } = useParams<{ storeSlug: string }>();
@@ -69,25 +76,7 @@ export default function StorefrontTrackOrderPage() {
 
   return (
     <section className="mx-auto max-w-2xl space-y-6">
-      <Link
-        href={`/store/${storeSlug}`}
-        className="inline-flex items-center gap-2 text-sm font-bold text-codiq-text-secondary hover:text-codiq-accent"
-      >
-        <ArrowRight className="h-4 w-4" />
-        العودة إلى المنتجات
-      </Link>
-
-      <div className="overflow-hidden rounded-[30px] border border-codiq-border bg-codiq-surface shadow-[0_18px_48px_color-mix(in_srgb,var(--codiq-shade)_8%,transparent)]">
-        <div className="bg-codiq-accent-soft px-6 py-7 sm:px-9">
-          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-codiq-accent text-codiq-on-fill">
-            <PackageSearch className="h-5 w-5" />
-          </div>
-          <p className="mt-5 text-sm font-bold text-codiq-accent">تتبّع الطلب</p>
-          <h1 className="mt-1 text-3xl font-black text-codiq-accent-strong">أين طلبي؟</h1>
-          <p className="mt-2 text-sm leading-6 text-codiq-text-muted">
-            تابع حالة طلبك دون تسجيل دخول. أدخل رقم الطلب ورقم الهاتف الذي استخدمته عند الطلب.
-          </p>
-        </div>
+      <FormPage slug={storeSlug} icon={PackageSearch} words={PAGE}>
         <form
           className="space-y-5 px-6 py-7 sm:px-9"
           onSubmit={(event) => void submit(event)}
@@ -138,7 +127,7 @@ export default function StorefrontTrackOrderPage() {
             لا تُعرض هنا أي بيانات شخصية أو عنوان تفصيلي — حالة الطلب ومساره فقط.
           </p>
         </form>
-      </div>
+      </FormPage>
 
       {order ? (
         <div data-testid="track-result" className="space-y-4">

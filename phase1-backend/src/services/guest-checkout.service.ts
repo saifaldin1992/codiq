@@ -28,6 +28,7 @@
  *     it was. A row this request created is taken back with the refusal, so his
  *     next press is a first visit again — with his session, once an order stands.
  */
+import type { Orderer } from "./customer-proof.js";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { dbForStoreWrite } from "../db/tenant-router.js";
@@ -167,12 +168,12 @@ export async function guestCustomerFor(
 export async function asGuest<Result>(
   storeId: string,
   input: GuestIdentityInput,
-  place: (customer: GuestCustomer) => Promise<Result>
+  place: (customer: GuestCustomer, orderer: Orderer) => Promise<Result>
 ) {
   return inStoreLine(storeId, async () => {
     const { customer, created } = await guestCustomerFor(storeId, input);
     try {
-      return { customer, created, result: await place(customer) };
+      return { customer, created, result: await place(customer, created ? "new" : "known") };
     } catch (error) {
       if (created) await forgetGuest(storeId, customer.id);
       throw error;

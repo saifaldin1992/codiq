@@ -16,11 +16,3 @@ export const arSharedPieces = {
   policyAutoMeans: "كل تسجيل جديد يُفعّل متجره فوراً على الباقة المجانية.",
   policyManualMeans: "التسجيلات الجديدة تنتظر موافقتك؛ لا دخول ولا متجر فعال قبلها.",
 };
-
-/** The storefront's own, apart so that a shopper does not download the dashboards' words. */
-export const arStorefrontPieces = {
-  crumbs: "مسار التصفح",
-  home: "الرئيسية",
-  products: "المنتجات",
-  signIn: "تسجيل الدخول",
-};

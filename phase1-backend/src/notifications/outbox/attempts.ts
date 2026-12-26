@@ -9,6 +9,7 @@
  */
 import type { NotificationOutbox, Prisma } from "@prisma/client";
 import { dbForPlatformDesk } from "../../db/tenant-router.js";
+import { EMAIL_CODE_EVENT, EMAIL_CODE_MINUTES } from "../email-code-message.js";
 import type { OutboxBatchResult } from "./batch.js";
 
 export const OUTBOX_RETRY_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -78,6 +79,7 @@ const number = (value: unknown, otherwise: number) => Number(value ?? otherwise)
 const LINK_LIFE_MS: Record<string, (payload: Record<string, unknown>) => number> = {
   "auth.password_reset": (payload) => number(payload.expiresInMinutes, 45) * MINUTE,
   "shopper.email_confirm": (payload) => number(payload.expiresInHours, 48) * HOUR,
+  [EMAIL_CODE_EVENT]: () => EMAIL_CODE_MINUTES * MINUTE,
   "account.email_change": (payload) => number(payload.hours, 24) * HOUR,
 };
 

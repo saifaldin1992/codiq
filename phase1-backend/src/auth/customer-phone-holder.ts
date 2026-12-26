@@ -3,6 +3,7 @@
  * depends on who holds the number; registering never takes over a row by typing its number.
  */
 import { HttpError } from "./auth.errors.js";
+import { codeSender } from "../services/phone-codes/provider.js";
 import { dbForStore } from "../db/tenant-router.js";
 
 export async function refusePhoneHeldWithoutProof(storeId: string, phoneNormalized: string | null) {
@@ -36,6 +37,12 @@ export async function refusePhoneHeldWithoutProof(storeId: string, phoneNormaliz
     );
   const guest = holder?.isGuest && holder.passwordHash === null ? holder : null;
   if (guest) {
+    if (codeSender())
+      throw new HttpError(
+        409,
+        "CUSTOMER_PHONE_UNVERIFIED",
+        "هذا الرقم اشترى من هنا سابقاً. ادخل برمز يصل إليه، وتجد طلباتك."
+      );
     throw new HttpError(
       409,
       "CUSTOMER_PHONE_UNVERIFIED",

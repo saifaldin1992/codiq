@@ -67,6 +67,7 @@ import { merchantAttentionModule } from "./merchant-attention/index.js";
 import { orderBoardModule } from "./order-board/index.js";
 import { orderContactModule } from "./order-contact/index.js";
 import { messageCreditModule } from "./message-credit/index.js";
+import { customerSignInModule } from "./customer-sign-in/index.js";
 import { phoneCodesModule } from "./phone-codes/index.js";
 import { manualOrdersModule } from "./manual-orders/index.js";
 import { landingOrdersModule } from "./landing-orders/index.js";
@@ -149,6 +150,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   digitalProductsModule,
   platformMailModule,
   phoneCodesModule,
+  customerSignInModule,
   messageCreditModule,
 ];
 

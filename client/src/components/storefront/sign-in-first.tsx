@@ -1,5 +1,5 @@
 /** ق-386 — a page of the shopper's own (his wishlist, his returns) before he has signed in. */
-import { arStorefrontPieces as words } from "@/i18n/ar-shared-pieces";
+import { arStorefrontPieces as words } from "@/i18n/ar-storefront-pieces";
 import { Link, useLocation } from "wouter";
 import { signInFor } from "@/lib/wishlist";
 

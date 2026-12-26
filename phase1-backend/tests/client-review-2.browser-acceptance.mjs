@@ -298,8 +298,8 @@ try {
       : route.fallback();
   });
   await fresh.goto(`${base}/store/${runId}/account/login?returnTo=/store/${runId}/checkout`);
-  await fresh.locator("#customer-phone").fill(phone);
-  await fresh.locator("#customer-password").fill(shopperPassword);
+  await fresh.getByTestId("sign-in-phone").fill(phone);
+  await fresh.getByTestId("sign-in-password").fill(shopperPassword);
   await fresh.keyboard.press("Enter");
   await fresh.waitForURL((url) => url.pathname.endsWith("/checkout"), { timeout: 15000 });
   assert.ok(accountReads > 0, "the account was read after signing in");

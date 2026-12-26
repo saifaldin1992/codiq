@@ -48,7 +48,7 @@ export function PasswordInput({
       <Input
         {...props}
         type={visible ? "text" : "password"}
-        className={cn("pe-10 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden", className)}
+        className={cn("[&::-ms-reveal]:hidden [&::-ms-clear]:hidden", className, "pe-10")}
       />
       <button
         type="button"

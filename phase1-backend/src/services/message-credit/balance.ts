@@ -72,10 +72,12 @@ const merchantOf = async (storeId: string) =>
  */
 export async function takeCredit(message: {
   storeId: string;
+  purpose: string;
   channel: PhoneChannel;
   codeId: string;
 }): Promise<string | null> {
-  const { storeId, channel, codeId } = message;
+  const { storeId, purpose, channel, codeId } = message;
+  const kind = purpose === "sign_in" ? "sign_in_code" : "order_code";
   const merchantId = await merchantOf(storeId);
   return prisma.$transaction(async (tx) => {
     await creditInTurn(tx, merchantId);
@@ -84,7 +86,7 @@ export async function takeCredit(message: {
     const fromMonth = Math.min(units, balance.monthly);
     const entry = await tx.messageCreditEntry.create({
       data: {
-        ...{ merchantId, storeId, channel, codeId, kind: "order_code" },
+        ...{ merchantId, storeId, channel, codeId, kind },
         ...{ monthlyDelta: -fromMonth, extraDelta: fromMonth - units },
       },
       select: { id: true },

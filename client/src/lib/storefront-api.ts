@@ -494,11 +494,6 @@ export const storefrontApi = {
       method: "POST",
       body: JSON.stringify(values),
     }),
-  login: (slug: string, phone: string, password: string) =>
-    storefrontRequest<{ account?: Customer; customer?: Customer; cart: Cart }>(
-      path(slug, "account", "login"),
-      { method: "POST", body: JSON.stringify({ phone, password }) }
-    ),
   logout: (slug: string) =>
     storefrontRequest<void>(path(slug, "account", "logout"), { method: "POST" }),
   account: (slug: string) => storefrontRequest<{ customer: Customer }>(path(slug, "account")),

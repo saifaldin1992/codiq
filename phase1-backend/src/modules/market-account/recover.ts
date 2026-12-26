@@ -17,7 +17,7 @@ import { revokeAllSessionsWithin } from "../../services/session.service.js";
 import { phoneOrThrow } from "./password-auth.js";
 
 const asked = (phone: string) => ({
-  ...{ place: { storeId: null }, purpose: "recover" as const, phone },
+  ...{ place: { storeId: null }, purpose: "recover" as const, to: phone },
   signedBy: "كودك ماركت",
 });
 

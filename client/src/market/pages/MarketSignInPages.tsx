@@ -10,7 +10,7 @@ import { Phone } from "lucide-react";
 import { t } from "@/i18n";
 import { accountCall, setShopper, useShopper, type Shopper } from "../market-shopper";
 import { ForgotByPhone } from "./ForgotByPhone";
-import { Form, Problem, SubmitButton, SignInField, useSubmit } from "./sign-in-parts";
+import { Form, Problem, SubmitButton, SignInField, useSubmit } from "@/components/sign-in-parts";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

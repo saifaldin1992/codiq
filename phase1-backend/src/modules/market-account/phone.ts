@@ -10,7 +10,7 @@ import { couldNotReach, readCode, sendCode } from "../../services/phone-codes/co
 import { codeSender, type PhoneChannel } from "../../services/phone-codes/provider.js";
 
 const asked = (phone: string) => ({
-  ...{ place: { storeId: null }, purpose: "order" as const, phone },
+  ...{ place: { storeId: null }, purpose: "order" as const, to: phone },
   signedBy: "كودك ماركت",
 });
 

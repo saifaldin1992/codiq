@@ -1,4 +1,4 @@
-/** What the market sign-in screens share: fields, the refusal line, one request at a time. */
+/** What the sign-in screens of the market and of a store share: fields, a refusal, one request. */
 import { useId, useState, type ReactNode } from "react";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordInputWithMeter } from "@/components/ui/password-input-with-meter";
@@ -7,9 +7,10 @@ import { Notice } from "@/components/ui/notice";
 import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export function Problem({ text }: { text: string | null }) {
+type ProblemProps = { text: string | null; testId?: string };
+export function Problem({ text, testId = "market-account-error" }: ProblemProps) {
   return text ? (
-    <Notice tone="danger" size="sm" testId="market-account-error">
+    <Notice tone="danger" size="sm" testId={testId}>
       {text}
     </Notice>
   ) : null;
@@ -54,9 +55,9 @@ export function SignInField({ label, value, onChange, testId, kind = "name" }: F
         {label}
       </label>
       {kind === "password" ? (
-        <PasswordInput {...shared} autoComplete="current-password" dir="ltr" />
+        <PasswordInput {...shared} autoComplete="current-password" />
       ) : kind === "new-password" ? (
-        <PasswordInputWithMeter {...shared} autoComplete="new-password" dir="ltr" />
+        <PasswordInputWithMeter {...shared} autoComplete="new-password" />
       ) : (
         <TextField {...shared} {...KINDS[kind]} />
       )}

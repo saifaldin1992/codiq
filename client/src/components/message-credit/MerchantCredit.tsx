@@ -31,7 +31,7 @@ interface Credit {
 }
 interface Entry {
   id: string;
-  kind: "order_code" | "topup";
+  kind: "order_code" | "sign_in_code" | "topup";
   channel: Channel | null;
   units: number;
   amountIqd: number | null;
@@ -86,7 +86,7 @@ function EntryRow({ entry }: { entry: Entry }) {
   const { kind, channel, orderNumber, units } = entry;
   const spent = orderNumber
     ? t("credit.line.order", { number: orderNumber })
-    : t("credit.line.code");
+    : t(kind === "sign_in_code" ? "credit.line.signIn" : "credit.line.code");
   const time = dayTime(entry.createdAt);
   return (
     <Row

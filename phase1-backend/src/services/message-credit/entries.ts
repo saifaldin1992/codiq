@@ -41,8 +41,9 @@ async function ordersOf(storeId: string, codeIds: string[]) {
 
 async function orderNumbers(lines: Line[]) {
   const byStore = new Map<string, string[]>();
-  for (const { storeId, codeId } of lines)
-    if (storeId && codeId) byStore.set(storeId, [...(byStore.get(storeId) ?? []), codeId]);
+  for (const { kind, storeId, codeId } of lines)
+    if (kind === "order_code" && storeId && codeId)
+      byStore.set(storeId, [...(byStore.get(storeId) ?? []), codeId]);
   const found = await Promise.all(Array.from(byStore, ([store, codes]) => ordersOf(store, codes)));
   return new Map(found.flat().map((row) => [row.codeId, row.orderNumber]));
 }
