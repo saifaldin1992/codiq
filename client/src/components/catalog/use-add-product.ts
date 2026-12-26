@@ -12,7 +12,7 @@ import { notifyDone } from "@/lib/notify";
 import { refusePictures } from "@/lib/product-pictures";
 import { EMPTY, type NewProduct } from "./new-product";
 import { sendProduct } from "./send-product";
-import type { Product } from "./shared";
+import type { Category, Product } from "./shared";
 
 /** Zero as he wrote it; an empty box is refused by its name when it is sent. */
 const isZero = (price: string) => price.trim() !== "" && Number(price) === 0;
@@ -26,7 +26,7 @@ function useAttemptKey() {
   };
 }
 
-export function useAddProduct(base: string, onSaved: () => void) {
+export function useAddProduct(base: string, categories: Category[], onSaved: () => void) {
   const [form, setForm] = useState(EMPTY);
   const [files, setFiles] = useState<File[]>([]);
   const [saved, setSaved] = useState<Product | null>(null);
@@ -50,10 +50,15 @@ export function useAddProduct(base: string, onSaved: () => void) {
     setFailure(null);
     let exists = saved !== null;
     try {
-      await sendProduct({ base, form, files, saved }, publish, attemptKey, (product) => {
-        exists = true;
-        setSaved(product);
-      });
+      await sendProduct(
+        { base, form, categories, files, saved },
+        publish,
+        attemptKey,
+        (product) => {
+          exists = true;
+          setSaved(product);
+        }
+      );
       reset();
       notifyDone(t(publish ? "productForm.published" : "productForm.drafted"));
       onSaved();

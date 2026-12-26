@@ -7,13 +7,9 @@ import "@/i18n/for-add-product";
 import { PriceBoxes } from "./add-price";
 import { DescriptionField } from "./description-field";
 import { pricesOf, writtenPrices } from "./new-product";
+import { ProductWords, useProductWords } from "./product-words";
 import { useState } from "react";
 import { useLeaveWarning } from "@/lib/leave-warning";
-import {
-  type AttributeGroup,
-  AttributesEditor,
-  cleanAttributes,
-} from "@/components/AttributesEditor";
 import { Button } from "@/components/ui/button";
 import { askFirst } from "@/components/ui/confirm-dialog";
 import { t } from "@/i18n";
@@ -25,12 +21,14 @@ import { useMay } from "@/lib/may";
 import { requireWhole } from "@/lib/whole-number";
 
 export function ProductEditor({
+  base,
   product,
   categories,
   busy,
   onSave,
   onCancel,
 }: {
+  base: string;
   product: Product;
   categories: Category[];
   busy: boolean;
@@ -47,7 +45,7 @@ export function ProductEditor({
     product.requiresPrescription === true
   );
   const [landingEnabled, setLandingEnabled] = useState(product.landingEnabled === true);
-  const [attributes, setAttributes] = useState<AttributeGroup[]>(product.attributes ?? []);
+  const words = useProductWords(product, categories, categoryId);
   useLeaveWarning(
     name !== product.name ||
       description !== (product.description ?? "") ||
@@ -57,7 +55,7 @@ export function ProductEditor({
       categoryId !== (product.category?.id ?? "") ||
       requiresPrescription !== (product.requiresPrescription === true) ||
       landingEnabled !== (product.landingEnabled === true) ||
-      JSON.stringify(attributes) !== JSON.stringify(product.attributes ?? [])
+      words.changed
   );
   const [failure, setFailure] = useState<string | null>(null);
   /** A number box left empty is refused by its name: it was never a zero. */
@@ -75,7 +73,7 @@ export function ProductEditor({
         categoryId: categoryId || null,
         requiresPrescription,
         landingEnabled,
-        attributes: cleanAttributes(attributes),
+        ...words.body(),
       });
       setFailure(refused);
     } catch (error) {
@@ -126,9 +124,7 @@ export function ProductEditor({
           ))}
         </SelectField>
       </label>
-      <div className="sm:col-span-2">
-        <AttributesEditor value={attributes} onChange={setAttributes} />
-      </div>
+      <ProductWords words={words} base={base} product={{ name, description, ...prices }} />
       <label className="flex items-center gap-2 text-right sm:col-span-2">
         <input
           type="checkbox"

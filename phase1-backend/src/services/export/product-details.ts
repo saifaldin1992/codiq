@@ -9,13 +9,14 @@
  * with no stock: a copy never carries the codes themselves (ق-426).
  */
 import type { Prisma } from "@prisma/client";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore } from "../../db/tenant-router.js";
 import {
   digitalSettingsSchema,
   productMarketFieldsSchema,
 } from "../../http/schemas/product-details.schema.js";
+import { productTextFields } from "../../http/schemas/product-texts.schema.js";
 import { productSaleSchema } from "../../http/schemas/product-sale.schema.js";
 import { STORE_BRANDS_MAX, storeBrandNameSchema } from "../../http/schemas/store-brands.schema.js";
 import { refusePreorderOfCodes } from "../digital-codes.js";
@@ -104,6 +105,10 @@ function detailsOf(row: Row, product: Incoming): Omit<Details, "parts"> {
       ...saleOf(row),
       ...digitalOf(row, fields.isPreorder, product.rows.length),
       attributes: parseProductAttributes(list(row.attributes_json)),
+      ...z.object(productTextFields).parse({
+        seoTitle: row.seo_title || null,
+        seoDescription: row.seo_description || null,
+      }),
       landingEnabled: row.landing_page === "true",
       // The options keep their own; a product stopped on its own stays stopped.
       ...(row.is_active === "false" ? { isActive: false } : {}),

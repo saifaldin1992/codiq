@@ -3,6 +3,7 @@
  * restored copy is read by (ق-454) — so a copy brings back nothing the editor would refuse.
  */
 import { z } from "zod";
+import { productSpecsSchema } from "./product-texts.schema.js";
 
 export const PRODUCT_TAGS = [
   "original",
@@ -26,14 +27,7 @@ export const productMarketFieldsSchema = z
       .array(z.enum(PRODUCT_TAGS))
       .max(PRODUCT_TAGS.length)
       .transform((tags) => Array.from(new Set(tags))),
-    specs: z
-      .array(
-        z.object({
-          name: z.string().trim().min(1).max(40),
-          value: z.string().trim().min(1).max(120),
-        })
-      )
-      .max(30),
+    specs: productSpecsSchema,
     isPreorder: z.boolean(),
     preorderReleaseOn: isoDate.nullable(),
     preorderShipsBy: isoDate.nullable(),

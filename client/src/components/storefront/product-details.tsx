@@ -11,14 +11,21 @@ type AttributeGroup = { group: string; rows: Array<{ key: string; value: string 
 export function ProductDetails({
   description,
   attributes,
+  specs,
   optionRows,
   optionTitle,
 }: {
   description: string | null;
   attributes: AttributeGroup[];
+  /** ق-531: the ready boxes the merchant filled, first and in their order. */
+  specs: { name: string; value: string }[];
   optionRows: Array<[string, unknown]>;
   optionTitle?: string;
 }) {
+  const rows = specs.map(({ name, value }) => ({ key: name, value }));
+  const groups = rows.length
+    ? [{ group: t("storefront.details.specs"), rows }, ...attributes]
+    : attributes;
   return (
     <section
       className="rounded-[26px] border border-[var(--storefront-border)] bg-[var(--storefront-surface)] p-5 sm:p-7"
@@ -32,9 +39,9 @@ export function ProductDetails({
         text={description || t("storefront.details.none")}
         className="mt-3 text-sm leading-8 text-[var(--storefront-muted)]"
       />
-      {attributes.length || optionRows.length ? (
+      {groups.length || optionRows.length ? (
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          {attributes.map((group) => (
+          {groups.map((group) => (
             <dl key={group.group} className="rounded-2xl bg-[var(--storefront-canvas)] p-4">
               <dt className="text-sm font-black text-[var(--storefront-text)]">{group.group}</dt>
               {group.rows.map((row) => (

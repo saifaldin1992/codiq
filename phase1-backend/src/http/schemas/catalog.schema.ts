@@ -39,6 +39,7 @@
  * whether the SKU is free, whether the plan still has room for another product.
  */
 import { z } from "zod";
+import { productTextFields } from "./product-texts.schema.js";
 
 /** `requiredText`: present, non-blank, and within the cap once trimmed. */
 function requiredText(max: number) {
@@ -125,6 +126,7 @@ export const createProductSchema = z.object({
   // ق-199: typed attribute groups («النوتة العطرية»: مقدمة/قلب/قاعدة) — validated in the service by
   // the storefront schema.
   attributes: z.unknown().optional(),
+  ...productTextFields, // ق-531
   // ق-478: the same form sent twice is one product.
   idempotencyKey: z.string().trim().min(8).max(200).optional(),
 });
@@ -170,6 +172,7 @@ export const updateProductSchema = z.object({
   requiresPrescription: z.boolean().optional(),
   landingEnabled: z.boolean().optional(), // م-1
   attributes: z.unknown().optional(),
+  ...productTextFields, // ق-531
 });
 
 /**

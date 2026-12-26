@@ -3,6 +3,7 @@
  * 7, ت-٥);
  * ProductCatalogManager.tsx re-exports what it always exported.
  */
+import type { Spec } from "@shared/merchant/spec-kinds";
 import type { AttributeGroup } from "@/components/AttributesEditor";
 import type { ProductVariantRecord } from "@/components/variant-draft";
 import { TextField } from "@/components/ui/field";
@@ -28,6 +29,9 @@ export type Product = {
   requiresPrescription?: boolean;
   landingEnabled?: boolean; // م-1
   attributes?: AttributeGroup[];
+  specs?: Spec[]; // ق-531
+  seoTitle?: string | null;
+  seoDescription?: string | null;
   isActive: boolean;
   /** ق-280: never published — no shopper has seen it. */
   isDraft?: boolean;

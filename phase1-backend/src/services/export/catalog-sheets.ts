@@ -38,6 +38,8 @@ const productDetails: CopySheet = {
     "market_category",
     "landing_page",
     "is_active",
+    "seo_title",
+    "seo_description",
   ],
   rows: ({ db, storeId, line }) =>
     eachProduct(
@@ -74,6 +76,8 @@ const productDetails: CopySheet = {
           row.marketCategory?.slug,
           row.landingEnabled,
           row.isActive,
+          row.seoTitle,
+          row.seoDescription,
         ])
     ),
 };
@@ -260,7 +264,21 @@ const inventoryMovements: CopySheet = {
   rows: movementRows,
 };
 
+const optionLists: CopySheet = {
+  file: "option_lists.csv",
+  about: "قوائم القياسات والألوان المحفوظة لمنتجاتك",
+  header: ["name", "sizes", "colours_json"],
+  rows: async ({ db, storeId, line }) => {
+    const rows = await db.storeOptionList.findMany({
+      where: { storeId },
+      orderBy: { name: "asc" },
+    });
+    for (const row of rows) await line([row.name, row.sizes.join(" | "), json(row.colours)]);
+  },
+};
+
 export const CATALOG_SHEETS = [
+  optionLists,
   productDetails,
   variantDetails,
   addons,

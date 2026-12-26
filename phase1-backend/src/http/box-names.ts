@@ -161,6 +161,8 @@ const BOXES: Readonly<Record<string, string>> = {
   quantity: "الكمّيّة",
   size: "القياس",
   colour: "اللون",
+  sizes: "القياسات",
+  colours: "الألوان",
   combinations: "القياسات والألوان",
   quantityNote: "وصف الكمّيّة",
   question: "السؤال",

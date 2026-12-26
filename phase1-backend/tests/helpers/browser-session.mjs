@@ -132,3 +132,14 @@ export async function openFromMenu(page, section, label, pathEnd, testId) {
   await page.waitForURL((url) => url.pathname.endsWith(pathEnd));
   await page.getByTestId(testId).waitFor();
 }
+
+/** On one page: `press` a button by its whole name; `shot` a screen no wider than its window. */
+export const handsOn = (page) => ({
+  press: (name) => page.getByRole("button", { name, exact: true }).click(),
+  shot: async (name) => {
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (wide > 0) throw new Error(`${name}: wider than its window by ${wide}`);
+    const folder = process.env.CODIQ_TEST_ARTIFACTS_DIR;
+    if (folder) await page.screenshot({ path: `${folder}/${name}.png`, fullPage: true });
+  },
+});

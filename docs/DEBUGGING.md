@@ -147,7 +147,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (612)
+## ٥. فهرس رموز الأخطاء (613)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -516,6 +516,7 @@ pnpm market:cart                               # اختبار واحد
 | `NOTHING_TO_UPDATE` | 422 | لا يوجد تغيير لتطبيقه. | services/store-banner.service.ts |
 | `NUMBER_LINK_INVALID` | 404 | الرابط غير صالح. | services/phone-codes/number-owner.ts |
 | `NUMBER_NOT_FREEABLE` | 409 | لا يُحرَّر هذا الرقم: أكّده صاحبه، أو على حسابه طلبات. وصاحب الرقم يستعيد حسابه برمز. | modules/customer-erasure/unclaimed.ts |
+| `OPTION_LISTS_FULL` | 409 | — | modules/product-options/lists.ts |
 | `ORDER_BELOW_MINIMUM` | 422 | — | services/storefront/order-terms.ts |
 | `ORDER_CLOSED` | 409 | الطلب ملغى أو مُرجَع؛ لا يُسلَّم شيء. | modules/digital-products/routes.ts |
 | `ORDER_CONTACT_CLOSED` | 409 | يُسجَّل التأكيد لطلب أرسله الزبون ولم يبدأ تجهيزه بعد. | services/orders/contact-marks.ts |
@@ -633,7 +634,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و94 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و95 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |

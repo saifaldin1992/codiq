@@ -61,7 +61,7 @@ export default function StorefrontProductPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState<"cart" | "buy" | null>(null);
-  usePageName(product?.name);
+  usePageName(product?.name, product?.seoTitle);
   const latest = useLatestOnly(); // product A's late answer must not paint product B's page
   async function load() {
     setLoading(true);
@@ -149,7 +149,6 @@ export default function StorefrontProductPage() {
   const displayPriceIqd = priced?.priceIqd ?? product.priceIqd;
   const available = selectedVariant ? selectedVariant.isAvailable : product.isAvailable;
   const rating = product.rating ?? { average: null, count: 0 };
-  const attributes = product.attributes ?? [];
 
   return (
     <>
@@ -260,7 +259,8 @@ export default function StorefrontProductPage() {
         </div>
         <ProductDetails
           description={product.description}
-          attributes={attributes}
+          attributes={product.attributes ?? []}
+          specs={product.specs ?? []}
           optionRows={optionRows}
           optionTitle={selectedVariant?.name ?? variants[0]?.name}
         />

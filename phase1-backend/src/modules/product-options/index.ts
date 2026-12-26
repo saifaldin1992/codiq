@@ -1,10 +1,13 @@
 import { defineModule } from "../platform-module.js";
-import { registerProductOptionRoutes } from "./routes.js";
+import { registerOptionListRoutes, registerProductOptionRoutes } from "./routes.js";
 
-/** ق-530: a product's sizes and colours, every combination made in one press. */
+/** ق-530: a product's sizes and colours, made in one press; ق-531: the lists saved of them. */
 export const productOptionsModule = defineModule({
   id: "product-options",
   domain: "catalog",
   title: "القياسات والألوان",
-  register: registerProductOptionRoutes,
+  register: (app) => {
+    registerProductOptionRoutes(app);
+    registerOptionListRoutes(app);
+  },
 });

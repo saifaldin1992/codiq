@@ -19,7 +19,7 @@ import {
 } from "@/lib/storefront-api";
 import { arStorefrontPieces as words } from "@/i18n/ar-storefront-pieces";
 import { trackPageView } from "@/lib/storefront-pixels";
-import { useStoreTitle } from "@/lib/store-title";
+import { type PageName, useStoreTitle } from "@/lib/store-title";
 import type { PixelConsent } from "@/lib/pixel-consent";
 import { useStoreFace, type FaceProblem } from "@/components/storefront/store-face";
 
@@ -53,7 +53,7 @@ type StorefrontContextValue = {
   /** ح-5: the consent bar is waiting for an answer (the footer shows it, inside the shell). */
   consentPending: boolean;
   /** ق-483: an open page's own name for the browser tab (`usePageName`). */
-  setPageName: (name: string | null) => void;
+  setPageName: (name: PageName) => void;
   answerConsent: (answer: PixelConsent) => void;
 };
 const StorefrontContext = createContext<StorefrontContextValue | null>(null);
@@ -85,7 +85,7 @@ export function StorefrontProvider({
   const [notice, setNotice] = useState<string | null>(null);
   const face = useStoreFace(slug);
   const [location] = useLocation();
-  const [pageName, setPageName] = useState<string | null>(null);
+  const [pageName, setPageName] = useState<PageName>(null);
   useStoreTitle(location, face.config?.name, pageName);
   const refreshCart = useCallback(async () => {
     const data = await storefrontApi.cart(slug);

@@ -20,6 +20,7 @@ import {
 } from "../list-page.js";
 import { cardPrice } from "../card-price.js";
 import { livePrices } from "../live-price.js";
+import { textsPayload } from "../product-fields.js";
 import { liveSaleEndsAt } from "../product-sale-fields.js";
 import { searchEngine } from "../search/index.js";
 import { isAvailable } from "./shared.js";
@@ -391,7 +392,7 @@ export async function publicProduct(storeId: string, productId: string, preview 
     isAvailable: variants.some((variant) => variant.isAvailable),
     variants,
     createdAt: product.createdAt,
-    attributes: product.attributes,
+    ...textsPayload(product), // ق-531
     landing: landingOn(product.store.productLandingMode, product), // م-1
   };
 }

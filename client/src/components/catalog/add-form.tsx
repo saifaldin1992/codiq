@@ -16,7 +16,10 @@ import type { NewProduct } from "./new-product";
 import { rowsOf } from "./options/combinations";
 import { CombinationList } from "./options/list";
 import { PickOptions } from "./options/pick";
+import { SavedLists } from "./options/saved-lists";
 import { PicturePicker } from "./picture-picker";
+import { GoogleCard } from "./product-google";
+import { SpecsCard } from "./product-specs";
 import { type Category, Input } from "./shared";
 import { useAddProduct } from "./use-add-product";
 
@@ -78,7 +81,7 @@ function BasicsCard({ adding, categories }: { adding: Adding; categories: Catego
   );
 }
 
-function OptionsCard({ adding }: { adding: Adding }) {
+function OptionsCard({ adding, base }: { adding: Adding; base: string }) {
   const { form, set } = adding;
   const change = (options: NewProduct["options"]) => set({ options });
   return (
@@ -87,7 +90,9 @@ function OptionsCard({ adding }: { adding: Adding }) {
         <h2 className="font-bold text-codiq-text">{t("options.title")}</h2>
         <p className="mt-1 text-xs leading-6 text-codiq-text-muted">{t("options.intro")}</p>
       </div>
-      <PickOptions options={form.options} onChange={change} />
+      <SavedLists base={base} options={form.options} onChange={change}>
+        <PickOptions options={form.options} onChange={change} />
+      </SavedLists>
       <CombinationList
         options={form.options}
         onChange={change}
@@ -180,7 +185,7 @@ export function AddProductForm(props: {
   categories: Category[];
   onSaved: () => void;
 }) {
-  const adding = useAddProduct(props.base, props.onSaved);
+  const adding = useAddProduct(props.base, props.categories, props.onSaved);
   const { form, set, files, setFiles, saved, failure, save } = adding;
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -198,7 +203,9 @@ export function AddProductForm(props: {
           <fieldset disabled={saved !== null} className="min-w-0 space-y-5 disabled:opacity-60">
             <BasicsCard adding={adding} categories={props.categories} />
             <PriceCard form={form} set={set} />
-            <OptionsCard adding={adding} />
+            <OptionsCard adding={adding} base={props.base} />
+            <SpecsCard form={form} set={set} categories={props.categories} />
+            <GoogleCard base={props.base} words={form} set={set} />
             <MoreCard adding={adding} />
           </fieldset>
         </div>

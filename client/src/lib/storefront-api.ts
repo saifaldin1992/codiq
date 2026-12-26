@@ -5,6 +5,7 @@ import type { DeliveryDays } from "@shared/storefront/delivery-days";
 import type { CollectionLinks, HomeSection, ProductFilters } from "./storefront-home";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
 import type { StoreFont } from "@shared/storefront/theme";
+import type { ProductWords } from "./product-words";
 import type { StorefrontPixelIds } from "./storefront-pixels";
 
 export { StorefrontApiError, storefrontRequest };
@@ -56,13 +57,10 @@ export type ProductVariantOption = {
   isDefault: boolean;
   isAvailable: boolean; // Phase 20A: availability only, never raw stock quantities
 };
-/** ق-199: a typed attribute group — the merchant's own vocabulary («النوتة العطرية»: مقدمة / قلب / قاعدة). */
-type ProductAttributeGroup = { group: string; rows: Array<{ key: string; value: string }> };
-export type ProductDetail = StorefrontProduct & {
+export type ProductDetail = StorefrontProduct & ProductWords & {
   images: Array<{ id: string; contentType: string; byteSize: number; sortOrder: number }>;
   isActive: boolean;
   variants?: ProductVariantOption[];
-  attributes?: ProductAttributeGroup[];
   // ق-200: the star row rides the product fetch.
   rating?: { average: number | null; count: number };
   brand?: StoreBrandTag | null; // ك-3

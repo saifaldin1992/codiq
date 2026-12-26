@@ -25,10 +25,17 @@ const NAMED: Partial<Record<string, MessageKey>> = {
 /** `/store/x/cart` → `cart`. */
 const pageOf = (location: string) => location.split("/").slice(3).join("/");
 
+/** A page's name, or the whole title when the merchant wrote it (ق-531). */
+export type PageName = string | { whole: string } | null;
+
 /** Until the store's own name arrives the tab keeps what the server wrote. */
-export function useStoreTitle(location: string, store: string | undefined, name: string | null) {
+export function useStoreTitle(location: string, store: string | undefined, name: PageName) {
   useEffect(() => {
     if (!store) return;
+    if (name && typeof name === "object") {
+      document.title = name.whole;
+      return;
+    }
     const word = NAMED[pageOf(location)];
     const page = name ?? (word ? t(word) : null);
     document.title = page

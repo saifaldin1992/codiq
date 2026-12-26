@@ -1389,6 +1389,9 @@ jobs:
       - name: "Integration — a product's sizes and colours, every combination in one press (ق-530)"
         run: pnpm product-options:test
 
+      - name: "Integration — a product's specs, saved lists and Google's words (ق-531)"
+        run: pnpm product-words:test
+
       - name: "Integration — one price wherever a shopper sees it, and his word on the store's offers (ق-483)"
         run: pnpm shopper-prices:test
 
@@ -1788,6 +1791,9 @@ jobs:
 
       - name: "Browser acceptance — a shirt in four sizes and three colours, from one page (ق-530)"
         run: node --import tsx phase1-backend/tests/product-options.browser-acceptance.mjs
+
+      - name: "Browser acceptance — ready specs, saved lists and Google's words (ق-531)"
+        run: node --import tsx phase1-backend/tests/product-words.browser-acceptance.mjs
 
       - name: Browser — a new merchant from an empty store to his example order, and «ساعدني» on every screen
         run: node --import tsx phase1-backend/tests/start-path.browser-acceptance.mjs

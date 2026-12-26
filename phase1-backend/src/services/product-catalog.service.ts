@@ -4,7 +4,7 @@ import { fieldLabel } from "./field-labels.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
-import { parseProductAttributes } from "./product-fields.js";
+import { copiedTexts, productTexts, textsPayload } from "./product-fields.js";
 import { salePayload } from "./product-sale-fields.js";
 import {
   encodeListCursor,
@@ -231,7 +231,7 @@ export function productPayload(
     isLowStock: product.isLowStock,
     requiresPrescription: product.requiresPrescription,
     landingEnabled: product.landingEnabled,
-    attributes: product.attributes,
+    ...textsPayload(product),
     isActive: product.isActive,
     digitalKind: product.digitalKind, // the till leaves codes out (ق-426)
     isDraft: product.publishedAt === null, // ق-280: never published — «مسودّة» and «نشر»
@@ -403,7 +403,6 @@ export async function searchPosProducts(storeId: string, needle: string, limit: 
 
 /** What the merchant wrote for a new product, read and checked before the transaction opens. */
 async function newProductValues(storeId: string, body: Record<string, unknown>) {
-  const attributes = parseProductAttributes(body.attributes);
   return {
     name: requiredText(body.name, "name", 240),
     description: optionalText(body.description, "description"),
@@ -415,7 +414,7 @@ async function newProductValues(storeId: string, body: Record<string, unknown>) 
     isActive: body.isActive === true, // ق-280 (owner, أ): a DRAFT unless published now
     // Phase 20B-1: prescription-required flag (additive; defaults to false).
     requiresPrescription: body.requiresPrescription === true,
-    ...(attributes === undefined ? {} : { attributes }),
+    ...productTexts(body),
   };
 }
 
@@ -504,7 +503,7 @@ export async function updateProduct(
   body: Record<string, unknown>
 ) {
   const existing = await scopedProduct(storeId, productId);
-  const data: Prisma.ProductUpdateInput = {};
+  const data: Prisma.ProductUpdateInput = productTexts(body);
   const sku = body.sku === undefined ? undefined : requiredText(body.sku, "sku", 80);
   if (sku !== undefined) data.sku = sku;
   const name = body.name === undefined ? undefined : requiredText(body.name, "name", 240);
@@ -527,8 +526,6 @@ export async function updateProduct(
     if (typeof value !== "boolean") throw new HttpError(422, "INVALID_INPUT", refusal);
     data[key] = value;
   }
-  const attributes = parseProductAttributes(body.attributes);
-  if (attributes !== undefined) data.attributes = attributes;
   const categoryId = await categoryIdForStore(storeId, body.categoryId);
   if (categoryId !== undefined)
     data.category = categoryId === null ? { disconnect: true } : { connect: { id: categoryId } };
@@ -845,6 +842,7 @@ export async function duplicateProduct(storeId: string, productId: string) {
         categoryId: source.categoryId,
         isActive: false,
         requiresPrescription: source.requiresPrescription,
+        ...copiedTexts(source),
       },
       include: productInclude,
     });

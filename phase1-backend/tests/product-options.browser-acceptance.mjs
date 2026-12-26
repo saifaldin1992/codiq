@@ -13,7 +13,7 @@
  * Run: pnpm product-options:browser
  */
 import assert from "node:assert/strict";
-import { merchantOnPhone } from "./helpers/browser-session.mjs";
+import { handsOn, merchantOnPhone } from "./helpers/browser-session.mjs";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
@@ -21,7 +21,6 @@ import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.
 const runId = `options${Date.now().toString(36)}`;
 const { dbUrl, prisma } = await testDatabase();
 const { web, base } = startWebServer({ port: 3394, dbUrl });
-const SHOTS = process.env.CODIQ_TEST_ARTIFACTS_DIR;
 
 let browser;
 try {
@@ -29,12 +28,7 @@ try {
   const opened = await merchantOnPhone(prisma, registerMerchantDirect, base, { runId });
   const { store, page } = opened;
   browser = opened.browser;
-  const shot = async (name) => {
-    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    assert.ok(wide <= 0, `${name}: wider than the phone by ${wide}`);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
-  };
-  const press = (name) => page.getByRole("button", { name, exact: true }).click();
+  const { press, shot } = handsOn(page);
 
   // ── 1. ───────────────────────────────────────────────────────────────────
   await page.goto(`${base}/merchant/stores/${runId}/dashboard/products/add`);

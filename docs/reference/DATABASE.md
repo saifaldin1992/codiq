@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**209 جدولاً**، منها **107** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**210 جدولاً**، منها **108** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -159,7 +159,7 @@
 | `product_reviews` | `ProductReview` | 12 | ✓ | `Customer`، `Product`، `Store`، `StoreOrder` | CD-2: a product review. The verified-buyer badge is `orderId`, not a flag — every row names the completed order that entitles it, matched by (id, storeId, cu… |
 | `product_variants` | `ProductVariant` | 20 | ✓ | `Product`، `StoreAuditEvent` |  |
 | `product_views_daily` | `ProductViewDaily` | 4 | ✓ | `Product` | ق-202: product views per day, feeding «الأكثر زيارة» on the merchant's home. |
-| `products` | `Product` | 43 | ✓ | `MarketCategory`، `ProductCategory`، `Store`، `StoreAuditEvent`، `StoreBrand` |  |
+| `products` | `Product` | 45 | ✓ | `MarketCategory`، `ProductCategory`، `Store`، `StoreAuditEvent`، `StoreBrand` |  |
 | `push_subscriptions` | `PushSubscription` | 12 | ✓ | `Customer`، `Shopper`، `Store` | ق-322: one browser that agreed to push notifications — a market shopper's (market app) or one store's customer's (that store's app), never both (CHECK push_s… |
 | `reserved_store_slugs` | `ReservedStoreSlug` | 3 |  |  | 19-د: the labels a merchant may not claim as a store slug or subdomain, because the platform answers on them. Mirrored by `services/reserved-slugs.ts` (the a… |
 | `return_requests` | `ReturnRequest` | 15 | ✓ | `Customer`، `Store`، `StoreOrder` | CD-3: a shopper's return request and the merchant's answer.  This model NEVER touches money. Approving a request calls `transitionOrderStatus(..., "returned"… |
@@ -195,6 +195,7 @@
 | `store_market_metrics` | `StoreMarketMetrics` | 15 | ✓ | `Store` | Marketplace M1: the computed reputation the directory sorts by. Written only by the market-metrics job; see modules/market-stores/market-score.ts. |
 | `store_marketing_settings` | `StoreMarketingSettings` | 9 | ✓ | `Store` |  |
 | `store_opening_hours` | `StoreOpeningHour` | 4 | ✓ | `Store` | Marketplace M0: one row per open weekday (0 = Sunday). No row = closed that day. `closesAt` earlier than `opensAt` means the shift crosses midnight. |
+| `store_option_lists` | `StoreOptionList` | 6 | ✓ | `Store` | ق-531: sizes and colours a merchant keeps for his next products. No product points at a list. |
 | `store_order_counters` | `StoreOrderCounter` | 2 | ✓ | `Store` | ق-469: the last short number a store gave an order. `services/order-number.ts` alone moves it. |
 | `store_orders` | `StoreOrder` | 49 | ✓ | `Coupon`، `Customer`، `ShopperCoupon`، `Store` |  |
 | `store_placements` | `StorePlacement` | 5 | ✓ | `DataCell`، `Store` | ق-254 / ADR-007: which cell serves a store. Written by the database when the store is created (`stores_place_in_shared_cell`); read by `tenant-router.ts`. |

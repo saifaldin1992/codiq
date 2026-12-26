@@ -1,8 +1,10 @@
 /** ق-478, ق-530 — a new product as it is typed, and the request it becomes. */
+import { filledSpecs } from "@shared/merchant/spec-kinds";
 import { type AttributeGroup, cleanAttributes } from "@/components/AttributesEditor";
 import { t } from "@/i18n";
 import { requireWhole, wholeNumber } from "@/lib/whole-number";
-import type { Product } from "./shared";
+import { boxesFor } from "./product-specs";
+import type { Category, Product } from "./shared";
 import { COMBINATIONS_MAX, NO_OPTIONS, rowsOf, shownRows } from "./options/combinations";
 
 export const EMPTY = {
@@ -17,6 +19,11 @@ export const EMPTY = {
   categoryId: "",
   requiresPrescription: false,
   attributes: [] as AttributeGroup[],
+  /** Empty: the kind its category says. */
+  specKind: "",
+  specs: {} as Record<string, string>,
+  seoTitle: "",
+  seoDescription: "",
   options: NO_OPTIONS,
 };
 export type NewProduct = typeof EMPTY;
@@ -51,8 +58,8 @@ export function readPrices({ priceIqd, finalIqd }: Prices) {
 }
 
 /** The request; a number box left empty is refused by its name, never sent as zero. */
-export function bodyOf(form: NewProduct) {
-  const { options, finalIqd: _final, costIqd: _cost, ...rest } = form;
+export function bodyOf(form: NewProduct, categories: Category[]) {
+  const { options, finalIqd: _final, costIqd: _cost, specKind: _kind, ...rest } = form;
   const many = rowsOf(options).length;
   if (many > COMBINATIONS_MAX) throw new Error(t("options.tooMany", { max: COMBINATIONS_MAX }));
   if (many && !shownRows(options).length) throw new Error(t("options.noneShown"));
@@ -64,5 +71,6 @@ export function bodyOf(form: NewProduct) {
     lowStockThreshold: requireWhole(form.lowStockThreshold, t("productForm.threshold")),
     categoryId: form.categoryId || null,
     attributes: cleanAttributes(form.attributes),
+    specs: filledSpecs(boxesFor(form, categories), form.specs),
   };
 }

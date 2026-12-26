@@ -382,6 +382,7 @@ model Store {
   receiptSettings           Json                      @default("{}") @map("receipt_settings")
   customerGroups            CustomerGroup[]
   couriers                  StoreCourier[]
+  optionLists               StoreOptionList[]
   brands                    StoreBrand[]
   bundles                   ProductBundle[]
   homeSections              Json                      @default("[]") @map("home_sections") @db.JsonB
@@ -901,6 +902,9 @@ model Product {
   salePercent           Int?                     @map("sale_percent") @db.SmallInt
   saleStartsAt          DateTime?                @map("sale_starts_at") @db.Timestamptz(6)
   saleEndsAt            DateTime?                @map("sale_ends_at") @db.Timestamptz(6)
+  /// ق-531: what a search engine shows; NULL is the product's own name and description.
+  seoTitle              String?                  @map("seo_title") @db.Text
+  seoDescription        String?                  @map("seo_description") @db.Text
   condition             String                   @default("new") @db.Text
   tags                  String[]                 @default([])
   specs                 Json                     @default("[]") @db.JsonB
@@ -4363,6 +4367,21 @@ model CustomerGroup {
 
   @@unique([id, storeId], map: "customer_groups_id_store_uq")
   @@map("customer_groups")
+}
+
+/// ق-531: sizes and colours a merchant keeps for his next products. No product points at a list.
+model StoreOptionList {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String   @map("store_id") @db.Uuid
+  name      String   @db.Text
+  sizes     String[] @default([])
+  /// `[{ name, swatch }]`, as a combination names its colour.
+  colours   Json     @default("[]") @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, name], map: "store_option_lists_store_name_uq")
+  @@map("store_option_lists")
 }
 
 /// Ideas study ج-10 — one of the store's own couriers. Orders keep the courier's name (ق-246);

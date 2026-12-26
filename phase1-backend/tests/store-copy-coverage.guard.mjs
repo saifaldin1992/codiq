@@ -55,6 +55,7 @@ const IN_THE_COPY = {
   DeliveryRate: "delivery_rates.csv",
   PaymentMethod: "payment_methods.csv",
   StoreCourier: "couriers.csv",
+  StoreOptionList: "option_lists.csv",
   StoreOpeningHour: "opening_hours.csv",
   StoreStaffMembership: "team.csv",
   StoreRole: "roles.csv",

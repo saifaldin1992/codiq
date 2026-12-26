@@ -23,6 +23,14 @@ import { dbForMarket } from "../db/tenant-router.js";
 import { cardPrice, CARD_PRICE_COLUMNS } from "./card-price.js";
 import { livePrices } from "./live-price.js";
 
+/** ق-531: what a search engine shows of a product: written for it, or its own words. */
+const PRODUCT_WORDS = {
+  name: true,
+  description: true,
+  seoTitle: true,
+  seoDescription: true,
+} as const;
+
 const LIVE = { deletedAt: null, isActive: true } as const;
 
 /** Escapes a value for insertion into an HTML attribute or a text node. */
@@ -129,8 +137,7 @@ export async function storefrontSeoFor(
       where: { id: product[1]!, storeId: row.id, ...LIVE },
       select: {
         id: true,
-        name: true,
-        description: true,
+        ...PRODUCT_WORDS,
         sku: true,
         ...CARD_PRICE_COLUMNS,
         stockQuantity: true,
@@ -150,8 +157,10 @@ export async function storefrontSeoFor(
         : null;
       return {
         storeName: row.name,
-        title: `${productRow.name} — ${row.name}`,
-        description: truncate(`${priceOf(price)} — ${productRow.description || productRow.name}`),
+        title: productRow.seoTitle ?? `${productRow.name} — ${row.name}`,
+        description:
+          productRow.seoDescription ??
+          truncate(`${priceOf(price)} — ${productRow.description || productRow.name}`),
         canonical: productUrl,
         image,
         indexable: row.searchIndexingEnabled,

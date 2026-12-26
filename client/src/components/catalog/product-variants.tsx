@@ -18,6 +18,7 @@ import { notifyDone } from "@/lib/notify";
 import { combinationsBody, type Options, optionsFrom, rowsOf } from "./options/combinations";
 import { CombinationList } from "./options/list";
 import { PickOptions } from "./options/pick";
+import { SavedLists } from "./options/saved-lists";
 import type { Product } from "./shared";
 
 type Props = { base: string; product: Product; onChanged: () => void };
@@ -60,7 +61,9 @@ function OptionsAgain({ base, product, onChanged, onClose }: Props & { onClose: 
   }
   return (
     <div className="mt-4 space-y-4 rounded-2xl bg-codiq-surface-sunken p-4">
-      <PickOptions options={options} onChange={setOptions} />
+      <SavedLists base={base} options={options} onChange={setOptions}>
+        <PickOptions options={options} onChange={setOptions} />
+      </SavedLists>
       <CombinationList options={options} onChange={setOptions} price={String(product.priceIqd)} />
       <Notice tone="danger">{failure}</Notice>
       <div className="flex flex-wrap gap-2">

@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 242,
+  "longLines": 241,
   "oversizeFiles": 63,
   "longFunctions": 365
  },
@@ -578,7 +578,7 @@
   },
   "phase1-backend/src/services/product-catalog.service.ts": {
    "longLines": 2,
-   "oversize": 444,
+   "oversize": 442,
    "longFunctions": 2
   },
   "phase1-backend/src/services/recommendation.service.ts": {
@@ -1172,8 +1172,8 @@
    "longFunctions": 1
   },
   "client/src/lib/storefront-api.ts": {
-   "longLines": 4,
-   "oversize": 294,
+   "longLines": 3,
+   "oversize": 292,
    "longFunctions": 0
   },
   "client/src/lib/till-queue.ts": {

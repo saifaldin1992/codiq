@@ -109,7 +109,7 @@ export const UNITS = {
   "phase1-backend/src/modules/store-brands": "العلامات التجاريّة: علامات المتجر والتصفّح بها",
   "phase1-backend/src/modules/product-images": "صور منتج محفوظ: حذف صورة وترتيب الصور",
   "phase1-backend/src/modules/product-options":
-    "القياسات والألوان: كلّ التركيبات برموزها في ضغطة واحدة (ق-530)",
+    "القياسات والألوان: كلّ التركيبات برموزها في ضغطة واحدة (ق-530)، والقوائم المحفوظة (ق-531)",
   "phase1-backend/src/modules/product-sale": "الخصم المجدول: نسبة بين تاريخين ويعود السعر وحده",
   "phase1-backend/src/modules/delivery-stages": "مراحل التوصيل التي يستعملها المتجر من قائمة ثابتة",
   "phase1-backend/src/modules/store-couriers": "مناديب المتجر بأسمائهم وهواتفهم ومحافظاتهم",

@@ -23,6 +23,7 @@ import {
   parseListLimit,
 } from "../../services/list-page.js";
 import { marketProductMatch, type MarketProductMatch } from "../../services/search/index.js";
+import { specRows } from "../../services/product-fields.js";
 import { toGovernorateKey } from "../../services/governorates.js";
 import { baghdadDay, recordVisit } from "../../services/store-traffic.service.js";
 import { shrunkRating } from "../market-stores/market-score.js";
@@ -271,13 +272,6 @@ export async function listMarketProducts(query: MarketProductQuery) {
   return { products: page.map(cardOf), nextCursor, sort };
 }
 
-const SPEC_SHAPE = (value: unknown): { name: string; value: string }[] =>
-  Array.isArray(value)
-    ? value.filter(
-        (row): row is { name: string; value: string } =>
-          typeof row?.name === "string" && typeof row?.value === "string"
-      )
-    : [];
 const dateOnly = (value: Date | null) => (value ? value.toISOString().slice(0, 10) : null);
 
 /** One product's market page. 404 unless its store is in the market and the product is live. */
@@ -345,7 +339,7 @@ export async function marketProductPage(productId: string, options: { countView:
     product: {
       ...cardOf(row),
       description: product.description,
-      specs: SPEC_SHAPE(product.specs),
+      specs: specRows(product.specs),
       requiresPrescription: product.requiresPrescription,
       category: category ? { slug: category.slug, name: category.nameAr } : null,
       // ك-3: the platform's brand opens its page in the market; a store's own brand is a name.

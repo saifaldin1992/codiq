@@ -195,6 +195,7 @@ export function CatalogProductCard(props: {
       {props.editing ? (
         <>
           <ProductEditor
+          base={base ?? ""}
             product={product}
             categories={props.categories}
             busy={props.busy}

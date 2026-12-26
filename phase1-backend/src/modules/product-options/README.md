@@ -2,17 +2,20 @@
 
 <!-- مولَّد: node tools/module-readmes.mjs — لا يُحرَّر باليد. الغرض في tools/units.mjs. -->
 
-القياسات والألوان: كلّ التركيبات برموزها في ضغطة واحدة (ق-530).
+القياسات والألوان: كلّ التركيبات برموزها في ضغطة واحدة (ق-530)، والقوائم المحفوظة (ق-531).
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (1)
+## المسارات (4)
 
+- `GET /merchant/stores/:storeSlug/catalog/option-lists`
+- `PUT /merchant/stores/:storeSlug/catalog/option-lists`
+- `DELETE /merchant/stores/:storeSlug/catalog/option-lists/:listId`
 - `PUT /merchant/stores/:storeSlug/catalog/products/:productId/options`
 
-## الجداول (3)
+## الجداول (4)
 
-`inventory_movements`، `product_variants`، `products`
+`inventory_movements`، `product_variants`، `products`، `store_option_lists`
 
 ## الاختبارات
 

@@ -2,10 +2,11 @@
 import { useEffect } from "react";
 import { useStorefront } from "@/components/StorefrontProvider";
 
-export function usePageName(name: string | null | undefined) {
+/** `whole`: the tab's full title when the merchant wrote it himself (ق-531). */
+export function usePageName(name: string | null | undefined, whole?: string | null) {
   const { setPageName } = useStorefront();
   useEffect(() => {
-    setPageName(name || null);
+    setPageName(whole ? { whole } : name || null);
     return () => setPageName(null);
-  }, [name, setPageName]);
+  }, [name, whole, setPageName]);
 }
