@@ -56,7 +56,11 @@ export const EMPTY_PLAN_DRAFT = {
   price: "0",
   commission: "0",
   sortOrder: "10",
-  limits: limitsAsText(Object.fromEntries(Object.keys(LIMIT_LABELS).map((key) => [key, 0]))),
+  limits: {
+    ...limitsAsText(Object.fromEntries(Object.keys(LIMIT_LABELS).map((key) => [key, 0]))),
+    // Each switch is said as its box shows it, so none is read from another (ق-539).
+    ...Object.fromEntries(PLAN_SWITCHES.map((code) => [code, isOpen(code, undefined) ? "1" : "0"])),
+  },
 };
 /** One limit's label and box, in both the edit and the create form. */
 export const LIMIT_FIELD = "block space-y-1 text-[11px] font-semibold text-codiq-text-secondary";

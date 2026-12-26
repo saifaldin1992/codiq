@@ -18,7 +18,7 @@ import {
 } from "@/lib/storefront-api";
 import type { StorefrontCategory } from "@shared/storefront/category";
 import { readPixelConsent, savePixelConsent, type PixelConsent } from "@/lib/pixel-consent";
-import { initStorefrontPixels } from "@/lib/storefront-pixels";
+import { initStorefrontPixels, leaveStorePixels } from "@/lib/storefront-pixels";
 
 export type FaceProblem = "missing" | "failed" | null;
 
@@ -46,6 +46,8 @@ function useConfig(slug: string, attempt: number) {
       });
     return () => {
       cancelled = true;
+      setAskConsent(null);
+      leaveStorePixels(slug);
     };
   }, [slug, attempt]);
   const answerConsent = useCallback(

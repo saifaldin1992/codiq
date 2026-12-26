@@ -164,9 +164,23 @@ function injectSnap(pixelId: string, w: PixelWindow) {
 }
 
 /**
- * Called once by StorefrontProvider with the public-config pixels (or {} when
- * the store has none). Idempotent: a second call — e.g. navigating to another
- * store inside one SPA session — is ignored; a fresh document load re-inits.
+ * ق-539: the shopper left this store without a page load. A third-party script cannot be taken out
+ * of a page, so one that loaded any is loaded afresh, and the next store starts clean.
+ */
+export function leaveStorePixels(slug: string) {
+  const home = `/store/${encodeURIComponent(slug)}`;
+  if (`${window.location.pathname}/`.startsWith(`${home}/`)) return;
+  pendingEvents.length = 0;
+  const loaded = Object.values(active).some(Boolean);
+  active = {};
+  if (loaded) window.location.reload();
+  else initialized = false;
+}
+
+/**
+ * Called by StorefrontProvider with the public-config pixels (or {} when the
+ * store has none). Idempotent: a second call for the same store is ignored;
+ * another store's comes after `leaveStorePixels`.
  */
 export function initStorefrontPixels(ids: StorefrontPixelIds) {
   if (initialized || typeof document === "undefined") return;

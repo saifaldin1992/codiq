@@ -30,25 +30,40 @@ const locked = (planName: string, code: PlanSwitchCode) =>
  * ق-511: has the feature stopped where it is USED? Only one a smaller plan took, once its day has
  * passed (features-stopping.ts). One read for everyone else.
  */
-export async function featureStopped(
+async function featuresStopped(
   whose: { id: string } | { stores: { some: { id: string } } },
-  code: PlanSwitchCode,
+  codes: readonly PlanSwitchCode[],
   { client = prisma, now = new Date() }: { client?: DbClient; now?: Date } = {}
-): Promise<boolean> {
+): Promise<PlanSwitchCode[]> {
   const held = await client.merchantSubscription.findFirst({
     where: { merchant: whose, status: "active" },
     orderBy: { startedAt: "desc" },
     select: { merchantId: true, featuresStopping: true },
   });
-  const day = stoppingDays(held?.featuresStopping)[code];
-  if (!held || !day || day > now) return false;
+  const days = stoppingDays(held?.featuresStopping);
+  const due = codes.filter((code) => {
+    const day = days[code];
+    return day !== undefined && day <= now;
+  });
+  if (!held || due.length === 0) return [];
   // The plan itself may have opened it since: a newer version, bought with a renewal.
-  return !(await activePlanForMerchant(client, held.merchantId, now)).switches[code];
+  const { switches } = await activePlanForMerchant(client, held.merchantId, now);
+  return due.filter((code) => !switches[code]);
 }
+
+export const featureStopped = async (
+  whose: Parameters<typeof featuresStopped>[0],
+  code: PlanSwitchCode,
+  options?: Parameters<typeof featuresStopped>[2]
+) => (await featuresStopped(whose, [code], options)).length > 0;
 
 /** The same, for a place that knows the store and not whose it is. */
 export const storeFeatureStopped = (storeId: string, code: PlanSwitchCode, client?: DbClient) =>
   featureStopped({ stores: { some: { id: storeId } } }, code, { client });
+
+/** Several of them, in the one read. */
+export const storeFeaturesStopped = (storeId: string, codes: readonly PlanSwitchCode[]) =>
+  featuresStopped({ stores: { some: { id: storeId } } }, codes);
 
 /** For a caller that is refused by name rather than served less: an API key. */
 export async function assertFeatureRuns(merchantId: string, code: PlanSwitchCode) {

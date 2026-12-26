@@ -8,7 +8,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { PLAN_SWITCH_CODES, type PlanSwitchCode } from "@shared/plans/switches";
 
 export { PLAN_SWITCH_CODES as PLAN_SWITCHES, type PlanSwitchCode as PlanSwitch };
-type PlanSwitches = { planName: string; switches: Record<PlanSwitchCode, boolean> };
+export type PlanSwitches = { planName: string; switches: Record<PlanSwitchCode, boolean> };
 
 /** null while it loads, or when it could not be read — the screen then stays as it was. */
 export function usePlanSwitches(storeSlug: string | undefined) {

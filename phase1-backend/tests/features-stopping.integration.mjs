@@ -32,24 +32,18 @@ const { enqueueWebhookEvent } = await import("../src/modules/store-webhooks/disp
 const { storeForHost, forgetAddress } = await import("../src/services/store-host.service.ts");
 const { renderMessage } = await import("../src/notifications/outbox/render.ts");
 
-const FEATURES = [
-  "custom_domain",
-  "custom_roles",
-  "bundles",
-  "integrations",
-  "api_keys",
-  "webhooks",
-  "customer_reliability",
+/** Each feature, by the name he is told it with. */
+const NAMED = [
+  ["custom_domain", "دومين خاصّ"],
+  ["custom_roles", "أدوار مخصّصة للفريق"],
+  ["bundles", "الحزم"],
+  ["social_pixels", "بكسل ميتا وتيك توك"],
+  ["integrations", "بكسل سناب وكوكل"],
+  ["api_keys", "مفاتيح الربط"],
+  ["webhooks", "روابط الإشعار"],
+  ["customer_reliability", "موثوقيّة الزبون"],
 ];
-const NAMES = [
-  "دومين خاصّ",
-  "أدوار مخصّصة للفريق",
-  "الحزم",
-  "بكسلات الإعلان",
-  "مفاتيح الربط",
-  "روابط الإشعار",
-  "موثوقيّة الزبون",
-];
+const [FEATURES, NAMES] = [0, 1].map((at) => NAMED.map((pair) => pair[at]));
 const all = (value) => Object.fromEntries(FEATURES.map((code) => [code, value]));
 const planCodes = [];
 
@@ -120,7 +114,11 @@ try {
     });
     assert.ok(added.status < 300, JSON.stringify(added.payload));
   }
-  await his("/marketing/integrations", "PUT", { metaPixelId: "123456789", isEnabled: true });
+  await his("/marketing/integrations", "PUT", {
+    metaPixelId: "123456789",
+    ga4MeasurementId: "G-ABC123XYZ",
+    isEnabled: true,
+  });
   const { key, secret } = await his("/api-keys", "POST", { name: "المخزن" });
   const apiKey = secret ?? key.secret;
   await his("/webhooks", "POST", {
@@ -178,7 +176,8 @@ try {
       ),
       custom_roles: customers.status === 200,
       bundles: cart.payload.totalIqd === 3_000,
-      integrations: Boolean(config.payload.pixels),
+      social_pixels: Boolean(config.payload.pixels?.metaPixelId),
+      integrations: Boolean(config.payload.pixels?.ga4MeasurementId),
       api_keys: byKey.status === 200,
       webhooks: sent.length === 1,
     };

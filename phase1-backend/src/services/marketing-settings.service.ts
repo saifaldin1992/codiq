@@ -18,7 +18,11 @@
  */
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
-import { storeFeatureStopped } from "./entitlement/switches.js";
+import {
+  assertPlanSwitch,
+  planSwitchesView,
+  storeFeaturesStopped,
+} from "./entitlement/switches.js";
 
 const META_PIXEL_ID_PATTERN = /^[0-9]{5,20}$/;
 const TIKTOK_PIXEL_ID_PATTERN = /^[A-Z0-9]{10,30}$/;
@@ -26,27 +30,32 @@ const GA4_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]{4,20}$/;
 // ت-3: Snap shows the id as a UUID; it is stored lower-case, the way the pixel snippet uses it.
 const SNAP_PIXEL_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+/** `feature`: what a plan opens it with. ق-539: Meta and TikTok apart from Snap and Google. */
 const PIXEL_FIELDS = [
   {
     key: "metaPixelId",
+    feature: "social_pixels",
     pattern: META_PIXEL_ID_PATTERN,
     label: "رقم بكسل Meta",
     hint: "أرقام فقط (5–20 خانة)",
   },
   {
     key: "tiktokPixelId",
+    feature: "social_pixels",
     pattern: TIKTOK_PIXEL_ID_PATTERN,
     label: "رقم بكسل TikTok",
     hint: "أحرف إنجليزية كبيرة وأرقام (10–30 خانة)",
   },
   {
     key: "ga4MeasurementId",
+    feature: "integrations",
     pattern: GA4_MEASUREMENT_ID_PATTERN,
     label: "رقم القياس في Google Analytics",
     hint: "يبدأ بحرف G وبعده شرطة، ثم أحرف كبيرة وأرقام",
   },
   {
     key: "snapPixelId",
+    feature: "integrations",
     pattern: SNAP_PIXEL_ID_PATTERN,
     label: "رقم بكسل Snapchat",
     hint: "انسخه كما يظهر: ثماني خانات ثم أربع ثم أربع ثم أربع ثم اثنتا عشرة",
@@ -82,6 +91,15 @@ function view(
 
 export async function marketingSettingsView(storeId: string): Promise<MarketingSettingsView> {
   return view(await prisma.storeMarketingSettings.findUnique({ where: { storeId } }));
+}
+
+/** ق-539: an id is written only by a plan that opens it, the switch by one that opens any. */
+export async function assertPixelsInPlan(merchantId: string, body: Record<string, unknown>) {
+  const { switches } = await planSwitchesView(merchantId);
+  const shut = PIXEL_FIELDS.filter((field) => !switches[field.feature]);
+  const refused =
+    shut.find((field) => body[field.key]) ?? (shut.length === PIXEL_FIELDS.length && shut[0]);
+  if (refused) await assertPlanSwitch(merchantId, refused.feature);
 }
 
 /**
@@ -148,15 +166,12 @@ export async function publicPixelsConfig(
   storeId: string
 ): Promise<PublicPixels | null> {
   const settings = await prisma.storeMarketingSettings.findUnique({ where: { storeId } });
-  if (!settings?.isEnabled || (await storeFeatureStopped(storeId, "integrations"))) return null;
+  if (!settings?.isEnabled) return null;
+  const stopped = await storeFeaturesStopped(storeId, ["social_pixels", "integrations"]);
   const pixels: PublicPixels = {};
-  if (settings.metaPixelId && META_PIXEL_ID_PATTERN.test(settings.metaPixelId))
-    pixels.metaPixelId = settings.metaPixelId;
-  if (settings.tiktokPixelId && TIKTOK_PIXEL_ID_PATTERN.test(settings.tiktokPixelId))
-    pixels.tiktokPixelId = settings.tiktokPixelId;
-  if (settings.ga4MeasurementId && GA4_MEASUREMENT_ID_PATTERN.test(settings.ga4MeasurementId))
-    pixels.ga4MeasurementId = settings.ga4MeasurementId;
-  if (settings.snapPixelId && SNAP_PIXEL_ID_PATTERN.test(settings.snapPixelId))
-    pixels.snapPixelId = settings.snapPixelId;
+  for (const { key, pattern, feature } of PIXEL_FIELDS) {
+    const id = settings[key];
+    if (id && pattern.test(id) && !stopped.includes(feature)) pixels[key] = id;
+  }
   return Object.keys(pixels).length ? pixels : null;
 }

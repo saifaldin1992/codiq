@@ -39,6 +39,7 @@ export type PlanFeatureCode = (typeof PLAN_FEATURE_CODES)[number];
  * existed keeps everything he subscribed with until he renews.
  */
 import {
+  CUT_FROM,
   OPT_IN_SWITCHES,
   PLAN_SWITCH_CODES,
   type PlanSwitchCode,
@@ -49,7 +50,8 @@ export const SWITCH_LABELS: Record<PlanSwitchCode, string> = {
   custom_domain: "دومين خاصّ",
   custom_roles: "أدوار مخصّصة للفريق",
   bundles: "الحزم",
-  integrations: "بكسلات الإعلان",
+  social_pixels: "بكسل ميتا وتيك توك",
+  integrations: "بكسل سناب وكوكل",
   api_keys: "مفاتيح الربط",
   webhooks: "روابط الإشعار",
   customer_reliability: "موثوقيّة الزبون",
@@ -57,8 +59,10 @@ export const SWITCH_LABELS: Record<PlanSwitchCode, string> = {
 
 /** Open unless the terms say 0 — or, for an opt-in switch (ق-365), shut unless they say 1. */
 export function switchesFrom(stored: Record<string, unknown>): Record<PlanSwitchCode, boolean> {
-  const open = (code: PlanSwitchCode) =>
-    OPT_IN_SWITCHES.includes(code) ? stored[code] === 1 : stored[code] !== 0;
+  const open = (code: PlanSwitchCode) => {
+    const said = stored[code] ?? stored[CUT_FROM[code] ?? code];
+    return OPT_IN_SWITCHES.includes(code) ? said === 1 : said !== 0;
+  };
   return Object.fromEntries(PLAN_SWITCH_CODES.map((code) => [code, open(code)])) as Record<
     PlanSwitchCode,
     boolean

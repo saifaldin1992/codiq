@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.99.0",
+  "version": "1.100.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -272,6 +272,7 @@
     "product-numbers:browser": "pnpm build && node --import tsx phase1-backend/tests/product-numbers.browser-acceptance.mjs",
     "brand-agency:test": "tsx phase1-backend/tests/brand-agency.integration.mjs",
     "brand-agency:browser": "pnpm build && node --import tsx phase1-backend/tests/brand-agency.browser-acceptance.mjs",
+    "store-pixels:browser": "pnpm build && node --import tsx phase1-backend/tests/store-pixels.browser-acceptance.mjs",
     "pinned-products:test": "tsx phase1-backend/tests/pinned-products.integration.mjs",
     "pinned-products:browser": "pnpm build && node --import tsx phase1-backend/tests/pinned-products.browser-acceptance.mjs",
     "category-look:test": "tsx phase1-backend/tests/category-look.integration.mjs",

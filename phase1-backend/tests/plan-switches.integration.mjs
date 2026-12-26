@@ -1,14 +1,18 @@
 /**
  * Ideas study ل-13 — the features a plan opens.
  *
- *   1. The owner's plan carries six switches beside its limits (custom domain, custom roles,
- *      bundles, integrations, and — ق-342 — API keys and webhooks), each 1 or 0.
+ *   1. The owner's plan carries its switches beside its limits (custom domain, custom roles,
+ *      bundles, the ad pixels, and — ق-342 — API keys and webhooks), each 1 or 0.
  *   2. On a plan that locks them, the store's screens read what the plan opens, and every write
  *      into a locked feature is refused by name (PLAN_FEATURE_LOCKED); reading stays open.
  *   3. On a plan that opens them, the same writes go through.
  *   4. Terms that do not mention the switches — a version published before they existed —
  *      leave every feature open: a merchant keeps what he subscribed with until he renews. The
  *      one exception is opt-in (ق-365, «موثوقيّة الزبون»): only terms that say 1 open it.
+ *
+ *   5. ق-539: «بكسل ميتا وتيك توك» is a switch of its own. The 20,000 plan sells it and not Snap
+ *      and Google; an id is refused by name where its half is shut; and terms published before
+ *      it say of it what they said of the pixels as one.
  *
  * Run: pnpm plan-switches:test
  */
@@ -35,6 +39,7 @@ const SWITCHES = [
   "custom_domain",
   "custom_roles",
   "bundles",
+  "social_pixels",
   "integrations",
   "api_keys",
   "webhooks",
@@ -84,7 +89,9 @@ try {
     const moved = await request(`/platform/merchants/${merchantId}/subscription`, {
       method: "PUT",
       token: owner,
-      body: await planChange(prisma, merchantId, { planCode, paymentReceived: true }),
+      body: await planChange(prisma, merchantId, {
+        ...{ planCode, paymentReceived: true, acceptLostDays: true },
+      }),
     });
     assert.equal(moved.status, 200, JSON.stringify(moved.payload));
   };
@@ -150,6 +157,60 @@ try {
     [["customer_reliability", false]],
     "silent terms lock only the opt-in switch"
   );
+
+  // ---------- 5. Meta and TikTok apart from Snap and Google (ق-539) ----------
+  const pixels = (body) =>
+    request(at("/marketing/integrations"), { method: "PUT", token: store.token, body });
+  const shownPixels = async () =>
+    (await request(`/store/${store.slug}/public-config`)).payload.pixels ?? {};
+  const meta = { metaPixelId: "1234567890123", tiktokPixelId: "ABC123DEF456G" };
+  const snap = { snapPixelId: "5a1b2c3d-1e2f-4a5b-8c6d-7e8f9a0b1c2d" };
+  const sells = async (code) => {
+    const plan = await prisma.plan.findUniqueOrThrow({
+      where: { code },
+      include: { versions: { orderBy: { version: "desc" }, take: 1 } },
+    });
+    const { social_pixels: social, integrations } = plan.versions[0].limits;
+    return [social, integrations];
+  };
+  assert.deepEqual(await sells("free"), [0, 0]);
+  assert.deepEqual(await sells("starter"), [1, 0], "«الأساسية» opens Meta and TikTok alone");
+  assert.deepEqual(await sells("growth"), [1, 1]);
+  assert.deepEqual(await sells("pro"), [1, 1]);
+
+  await assign("starter");
+  await noDaysLeft(prisma, merchantId);
+  const onStarter = await switchesNow();
+  assert.deepEqual([onStarter.social_pixels, onStarter.integrations], [true, false]);
+  const turnedOn = await pixels({ ...meta, isEnabled: true });
+  assert.equal(turnedOn.status, 200, JSON.stringify(turnedOn.payload));
+  assert.deepEqual(await shownPixels(), meta);
+  const snapRefused = await pixels(snap);
+  assert.equal(snapRefused.status, 403, JSON.stringify(snapRefused.payload));
+  assert.equal(snapRefused.payload.error.code, "PLAN_FEATURE_LOCKED");
+  assert.match(snapRefused.payload.error.message, /بكسل سناب وكوكل/);
+  assert.deepEqual(await shownPixels(), meta, "and nothing of it was kept");
+
+  // Terms from before the split say «integrations» alone: shut stays shut, open stays open.
+  const before = await makePlan("before", { ...LIMITS, integrations: 0 });
+  await assign(before);
+  await noDaysLeft(prisma, merchantId);
+  const old = await switchesNow();
+  assert.deepEqual([old.social_pixels, old.integrations], [false, false]);
+  assert.equal((await pixels(meta)).payload.error.code, "PLAN_FEATURE_LOCKED");
+  const beforeOpen = await makePlan("before-open", { ...LIMITS, integrations: 1 });
+  await assign(beforeOpen);
+  assert.equal((await switchesNow()).social_pixels, true);
+
+  // A plan that keeps one half stops the other half alone, on its day (ق-511).
+  assert.equal((await pixels({ ...meta, ...snap })).status, 200);
+  await assign("starter");
+  assert.deepEqual(await shownPixels(), { ...meta, ...snap }, "seven days yet");
+  await prisma.merchantSubscription.updateMany({
+    where: { merchantId, status: "active" },
+    data: { featuresStopping: { integrations: new Date(Date.now() - 1000).toISOString() } },
+  });
+  assert.deepEqual(await shownPixels(), meta, "Snap stopped, Meta and TikTok go on");
 
   console.log(JSON.stringify({ suite: "plan-switches", status: "passed" }));
 } finally {

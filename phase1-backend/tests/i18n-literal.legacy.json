@@ -23,7 +23,7 @@
  "client/src/components/MarketDealsPanel.tsx": 18,
  "client/src/components/MarketProfilePanel.tsx": 48,
  "client/src/components/MarketReelsPanel.tsx": 23,
- "client/src/components/MarketingIntegrationsPanel.tsx": 14,
+ "client/src/components/MarketingIntegrationsPanel.tsx": 10,
  "client/src/components/MerchantAnalytics.tsx": 29,
  "client/src/components/MerchantAvailabilityBanner.tsx": 14,
  "client/src/components/MerchantCodiqMessages.tsx": 7,

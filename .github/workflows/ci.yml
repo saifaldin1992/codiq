@@ -1837,6 +1837,9 @@ jobs:
       - name: "Browser acceptance — the paper of an agency, from the merchant to the shopper (ق-538)"
         run: node --import tsx phase1-backend/tests/brand-agency.browser-acceptance.mjs
 
+      - name: "Browser acceptance — the pixels a plan opens, and one store's pixels in one page (ق-539)"
+        run: node --import tsx phase1-backend/tests/store-pixels.browser-acceptance.mjs
+
       - name: Browser — a new merchant from an empty store to his example order, and «ساعدني» on every screen
         run: node --import tsx phase1-backend/tests/start-path.browser-acceptance.mjs
 

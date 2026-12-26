@@ -191,9 +191,7 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
     <MerchantPaymentsPanel storeSlug={storeSlug} />
   ),
   "/merchant/dashboard/settings/integrations": ({ storeSlug }) => (
-    <PlanGate storeSlug={storeSlug} feature="integrations">
-      <MarketingIntegrationsPanel storeSlug={storeSlug} />
-    </PlanGate>
+    <MarketingIntegrationsPanel storeSlug={storeSlug} />
   ),
   "/merchant/dashboard/settings/notifications": ({ storeSlug }) => (
     <NotificationCenter storeSlug={storeSlug} />

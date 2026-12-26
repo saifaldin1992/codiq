@@ -8146,6 +8146,7 @@
                 "custom_domain",
                 "custom_roles",
                 "bundles",
+                "social_pixels",
                 "integrations",
                 "api_keys",
                 "webhooks",
@@ -8491,6 +8492,7 @@
                 "custom_domain",
                 "custom_roles",
                 "bundles",
+                "social_pixels",
                 "integrations",
                 "api_keys",
                 "webhooks",
@@ -46874,7 +46876,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `NO_ACTIVE_SUBSCRIPTION` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -46886,7 +46888,6 @@
               "CSRF_ORIGIN_DENIED",
               "IDENTITY_BOUNDARY_DENIED",
               "MERCHANT_DISABLED",
-              "NO_ACTIVE_SUBSCRIPTION",
               "STAFF_PERMISSION_DENIED",
               "STORE_BOUNDARY_DENIED"
             ]

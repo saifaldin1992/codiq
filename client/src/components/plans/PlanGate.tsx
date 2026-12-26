@@ -8,15 +8,10 @@ import { Link } from "wouter";
 import { Lock } from "lucide-react";
 import { t } from "@/i18n";
 import { useIsEmployee, useStorePage } from "@/lib/may";
-import { usePlanSwitches, type PlanSwitch } from "@/lib/plan-switches";
+import { usePlanSwitches, type PlanSwitch, type PlanSwitches } from "@/lib/plan-switches";
 import { buttonLook } from "@/components/ui/button";
 
-export function PlanGate({
-  storeSlug,
-  feature,
-  children,
-  keepRemoval = false,
-}: {
+type Gate = {
   storeSlug: string | undefined;
   feature: PlanSwitch;
   children: ReactNode;
@@ -25,8 +20,20 @@ export function PlanGate({
    * longer opens it — the screen keeps working under the line; the server refuses making new ones.
    */
   keepRemoval?: boolean;
-}) {
-  const view = usePlanSwitches(storeSlug);
+};
+
+export function PlanGate(props: Gate) {
+  return <PlanGateOf {...props} view={usePlanSwitches(props.storeSlug)} />;
+}
+
+/** The same, for a screen that has read the plan already: it holds more than one feature. */
+export function PlanGateOf({
+  storeSlug,
+  feature,
+  children,
+  keepRemoval = false,
+  view,
+}: Gate & { view: PlanSwitches | null }) {
   const employee = useIsEmployee();
   const storePage = useStorePage(storeSlug ?? "");
   if (!view || view.switches[feature]) return <>{children}</>;

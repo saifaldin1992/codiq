@@ -15,55 +15,26 @@ import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { useTyped } from "@/lib/use-typed";
+import { usePlanSwitches } from "@/lib/plan-switches";
 import { IconTile } from "@/components/ui/icon-tile";
-import { TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
-
-type Settings = {
-  metaPixelId: string | null;
-  tiktokPixelId: string | null;
-  ga4MeasurementId: string | null;
-  snapPixelId: string | null;
-  isEnabled: boolean;
-};
-
-const NO_PIXELS: Settings = {
-  metaPixelId: null,
-  tiktokPixelId: null,
-  ga4MeasurementId: null,
-  snapPixelId: null,
-  isEnabled: false,
-};
+import {
+  anyPixelOpen,
+  NO_PIXELS,
+  openPixels,
+  PixelFields,
+  type PixelSettings as Settings,
+} from "@/components/pixels/pixel-fields";
 
 const api = <T,>(url: string, init?: RequestInit) => dashboardFetch<T>(url, init);
-
-function Field({
-  label,
-  hint,
-  children,
-}: {
-  label: string;
-  hint: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="block text-right">
-      <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
-        {label}
-      </span>
-      {children}
-      <span className="mt-1.5 block text-[11px] leading-5 text-codiq-text-muted">
-        {hint}
-      </span>
-    </label>
-  );
-}
 
 export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }) {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [draft, setDraft] = useTyped<Settings>(settings ?? NO_PIXELS);
   const write = (patch: Partial<Settings>) => setDraft({ ...draft, ...patch });
   const [busy, setBusy] = useState(false);
+  const plan = usePlanSwitches(storeSlug);
+  const shut = !anyPixelOpen(plan);
   const [message, setMessage] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const base = storeSlug
@@ -95,10 +66,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
         method: "PUT",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          metaPixelId: draft.metaPixelId?.trim() || null,
-          tiktokPixelId: draft.tiktokPixelId?.trim() || null,
-          ga4MeasurementId: draft.ga4MeasurementId?.trim() || null,
-          snapPixelId: draft.snapPixelId?.trim() || null,
+          ...openPixels(plan, draft),
           isEnabled: draft.isEnabled,
         }),
       });
@@ -142,44 +110,7 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
             </p>
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="رقم بكسل Meta" hint="أرقام فقط، 5–20 خانة. مثال: 1234567890123">
-            <TextField
-              data-testid="pixel-meta-input"
-              value={draft.metaPixelId ?? ""}
-              onChange={(event) => write({ metaPixelId: event.target.value })}
-              placeholder="1234567890123"
-              dir="ltr"
-            />
-          </Field>
-          <Field label="رقم بكسل TikTok" hint="أحرف إنجليزية كبيرة وأرقام، 10–30 خانة">
-            <TextField
-              data-testid="pixel-tiktok-input"
-              value={draft.tiktokPixelId ?? ""}
-              onChange={(event) => write({ tiktokPixelId: event.target.value })}
-              placeholder="ABC123DEF456G"
-              dir="ltr"
-            />
-          </Field>
-          <Field label="رقم القياس في Google Analytics" hint="يبدأ بحرف G وبعده شرطة">
-            <TextField
-              data-testid="pixel-ga4-input"
-              value={draft.ga4MeasurementId ?? ""}
-              onChange={(event) => write({ ga4MeasurementId: event.target.value })}
-              placeholder="G-ABC123XYZ"
-              dir="ltr"
-            />
-          </Field>
-          <Field label="رقم بكسل Snapchat" hint={arIntegrations.snapHint}>
-            <TextField
-              data-testid="pixel-snap-input"
-              value={draft.snapPixelId ?? ""}
-              onChange={(event) => write({ snapPixelId: event.target.value })}
-              placeholder="5a1b2c3d-1e2f-4a5b-8c6d-7e8f9a0b1c2d"
-              dir="ltr"
-            />
-          </Field>
-        </div>
+        <PixelFields storeSlug={storeSlug} plan={plan} draft={draft} write={write} />
         <label className="flex items-center justify-between rounded-2xl bg-codiq-surface-sunken px-4 py-3">
           <span className="text-sm font-bold text-codiq-text">
             شغّل البكسلات في متجري
@@ -189,12 +120,13 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
             type="checkbox"
             className="h-5 w-5 accent-codiq-accent"
             checked={draft.isEnabled}
+            disabled={shut}
             onChange={(event) => write({ isEnabled: event.target.checked })}
           />
         </label>
         <div className="flex flex-wrap items-center gap-3">
           <Button
-            disabled={busy}
+            disabled={busy || shut}
             type="submit"
             data-testid="pixels-save"
             className="bg-codiq-accent px-5"

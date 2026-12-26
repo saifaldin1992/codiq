@@ -47,6 +47,7 @@ import {
   updateCoupon,
 } from "../../services/coupon-admin.service.js";
 import {
+  assertPixelsInPlan,
   marketingSettingsView,
   publicPixelsConfig,
   updateMarketingSettings,
@@ -80,7 +81,6 @@ import {
 } from "../shared.js";
 
 import { limitPerson } from "../customer-limits.js";
-import { assertPlanSwitch } from "../../services/entitlement/switches.js";
 export function registerMarketingRoutes(app: Express) {
   app.get(
     "/merchant/stores/:storeSlug/marketing/coupons",
@@ -318,8 +318,8 @@ export function registerMarketingRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const { store } = await requireStoreActor(request, "settings.manage");
       await assertCapabilityAvailable("marketing.pixels", store);
-      await assertPlanSwitch(store.merchantId, "integrations");
       const body = parseOrThrow(marketingIntegrationsSchema, request.body ?? {});
+      await assertPixelsInPlan(store.merchantId, body);
       response
         .status(200)
         .json({ storeSlug: store.slug, settings: await updateMarketingSettings(store.id, body) });
