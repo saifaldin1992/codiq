@@ -2,7 +2,7 @@
  * The signed-in market shopper, shared by every screen: read once from
  * /api/market/me, updated in place on sign-in, profile edits and sign-out.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { marketErrorText } from "./market-error";
 import { exchange, type RequestOptions } from "@/lib/net";
 import type { Refused } from "./market-api";
@@ -94,6 +94,13 @@ export function useShopper(): State {
   }, []);
   return current;
 }
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+/** For the door itself: it is drawn after the session was read or was not, and asks no more. */
+export const useCodesByPhone = () => useSyncExternalStore(subscribe, () => state.codesByPhone);
 
 /** The shopper once the session has been read; at once when it already was. */
 function settledShopper(): Promise<Shopper | null> {

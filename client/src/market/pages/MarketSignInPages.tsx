@@ -8,7 +8,7 @@ import { LegalConsentNote } from "@/components/legal/LegalLinks";
 import { useState } from "react";
 import { Phone } from "lucide-react";
 import { t } from "@/i18n";
-import { accountCall, setShopper, useShopper, type Shopper } from "../market-shopper";
+import { accountCall, setShopper, useCodesByPhone, type Shopper } from "../market-shopper";
 import { ForgotByPhone } from "./ForgotByPhone";
 import { Form, Problem, SubmitButton, SignInField, useSubmit } from "@/components/sign-in-parts";
 import { IconTile } from "@/components/ui/icon-tile";
@@ -100,7 +100,7 @@ const REGISTER_FIELDS = [
 function RegisterForm({ onDone, go }: FormProps) {
   const [form, setForm] = useState({ fullName: "", phone: "", email: "", password: "" });
   const { busy, failure, enter } = useEnter("/api/market/auth/register", onDone);
-  const { codesByPhone } = useShopper();
+  const codesByPhone = useCodesByPhone();
   const ready =
     form.fullName.trim().length >= 2 &&
     form.phone.trim().length >= 10 &&
@@ -132,7 +132,7 @@ function RegisterForm({ onDone, go }: FormProps) {
 
 /** By a code to the number where codes are sent, and by the mailbox where they are not. */
 function ForgotForm({ onDone, go }: FormProps) {
-  const { codesByPhone } = useShopper();
+  const codesByPhone = useCodesByPhone();
   if (!codesByPhone) return <ForgotByEmail go={go} />;
   return (
     <ForgotByPhone onDone={onDone} onBack={() => go("login")} onEmail={() => go("forgot-email")} />
@@ -202,7 +202,7 @@ const FORMS = {
 
 export function MarketSignIn({ onDone }: { onDone?: (shopper: Shopper) => void }) {
   const [mode, setMode] = useState<Mode>("login");
-  const { codesByPhone } = useShopper();
+  const codesByPhone = useCodesByPhone();
   const [title, usual] = TITLES[mode];
   const byCode = codesByPhone && (mode === "register" || mode === "forgot");
   const subtitle = byCode ? t(BY_CODE[mode]) : usual;
