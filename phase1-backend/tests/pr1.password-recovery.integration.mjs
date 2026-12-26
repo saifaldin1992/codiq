@@ -117,10 +117,11 @@ async function drainAndReadLink(recipient) {
     batchSize: 50,
     now: new Date(Date.now() + 5000),
   });
-  // The news that his second factor went on (ق-417) goes to the same address, and has no link.
+  // News of his second factor (ق-417) and of a new device (ق-527) goes to the same address, and
+  // carries no recovery link.
   const sent = provider.sent
     .slice(before)
-    .filter((message) => message.to === recipient && message.body.includes("https://"));
+    .filter((message) => message.to === recipient && message.body.includes("token="));
   if (sent.length !== 1) {
     const state = await prisma.notificationOutbox.findMany({
       where: { recipient },
