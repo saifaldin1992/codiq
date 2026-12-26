@@ -39,6 +39,8 @@ export const arOrderPage = {
   "orderPage.rx.stopStill": "الإلغاء أو الرفض متاحان دون اعتماد.",
   "orderPage.comma": "، ",
   "orderPage.items": "بنود الطلب",
+  "orderPage.tillReturns": "ما أُرجع في الكاشير",
+  "orderPage.tillReturns.damaged": "تالف",
   "orderPage.items.none": "لا توجد بنود مسجلة لهذا الطلب.",
   "orderPage.items.sku": "رمز المنتج: {sku}",
   "orderPage.items.count": "الكمية: {quantity} × {price}",

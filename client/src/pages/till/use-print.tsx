@@ -13,6 +13,7 @@ import type { PosDevice, TillQueue } from "./shared";
 
 type Setup = {
   cashier: string;
+  mayReturn?: boolean;
   shop: PaperShop & { logoUrl: string | null };
   receipt: ReceiptSettings;
   lastNumbers: Record<string, number>;
@@ -90,6 +91,7 @@ export function useTillPrint({ base, slug, queue, device }: Needs) {
   return {
     look,
     cashier: setup?.cashier ?? "",
+    mayReturn: setup?.mayReturn ?? false,
     takeNumber,
     print,
     printSale: (record: QueueRecord) => print(<SaleSlip slip={slipOf(record)} look={look} />),

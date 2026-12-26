@@ -48,6 +48,8 @@ export const PERMISSION_CODES = [
   // with its customers. Not in store_staff's role: the owner hands it out, because
   // whoever holds it speaks to customers in the store's name.
   "messages.reply",
+  // ق-522: giving money back at the till. Not in store_staff's role: the merchant hands it out.
+  "pos.return",
 ] as const;
 
 export type PermissionCode = (typeof PERMISSION_CODES)[number];

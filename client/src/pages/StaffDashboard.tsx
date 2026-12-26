@@ -20,7 +20,7 @@ import {
 import { PageBoundary } from "@/components/ErrorBoundary";
 import { Notice } from "@/components/ui/notice";
 import { type OrderStatus } from "@/components/OrderWorkspace";
-import { PERMISSION_LABELS } from "@/config/store-permission-labels";
+import { PERMISSION_LABELS } from "@/i18n/ar-store-permissions";
 import { STORE_STAFF_SCREENS } from "./store-staff-screens";
 import { TeamStoreSwitcher } from "@/components/TeamStoreSwitcher";
 import {

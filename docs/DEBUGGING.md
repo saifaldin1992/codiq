@@ -145,7 +145,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (600)
+## ٥. فهرس رموز الأخطاء (601)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -264,7 +264,7 @@ pnpm market:cart                               # اختبار واحد
 | `DEMO_NOT_SEEDED` | 404 | لم تُبذر بيانات النسخة التجريبية بعد. | auth/auth.service.ts |
 | `DEMO_READ_ONLY` | 403 | — | demo/demo-mode.ts |
 | `DEMO_REGISTRATION_DISABLED` | 403 | — | demo/demo-mode.ts |
-| `DEVICE_REVOKED` | 403 | هذا الجهاز أُلغي ربطه. اربط جهازاً جديداً من إعدادات المتجر. | services/pos.service.ts |
+| `DEVICE_REVOKED` | 403 | هذا الجهاز أُلغي ربطه. اربط جهازاً جديداً من إعدادات المتجر. | modules/till/returns.ts، services/pos.service.ts |
 | `DIGITAL_CODE_NOT_FOUND` | 404 | الرمز غير موجود أو بيع. | modules/digital-products/service.ts |
 | `DIGITAL_CODE_PROMISED` | 409 | هذا الرمز محجوز لطلب ينتظر التسليم؛ أضف رمزاً بديلاً قبل حذفه. | modules/digital-products/service.ts |
 | `DIGITAL_CODES_CLOSED` | 409 | بيع الرموز الرقميّة غير متاح حالياً. | services/digital-codes.ts |
@@ -620,7 +620,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و90 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و91 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |
@@ -629,6 +629,7 @@ pnpm market:cart                               # اختبار واحد
 | `RETURN_ALREADY_DECIDED` | 409 | أُجيب على هذا الطلب مسبقاً. | services/return-request.service.ts |
 | `RETURN_ALREADY_INSPECTED` | 409 | هذا المرتجع فُحص سابقاً — القرار الأول يبقى. | services/return-inspection.service.ts |
 | `RETURN_ALREADY_REQUESTED` | 409 | لديك طلب إرجاع مفتوح لهذا الطلب. | services/return-request.service.ts |
+| `RETURN_CHANGED` | 409 | تغيّر هذا الوصل بعد أن فتحته: أُرجعت منه قطع أو أُغلق. افتحه من جديد. | modules/till/returns.ts |
 | `RETURN_NOT_FOUND` | 404 | لا يوجد طلب إرجاع مفتوح لهذا الطلب. | modules/market-orders/after-sales/shopper.ts |
 | `RETURN_REASON_REQUIRED` | 422 | اختر سبب الإرجاع من القائمة قبل تحويل الطلب إلى «مُرجَع». | services/orders/return-reason.ts، services/return-request.service.ts |
 | `RETURN_REJECTION_NOTE_REQUIRED` | 422 | رفض طلب الإرجاع يحتاج سبباً — يراه الزبون. | services/return-request.service.ts |

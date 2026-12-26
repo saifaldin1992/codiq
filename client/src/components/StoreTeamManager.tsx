@@ -31,7 +31,7 @@ import { SectionLabel } from "@/components/ui/section-label";
 import type { StorePermissionCode } from "@/config/store-permission-codes";
 import { useDelegation } from "@/lib/may";
 import { useStoreRoles } from "@/lib/store-roles";
-import { PERMISSION_LABELS } from "../config/store-permission-labels";
+import { PERMISSION_LABELS } from "@/i18n/ar-store-permissions";
 import { LoginLinkRow } from "./team/LoginLinkRow";
 import { MemberStatus } from "./team/presence";
 

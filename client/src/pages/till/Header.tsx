@@ -1,4 +1,11 @@
-import { Banknote, CloudOff, LayoutDashboard, LoaderCircle, MonitorSmartphone } from "lucide-react";
+import {
+  Banknote,
+  CloudOff,
+  LayoutDashboard,
+  LoaderCircle,
+  MonitorSmartphone,
+  Undo2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IconTile } from "@/components/ui/icon-tile";
 import { DAY_MS, money, relativeAge } from "./shared";
@@ -42,6 +49,11 @@ export function TillHeader({ till }: { till: TillView }) {
               onClick={() => setChoosing(true)}
             >
               تغيير الجهاز
+            </Button>
+          )}
+          {device && till.printer.mayReturn && (
+            <Button variant="outline" size="xs" data-testid="till-return" onClick={till.openReturn}>
+              <Undo2 className="h-3.5 w-3.5" /> {t("till.return")}
             </Button>
           )}
           <Button

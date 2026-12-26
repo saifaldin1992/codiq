@@ -4,6 +4,8 @@
  *   ق-520  a scanned code is answered by its product, an option's own code too, in this store alone.
  *   ق-521  the number the till printed is the sale's number; one already used gets a tail, never a
  *          second sale of the same number. The receipt's settings are the merchant's to change.
+ *   ق-522  pieces of a receipt come back: the customer gets what he paid for them, a sound piece
+ *          returns to the shelf and a damaged one does not, and no piece comes back twice.
  *
  * Run: pnpm till:test
  */
@@ -57,6 +59,23 @@ async function goods(storeId, sku, priceIqd, stock, more = {}) {
     data: { stockQuantity: stock },
   });
   return { product, variant };
+}
+
+/** An ordinary employee of the store, signed in. */
+async function cashier(of, tag) {
+  const email = `${runId}.${tag}@codiq.test`;
+  const temporaryPassword = "till-cashier-2026";
+  const hired = await request(`/merchant/stores/${of.slug}/team`, {
+    ...{ method: "POST", token: of.token },
+    body: { email, displayName: "زينب", temporaryPassword, roleCode: "store_staff" },
+  });
+  assert.equal(hired.status, 201, JSON.stringify(hired.payload));
+  await prisma.staff.updateMany({ where: { email }, data: { passwordSetByProvisionerAt: null } });
+  const login = await request(`/auth/staff/stores/${of.slug}/login`, {
+    method: "POST",
+    body: { email, password: temporaryPassword },
+  });
+  return { token: login.payload.accessToken, membershipId: hired.payload.membership.id };
 }
 
 try {
@@ -144,6 +163,145 @@ try {
     { ...wanted, foot: "ا".repeat(61) },
   ])
     assert.equal((await a.call("PUT", "/receipt", wrong)).status, 422);
+
+  // ── ق-522: a return at the till ───────────────────────────────────────────
+  const plate = await goods(a.store.id, "PLATE", 15_000, 1);
+  const cup = await goods(a.store.id, "CUP", 6_000, 10);
+  const stockOf = async ({ variant }) =>
+    (await prisma.productVariant.findUniqueOrThrow({ where: { id: variant.id } })).stockQuantity;
+  const lines = [
+    [cup.variant, 2],
+    [plate.variant, 1],
+  ];
+  const { order: sold } = await sell(1042, lines, { discountIqd: 1000 });
+  const open = async (number) => {
+    const reply = await a.get(`/returns/sale?number=${encodeURIComponent(number)}`);
+    assert.equal(reply.status, 200, JSON.stringify(reply.payload));
+    return reply.payload.sales;
+  };
+  const full = `POS-${deviceShort}-1042`;
+  for (const typed of [full, `${deviceShort}-1042`, full.toLowerCase(), "1042", "١٠٤٢"])
+    assert.deepEqual(
+      (await open(typed)).map((sale) => sale.number),
+      [full],
+      typed
+    );
+  assert.deepEqual(await open("9999"), []);
+  assert.equal((await open("1001")).length, 2, "a number used twice opens both");
+  const [sale] = await open("1042");
+  const line = (one, name) => one.lines.find((entry) => entry.name.includes(name));
+  const send = (more) =>
+    a.call("POST", "/returns", {
+      ...{ returnId: randomUUID(), deviceId, orderId: sale.orderId, reason: "changed_mind" },
+      ...more,
+    });
+  const piece = (one, name, quantity, damaged = false) => {
+    return { itemId: line(one, name).itemId, quantity, damaged };
+  };
+  // Paid 26,000 for 27,000 of goods: one cup's share is 5,778, to the nearest note 5,750.
+  const wrongMoney = await send({ refundIqd: 6000, lines: [piece(sale, "CUP", 1)] });
+  assert.equal(wrongMoney.status, 409, "the amount on the screen is the amount recorded");
+  const cupBack = { returnId: randomUUID(), refundIqd: 5750, lines: [piece(sale, "CUP", 1)] };
+  const one = await send(cupBack);
+  assert.equal(one.status, 201, JSON.stringify(one.payload));
+  assert.equal(one.payload.return.refundIqd, 5750);
+  assert.equal(await stockOf(cup), 9, "ten, two sold, one back");
+  const twice = await send(cupBack);
+  assert.equal(twice.status, 200, "the same return sent again is that return");
+  assert.equal(await stockOf(cup), 9);
+  const over = await send({ refundIqd: 11_500, lines: [piece(sale, "CUP", 2)] });
+  assert.equal(over.status, 409, "one cup is left to return, not two");
+  const [left] = await open("1042");
+  assert.deepEqual([line(left, "CUP").returned, left.refundedIqd, left.closed], [1, 5750, false]);
+  const page = await request(
+    `/merchant/stores/${a.slug}/catalog/products/${cup.product.id}/insights`,
+    { token: a.token }
+  );
+  const [cups] = page.payload.insights.variants;
+  assert.deepEqual([cups.unitsSold, cups.goodsIqd], [1, 6000], "the cup returned was not sold");
+  // Two tills at the same moment: one wins.
+  const plateBack = { refundIqd: 14_500, lines: [piece(left, "PLATE", 1, true)] };
+  const race = await Promise.all([send(plateBack), send(plateBack)]);
+  assert.deepEqual(race.map((reply) => reply.status).sort(), [201, 409]);
+  assert.equal(await stockOf(plate), 0, "a damaged piece does not go back to the shelf");
+  const summary = async () => {
+    const reply = await request(`/merchant/stores/${a.slug}/marketing/analytics/summary`, {
+      token: a.token,
+    });
+    assert.equal(reply.status, 200, JSON.stringify(reply.payload));
+    return reply.payload.summary.pos.takingsIqd;
+  };
+  const takings = await summary();
+  const last = await send({
+    ...{ refundIqd: 26_000 - 5750 - 14_500, reason: "defective" },
+    lines: [piece(left, "CUP", 1)],
+  });
+  assert.equal(last.status, 201, JSON.stringify(last.payload));
+  assert.equal(takings - (await summary()), 26_000 - 5750 - 14_500, "each return left the takings");
+  const settled = await prisma.storeOrder.findUniqueOrThrow({ where: { id: sale.orderId } });
+  assert.equal(settled.status, "returned", "its last piece closes the receipt");
+  assert.equal((await open("1042"))[0].closed, true);
+  assert.equal(await stockOf(cup), 10);
+  const told = await request(`/merchant/stores/${a.slug}/orders/${sold.id}/till-returns`, {
+    token: a.token,
+  });
+  assert.deepEqual(
+    told.payload.returns.map((entry) => [entry.reason, entry.refundIqd, entry.by]),
+    [
+      ["defective", 5750, "صاحب المتجر"],
+      ["changed_mind", 14_500, "صاحب المتجر"],
+      ["changed_mind", 5750, "صاحب المتجر"],
+    ]
+  );
+  assert.equal(told.payload.returns[1].lines[0].damaged, true);
+  const recent = (await a.get("/returns/recent")).payload.sales;
+  assert.equal(recent[0].number, full, "the newest sale first");
+  assert.deepEqual([recent[0].closed, recent[0].pieces], [true, 3]);
+
+  // What was sold past the shelf never came from it, so it does not go back to it.
+  const vase = await goods(a.store.id, "VASE", 9_000, 1);
+  await sell(1043, [[vase.variant, 3]]);
+  const [beyond] = await open("1043");
+  const sendVase = (quantity) =>
+    send({
+      ...{ orderId: beyond.orderId, refundIqd: 9000 * quantity },
+      lines: [piece(beyond, "VASE", quantity)],
+    });
+  assert.equal((await sendVase(2)).status, 201);
+  assert.equal(await stockOf(vase), 1, "the one piece the shelf gave");
+  // The rest comes back from the orders page: only what is left, and it is told there too.
+  const kept = await prisma.storeOrder.findUniqueOrThrow({ where: { id: beyond.orderId } });
+  const moved = await request(`/merchant/stores/${a.slug}/orders/${beyond.orderId}/status`, {
+    ...{ method: "POST", token: a.token },
+    body: { toStatus: "returned", expectedVersion: kept.version, returnReason: "other" },
+  });
+  assert.equal(moved.status, 200, JSON.stringify(moved.payload));
+  assert.equal(await stockOf(vase), 1);
+  const rest = await prisma.posReturn.findFirstOrThrow({
+    where: { orderId: beyond.orderId, deviceId: null },
+    include: { lines: true },
+  });
+  assert.deepEqual([rest.refundIqd, rest.lines[0].quantity], [9000, 1]);
+  assert.equal((await sendVase(1)).status, 409, "a receipt returned whole takes no more");
+
+  // Its own permission: an employee who sells does not return until the merchant says so.
+  const staffToken = await cashier(a, "k");
+  const asStaff = (path) =>
+    request(`/merchant/stores/${a.slug}/pos${path}`, { token: staffToken.token });
+  assert.equal((await asStaff("/setup")).payload.mayReturn, false);
+  assert.equal((await asStaff("/returns/recent")).status, 403);
+  const allowed = await request(
+    `/merchant/stores/${a.slug}/team/${staffToken.membershipId}/overrides`,
+    {
+      ...{ method: "PUT", token: a.token },
+      body: { overrides: [{ permissionCode: "pos.return", effect: "allow" }] },
+    }
+  );
+  assert.equal(allowed.status, 200, JSON.stringify(allowed.payload));
+  assert.equal((await asStaff("/setup")).payload.mayReturn, true);
+  assert.equal((await asStaff("/returns/recent")).status, 200);
+  const elsewhere = await b.get(`/returns/sale?number=${full}`);
+  assert.deepEqual(elsewhere.payload.sales, [], "another store's receipt is not here");
 
   console.log(JSON.stringify({ suite: "till", status: "passed" }));
 } finally {

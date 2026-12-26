@@ -19,6 +19,7 @@ export type StorePermissionCode =
   | "catalog.trash.restore"
   | "catalog.audit.view"
   | "pos.sell"
+  | "pos.return"
   | "messages.reply"
   | "team.manage"
   | "settings.manage";

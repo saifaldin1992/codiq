@@ -24,7 +24,7 @@ const GROUPS = [
   {
     key: "orders",
     label: "team.group.orders",
-    codes: ["orders.view", "orders.update", "pos.sell"],
+    codes: ["orders.view", "orders.update", "pos.sell", "pos.return"],
   },
   {
     key: "customers",

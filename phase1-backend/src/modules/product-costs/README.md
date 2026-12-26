@@ -12,9 +12,9 @@
 - `PUT /merchant/stores/:storeSlug/catalog/products/:productId/costs`
 - `GET /merchant/stores/:storeSlug/marketing/analytics/profit`
 
-## الجداول (4)
+## الجداول (5)
 
-`order_items`، `product_variants`، `store_orders`، `variant_costs`
+`order_items`، `pos_return_lines`، `product_variants`، `store_orders`، `variant_costs`
 
 ## الاختبارات
 

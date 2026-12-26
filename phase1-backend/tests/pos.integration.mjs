@@ -612,7 +612,7 @@ try {
   // The owner asked for this in as many words: a monthly cashier statistic
   // and the plan quota, «كل واحدة معزولة عن الثانية». Three isolations:
   //   revenue (ledger)  — untouched by POS: the platform carried none of it;
-  //   pos.takingsIqd    — from ORDERS, minus returned sales (drawer refunds);
+  //   pos.takingsIqd    — from ORDERS that stand, without the returned ones;
   //   plan quota        — counts platform-carried orders only.
   const { analyticsSummary } = await import("../src/services/analytics.service.ts");
   const stats = await analyticsSummary(storeA.id, {});
@@ -632,8 +632,8 @@ try {
   assert.equal(stats.pos.returnedSales, 1, "…and the returned one is counted as returned");
   assert.equal(
     stats.pos.takingsIqd,
-    200000 + 32000 - 29000,
-    "takings = live POS sales − drawer refunds, from orders alone"
+    200000 + 32000,
+    "takings = the sales that stand; the returned one left once, not twice"
   );
   assert.equal(
     stats.pos.countsTowardPlanQuota,
@@ -790,8 +790,8 @@ try {
   );
   assert.equal(
     yesterdayStats.pos.takingsIqd,
-    10000 - 5000,
-    "yesterday's net takings = its sale − its drawer refund"
+    10000,
+    "yesterday's net takings = the sale that stands, without the one returned"
   );
 
   const todayAfter = await analyticsSummary(storeA.id, todayRange);

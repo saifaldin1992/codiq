@@ -97,7 +97,9 @@ function useTillParts(slug: string) {
   const sale = useTillSale({ ...paid, ticketRef, focusScan });
   useKeptCart({ slug, queue, basket, ticketRef, paying: sale.payment !== null });
   const { cart } = basket;
-  const panels = useTillPanels({ slug, isEmployee: devices.isEmployee, cart, focusScan });
+  const { isEmployee } = devices;
+  const offline = queueState.offline || catalog.catalogFromSnapshot || !navigator.onLine;
+  const panels = useTillPanels({ slug, isEmployee, offline, cart, focusScan });
   const queued = { queue, queueState, queueOpen, setQueueOpen };
   return {
     slug,

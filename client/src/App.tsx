@@ -38,6 +38,7 @@ const OwnerDashboard = lazyPage(() => import("./pages/OwnerDashboard"));
 const StaffDashboard = lazyPage(() => import("./pages/StaffDashboard"));
 const PlatformStaffDashboard = lazyPage(() => import("./pages/PlatformStaffDashboard"));
 const TillPage = lazyPage(() => import("./pages/TillPage"));
+const TillDeskPage = lazyPage(() => import("./pages/till-desk/page"));
 const DashboardLogin = lazyPage(() => import("./pages/DashboardLogin"));
 const DemoEntryPage = lazyPage(() => import("./pages/DemoEntryPage"));
 const UnsubscribePage = lazyPage(() => import("./pages/UnsubscribePage"));
@@ -186,6 +187,7 @@ function Router() {
           {/* ق-132: the till is a FULL-SCREEN counter surface, deliberately outside
           the dashboard shell — a cashier with a queue does not navigate. */}
           <Route path={"/merchant/stores/:storeSlug/till"} component={TillPage} />
+          <Route path={"/merchant/stores/:storeSlug/till/return"} component={TillDeskPage} />
           <Route
             path={"/staff/stores/:storeSlug/dashboard/:section/:subsection"}
             component={StaffDashboard}

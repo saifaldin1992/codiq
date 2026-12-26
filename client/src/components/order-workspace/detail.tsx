@@ -16,6 +16,7 @@ import { BackToOrders, OrderHead } from "./order-head";
 import { PrescriptionCard } from "./prescription-card";
 import { RecipientCard } from "./recipient-card";
 import { StatusHistory } from "./status-history";
+import { TillReturnsCard } from "./till-returns";
 import { OrderWhatsappPanel } from "./whatsapp";
 import { api, ApiError, basePath, errorMessage, LoadingCard, Notice } from "./shared";
 import type { DetailMode, Order, Scope } from "./shared";
@@ -78,7 +79,6 @@ export function OrderDetail({ scope, mode, navigate }: Props) {
       </section>
     );
   const merchant = scope.kind === "merchant" ? scope : null;
-  const at = { orderId: order.id, orderStatus: order.status };
   return (
     <section className="space-y-5">
       <FailedWithRetry words={failure} label={t("orderPage.refresh")} onRetry={() => void load()} />
@@ -95,28 +95,39 @@ export function OrderDetail({ scope, mode, navigate }: Props) {
         <ItemsCard order={order} storeSlug={merchant?.storeSlug} />
         <RecipientCard order={order} />
       </div>
-      {merchant ? (
-        <>
-          <OrderDigitalPanel scope={merchant} {...at} />
-          {may("messages.reply") ? (
-            <MessageCard order={order} storeSlug={merchant.storeSlug} />
-          ) : null}
-          <OrderMarketPanel
-            scope={merchant}
-            {...at}
-            viaMarket={order.viaMarket}
-            fulfilment={order.fulfilment}
-            onChanged={() => void load()}
-          />
-          {/* WA-1 (ق-131/ق-139), MD-1: the store's own; the platform's mirror never sees them. */}
-          <OrderWhatsappPanel scope={merchant} {...at} courierName={order.courierName ?? null} />
-          <OrderInternalPanel scope={merchant} orderId={order.id} />
-        </>
-      ) : null}
+      {merchant ? <StorePanels order={order} scope={merchant} load={load} /> : null}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
         <StatusHistory events={order.statusEvents ?? []} marks={order.contact?.marks} />
         <AboutCard order={order} scope={scope} />
       </div>
     </section>
+  );
+}
+
+type StoreScope = Extract<Scope, { kind: "merchant" }>;
+type PanelProps = { order: Order; scope: StoreScope; load: () => Promise<void> };
+
+/** What the store alone sees and does on its order. */
+function StorePanels({ order, scope, load }: PanelProps) {
+  const may = useMay();
+  const at = { orderId: order.id, orderStatus: order.status };
+  return (
+    <>
+      {order.source === "pos" ? (
+        <TillReturnsCard storeSlug={scope.storeSlug} orderId={at.orderId} status={at.orderStatus} />
+      ) : null}
+      <OrderDigitalPanel scope={scope} {...at} />
+      {may("messages.reply") ? <MessageCard order={order} storeSlug={scope.storeSlug} /> : null}
+      <OrderMarketPanel
+        scope={scope}
+        {...at}
+        viaMarket={order.viaMarket}
+        fulfilment={order.fulfilment}
+        onChanged={() => void load()}
+      />
+      {/* WA-1 (ق-131/ق-139), MD-1: the store's own; the platform's mirror never sees them. */}
+      <OrderWhatsappPanel scope={scope} {...at} courierName={order.courierName ?? null} />
+      <OrderInternalPanel scope={scope} orderId={order.id} />
+    </>
   );
 }

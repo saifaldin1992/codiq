@@ -13,7 +13,7 @@ import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore } from "../../db/tenant-router.js";
 import { LIVE } from "../../services/soft-delete/constants.js";
-import { GOODS_SUMS, goodsProfit, type GoodsSums } from "../product-costs/service.js";
+import { BROUGHT_BACK, GOODS_SUMS, goodsProfit, type GoodsSums } from "../product-costs/service.js";
 
 const RECENT_ORDERS = 10;
 
@@ -43,9 +43,10 @@ export async function productInsights(storeId: string, productId: string) {
   const [sold, rating, recent] = await Promise.all([
     db.$queryRaw<VariantRow[]>(Prisma.sql`
       SELECT oi.variant_id::text AS variant_id,
-             COALESCE(SUM(oi.quantity), 0)::bigint AS units, ${GOODS_SUMS}
+             COALESCE(SUM(oi.quantity - back.pieces), 0)::bigint AS units, ${GOODS_SUMS}
       FROM order_items oi
       JOIN store_orders o ON o.id = oi.order_id
+      ${BROUGHT_BACK}
       WHERE o.store_id = ${storeId}::uuid
         AND o.status = 'completed'
         AND oi.product_id = ${productId}::uuid

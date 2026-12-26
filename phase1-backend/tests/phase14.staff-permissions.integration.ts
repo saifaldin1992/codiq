@@ -470,6 +470,9 @@ try {
     // ق-262: the store's inbox with its customers.
     "messages.reply": (token) =>
       request("/merchant/stores/phase14-a-one/messages", { headers: bearer(token) }),
+    // ق-522: giving money back at the till.
+    "pos.return": (token) =>
+      request("/merchant/stores/phase14-a-one/pos/returns/recent", { headers: bearer(token) }),
   };
   const successStatus: Record<Exclude<PermissionCode, "settings.manage">, number> = {
     "catalog.products.view": 200,
@@ -489,6 +492,7 @@ try {
     "catalog.audit.view": 200,
     "pos.sell": 200,
     "messages.reply": 200,
+    "pos.return": 200,
   };
   const endpointCodes = Object.keys(apiActions) as (keyof typeof apiActions)[];
 

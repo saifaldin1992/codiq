@@ -16,7 +16,7 @@ export type Slip = {
 };
 
 /** Who and when, on every paper of the till. */
-function SlipHead({ at, cashier, device }: Pick<Slip, "at" | "cashier" | "device">) {
+export function SlipHead({ at, cashier, device }: Pick<Slip, "at" | "cashier" | "device">) {
   const who = [cashier, device].filter(Boolean).join(t("paper.and"));
   return (
     <>
@@ -27,7 +27,7 @@ function SlipHead({ at, cashier, device }: Pick<Slip, "at" | "cashier" | "device
   );
 }
 
-function SlipLines({ lines }: { lines: SlipLine[] }) {
+export function SlipLines({ lines }: { lines: SlipLine[] }) {
   return lines.map((line, index) => (
     <div key={index} className="mb-1">
       <p>{line.name}</p>

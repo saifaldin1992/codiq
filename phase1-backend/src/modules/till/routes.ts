@@ -9,6 +9,8 @@ import { productsOfCode } from "./code.js";
 import { saveReceiptSettings, tillSetup } from "./receipt.js";
 import { receiptSettingsSchema, tillCodeQuerySchema } from "./schema.js";
 
+const SETUP_READERS = ["pos.sell", "settings.manage"] as const;
+
 export function registerTillRoutes(app: Express) {
   app.get(
     "/merchant/stores/:storeSlug/pos/scan",
@@ -23,10 +25,11 @@ export function registerTillRoutes(app: Express) {
   app.get(
     "/merchant/stores/:storeSlug/pos/setup",
     asyncRoute(async (request, response) => {
-      const { store, actor } = await requireStoreActorAny(request, ["pos.sell", "settings.manage"]);
+      const { store, actor, permissions } = await requireStoreActorAny(request, SETUP_READERS);
       await assertCapabilityAvailable("pos.sell", store);
+      const mayReturn = permissions.has("pos.return");
       const setup = await tillSetup(store.id, await actorName(actor));
-      response.status(200).json({ storeSlug: store.slug, ...setup });
+      response.status(200).json({ storeSlug: store.slug, mayReturn, ...setup });
     })
   );
   app.put(

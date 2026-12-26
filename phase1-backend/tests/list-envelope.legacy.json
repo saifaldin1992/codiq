@@ -217,6 +217,22 @@
       }
     ]
   },
+  "modules/till/routes/returns.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/pos/returns/recent",
+        "reason": "BOUNDED — the last ten sales, for a customer who lost the receipt he was just given."
+      },
+      {
+        "route": "GET /merchant/stores/:storeSlug/pos/returns/sale",
+        "reason": "BOUNDED — the receipts of one number, five at the most; a number names one receipt."
+      },
+      {
+        "route": "GET /merchant/stores/:storeSlug/orders/:orderId/till-returns",
+        "reason": "BOUNDED — the returns of one receipt, no more than its pieces."
+      }
+    ]
+  },
   "modules/till/routes.ts": {
     "unpaginated": [
       {

@@ -19,6 +19,7 @@ export const PERMISSION_LABELS: Record<StorePermissionCode, string> = {
   "catalog.trash.restore": "استعادة من سلة المحذوفات",
   "catalog.audit.view": "عرض سجل النشاط",
   "pos.sell": "البيع على الكاشير",
+  "pos.return": "الإرجاع من الكاشير",
   "messages.reply": "الرد على رسائل الزبائن",
   "team.manage": "إدارة الفريق",
   "settings.manage": "إدارة الإعدادات",

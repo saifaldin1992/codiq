@@ -568,7 +568,7 @@ export async function transitionOrderStatus(
       });
     } else if (toStatus === "returned") {
       // A counter sale comes back to the counter: its units return to the shelf now.
-      if (current.source === "pos") await restockPosReturn(tx, storeId, orderId);
+      if (current.source === "pos") await restockPosReturn(tx, storeId, orderId, actor, reasonCode);
       await recordOrderReturn(tx, { storeId, orderId });
       // CD-5: both sides. Without the clawback, buy → return prints points;
       // without the refund, points spent on a returned order are simply kept.

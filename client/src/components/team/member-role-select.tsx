@@ -8,7 +8,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { useDelegation } from "@/lib/may";
 import { assignRole, type StoreRole } from "@/lib/store-roles";
 import { SelectField } from "@/components/ui/field";
-import { PERMISSION_LABELS } from "@/config/store-permission-labels";
+import { PERMISSION_LABELS } from "@/i18n/ar-store-permissions";
 
 type Member = {
   id: string;

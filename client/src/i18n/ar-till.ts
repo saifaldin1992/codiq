@@ -8,6 +8,11 @@ export const arTill = {
   "till.keptHere": "{sales} لم تُسجَّل بعد — تفاصيلها محفوظة في سجل المزامنة على هذا الجهاز.",
   "till.print": "اطبع الوصل",
   "till.printAgain": "اطبع نسخة ثانية",
+  "till.return": "إرجاع",
+  "till.returnOffline":
+    "الإرجاع يحتاج نت، حتى لا يُرجَع الوصل نفسه مرتين من جهازين. البيع مستمر بلا نت: احتفظ بالوصل، وأكمل الإرجاع حين يعود الاتصال.",
+  "till.tryNow": "حاول الآن",
+  "till.back": "رجوع إلى البيع",
   "till.notDone": "تعذر إتمام العملية.",
   "till.codeMissing": "الرمز {code} غير موجود",
   "till.codeNotHeld":

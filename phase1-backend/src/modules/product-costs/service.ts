@@ -79,12 +79,19 @@ export async function setVariantCosts(
   return variantCosts(storeId, productId);
 }
 
-/** The three goods sums over `order_items oi`, shared with one product's page (K-7). */
+/** ق-522: the pieces of `order_items oi` brought back to the till; they earned nothing. */
+export const BROUGHT_BACK = Prisma.sql`
+  LEFT JOIN LATERAL (
+    SELECT COALESCE(SUM(quantity), 0)::bigint AS pieces
+    FROM pos_return_lines WHERE order_item_id = oi.id
+  ) back ON true`;
+
+/** The three goods sums over `order_items oi` and its `back`, shared with one product (K-7). */
 export const GOODS_SUMS = Prisma.sql`
-  COALESCE(SUM(oi.line_total_iqd), 0)::bigint AS goods_iqd,
-  COALESCE(SUM(oi.line_total_iqd) FILTER (WHERE oi.unit_cost_iqd IS NOT NULL), 0)::bigint
-    AS costed_goods_iqd,
-  COALESCE(SUM(oi.quantity::bigint * oi.unit_cost_iqd), 0)::bigint AS cost_iqd`;
+  COALESCE(SUM(oi.line_total_iqd - back.pieces * oi.unit_price_iqd), 0)::bigint AS goods_iqd,
+  COALESCE(SUM(oi.line_total_iqd - back.pieces * oi.unit_price_iqd)
+    FILTER (WHERE oi.unit_cost_iqd IS NOT NULL), 0)::bigint AS costed_goods_iqd,
+  COALESCE(SUM((oi.quantity - back.pieces) * oi.unit_cost_iqd), 0)::bigint AS cost_iqd`;
 export type GoodsSums = { goods_iqd: bigint; costed_goods_iqd: bigint; cost_iqd: bigint };
 
 /** The sums as figures: the uncosted revenue apart, the profit on the costed part only. */
@@ -113,6 +120,7 @@ export async function profitReport(storeId: string, query: Record<string, unknow
     SELECT CASE WHEN o.source = 'pos' THEN 'pos' ELSE 'online' END AS channel, ${GOODS_SUMS}
     FROM order_items oi
     JOIN store_orders o ON o.id = oi.order_id
+    ${BROUGHT_BACK}
     WHERE o.store_id = ${storeId}::uuid
       AND o.status = 'completed'
       AND ((o.source <> 'pos' AND o.created_at BETWEEN ${from} AND ${to})

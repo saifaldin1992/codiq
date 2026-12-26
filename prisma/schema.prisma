@@ -459,6 +459,8 @@ model Store {
   checkoutRequests          CheckoutRequest[]
   posDevices                PosDevice[]
   posTickets                PosTicket[]
+  posReturns                PosReturn[]
+  posReturnLines            PosReturnLine[]
   posTicketShortfalls       PosTicketShortfall[]
   posPriceDeviations        PosPriceDeviation[]
   inventoryReservations     InventoryReservation[]
@@ -1173,6 +1175,7 @@ model StoreOrder {
   convertedCart          ShoppingCart?          @relation("ConvertedOrderCart")
   checkoutRequests       CheckoutRequest[]
   posTickets             PosTicket[]
+  posReturns             PosReturn[]
   inventoryReservations  InventoryReservation[]
   notificationOutbox     NotificationOutbox[]
   ledgerEntries          LedgerEntry[]
@@ -1271,6 +1274,7 @@ model OrderItem {
   variant      ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict, map: "order_items_variant_fk")
 
   digitalDeliveries DigitalDelivery[]
+  posReturnLines    PosReturnLine[]
 
   @@index([orderId])
   @@index([productId])
@@ -2397,6 +2401,7 @@ model PosDevice {
   updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
   store       Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
   tickets     PosTicket[]
+  returns     PosReturn[]
 
   @@unique([id, storeId])
   @@unique([storeId, deviceShort])
@@ -2455,6 +2460,46 @@ model PosTicketShortfall {
   variant      ProductVariant @relation(fields: [variantId, storeId], references: [id, storeId], onDelete: Restrict)
 
   @@map("pos_ticket_shortfalls")
+}
+
+/// ق-522: one time a customer brought pieces of a counter sale back. No device: the orders page.
+model PosReturn {
+  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String          @map("store_id") @db.Uuid
+  returnId  String          @map("return_id") @db.Uuid
+  orderId   String          @map("order_id") @db.Uuid
+  deviceId  String?         @map("device_id") @db.Uuid
+  reason    String          @db.Text
+  refundIqd Int             @map("refund_iqd")
+  actorKind String          @map("actor_kind") @db.Text
+  actorId   String?         @map("actor_id") @db.Uuid
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  store     Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order     StoreOrder      @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade)
+  device    PosDevice?      @relation(fields: [deviceId, storeId], references: [id, storeId], onDelete: Restrict)
+  lines     PosReturnLine[]
+
+  @@unique([storeId, returnId])
+  @@unique([id, storeId])
+  @@index([orderId, createdAt(sort: Desc)], map: "pos_returns_order_idx")
+  @@index([storeId, deviceId, createdAt(sort: Desc)], map: "pos_returns_device_idx")
+  @@map("pos_returns")
+}
+
+model PosReturnLine {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String    @map("store_id") @db.Uuid
+  posReturnId String    @map("pos_return_id") @db.Uuid
+  orderItemId String    @map("order_item_id") @db.Uuid
+  quantity    Int
+  damaged     Boolean   @default(false)
+  store       Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  posReturn   PosReturn @relation(fields: [posReturnId, storeId], references: [id, storeId], onDelete: Cascade)
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@index([posReturnId], map: "pos_return_lines_return_idx")
+  @@index([orderItemId], map: "pos_return_lines_item_idx")
+  @@map("pos_return_lines")
 }
 
 /// A till price that differed from the catalog at sync time, or a ticket-level
@@ -4570,27 +4615,27 @@ model CustomerReliabilityLookup {
 /// ق-516 — one line for all that adds to a merchant's message credit or takes from it. Written
 /// once. Partial indexes on the extra credit and on the top-ups live in the migration.
 model MessageCreditEntry {
-  id              String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  merchantId      String               @map("merchant_id") @db.Uuid
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId      String              @map("merchant_id") @db.Uuid
   /// Whose message it was. No foreign key: the account outlives a store.
-  storeId         String?              @map("store_id") @db.Uuid
+  storeId         String?             @map("store_id") @db.Uuid
   /// order_code | topup | returned
-  kind            String               @db.Text
+  kind            String              @db.Text
   /// whatsapp | sms
-  channel         String?              @db.Text
+  channel         String?             @db.Text
   /// From the month's codes, and from the extra that does not end with it.
-  monthlyDelta    Int                  @default(0) @map("monthly_delta")
-  extraDelta      Int                  @default(0) @map("extra_delta")
-  codeId          String?              @map("code_id") @db.Uuid
+  monthlyDelta    Int                 @default(0) @map("monthly_delta")
+  extraDelta      Int                 @default(0) @map("extra_delta")
+  codeId          String?             @map("code_id") @db.Uuid
   /// A message that was not handed over: the line it gives back.
-  reversesId      String?              @unique(map: "message_credit_entries_reversed_once") @map("reverses_id") @db.Uuid
-  amountIqd       Int?                 @map("amount_iqd")
-  recordedByLabel String?              @map("recorded_by_label") @db.Text
-  requestId       String?              @map("request_id") @db.Uuid
-  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
-  merchant        Merchant             @relation(fields: [merchantId], references: [id], onDelete: Restrict)
-  reverses        MessageCreditEntry?  @relation("returned", fields: [reversesId], references: [id], onDelete: Restrict)
-  returned        MessageCreditEntry?  @relation("returned")
+  reversesId      String?             @unique(map: "message_credit_entries_reversed_once") @map("reverses_id") @db.Uuid
+  amountIqd       Int?                @map("amount_iqd")
+  recordedByLabel String?             @map("recorded_by_label") @db.Text
+  requestId       String?             @map("request_id") @db.Uuid
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  merchant        Merchant            @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  reverses        MessageCreditEntry? @relation("returned", fields: [reversesId], references: [id], onDelete: Restrict)
+  returned        MessageCreditEntry? @relation("returned")
 
   @@unique([merchantId, requestId], map: "message_credit_entries_request_once")
   @@index([merchantId, createdAt(sort: Desc), id(sort: Desc)], map: "message_credit_entries_merchant_idx")

@@ -1691,6 +1691,9 @@ jobs:
       - name: "Browser — وصل الكاشير بلا إنترنت أيضاً (ق-521)"
         run: pnpm till-receipt:browser
 
+      - name: "Browser — الإرجاع من الكاشير (ق-522)"
+        run: pnpm till-return:browser
+
       - name: "Browser — 19-ب طاقم المنصة lifecycle (ق-143)"
         run: pnpm ps1:browser
 

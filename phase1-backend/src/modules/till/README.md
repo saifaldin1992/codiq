@@ -6,15 +6,19 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (3)
+## المسارات (7)
 
+- `GET /merchant/stores/:storeSlug/orders/:orderId/till-returns`
 - `PUT /merchant/stores/:storeSlug/pos/receipt`
+- `POST /merchant/stores/:storeSlug/pos/returns`
+- `GET /merchant/stores/:storeSlug/pos/returns/recent`
+- `GET /merchant/stores/:storeSlug/pos/returns/sale`
 - `GET /merchant/stores/:storeSlug/pos/scan`
 - `GET /merchant/stores/:storeSlug/pos/setup`
 
-## الجداول (6)
+## الجداول (8)
 
-`merchants`، `pos_tickets`، `product_variants`، `products`، `staff`، `stores`
+`merchants`، `pos_devices`، `pos_returns`، `pos_tickets`، `product_variants`، `products`، `staff`، `stores`
 
 ## الاختبارات
 

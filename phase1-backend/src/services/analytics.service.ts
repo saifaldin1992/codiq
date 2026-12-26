@@ -65,7 +65,7 @@ function parseInterval(value: unknown): SeriesInterval {
 export async function analyticsSummary(storeId: string, query: Record<string, unknown>) {
   const { from, to } = parseRange(query);
   const range = { gte: from, lte: to };
-  const [groups, ordersCount, newCustomers, posLive, posReturned] = await Promise.all([
+  const [groups, ordersCount, newCustomers, posLive, posReturned, posPieces] = await Promise.all([
     prisma.ledgerEntry.groupBy({
       by: ["entryType"],
       where: { storeId, createdAt: range },
@@ -84,8 +84,8 @@ export async function analyticsSummary(storeId: string, query: Record<string, un
     prisma.customer.count({ where: { storeId, createdAt: range } }),
     // ق-135: the till's takings come from ORDERS, never the ledger — the
     // platform never held this cash, so the ledger (rightly) knows nothing of
-    // it. Two aggregates, because a returned counter sale must LEAVE the
-    // takings: the drawer gave the money back.
+    // it. A returned counter sale is in no sum: the drawer gave its money
+    // back. It is only counted, beside the sales that stand.
     //
     // POS offline v1: BOTH aggregates key on soldAt — the clamped sale time —
     // not createdAt (sync time), or a Monday outage flushed Tuesday inflates
@@ -101,7 +101,11 @@ export async function analyticsSummary(storeId: string, query: Record<string, un
     prisma.storeOrder.aggregate({
       where: { storeId, soldAt: range, source: "pos", status: "returned" },
       _count: { _all: true },
-      _sum: { totalIqd: true },
+    }),
+    // ق-522: and the pieces that came back of a sale that stands, on that sale's own clock.
+    prisma.posReturn.aggregate({
+      where: { storeId, order: { soldAt: range, status: "completed" } },
+      _sum: { refundIqd: true },
     }),
   ]);
   // The totalsFromGroups signed pattern (finance.service.ts): completed adds, everything else
@@ -152,7 +156,7 @@ export async function analyticsSummary(storeId: string, query: Record<string, un
     pos: {
       completedSales: posLive._count._all,
       returnedSales: posReturned._count._all,
-      takingsIqd: (posLive._sum.totalIqd ?? 0) - (posReturned._sum.totalIqd ?? 0),
+      takingsIqd: (posLive._sum.totalIqd ?? 0) - (posPieces._sum.refundIqd ?? 0),
       countsTowardPlanQuota: false,
     },
   };

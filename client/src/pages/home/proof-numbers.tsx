@@ -5,7 +5,7 @@
  * with today's lengths by hand: 19 and 16 take مفرد منصوب («محافظةً»، «صلاحيةً») and 8 takes جمع
  * قلة («حالات»).
  */
-import { PERMISSION_LABELS } from "@/config/store-permission-labels";
+import { PERMISSION_LABELS } from "@/i18n/ar-store-permissions";
 import { arHomeNumbers as words } from "@/i18n/ar-home-numbers";
 import { GOVERNORATE_KEYS } from "@shared/geo/governorates";
 import { ORDER_STATUSES } from "@shared/orders/transitions";
