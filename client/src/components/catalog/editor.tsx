@@ -12,6 +12,7 @@ import {
   cleanAttributes,
 } from "@/components/AttributesEditor";
 import { Button } from "@/components/ui/button";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { t } from "@/i18n";
 import { type Product, type Category, Input } from "./shared";
 import { SelectField } from "@/components/ui/field";
@@ -59,10 +60,12 @@ export function ProductEditor({
   /** A number box left empty is refused by its name: it was never a zero. */
   async function save() {
     try {
+      const price = requireWhole(priceIqd, t("productForm.editPrice"));
+      if (price === 0 && product.priceIqd !== 0 && !(await askFirst("zeroPrice", name))) return;
       const refused = await onSave({
         name,
         description,
-        priceIqd: requireWhole(priceIqd, t("productForm.editPrice")),
+        priceIqd: price,
         stockQuantity: requireWhole(quantity, t("productForm.editStock")),
         lowStockThreshold: requireWhole(threshold, t("productForm.editThreshold")),
         categoryId: categoryId || null,

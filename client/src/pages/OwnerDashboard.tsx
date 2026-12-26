@@ -66,12 +66,6 @@ const BAR = [
   },
 ] as const;
 
-/** Opened for the merchants' money: their head is small on a phone. */
-const MONEY_PAGES = new Set([
-  "/platform/dashboard/commissions",
-  "/platform/dashboard/settlements",
-  "/platform/dashboard/subscriptions",
-]);
 const HEAD_LIGHT = {
   backgroundImage: "linear-gradient(110deg, var(--codiq-surface) 40%, var(--codiq-accent-soft))",
 };
@@ -193,7 +187,7 @@ export default function OwnerDashboard() {
         detail={detailOf(page, location)}
         icon={iconOf(page.id)}
         background={HEAD_LIGHT}
-        small={MONEY_PAGES.has(location)}
+        whole={page.missing || location === ownerRoadmap}
       />
 
       <PageBoundary className="mx-5 py-7 sm:mx-8 lg:mx-10 lg:py-8">

@@ -13,6 +13,7 @@ const notHis = (error: unknown) => error instanceof DashboardApiError && error.s
 export function usePanelRead<View>(url: string, key?: string) {
   const [view, setView] = useState<View | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [code, setCode] = useState<string | null>(null);
   const shown = useRef<string | null>(null);
   const begin = useLatestRequest();
   const reload = useCallback(async () => {
@@ -29,10 +30,11 @@ export function usePanelRead<View>(url: string, key?: string) {
       // Read again after an act, what is on the screen stays; of another address, it goes.
       if (shown.current !== url) setView(null);
       setFailure(notHis(error) ? null : failureText(error));
+      setCode(error instanceof DashboardApiError ? error.code : null);
     }
   }, [url, key, begin]);
   useEffect(() => {
     void reload();
   }, [reload]);
-  return { view, setView, reload, unread: view ? null : failure };
+  return { view, setView, reload, unread: view ? null : failure, code };
 }

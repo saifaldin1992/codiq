@@ -17,7 +17,7 @@ import { dbForMarket } from "../../../db/tenant-router.js";
 import { logger } from "../../../logging/logger.js";
 import { priorSucceededCheckout } from "../../../services/storefront.service.js";
 import { finishPlacing, placeMarketOrder } from "../../market-cart/checkout.service.js";
-import { cancelUnpaidOrder } from "../../market-payments/payments.service.js";
+import { cancelUnpaidOrder, partnerRefunded } from "../../market-payments/payments.service.js";
 import { phoneOf } from "../../market-account/shopper-auth.js";
 import { hashToken, requirePartner, signatureOk } from "./config.js";
 import { cartFingerprint } from "./links.js";
@@ -46,27 +46,41 @@ const inProgress = () => ({
   reason: "LINK_IN_PROGRESS",
 });
 
-function readReport(secret: string, rawBody: Buffer, signature: string | undefined): Report {
+/** What the partner sent, once its signature is found right. */
+function readSigned(secret: string, rawBody: Buffer, signature: string | undefined) {
   if (!signatureOk(secret, rawBody, signature)) {
     logger.warn("security.refused", { reason: "partner_payment_signature" });
     throw new HttpError(401, "PARTNER_SIGNATURE_INVALID", "توقيع الطلب غير صحيح.");
   }
-  let body: Partial<Record<keyof Report, unknown>>;
   try {
-    body = JSON.parse(rawBody.toString("utf8"));
+    return JSON.parse(rawBody.toString("utf8")) as Partial<Record<keyof Report, unknown>> | null;
   } catch {
     throw new HttpError(400, "PARTNER_BODY_INVALID", "جسم الطلب غير صالح.");
   }
+}
+
+const isRef = (ref: unknown): ref is string =>
+  typeof ref === "string" && ref.length > 0 && ref.length <= 120;
+const incomplete = () => new HttpError(422, "PARTNER_BODY_INVALID", "جسم الطلب ناقص.");
+
+function readReport(secret: string, rawBody: Buffer, signature: string | undefined): Report {
+  const body = readSigned(secret, rawBody, signature);
   if (
     typeof body?.token !== "string" ||
     typeof body.partnerAccountId !== "string" ||
     !Number.isInteger(body.amountIqd) ||
-    typeof body.paymentRef !== "string" ||
-    !body.paymentRef ||
-    body.paymentRef.length > 120
+    !isRef(body.paymentRef)
   )
-    throw new HttpError(422, "PARTNER_BODY_INVALID", "جسم الطلب ناقص.");
+    throw incomplete();
   return body as Report;
+}
+
+/** ق-514: the partner's signed word that the money of a payment went back to the shopper. */
+export async function completeRefund(rawBody: Buffer, signature: string | undefined) {
+  const config = requirePartner();
+  const body = readSigned(config.secret, rawBody, signature);
+  if (!isRef(body?.paymentRef) || !Number.isInteger(body.amountIqd)) throw incomplete();
+  return partnerRefunded(config.id, body.paymentRef, body.amountIqd as number);
 }
 
 /** What a payment already recorded under this reference means for the report, if there is one. */

@@ -1,7 +1,5 @@
-import { Pause, Play } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { t } from "@/i18n";
+import { MotionButton } from "./motion-button";
 
 /**
  * ق-199: the merchant's one sentence, above everything, moving — with a pause (WCAG 2.2.2), and
@@ -36,16 +34,11 @@ export function AnnouncementStrip({ text }: { text: string }) {
             ))}
           </div>
         </div>
-        <Button
+        <MotionButton
           variant="ghost"
-          size="icon-xs"
-          type="button"
-          aria-pressed={!playing}
-          aria-label={t(playing ? "storefront.motion.pause" : "storefront.motion.play")}
-          onClick={() => setPlaying((current) => !current)}
-        >
-          {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-        </Button>
+          playing={playing}
+          onPress={() => setPlaying((current) => !current)}
+        />
       </div>
     </div>
   );

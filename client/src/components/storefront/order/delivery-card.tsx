@@ -18,6 +18,7 @@ function linesOf(order: CustomerOrder): [string, string | null | undefined][] {
     [words.phone, order.recipientPhone],
     [words.address, pickup ? null : where.filter(Boolean).join(words.between)],
     [words.landmark, pickup ? null : order.shippingLandmark],
+    [words.payment, words.methods[order.paymentMethodCode ?? ""]],
     [words.note, order.customerNote],
   ];
 }

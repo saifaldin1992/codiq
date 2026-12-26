@@ -367,6 +367,20 @@ try {
   );
   assert.equal(merchantList.payload.products.length, 2);
   assert.ok(merchantList.payload.nextCursor, "the merchant's list pages");
+  // ق-514: one named is found wherever it stands in the list, by its name or its code.
+  const { name, sku } = await prisma.product.findUniqueOrThrow({ where: { id: iphone.id } });
+  for (const q of [name, sku]) {
+    const found = await api.request(
+      `/merchant/stores/${a.slug}/market-catalog/products?q=${encodeURIComponent(q)}`,
+      { token: a.token }
+    );
+    assert.ok(ids(found.payload).includes(iphone.id), q);
+  }
+  const unnamed = await api.request(
+    `/merchant/stores/${a.slug}/market-catalog/products?q=${encodeURIComponent("لا شيء اسمه هذا")}`,
+    { token: a.token }
+  );
+  assert.deepEqual(unnamed.payload.products, []);
   summary.merchantFields = true;
 
   // ── 3. the product list ─────────────────────────────────────────────────
@@ -606,7 +620,8 @@ try {
   // A search that finds nothing is never shown to everyone, however often it is
   // typed — otherwise one person could put any words in «عمليات بحث شائعة».
   const junk = `drop table stores ${testId}`;
-  for (let n = 1; n <= POPULAR_MIN_SEARCHES + 2; n += 1) await list(`q=${encodeURIComponent(junk)}`);
+  for (let n = 1; n <= POPULAR_MIN_SEARCHES + 2; n += 1)
+    await list(`q=${encodeURIComponent(junk)}`);
   const afterJunk = (await api.request("/market/search/popular")).payload.terms;
   assert.ok(
     !afterJunk.some((shown) => shown.includes("drop") && shown.includes(testId)),

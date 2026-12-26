@@ -6,7 +6,7 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (23)
+## المسارات (25)
 
 - `POST /market/banners/:bannerId/events`
 - `GET /market/banners/:bannerId/image`
@@ -18,9 +18,11 @@
 - `PUT /platform/market/banners/:bannerId`
 - `DELETE /platform/market/banners/:bannerId`
 - `POST /platform/market/banners/:bannerId/image`
+- `PUT /platform/market/banners/order`
 - `GET /platform/market/categories`
 - `POST /platform/market/categories`
 - `PUT /platform/market/categories/:categoryId`
+- `PUT /platform/market/categories/order`
 - `GET /platform/market/collections`
 - `POST /platform/market/collections`
 - `PUT /platform/market/collections/:collectionId`
@@ -45,5 +47,5 @@
 ## أين تُضاف ميزة
 
 - مسار جديد: `routes.ts` (الجلسة والصلاحيّة أوّلاً)، وجسمه مخطّط zod في `schema.ts`.
-- منطقه: ملفّ `*.service.ts` في أعلى الوحدة — `content.service.ts`، `home.service.ts`، `lists.service.ts`. وحدةٌ أخرى تصل إليه من هنا فقط (`pnpm deps:guard`).
+- منطقه: ملفّ `*.service.ts` في أعلى الوحدة — `arrange.service.ts`، `content.service.ts`، `home.service.ts`، `lists.service.ts`. وحدةٌ أخرى تصل إليه من هنا فقط (`pnpm deps:guard`).
 - اختبار يفشل قبل وينجح بعد، يُشغَّل في CI (`pnpm ci:wiring`).

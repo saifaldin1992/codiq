@@ -42,6 +42,7 @@ type StorefrontContextValue = {
    * The nested category tree, shared by the header drawer, the catalog filter and the breadcrumb.
    */
   categories: StorefrontCategory[];
+  categoriesUnread: boolean;
   refreshCart: () => Promise<Cart>;
   refreshAccount: () => Promise<Customer | null>;
   refreshAll: () => Promise<void>;

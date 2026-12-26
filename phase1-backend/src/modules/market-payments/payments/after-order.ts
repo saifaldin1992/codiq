@@ -8,6 +8,7 @@
  * and the other finds nothing to do.
  */
 import type { MarketPayment, StoreOrder } from "@prisma/client";
+import { HttpError } from "../../../auth/auth.errors.js";
 import { prisma } from "../../../db/prisma.js";
 import { dbForMarket } from "../../../db/tenant-router.js";
 import { logger } from "../../../logging/logger.js";
@@ -45,23 +46,47 @@ async function followOrder(payment: Payment, order: { orderId: string; to: strin
 }
 
 /**
- * M13b: the partner holds the money; it is told to give it back (its refund API lands with the
- * contract).
+ * M13b, ق-514: the partner holds the money and is asked to give it back. Nothing here says it is
+ * back until the partner's own signed word (`partnerRefunded`).
  */
-async function refundByPartner(payment: Payment, order: { orderId: string; to: string }) {
+async function refundByPartner(payment: Payment, order: { to: string }) {
   const claimed = await prisma.marketPayment.updateMany({
     where: { id: payment.id, status: "paid" },
-    data: { status: "refunded", refundedIqd: payment.amountIqd },
+    data: { status: "refunding" },
   });
   if (claimed.count !== 1) return;
   await event(payment.id, "refund_requested", {
     amountIqd: payment.amountIqd,
     detail: { reason: order.to },
   });
-  await prisma.storeOrder.update({
-    where: { id: order.orderId },
-    data: { paymentStatus: "refunded" },
+}
+
+/** The partner gave the money back: the payment and its order say so together. Said twice, once. */
+export async function partnerRefunded(provider: string, providerRef: string, amountIqd: number) {
+  const payment = await prisma.marketPayment.findUnique({
+    where: { provider_providerRef: { provider, providerRef } },
   });
+  if (!payment || payment.method !== "partner")
+    throw new HttpError(404, "PAYMENT_NOT_FOUND", "عملية الدفع غير موجودة.");
+  if (payment.status === "refunded") return { ok: true as const, duplicate: true };
+  if (payment.status !== "refunding")
+    throw new HttpError(409, "REFUND_NOT_ASKED", "لم يُطلب إرجاع هذا المبلغ.");
+  if (amountIqd !== payment.amountIqd)
+    throw new HttpError(422, "PAYMENT_AMOUNT_MISMATCH", "المبلغ في الإشعار لا يطابق الطلب.");
+  const written = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.marketPayment.updateMany({
+      where: { id: payment.id, status: "refunding" },
+      data: { status: "refunded", refundedIqd: payment.amountIqd },
+    });
+    if (count === 1 && payment.orderId)
+      await tx.storeOrder.update({
+        where: { id: payment.orderId },
+        data: { paymentStatus: "refunded" },
+      });
+    return count === 1;
+  });
+  if (written) await event(payment.id, "refunded", { amountIqd });
+  return { ok: true as const, duplicate: !written };
 }
 
 /** No checkout takes longer; the database's clock dates the order and ours the plan. */

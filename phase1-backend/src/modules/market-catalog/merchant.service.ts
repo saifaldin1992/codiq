@@ -5,6 +5,7 @@
  * Everything is scoped by storeId first — a product or category of another
  * store answers 404, the same as one that does not exist.
  */
+import { matchingProductIds } from "../../services/product-search.js";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { refusePreorderOfCodes } from "../../services/digital-codes.js";
@@ -106,15 +107,18 @@ const LIMIT_MAX = 100;
 export async function marketProductFieldsPage(
   storeId: string,
   rawCursor: unknown,
-  rawLimit: unknown
+  rawLimit: unknown,
+  q?: unknown
 ) {
   const limit = parseListLimit(rawLimit, LIMIT_MAX, 25);
   const cursor = decodeListCursor("merchant-market-products", rawCursor);
   const at = cursor ? cursorDate(cursor) : null;
+  const named = await matchingProductIds(storeId, q);
   const rows = await prisma.product.findMany({
     where: {
       storeId,
       deletedAt: null,
+      ...(named ? { id: { in: named } } : {}),
       ...(cursor && at
         ? { OR: [{ createdAt: { lt: at } }, { createdAt: at, id: { lt: cursor.id } }] }
         : {}),

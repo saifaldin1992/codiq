@@ -103,6 +103,8 @@ const EXEMPT = {
     "Resend calls it, signed with Svix headers over the raw body (ق-182); no screen could, and none should",
   "/api/payments/webhooks/card":
     "the card gateway calls it, HMAC-SHA256 over the raw body (marketplace M13a); no screen could, and none should",
+  "/api/partner/refunds/complete":
+    "ق-514: the partner app calls it, HMAC-SHA256 over the raw body; no screen could, and none should",
   "/api/partner/payment-links/complete":
     "the partner app calls it, HMAC-SHA256 over the raw body (marketplace M13b); no screen could, and none should",
   "/api/merchant/stores/*/catalog/export/products.csv":

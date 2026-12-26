@@ -227,6 +227,16 @@ try {
   await shot("order");
   for (const said of where) assert.ok(delivery.includes(said), `«${said}» in ${delivery}`);
   await page.getByText("50 مل").first().waitFor();
+  // ق-514: how it is paid; and an order that was cancelled does not carry the mark of a finished one.
+  assert.ok(delivery.includes("الدفع عند الاستلام"), delivery);
+  const stateMark = () => page.locator("main svg.lucide-circle-check").count();
+  assert.ok(await stateMark(), "a finished order has the tick");
+  await prisma.storeOrder.update({ where: { id: orders[1].id }, data: { status: "cancelled" } });
+  await go(`/account/orders/${orders[1].id}`);
+  await titled(`MINE-2 — ${store.name}`);
+  await page.waitForLoadState("networkidle");
+  await shot("cancelled");
+  assert.equal(await stateMark(), 0, "a cancelled order has the tick of a finished one");
 
   // ── his word on the store's offers ─────────────────────────────────────────
   await prisma.customer.update({ where: { id: me.id }, data: { email: `${runId}.s@codiq.test` } });
@@ -303,6 +313,51 @@ try {
   await missing.getByRole("button", { name: "أعد المحاولة" }).click();
   await missing.waitFor({ state: "detached" });
   await titled(`${sale.name} — ${store.name}`);
+  // ق-514: categories that did not arrive are not «the store has none».
+  await page.route("**/categories*", (route) =>
+    route.request().resourceType() === "document" ? route.continue() : route.abort()
+  );
+  await go("");
+  const unread = page.getByTestId("store-categories-notice");
+  await unread.waitFor();
+  await shot("categories");
+  await page.unroute("**/categories*");
+  await unread.getByRole("button", { name: "أعد المحاولة" }).click();
+  await unread.waitFor({ state: "detached" });
+  // ق-514: the slides stop at a press, and stay where he left them until the next one.
+  await prisma.storeBanner.create({
+    data: {
+      storeId: store.id,
+      objectKey: `${runId}/banner-2`,
+      contentType: "image/png",
+      byteSize: 100,
+      altText: "شريحة الشتاء",
+      sortOrder: 1,
+    },
+  });
+  await go("");
+  const slider = page.getByTestId("storefront-hero");
+  await slider.getByRole("button", { name: "إيقاف الحركة" }).click();
+  await slider.getByRole("button", { name: "تشغيل الحركة" }).waitFor();
+  await page.evaluate(() => document.activeElement.blur());
+  const placeOf = () => slider.getByAltText("شريحة العيد").first().boundingBox();
+  const place = await placeOf();
+  await page.waitForTimeout(7_000);
+  await shot("slider");
+  assert.deepEqual(await placeOf(), place, "a stopped slide moved");
+  await slider.getByRole("button", { name: "تشغيل الحركة" }).click();
+  await page.waitForTimeout(8_000);
+  assert.notDeepEqual((await placeOf()).x, place.x, "it moves again once asked");
+
+  // ق-514: no rating is chosen for him, and nothing is sent without one.
+  await go(`/products/${sale.id}`);
+  const stars = page.locator('input[name="rating"]');
+  await stars.first().waitFor({ state: "attached" });
+  assert.equal(await page.locator('input[name="rating"]:checked').count(), 0, "chosen for him");
+  const review = page.locator("form").filter({ has: stars });
+  assert.ok(await review.getByRole("button").isDisabled(), "it can be sent without a rating");
+  await review.locator("label").nth(3).click();
+  assert.ok(await review.getByRole("button").isEnabled());
   await go(`/products/${randomUUID()}`);
   await page.getByText("هذا المنتج غير متاح").waitFor();
   await page.getByRole("button", { name: "تصفّح منتجات المتجر" }).click();

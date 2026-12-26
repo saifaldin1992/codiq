@@ -5,10 +5,13 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, ImagePlus, ShieldAlert } from "lucide-react";
-import { dashboardCall as call } from "@/lib/dashboard-api";
+import { dashboardCall as call, failureText } from "@/lib/dashboard-api";
 import { Button } from "@/components/ui/button";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { t } from "@/i18n";
 import { TicketEarlierNote } from "./TicketEarlierNote";
+import { ticketPaths } from "./support-ticket-paths";
 import type { Card as TicketCard, View } from "./support-ticket-types";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
@@ -64,7 +67,7 @@ export function SupportTicketsWorkspace({
         setCursor(body.nextCursor);
         setFailure(null);
       } catch (error) {
-        setFailure((error as Error).message);
+        setFailure(failureText(error));
       }
     },
     [listUrl, filter, escalatedOnly]
@@ -109,9 +112,15 @@ export function SupportTicketsWorkspace({
           </label>
         ) : null}
       </div>
-      <Notice tone="danger">{failure}</Notice>
+      <Notice tone="danger">{tickets ? failure : null}</Notice>
       <Card as="section" className="space-y-3">
-        {!tickets ? <LoadingSkeleton /> : tickets.length === 0 ? (
+        {!tickets ? (
+          failure ? (
+            <PanelNotRead of={t("menu.tickets")} why={failure} onRetry={() => load()} />
+          ) : (
+            <LoadingSkeleton />
+          )
+        ) : tickets.length === 0 ? (
           <p className="text-sm text-codiq-text-muted">لا تذاكر هنا.</p>
         ) : (
           <ul className="divide-y divide-codiq-border">
@@ -157,30 +166,6 @@ export function SupportTicketsWorkspace({
   );
 }
 
-/** Every action's URL written out per side, so each route has a visible caller. */
-function ticketPaths(kind: "store" | "platform", storeSlug: string, id: string) {
-  const slug = encodeURIComponent(storeSlug);
-  return kind === "store"
-    ? {
-        detail: `/api/merchant/stores/${slug}/support-tickets/${id}`,
-        replies: `/api/merchant/stores/${slug}/support-tickets/${id}/replies`,
-        status: `/api/merchant/stores/${slug}/support-tickets/${id}/status`,
-        attach: `/api/merchant/stores/${slug}/support-tickets/${id}/attachments`,
-        image: (a: string) => `/api/merchant/stores/${slug}/support-tickets/${id}/attachments/${a}`,
-        escalate: null,
-        close: null,
-      }
-    : {
-        detail: `/api/platform/market/support-tickets/${id}`,
-        replies: `/api/platform/market/support-tickets/${id}/replies`,
-        status: null,
-        attach: null,
-        image: (a: string) => `/api/platform/market/support-tickets/${id}/attachments/${a}`,
-        escalate: `/api/platform/market/support-tickets/${id}/escalate`,
-        close: `/api/platform/market/support-tickets/${id}/close`,
-      };
-}
-
 function TicketDetail({
   kind,
   storeSlug,
@@ -201,8 +186,9 @@ function TicketDetail({
   const load = useCallback(async () => {
     try {
       setView(await call<View>(url));
+      setFailure(null);
     } catch (error) {
-      setFailure((error as Error).message);
+      setFailure(failureText(error));
     }
   }, [url]);
   useEffect(() => {
@@ -237,7 +223,11 @@ function TicketDetail({
     }
   }
   if (!view)
-    return failure ? <Notice tone="danger">{failure}</Notice> : <LoadingLine />;
+    return failure ? (
+      <PanelNotRead of={t("menu.tickets")} why={failure} onRetry={load} />
+    ) : (
+      <LoadingLine />
+    );
   const { ticket, order } = view;
   return (
     <div className="max-w-[860px] space-y-4" data-testid="support-ticket-detail">

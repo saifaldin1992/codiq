@@ -5,7 +5,7 @@
  * and his reputation exactly as shoppers see it.
  */
 import "@/i18n/for-market-profile";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import {
   BadgeCheck,
   CircleAlert,
@@ -22,7 +22,9 @@ import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
-import { type Draft, draftOf, profileBody } from "./market-profile-draft";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { type Draft, profileBody } from "./market-profile-draft";
+import { useMarketProfile } from "./use-market-profile";
 import type { Profile, Day } from "./market-profile-types";
 import { WEEKDAYS } from "@/market/market-types";
 import { SelectField, TextField } from "@/components/ui/field";
@@ -31,10 +33,6 @@ import { Card } from "@/components/ui/card";
 import { LookMoved } from "@/components/store-look/LookMoved";
 import { num } from "@/lib/locale";
 import { t } from "@/i18n";
-
-type Geography = {
-  governorates: { key: string; name: string; districts: { id: number; name: string }[] }[];
-};
 
 const STATUS: Record<Profile["listing"]["status"], { label: string; tone: string }> = {
   unlisted: {
@@ -63,27 +61,10 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
   const base = storeSlug
     ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/market-profile`
     : null;
-  const [data, setData] = useState<Profile | null>(null);
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const [geo, setGeo] = useState<Geography | null>(null);
+  const { data, setData, draft, setDraft, geo, accept, unread, open } = useMarketProfile(base);
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-
-  const accept = useCallback((next: Profile) => {
-    setData(next);
-    setDraft(draftOf(next.profile));
-  }, []);
-
-  useEffect(() => {
-    if (!base) return;
-    call<Profile>(base)
-      .then(accept)
-      .catch((error: Error) => setFailure(error.message));
-    call<Geography>("/api/market/geo")
-      .then(setGeo)
-      .catch((error: Error) => setFailure(error.message));
-  }, [base, accept]);
 
   const run = async (label: string, work: () => Promise<Profile>, done: string) => {
     setBusy(label);
@@ -106,8 +87,8 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
 
   if (!base) return <p className="text-sm text-codiq-text-muted">اختر متجراً أولاً.</p>;
   if (!data || !draft)
-    return failure ? (
-      <Notice tone="danger">{failure}</Notice>
+    return unread ? (
+      <PanelNotRead of={t("menu.marketProfile")} why={unread} onRetry={open} />
     ) : (
       <LoadingLine />
     );

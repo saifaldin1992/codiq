@@ -3,28 +3,29 @@
  * hold for him now, the same number «نقد التوصيل» opens with. Silent when the capability is off or
  * nothing is owed.
  */
-import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { HandCoins } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { dashboardApi } from "@/lib/dashboard-api";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { formatIqd } from "@/lib/price-label";
 import { t } from "@/i18n";
 
 export function CodOutstandingCard({ storeSlug, href }: { storeSlug?: string; href: string }) {
+  return storeSlug ? <HeldCash storeSlug={storeSlug} href={href} /> : null;
+}
+
+function HeldCash({ storeSlug, href }: { storeSlug: string; href: string }) {
   const [, navigate] = useLocation();
-  const [heldIqd, setHeldIqd] = useState(0);
-
-  useEffect(() => {
-    if (!storeSlug) return;
-    dashboardApi<{ heldNowIqd: number }>(
-      `/api/merchant/stores/${encodeURIComponent(storeSlug)}/orders/cod-reconciliation`
-    )
-      .then((report) => setHeldIqd(report.heldNowIqd))
-      .catch(() => setHeldIqd(0));
-  }, [storeSlug]);
-
+  const read = usePanelRead<number>(
+    `/api/merchant/stores/${encodeURIComponent(storeSlug)}/orders/cod-reconciliation`,
+    "heldNowIqd"
+  );
+  if (read.unread && read.code === "CAPABILITY_UNAVAILABLE") return null;
+  if (read.unread)
+    return <PanelNotRead of={t("codOutstanding.title")} why={read.unread} onRetry={read.reload} />;
+  const heldIqd = read.view ?? 0;
   if (heldIqd <= 0) return null;
   return (
     <Card as="section" data-testid="home-cod-outstanding">

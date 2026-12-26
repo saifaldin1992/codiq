@@ -30,6 +30,7 @@ import {
   marketHome,
   recordBannerEvent,
 } from "./home.service.js";
+import { orderBanners, orderCategories } from "./arrange.service.js";
 import {
   createBanner,
   createCategory,
@@ -54,8 +55,10 @@ import {
 } from "./lists.service.js";
 import {
   bannerEventSchema,
+  bannerOrderSchema,
   bannerSchema,
   categoryCreateSchema,
+  categoryOrderSchema,
   categoryUpdateSchema,
   collectionSchema,
   homeSectionsSchema,
@@ -149,6 +152,15 @@ export function registerMarketHomeRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       await owner(request);
       response.status(201).json(await createBanner(parseOrThrow(bannerSchema, request.body ?? {})));
+    })
+  );
+  app.put(
+    "/platform/market/banners/order",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      await owner(request);
+      const { ids } = parseOrThrow(bannerOrderSchema, request.body ?? {});
+      response.status(200).json(await orderBanners(ids));
     })
   );
   app.put(
@@ -294,6 +306,15 @@ export function registerMarketHomeRoutes(app: Express) {
       response
         .status(201)
         .json(await createCategory(parseOrThrow(categoryCreateSchema, request.body ?? {})));
+    })
+  );
+  app.put(
+    "/platform/market/categories/order",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      await owner(request);
+      const { ids } = parseOrThrow(categoryOrderSchema, request.body ?? {});
+      response.status(200).json(await orderCategories(ids));
     })
   );
   app.put(

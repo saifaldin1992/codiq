@@ -13,6 +13,7 @@
  *   7. When the home's numbers cannot be read it says so and asks again: it shows no zeros.
  *
  *   8. An incident that stops says what it stops, and names it before it does (ق-510).
+ *   9. An order reversed by hand: the question names the amount and the commission (ق-514).
  *
  * Run: pnpm owner-desk:browser
  */
@@ -233,6 +234,44 @@ try {
   assert.ok((await dialog.innerText()).includes(featureName), "the question names what stops");
   await turnBack();
   assert.deepEqual(writes, [], "nothing was sent");
+
+  // ---------- 9. an order reversed by hand ----------
+  const [store] = far.stores;
+  const late = await prisma.storeOrder.create({
+    data: {
+      storeId: store.id,
+      orderNumber: "77001",
+      status: "returned",
+      customerName: "زبون متأخر",
+      subtotalIqd: 46_000,
+      totalIqd: 46_000,
+    },
+  });
+  await prisma.ledgerEntry.create({
+    data: {
+      storeId: store.id,
+      orderId: late.id,
+      entryType: "order_completed",
+      subtotalIqd: 46_000,
+      deliveryFeeIqd: 0,
+      commissionIqd: 1_380,
+      commissionBps: 300,
+      planCode: "free",
+    },
+  });
+  await page.goto(`${base}${DESK}/settlements`);
+  await page.getByTestId("finance-adjust-store").fill(store.name);
+  await page.getByTestId(`finance-adjust-store-pick-${store.slug}`).click();
+  await page.getByTestId("finance-adjust-order").fill("77001");
+  writes.length = 0;
+  await page.getByTestId("finance-adjust-submit").click();
+  await dialog.waitFor();
+  await picture("adjustment");
+  const asked = await dialog.innerText();
+  for (const amount of [46_000, 1_380])
+    assert.ok(asked.includes(amount.toLocaleString("ar-IQ-u-nu-arab")), `${amount} in ${asked}`);
+  await turnBack();
+  assert.deepEqual(writes, [], "turned back: nothing written");
 
   // ---------- 7. a home that could not be read ----------
   const overview = "**/api/platform/overview*";

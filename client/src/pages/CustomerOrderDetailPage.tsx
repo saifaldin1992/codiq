@@ -5,10 +5,12 @@ import { Link, useLocation, useParams } from "wouter";
 import {
   ArrowRight,
   CheckCircle2,
+  CircleX,
   Clock3,
   PackageSearch,
   ReceiptText,
   RotateCcw,
+  type LucideIcon,
 } from "lucide-react";
 import { Button, buttonLook } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -30,6 +32,14 @@ import { usePageName } from "@/hooks/usePageName";
 import { t } from "@/i18n";
 import { lineName } from "@/lib/line-name";
 import { iqd } from "@/lib/locale";
+
+/** An order on its way has the clock; the others the mark of how they ended. */
+const STATUS_ICON: Record<string, LucideIcon> = {
+  completed: CheckCircle2,
+  cancelled: CircleX,
+  rejected: CircleX,
+  returned: RotateCcw,
+};
 
 export default function CustomerOrderDetailPage() {
   const { storeSlug, orderId } = useParams<{ storeSlug: string; orderId: string }>();
@@ -77,6 +87,7 @@ export default function CustomerOrderDetailPage() {
     );
   if (!order)
     return <ErrorState message={pageError ?? t("orders.notFound")} retry={() => void load()} />;
+  const StatusIcon = STATUS_ICON[order.status] ?? Clock3;
   return (
     <section className="mx-auto max-w-4xl space-y-6">
       <Link
@@ -94,7 +105,7 @@ export default function CustomerOrderDetailPage() {
             <p className="mt-2 text-sm text-white/75">{orderDateTime(order.createdAt)}</p>
           </div>
           <span className="inline-flex h-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-black">
-            <CheckCircle2 className="h-4 w-4" />
+            <StatusIcon className="h-4 w-4" />
             {orderStatusLabel(order.status)}
           </span>
         </div>

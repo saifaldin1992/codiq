@@ -24,9 +24,8 @@ const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guar
 assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL);
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
-const { forgetMarketCategories } = await import(
-  "../src/modules/market-catalog/categories.service.ts"
-);
+const { forgetMarketCategories } =
+  await import("../src/modules/market-catalog/categories.service.ts");
 
 const testId = `m3${Date.now().toString(36)}`;
 const suffix = String(Date.now()).slice(-6);
@@ -210,6 +209,28 @@ try {
     }),
   });
   created.banners.push(now.payload.banner.id, later.payload.banner.id);
+
+  // ق-513: the list is arranged in one act, and says the name of what each banner opens.
+  const both = [later.payload.banner.id, now.payload.banner.id];
+  const arrange = (token, ids) =>
+    request("/platform/market/banners/order", { method: "PUT", token, body: { ids } });
+  assert.ok([401, 403].includes((await arrange(merchantToken, both)).status), "the owner's alone");
+  const ownList = async () =>
+    (await request("/platform/market/banners", { token: ownerToken })).payload.banners.filter(
+      (row) => both.includes(row.id)
+    );
+  for (const wanted of [both, [...both].reverse()]) {
+    const arranged = await arrange(ownerToken, wanted);
+    assert.equal(arranged.status, 200, JSON.stringify(arranged.payload));
+    assert.deepEqual(
+      (await ownList()).map((row) => row.id),
+      wanted
+    );
+  }
+  assert.ok(
+    (await ownList()).every((row) => row.linkName),
+    "each named"
+  );
 
   const home = await request("/market/home");
   assert.equal(home.status, 200);
@@ -494,6 +515,22 @@ try {
       (node) => node.slug === `${testId}-pets`
     )
   );
+  // ق-513: the new one goes first in one act, and the market shows it first.
+  const roots = async () => {
+    forgetMarketCategories();
+    return (await request("/market/categories")).payload.categories.map((node) => node.id);
+  };
+  const was = await roots();
+  const order = (ids) =>
+    request("/platform/market/categories/order", {
+      method: "PUT",
+      token: ownerToken,
+      body: { ids },
+    });
+  const wanted = [root.payload.categoryId, ...was.filter((id) => id !== root.payload.categoryId)];
+  assert.equal((await order(wanted)).status, 200);
+  assert.deepEqual(await roots(), wanted);
+  assert.equal((await order(was)).status, 200);
   assert.equal(
     (
       await request(`/platform/market/categories/${root.payload.categoryId}`, {

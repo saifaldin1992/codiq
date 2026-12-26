@@ -108,9 +108,10 @@ export function registerMarketCatalogRoutes(app: Express) {
     "/merchant/stores/:storeSlug/market-catalog/products",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "catalog.products.update");
+      const { cursor, limit, q } = request.query;
       response.status(200).json({
         storeSlug: store.slug,
-        ...(await marketProductFieldsPage(store.id, request.query.cursor, request.query.limit)),
+        ...(await marketProductFieldsPage(store.id, cursor, limit, q)),
       });
     })
   );

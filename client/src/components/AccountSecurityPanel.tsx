@@ -22,7 +22,7 @@
  * الجلسات» as a single button without naming the current one — a control that
  * signs you out while you are using it is a control people press once.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { LoaderCircle, LogOut, MonitorSmartphone, ShieldCheck } from "lucide-react";
 import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordStrengthMeter } from "@/components/ui/password-strength-meter";
 import { Notice } from "@/components/ui/notice";
 import { assessPassword } from "@/lib/password-strength";
+import { usePanelRead } from "@/hooks/usePanelRead";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { deviceName } from "@/lib/device-name";
 import { dateTimeFormat as when, num } from "@/lib/locale";
@@ -37,6 +38,8 @@ import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { t } from "@/i18n";
 
 type SessionView = {
   id: string;
@@ -230,24 +233,10 @@ function ChangePasswordCard({ onChanged }: { onChanged?: () => void } = {}) {
 }
 
 function SessionsCard() {
-  const [sessions, setSessions] = useState<SessionView[] | null>(null);
+  const read = usePanelRead<SessionView[]>("/api/auth/sessions", "sessions");
+  const { view: sessions, unread, reload: load } = read;
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      const body = await dashboardApi<{ sessions?: SessionView[] }>("/api/auth/sessions");
-      setSessions(body.sessions ?? []);
-      setFailure(null);
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : "خطأ غير متوقع.");
-      setSessions(null);
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   async function act(label: string, request: () => Promise<unknown>) {
     setBusy(label);
@@ -278,7 +267,11 @@ function SessionsCard() {
       <Notice tone="danger" className="mb-5">{failure}</Notice>
 
       {sessions === null ? (
-        <LoadingLine />
+        unread ? (
+          <PanelNotRead of={t("menu.devices")} why={unread} onRetry={load} />
+        ) : (
+          <LoadingLine />
+        )
       ) : (
         <>
           <ul className="space-y-3" data-testid="session-list">

@@ -6,7 +6,7 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (6)
+## المسارات (7)
 
 - `POST /market/checkout/:storeSlug/partner-link`
 - `GET /market/me/partner`
@@ -14,6 +14,7 @@
 - `GET /market/partner-links/:linkId`
 - `POST /market/partner/enter`
 - `POST /partner/payment-links/complete`
+- `POST /partner/refunds/complete`
 
 ## الجداول (4)
 

@@ -5,6 +5,7 @@
  */
 import { useRef, useState } from "react";
 import { type AttributeGroup, cleanAttributes } from "@/components/AttributesEditor";
+import { askFirst } from "@/components/ui/confirm-dialog";
 import { t } from "@/i18n";
 import { dashboardApi, failureText } from "@/lib/dashboard-api";
 import { useLeaveWarning } from "@/lib/leave-warning";
@@ -35,6 +36,9 @@ const bodyOf = (form: NewProduct) => ({
   categoryId: form.categoryId || null,
   attributes: cleanAttributes(form.attributes),
 });
+
+/** Zero as he wrote it; an empty box is refused by its name when it is sent. */
+const isZero = (price: string) => price.trim() !== "" && Number(price) === 0;
 
 /** One key for one content: the same form sent again is the same product to the server. */
 function useAttemptKey() {
@@ -96,6 +100,7 @@ export function useAddProduct(base: string, onSaved: () => void) {
   async function save(publish: boolean) {
     const refusal = refusePictures(files);
     if (refusal) return setFailure(refusal);
+    if (!saved && isZero(form.priceIqd) && !(await askFirst("zeroPrice", form.name))) return;
     setBusy(true);
     setFailure(null);
     let exists = saved !== null;

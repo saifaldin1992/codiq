@@ -15,6 +15,7 @@ export {
   recordOrderCompletion,
   recordOrderReturn,
   createManualReturnAdjustment,
+  previewReturnAdjustment,
 } from "./finance/ledger.js";
 export {
   merchantFinanceReport,

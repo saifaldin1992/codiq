@@ -22,11 +22,10 @@ import { initStorefrontPixels } from "@/lib/storefront-pixels";
 
 export type FaceProblem = "missing" | "failed" | null;
 
-function useConfig(slug: string) {
+function useConfig(slug: string, attempt: number) {
   const [config, setConfig] = useState<StorefrontConfig | null>(null);
   const [faceProblem, setFaceProblem] = useState<FaceProblem>(null);
   const [askConsent, setAskConsent] = useState<StorefrontConfig["pixels"] | null>(null);
-  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let cancelled = false;
     setFaceProblem(null);
@@ -49,7 +48,6 @@ function useConfig(slug: string) {
       cancelled = true;
     };
   }, [slug, attempt]);
-  const retryFace = useCallback(() => setAttempt((count) => count + 1), []);
   const answerConsent = useCallback(
     (answer: PixelConsent) => {
       savePixelConsent(slug, answer);
@@ -60,32 +58,39 @@ function useConfig(slug: string) {
   );
   const consentPending = askConsent !== null;
   return useMemo(
-    () => ({ config, faceProblem, retryFace, consentPending, answerConsent }),
-    [config, faceProblem, retryFace, consentPending, answerConsent]
+    () => ({ config, faceProblem, consentPending, answerConsent }),
+    [config, faceProblem, consentPending, answerConsent]
   );
 }
 
-function useCategories(slug: string) {
+/** `categoriesUnread`: they were asked for and did not come, which is not «the store has none». */
+function useCategories(slug: string, attempt: number) {
   const [categories, setCategories] = useState<StorefrontCategory[]>([]);
+  const [categoriesUnread, setUnread] = useState(false);
   useEffect(() => {
     let cancelled = false;
+    setUnread(false);
     storefrontApi
       .categories(slug)
       .then((data) => {
         if (!cancelled) setCategories(data.categories);
       })
       .catch(() => {
-        if (!cancelled) setCategories([]);
+        if (cancelled) return;
+        setCategories([]);
+        setUnread(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [slug]);
-  return categories;
+  }, [slug, attempt]);
+  return useMemo(() => ({ categories, categoriesUnread }), [categories, categoriesUnread]);
 }
 
 export function useStoreFace(slug: string) {
-  const config = useConfig(slug);
-  const categories = useCategories(slug);
-  return useMemo(() => ({ ...config, categories }), [config, categories]);
+  const [attempt, setAttempt] = useState(0);
+  const retryFace = useCallback(() => setAttempt((count) => count + 1), []);
+  const config = useConfig(slug, attempt);
+  const categories = useCategories(slug, attempt);
+  return useMemo(() => ({ ...config, ...categories, retryFace }), [config, categories, retryFace]);
 }

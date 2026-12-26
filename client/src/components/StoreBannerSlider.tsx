@@ -9,6 +9,7 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from "@/components/ui/carousel";
+import { MotionButton } from "@/components/storefront/motion-button";
 import { SlideDots } from "@/components/ui/slide-dots";
 import type { StoreBanner } from "@/lib/storefront-api";
 
@@ -41,6 +42,24 @@ function ownPath(linkUrl: string): string | null {
   return linkUrl.startsWith(`${origin}/store/`) ? linkUrl.slice(origin.length) : null;
 }
 
+/** The slides move by themselves, except while he is on them (`paused`) or once he stopped them. */
+function useMotion(api: CarouselApi, count: number) {
+  const [paused, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  useEffect(() => {
+    if (!api || count < 2 || paused || stopped) return;
+    const timer = window.setInterval(() => api.scrollNext(), SLIDE_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [api, count, paused, stopped]);
+  const press = () => {
+    setStopped(!stopped);
+    setPaused(false); // the finger, mouse or key that pressed the button is still on it
+  };
+  return { setPaused, stopped, press };
+}
+
 /**
  * ق-210 — ONE slider for both placements.
  *
@@ -49,6 +68,8 @@ function ownPath(linkUrl: string): string | null {
  * the same — autoplay, pause under a mouse, a finger or the keyboard, the arrows, the optional
  * link — so they are one component with a `variant`, and not two that drift apart.
  *
+ * ق-514: a button beside the arrows stops the movement until it is pressed again; whoever asked his
+ * device for less movement finds it stopped.
  * ق-491: the arrows and the dots stand under the picture, never on the merchant's words in it.
  */
 export function BannerSlider({
@@ -63,7 +84,8 @@ export function BannerSlider({
   label: string;
 }) {
   const [api, setApi] = useState<CarouselApi>();
-  const [paused, setPaused] = useState(false);
+  const motion = useMotion(api, banners.length);
+  const { setPaused } = motion;
   const [at, setAt] = useState(0);
   useEffect(() => {
     if (!api) return;
@@ -71,12 +93,6 @@ export function BannerSlider({
     api.on("select", read);
     return () => void api.off("select", read);
   }, [api]);
-  useEffect(() => {
-    if (!api || banners.length < 2 || paused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => api.scrollNext(), SLIDE_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [api, banners.length, paused]);
   const hero = variant === "hero";
   return (
     <section
@@ -106,6 +122,7 @@ export function BannerSlider({
             <CarouselPrevious />
             <SlideDots count={banners.length} at={at} />
             <CarouselNext />
+            <MotionButton variant="outline" playing={!motion.stopped} onPress={motion.press} />
           </div>
         ) : null}
       </Carousel>

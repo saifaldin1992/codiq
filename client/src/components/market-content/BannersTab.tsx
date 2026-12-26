@@ -16,7 +16,10 @@ import { fromBaghdadInput, toBaghdadInput } from "@/lib/baghdad-time";
 import { dashboardCall as call } from "@/lib/dashboard-api";
 import { num } from "@/lib/locale";
 import type { Banner } from "../platform-market-content-types";
-import type { Report } from "./kit";
+import { SECTION_TITLES } from "@/market/market-links";
+import { BannerTarget } from "./banner-target";
+import { moved, type Report } from "./kit";
+import { OrderArrows } from "./order-arrows";
 
 const PLACEMENTS: Record<string, string> = {
   home_hero: "الرئيسيّة — أعلى",
@@ -27,13 +30,13 @@ const PLACEMENTS: Record<string, string> = {
 
 const LINKS: Record<string, string> = {
   none: "بلا رابط",
-  store: "متجر (الرابط المختصر)",
-  product: "منتج (رقمه)",
-  category: "فئة (الرابط)",
-  collection: "مجموعة (الرابط)",
-  mall: "مول (الرابط)",
+  store: "متجر",
+  product: "منتج",
+  category: "فئة",
+  collection: "مجموعة",
+  mall: "مول",
   section: "قسم",
-  search: "بحث (كلمة)",
+  search: "بحث",
 };
 
 const EMPTY_BANNER = {
@@ -42,11 +45,27 @@ const EMPTY_BANNER = {
   subtitle: "",
   linkKind: "none",
   linkTarget: "",
+  linkName: "",
   startsAt: "",
   endsAt: "",
   sortOrder: 0,
   isActive: true,
   isAd: false,
+};
+
+/** What it leads to, in words. */
+function leadsTo(row: Banner) {
+  if (row.linkKind === "search") return row.linkTarget;
+  if (row.linkKind === "section") return SECTION_TITLES[row.linkTarget ?? ""];
+  return row.linkName ?? t("marketContent.targetGone");
+}
+
+/** The banners standing where this one stands: they are arranged among themselves. */
+const beside = (rows: Banner[], row: Banner) =>
+  rows.filter((other) => other.placement === row.placement);
+const placeOf = (rows: Banner[], row: Banner) => {
+  const all = beside(rows, row);
+  return { at: all.indexOf(row), of: all.length };
 };
 
 export function BannersTab({ report }: { report: Report }) {
@@ -95,11 +114,22 @@ export function BannersTab({ report }: { report: Report }) {
       await load();
     });
   };
+  const move = (row: Banner, by: number) =>
+    act(async () => {
+      const all = beside(rows ?? [], row);
+      const ids = moved(all, all.indexOf(row), by).map((one) => one.id);
+      await call("/api/platform/market/banners/order", {
+        method: "PUT",
+        body: JSON.stringify({ ids }),
+      });
+      report.ok(t("marketContent.ordered"));
+      await load();
+    });
   return (
     <div className="space-y-4" data-testid="market-content-banners">
       <Card as="section" className="space-y-3">
         <p className="text-base font-bold text-codiq-text">{draft.id ? "تعديل بنر" : "بنر جديد"}</p>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid items-start gap-3 sm:grid-cols-2">
           <TextField
             value={draft.title}
             onChange={(event) => setDraft({ ...draft, title: event.target.value })}
@@ -124,11 +154,13 @@ export function BannersTab({ report }: { report: Report }) {
               </option>
             ))}
           </SelectField>
-          <div className="flex gap-2">
+          <div className="space-y-2">
             <SelectField
               aria-label={t("fieldName.bannerLinkKind")}
               value={draft.linkKind}
-              onChange={(event) => setDraft({ ...draft, linkKind: event.target.value })}
+              onChange={(event) =>
+                setDraft({ ...draft, linkKind: event.target.value, linkTarget: "", linkName: "" })
+              }
               data-testid="banner-link-kind"
             >
               {Object.entries(LINKS).map(([value, label]) => (
@@ -137,15 +169,11 @@ export function BannersTab({ report }: { report: Report }) {
                 </option>
               ))}
             </SelectField>
-            {draft.linkKind !== "none" ? (
-              <TextField
-                value={draft.linkTarget}
-                onChange={(event) => setDraft({ ...draft, linkTarget: event.target.value })}
-                placeholder={draft.linkKind === "section" ? "discounts" : "الوجهة"}
-                dir="ltr"
-                data-testid="banner-link-target"
-              />
-            ) : null}
+            <BannerTarget
+              {...draft}
+              report={report}
+              onChange={(chosen) => setDraft({ ...draft, ...chosen })}
+            />
           </div>
           <label className="space-y-1 text-xs">
             <span>يبدأ (اختياريّ)</span>
@@ -182,7 +210,9 @@ export function BannersTab({ report }: { report: Report }) {
         </div>
         <SaveRow
           editing={Boolean(draft.id)}
-          disabled={busy || !draft.title.trim()}
+          disabled={
+            busy || !draft.title.trim() || (draft.linkKind !== "none" && !draft.linkTarget.trim())
+          }
           onSave={() => void save()}
           onCancel={() => setDraft(EMPTY_BANNER)}
           label={draft.id ? "حفظ" : "إضافة"}
@@ -216,13 +246,14 @@ export function BannersTab({ report }: { report: Report }) {
               </p>
               <p className="text-xs text-codiq-text-muted">
                 {PLACEMENTS[row.placement]} · {LINKS[row.linkKind]}
-                {row.linkTarget ? `: ${row.linkTarget}` : ""} ·{" "}
+                {row.linkTarget ? `: ${leadsTo(row)}` : ""} ·{" "}
                 {t("marketContent.bannerCounts", {
                   views: num(row.views),
                   clicks: num(row.clicks),
                 })}
               </p>
             </div>
+            <OrderArrows {...placeOf(rows, row)} busy={busy} onMove={(by) => void move(row, by)} />
             <label className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-codiq-accent">
               <ImagePlus className="h-4 w-4" /> صورة
               <input
@@ -243,6 +274,7 @@ export function BannersTab({ report }: { report: Report }) {
                   subtitle: row.subtitle ?? "",
                   linkKind: row.linkKind,
                   linkTarget: row.linkTarget ?? "",
+                  linkName: row.linkName ?? "",
                   startsAt: toBaghdadInput(row.startsAt),
                   endsAt: toBaghdadInput(row.endsAt),
                   sortOrder: row.sortOrder,

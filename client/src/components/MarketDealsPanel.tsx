@@ -9,10 +9,12 @@ import { Zap } from "lucide-react";
 import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { useAct } from "@/hooks/useAct";
 import { fetchAllPages } from "@/lib/paged-list";
-import { dashboardApi as call } from "@/lib/dashboard-api";
+import { dashboardApi as call, failureText } from "@/lib/dashboard-api";
 import { iqd, LOCALE, num } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { PanelNotRead } from "@/components/ui/not-read";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 
@@ -65,18 +67,22 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [draft, setDraft] = useState<Record<string, { productId: string; percentOff: number }>>({});
   const [failure, setFailure] = useState<string | null>(null);
+  const [unread, setUnread] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const { busy, act } = useAct(setFailure);
   const load = useCallback(async () => {
     try {
       setCampaigns(
         (await call<{ campaigns: Campaign[] }>(`/api/merchant/stores/${slug}/market-campaigns`))
           .campaigns
       );
+      setUnread(null);
     } catch (error) {
-      setFailure((error as Error).message);
+      setUnread(failureText(error));
     }
   }, [slug]);
-  useEffect(() => {
+  const open = useCallback(() => {
+    setFailure(null);
     void load();
     // Review batch 7, ت-٤: every page — a picker cannot «load more», and the first hundred
     // left a bigger store unable to choose its product 101.
@@ -87,10 +93,12 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
       .then(setProducts)
       .catch((error: Error) => setFailure(error.message));
   }, [load, slug]);
+  useEffect(open, [open]);
   async function propose(slot: Slot, campaign: Campaign) {
     const entry = draft[slot.id];
     if (!entry?.productId) return;
-    try {
+    setNotice(null);
+    await act(async () => {
       await call(`/api/merchant/stores/${slug}/market-deals`, {
         method: "POST",
         body: JSON.stringify({
@@ -102,25 +110,22 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
       setNotice("أُرسل العرض لموافقة السوق.");
       setFailure(null);
       await load();
-    } catch (error) {
-      setFailure((error as Error).message);
-      setNotice(null);
-    }
+    });
   }
   async function withdraw(deal: Deal) {
     if (!(await askFirst("deal", deal.product.name))) return;
-    try {
+    setNotice(null);
+    await act(async () => {
       await call(`/api/merchant/stores/${slug}/market-deals/${deal.id}`, { method: "DELETE" });
       setNotice("سُحب العرض.");
       setFailure(null);
       await load();
-    } catch (error) {
-      setFailure((error as Error).message);
-      setNotice(null);
-    }
+    });
   }
   if (!campaigns)
-    return (
+    return unread ? (
+      <PanelNotRead of={t("menu.marketDeals")} why={unread} onRetry={open} />
+    ) : (
       <LoadingLine />
     );
   return (
@@ -129,8 +134,12 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
         خلال ساعة العرض يُباع المنتج بسعره بعد الخصم في السوق وفي متجرك. الخصم على حساب متجرك، ولا
         يتغيّر شيء بعد بدء الساعة.
       </p>
-      <Notice tone="danger" testId="market-deals-error">{failure}</Notice>
-      <Notice tone="success" testId="market-deals-notice">{notice}</Notice>
+      <Notice tone="danger" testId="market-deals-error">
+        {failure ?? unread}
+      </Notice>
+      <Notice tone="success" testId="market-deals-notice">
+        {notice}
+      </Notice>
       {campaigns.length === 0 ? (
         <p className="rounded-[24px] bg-codiq-surface p-6 text-sm text-codiq-text-muted">
           لا حملات مفتوحة الآن.
@@ -181,7 +190,12 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                         {deal.decisionNote ? ` — ${deal.decisionNote}` : ""}
                       </span>
                       {slot.open && (deal.status === "pending" || deal.status === "approved") ? (
-                        <Button size="sm" variant="outline" onClick={() => void withdraw(deal)}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={busy}
+                          onClick={() => void withdraw(deal)}
+                        >
                           سحب
                         </Button>
                       ) : null}
@@ -234,7 +248,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                       %
                     </label>
                     <Button
-                      disabled={!draft[slot.id]?.productId}
+                      disabled={busy || !draft[slot.id]?.productId}
                       onClick={() => void propose(slot, campaign)}
                       data-testid={`market-deal-propose-${slot.id}`}
                     >

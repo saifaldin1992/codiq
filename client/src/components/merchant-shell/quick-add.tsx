@@ -1,5 +1,5 @@
 /**
- * «+ إنشاء سريع» (ideas study ل-1): a product, a customer or an order by hand, from any page. On
+ * «+ إنشاء سريع» (ideas study ل-1): an order by hand, a product or a customer, from any page. On
  * a wide screen it stands on the top bar; on a phone it is the green button in the middle of the
  * bar at the foot (ق-407).
  */
@@ -7,11 +7,12 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { ON_BAR } from "@/components/dashboard-shell/on-bar";
 import { Button } from "@/components/ui/button";
+import { useDismiss } from "@/hooks/useDismiss";
 import { t } from "@/i18n";
 
 const QUICK = [
-  { key: "product", path: "/merchant/dashboard/products/add" },
   { key: "order", path: "/merchant/dashboard/orders/manual" },
+  { key: "product", path: "/merchant/dashboard/products/add" },
   { key: "customer", path: "/merchant/dashboard/customers/add" },
 ] as const;
 
@@ -46,13 +47,14 @@ function useQuickPanel(go: (path: string) => void) {
     setOpen(false);
     go(path);
   };
-  return { open, toggle: () => setOpen((shown) => !shown), pick };
+  const box = useDismiss<HTMLDivElement>(open, () => setOpen(false));
+  return { box, open, toggle: () => setOpen((shown) => !shown), pick };
 }
 
 export function QuickAddTop({ go }: { go: (path: string) => void }) {
-  const { open, toggle, pick } = useQuickPanel(go);
+  const { box, open, toggle, pick } = useQuickPanel(go);
   return (
-    <div className="relative max-lg:hidden">
+    <div ref={box} className="relative max-lg:hidden">
       <Button
         variant="outline"
         size="xs"
@@ -73,9 +75,9 @@ const ROUND =
   "relative mx-auto mt-1.5 flex bg-codiq-vivid text-codiq-on-vivid shadow-md hover:bg-codiq-vivid";
 
 export function QuickAddBar({ go }: { go: (path: string) => void }) {
-  const { open, toggle, pick } = useQuickPanel(go);
+  const { box, open, toggle, pick } = useQuickPanel(go);
   return (
-    <div className="relative">
+    <div ref={box} className="relative">
       {/* A tap anywhere else closes it. */}
       {open ? <div className="fixed inset-0" onClick={toggle} aria-hidden /> : null}
       <Button

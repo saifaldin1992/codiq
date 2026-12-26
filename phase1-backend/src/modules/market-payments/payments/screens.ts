@@ -25,6 +25,7 @@ const STATUS_LABELS: Record<string, string> = {
   failed: "فشل الدفع",
   expired: "انتهت المهلة",
   cancelled: "ملغي",
+  refunding: "بانتظار إرجاع المبلغ",
   refunded: "مُسترد",
   adjusting: "بانتظار التعديل",
   adjusted: "عُدّل بعد الإرجاع",

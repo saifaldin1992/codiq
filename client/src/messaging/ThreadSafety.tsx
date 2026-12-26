@@ -60,12 +60,12 @@ function ReportForm({
         fieldSize="sm"
       />
       <div className="flex gap-3 text-xs font-bold">
-        <Button variant="text" type="submit" className="text-codiq-danger">
+        <Button variant="text" type="submit" className="min-h-11 px-2 text-codiq-danger">
           أرسل البلاغ
         </Button>
-        <button type="button" onClick={onCancel}>
+        <Button variant="text" type="button" className="min-h-11 px-2" onClick={onCancel}>
           تراجع
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -92,7 +92,7 @@ export function ReportButton({ onReport }: { onReport: (input: ReportInput) => P
       variant="text"
       type="button"
       onClick={() => setState("open")}
-      className="text-codiq-text-muted"
+      className="min-h-11 min-w-11 px-2 text-codiq-text-muted"
       data-testid="message-report"
     >
       <Flag className="h-3 w-3" /> إبلاغ
@@ -113,10 +113,7 @@ export function EscalationLine({
   const escalation = conversation.escalation;
   if (escalation && !escalation.resolvedAt)
     return (
-      <p
-        className="text-[11px] font-bold text-codiq-accent"
-        data-testid="message-escalated"
-      >
+      <p className="text-[11px] font-bold text-codiq-accent" data-testid="message-escalated">
         المحادثة لدى دعم كودك — سيردّ الفريق هنا.
       </p>
     );
@@ -126,7 +123,7 @@ export function EscalationLine({
         variant="text"
         type="button"
         onClick={() => setOpen(true)}
-        className="text-codiq-text-secondary"
+        className="min-h-11 text-codiq-text-secondary"
         data-testid="message-escalate"
       >
         <LifeBuoy className="h-3.5 w-3.5" /> اطلب دعم كودك

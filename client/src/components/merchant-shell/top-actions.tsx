@@ -18,6 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { ON_BAR } from "@/components/dashboard-shell/on-bar";
 import { Button } from "@/components/ui/button";
+import { useDismiss } from "@/hooks/useDismiss";
 import { num } from "@/lib/locale";
 
 export function MerchantTopActions(props: {
@@ -50,13 +51,14 @@ export function MerchantTopActions(props: {
 
 function Attention({ counts, go }: { counts: AttentionCounts; go: (path: string) => void }) {
   const [open, setOpen] = useState(false);
+  const box = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   const total = attentionTotal(counts);
   const pick = (path: string) => {
     setOpen(false);
     go(path);
   };
   return (
-    <div className="relative">
+    <div ref={box} className="relative">
       <Button
         variant="outline"
         size="xs"

@@ -1,6 +1,7 @@
 /**
  * ق-498 — the reversal of an order returned after the automatic window. The order is named by its
- * store and its number there; it is written once and never edited, so it asks first.
+ * store and its number there; it is written once and never edited, so it asks first, naming the
+ * amount (ق-514).
  */
 import { useState } from "react";
 import { Scale } from "lucide-react";
@@ -14,6 +15,30 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { useAct } from "@/hooks/useAct";
 import { accountText as say } from "@/lib/account";
 import { dashboardApi } from "@/lib/dashboard-api";
+import { iqd } from "@/lib/locale";
+
+type Reversal = { orderNumber: string; subtotalIqd: number; commissionIqd: number };
+
+/** The server names the amount first, or says why there is nothing to reverse. */
+async function reverse(chosen: Target, orderNumber: string) {
+  const query = new URLSearchParams({ storeSlug: chosen.value, orderNumber });
+  const { preview } = await dashboardApi<{ preview: Reversal }>(
+    `/api/platform/finance/adjustments/preview?${query}`
+  );
+  const names = { store: chosen.name, number: preview.orderNumber };
+  const amounts = { amount: iqd(preview.subtotalIqd), fee: iqd(preview.commissionIqd) };
+  const sure = await askConfirm(say("adjustAsk", { ...names, ...amounts }), {
+    confirmLabel: say("adjustButton"),
+    detail: say("adjustDetail", amounts),
+    destructive: true,
+  });
+  if (!sure) return false;
+  await dashboardApi("/api/platform/finance/adjustments", {
+    method: "POST",
+    body: JSON.stringify({ storeSlug: chosen.value, orderNumber, note: say("adjustNote") }),
+  });
+  return say("adjusted", names);
+}
 
 export function ReturnAdjustment(props: { onDone: (notice: string) => void }) {
   const [store, setStore] = useState<Target | null>(null);
@@ -22,20 +47,14 @@ export function ReturnAdjustment(props: { onDone: (notice: string) => void }) {
   const { busy, act } = useAct(setFailure);
   const orderNumber = number.trim();
 
-  async function record(chosen: Target) {
-    const names = { store: chosen.name, number: orderNumber };
-    const asked = { confirmLabel: say("adjustButton"), detail: say("adjustDetail") };
-    if (!(await askConfirm(say("adjustAsk", names), { ...asked, destructive: true }))) return;
-    await act(async () => {
+  const record = (chosen: Target) =>
+    act(async () => {
       setFailure(null);
-      await dashboardApi("/api/platform/finance/adjustments", {
-        method: "POST",
-        body: JSON.stringify({ storeSlug: chosen.value, orderNumber, note: say("adjustNote") }),
-      });
+      const done = await reverse(chosen, orderNumber);
+      if (!done) return;
       setNumber("");
-      props.onDone(say("adjusted", names));
+      props.onDone(done);
     });
-  }
 
   return (
     <Card look="lg soft" className="space-y-3">

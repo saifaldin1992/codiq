@@ -3,7 +3,6 @@
  * variants, quantity, add/buy now, details, bought-together, «قد تعجبك» and the reviews.
  */
 import { Crumbs } from "@/components/storefront/crumbs";
-import { BoughtTogether } from "@/components/BoughtTogether";
 import { WishlistButton } from "@/components/WishlistButton";
 import { Stars } from "@/components/reviews/stars";
 import { ProductGallery } from "@/components/storefront/product-gallery";
@@ -20,7 +19,6 @@ import { StorefrontVariantPicker } from "@/components/variants/storefront-picker
 import { ProductTaxonomy } from "@/components/storefront/product-taxonomy";
 import { SaleCountdown } from "@/components/storefront/sale-countdown";
 import { ProductBadges } from "@/components/storefront/product-badges";
-import { RelatedRail } from "@/components/storefront/related-rail";
 import { ProductDetails } from "@/components/storefront/product-details";
 import { categoryPath } from "@/lib/category-tree";
 import { lazyScreen } from "@/lib/lazy-page";
@@ -38,10 +36,9 @@ import { numberFormat as number } from "@/lib/locale";
 import { AvailabilityBadge } from "@/components/storefront/availability-badge";
 
 // Below the fold: read after the product itself has opened.
-const ProductReviews = lazyScreen(
-  () => import("@/components/ProductReviews"),
-  "ProductReviews"
-);
+const BoughtTogether = lazyScreen(() => import("@/components/BoughtTogether"), "BoughtTogether");
+const RelatedRail = lazyScreen(() => import("@/components/storefront/related-rail"), "RelatedRail");
+const ProductReviews = lazyScreen(() => import("@/components/ProductReviews"), "ProductReviews");
 
 // Phase 20A: the available default, else the first available, else the default (sold out).
 function initialVariantId(variants: ProductVariantOption[]) {
@@ -269,10 +266,14 @@ export default function StorefrontProductPage() {
         />
       </section>
       <div className="mt-8">
-        <BoughtTogether slug={storeSlug} productId={product.id} />
+        <Suspense fallback={null}>
+          <BoughtTogether slug={storeSlug} productId={product.id} />
+        </Suspense>
       </div>
       <div className="mt-8">
-        <RelatedRail slug={storeSlug} productId={product.id} />
+        <Suspense fallback={null}>
+          <RelatedRail slug={storeSlug} productId={product.id} />
+        </Suspense>
       </div>
       <div className="mt-8">
         <Suspense fallback={null}>

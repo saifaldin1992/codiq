@@ -1,5 +1,6 @@
 /** The merchant's side of a return (ق-315, ق-479): the queue, its questions and the window. */
 export const arReturnQueue = {
+  "returns.call": "اتصل بالزبون",
   "returns.approveExchange": "وافق وأرسل البديل",
   "returns.approveRefund": "وافق وأرجِع",
   "returns.ask.refund": "هل تريد إرجاع الطلب {number}؟ قيمته {amount}.",

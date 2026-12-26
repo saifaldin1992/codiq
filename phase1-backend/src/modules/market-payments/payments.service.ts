@@ -34,5 +34,5 @@ export {
   attachInstalmentPlan,
   abandonInstalmentPlan,
 } from "./payments/instalments.js";
-export { onOrderStatusChanged } from "./payments/after-order.js";
+export { onOrderStatusChanged, partnerRefunded } from "./payments/after-order.js";
 export { shopperPayment, paymentsForOwner, instalmentTeaser } from "./payments/screens.js";

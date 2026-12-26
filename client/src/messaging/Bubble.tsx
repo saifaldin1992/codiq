@@ -53,7 +53,7 @@ export function Bubble({ message, side, onAction, onDelete, onReport }: Props) {
           variant="text"
           type="button"
           onClick={onDelete}
-          className="text-codiq-text-muted"
+          className="min-h-11 min-w-11 px-2 text-codiq-text-muted"
           data-testid="message-delete"
         >
           <Trash2 className="h-3 w-3" /> {words.delete}

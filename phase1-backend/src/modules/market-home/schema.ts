@@ -66,6 +66,12 @@ export const bannerSchema = z
   .refine(windowOk, { message: "نهاية العرض قبل بدايته", path: ["endsAt"] });
 export type BannerInput = z.infer<typeof bannerSchema>;
 
+/** The board as it was arranged on the screen, first to last. */
+export const bannerOrderSchema = z.object({ ids: z.array(z.string().uuid()).min(1).max(200) });
+export const categoryOrderSchema = z.object({
+  ids: z.array(z.number().int().positive()).min(1).max(500),
+});
+
 export const bannerEventSchema = z.object({ kind: z.enum(["view", "click"]) });
 
 export const collectionSchema = z

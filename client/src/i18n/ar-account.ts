@@ -65,8 +65,9 @@ export const arAccount = {
   adjustOrder: "رقم الطلب",
   adjustTitle: "إرجاع بعد مدة الـ15 يوماً",
   adjustButton: "سجّل الإرجاع",
-  adjustAsk: "تسجيل إرجاع الطلب {number} من متجر «{store}»؟",
-  adjustDetail: "يُلغى حساب الطلب من مبيعات التاجر وعمولته. السجل لا يُعدَّل ولا يُحذف بعد كتابته.",
+  adjustAsk: "تسجيل إرجاع الطلب {number} بمبلغ {amount} من متجر «{store}»؟",
+  adjustDetail:
+    "يُطرح المبلغ من مبيعات التاجر، وتُطرح عمولته {fee}. السجل لا يُعدَّل ولا يُحذف بعد كتابته.",
   adjustNote: "تسوية إرجاع خارج النافذة",
   adjusted: "سُجّل إرجاع الطلب {number} من متجر «{store}».",
   deliveryShare: "توصيل/مبيعات: {n}٪",

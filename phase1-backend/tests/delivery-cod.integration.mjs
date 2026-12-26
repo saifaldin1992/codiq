@@ -294,6 +294,11 @@ try {
     ),
     "the row carries the corrected waybill and the cash to collect"
   );
+  // ق-514: a person at the courier's reads it: where to and how it stands are in Arabic.
+  const columns = lines[0].split(",");
+  for (const row of lines.slice(1).map((line) => line.split(",")))
+    for (const column of ["shipping_governorate", "status"])
+      assert.doesNotMatch(row[columns.indexOf(column)], /[a-z]/i, `${column}: ${row}`);
   assert.ok(
     !manifest.text.includes("DLV-2001"),
     "store B's parcel with the SAME courier is not in store A's manifest"

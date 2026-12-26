@@ -7,5 +7,17 @@ export const arOrderDelivery = {
   address: "العنوان",
   landmark: "أقرب نقطة دالة",
   note: "ملاحظتك للمتجر",
+  payment: "طريقة الدفع",
   between: "، ",
+  methods: {
+    cod: "الدفع عند الاستلام",
+    zaincash: "زين كاش",
+    asiahawala: "آسيا حوالة",
+    fib: "FIB",
+    cash: "نقداً",
+    legacy: "الدفع عند الاستلام",
+    market_card: "بطاقة إلكترونية",
+    market_instalments: "أقساط، والتوصيل نقداً",
+    market_partner: "التطبيق الشريك",
+  } as Record<string, string>,
 };

@@ -297,6 +297,21 @@ try {
     0,
     "a late return must NOT auto-reverse"
   );
+  // ق-514: the question names the amount; it writes nothing, and refuses what may not be reversed.
+  const preview = (orderNumber: string, token = tokenOwner) =>
+    request(
+      `/platform/finance/adjustments/preview?${new URLSearchParams({ storeSlug, orderNumber })}`,
+      { headers: bearer(token) }
+    );
+  const asked = await preview("P17-LATE-0001");
+  assert.equal(asked.status, 200, JSON.stringify(asked.body));
+  assert.deepEqual(asked.body.preview, {
+    orderNumber: "P17-LATE-0001",
+    subtotalIqd: 6000,
+    commissionIqd: 180,
+  });
+  assert.equal(await prisma.ledgerEntry.count({ where: { orderId: lateOrder.id } }), 1);
+  assert.equal((await preview("P17-NONE-0009")).status, 404);
   const manualAdjustment = await request("/platform/finance/adjustments", {
     method: "POST",
     headers: bearer(tokenOwner),
@@ -310,6 +325,7 @@ try {
     body: JSON.stringify({ storeSlug, orderNumber: "#P17-LATE-0001" }),
   });
   assert.equal(duplicateAdjustment.status, 409);
+  assert.equal((await preview("P17-LATE-0001")).status, 409, "already reversed");
   // Review batch 2, م-١٠: the same reversal sent twice AT ONCE (a double click) — both used to
   // pass the «already reversed?» read and the merchant was charged back twice.
   const twinOrder = await backdatedOrder("P17-LATE-0002", "returned");
@@ -927,7 +943,7 @@ try {
     await request(`/platform/merchants/${rejectId}/approval`, {
       method: "POST",
       headers: bearer(tokenOwner),
-      body: JSON.stringify({ action: "reject" }),
+      body: JSON.stringify({ action: "reject", reason: "العنوان غير واضح" }),
     });
     const rejectedLogin = await request("/auth/merchant/login", {
       method: "POST",
@@ -959,7 +975,7 @@ try {
         request(`/platform/merchants/${racedId}/approval`, {
           method: "POST",
           headers: bearer(tokenOwner),
-          body: JSON.stringify({ action }),
+          body: JSON.stringify({ action, reason: "العنوان غير واضح" }),
         })
       )
     );

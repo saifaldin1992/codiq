@@ -1,12 +1,7 @@
 /** «محتوى السوق» — collections and discount events, with the products picked for each. */
 import { useState } from "react";
-import {
-  FinderField,
-  FoundList,
-  PickedList,
-  SavedRow,
-  SaveRow,
-} from "@/components/platform-market-content-parts";
+import { PickedList, SavedRow, SaveRow } from "@/components/platform-market-content-parts";
+import { ProductPicker } from "./finders";
 import { PlaceFields } from "./place-fields";
 import { DateField } from "@/components/ui/date-field";
 import { Card } from "@/components/ui/card";
@@ -35,39 +30,6 @@ type CollectionRow = {
   isActive: boolean;
   items: { productId: string; name: string; storeName: string }[];
 };
-
-type Found = { id: string; name: string; store: { name: string } };
-
-function ProductPicker({ report, onPick }: { report: Report; onPick: (product: Found) => void }) {
-  const [query, setQuery] = useState("");
-  const [found, setFound] = useState<Found[]>([]);
-  const search = () => {
-    if (query.trim().length >= 2)
-      call<{ products: Found[] }>(
-        `/api/market/products?q=${encodeURIComponent(query.trim())}&limit=10`
-      )
-        .then((body) => setFound(body.products))
-        .catch((error: Error) => report.fail(error.message));
-  };
-  return (
-    <div className="space-y-2">
-      <FinderField
-        value={query}
-        onChange={setQuery}
-        onSearch={search}
-        placeholder="ابحث عن منتج في السوق لإضافته"
-        testId="collection-product-search"
-      />
-      <FoundList
-        found={found}
-        keyOf={(product) => product.id}
-        nameOf={(product) => `${product.name} · ${product.store.name}`}
-        onPick={onPick}
-        testPrefix="collection-pick"
-      />
-    </div>
-  );
-}
 
 const EMPTY_COLLECTION = {
   slug: "",

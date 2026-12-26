@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { PreorderFields } from "@/components/market-catalog/preorder-fields";
 import type { Addon, Mapping, MarketNode, Row } from "@/components/market-catalog/types";
+import { useCatalogRows } from "@/components/market-catalog/use-rows";
+import { EmptyLine } from "@/components/ui/empty-state";
 import { NotRead } from "@/components/ui/not-read";
 import { dashboardApi as call, failureText } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -57,40 +59,21 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
     ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/market-catalog`
     : null;
   const [mapping, setMapping] = useState<Mapping | null>(null);
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const [cursor, setCursor] = useState<string | null>(null);
+  const list = useCatalogRows(base);
+  const { rows, cursor, load } = list;
   const [editing, setEditing] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [unread, setUnread] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
-
-  const load = useCallback(
-    async (after?: string | null) => {
-      if (!base) return;
-      const page = await call<{ products: Row[]; nextCursor: string | null }>(
-        `${base}/products?limit=25${after ? `&cursor=${encodeURIComponent(after)}` : ""}`
-      );
-      setRows((current) => (after ? [...(current ?? []), ...page.products] : page.products));
-      setCursor(page.nextCursor);
-    },
-    [base]
-  );
 
   const open = useCallback(() => {
     if (!base) return;
     setUnread(null);
-    const unread = (error: unknown) => setUnread(failureText(error));
-    call<Mapping>(`${base}/categories`).then(setMapping).catch(unread);
-    load().catch(unread);
-  }, [base, load]);
+    call<Mapping>(`${base}/categories`)
+      .then(setMapping)
+      .catch((error: unknown) => setUnread(failureText(error)));
+  }, [base]);
   useEffect(open, [open]);
-
-  const more = async () => {
-    setAdding(true);
-    await load(cursor).catch((error: unknown) => setFailure(failureText(error)));
-    setAdding(false);
-  };
 
   if (!base) return <p className="text-sm text-codiq-text-muted">اختر متجراً أولاً.</p>;
   const tree = mapping?.marketCategories ?? [];
@@ -161,7 +144,19 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
 
       <Card as="section" className="space-y-3">
         <p className="text-base font-bold text-codiq-text">منتجاتك في السوق</p>
-        {rows ? null : unread ? <NotRead why={unread} onRetry={open} /> : <LoadingLine />}
+        <TextField
+          type="search"
+          value={list.typed}
+          onChange={(event) => list.setTyped(event.target.value)}
+          aria-label={t("marketCatalog.search")}
+          placeholder={t("marketCatalog.search")}
+          data-testid="market-catalog-search"
+        />
+        {list.unread ? <NotRead why={list.unread} onRetry={() => void load()} /> : null}
+        {rows || list.unread ? null : <LoadingLine />}
+        {rows && !rows.length && list.name ? (
+          <EmptyLine>{t("marketCatalog.noneNamed", { name: list.name })}</EmptyLine>
+        ) : null}
         <ul className="divide-y divide-codiq-border">
           {rows?.map((row) => (
             <li key={row.id} className="py-3" data-testid={`market-catalog-row-${row.id}`}>
@@ -196,10 +191,7 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
                   row={row}
                   tree={tree}
                   onSaved={(next, message) => {
-                    setRows(
-                      (current) =>
-                        current?.map((other) => (other.id === next.id ? next : other)) ?? null
-                    );
+                    list.replace(next);
                     setNotice(message);
                     setFailure(null);
                   }}
@@ -216,8 +208,8 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
           <Button
             variant="outline"
             className="w-full"
-            disabled={adding}
-            onClick={() => void more()}
+            disabled={list.adding}
+            onClick={() => void load(cursor)}
           >
             عرض المزيد
           </Button>

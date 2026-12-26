@@ -11,6 +11,7 @@ import {
   putMarketImage,
 } from "../../services/product-image-storage.service.js";
 import { forgetMarketCategories } from "../market-catalog/categories.service.js";
+import { withLinkNames } from "./arrange.service.js";
 import { bannerImageUrl } from "./home.service.js";
 import type { BannerInput, HomeSectionsInput } from "./schema.js";
 
@@ -52,7 +53,7 @@ export async function listBanners() {
     take: 200,
     select: BANNER_SELECT,
   });
-  return { banners: rows.map(bannerView) };
+  return { banners: await withLinkNames(rows.map(bannerView)) };
 }
 
 function bannerData(input: BannerInput) {

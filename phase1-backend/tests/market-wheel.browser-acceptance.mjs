@@ -2,7 +2,7 @@
  * Marketplace M9 in a real browser.
  *
  *   desktop (owner): creates the wheel, adds a «حظّ أوفر» and a points prize, opens it.
- *   phone: the front page links the wheel; «باقيلك ١ لفّة»; spinning lands on the
+ *   phone: the front page links the wheel; «لفّاتك الباقية: ١»; spinning lands on the
  *   prize the server drew; the result offers claiming and sharing; «الجوائز
  *   مالتك» claims it; the board shows «مركزك»; no spins left after.
  *   desktop (owner): closes it; the phone sees «العجلة مسكّرة».
@@ -120,7 +120,7 @@ try {
     return over;
   });
   assert.ok(turned <= 0, `the page scrolls sideways while the wheel turns (${turned}px)`);
-  assert.match(await page.getByTestId("market-wheel-left").innerText(), /باقيلك ١ لفّة|باقيلك 1/);
+  assert.match(await page.getByTestId("market-wheel-left").innerText(), /لفّاتك الباقية: ١/);
   await page.getByTestId("market-wheel-spin").click();
   await page.getByTestId("market-wheel-result").waitFor({ timeout: 15000 });
   assert.match(await page.getByTestId("market-wheel-result-prize").innerText(), /٥٠ نقطة/);

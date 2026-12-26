@@ -82,6 +82,14 @@ const report = (fields, secret = SECRET, origin = base) => {
     headers: { "x-codiq-signature": createHmac("sha256", secret).update(raw).digest("hex") },
   });
 };
+const refunded = (fields, secret = SECRET) => {
+  const raw = JSON.stringify(fields);
+  return client(base)("/partner/refunds/complete", {
+    method: "POST",
+    raw,
+    headers: { "x-codiq-signature": createHmac("sha256", secret).update(raw).digest("hex") },
+  });
+};
 const tokenOf = (deepLink) =>
   new URL(deepLink.replace("codiq-partner://", "https://partner.example/")).searchParams.get(
     "token"
@@ -674,7 +682,8 @@ try {
   );
   summary.refusals = true;
 
-  // cancelling a partner-paid order asks the partner to refund
+  // ق-514: cancelling a partner-paid order asks the partner to give the money back; it is said to
+  // be back once the partner signs that it is.
   await transitionOrderStatus(store.id, { kind: "merchant", id: merchantId }, order.id, {
     toStatus: "cancelled",
     expectedVersion: order.version,
@@ -691,7 +700,26 @@ try {
       payment.refundedIqd,
       payment.events.some((event) => event.kind === "refund_requested"),
     ],
-    ["partner", "refunded", 39_000, true]
+    ["partner", "refunding", 0, true]
+  );
+  const paymentStatus = async () =>
+    (await prisma.storeOrder.findUniqueOrThrow({ where: { id: order.id } })).paymentStatus;
+  assert.notEqual(await paymentStatus(), "refunded", "not back yet");
+  const word = { paymentRef: payment.providerRef, amountIqd: 39_000 };
+  assert.equal((await refunded(word, "another secret")).status, 401);
+  assert.equal((await refunded({ ...word, amountIqd: 1 })).status, 422);
+  assert.equal((await refunded({ ...word, paymentRef: `${testId}-none` })).status, 404);
+  assert.notEqual(await paymentStatus(), "refunded", "a word refused changes nothing");
+  const [one, two] = await Promise.all([refunded(word), refunded(word)]);
+  assert.deepEqual([one.status, two.status], [200, 200], JSON.stringify([one, two]));
+  assert.equal((await refunded(word)).payload.duplicate, true);
+  const back = await prisma.marketPayment.findUniqueOrThrow({
+    where: { id: payment.id },
+    include: { events: { where: { kind: "refunded" } } },
+  });
+  assert.deepEqual(
+    [back.status, back.refundedIqd, back.events.length, await paymentStatus()],
+    ["refunded", 39_000, 1, "refunded"]
   );
   summary.refund = true;
 

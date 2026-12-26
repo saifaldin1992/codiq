@@ -51,12 +51,6 @@ function merchantPathForStore(path: string, storeSlug?: string) {
   return `${store}/dashboard${path.slice(merchantHome.length)}`;
 }
 
-/** Opened for one amount: their head is small on a phone (ق-457), as an order's is (ق-471). */
-const MONEY_PAGES = new Set([
-  merchantHome,
-  `${merchantHome}/orders/delivery`,
-  `${merchantHome}/orders/settlements`,
-]);
 const HEAD_LIGHT = {
   backgroundImage:
     "radial-gradient(circle at 92% 28%, color-mix(in srgb, var(--codiq-accent-fill) 12%, transparent), transparent 27%)",
@@ -234,7 +228,7 @@ export default function MerchantDashboard() {
           detail={detailOf(page, resolvedLocation)}
           icon={iconOf(page.id)}
           background={HEAD_LIGHT}
-          small={orderMode !== null || MONEY_PAGES.has(resolvedLocation)}
+          whole={page.missing || resolvedLocation === merchantRoadmap}
         />
         {/* ق-250: what the platform has to tell him sits above every screen, and leaves by itself. */}
         <MerchantAvailabilityBanner storeSlug={storeSlug} />

@@ -8,6 +8,11 @@
 type Question = { ask: string; detail?: string; yes: string };
 
 const questions = {
+  zeroPrice: {
+    ask: "هل يُباع «{name}» بصفر دينار؟",
+    detail: "يستطيع الزبون أن يطلبه بلا ثمن.",
+    yes: "نعم، بصفر",
+  },
   courier: {
     ask: "حذف المندوب «{name}»؟",
     detail: "تبقى طلباته السابقة باسمه.",

@@ -25,4 +25,4 @@
  */
 export { enterFromPartner, partnerLinkOf, unlinkPartner } from "./partner/sign-in.js";
 export { createPaymentLink, paymentLinkStatus } from "./partner/links.js";
-export { completePaymentLink } from "./partner/complete.js";
+export { completePaymentLink, completeRefund } from "./partner/complete.js";

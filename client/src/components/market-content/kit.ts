@@ -10,3 +10,11 @@ export const removeRow = (path: string, done: string, report: Report, load: () =
     .catch((error: Error) => report.fail(error.message));
 
 export type Report = { ok: (message: string) => void; fail: (message: string) => void };
+
+/** The list with the row at `at` moved by `by` places. */
+export function moved<T>(rows: T[], at: number, by: number): T[] {
+  const next = [...rows];
+  const [row] = next.splice(at, 1);
+  next.splice(at + by, 0, row);
+  return next;
+}

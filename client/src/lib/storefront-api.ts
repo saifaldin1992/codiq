@@ -216,9 +216,8 @@ export type CouponPreview = {
   discountIqd: number;
   freeShipping: boolean;
 };
-// ق-205: every stored money term — the shopper's order page adds up as the merchant's (ق-187).
 export type CustomerOrder = OrderListItem & {
-  subtotalIqd: number;
+  subtotalIqd: number; // ق-205: every stored money term, as the merchant's page (ق-187)
   deliveryFeeIqd: number;
   discountIqd: number;
   loyaltyPointsSpent: number;
@@ -240,6 +239,7 @@ export type CustomerOrder = OrderListItem & {
   customerName: string;
   recipientPhone: string | null;
   fulfilment?: "delivery" | "pickup"; // ق-483
+  paymentMethodCode?: string;
   shippingGovernorate: string | null;
   shippingAddressLine1: string | null;
   shippingAddressLine2?: string | null;

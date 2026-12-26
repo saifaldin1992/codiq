@@ -4,6 +4,8 @@
  */
 import { CSV_UTF8_BOM, csvLine, csvGuardedLine, type RowWriter } from "../csv.js";
 import { prisma } from "../../db/prisma.js";
+import { governorateLabel } from "../../../../shared/geo/governorates.js";
+import { orderStatusLabel } from "../field-labels.js";
 import { keysetWhere } from "../list-page.js";
 import { windowFrom, MANIFEST_PAGE_SIZE, deliverySelect, cashAtDoorIqd } from "./fields.js";
 
@@ -49,11 +51,11 @@ function manifestLine(order: {
     order.trackingNumber ?? "",
     order.customerName,
     order.recipientPhone ?? "",
-    order.shippingGovernorate ?? "",
+    order.shippingGovernorate ? governorateLabel(order.shippingGovernorate) : "",
     order.shippingAddressLine1 ?? "",
     order.shippingAddressLine2 ?? "",
     cashAtDoorIqd(order),
-    order.status,
+    orderStatusLabel(order.status),
     order.customerNote ?? "",
     order.shippingLandmark ?? "",
   ]);

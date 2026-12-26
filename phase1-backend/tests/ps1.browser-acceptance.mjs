@@ -207,6 +207,8 @@ try {
   // The secret the page SHOWS is the only secret this test ever knows —
   // proving screen and server hold the same enrolment material.
   await staffPage.getByTestId("platform-staff-totp-secret").waitFor();
+  // ق-514: the picture to scan stands above the key.
+  await staffPage.locator('[data-testid="platform-staff-totp-qr"][src^="data:image"]').waitFor();
   const shownSecret = (
     await staffPage.getByTestId("platform-staff-totp-secret").innerText()
   ).trim();

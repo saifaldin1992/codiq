@@ -1,12 +1,7 @@
 /** «محتوى السوق» — malls, and the stores in each. */
 import { useState } from "react";
-import {
-  FinderField,
-  FoundList,
-  PickedList,
-  SavedRow,
-  SaveRow,
-} from "@/components/platform-market-content-parts";
+import { PickedList, SavedRow, SaveRow } from "@/components/platform-market-content-parts";
+import { StorePicker } from "./finders";
 import { PlaceFields } from "./place-fields";
 import { Card } from "@/components/ui/card";
 import { askDelete } from "@/components/ui/confirm-dialog";
@@ -37,16 +32,6 @@ export function MallsTab({ report }: { report: Report }) {
   const { busy, act } = useAct(report.fail);
   const [draft, setDraft] = useState<typeof EMPTY_MALL & { id?: string }>(EMPTY_MALL);
   const [stores, setStores] = useState<{ slug: string; name: string }[]>([]);
-  const [query, setQuery] = useState("");
-  const [found, setFound] = useState<{ slug: string; name: string }[]>([]);
-  const search = () => {
-    if (query.trim())
-      call<{ stores: { slug: string; name: string }[] }>(
-        `/api/market/stores?q=${encodeURIComponent(query.trim())}&limit=10`
-      )
-        .then((body) => setFound(body.stores))
-        .catch((error: Error) => report.fail(error.message));
-  };
   /** The mall and its stores are one act: both are saved, or neither. */
   const save = () =>
     act(async () => {
@@ -100,16 +85,9 @@ export function MallsTab({ report }: { report: Report }) {
             testPrefix="mall"
           />
         </div>
-        <FinderField
-          value={query}
-          onChange={setQuery}
-          onSearch={search}
+        <StorePicker
+          report={report}
           placeholder="ابحث عن متجر في السوق لإضافته"
-        />
-        <FoundList
-          found={found}
-          keyOf={(store) => store.slug}
-          nameOf={(store) => store.name}
           onPick={(store) =>
             setStores(
               stores.some((other) => other.slug === store.slug) ? stores : [...stores, store]

@@ -5,6 +5,7 @@ export const arStorefront = {
   "footer.legalName": "الاسم القانوني: {name}",
   "footer.cookies": "إعدادات ملفّات الارتباط",
   "footer.licence": "رقم الإجازة:",
+  "storefront.categoriesFailed": "لم تصل أقسام المتجر.",
   "storefront.motion.pause": "إيقاف الحركة",
   "storefront.motion.play": "تشغيل الحركة",
   "storefront.product.goneTitle": "هذا المنتج غير متاح",

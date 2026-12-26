@@ -188,6 +188,35 @@ async function orderNamed(slug: string, orderNumber: string): Promise<string> {
   throw new HttpError(404, "RESOURCE_NOT_FOUND", "لا يوجد طلب بهذا الرقم في المتجر.");
 }
 
+/** The sale an owner may reverse by hand, and its order's number; refused in words otherwise. */
+async function reversibleSale(db: DbClient, orderId: string) {
+  const completion = await db.ledgerEntry.findFirst({
+    where: { orderId, entryType: "order_completed" },
+    orderBy: { createdAt: "desc" },
+  });
+  if (!completion) throw new HttpError(404, "RESOURCE_NOT_FOUND", "لا يوجد قيد إتمام لهذا الطلب.");
+  const reversed = await db.ledgerEntry.findFirst({
+    where: { orderId, entryType: { in: ["order_returned", "manual_adjustment"] } },
+    select: { id: true },
+  });
+  if (reversed) throw new HttpError(409, "ALREADY_REVERSED", "هذا الطلب معكوس مالياً بالفعل.");
+  const order = await db.storeOrder.findUnique({
+    where: { id: orderId },
+    select: { status: true, orderNumber: true },
+  });
+  if (order?.status !== "returned")
+    throw new HttpError(422, "ORDER_NOT_RETURNED", "التسوية اليدوية متاحة للطلبات المرتجعة فقط.");
+  return { completion, orderNumber: order.orderNumber };
+}
+
+/** ق-514: what the reversal would take back, for the question before it is written. */
+export async function previewReturnAdjustment(input: { storeSlug: string; orderNumber: string }) {
+  const orderId = await orderNamed(input.storeSlug, asOrderNumber(input.orderNumber));
+  const { completion, orderNumber } = await reversibleSale(prisma, orderId);
+  const { subtotalIqd, commissionIqd } = completion;
+  return { orderNumber, subtotalIqd, commissionIqd };
+}
+
 /** Owner-authored reversal for a return outside the automatic window (append-only). */
 export async function createManualReturnAdjustment(
   actor: PlatformActor,
@@ -200,23 +229,7 @@ export async function createManualReturnAdjustment(
     // The order row is locked first: two clicks at once both read «not reversed yet» and both
     // wrote a reversal (review batch 2, م-١٠). The second now waits, then sees the first.
     await tx.$queryRaw`SELECT id FROM store_orders WHERE id = ${orderId}::uuid FOR UPDATE`;
-    const completion = await tx.ledgerEntry.findFirst({
-      where: { orderId, entryType: "order_completed" },
-      orderBy: { createdAt: "desc" },
-    });
-    if (!completion)
-      throw new HttpError(404, "RESOURCE_NOT_FOUND", "لا يوجد قيد إتمام لهذا الطلب.");
-    const reversed = await tx.ledgerEntry.findFirst({
-      where: { orderId, entryType: { in: ["order_returned", "manual_adjustment"] } },
-      select: { id: true },
-    });
-    if (reversed) throw new HttpError(409, "ALREADY_REVERSED", "هذا الطلب معكوس مالياً بالفعل.");
-    const order = await tx.storeOrder.findUnique({
-      where: { id: orderId },
-      select: { status: true, orderNumber: true },
-    });
-    if (order?.status !== "returned")
-      throw new HttpError(422, "ORDER_NOT_RETURNED", "التسوية اليدوية متاحة للطلبات المرتجعة فقط.");
+    const { completion, orderNumber } = await reversibleSale(tx, orderId);
     const entry = await tx.ledgerEntry.create({
       data: {
         createdAt: await ledgerClock(tx, completion.merchantId, "write"),
@@ -229,7 +242,7 @@ export async function createManualReturnAdjustment(
     await recordPlatformAuditEvent(tx, {
       entityType: "ledger_adjustment",
       entityId: entry.id,
-      entityLabel: order.orderNumber,
+      entityLabel: orderNumber,
       action: "adjustment_created",
       actor,
       metadata: {

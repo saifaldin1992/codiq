@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { dashboardCall as call, failureText } from "@/lib/dashboard-api";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 import { iqd, LOCALE } from "@/lib/locale";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { NotRead } from "@/components/ui/not-read";
@@ -27,14 +28,15 @@ type Payment = {
   shopperPhone: string;
 };
 type Page = { mode: "off" | "fake"; payments: Payment[]; nextCursor: string | null };
-const FILTERS = [
+const filters = () => [
   ["", "الكلّ"],
   ["pending", "بانتظار الدفع"],
   ["paid", "مدفوعة"],
   ["approved", "تقسيط معتمد"],
+  ["refunding", t("marketContent.refunding")],
   ["refunded", "مُستردّة"],
   ["expired", "منتهية"],
-] as const;
+];
 
 export function PlatformMarketPaymentsPanel() {
   const [status, setStatus] = useState("");
@@ -81,7 +83,7 @@ export function PlatformMarketPaymentsPanel() {
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        {FILTERS.map(([value, label]) => (
+        {filters().map(([value, label]) => (
           <Button
             key={value}
             type="button"

@@ -1,11 +1,13 @@
 /** «محتوى السوق» — the category tree. */
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SelectField, TextField } from "@/components/ui/field";
 import { t } from "@/i18n";
 import { dashboardCall as call } from "@/lib/dashboard-api";
-import type { Report } from "./kit";
+import { useAct } from "@/hooks/useAct";
+import { moved, type Report } from "./kit";
+import { OrderArrows } from "./order-arrows";
 
 type CategoryRow = {
   id: number;
@@ -31,6 +33,18 @@ export function CategoriesTab({ report }: { report: Report }) {
     void load();
   }, [load]);
   const roots = rows?.filter((row) => row.parentId === null) ?? [];
+  const under = (root: CategoryRow) => rows?.filter((row) => row.parentId === root.id) ?? [];
+  const { busy, act } = useAct(report.fail);
+  /** Among those that stand with it: the main ones, or the ones under the same main one. */
+  const move = (among: CategoryRow[], at: number, by: number) =>
+    void act(async () => {
+      await call("/api/platform/market/categories/order", {
+        method: "PUT",
+        body: JSON.stringify({ ids: moved(among, at, by).map((row) => row.id) }),
+      });
+      report.ok(t("marketContent.ordered"));
+      await load();
+    });
   const update = (row: CategoryRow, change: Partial<CategoryRow>) => {
     const next = { ...row, ...change };
     void call(`/api/platform/market/categories/${row.id}`, {
@@ -98,17 +112,29 @@ export function CategoriesTab({ report }: { report: Report }) {
         </Button>
       </Card>
       <ul className="space-y-2">
-        {roots.map((root) => (
+        {roots.map((root, at) => (
           <Card as="li" look="sm line" key={root.id} className="space-y-1">
-            <CategoryLine row={root} onChange={update} />
+            <CategoryLine row={root} onChange={update}>
+              <OrderArrows
+                at={at}
+                of={roots.length}
+                busy={busy}
+                onMove={(by) => move(roots, at, by)}
+              />
+            </CategoryLine>
             <ul className="space-y-1 pr-6">
-              {rows
-                ?.filter((row) => row.parentId === root.id)
-                .map((child) => (
-                  <li key={child.id}>
-                    <CategoryLine row={child} onChange={update} />
-                  </li>
-                ))}
+              {under(root).map((child, place, all) => (
+                <li key={child.id}>
+                  <CategoryLine row={child} onChange={update}>
+                    <OrderArrows
+                      at={place}
+                      of={all.length}
+                      busy={busy}
+                      onMove={(by) => move(all, place, by)}
+                    />
+                  </CategoryLine>
+                </li>
+              ))}
             </ul>
           </Card>
         ))}
@@ -120,13 +146,18 @@ export function CategoriesTab({ report }: { report: Report }) {
 function CategoryLine({
   row,
   onChange,
+  children,
 }: {
   row: CategoryRow;
   onChange: (row: CategoryRow, change: Partial<CategoryRow>) => void;
+  children: ReactNode;
 }) {
   const [name, setName] = useState(row.nameAr);
   return (
-    <div className="flex flex-wrap items-center gap-2 text-sm">
+    <div
+      className="flex flex-wrap items-center gap-2 text-sm"
+      data-testid={`market-category-${row.slug}`}
+    >
       <TextField
         value={name}
         onChange={(event) => setName(event.target.value)}
@@ -147,6 +178,7 @@ function CategoryLine({
         />{" "}
         ظاهرة
       </label>
+      {children}
     </div>
   );
 }

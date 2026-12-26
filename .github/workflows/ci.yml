@@ -1914,6 +1914,9 @@ jobs:
       - name: Browser — the merchant's dashboard at 360 px (reports, coupons, bundles, products file, share image, one save per press) and an employee's own buttons
         run: node --import tsx phase1-backend/tests/merchant-desk.browser-acceptance.mjs
 
+      - name: Browser — the merchant's rounds at 360 px and wide (returns, market products by name, a zero price, unread panels, open lists, message actions)
+        run: node --import tsx phase1-backend/tests/merchant-rounds.browser-acceptance.mjs
+
       - name: Browser — the platform owner's desk (ق-496, ق-497, ق-498)
         run: node --import tsx phase1-backend/tests/owner-desk.browser-acceptance.mjs
 

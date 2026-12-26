@@ -103,10 +103,32 @@ try {
   await owner.getByTestId("market-content-tab-banners").click();
   await owner.getByTestId("banner-title").fill(`عروض ${runId}`);
   await owner.getByTestId("banner-link-kind").selectOption("store");
-  await owner.getByTestId("banner-link-target").fill(store.slug);
+  // ق-513: the store is found by its name; no address is typed.
+  await owner.getByTestId("banner-store-search").fill(store.name);
+  await owner.getByTestId("banner-store-search").press("Enter");
+  await owner.getByTestId(`banner-pick-${store.slug}`).click();
+  await owner.getByTestId("banner-link-chosen").getByText(store.name).waitFor();
+  if (process.env.SHOTS)
+    await owner.screenshot({ path: `${process.env.SHOTS}/banner-target.png`, fullPage: true });
   await owner.getByTestId("banner-save").click();
   await owner.getByTestId("market-content-notice").waitFor();
   const banner = await prisma.marketBanner.findFirstOrThrow({ where: { title: `عروض ${runId}` } });
+
+  // ق-513: one category goes down a place by its arrow, and comes back up.
+  const order = async () => {
+    const answer = await (await fetch(`${base}/api/market/categories`)).json();
+    return answer.categories.map((node) => node.slug);
+  };
+  const before = await order();
+  const [first, second, ...rest] = before;
+  await owner.getByTestId("market-content-tab-categories").click();
+  const row = owner.getByTestId(`market-category-${first}`);
+  const saved = () =>
+    owner.waitForResponse((answer) => answer.url().endsWith("/categories/order") && answer.ok());
+  await Promise.all([saved(), row.getByRole("button", { name: "أسفل" }).click()]);
+  assert.deepEqual(await order(), [second, first, ...rest]);
+  await Promise.all([saved(), row.getByRole("button", { name: "أعلى" }).click()]);
+  assert.deepEqual(await order(), before);
 
   await owner.getByTestId("market-content-tab-collections").click();
   await owner.getByTestId("collection-title").fill("أسبوع الأجهزة المنزليّة");

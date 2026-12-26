@@ -1,4 +1,7 @@
-/** «اكتب رأيك»: a rating, a few words, and the server's own answer on whether he may. */
+/**
+ * «اكتب رأيك»: a rating he chooses himself (none is chosen for him), a few words, and the server's
+ * own answer on whether he may.
+ */
 import { useState, type FormEvent } from "react";
 import { LoaderCircle, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,11 +41,13 @@ export function ReviewForm(props: {
   /** Answers whether it was published: only then is what he wrote cleared. */
   onSend: (draft: Draft) => Promise<boolean>;
 }) {
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
   const [body, setBody] = useState("");
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (await props.onSend({ rating, body: body.trim() || undefined })) setBody("");
+    if (!(await props.onSend({ rating, body: body.trim() || undefined }))) return;
+    setBody("");
+    setRating(0);
   }
   return (
     <form
@@ -67,7 +72,7 @@ export function ReviewForm(props: {
       ) : null}
       <Button
         type="submit"
-        disabled={props.busy}
+        disabled={props.busy || !rating}
         className="bg-[var(--storefront-accent)] hover:bg-[var(--storefront-accent-hover)]"
       >
         {props.busy ? <LoaderCircle className="ml-1 h-4 w-4 animate-spin" /> : null}

@@ -40,12 +40,8 @@ const INTENTIONAL_FIRST_PAGE = new Map([
     "one shopper's spins for support: the screen says these are the last fifty",
   ],
   [
-    "client/src/components/market-content/CollectionsTab.tsx",
-    "the product picker shows the top ten matches of what the owner typed",
-  ],
-  [
-    "client/src/components/market-content/MallsTab.tsx",
-    "the store picker shows the top ten matches of what the owner typed",
+    "client/src/components/market-content/finders.tsx",
+    "the product and store pickers show the top ten matches of what the owner typed",
   ],
   [
     "client/src/components/order-workspace/product-filter.tsx",

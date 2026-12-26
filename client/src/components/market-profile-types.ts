@@ -37,3 +37,8 @@ export type Profile = {
   };
   badges: BadgeView[];
 };
+
+/** The places a branch is chosen from. */
+export type Geography = {
+  governorates: { key: string; name: string; districts: { id: number; name: string }[] }[];
+};

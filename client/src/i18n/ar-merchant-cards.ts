@@ -20,6 +20,8 @@ export const arMerchantCards = {
   "shopSetting.search.savedOff": "لن يظهر متجرك في نتائج البحث.",
   "shopSetting.trust.title": "شارات الثقة",
   "shopSetting.trust.hint": "وعود يراها الزبون في شريط أسفل كلّ صفحة. اختر ما يصدق على متجرك فقط.",
+  "marketCatalog.search": "ابحث باسم المنتج أو رمزه",
+  "marketCatalog.noneNamed": "لا منتج باسم «{name}».",
   "codOutstanding.title": "المبالغ المطلوبة من الناقلين",
   "codOutstanding.currency": "د.ع",
   "codOutstanding.hint": "كل النقد الذي قبضوه عن طلباتك ولم يصلك بعد، مهما كان تاريخه.",

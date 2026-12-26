@@ -288,7 +288,7 @@ export function MarketWheelPage() {
               data-testid="market-wheel-left"
             >
               {state.spinsLeft ? (
-                `باقيلك ${num(state.spinsLeft)} لفّة`
+                `لفّاتك الباقية: ${num(state.spinsLeft)}`
               ) : (
                 <>
                   لفّات جديدة بعد <Countdown until={state.nextFreeAt ?? page.wheel.endsAt} />

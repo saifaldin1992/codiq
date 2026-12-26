@@ -40,6 +40,7 @@ import { t } from "@/i18n";
 import { PlatformMember } from "@/lib/platform-may";
 import { signOut } from "@/lib/sign-out";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { TotpQr } from "@/components/totp-qr";
 import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
 import {
@@ -61,8 +62,8 @@ type PlatformStaffSession = {
 /**
  * ق-124: the second factor is MANDATORY for platform staff — a pre-enrolment
  * session reaches only the enrolment routes, so this screen blocks the whole
- * shell until the code is confirmed. Text + copy suffices deliberately: no QR
- * library enters the bundle for a screen each member sees exactly once.
+ * shell until the code is confirmed. The picture to scan stands first, as on the owner's own
+ * screen (ق-514); the key and its address stay under it for whoever cannot scan.
  */
 function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
   const [material, setMaterial] = useState<{ secret: string; otpauthUri: string } | null>(null);
@@ -112,9 +113,7 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
       <Card look="xl" className="w-full max-w-lg">
         <IconTile icon={KeyRound} className="mb-5" />
         <h1 className="text-xl font-bold text-codiq-text">فعّل المصادقة الثنائية أولاً</h1>
-        <p className="mt-2 text-sm leading-7 text-codiq-text-muted">
-          {t("totp.staff.first")}
-        </p>
+        <p className="mt-2 text-sm leading-7 text-codiq-text-muted">{t("totp.staff.first")}</p>
         {failure && !material ? (
           <NotRead why={failure} onRetry={() => setAttempt(attempt + 1)} />
         ) : (
@@ -129,7 +128,8 @@ function TotpEnrolmentScreen({ onEnrolled }: { onEnrolled: () => void }) {
         ) : null}
         {material ? (
           <>
-            <div className="mt-5 space-y-3">
+            <TotpQr uri={material.otpauthUri} testId="platform-staff-totp-qr" />
+            <div className="space-y-3">
               <div className="rounded-2xl bg-codiq-surface-sunken px-4 py-3">
                 <p className="mb-1 text-xs font-bold text-codiq-text-secondary">المفتاح السري</p>
                 <div className="flex flex-wrap items-center gap-2">

@@ -752,6 +752,10 @@ try {
   // ---------- 9. س-6: a review with a photo; the merchant's queue shows it ----------
   await prisma.storeOrder.update({ where: { id: couponOrderId }, data: { status: "completed" } });
   await shopperPage.goto(`${base}/store/${storeSlug}/products/${normalProduct.id}`);
+  await shopperPage
+    .locator("label")
+    .filter({ has: shopperPage.locator('input[name="rating"][value="5"]') })
+    .click();
   await shopperPage.getByPlaceholder("ما الذي أعجبك، وما الذي لم يعجبك؟").fill("وصل سليماً");
   await shopperPage.getByRole("button", { name: "إرسال", exact: true }).click();
   await shopperPage.getByText("شكراً — نُشرت مراجعتك.").waitFor();

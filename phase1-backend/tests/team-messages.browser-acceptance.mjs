@@ -88,7 +88,7 @@ try {
   await owner.getByTestId("codiq-conversation").waitFor();
   summary.codiqPage = true;
   // The message pages' addresses are under /orders/; their header speaks of messages.
-  const headerSays = (page) => page.locator("h1").first().locator("xpath=..").innerText();
+  const headerSays = (page) => page.locator("h1").first().locator("xpath=..").textContent(); // a phone shows the name alone (ق-514)
   assert.match(await headerSays(owner), /كلّ محادثة تخصّ متجرك/);
   await owner.goto(`${base}/merchant/stores/${store.slug}/dashboard/orders/messages`);
   await owner.locator("h1", { hasText: "رسائل الزبائن" }).waitFor();

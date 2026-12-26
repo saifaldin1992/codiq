@@ -11,13 +11,14 @@ import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { dashboardApi as api } from "@/lib/dashboard-api";
+import { dashboardApi as api, failureText } from "@/lib/dashboard-api";
 import { say } from "@/lib/protection";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { PanelNotRead } from "@/components/ui/not-read";
 
 type Level = "platform" | "plan" | "merchant" | "store" | "customer";
 type Setting = {
@@ -60,6 +61,7 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
   const [everyStore, setEveryStore] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [unread, setUnread] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ message: string; failed: boolean } | null>(null);
   const base = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/config`;
 
@@ -68,11 +70,9 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
       const view = await api<{ settings: Setting[]; everyStore: boolean }>(base);
       setSettings(view.settings);
       setEveryStore(view.everyStore);
+      setUnread(null);
     } catch (error) {
-      setNotice({
-        message: error instanceof Error ? error.message : "تعذر تحميل الحدود.",
-        failed: true,
-      });
+      setUnread(failureText(error));
     }
   }, [base]);
   useEffect(() => {
@@ -126,7 +126,11 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
       </Card>
       <Card look="md">
         {!settings ? (
-          <LoadingLine className="p-4" />
+          unread ? (
+            <PanelNotRead of={t("menu.limits")} why={unread} onRetry={load} />
+          ) : (
+            <LoadingLine className="p-4" />
+          )
         ) : (
           <ul className="divide-y divide-codiq-border">
             {settings.map((setting) => (

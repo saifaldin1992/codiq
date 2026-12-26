@@ -27,6 +27,7 @@
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { KeyRound, LoaderCircle, Phone, ShieldAlert, ShieldCheck } from "lucide-react";
+import { QrFigure, useQrImage } from "@/components/totp-qr";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -121,7 +122,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
     recoveryCodesLeft: number;
   } | null>(null);
   const [material, setMaterial] = useState<{ secret: string; uri: string } | null>(null);
-  const [qr, setQr] = useState<string | null>(null);
+  const qr = useQrImage(material?.uri);
   const [codes, setCodes] = useState<string[] | null>(null);
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
@@ -144,37 +145,6 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
   useEffect(() => {
     void load();
   }, [load]);
-
-  // The QR, drawn from the URI the SERVER minted — never re-derived here, so the
-  // image and the key below it can never disagree. No colour options are passed:
-  // the encoder bakes its own white quiet zone into the PNG, which is what keeps
-  // it scannable on a dark theme without this file naming a single raw colour.
-  // A failure is silent ON PURPOSE — the key and the link are already on screen,
-  // and an error box for a convenience that has a working fallback beside it
-  // only teaches the owner to distrust a card that is doing its job.
-  useEffect(() => {
-    if (!material) {
-      setQr(null);
-      return;
-    }
-    let cancelled = false;
-    void (async () => {
-      try {
-        const { toDataURL } = await import("qrcode");
-        const url = await toDataURL(material.uri, {
-          errorCorrectionLevel: "M",
-          margin: 2,
-          width: 232,
-        });
-        if (!cancelled) setQr(url);
-      } catch {
-        if (!cancelled) setQr(null);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [material]);
 
   // `navigator.clipboard` is absent over plain http and can be refused by
   // permission, so every value it copies is ALSO rendered selectable on screen.
@@ -353,22 +323,7 @@ export function OwnerTotpCard({ setup = OWNER_TOTP }: { setup?: TotpSetup }) {
 
       {material ? (
         <>
-          {qr ? (
-            <figure className="mb-5 flex flex-col items-center gap-2">
-              <img loading="eager"
-                src={qr}
-                alt="رمز QR يحمل مفتاح المصادقة الثنائية — امسحه بتطبيق المصادقة"
-                data-testid={`${id}-qr`}
-                width={232}
-                height={232}
-                className="rounded-2xl border border-codiq-border"
-              />
-              <figcaption className={NOTE}>
-                افتح تطبيق المصادقة واختر «مسح رمز QR» ووجّه الكاميرا إلى هذه الصورة — يملأ كل شيء
-                بنفسه.
-              </figcaption>
-            </figure>
-          ) : null}
+          {qr ? <QrFigure src={qr} testId={`${id}-qr`} /> : null}
           <div className="space-y-3">
             <div className={SUNKEN}>
               <p className="mb-1 text-xs font-bold text-codiq-text-secondary">المفتاح السري</p>

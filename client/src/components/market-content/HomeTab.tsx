@@ -1,16 +1,17 @@
 /** «محتوى السوق» — the front page: which blocks it shows, and their order. */
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SelectField, TextField } from "@/components/ui/field";
-import { DeleteButton, IconButton } from "@/components/ui/icon-button";
+import { DeleteButton } from "@/components/ui/icon-button";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { NotRead } from "@/components/ui/not-read";
 import { useAct } from "@/hooks/useAct";
 import { usePanelRead } from "@/hooks/usePanelRead";
 import { dashboardCall as call } from "@/lib/dashboard-api";
-import type { Report } from "./kit";
+import { moved, type Report } from "./kit";
+import { OrderArrows } from "./order-arrows";
 
 type HomeSection = {
   kind: string;
@@ -84,10 +85,7 @@ export function HomeTab({ report }: { report: Report }) {
   if (read.unread) return <NotRead why={read.unread} onRetry={() => void read.reload()} />;
   if (!sections) return <LoadingLine />;
   const move = (at: number, by: number) => {
-    const next = [...sections];
-    const [row] = next.splice(at, 1);
-    next.splice(at + by, 0, row);
-    setSections(next);
+    setSections(moved(sections, at, by));
   };
   const patch = (at: number, change: Partial<HomeSection>) =>
     setSections(sections.map((row, index) => (index === at ? { ...row, ...change } : row)));
@@ -136,18 +134,7 @@ export function HomeTab({ report }: { report: Report }) {
               />{" "}
               ظاهرة
             </label>
-            <IconButton
-              icon={ArrowUp}
-              label="أعلى"
-              disabled={at === 0}
-              onClick={() => move(at, -1)}
-            />
-            <IconButton
-              icon={ArrowDown}
-              label="أسفل"
-              disabled={at === sections.length - 1}
-              onClick={() => move(at, 1)}
-            />
+            <OrderArrows at={at} of={sections.length} onMove={(by) => move(at, by)} />
             <DeleteButton
               label="حذف"
               onClick={() => setSections(sections.filter((_, index) => index !== at))}

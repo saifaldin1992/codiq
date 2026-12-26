@@ -8,6 +8,7 @@ import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { PanelNotRead } from "@/components/ui/not-read";
+import { useAct } from "@/hooks/useAct";
 import { usePanelRead } from "@/hooks/usePanelRead";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { GOVERNORATES } from "@shared/geo/governorates";
@@ -26,18 +27,14 @@ function useCouriers(storeSlug: string) {
   const url = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/settings/couriers`;
   const { view: couriers, reload, unread } = usePanelRead<Courier[]>(url, "couriers");
   const [failure, setFailure] = useState<string | null>(null);
-  const act = async (target: string, init: RequestInit, done: string) => {
-    setFailure(null);
-    try {
+  const { busy, act: once } = useAct(setFailure);
+  const act = (target: string, init: RequestInit, done: string) =>
+    once(async () => {
+      setFailure(null);
       await dashboardApi(target, init);
       notifyDone(done);
       await reload();
-      return true;
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : t("couriers.failed"));
-      return false;
-    }
-  };
+    });
   const save = (draft: Draft) =>
     act(
       draft.id ? `${url}/${draft.id}` : url,
@@ -56,14 +53,13 @@ function useCouriers(storeSlug: string) {
     if (await askFirst("courier", name))
       await act(`${url}/${id}`, { method: "DELETE" }, t("couriers.removed"));
   };
-  return { couriers, reload, unread, failure, save, remove };
+  return { couriers, reload, unread, failure, busy, save, remove };
 }
 
 export function StoreCouriersCard({ storeSlug }: { storeSlug: string }) {
-  const { couriers, reload, unread, failure, save, remove } = useCouriers(storeSlug);
+  const { couriers, reload, unread, failure, busy, save, remove } = useCouriers(storeSlug);
   const [draft, setDraft] = useState<Draft>(EMPTY);
-  if (!couriers)
-    return <PanelNotRead of={t("couriers.title")} why={unread} onRetry={reload} />;
+  if (!couriers) return <PanelNotRead of={t("couriers.title")} why={unread} onRetry={reload} />;
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (await save(draft)) setDraft(EMPTY);
@@ -74,21 +70,26 @@ export function StoreCouriersCard({ storeSlug }: { storeSlug: string }) {
       <p className="mb-5 text-sm leading-6 text-codiq-text-muted">{t("couriers.body")}</p>
       <CourierList
         couriers={couriers}
+        busy={busy}
         onEdit={(row) => setDraft({ ...row, phone: row.phone ?? "" })}
         onRemove={(row) => void remove(row.id, row.name)}
       />
-      <CourierForm draft={draft} setDraft={setDraft} onSubmit={submit} />
-      <Notice tone="danger" className="mt-3">{failure}</Notice>
+      <CourierForm busy={busy} draft={draft} setDraft={setDraft} onSubmit={submit} />
+      <Notice tone="danger" className="mt-3">
+        {failure}
+      </Notice>
     </Card>
   );
 }
 
 function CourierList({
   couriers,
+  busy,
   onEdit,
   onRemove,
 }: {
   couriers: Courier[];
+  busy: boolean;
   onEdit: (row: Courier) => void;
   onRemove: (row: Courier) => void;
 }) {
@@ -116,7 +117,13 @@ function CourierList({
             <Button type="button" size="sm" variant="outline" onClick={() => onEdit(row)}>
               {t("couriers.edit")}
             </Button>
-            <Button type="button" size="sm" variant="ghost" onClick={() => onRemove(row)}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={busy}
+              onClick={() => onRemove(row)}
+            >
               {t("couriers.remove")}
             </Button>
           </div>
@@ -127,10 +134,12 @@ function CourierList({
 }
 
 function CourierForm({
+  busy,
   draft,
   setDraft,
   onSubmit,
 }: {
+  busy: boolean;
   draft: Draft;
   setDraft: (draft: Draft) => void;
   onSubmit: (event: FormEvent) => void;
@@ -166,7 +175,7 @@ function CourierForm({
         onChange={(governorates) => setDraft({ ...draft, governorates })}
       />
       <div className="flex gap-2">
-        <Button type="submit" data-testid="courier-save">
+        <Button type="submit" disabled={busy} data-testid="courier-save">
           {t(draft.id ? "couriers.update" : "couriers.add")}
         </Button>
         {draft.id ? (

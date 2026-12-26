@@ -16,6 +16,5 @@ export const arCouriers = {
   "couriers.added": "أُضيف المندوب.",
   "couriers.updated": "حُفظ المندوب.",
   "couriers.removed": "حُذف المندوب. الطلبات التي حملها تبقى باسمه.",
-  "couriers.failed": "تعذّر حفظ المندوب.",
   "couriers.separator": "، ",
 };

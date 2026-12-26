@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { iqd, LOCALE, numberFormat as money } from "@/lib/locale";
+import { CallCustomer } from "@/components/returns/call-customer";
 import { t } from "@/i18n";
 import { askApproval } from "@/components/returns/ask-approval";
 import { InspectionLink } from "@/components/returns/InspectionLink";
@@ -186,6 +187,7 @@ export function ReturnsQueue({ storeSlug }: { storeSlug: string }) {
                   <span className="text-[11px] text-codiq-text-muted">
                     {iqd(item.order.totalIqd)} · {item.customer.fullName}
                   </span>
+                  <CallCustomer phone={item.customer.phone} />
                   <Badge className={status.tint}>{status.label}</Badge>
                   <span data-testid="return-kind-badge" className="text-[11px] font-bold">
                     {t(item.kind === "exchange" ? "returns.kindExchange" : "returns.kindRefund")}

@@ -22,7 +22,6 @@ import {
   updatePlan,
 } from "../../services/entitlement.service.js";
 import {
-  createManualReturnAdjustment,
   createSettlement,
   merchantFinanceReport,
   merchantSettlements,
@@ -45,6 +44,7 @@ import {
 import { platformPulse, pulseCohort } from "../../services/platform-pulse.service.js";
 import { parseOrThrow } from "../validate.js";
 import { directoryQuerySchema, paginationQuerySchema } from "../schemas/list.schema.js";
+import { registerPlatformAdjustmentRoutes } from "./platform-adjustments.js";
 import { registerPlatformReachRoutes } from "./platform-reach.js";
 import { registerSubscriptionBillingRoutes } from "./subscription-billing.js";
 import { registerMerchantAccountRoutes } from "./merchant-account.js";
@@ -53,7 +53,6 @@ import {
   approveUpgradeRequestSchema,
   createManualMerchantSchema,
   createPlanSchema,
-  createReturnAdjustmentSchema,
   createSettlementSchema,
   settlementPreviewQuerySchema,
   createUpgradeRequestSchema,
@@ -92,6 +91,7 @@ function refuseOwnerOnlyPlanFields(
 
 export function registerPlatformRoutes(app: Express) {
   registerPlatformReachRoutes(app); // ق-496, ق-498
+  registerPlatformAdjustmentRoutes(app);
   // 19-ب guard swaps throughout this file: `requirePlatformActor` admits the
   // owner exactly as `requirePlatformOwner` did (same touch, same claims), and
   // additionally admits platform staff holding the named permission. Routes
@@ -320,17 +320,6 @@ export function registerPlatformRoutes(app: Express) {
       response
         .status(200)
         .json(await merchantSettlements(request.params.merchantId, limit, cursor));
-    })
-  );
-  app.post(
-    "/platform/finance/adjustments",
-    asyncRoute(async (request, response) => {
-      requireTrustedWriteOrigin(request);
-      const { actor } = await requirePlatformActor(request, "finance.settle");
-      const body = parseOrThrow(createReturnAdjustmentSchema, request.body ?? {});
-      response.status(201).json({
-        entry: await createManualReturnAdjustment(actor, body),
-      });
     })
   );
   app.get(

@@ -4,14 +4,8 @@
  * it, take it down. Nothing is public until the market approves it.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Camera,
-  Clapperboard,
-  LoaderCircle,
-  Trash2,
-  Upload,
-} from "lucide-react";
-import { dashboardCall as call } from "@/lib/dashboard-api";
+import { Camera, Clapperboard, LoaderCircle, Trash2, Upload } from "lucide-react";
+import { dashboardCall as call, failureText } from "@/lib/dashboard-api";
 import { FileField } from "@/components/ui/file-field";
 import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -19,6 +13,8 @@ import { fetchAllPages, fetchPage } from "@/lib/paged-list";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
+import { PanelNotRead } from "@/components/ui/not-read";
+import { t } from "@/i18n";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { num } from "@/lib/locale";
@@ -45,6 +41,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
   const [reels, setReels] = useState<Reel[] | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [failure, setFailure] = useState<string | null>(null);
+  const [unread, setUnread] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -61,8 +58,9 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
         const page = await fetchPage<Reel>(url, "reels", after);
         setReels((current) => (after ? [...(current ?? []), ...page.rows] : page.rows));
         setCursor(page.nextCursor);
+        setUnread(null);
       } catch (error) {
-        setFailure((error as Error).message);
+        setUnread(failureText(error));
       } finally {
         setLoadingMore(false);
       }
@@ -120,8 +118,12 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="merchant-market-reels">
-      <Notice tone="danger" testId="merchant-reels-error">{failure}</Notice>
-      <Notice tone="success" testId="merchant-reels-notice">{notice}</Notice>
+      <Notice tone="danger" testId="merchant-reels-error">
+        {failure ?? (reels ? unread : null)}
+      </Notice>
+      <Notice tone="success" testId="merchant-reels-notice">
+        {notice}
+      </Notice>
       <Card
         as="form"
         ref={form}
@@ -191,7 +193,13 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
       </Card>
       <Card as="section" className="space-y-3">
         <h2 className="text-base font-black text-codiq-text">فيديوهاتك</h2>
-        {!reels ? <LoadingSkeleton /> : !reels.length ? (
+        {!reels ? (
+          unread ? (
+            <PanelNotRead of={t("menu.marketReels")} why={unread} onRetry={() => load()} />
+          ) : (
+            <LoadingSkeleton />
+          )
+        ) : !reels.length ? (
           <p className="text-sm text-codiq-text-muted">لم ترفع فيديو بعد.</p>
         ) : (
           <ul className="divide-y divide-codiq-border">

@@ -139,7 +139,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (587)
+## ٥. فهرس رموز الأخطاء (588)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -526,12 +526,12 @@ pnpm market:cart                               # اختبار واحد
 | `PASSWORD_REQUIRED` | 422 | اكتب كلمة مرور حسابك لتأكيد الحذف. | modules/customer-erasure/routes.ts |
 | `PASSWORD_UNCHANGED` | 422 | كلمة المرور الجديدة مطابقة للحالية. اختر كلمة مختلفة. | services/password.service.ts |
 | `PAYMENT_ALREADY_CORRECTED` | 409 | هذه الدفعة مُصحَّحة من قبل. | services/entitlement/payment-correction.ts، services/finance/merchant-payments.ts |
-| `PAYMENT_AMOUNT_MISMATCH` | 422 | المبلغ في الإشعار لا يطابق الطلب. | modules/market-payments/payments/card.ts |
+| `PAYMENT_AMOUNT_MISMATCH` | 422 | المبلغ في الإشعار لا يطابق الطلب. | modules/market-payments/payments/after-order.ts، modules/market-payments/payments/card.ts |
 | `PAYMENT_LINK_IN_PROGRESS` | 409 | دفعتك السابقة لهذا المتجر قيد الإكمال — انتظر دقائق وستظهر في طلباتك. | modules/market-partner/partner/links.ts |
 | `PAYMENT_LINK_NOT_FOUND` | 404 | رابط الدفع غير موجود. | modules/market-partner/partner/links.ts |
 | `PAYMENT_METHOD_NOT_SUPPORTED` | 422 | الدفع الإلكترونيّ غير متاح الآن. | modules/market-cart/checkout/place.ts، modules/market-payments/payments/card.ts، modules/market-payments/payments/instalments.ts و1 غيرها |
 | `PAYMENT_METHOD_UNAVAILABLE` | 422 | — | services/payment-methods.service.ts |
-| `PAYMENT_NOT_FOUND` | 404 | عملية الدفع غير موجودة. | modules/market-payments/payments/card.ts، modules/market-payments/payments/screens.ts، modules/market-payments/routes.ts |
+| `PAYMENT_NOT_FOUND` | 404 | عملية الدفع غير موجودة. | modules/market-payments/payments/after-order.ts، modules/market-payments/payments/card.ts، modules/market-payments/payments/screens.ts و1 غيرها |
 | `PAYMENT_NOT_LAST` | 409 | تُصحَّح آخر دفعة على الاشتراك. صحّح ما بعدها أولاً. | services/entitlement/payment-correction.ts |
 | `PAYMENT_NOTIFICATION_EMPTY` | 400 | إشعار فارغ. | modules/market-payments/routes.ts |
 | `PAYMENT_PROVIDER_UNAVAILABLE` | 502 | تعذّر الوصول إلى بوابة الدفع — لم يُحتسب أيّ مبلغ وأُلغي الطلب. جرّب مرّة أخرى أو ادفع نقداً. | modules/market-payments/payments/card.ts |
@@ -592,6 +592,7 @@ pnpm market:cart                               # اختبار واحد
 | `REEL_TOO_LARGE` | 413 | المقطع أكبر من ٣٠ ميغابايت. | services/storage/reels.ts |
 | `REEL_TYPE_NOT_ALLOWED` | 422 | المقطع يجب أن يكون فيديو MP4 أو MOV أو WebM. | services/storage/reels.ts |
 | `REEL_VIDEO_REQUIRED` | 422 | اختر المقطع. | modules/market-reels/reels.service.ts |
+| `REFUND_NOT_ASKED` | 409 | لم يُطلب إرجاع هذا المبلغ. | modules/market-payments/payments/after-order.ts |
 | `REFUSAL_REASON_REQUIRED` | 422 | اكتب سبب الرفض بين 3 و300 حرف: يصل إلى التاجر كما هو. | services/registration.service.ts |
 | `REGISTRATION_NOT_DECIDED` | 409 | هذا التاجر لم يُعتمد بعد — قرار طلبه يُتّخذ من «طلبات التسجيل». | services/merchant-suspension.service.ts |
 | `RELIABILITY_DAILY_LIMIT` | 429 | — | modules/customer-reliability/service.ts |

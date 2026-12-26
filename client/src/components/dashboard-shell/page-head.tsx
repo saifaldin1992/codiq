@@ -1,7 +1,7 @@
 /**
- * The head of a dashboard page: where it is, its name, and a line about it. `small` is for the
- * pages opened for one number (ق-457): on a phone they keep the name alone, so the number is
- * seen before any scrolling.
+ * The head of a dashboard page: where it is, its name, and a line about it. On a phone it is
+ * the name alone, so what the page was opened for is seen before any scrolling (ق-457 for the
+ * money pages, ق-514 for all). `whole`: a page that is nothing but its head keeps all of it.
  */
 import { ChevronLeft } from "lucide-react";
 import type { CSSProperties } from "react";
@@ -17,9 +17,10 @@ export function PageHead(props: {
   detail: string;
   icon?: SectionIcon;
   background?: CSSProperties;
-  small: boolean;
+  whole: boolean;
 }) {
-  const { page, small } = props;
+  const { page } = props;
+  const small = !props.whole;
   const roomy = small ? "max-sm:hidden" : "";
   const bare = small ? BARE : "";
   return (
