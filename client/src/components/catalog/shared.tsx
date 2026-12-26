@@ -21,6 +21,7 @@ export type Product = {
   name: string;
   description: string | null;
   priceIqd: number;
+  compareAtPriceIqd?: number | null; // ق-530: the price before a discount
   stockQuantity: number;
   lowStockThreshold: number;
   isLowStock: boolean;

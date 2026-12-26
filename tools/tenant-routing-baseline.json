@@ -80,7 +80,7 @@
  "phase1-backend/src/services/platform-overview.service.ts": 3,
  "phase1-backend/src/services/pos.service.ts": 4,
  "phase1-backend/src/services/prescription.service.ts": 3,
- "phase1-backend/src/services/product-catalog.service.ts": 17,
+ "phase1-backend/src/services/product-catalog.service.ts": 15,
  "phase1-backend/src/services/product-review.service.ts": 14,
  "phase1-backend/src/services/recommendation.service.ts": 2,
  "phase1-backend/src/services/reservation-expiry-job.ts": 1,

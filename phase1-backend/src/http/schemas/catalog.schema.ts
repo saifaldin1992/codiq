@@ -106,11 +106,15 @@ export const updateCategorySchema = z.object({
   parentCategoryId: categoryReference,
 });
 
+/** ق-530: the crossed-out price, when what the shopper pays is written after a discount. */
+const beforePrice = z.number().int().positive().max(INT32_MAX, "القيمة أكبر من المسموح.");
+
 export const createProductSchema = z.object({
   sku: codeOrNone,
   name: requiredText(240),
   description: optionalText(4000),
   priceIqd: price,
+  compareAtPriceIqd: beforePrice.nullable().optional(),
   // Absent means zero, exactly as `body.stockQuantity ?? 0` meant it.
   stockQuantity: nonNegativeInteger.default(0),
   lowStockThreshold: nonNegativeInteger.default(0),
@@ -158,6 +162,7 @@ export const updateProductSchema = z.object({
   name: requiredText(240).optional(),
   description: optionalText(4000),
   priceIqd: price.optional(),
+  compareAtPriceIqd: beforePrice.nullable().optional(),
   stockQuantity: stockNotOnCatalogPatch,
   lowStockThreshold: nonNegativeInteger.optional(),
   categoryId: categoryReference,

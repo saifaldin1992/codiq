@@ -110,6 +110,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/product-costs` | — |
 | `modules/product-images` | — |
 | `modules/product-insights` | — |
+| `modules/product-options` | `pnpm product-options:test` |
 | `modules/product-previews` | — |
 | `modules/product-sale` | — |
 | `modules/push-notifications` | `pnpm push:broadcast:test`، `pnpm push:deals:test` |
@@ -146,7 +147,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (610)
+## ٥. فهرس رموز الأخطاء (612)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -278,6 +279,7 @@ pnpm market:cart                               # اختبار واحد
 | `DOMAIN_PROVIDER_UNAVAILABLE` | 502 | تعذّر فكّ الدومين لدى مزوّد الشهادات الآن — بقي الدومين مربوطاً. جرّب بعد قليل. | modules/store-domains/service.ts |
 | `DOMAINS_NOT_CONFIGURED` | 503 | ربط الدومينات غير مفعّل على المنصّة بعد. | modules/store-domains/service.ts |
 | `DUPLICATE_CATEGORY` | 409 | يوجد تصنيف بهذا الاسم في المتجر. | http/errors.ts، services/product-catalog.service.ts |
+| `DUPLICATE_COMBINATION` | 422 | التركيبة نفسها مكتوبة أكثر من مرة. | modules/product-options/service.ts |
 | `DUPLICATE_COUPON_CODE` | 409 | يوجد كوبون بهذا الرمز في المتجر. | http/errors.ts، services/coupon-admin.service.ts |
 | `DUPLICATE_CUSTOMER_PHONE` | 409 | هذا الرقم مسجّل في المتجر — سجّل دخولك. | auth/customer-phone-holder.ts، http/errors.ts |
 | `DUPLICATE_IDENTITY` | 409 | هذا العنصر موجود بالفعل. | http/errors.ts |
@@ -507,6 +509,7 @@ pnpm market:cart                               # اختبار واحد
 | `MISSING_SESSION` | 401 | سجّل الدخول لمتابعة هذه الخطوة. | auth/staff-permissions.ts، http/shared.ts |
 | `MISSING_STAFF_MEMBERSHIP_CONTEXT` | 500 | — | auth/identity.ts |
 | `NO_ACTIVE_SUBSCRIPTION` | 403 | لا يوجد اشتراك نشط لهذا التاجر؛ راجِع إدارة المنصة. | services/entitlement/plans.ts |
+| `NO_COMBINATION_SHOWN` | 422 | أبقِ تركيبة واحدة ظاهرة على الأقل. | modules/product-options/service.ts |
 | `NO_EMAIL` | 409 | لا بريد في حسابك. | modules/customer-sign-in/service.ts |
 | `NO_SPINS_LEFT` | 409 | انتهت لفّاتك. لفّة جديدة غداً، أو اكسب لفّات بالتسوّق. | modules/market-wheel/wheel/play.ts |
 | `NOT_A_CODES_PRODUCT` | 422 | اجعل المنتج «رموزاً» قبل رفع الرموز. | modules/digital-products/service.ts |
@@ -630,7 +633,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و93 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و94 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |

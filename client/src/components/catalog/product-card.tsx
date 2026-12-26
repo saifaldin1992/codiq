@@ -9,13 +9,13 @@
  */
 import { Boxes, CopyPlus, ImagePlus, Pencil, Send, Share2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { VariantManager } from "@/components/VariantManager";
 import { ProductBrandField } from "./brand-field";
 import { ProductCostPanel } from "./cost-panel";
 import { ProductInsightsPanel } from "./insights-panel";
 import { ProductDigitalPanel } from "./digital-panel";
 import { ProductPicturesPanel } from "./pictures-panel";
 import { ProductSalePanel } from "./sale-panel";
+import { ProductVariants } from "./product-variants";
 import { ProductEditor } from "./editor";
 import { PreviewLink } from "./preview-link";
 import type { ProductField } from "./list-filters";
@@ -228,12 +228,7 @@ export function CatalogProductCard(props: {
         </>
       )}
       {props.variantsOpen && base ? (
-        <VariantManager
-          base={base}
-          productId={product.id}
-          initial={product.variants}
-          onChanged={props.onVariantsChanged}
-        />
+        <ProductVariants base={base} product={product} onChanged={props.onVariantsChanged} />
       ) : null}
     </Card>
   );

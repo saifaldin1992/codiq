@@ -27,7 +27,7 @@ import { IconButton } from "@/components/ui/icon-button";
 
 const VIEW = 288;
 
-function usePreview(file: File) {
+export function usePreview(file: File) {
   const url = useMemo(() => URL.createObjectURL(file), [file]);
   useEffect(() => () => URL.revokeObjectURL(url), [url]);
   return url;

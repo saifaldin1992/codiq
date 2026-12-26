@@ -3,7 +3,10 @@
  * 7, ت-٥);
  * ProductCatalogManager.tsx re-exports what it always exported.
  */
+import "@/i18n/for-add-product";
+import { PriceBoxes } from "./add-price";
 import { DescriptionField } from "./description-field";
+import { pricesOf, writtenPrices } from "./new-product";
 import { useState } from "react";
 import { useLeaveWarning } from "@/lib/leave-warning";
 import {
@@ -36,7 +39,7 @@ export function ProductEditor({
 }) {
   const [name, setName] = useState(product.name);
   const [description, setDescription] = useState(product.description ?? "");
-  const [priceIqd, setPriceIqd] = useState(String(product.priceIqd));
+  const [prices, setPrices] = useState(() => writtenPrices(product));
   const [quantity, setQuantity] = useState(String(product.stockQuantity));
   const [threshold, setThreshold] = useState(String(product.lowStockThreshold));
   const [categoryId, setCategoryId] = useState(product.category?.id ?? "");
@@ -48,7 +51,7 @@ export function ProductEditor({
   useLeaveWarning(
     name !== product.name ||
       description !== (product.description ?? "") ||
-      priceIqd !== String(product.priceIqd) ||
+      JSON.stringify(prices) !== JSON.stringify(writtenPrices(product)) ||
       quantity !== String(product.stockQuantity) ||
       threshold !== String(product.lowStockThreshold) ||
       categoryId !== (product.category?.id ?? "") ||
@@ -60,12 +63,13 @@ export function ProductEditor({
   /** A number box left empty is refused by its name: it was never a zero. */
   async function save() {
     try {
-      const price = requireWhole(priceIqd, t("productForm.editPrice"));
-      if (price === 0 && product.priceIqd !== 0 && !(await askFirst("zeroPrice", name))) return;
+      const paid = pricesOf(prices, t("productForm.editPrice"));
+      const free = paid.priceIqd === 0 && product.priceIqd !== 0;
+      if (free && !(await askFirst("zeroPrice", name))) return;
       const refused = await onSave({
         name,
         description,
-        priceIqd: price,
+        ...paid,
         stockQuantity: requireWhole(quantity, t("productForm.editStock")),
         lowStockThreshold: requireWhole(threshold, t("productForm.editThreshold")),
         categoryId: categoryId || null,
@@ -85,13 +89,13 @@ export function ProductEditor({
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
-      <Input
-        label={t("productForm.editPrice")}
-        type="number"
-        min="0"
-        value={priceIqd}
-        onChange={(event) => setPriceIqd(event.target.value)}
-      />
+      <div className="space-y-3 sm:col-span-2">
+        <PriceBoxes
+          prices={prices}
+          label={t("productForm.editPrice")}
+          set={(change) => setPrices({ ...prices, ...change })}
+        />
+      </div>
       {useMay()("inventory.update") ? (
         <Input
           label={t("productForm.editStock")}

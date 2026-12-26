@@ -1,7 +1,7 @@
 /** ق-478 — the product's own form: adding one, its pictures once saved, and what a save says. */
 export const arProductForm = {
   "productForm.title": "إضافة منتج",
-  "productForm.intro": "المنتج وصوره ومخزونه تُحفظ في متجرك الحالي.",
+  "productForm.intro": "كل ما يحتاجه المنتج هنا، من صورته إلى قياساته وألوانه.",
   "productForm.name": "اسم المنتج",
   "productForm.code": "رمز المنتج",
   "productForm.codeAuto": "يُكتب وحده إن تركته فارغاً",

@@ -1,4 +1,5 @@
 /** The merchant's «إضافة منتج» — split from manager.tsx (ق-478); the saving is use-add-product. */
+import "@/i18n/for-add-product";
 import type { FormEvent } from "react";
 import { LoaderCircle, PackagePlus, Send } from "lucide-react";
 import { AttributesEditor } from "@/components/AttributesEditor";
@@ -8,13 +9,19 @@ import { SelectField } from "@/components/ui/field";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Notice } from "@/components/ui/notice";
 import { t } from "@/i18n";
+import { PriceCard } from "./add-price";
+import { ProductPreview } from "./add-preview";
 import { DescriptionField } from "./description-field";
+import type { NewProduct } from "./new-product";
+import { rowsOf } from "./options/combinations";
+import { CombinationList } from "./options/list";
+import { PickOptions } from "./options/pick";
 import { PicturePicker } from "./picture-picker";
 import { type Category, Input } from "./shared";
-import { type NewProduct, useAddProduct } from "./use-add-product";
+import { useAddProduct } from "./use-add-product";
 
 type Adding = ReturnType<typeof useAddProduct>;
-type Box = "name" | "sku" | "priceIqd" | "stockQuantity" | "lowStockThreshold";
+type Box = "name" | "sku" | "stockQuantity" | "lowStockThreshold";
 
 function Heading() {
   return (
@@ -28,43 +35,92 @@ function Heading() {
   );
 }
 
-function MainBoxes({ adding, categories }: { adding: Adding; categories: Category[] }) {
-  const { form, set } = adding;
-  const box = (name: Box) => ({
-    value: form[name],
-    onChange: (event: { target: { value: string } }) =>
-      set({ [name]: event.target.value } as Partial<NewProduct>),
-  });
-  const number = { type: "number", min: "0", required: true } as const;
+const boxOf = ({ form, set }: Adding, name: Box) => ({
+  value: form[name],
+  onChange: (event: { target: { value: string } }) =>
+    set({ [name]: event.target.value } as Partial<NewProduct>),
+});
+const NUMBER = { type: "number", min: "0", required: true } as const;
+
+function CategoryField({ adding, categories }: { adding: Adding; categories: Category[] }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <Input required label={t("productForm.name")} {...box("name")} />
-      <Input
-        label={t("productForm.code")}
-        placeholder={t("productForm.codeAuto")}
-        maxLength={80}
-        {...box("sku")}
+    <label className="block text-right">
+      <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
+        {t("productForm.category")}
+      </span>
+      <SelectField
+        value={adding.form.categoryId}
+        onChange={(event) => adding.set({ categoryId: event.target.value })}
+      >
+        <option value="">{t("productForm.noCategory")}</option>
+        {categories.map((category) => (
+          <option key={category.id} value={category.id}>
+            {category.name}
+          </option>
+        ))}
+      </SelectField>
+    </label>
+  );
+}
+
+function BasicsCard({ adding, categories }: { adding: Adding; categories: Category[] }) {
+  return (
+    <Card className="space-y-4">
+      <h2 className="font-bold text-codiq-text">{t("productForm.basics")}</h2>
+      <Input required label={t("productForm.name")} {...boxOf(adding, "name")} />
+      <CategoryField adding={adding} categories={categories} />
+      <DescriptionField
+        value={adding.form.description}
+        onChange={(description) => adding.set({ description })}
+        rows={4}
       />
-      <Input {...number} label={t("productForm.price")} {...box("priceIqd")} />
-      <Input {...number} label={t("productForm.stock")} {...box("stockQuantity")} />
-      <Input {...number} label={t("productForm.threshold")} {...box("lowStockThreshold")} />
-      <label className="block text-right">
-        <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
-          {t("productForm.category")}
-        </span>
-        <SelectField
-          value={form.categoryId}
-          onChange={(event) => set({ categoryId: event.target.value })}
-        >
-          <option value="">{t("productForm.noCategory")}</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </SelectField>
-      </label>
-    </div>
+    </Card>
+  );
+}
+
+function OptionsCard({ adding }: { adding: Adding }) {
+  const { form, set } = adding;
+  const change = (options: NewProduct["options"]) => set({ options });
+  return (
+    <Card className="space-y-4" data-testid="product-options">
+      <div>
+        <h2 className="font-bold text-codiq-text">{t("options.title")}</h2>
+        <p className="mt-1 text-xs leading-6 text-codiq-text-muted">{t("options.intro")}</p>
+      </div>
+      <PickOptions options={form.options} onChange={change} />
+      <CombinationList
+        options={form.options}
+        onChange={change}
+        price={form.finalIqd || form.priceIqd}
+      />
+      {rowsOf(form.options).length ? null : (
+        <Input {...NUMBER} label={t("productForm.stock")} {...boxOf(adding, "stockQuantity")} />
+      )}
+    </Card>
+  );
+}
+
+function MoreCard({ adding }: { adding: Adding }) {
+  const { form, set } = adding;
+  return (
+    <Card className="space-y-4">
+      <h2 className="font-bold text-codiq-text">{t("productForm.more")}</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input
+          label={t("productForm.code")}
+          placeholder={t("productForm.codeAuto")}
+          maxLength={80}
+          {...boxOf(adding, "sku")}
+        />
+        <Input
+          {...NUMBER}
+          label={t("productForm.threshold")}
+          {...boxOf(adding, "lowStockThreshold")}
+        />
+      </div>
+      <AttributesEditor value={form.attributes} onChange={(attributes) => set({ attributes })} />
+      <PrescriptionBox adding={adding} />
+    </Card>
   );
 }
 
@@ -131,24 +187,29 @@ export function AddProductForm(props: {
     void save(false);
   };
   return (
-    <Card as="form" look="xl" onSubmit={submit} className="space-y-5">
+    <form onSubmit={submit} className="space-y-5">
       <Heading />
-      {/* Saved already, its pictures not yet: the rest is changed from its card. */}
-      <fieldset disabled={saved !== null} className="min-w-0 space-y-5 disabled:opacity-60">
-        <MainBoxes adding={adding} categories={props.categories} />
-        <DescriptionField
-          value={form.description}
-          onChange={(description) => set({ description })}
-          rows={4}
-        />
-        <AttributesEditor value={form.attributes} onChange={(attributes) => set({ attributes })} />
-        <PrescriptionBox adding={adding} />
-      </fieldset>
-      <PicturePicker label={t("productForm.pictures")} files={files} onChange={setFiles} />
-      <Notice tone="danger" testId="product-form-failure">
-        {failure}
-      </Notice>
-      <SaveButtons adding={adding} />
-    </Card>
+      <div className="grid items-start gap-5 lg:grid-cols-[1.15fr_1fr]">
+        <div className="min-w-0 space-y-5">
+          <Card>
+            <PicturePicker label={t("productForm.pictures")} files={files} onChange={setFiles} />
+          </Card>
+          {/* Saved already, a later step not yet: the rest is changed from its card. */}
+          <fieldset disabled={saved !== null} className="min-w-0 space-y-5 disabled:opacity-60">
+            <BasicsCard adding={adding} categories={props.categories} />
+            <PriceCard form={form} set={set} />
+            <OptionsCard adding={adding} />
+            <MoreCard adding={adding} />
+          </fieldset>
+        </div>
+        <Card className="space-y-4 lg:sticky lg:top-24">
+          <ProductPreview form={form} files={files} />
+          <Notice tone="danger" testId="product-form-failure">
+            {failure}
+          </Notice>
+          <SaveButtons adding={adding} />
+        </Card>
+      </div>
+    </form>
   );
 }

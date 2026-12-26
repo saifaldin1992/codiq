@@ -37,7 +37,7 @@ export function checkRefusal(message: string): Refusal | null {
   if (message.includes("products_compare_at_above_price"))
     return refusal(
       "PRICE_ABOVE_COMPARE_AT",
-      "السعر الجديد يجب أن يبقى أقل من «السعر قبل الخصم». ارفع السعر قبل الخصم أو امسحه من «السوق ← منتجاتي في السوق»، ثم غيّر السعر."
+      "السعر الجديد يجب أن يبقى أقل من «السعر قبل الخصم». ارفع السعر قبل الخصم أو امسحه، ثم غيّر السعر."
     );
   return message.includes("product_categories") ? categoryRefusal(message) : null;
 }

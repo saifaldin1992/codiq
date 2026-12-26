@@ -27,7 +27,7 @@ import { softDelete } from "./soft-delete/soft-delete.service.js";
 import { AT_TILL, refuseOptionOnDigital } from "./digital-codes.js";
 import { applyVariantInventory } from "./variant-inventory.js";
 import { nextOptionCode, nextProductCode, productIdFor, takeCodeTurn } from "./product-codes.js";
-import { cartInUse, emptyIdleCarts } from "./soft-delete/live-cart.js";
+import { dropVariant, variantHold } from "./variant-removal.js";
 
 export { inventoryWriteHooks } from "./variant-inventory.js";
 
@@ -225,6 +225,7 @@ export function productPayload(
     name: product.name,
     description: product.description,
     priceIqd: product.priceIqd,
+    compareAtPriceIqd: product.compareAtPriceIqd, // ق-530: the price before a discount
     stockQuantity: product.stockQuantity,
     lowStockThreshold: product.lowStockThreshold,
     isLowStock: product.isLowStock,
@@ -407,6 +408,7 @@ async function newProductValues(storeId: string, body: Record<string, unknown>) 
     name: requiredText(body.name, "name", 240),
     description: optionalText(body.description, "description"),
     priceIqd: nonNegativeInteger(body.priceIqd, "priceIqd"),
+    compareAtPriceIqd: (body.compareAtPriceIqd as number | null | undefined) ?? null,
     stockQuantity: nonNegativeInteger(body.stockQuantity ?? 0, "stockQuantity"),
     lowStockThreshold: nonNegativeInteger(body.lowStockThreshold ?? 0, "lowStockThreshold"),
     categoryId: await categoryIdForStore(storeId, body.categoryId),
@@ -469,6 +471,33 @@ const PRODUCT_FLAGS = {
 } as const;
 type ProductFlag = keyof typeof PRODUCT_FLAGS;
 
+type OptionFacts = Pick<
+  Prisma.ProductVariantUncheckedUpdateManyInput,
+  "sku" | "name" | "priceIqd" | "lowStockThreshold"
+>;
+
+/**
+ * Phase 20A: code, price and threshold are option facts — written on the product, they go to its
+ * default option (the product's own columns follow by the mirror trigger). ق-530: the sizes and
+ * colours sold at the product's price follow it, one with its own price stays; and an option
+ * called by its size keeps that name when the product is renamed.
+ */
+async function moveOptionFacts(
+  tx: Prisma.TransactionClient,
+  product: Prisma.ProductGetPayload<{ include: typeof productInclude }>,
+  { name, ...facts }: OptionFacts
+) {
+  const main = product.variants.find((variant) => variant.isDefault);
+  if (!main) return;
+  const data = { ...facts, ...(main.name === product.name ? { name } : {}) };
+  await tx.productVariant.update({ where: { id: main.id }, data });
+  if (facts.priceIqd !== undefined)
+    await tx.productVariant.updateMany({
+      where: { productId: product.id, isDefault: false, priceIqd: product.priceIqd, ...LIVE },
+      data: { priceIqd: facts.priceIqd },
+    });
+}
+
 export async function updateProduct(
   storeId: string,
   productId: string,
@@ -485,6 +514,8 @@ export async function updateProduct(
   const priceIqd =
     body.priceIqd === undefined ? undefined : nonNegativeInteger(body.priceIqd, "priceIqd");
   if (priceIqd !== undefined) data.priceIqd = priceIqd;
+  const before = body.compareAtPriceIqd as number | null | undefined;
+  if (before !== undefined) data.compareAtPriceIqd = before;
   const lowStockThreshold =
     body.lowStockThreshold === undefined
       ? undefined
@@ -504,19 +535,10 @@ export async function updateProduct(
   // ق-243: stock is not accepted here (the schema names the door): `existing` was read outside
   // this transaction, so its stock is stale; the inventory endpoints lock and read their own.
   return prisma.$transaction(async (tx) => {
-    // Phase 20A: sku/price/threshold are variant facts — the legacy product
-    // fields on this endpoint keep working by targeting the implicit default
-    // variant (the frozen product columns follow via the mirror trigger).
-    const defaultVariant = existing.variants.find((variant) => variant.isDefault);
-    if (defaultVariant) {
-      const variantData: Prisma.ProductVariantUncheckedUpdateInput = {};
-      if (sku !== undefined) variantData.sku = sku;
-      if (name !== undefined) variantData.name = name;
-      if (priceIqd !== undefined) variantData.priceIqd = priceIqd;
-      if (lowStockThreshold !== undefined) variantData.lowStockThreshold = lowStockThreshold;
-      if (Object.keys(variantData).length)
-        await tx.productVariant.update({ where: { id: defaultVariant.id }, data: variantData });
-    }
+    // Both prices move together: the old «قبل» goes first, or it would refuse the new price.
+    if (before !== undefined)
+      await tx.product.update({ where: { id: existing.id }, data: { compareAtPriceIqd: null } });
+    await moveOptionFacts(tx, existing, { sku, name, priceIqd, lowStockThreshold });
     const product = await tx.product.update({
       where: { id: existing.id },
       data,
@@ -707,42 +729,20 @@ export async function deleteVariant(storeId: string, productId: string, variantI
   // the trash bin by riding along with its parent product.
   if (variant.isDefault)
     throw new HttpError(409, "DEFAULT_VARIANT_PROTECTED", "الخيار الأساسي للمنتج لا يُحذف.");
-  const usedInOrders = await prisma.orderItem.count({ where: { variantId: variant.id } });
-  const usedInReservations = await prisma.inventoryReservation.count({
-    where: { variantId: variant.id },
-  });
-  if (usedInOrders > 0 || usedInReservations > 0)
+  const hold = await variantHold(prisma, variant.id);
+  if (hold === "order")
     throw new HttpError(
       409,
       "VARIANT_REFERENCED_BY_ORDER",
       "هذا الخيار مذكور في طلبات سابقة — لا يمكن حذفه. أوقفه بدلاً من ذلك."
     );
-  const usedInCarts = await prisma.cartItem.count({
-    where: { variantId: variant.id, cart: cartInUse() },
-  });
-  if (usedInCarts > 0)
+  if (hold === "cart")
     throw new HttpError(
       409,
       "VARIANT_IN_USE",
       "هذا الخيار في سلال زبائن الآن — لا يمكن حذفه. أوقفه بدلاً من ذلك."
     );
-  // Market carts holding this variant lose the line by cascade; their version
-  // moves too, so a market checkout started on the old cart is refused rather
-  // than paying for a cart that changed under it.
-  await prisma.$transaction(async (tx) => {
-    const marketCarts = await tx.marketCartItem.findMany({
-      where: { variantId: variant.id },
-      select: { cartId: true },
-      distinct: ["cartId"],
-    });
-    await emptyIdleCarts(tx, { variantId: variant.id, storeId });
-    await tx.productVariant.delete({ where: { id: variant.id } });
-    if (marketCarts.length)
-      await tx.marketCart.updateMany({
-        where: { id: { in: marketCarts.map((row) => row.cartId) } },
-        data: { version: { increment: 1 } },
-      });
-  });
+  await prisma.$transaction((tx) => dropVariant(tx, storeId, variant.id));
 }
 
 // ---------- MD-1: «نسخ منتج بنقرة» (one-click product duplicate) ----------

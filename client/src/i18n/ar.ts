@@ -93,6 +93,7 @@ import { arPlatformRewards } from "./ar-platform-rewards";
 import { arPreorder } from "./ar-preorder";
 import { arPrescription } from "./ar-prescription";
 import { arProductForm } from "./ar-product-form";
+import { arProductOptions } from "./ar-product-options";
 import { arProductInsights } from "./ar-product-insights";
 import { arProductSheet } from "./ar-product-sheet";
 import { arPush } from "./ar-push";
@@ -217,6 +218,7 @@ export const ar = {
   ...arPreorder,
   ...arPrescription,
   ...arProductForm,
+  ...arProductOptions,
   ...arProductInsights,
   ...arProductSheet,
   ...arPush,

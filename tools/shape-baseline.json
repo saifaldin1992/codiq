@@ -578,7 +578,7 @@
   },
   "phase1-backend/src/services/product-catalog.service.ts": {
    "longLines": 2,
-   "oversize": 446,
+   "oversize": 444,
    "longFunctions": 2
   },
   "phase1-backend/src/services/recommendation.service.ts": {
