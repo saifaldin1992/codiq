@@ -165,6 +165,7 @@ function useBuyer(customer: Store["customer"]) {
   const [guestPhone, setGuestPhone] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [otherRecipient, setOtherRecipient] = useState(false);
+  const [secondPhone, setSecondPhone] = useState(""); // ق-526
   const name = customer?.fullName ?? "";
   const phone = customer?.phoneNormalized ?? "";
   useEffect(() => {
@@ -175,7 +176,8 @@ function useBuyer(customer: Store["customer"]) {
     }));
   }, [name, phone]);
   const typed = { guestName, setGuestName, guestPhone, setGuestPhone, guestEmail, setGuestEmail };
-  return { draft, setDraft, otherRecipient, setOtherRecipient, ...typed };
+  const second = { secondPhone, setSecondPhone };
+  return { draft, setDraft, otherRecipient, setOtherRecipient, ...second, ...typed };
 }
 
 /** ق-209: which of the merchant's switched-on methods he picked. */

@@ -40,6 +40,13 @@ export function RecipientCard({ order }: { order: Order }) {
             <span dir="ltr">{order.recipientPhone}</span>
           </OrderFact>
         ) : null}
+        {order.secondPhone ? (
+          <OrderFact label={t("orderPage.recipient.secondPhone")}>
+            <a dir="ltr" href={`tel:${order.secondPhone}`} data-testid="order-second-phone">
+              {order.secondPhone}
+            </a>
+          </OrderFact>
+        ) : null}
         <OrderAddress order={order} />
         {order.customerNote ? (
           <p data-testid="order-customer-note" className="rounded-2xl bg-codiq-surface p-3.5">

@@ -21,6 +21,7 @@ import { freeDeliveryFrom, setFreeDeliveryFrom } from "../free-delivery.service.
 import { RETURN_REVERSAL_WINDOW_DAYS } from "../finance/ledger.js";
 import { readInvoiceSettings, saveInvoiceSettings } from "../invoice-settings.service.js";
 import { updateLoyaltySettings } from "../loyalty.service.js";
+import { TERMS_SELECT } from "../storefront/order-terms.js";
 import {
   STOREFRONT_FIELDS,
   storefrontSettings,
@@ -34,6 +35,10 @@ const ordersSchema = z
     lateAfterDaysBaghdad: days(60),
     lateAfterDaysOther: days(60),
     returnWindowDays: days(RETURN_REVERSAL_WINDOW_DAYS),
+    // ق-526: absent from a copy made before it.
+    minOrderIqd: z.number().int().positive().max(2_000_000_000).nullable().optional(),
+    askSecondPhone: z.boolean().optional(),
+    askOrderNote: z.boolean().optional(),
   })
   .strict();
 
@@ -131,6 +136,7 @@ export async function exportSettingsJson(storeId: string) {
       lateAfterDaysBaghdad: true,
       lateAfterDaysOther: true,
       returnWindowDays: true,
+      ...TERMS_SELECT,
       themeAccent: true,
       themeFont: true,
       loyaltyEnabled: true,

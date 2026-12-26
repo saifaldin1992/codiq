@@ -81,6 +81,7 @@ export type Order = OrderReceived & {
   buyerHasAccount?: boolean; // ق-481: he can read a message of the store's
   customerEmail: string | null;
   recipientPhone: string | null;
+  secondPhone?: string | null; // ق-526
   customerNote: string | null;
   shippingGovernorate: string | null;
   shippingAddressLine1: string | null;

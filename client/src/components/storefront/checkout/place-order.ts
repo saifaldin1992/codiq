@@ -35,6 +35,7 @@ const terms = (order: OrderView) => ({
   idempotencyKey: order.idempotencyKey,
   couponCode: order.appliedCoupon?.code,
   note: order.note.trim() || undefined,
+  secondPhone: order.secondPhone.trim() || undefined,
   expectedTotalIqd: order.total,
   fulfilment: order.pickup ? ("pickup" as const) : undefined,
 });

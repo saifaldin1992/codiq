@@ -33,6 +33,8 @@ export type CartStore = {
   lines: CartLine[];
   subtotalIqd: number;
   leftToFreeIqd: number | null; // ق-524
+  minOrderIqd: number | null; // ق-526
+  leftToMinimumIqd: number;
   ready: boolean;
 };
 type MarketCart = { version: number; count: number; stores: CartStore[] };

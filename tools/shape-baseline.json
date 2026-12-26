@@ -1248,7 +1248,7 @@
   },
   "client/src/market/pages/MarketCheckoutPage.tsx": {
    "longLines": 1,
-   "oversize": 109,
+   "oversize": 104,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketHelpPages.tsx": {

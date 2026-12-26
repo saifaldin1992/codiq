@@ -29,6 +29,7 @@ const details: CopySheet = {
     "prescription_status",
     "addons_json",
     "phone_check",
+    "second_phone",
   ],
   rows: (reading) =>
     eachOrderPage(reading, async (ids, numberOf) => {
@@ -54,6 +55,7 @@ const details: CopySheet = {
           row.prescriptionStatus,
           addons.length ? JSON.stringify(addons) : "",
           numberState(row.phoneCheck),
+          row.secondPhone,
         ]);
       }
     }),

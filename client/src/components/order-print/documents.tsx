@@ -31,7 +31,7 @@ export type PrintOrder = {
   status: string;
   createdAt: string;
   customerName: string;
-  recipientPhone: string;
+  recipientPhone: string; secondPhone?: string | null;
   shippingGovernorate: string;
   shippingAddressLine1: string;
   shippingAddressLine2: string | null;
@@ -156,7 +156,7 @@ export function Address({ order }: { order: PrintOrder }) {
     <>
       <p className="text-lg font-black">{order.customerName}</p>
       <p className="mt-0.5 text-base font-bold">
-        <Ltr>{order.recipientPhone}</Ltr>
+        <Ltr>{[order.recipientPhone, order.secondPhone].filter(Boolean).join(" / ")}</Ltr>
       </p>
       <p className="mt-1 text-sm font-semibold leading-6" data-testid="print-place">
         {placeOf(order)}

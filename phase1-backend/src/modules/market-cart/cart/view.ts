@@ -5,7 +5,7 @@
 import { hasFreeDelivery } from "../../../../../shared/storefront/free-delivery.js";
 import { prisma } from "../../../db/prisma.js";
 import { livePrices } from "../../../services/live-price.js";
-import { withLeftToFree } from "./free-delivery.js";
+import { withAmountsLeft } from "./free-delivery.js";
 import { CLOSED_STORE_STATUSES, cartFor, MAX_LINES } from "./rules.js";
 
 const logoUrl = (slug: string, key: string | null) =>
@@ -63,6 +63,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
                   status: true,
                   pickupEnabled: true,
                   freeDeliveryFromIqd: true,
+                  minOrderIqd: true,
                 },
               },
             },
@@ -83,11 +84,8 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
     prisma,
     lines.map((line) => line.variantId)
   );
-  const freeFrom = new Map(
-    lines.map(({ variant }) => [
-      variant.product.store.id,
-      variant.product.store.freeDeliveryFromIqd,
-    ])
+  const amountsOf = new Map(
+    lines.map(({ variant }) => [variant.product.store.id, variant.product.store])
   );
   const groups = new Map<
     string,
@@ -180,7 +178,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
   return {
     version: cart.version,
     count: lines.reduce((sum, line) => sum + line.quantity, 0),
-    stores: await withLeftToFree(shopperId, groups, freeFrom),
+    stores: await withAmountsLeft(shopperId, groups, amountsOf),
   };
 }
 

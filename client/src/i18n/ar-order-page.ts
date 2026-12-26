@@ -57,6 +57,7 @@ export const arOrderPage = {
   "orderPage.recipient": "بيانات المستلم",
   "orderPage.recipient.name": "الاسم",
   "orderPage.recipient.phone": "الهاتف",
+  "orderPage.recipient.secondPhone": "الرقم الثاني",
   "orderPage.recipient.email": "البريد",
   "orderPage.recipient.note": "ملاحظة الزبون",
   "orderPage.payment": "الدفع",

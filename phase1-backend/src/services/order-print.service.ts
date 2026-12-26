@@ -80,6 +80,7 @@ export async function orderPrintSheet(storeId: string, ids: string[]) {
         fulfilment: true,
         customerName: true,
         recipientPhone: true,
+        secondPhone: true,
         shippingGovernorate: true,
         shippingAddressLine1: true,
         shippingAddressLine2: true,

@@ -161,6 +161,23 @@ try {
   await page.getByTestId(`market-cart-store-${B.slug}`).waitFor();
   assert.match(await page.getByTestId(`market-cart-store-${A.slug}`).innerText(), /تغليف هدية/);
 
+  // ── ق-526: under store A's least order, the cart says how much is left ───────
+  const cartA = page.getByTestId(`market-cart-store-${A.slug}`);
+  await prisma.store.update({ where: { id: A.id }, data: { minOrderIqd: 70000 } });
+  await page.reload();
+  await cartA.getByTestId("below-minimum").getByText("بقي ١٠٬٠٠٠").waitFor();
+  assert.equal(await page.getByTestId(`market-cart-checkout-${A.slug}`).count(), 0);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/market-below.png` });
+  await page.goto(`${base}/market/checkout/${A.slug}`);
+  await page.getByTestId("market-checkout-totals").getByTestId("below-minimum").waitFor();
+  assert.equal(await page.getByTestId("market-checkout-place").isDisabled(), true);
+  assert.equal(await page.getByTestId("market-checkout-note").count(), 0, "a box that is off");
+  assert.equal(await page.getByTestId("second-phone").count(), 0);
+  const terms = { minOrderIqd: 60000, askSecondPhone: true, askOrderNote: true };
+  await prisma.store.update({ where: { id: A.id }, data: terms });
+  await page.goto(`${base}/market/cart`);
+  await cartA.waitFor();
+
   // ── pay store A: a coupon that fails, then delivery ─────────────────────────
   await prisma.deliveryRate.update({
     where: { storeId_governorate: { storeId: A.id, governorate: "Baghdad" } },
@@ -183,9 +200,15 @@ try {
     /٦٣٬٠٠٠|63,000/,
     "60,000 + 3,000 delivery"
   );
+  await page.getByTestId("second-phone").fill("07801234567");
+  await page.getByTestId("market-checkout-note").fill("اتصل قبل الوصول");
+  if (process.env.SHOTS)
+    await page.screenshot({ path: `${process.env.SHOTS}/market-boxes.png`, fullPage: true });
   await page.getByTestId("market-checkout-place").click();
   await page.getByTestId("market-order-placed").waitFor();
   assert.match(await page.getByTestId("market-order-page").innerText(), /تغليف هدية/);
+  const paidA = await prisma.storeOrder.findFirstOrThrow({ where: { storeId: A.id } });
+  assert.deepEqual([paidA.secondPhone, paidA.customerNote], ["+9647801234567", "اتصل قبل الوصول"]);
   assert.match(await page.getByTestId("market-order-status").innerText(), /قيد المراجعة/);
   assert.match(
     await page.getByTestId("market-cart-badge").innerText(),

@@ -130,6 +130,7 @@ export const checkoutSchema = z.object({
   paymentMethodCode: z.unknown().optional(),
   couponCode: z.unknown().optional(),
   note: z.unknown().optional(),
+  secondPhone: z.unknown().optional(), // ق-526
   loyaltyPoints: z.unknown().optional(),
   expectedTotalIqd: z.number().int().optional(), // ق-464: the total he pressed on
   ...pickupTerms,
@@ -146,6 +147,7 @@ export const guestCheckoutSchema = z.object({
   paymentMethodCode: z.unknown().optional(),
   couponCode: z.unknown().optional(),
   note: z.unknown().optional(),
+  secondPhone: z.unknown().optional(), // ق-526
   fullName: z.unknown().optional(),
   phone: z.unknown().optional(),
   email: z.unknown().optional(),

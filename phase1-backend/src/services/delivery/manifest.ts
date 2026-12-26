@@ -23,6 +23,7 @@ const MANIFEST_CSV_COLUMNS = [
   "status",
   "customer_note",
   "shipping_landmark", // ق-470: last, for whoever reads the file by its columns' places
+  "second_phone", // ق-526
 ] as const;
 
 /** One parcel's manifest row — the cash column is what the door pays (review batch 4, م-٢). */
@@ -31,6 +32,7 @@ function manifestLine(order: {
   status: string;
   customerName: string;
   recipientPhone: string | null;
+  secondPhone: string | null;
   shippingGovernorate: string | null;
   shippingAddressLine1: string | null;
   shippingAddressLine2: string | null;
@@ -58,6 +60,7 @@ function manifestLine(order: {
     orderStatusLabel(order.status),
     order.customerNote ?? "",
     order.shippingLandmark ?? "",
+    order.secondPhone ?? "",
   ]);
 }
 
@@ -99,6 +102,7 @@ export async function courierManifestCsv(
         status: true,
         customerName: true,
         recipientPhone: true,
+        secondPhone: true,
         shippingGovernorate: true,
         shippingAddressLine1: true,
         shippingAddressLine2: true,

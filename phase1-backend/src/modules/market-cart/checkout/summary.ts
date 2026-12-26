@@ -5,6 +5,8 @@
 import { withDays, type DeliveryDays } from "../../../../../shared/storefront/delivery-days.js";
 import { listedStoreTenant } from "../../market-stores/directory.service.js";
 import { leftToFree } from "../../../../../shared/storefront/free-delivery.js";
+import { leftToMinimum } from "../../../../../shared/storefront/minimum-order.js";
+import { publicTerms, TERMS_SELECT } from "../../../services/storefront/order-terms.js";
 import { bundleSaving } from "../cart/free-delivery.js";
 import { marketCartView } from "../cart.service.js";
 import { prisma } from "../../../db/prisma.js";
@@ -63,6 +65,7 @@ export async function checkoutSummary(
         name: true,
         pickupEnabled: true,
         freeDeliveryFromIqd: true,
+        ...TERMS_SELECT,
         addressLine: true,
         latitude: true,
         longitude: true,
@@ -144,6 +147,7 @@ export async function checkoutSummary(
   }
   const discount = saved + (coupon && "discountIqd" in coupon ? coupon.discountIqd : 0);
   // ك-5, ق-524: every product «توصيل مجاني», or goods that reach the store's own amount.
+  const leftToMinimumIqd = leftToMinimum(group.subtotalIqd - discount, storeRow.minOrderIqd);
   const carried = !group.digitalOnly && input.fulfilment !== "pickup";
   const left = carried
     ? leftToFree(group.subtotalIqd - discount, storeRow.freeDeliveryFromIqd)
@@ -168,6 +172,7 @@ export async function checkoutSummary(
     store: {
       name: storeRow.name,
       pickupEnabled: storeRow.pickupEnabled,
+      ...publicTerms(storeRow), // ق-526
       location:
         storeRow.latitude !== null
           ? {
@@ -178,7 +183,8 @@ export async function checkoutSummary(
           : null,
     },
     lines: group.lines,
-    ready: group.ready,
+    ready: group.ready && !leftToMinimumIqd,
+    leftToMinimumIqd,
     digitalOnly: group.digitalOnly,
     subtotalIqd: group.subtotalIqd,
     delivery: { ...delivery, free, leftToFreeIqd: group.shipsFree || waived ? null : left },

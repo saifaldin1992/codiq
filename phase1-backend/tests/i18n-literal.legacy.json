@@ -207,7 +207,7 @@
  "client/src/market/pages/MarketCartPage.tsx": 20,
  "client/src/market/pages/MarketCategoriesPage.tsx": 3,
  "client/src/market/pages/MarketCategoryPage.tsx": 6,
- "client/src/market/pages/MarketCheckoutPage.tsx": 21,
+ "client/src/market/pages/MarketCheckoutPage.tsx": 20,
  "client/src/market/pages/MarketEmailConfirm.tsx": 10,
  "client/src/market/pages/MarketHelpPages.tsx": 46,
  "client/src/market/pages/MarketHomePage.tsx": 15,

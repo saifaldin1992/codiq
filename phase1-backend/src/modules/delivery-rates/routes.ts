@@ -6,7 +6,8 @@
 import type { Express } from "express";
 import { freeDeliveryFrom, setFreeDeliveryFrom } from "../../services/free-delivery.service.js";
 import { pickupSettings, savePickup } from "../../services/storefront/pickup.js";
-import { freeDeliverySchema, pickupSchema } from "./schema.js";
+import { orderTerms, saveOrderTerms } from "../../services/storefront/order-terms.js";
+import { freeDeliverySchema, orderTermsSchema, pickupSchema } from "./schema.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { asyncRoute, requireTrustedWriteOrigin } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
@@ -59,6 +60,29 @@ export function registerDeliveryRateRoutes(app: Express) {
     })
   );
   registerPickupRoutes(app);
+  registerOrderTermsRoutes(app);
+}
+
+/** ق-526: «شروط الطلب» — the least an order comes to, and the boxes the shopper is shown. */
+function registerOrderTermsRoutes(app: Express) {
+  app.get(
+    "/merchant/stores/:storeSlug/order-terms",
+    asyncRoute(async (request, response) => {
+      const { store } = await requireStoreActor(request, "settings.manage");
+      await assertCapabilityAvailable("delivery.rates", store);
+      response.status(200).json({ terms: await orderTerms(store.id) });
+    })
+  );
+  app.put(
+    "/merchant/stores/:storeSlug/order-terms",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const { store } = await requireStoreActor(request, "settings.manage");
+      await assertCapabilityAvailable("delivery.rates", store);
+      const terms = parseOrThrow(orderTermsSchema, request.body ?? {});
+      response.status(200).json({ terms: await saveOrderTerms(store.id, terms) });
+    })
+  );
 }
 
 /** ق-525: «استلام من المتجر» — whether he offers it, and where the shop is. */

@@ -429,6 +429,10 @@ model Store {
   pickupEnabled             Boolean                   @default(false) @map("pickup_enabled")
   /// ق-524: goods reaching this amount, after the store's discounts, pay no delivery fee.
   freeDeliveryFromIqd       Int?                      @map("free_delivery_from_iqd")
+  /// ق-526: the least an order's goods come to, after the store's discounts.
+  minOrderIqd               Int?                      @map("min_order_iqd")
+  askSecondPhone            Boolean                   @default(false) @map("ask_second_phone")
+  askOrderNote              Boolean                   @default(false) @map("ask_order_note")
   district                  District?                 @relation(fields: [districtId, governorateKey], references: [id, governorateKey], onDelete: Restrict, map: "stores_district_in_governorate")
   governorate               Governorate?              @relation(fields: [governorateKey], references: [key], onDelete: Restrict)
   openingHours              StoreOpeningHour[]
@@ -1138,6 +1142,8 @@ model StoreOrder {
   customerNote           String?                @map("customer_note") @db.Text
   customerEmail          String?                @map("customer_email") @db.Text
   recipientPhone         String?                @map("recipient_phone") @db.Text
+  /// ق-526: another number to call, when the store asks for one.
+  secondPhone            String?                @map("second_phone") @db.Text
   shippingGovernorate    String?                @map("shipping_governorate") @db.Text
   shippingAddressLine1   String?                @map("shipping_address_line1") @db.Text
   shippingAddressLine2   String?                @map("shipping_address_line2") @db.Text

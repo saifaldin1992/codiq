@@ -30,6 +30,7 @@ export async function placeMarketOrder(
     paymentMethodCode: string;
     couponCode?: string | null;
     note?: string | null;
+    secondPhone?: string | null;
     platformCouponWalletId?: string | null;
     instalmentPaymentId?: string | null;
     instalmentCode?: string | null;
@@ -178,6 +179,7 @@ export async function placeMarketOrder(
       paymentMethodCode: input.paymentMethodCode,
       couponCode: input.couponCode ?? undefined,
       note: extra || undefined,
+      secondPhone: input.secondPhone || undefined,
       fulfilment: input.fulfilment,
       contact,
       platformCouponWalletId: input.platformCouponWalletId ?? undefined,

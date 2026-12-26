@@ -48,6 +48,7 @@ export const placeOrderSchema = z.object({
   // The order's note holds 500; the address's alternate number rides in front of the shopper's
   // words («رقم بديل: 07… — », 24 characters), so his share is 470 (platform review 3).
   note: z.string().trim().max(MARKET_NOTE_MAX).nullable().optional(),
+  secondPhone: z.string().trim().max(40).nullable().optional(), // ق-526
   platformCouponWalletId: z.string().uuid().nullable().optional(),
   /** Marketplace M13a: the plan the lender's code approves (market_instalments only). */
   instalmentPaymentId: z.string().uuid().nullable().optional(),

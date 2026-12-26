@@ -1,11 +1,27 @@
+import { SecondPhone } from "@/components/storefront/order-terms";
 import { Card } from "@/components/ui/card";
 import { TextAreaField } from "@/components/ui/field";
 import { heading } from "./look";
 import type { OrderView } from "./sums";
 import { t } from "@/i18n";
 
+/** ق-526: the boxes the merchant switched on; one that is off is nowhere on the page. */
+export function AskedBoxes({ order }: { order: OrderView }) {
+  const { config, secondPhone, setSecondPhone } = order;
+  return (
+    <>
+      {config?.asksSecondPhone ? (
+        <Card as="section" look="lg line">
+          <SecondPhone value={secondPhone} onChange={setSecondPhone} />
+        </Card>
+      ) : null}
+      {config?.asksNote ? <NoteCard order={order} /> : null}
+    </>
+  );
+}
+
 /** PG-5 (ق-73): a line for the courier. */
-export function NoteCard({ order: { note, pickup, setNote } }: { order: OrderView }) {
+function NoteCard({ order: { note, pickup, setNote } }: { order: OrderView }) {
   return (
     <Card as="section" look="lg line">
       <label htmlFor="checkout-note" className={heading}>

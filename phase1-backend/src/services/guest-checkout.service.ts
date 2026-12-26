@@ -222,6 +222,7 @@ interface GuestCheckoutInput {
   paymentMethodCode?: unknown;
   couponCode?: unknown;
   note?: unknown;
+  secondPhone?: unknown;
   expectedTotalIqd?: unknown;
   fulfilment?: unknown;
   phoneResult?: PhoneResult;
@@ -239,6 +240,7 @@ export function guestCheckout(
     ...{ idempotencyKey, cartVersion, address, paymentMethodCode, couponCode, note },
     expectedTotalIqd: input.expectedTotalIqd,
     fulfilment: input.fulfilment,
+    secondPhone: input.secondPhone,
     phoneResult: input.phoneResult,
     guestCartToken: guestToken ?? "",
   });

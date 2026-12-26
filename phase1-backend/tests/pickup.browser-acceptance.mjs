@@ -11,56 +11,28 @@
  * Run: pnpm pickup:browser
  */
 import assert from "node:assert/strict";
-import { devices } from "playwright";
-import { merchantOnPhone } from "./helpers/browser-session.mjs";
-import { killTree } from "./helpers/child-process.mjs";
-import { registerMerchantDirect } from "./helpers/register-merchant.js";
-import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
+import { storeOnPhones } from "./helpers/store-on-phones.mjs";
 
 const runId = `pick${Date.now().toString(36)}`;
-const { dbUrl, prisma } = await testDatabase();
-const { web, base } = startWebServer({ port: 3391, dbUrl });
-const { createStoreFoundation } = await import("../src/services/store-bootstrap.service.ts");
+const world = await storeOnPhones({ runId, port: 3391, feeIqd: 4000 });
+const { prisma, base, store, page, shot } = world;
 const SHOTS = process.env.SHOTS;
 const SELF = "استلام من المتجر";
 const READY = "جاهز للاستلام";
 
-let browser;
 try {
-  await waitUntilUp(`${base}/api/health`);
-  const openStore = (data) => createStoreFoundation(data);
-  const opened = await merchantOnPhone(prisma, registerMerchantDirect, base, { runId, openStore });
-  const { store, page } = opened;
-  browser = opened.browser;
-  page.setDefaultTimeout(12_000);
-  const shot = (on, name) =>
-    SHOTS ? on.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }) : null;
-  await prisma.deliveryRate.updateMany({
-    where: { storeId: store.id },
-    data: { isEnabled: true, amountIqd: 4000 },
-  });
   const lamp = await prisma.product.create({
     data: { storeId: store.id, sku: "PICK-1", name: "مصباح", priceIqd: 10000, stockQuantity: 20 },
   });
-  const newShopper = async () => {
-    const his = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
-    his.setDefaultTimeout(12_000);
-    his.on("pageerror", (error) => opened.errors.push(String(error)));
-    return his;
-  };
   const shop = `/store/${runId}`;
   const toCheckout = async (buyer) => {
-    const added = await buyer.request.post(`${base}/api${shop}/cart/items`, {
-      headers: { origin: base },
-      data: { productId: lamp.id, quantity: 1 },
-    });
-    assert.equal(added.status(), 200, await added.text());
+    await world.putInCart(buyer, lamp.id);
     await buyer.goto(`${base}${shop}/checkout`);
     await buyer.getByTestId("checkout-submit").waitFor();
   };
 
   // ── 1. the merchant's switch ─────────────────────────────────────────────
-  const early = await newShopper();
+  const early = await world.shopper();
   await toCheckout(early);
   await early.getByTestId("checkout-governorate").waitFor();
   assert.equal(await early.getByTestId("checkout-fulfilment").count(), 0, "not offered yet");
@@ -82,7 +54,7 @@ try {
 
   // ── 2. a guest picks it ──────────────────────────────────────────────────
   // Another shopper: a browser keeps the store's public settings for a few seconds.
-  const buyer = await newShopper();
+  const buyer = await world.shopper();
   await toCheckout(buyer);
   await buyer.getByTestId("checkout-pickup").click();
   assert.equal(await buyer.getByTestId("checkout-governorate").count(), 0, "no address asked");
@@ -149,10 +121,8 @@ try {
     [second.fulfilment, second.customerName, second.deliveryFeeIqd, second.shippingAddressLine1],
     ["pickup", "أخي أحمد", 0, null]
   );
-  assert.deepEqual(opened.errors, []);
+  assert.deepEqual(world.errors, []);
   console.log(JSON.stringify({ suite: "pickup browser", status: "passed" }));
 } finally {
-  await browser?.close();
-  await killTree(web);
-  await prisma.$disconnect();
+  await world.close();
 }

@@ -18,6 +18,8 @@ import {
 } from "@/components/storefront/bundles/cart-saving";
 import { cartIsDigital } from "@/components/storefront/checkout-extras";
 import { CartDelivery } from "@/components/storefront/free-delivery-line";
+import { BelowMinimum } from "@/components/storefront/order-terms";
+import { leftToMinimum } from "@shared/storefront/minimum-order";
 import { deliversFree, freeLine } from "@shared/storefront/free-delivery";
 import { iqd } from "@/lib/locale";
 
@@ -75,6 +77,7 @@ export default function StorefrontCartPage() {
     0
   );
   const total = itemsTotal - bundleSaving.totalIqd;
+  const below = leftToMinimum(total, config?.minOrderIqd); // ق-526
   const free = deliversFree(cart.items.map(freeLine), total, config?.freeDeliveryFromIqd);
   const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
   // ق-201: a guest may check out when the merchant allows it; otherwise the
@@ -225,9 +228,15 @@ export default function StorefrontCartPage() {
           <p className="mt-4 text-xs leading-6 text-[var(--storefront-muted)]">
             تُحجز الكميات ويُتحقق من الأسعار عند تأكيد الطلب، لا عند الإضافة إلى السلة.
           </p>
+          <BelowMinimum
+            left={below}
+            minimumIqd={config?.minOrderIqd}
+            className="mt-4 text-[var(--storefront-accent)]"
+          />
           <Button
             type="button"
             data-testid="cart-checkout"
+            disabled={below > 0}
             onClick={proceed}
             className="mt-5 h-12 w-full bg-[var(--storefront-accent)] font-black hover:bg-[var(--storefront-accent-hover)]"
           >

@@ -186,7 +186,7 @@
 | `store_marketing_settings` | `StoreMarketingSettings` | 9 | ✓ | `Store` |  |
 | `store_opening_hours` | `StoreOpeningHour` | 4 | ✓ | `Store` | Marketplace M0: one row per open weekday (0 = Sunday). No row = closed that day. `closesAt` earlier than `opensAt` means the shift crosses midnight. |
 | `store_order_counters` | `StoreOrderCounter` | 2 | ✓ | `Store` | ق-469: the last short number a store gave an order. `services/order-number.ts` alone moves it. |
-| `store_orders` | `StoreOrder` | 48 | ✓ | `Coupon`، `Customer`، `ShopperCoupon`، `Store` |  |
+| `store_orders` | `StoreOrder` | 49 | ✓ | `Coupon`، `Customer`، `ShopperCoupon`، `Store` |  |
 | `store_placements` | `StorePlacement` | 5 | ✓ | `DataCell`، `Store` | ق-254 / ADR-007: which cell serves a store. Written by the database when the store is created (`stores_place_in_shared_cell`); read by `tenant-router.ts`. |
 | `store_push_broadcasts` | `StorePushBroadcast` | 9 | ✓ | `Store` | ق-322: a store's message to its followers' phones — body only; title and link are fixed. |
 | `store_roles` | `StoreRole` | 6 | ✓ | `Store` | Ideas study ع-3: a role the store names itself — a set of permission codes, never team.manage. |
@@ -196,7 +196,7 @@
 | `store_webhook_deliveries` | `StoreWebhookDelivery` | 12 |  | `StoreWebhook` | ق-331: one event sent to one endpoint, with its attempts. |
 | `store_webhooks` | `StoreWebhook` | 9 | ✓ | `Store` | ق-331 (24-د): a store's webhook endpoint — https only, signed, at most five per store. |
 | `storefront_rate_limits` | `StorefrontRateLimit` | 5 |  |  |  |
-| `stores` | `Store` | 88 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
+| `stores` | `Store` | 91 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
 | `subscription_events` | `SubscriptionEvent` | 7 |  | `Merchant`، `MerchantSubscription` | Phase 30 (ق-269): one change of billing state and why. Append-only. |
 | `subscription_payment_corrections` | `SubscriptionPaymentCorrection` | 5 |  | `SubscriptionPayment` | ق-410: a payment recorded by mistake, and why. Append-only; one per payment. |
 | `subscription_payments` | `SubscriptionPayment` | 16 |  | `Merchant`، `MerchantSubscription`، `PlanVersion` | Phase 30 (ق-272): one payment the owner recorded. Append-only. |

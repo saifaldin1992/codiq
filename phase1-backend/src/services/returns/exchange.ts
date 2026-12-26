@@ -87,6 +87,7 @@ async function createExchangeOrder(
       customerName: original.customerName,
       customerEmail: original.customerEmail,
       recipientPhone: original.recipientPhone,
+      secondPhone: original.secondPhone,
       shippingGovernorate: original.shippingGovernorate,
       shippingAddressLine1: original.shippingAddressLine1,
       shippingAddressLine2: original.shippingAddressLine2,

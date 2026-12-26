@@ -1,7 +1,7 @@
 /**
  * Ideas study م-1, ق-465 — the order form on the product page, for a guest: five fields, a
- * landmark and a note. The order holds this product alone (the owner's rule): whatever is in
- * his cart stays there. Cash on delivery.
+ * landmark, and the boxes the merchant switched on (ق-526). The order holds this product alone
+ * (the owner's rule): whatever is in his cart stays there. Cash on delivery.
  */
 import "@/i18n/for-order-form"; // first: its words
 import { useState, type FormEvent } from "react";
@@ -20,12 +20,14 @@ import {
 } from "@/lib/storefront-api";
 import { trackPurchase } from "@/lib/storefront-pixels";
 import { deliversFree } from "@shared/storefront/free-delivery";
+import { leftToMinimum } from "@shared/storefront/minimum-order";
 import { Notice } from "@/components/ui/notice";
 import { OrderReview, type Reviewed } from "../order-review";
 import { placeLandingOrder, type LandingForm } from "./api";
-import { AreasProblem } from "../areas-problem";
+import { Fields } from "./fields";
+import { BelowMinimum } from "../order-terms";
 import { DeliveryWindow } from "../delivery-window";
-import { useDeliveryAreas, type DeliveryAreas } from "../use-delivery-areas";
+import { useDeliveryAreas } from "../use-delivery-areas";
 import { sumsIn, useServerTotal, type ServerSums } from "../use-server-total";
 
 const EMPTY: LandingForm = {
@@ -36,9 +38,9 @@ const EMPTY: LandingForm = {
   fullAddress: "",
   landmark: "",
   note: "",
+  secondPhone: "",
 };
-const FIELD =
-  "w-full rounded-xl border border-[var(--storefront-border)] bg-[var(--storefront-canvas)] px-3.5 py-2.5 text-sm";
+const ACCENT = "text-[var(--storefront-accent)]";
 
 type Shown = {
   storeSlug: string;
@@ -115,30 +117,6 @@ function useLandingSubmit({ storeSlug, variantId, quantity, onMoved }: Props) {
   return { busy, error, submit, codeAsked, setCodeAsked };
 }
 
-function Field({ name, draft, set, ...rest }: FieldProps) {
-  return (
-    <label className="block text-right">
-      <span className="mb-1 block text-xs font-bold text-[var(--storefront-muted)]">
-        {name === "landmark"
-          ? t("areas.landmark")
-          : t(`landing.form.${name === "fullAddress" ? "address" : name}`)}
-      </span>
-      <input
-        {...rest}
-        data-testid={`landing-${name}`}
-        value={draft[name]}
-        onChange={(event) => set({ ...draft, [name]: event.target.value })}
-        className={FIELD}
-      />
-    </label>
-  );
-}
-type FieldProps = {
-  name: keyof LandingForm;
-  draft: LandingForm;
-  set: (form: LandingForm) => void;
-} & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "form">;
-
 function Totals({ total, fee }: { total: number; fee: number | null }) {
   return (
     <dl className="space-y-1 rounded-xl bg-[var(--storefront-accent-soft)] p-3 text-sm">
@@ -178,7 +156,7 @@ function reviewed(shown: Shown, form: LandingForm, { area, fee, total }: Sum): R
   const goods = unitPriceIqd * quantity;
   return {
     lines: [{ key, name, quantity, totalIqd: goods }],
-    who: [form.fullName.trim(), form.phone.trim()],
+    who: [form.fullName.trim(), form.phone.trim(), form.secondPhone.trim()],
     address: [area, form.city, form.fullAddress, form.landmark].map((part) => part.trim()),
     payment: t("landing.form.cash"),
     discountIqd: goods + fee - total,
@@ -217,14 +195,7 @@ export function LandingOrderForm({ onStale, ...props }: Shown & { onStale: () =>
       <DeliveryWindow days={area?.days} />
       <p className="text-xs text-[var(--storefront-muted)]">{t("landing.form.alone")}</p>
       <Notice tone="danger">{error}</Notice>
-      <Button
-        type="submit"
-        data-testid="landing-submit"
-        disabled={busy}
-        className="h-12 w-full bg-[var(--storefront-accent)] font-bold hover:bg-[var(--storefront-accent-hover)]"
-      >
-        {busy ? t("landing.form.sending") : t("landing.form.submit")}
-      </Button>
+      <Submit busy={busy} goodsIqd={total - (fee ?? 0)} />
       {reviewing && fee !== null ? (
         <OrderReview
           order={reviewed(props, form, { area: area?.name ?? "", fee, total })}
@@ -247,51 +218,21 @@ export function LandingOrderForm({ onStale, ...props }: Shown & { onStale: () =>
   );
 }
 
-function Fields({ where, form, set }: SelectProps) {
-  const field = { draft: form, set, required: true };
+/** ق-526: under the store's least order the button waits, and what is left is said above it. */
+function Submit({ busy, goodsIqd }: { busy: boolean; goodsIqd: number }) {
+  const minimumIqd = useStorefront().config?.minOrderIqd;
+  const left = leftToMinimum(goodsIqd, minimumIqd);
   return (
     <>
-      <Field name="fullName" autoComplete="name" {...field} />
-      <Field name="phone" type="tel" inputMode="tel" dir="ltr" autoComplete="tel" {...field} />
-      <GovernorateSelect where={where} form={form} set={set} />
-      <Field name="city" autoComplete="address-level2" {...field} />
-      <Field name="fullAddress" autoComplete="street-address" {...field} />
-      <Field name="landmark" maxLength={200} draft={form} set={set} />
-      <Field name="note" draft={form} set={set} />
+      <BelowMinimum left={left} minimumIqd={minimumIqd} className={ACCENT} />
+      <Button
+        type="submit"
+        data-testid="landing-submit"
+        disabled={busy || left > 0}
+        className="h-12 w-full bg-[var(--storefront-accent)] font-bold hover:bg-[var(--storefront-accent-hover)]"
+      >
+        {busy ? t("landing.form.sending") : t("landing.form.submit")}
+      </Button>
     </>
-  );
-}
-
-type SelectProps = {
-  where: DeliveryAreas;
-  form: LandingForm;
-  set: (form: LandingForm) => void;
-};
-
-function GovernorateSelect({ where, form, set }: SelectProps) {
-  return (
-    <div className="text-right">
-      <label className="block">
-        <span className="mb-1 block text-xs font-bold text-[var(--storefront-muted)]">
-          {t("landing.form.governorate")}
-        </span>
-        <select
-          required
-          data-testid="landing-governorate"
-          autoComplete="address-level1"
-          value={form.governorate}
-          onChange={(event) => set({ ...form, governorate: event.target.value })}
-          className={FIELD}
-        >
-          <option value="">{t(where.loadingAreas ? "areas.loading" : "areas.choose")}</option>
-          {where.areas.map((area) => (
-            <option key={area.key} value={area.key}>
-              {area.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <AreasProblem where={where} />
-    </div>
   );
 }

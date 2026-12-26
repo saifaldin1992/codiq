@@ -20,7 +20,7 @@ import { useCheckout } from "@/components/storefront/checkout/use-checkout";
 import { EmptyState, ErrorState, StoreFaceWait } from "@/components/StorefrontStates";
 import { AddressCard } from "@/components/storefront/checkout/AddressCard";
 import { GuestCard } from "@/components/storefront/checkout/GuestCard";
-import { NoteCard } from "@/components/storefront/checkout/NoteCard";
+import { AskedBoxes } from "@/components/storefront/checkout/NoteCard";
 import { PickupCard } from "@/components/storefront/checkout/PickupCard";
 import { PaymentCard } from "@/components/storefront/checkout/PaymentCard";
 import { Refusal } from "@/components/storefront/checkout/Refusal";
@@ -79,7 +79,7 @@ function CheckoutForm({ order }: { order: OrderView }) {
           <PickupCard order={order} />
           <AddressCard order={order} />
           <PaymentCard order={order} />
-          <NoteCard order={order} />
+          <AskedBoxes order={order} />
         </div>
         <SummaryCard order={order} />
       </form>

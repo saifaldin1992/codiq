@@ -8,6 +8,15 @@ export const freeDeliverySchema = z
   .object({ fromIqd: z.number().int().min(1).max(MAX_AMOUNT_IQD).nullable() })
   .strict();
 
+/** ق-526 — «شروط الطلب»: the least an order comes to, or null, and the two optional boxes. */
+export const orderTermsSchema = z
+  .object({
+    minOrderIqd: z.number().int().min(1).max(MAX_AMOUNT_IQD).nullable(),
+    askSecondPhone: z.boolean(),
+    askOrderNote: z.boolean(),
+  })
+  .strict();
+
 /** ق-525 — «استلام من المتجر»: on only with a place on the map to come to. */
 export const pickupSchema = z
   .object({

@@ -6,6 +6,7 @@ import type { Prisma } from "@prisma/client";
 import { normalizePhone } from "../../auth/identity.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
+import { publicTerms, TERMS_SELECT } from "./order-terms.js";
 import { requiredText } from "./shared.js";
 
 type Contact = { recipientName?: unknown; phoneContact?: unknown };
@@ -25,8 +26,9 @@ export function whoCollects<Row extends Buyer>(buyer: Row, typed: unknown): Row 
   };
 }
 
-/** What the store's public settings say of delivery: the free amount, and where to collect. */
+/** What the store's public settings say of an order: its terms, and how it reaches him. */
 export const DELIVERY_SELECT = {
+  ...TERMS_SELECT,
   freeDeliveryFromIqd: true,
   pickupEnabled: true,
   latitude: true,
@@ -37,6 +39,7 @@ export type DeliveryRow = Prisma.StoreGetPayload<{ select: typeof DELIVERY_SELEC
 export function publicDelivery(row: DeliveryRow) {
   const { freeDeliveryFromIqd, pickupEnabled, latitude, longitude } = row;
   return {
+    ...publicTerms(row),
     ...(freeDeliveryFromIqd ? { freeDeliveryFromIqd } : {}),
     ...(pickupEnabled && latitude !== null && longitude !== null
       ? { pickup: { latitude, longitude } }

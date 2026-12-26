@@ -8,6 +8,7 @@ import { prisma } from "../../../db/prisma.js";
 import { HttpError } from "../../../auth/auth.errors.js";
 import { listedStoreTenant } from "../../market-stores/directory.service.js";
 import { checkoutSummary } from "../../market-cart/checkout.service.js";
+import { assertMinimum } from "../../../services/storefront/order-terms.js";
 import { requirePartner, hashToken } from "./config.js";
 
 const LINK_TTL_MS = 15 * 60 * 1000;
@@ -83,6 +84,7 @@ export async function createPaymentLink(
     addressId: input.addressId,
     fulfilment: input.fulfilment,
   });
+  assertMinimum(summary.subtotalIqd - summary.discountIqd, summary.store.minOrderIqd);
   if (!summary.ready || !summary.delivery.available)
     throw new HttpError(422, "CART_NOT_READY", summary.delivery.reason ?? "راجع سلّتك قبل الدفع.");
   const cart = await cartFingerprint(shopper.id, store.id, input.addressId, input.fulfilment);

@@ -1,3 +1,4 @@
+import type { StoreOrderTerms } from "./store-order-terms";
 import { ERROR_TEXT } from "./error-text";
 import { StorefrontApiError, storefrontRequest } from "./storefront-request";
 import type { DeliveryDays } from "@shared/storefront/delivery-days";
@@ -127,7 +128,7 @@ export type PublicPaymentMethod = {
 export type PolicyKind = "return" | "privacy" | "delivery";
 /** ق-199: the merchant's shop face in ONE payload; optional keys are ABSENT when unsaid. */
 type SocialKey = "facebook" | "instagram" | "x" | "tiktok" | "snapchat" | "youtube";
-export type StorefrontConfig = {
+export type StorefrontConfig = StoreOrderTerms & {
   storeSlug: string;
   name: string;
   logoUrl?: string;
@@ -149,8 +150,6 @@ export type StorefrontConfig = {
   pages?: { slug: string; title: string }[]; // ق-211: his footer pages; a body is a request away
   paymentMethods: PublicPaymentMethod[];
   guestCheckout: boolean;
-  freeDeliveryFromIqd?: number; // ق-524
-  pickup?: { latitude: number; longitude: number }; // ق-525
   homeSections: HomeSection[];
   trustBadges?: TrustBadge[]; // م-5
   theme?: { accent?: string; font?: StoreFont }; // م-2: absent on the platform's own look
@@ -240,6 +239,7 @@ export type CustomerOrder = OrderListItem & {
   statusEvents: TimelineEvent[];
   customerName: string;
   recipientPhone: string | null;
+  secondPhone?: string | null;
   paymentMethodCode?: string;
   shippingGovernorate: string | null;
   shippingAddressLine1: string | null;

@@ -1,6 +1,7 @@
 /** The market checkout's sums: what the store's own checkout will charge. */
 import { DeliveryWindow } from "@/components/storefront/delivery-window";
 import { FreeDeliveryLine } from "@/components/storefront/free-delivery-line";
+import { BelowMinimum } from "@/components/storefront/order-terms";
 import { Card } from "@/components/ui/card";
 import { t } from "@/i18n";
 import { iqd } from "@/lib/locale";
@@ -60,6 +61,11 @@ export function CheckoutTotals({ summary, fee, pickup, payment }: Props) {
         <span data-testid="market-checkout-total">{iqd(summary.totalIqd)}</span>
       </div>
       <Payment payment={payment} fee={fee} />
+      <BelowMinimum
+        left={summary.leftToMinimumIqd}
+        minimumIqd={summary.store.minOrderIqd}
+        className="text-codiq-accent"
+      />
     </Card>
   );
 }

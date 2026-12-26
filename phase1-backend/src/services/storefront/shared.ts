@@ -22,6 +22,7 @@ export type CheckoutInput = {
   paymentMethodCode?: unknown;
   couponCode?: unknown;
   note?: unknown;
+  secondPhone?: unknown; // ق-526
   loyaltyPoints?: unknown;
   fulfilment?: unknown;
   /** ق-525: who collects a pick-up, when he is not the buyer on file. */

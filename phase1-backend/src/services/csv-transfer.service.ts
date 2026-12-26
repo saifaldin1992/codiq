@@ -695,7 +695,7 @@ const ORDER_CSV_COLUMNS = [
   "sku",
   "quantity",
   "unit_price_iqd",
-  "line_total_iqd", "shipping_landmark",
+  "line_total_iqd", "shipping_landmark", "second_phone",
 ] as const;
 
 /**
@@ -750,7 +750,7 @@ export async function exportOrdersCsv(
         createdAt: true,
         customerName: true,
         customerEmail: true,
-        recipientPhone: true,
+        recipientPhone: true, secondPhone: true,
         shippingGovernorate: true,
         shippingAddressLine1: true,
         shippingAddressLine2: true, shippingLandmark: true,
@@ -812,7 +812,7 @@ export async function exportOrdersCsv(
             item.sku ?? "",
             item.quantity,
             item.unitPriceIqd,
-            item.lineTotalIqd, order.shippingLandmark ?? "",
+            item.lineTotalIqd, order.shippingLandmark ?? "", order.secondPhone ?? "",
           ])
         );
       }

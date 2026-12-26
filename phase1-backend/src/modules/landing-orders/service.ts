@@ -17,6 +17,7 @@ import { HttpError } from "../../auth/auth.errors.js";
 import { withSerializableRetry } from "../../db/serializable-retry.js";
 import { checkout, priorSucceededCheckout } from "../../services/storefront.service.js";
 import { livePriceOf } from "../../services/live-price.js";
+import { secondPhoneOf } from "../../services/storefront/order-terms.js";
 import { alreadyPlaced } from "../../services/storefront/already-placed.js";
 import { LIVE } from "../../services/soft-delete/constants.js";
 import type { guestCustomerFor } from "../../services/guest-checkout.service.js";
@@ -128,6 +129,7 @@ async function placedBefore(
     order.shippingAddressLine1 === typed(input.fullAddress) &&
     order.shippingAddressLine2 === typed(input.city) &&
     (order.shippingLandmark ?? "") === typed(input.landmark) &&
+    order.secondPhone === secondPhoneOf(input.secondPhone, order.recipientPhone) &&
     (order.customerNote ?? "") === typed(input.note);
   if (!same) throw alreadyPlaced(order);
   return { replayed: true as const, order };
@@ -158,6 +160,7 @@ export async function placeLandingOrder(
       paymentMethodCode: "cod",
       couponCode: undefined,
       note: input.note,
+      secondPhone: input.secondPhone,
       expectedTotalIqd: input.expectedTotalIqd,
       loyaltyPoints: undefined,
       phoneResult: input.phoneResult,

@@ -29,7 +29,7 @@ export function reviewed(order: OrderView): Reviewed {
       quantity: item.quantity,
       totalIqd: item.priceSnapshotIqd * item.quantity,
     })),
-    who: [name, phone && displayPhone(phone)],
+    who: [name, phone && displayPhone(phone), order.secondPhone.trim()],
     address: to
       ? [knownDelivery?.governorate ?? "", to.city, to.fullAddress, to.landmark ?? ""]
       : [],

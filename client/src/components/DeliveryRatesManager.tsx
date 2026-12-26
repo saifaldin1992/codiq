@@ -9,6 +9,7 @@ import { Truck } from "lucide-react";
 import { ApplyToAll, FreeNote, SuggestedNote } from "@/components/delivery-rates/all-rows";
 import { FreeFromCard } from "@/components/delivery-rates/free-from";
 import { PickupCard } from "@/components/delivery-rates/pickup-card";
+import { TermsCard } from "@/components/delivery-rates/terms-card";
 import { RateRow } from "@/components/delivery-rates/rate-row";
 import {
   EVERY_ROW,
@@ -60,6 +61,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
       </Card>
       {page.rates ? <FreeFromCard storeSlug={storeSlug} /> : null}
       {page.rates ? <PickupCard storeSlug={storeSlug} /> : null}
+      {page.rates ? <TermsCard storeSlug={storeSlug} /> : null}
     </div>
   );
 }

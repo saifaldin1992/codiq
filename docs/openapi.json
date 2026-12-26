@@ -4,7 +4,7 @@
     "title": "كودك — واجهة المنصة",
     "version": "1.0.0",
     "summary": "وثيقة مولّدة آلياً من جدول التوجيه الفعلي ومن مخططات zod. لا تُحرَّر بخط اليد.",
-    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 782 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
+    "description": "## وثيقة مولّدة، لا مكتوبة\n\nهذه الوثيقة تصف 784 مسار endpoint، وكلُّ حقيقةٍ فيها مقروءة من الشيفرة التي تعمل:\n\n- **المسارات والأفعال** من جدول توجيه Express الذي يبنيه `createApp()` — لا من قائمة تُحدَّث باليد.\n- **أشكال الطلب** من مخططات zod في `src/http/schemas/` عبر `z.toJSONSchema` من zod نفسها.\n- **الباب المطلوب** من الحارس الذي يستدعيه المعالج، ومعه رمز الصلاحية إن وُجد.\n- **رموز الأخطاء** من كل موضع `new HttpError(...)` في الواجهة الخلفية.\n\nولأن قراءتين مستقلتين للشيفرة يجب أن تتطابقا قبل أن يُكتب أي شيء، فإن مساراً يعرفه الموجِّه ولا يراه الماسح — أو العكس — يُسقِط التوليد بدل أن يُنتج وثيقةً ناقصة بهدوء.\n\n## بابان، تطبيق واحد\n\n`/api/v1` و`/api` هما **الكائن نفسه** مركَّباً على مسارين. لا فرق بينهما في أي استجابة، ولا دلو سقفٍ ثانٍ: مفتاح السقف هو (النطاق، صاحب الطلب) ولا يدخل فيه المسار.\n\n**استثناء واحد ودائم**: واجهة المتجر العام `‎/api/store/*‎` لا تُصدَّر بنسخة. كعكة جلسة الزبون مقصورة على المسار `/api/store/{storeSlug}`، فالدخول عبر البادئة المُصدَّرة يمنح الزبون كعكةً يرفض متصفحه إعادتها إلى العنوان نفسه — يدخل ثم يصير مجهولاً في الطلب التالي، و200 على كليهما. لذلك `‎/api/v1/store/*‎` يُرفض بـ 404 صريحة.\n\n## مسار غير معروف\n\nأي مسار تحت البادئتين لا يطابق شيئاً هنا يُجيب `404 RESOURCE_NOT_FOUND` — بالمغلّف نفسه وبمعرّف الطلب نفسه، لا بصفحة HTML. هذا مقصود: قبل المرحلة 20-2 كان يسقط إلى الصدفة ويُجيب `200 text/html`، فيقرأه العميل نجاحاً ويسلّم `null`، وتظهر النتيجة شاشةً فارغة بعد أيام و200 في كل سجل.\n\n## الأخطاء عقد\n\nالرسائل عربية وهي جزء من العقد: المرحلة 22 تترجمها **بالرمز**. ابنِ على `error.code`، لا على نص `error.message`. المجموعة كاملة في `x-codiq-error-catalogue`، وكل استجابة خطأ هنا تُسمّي الرموز التي يمكن أن تصل منها.\n\n## القوائم\n\nكل قائمة تُجيب بمَغلَّف `ListEnvelope` نفسه — موصوف مرة واحدة ومُشار إليه — بمؤشر معتم واحد. لا تبنِ مؤشراً بيدك: الوثيقة تصفه سلسلةً معتمة لأنه كذلك.",
     "license": {
       "name": "MIT"
     }
@@ -686,6 +686,7 @@
                   "INVALID_REVIEW_RATING",
                   "INVALID_SEARCH_QUERY",
                   "INVALID_SECOND_FACTOR",
+                  "INVALID_SECOND_PHONE",
                   "INVALID_SERIES_INTERVAL",
                   "INVALID_SERVICE_DESCRIPTION",
                   "INVALID_SERVICE_NAME",
@@ -760,6 +761,7 @@
                   "NO_SPINS_LEFT",
                   "NUMBER_LINK_INVALID",
                   "NUMBER_NOT_FREEABLE",
+                  "ORDER_BELOW_MINIMUM",
                   "ORDER_CLOSED",
                   "ORDER_CONTACT_CLOSED",
                   "ORDER_LIMIT_EXCEEDED",
@@ -2304,6 +2306,35 @@
         ],
         "additionalProperties": false
       },
+      "modules.delivery-rates.schema.orderTermsSchema": {
+        "type": "object",
+        "properties": {
+          "minOrderIqd": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2000000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "askSecondPhone": {
+            "type": "boolean"
+          },
+          "askOrderNote": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "minOrderIqd",
+          "askSecondPhone",
+          "askOrderNote"
+        ],
+        "additionalProperties": false
+      },
       "modules.delivery-rates.schema.pickupSchema": {
         "type": "object",
         "properties": {
@@ -2405,6 +2436,7 @@
           "fullAddress": {},
           "landmark": {},
           "note": {},
+          "secondPhone": {},
           "expectedTotalIqd": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -3129,6 +3161,17 @@
               {
                 "type": "string",
                 "maxLength": 470
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "secondPhone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
               },
               {
                 "type": "null"
@@ -9161,6 +9204,7 @@
           "paymentMethodCode": {},
           "couponCode": {},
           "note": {},
+          "secondPhone": {},
           "loyaltyPoints": {},
           "expectedTotalIqd": {
             "type": "integer",
@@ -9211,6 +9255,7 @@
           "paymentMethodCode": {},
           "couponCode": {},
           "note": {},
+          "secondPhone": {},
           "fullName": {},
           "phone": {},
           "email": {},
@@ -45786,6 +45831,298 @@
             "bearerSession": []
           }
         ]
+      }
+    },
+    "/merchant/stores/{storeSlug}/order-terms": {
+      "get": {
+        "operationId": "getMerchantStoresByStoreSlugOrderTerms",
+        "tags": [
+          "delivery-rates"
+        ],
+        "summary": "GET /merchant/stores/{storeSlug}/order-terms",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `settings.manage`.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "terms": {}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedBody"
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "STAFF_PERMISSION_DENIED",
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT"
+            ]
+          },
+          "423": {
+            "description": "`CAPABILITY_UNAVAILABLE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CAPABILITY_UNAVAILABLE"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/delivery-rates/routes.ts",
+        "x-codiq-permissions": [
+          "settings.manage"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putMerchantStoresByStoreSlugOrderTerms",
+        "tags": [
+          "delivery-rates"
+        ],
+        "summary": "PUT /merchant/stores/{storeSlug}/order-terms",
+        "description": "**الباب**: merchant أو staff.\n\n**الصلاحية**: `settings.manage`.",
+        "parameters": [
+          {
+            "name": "storeSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "استجابة ناجحة.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "terms": {}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_JSON_BODY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_JSON_BODY"
+            ]
+          },
+          "401": {
+            "description": "`MISSING_SESSION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "MISSING_SESSION"
+            ]
+          },
+          "403": {
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CSRF_ORIGIN_DENIED",
+              "IDENTITY_BOUNDARY_DENIED",
+              "MERCHANT_DISABLED",
+              "STAFF_PERMISSION_DENIED",
+              "STORE_BOUNDARY_DENIED"
+            ]
+          },
+          "404": {
+            "description": "`RESOURCE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "RESOURCE_NOT_FOUND"
+            ]
+          },
+          "413": {
+            "description": "`REQUEST_BODY_TOO_LARGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "REQUEST_BODY_TOO_LARGE"
+            ]
+          },
+          "422": {
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationFailed"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_INCIDENT",
+              "VALIDATION_FAILED"
+            ]
+          },
+          "423": {
+            "description": "`CAPABILITY_UNAVAILABLE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "CAPABILITY_UNAVAILABLE"
+            ]
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-codiq-identity": [
+          "merchant",
+          "staff"
+        ],
+        "x-codiq-source": "phase1-backend/src/modules/delivery-rates/routes.ts",
+        "x-codiq-permissions": [
+          "settings.manage"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/modules.delivery-rates.schema.orderTermsSchema"
+              }
+            }
+          }
+        }
       }
     },
     "/merchant/stores/{storeSlug}/orders": {
@@ -83521,7 +83858,7 @@
             ]
           },
           "422": {
-            "description": "`CART_EMPTY` · `CART_NOT_READY` · `INVALID_INCIDENT` · `PARTNER_NOT_LINKED` · `VALIDATION_FAILED`",
+            "description": "`CART_EMPTY` · `CART_NOT_READY` · `INVALID_INCIDENT` · `ORDER_BELOW_MINIMUM` · `PARTNER_NOT_LINKED` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -83533,6 +83870,7 @@
               "CART_EMPTY",
               "CART_NOT_READY",
               "INVALID_INCIDENT",
+              "ORDER_BELOW_MINIMUM",
               "PARTNER_NOT_LINKED",
               "VALIDATION_FAILED"
             ]
@@ -106179,7 +106517,7 @@
             ]
           },
           "422": {
-            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `CART_PRICE_CHANGED` · `COUPON_INVALID` · `INSUFFICIENT_AVAILABLE_STOCK` · `INSUFFICIENT_LOYALTY_POINTS` · `INVALID_FULFILMENT` · `INVALID_INCIDENT` · `INVALID_LOYALTY_POINTS` · `INVALID_ORDER_NOTE` · `LOYALTY_DISABLED` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PICKUP_NOT_AVAILABLE` · `PLATFORM_COUPON_ACCOUNT_ONLY` · `PLATFORM_COUPON_NOT_APPLICABLE` · `PREORDER_CAP_REACHED` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
+            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `CART_PRICE_CHANGED` · `COUPON_INVALID` · `INSUFFICIENT_AVAILABLE_STOCK` · `INSUFFICIENT_LOYALTY_POINTS` · `INVALID_FULFILMENT` · `INVALID_INCIDENT` · `INVALID_LOYALTY_POINTS` · `INVALID_ORDER_NOTE` · `INVALID_SECOND_PHONE` · `LOYALTY_DISABLED` · `ORDER_BELOW_MINIMUM` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PICKUP_NOT_AVAILABLE` · `PLATFORM_COUPON_ACCOUNT_ONLY` · `PLATFORM_COUPON_NOT_APPLICABLE` · `PREORDER_CAP_REACHED` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -106198,7 +106536,9 @@
               "INVALID_INCIDENT",
               "INVALID_LOYALTY_POINTS",
               "INVALID_ORDER_NOTE",
+              "INVALID_SECOND_PHONE",
               "LOYALTY_DISABLED",
+              "ORDER_BELOW_MINIMUM",
               "ORDER_LIMIT_EXCEEDED",
               "ORDER_TOTAL_TOO_LARGE",
               "PAYMENT_METHOD_NOT_SUPPORTED",
@@ -116494,6 +116834,12 @@
         "الرمز غير صحيح أو مستعمل مسبقاً."
       ]
     },
+    "INVALID_SECOND_PHONE": {
+      "statuses": [
+        422
+      ],
+      "messages": []
+    },
     "INVALID_SERIES_INTERVAL": {
       "statuses": [
         422
@@ -117082,6 +117428,12 @@
       "messages": [
         "لا يُحرَّر هذا الرقم: أكّده صاحبه، أو على حسابه طلبات. وصاحب الرقم يستعيد حسابه برمز."
       ]
+    },
+    "ORDER_BELOW_MINIMUM": {
+      "statuses": [
+        422
+      ],
+      "messages": []
     },
     "ORDER_CLOSED": {
       "statuses": [
@@ -119082,8 +119434,8 @@
       "the zod schemas in src/http/schemas",
       "every new HttpError(...) throw site in src"
     ],
-    "routesInRoutingTable": 781,
-    "operations": 782,
+    "routesInRoutingTable": 783,
+    "operations": 784,
     "note": "مولّدة آلياً — أي تحرير يدوي يسقط في أول تشغيل لـ `pnpm openapi:guard`."
   }
 }

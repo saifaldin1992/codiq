@@ -20,6 +20,7 @@ export type LandingForm = {
   fullAddress: string;
   landmark: string;
   note: string;
+  secondPhone: string;
 };
 
 export function placeLandingOrder(
@@ -34,6 +35,10 @@ export function placeLandingOrder(
   }>(`/api/store/${encodeURIComponent(slug)}/checkout/landing`, {
     method: "POST",
     headers: { "Idempotency-Key": idempotencyKey },
-    body: JSON.stringify({ ...body, note: body.note.trim() || undefined }),
+    body: JSON.stringify({
+      ...body,
+      note: body.note.trim() || undefined,
+      secondPhone: body.secondPhone.trim() || undefined,
+    }),
   });
 }

@@ -13,4 +13,5 @@ export const arMarketCheckout = {
   "marketCheckout.cash": "تدفع نقداً عند الاستلام.",
   "marketCheckout.card": "تدفع المبلغ كاملاً على صفحة بوابة الدفع بعد التأكيد.",
   "marketCheckout.instalments": "ثمن المنتجات بالأقساط، ورسوم التوصيل {fee} نقداً عند الاستلام.",
+  "marketCheckout.note": "ملاحظات للمتجر (اختياريّ)",
 } as const;

@@ -18,6 +18,7 @@ function linesOf(order: CustomerOrder): [string, string | null | undefined][] {
   return [
     [words.recipient, order.customerName],
     [words.phone, order.recipientPhone],
+    [words.secondPhone, order.secondPhone],
     [words.address, pickup ? null : where.filter(Boolean).join(words.between)],
     [words.landmark, pickup ? null : order.shippingLandmark],
     [words.payment, words.methods[order.paymentMethodCode ?? ""]],
@@ -43,7 +44,11 @@ export function DeliveryCard({ order }: { order: CustomerOrder }) {
             <div key={label} className="flex flex-wrap gap-x-3">
               <dt className="w-28 shrink-0 text-codiq-text-muted">{label}</dt>
               <dd className="min-w-0 flex-1 whitespace-pre-line break-words font-semibold text-codiq-text-secondary">
-                {label === words.phone ? <bdi dir="ltr">{value}</bdi> : value}
+                {label === words.phone || label === words.secondPhone ? (
+                  <bdi dir="ltr">{value}</bdi>
+                ) : (
+                  value
+                )}
               </dd>
             </div>
           ) : null

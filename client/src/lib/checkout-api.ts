@@ -15,6 +15,7 @@ type Terms = {
   idempotencyKey: string;
   couponCode?: string;
   note?: string;
+  secondPhone?: string; // ق-526
   /** ق-318: none for a cart that is all digital. */
   address?: {
     recipientName: string;

@@ -3,6 +3,7 @@ import * as extras from "@/components/storefront/checkout-extras";
 import type { DeliveryQuote, Cart } from "@/lib/storefront-api";
 import { governorateLabel } from "@shared/geo/governorates";
 import { deliversFree, freeLine, leftToFree } from "@shared/storefront/free-delivery";
+import { leftToMinimum } from "@shared/storefront/minimum-order";
 import type { Checkout } from "./use-checkout";
 
 /** The address typed on the page; a guest receives his own order until he names someone else. */
@@ -56,8 +57,10 @@ export function orderView(page: Checkout, cart: Cart) {
   const { landmark: _optional, ...needed } = address;
   const addressComplete = goesNowhere || Object.values(needed).every(Boolean);
   // While he types, the button stays live and the browser points at the first empty field.
-  const canSubmit = typing || goesNowhere || Boolean(selectedAddressId && page.delivery);
-  const delivers = { digitalOnly, pickup, goesNowhere, knownDelivery, fee, typing, left };
+  const below = leftToMinimum(payableForGoods, page.config?.minOrderIqd); // ق-526
+  const whereKnown = typing || goesNowhere || Boolean(selectedAddressId && page.delivery);
+  const canSubmit = whereKnown && !below;
+  const delivers = { digitalOnly, pickup, goesNowhere, knownDelivery, fee, typing, left, below };
   const sums = { subtotal, couponOff, payableForGoods, loyaltyDiscount, total, orderSign };
   return { ...page, cart, ...delivers, ...sums, address, addressComplete, canSubmit };
 }

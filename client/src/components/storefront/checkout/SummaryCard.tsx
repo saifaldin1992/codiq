@@ -1,6 +1,7 @@
 import { CheckCircle2, PackageCheck, RefreshCw, ShieldCheck } from "lucide-react";
 import { Link } from "wouter";
 import { LoyaltyRedeem } from "@/components/LoyaltyRedeem";
+import { BelowMinimum } from "@/components/storefront/order-terms";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { iqd } from "@/lib/locale";
@@ -51,6 +52,11 @@ export function SummaryCard({ order }: { order: OrderView }) {
         <ShieldCheck className="h-4 w-4 shrink-0" />
         {t("checkout.promise")}
       </div>
+      <BelowMinimum
+        left={order.below}
+        minimumIqd={order.config?.minOrderIqd}
+        className="mt-5 text-codiq-deep-caution"
+      />
       <SubmitButton order={order} />
       <Policies order={order} />
       <Link

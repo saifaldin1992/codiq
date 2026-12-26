@@ -14,13 +14,14 @@ import { attemptIsOver, newKey, useCheckoutSummary } from "../use-checkout-summa
 import { InstalmentChooser, type InstalmentPlan } from "../components/InstalmentChooser";
 import { PartnerPayButton, type PartnerLink } from "./MarketPartnerPages";
 import { CheckoutTotals } from "../components/CheckoutTotals";
+import { AskedBoxes, askedIn, NOTHING_ASKED } from "../components/AskedBoxes";
 import { PlatformCoupons } from "../components/PlatformCoupons";
 import { usePickupContact, whole } from "../use-pickup-contact";
 import { FulfilmentChoice, PickupContact, ShopPlace } from "@/components/storefront/pickup";
 import { DigitalNoAddress } from "@/components/storefront/checkout-extras";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
-import { TextAreaField, TextField } from "@/components/ui/field";
+import { TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { iqd, num } from "@/lib/locale";
@@ -43,7 +44,7 @@ export function MarketCheckoutPage() {
   const [coupon, setCoupon] = useState("");
   const [platformCoupon, setPlatformCoupon] = useState("");
   const [payment, setPayment] = useState("cod");
-  const [note, setNote] = useState("");
+  const [asked, setAsked] = useState(NOTHING_ASKED); // ق-526
   const [failure, setFailure] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
   const [key, setKey] = useState(newKey);
@@ -108,7 +109,7 @@ export function MarketCheckoutPage() {
           ...{ fulfilment, contact: pickup ? contact : undefined },
           paymentMethodCode: payment,
           couponCode: summary.coupon && "code" in summary.coupon ? summary.coupon.code : null,
-          note: note.trim() || null,
+          ...askedIn(asked),
           platformCouponWalletId: summary.platformCoupon?.walletId ?? null,
           ...(payment === "market_instalments" && plan
             ? { instalmentPaymentId: plan.paymentId, instalmentCode: planCode }
@@ -371,14 +372,8 @@ export function MarketCheckoutPage() {
             </Button>
           </p>
         ) : null}
-        <TextAreaField
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          maxLength={470}
-          rows={2}
-          placeholder="ملاحظات للمتجر (اختياريّ)"
-        />
       </Card>
+      <AskedBoxes store={shown?.store} asked={asked} onChange={setAsked} />
       <PlatformCoupons
         offered={summary?.platformCoupons ?? []}
         chosen={platformCoupon}

@@ -145,7 +145,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (603)
+## ٥. فهرس رموز الأخطاء (605)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -433,6 +433,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_REVIEW_RATING` | 422 | التقييم يجب أن يكون رقماً من 1 إلى 5. | services/product-review.service.ts |
 | `INVALID_SEARCH_QUERY` | 422 | أدخل حرفين على الأقل للبحث. | services/merchant-search.service.ts، services/storefront/catalog.ts |
 | `INVALID_SECOND_FACTOR` | 401 | الرمز غير صحيح أو مستعمل مسبقاً. | services/account-totp.ts، services/platform-staff.service.ts |
+| `INVALID_SECOND_PHONE` | 422 | — | services/storefront/order-terms.ts |
 | `INVALID_SERIES_INTERVAL` | 422 | الفترة: يوم أو أسبوع أو شهر. | services/analytics.service.ts |
 | `INVALID_SERVICE_DESCRIPTION` | 422 | وصف الخدمة حتى 300 حرف. | services/availability/catalogue.ts |
 | `INVALID_SERVICE_NAME` | 422 | اسم الخدمة بين حرفٍ و80 حرفاً. | services/availability/catalogue.ts |
@@ -507,6 +508,7 @@ pnpm market:cart                               # اختبار واحد
 | `NOTHING_TO_UPDATE` | 422 | لا يوجد تغيير لتطبيقه. | services/store-banner.service.ts |
 | `NUMBER_LINK_INVALID` | 404 | الرابط غير صالح. | services/phone-codes/number-owner.ts |
 | `NUMBER_NOT_FREEABLE` | 409 | لا يُحرَّر هذا الرقم: أكّده صاحبه، أو على حسابه طلبات. وصاحب الرقم يستعيد حسابه برمز. | modules/customer-erasure/unclaimed.ts |
+| `ORDER_BELOW_MINIMUM` | 422 | — | services/storefront/order-terms.ts |
 | `ORDER_CLOSED` | 409 | الطلب ملغى أو مُرجَع؛ لا يُسلَّم شيء. | modules/digital-products/routes.ts |
 | `ORDER_CONTACT_CLOSED` | 409 | يُسجَّل التأكيد لطلب أرسله الزبون ولم يبدأ تجهيزه بعد. | services/orders/contact-marks.ts |
 | `ORDER_LIMIT_EXCEEDED` | 422 | منتج أو أكثر يتجاوز الحد المسموح في الطلب الواحد. | modules/market-cart/cart/rules.ts، services/storefront/cart.ts، services/storefront/checkout.ts |

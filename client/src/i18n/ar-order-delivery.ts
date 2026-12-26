@@ -4,6 +4,7 @@ export const arOrderDelivery = {
   pickup: "الاستلام من المتجر",
   recipient: "المستلم",
   phone: "الهاتف",
+  secondPhone: "الرقم الثاني",
   address: "العنوان",
   landmark: "أقرب نقطة دالة",
   note: "ملاحظتك للمتجر",

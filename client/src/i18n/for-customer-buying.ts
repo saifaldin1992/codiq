@@ -6,7 +6,8 @@ import { arDeliveryAreas } from "./ar-delivery-areas";
 import { arDigital } from "./ar-digital";
 import { arFreeDelivery } from "./ar-free-delivery";
 import { arOrderReview } from "./ar-order-review";
+import { arOrderTerms } from "./ar-order-terms";
 import { arPickup } from "./ar-pickup";
 
 addWords(arBundles, arCheckout, arDeliveryAreas, arDigital);
-addWords(arFreeDelivery, arOrderReview, arPickup);
+addWords(arFreeDelivery, arOrderReview, arOrderTerms, arPickup);

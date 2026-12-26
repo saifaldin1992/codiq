@@ -14,6 +14,7 @@ import {
 } from "./agreed-price.js";
 import { alreadyPlaced, cartAlreadyOrdered } from "./already-placed.js";
 import { refusedLine } from "./refused-line.js";
+import { assertMinimum, secondPhoneOf } from "./order-terms.js";
 import {
   normalizeCouponCode,
   lockCouponForCheckout,
@@ -119,6 +120,7 @@ export function checkoutFingerprint(input: CheckoutInput, cartVersion: number) {
       ...(loyaltyPoints ? { loyaltyPoints } : {}),
       ...(pickup ? { fulfilment: "pickup", contact: input.contact } : {}),
       ...(platformCoupon ? { platformCoupon } : {}),
+      ...(input.secondPhone ? { secondPhone: input.secondPhone } : {}),
     })
   );
 }
@@ -224,6 +226,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 merchantId: true,
                 pickupEnabled: true,
                 freeDeliveryFromIqd: true,
+                minOrderIqd: true,
               },
             });
             // ق-250: the same clock the shell reads — a window that began refuses checkout with its own sentence.
@@ -440,8 +443,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
             const short = cart.items.flatMap((item) => {
               const variant = variantById.get(item.variantId)!;
               // Marketplace M5: a pre-order is ordered BEFORE the stock arrives — that is
-              // what it is. Its reservation is still written, so the units are spoken
-              // for, and the order completes only once the merchant has the stock.
+              // what it is. Its units are still reserved; it completes once the stock is there.
               if (variant.isPreorder) return [];
               const available = Math.max(
                 0,
@@ -534,8 +536,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
             const liveAddons = (item: { addonIds: string[] }) =>
               item.addonIds.reduce((sum, id) => sum + (addonById.get(id)?.priceIqd ?? 0), 0);
             assertLinePrices(cart, variantById, liveAddons);
-            // The add-ons are inside the line's unit price: one number the ledger, the
-            // commission and every receipt already know how to read.
+            // The add-ons are inside the line's unit price: one number for every reader.
             const unitPrice = (item: { priceSnapshotIqd: number; addonsSnapshotIqd: number }) =>
               item.priceSnapshotIqd + item.addonsSnapshotIqd;
             const subtotalIqd = cart.items.reduce(
@@ -551,6 +552,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
               ? computeCouponDiscount(coupon, subtotalIqd - bundles.totalIqd)
               : { discountIqd: 0, freeShipping: false };
             const discountIqd = couponResult.discountIqd + bundles.totalIqd;
+            assertMinimum(subtotalIqd - discountIqd, gateRow.minOrderIqd); // ق-526
             // ك-5, ق-524: delivered free — no fee, and no coupon saving booked for it.
             const bought = cart.items.map((item) => variantById.get(item.variantId)!);
             const from = gateRow.freeDeliveryFromIqd;
@@ -599,8 +601,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 })
               : null;
             const platformDiscountIqd = platformCoupon?.discountIqd ?? 0;
-            // The delivery fee is deliberately OUTSIDE what points may cover: a courier
-            // is paid in money whatever the shopper redeems.
+            // The delivery fee is OUTSIDE what points may cover: a courier is paid in money.
             const totalIqd =
               subtotalIqd -
               discountIqd -
@@ -639,6 +640,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 customerEmail: customer.email,
                 customerNote: normalizeCustomerNote(input.note),
                 recipientPhone: address.phoneContactNormalized,
+                secondPhone: secondPhoneOf(input.secondPhone, address.phoneContactNormalized),
                 shippingGovernorate: address.governorate,
                 shippingAddressLine1: address.fullAddress,
                 shippingAddressLine2: address.city,
@@ -691,9 +693,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
               },
               include: { items: true, statusEvents: true },
             });
-            // CD-5: the spend row is written the moment the order it belongs to exists,
-            // inside the same transaction that priced it — so a checkout that fails
-            // later can never leave a shopper charged points for an order he has not got.
+            // CD-5: the spend row, in the transaction that priced it: no order, no points spent.
             await commitLoyaltyRedemption(tx, {
               storeId,
               customerId,

@@ -19,10 +19,14 @@ export type Summary = {
   store: {
     name: string;
     pickupEnabled: boolean;
+    minOrderIqd?: number; // ق-526
+    asksSecondPhone?: true;
+    asksNote?: true;
     location: { latitude: number; longitude: number; addressLine: string | null } | null;
   };
   lines: CartLine[];
   ready: boolean;
+  leftToMinimumIqd: number;
   digitalOnly?: boolean; // ق-318: no address asked, no fee
   subtotalIqd: number;
   // ك-5: `free` — every line is tagged «توصيل مجاني», so no fee whatever the table says.

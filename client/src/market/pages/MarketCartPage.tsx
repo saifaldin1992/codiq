@@ -23,6 +23,7 @@ import { askConfirm } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { iqd, LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { BelowMinimum } from "@/components/storefront/order-terms";
 import { FreeDeliveryLine } from "@/components/storefront/free-delivery-line";
 import { Card } from "@/components/ui/card";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
@@ -154,7 +155,7 @@ export function MarketCartPage() {
             ))}
           </ul>
           <Subtotal group={group} />
-          {group.ready ? (
+          {group.ready && group.leftToMinimumIqd ? null : group.ready ? (
             <Link
               href={`/checkout/${encodeURIComponent(group.store.slug)}`}
               className={buttonLook({ size: "lg", className: "w-full" })}
@@ -187,6 +188,7 @@ function Subtotal({ group }: { group: CartStore }) {
       </div>
       <div className="text-codiq-accent empty:hidden">
         <FreeDeliveryLine left={group.leftToFreeIqd} goodsIqd={group.subtotalIqd} />
+        <BelowMinimum left={group.leftToMinimumIqd} minimumIqd={group.minOrderIqd} />
       </div>
     </>
   );

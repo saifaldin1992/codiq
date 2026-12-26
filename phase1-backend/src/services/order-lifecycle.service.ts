@@ -135,7 +135,7 @@ function orderPayload(
     customerName: order.customerName,
     customerId: order.customerId,
     customerEmail: order.customerEmail,
-    recipientPhone: order.recipientPhone,
+    recipientPhone: order.recipientPhone, secondPhone: order.secondPhone,
     shippingGovernorate: order.shippingGovernorate,
     shippingAddressLine1: order.shippingAddressLine1,
     shippingAddressLine2: order.shippingAddressLine2, shippingLandmark: order.shippingLandmark,

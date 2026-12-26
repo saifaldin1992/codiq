@@ -16,6 +16,7 @@ export const landingOrderSchema = z
     fullAddress: z.unknown().optional(),
     landmark: z.unknown().optional(),
     note: z.unknown().optional(),
+    secondPhone: z.unknown().optional(), // ق-526
     expectedTotalIqd: z.number().int().optional(), // ق-464: the total under the form
   })
   .strict();

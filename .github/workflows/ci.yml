@@ -548,6 +548,8 @@ jobs:
         run: pnpm free-delivery:test
       - name: "Integration — استلام من المتجر بلا عنوان وبلا أجرة (ق-525)"
         run: pnpm pickup:test
+      - name: "Integration — أقل مبلغ للطلب وخانات يختارها التاجر (ق-526)"
+        run: pnpm order-terms:test
       - name: "Integration — the delivery window per governorate, before he pays (ج-7)"
         run: pnpm delivery-days:test
       - name: "Integration — the shopper's record at this store's door (ج-12)"
@@ -1701,6 +1703,9 @@ jobs:
 
       - name: "Browser — استلام من المتجر من التاجر إلى الزبون (ق-525)"
         run: pnpm pickup:browser
+
+      - name: "Browser — شروط الطلب من التاجر إلى الزبون (ق-526)"
+        run: pnpm order-terms:browser
 
       - name: "Browser — 19-ب طاقم المنصة lifecycle (ق-143)"
         run: pnpm ps1:browser

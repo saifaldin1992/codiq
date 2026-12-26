@@ -6,6 +6,7 @@ export const arOrderForm = {
   "landing.form.governorate": "المحافظة",
   "landing.form.city": "المدينة أو المنطقة",
   "landing.form.address": "العنوان بالتفصيل",
+  "landing.form.secondPhone": "رقم هاتف ثانٍ (اختياري)",
   "landing.form.note": "ملاحظة (اختياري)",
   "landing.form.delivery": "التوصيل",
   "landing.form.total": "الإجمالي عند الاستلام",
