@@ -1,8 +1,9 @@
 /**
- * Ideas study س-5 — «حجزه 37 · بقي 13». A pre-order product may carry a cap (`preorder_cap`): how
- * many units OPEN orders may hold at once. Booked = units on the product's lines in orders that
- * are still open (new → out_for_delivery); a cancelled, rejected, returned or completed order
- * holds nothing, so a cancellation frees its units and a delivered batch makes room for the next.
+ * Ideas study س-5 — «حجزه 37 · بقي 13». A pre-order product carries a cap (`preorder_cap`): how
+ * many units OPEN orders may hold at once. ق-541: none is saved without one. Booked = units on
+ * the product's lines in orders that are still open (new → out_for_delivery); a cancelled,
+ * rejected, returned or completed order holds nothing, so a cancellation frees its units and a
+ * delivered batch makes room for the next.
  *
  * The cap is enforced in the one checkout the storefront and the market both use, under the
  * product row lock that checkout already takes, so two shoppers cannot both take the last unit.
@@ -37,6 +38,16 @@ export async function preorderRoomOf(storeId: string, productId: string, cap: nu
   const db = await dbForStore(storeId);
   const booked = (await preorderBooked(db, storeId, [productId])).get(productId) ?? 0;
   return { cap, booked, left: Math.max(0, cap - booked) };
+}
+
+/** ق-541: booking has an end. One saved before the rule is asked for it at its next save. */
+export function assertPreorderCapped(isPreorder: boolean, cap: number | null | undefined) {
+  if (isPreorder && !cap)
+    throw new HttpError(
+      422,
+      "PREORDER_CAP_REQUIRED",
+      "اكتب سقف الحجز: كم قطعة تقبل قبل أن يتوقّف الحجز."
+    );
 }
 
 type CheckoutLine = { id: string; variantId: string; quantity: number };

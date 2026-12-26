@@ -10,7 +10,7 @@ type PreorderDraft = {
 
 /**
  * The pre-order part of the market editor: the two dates, and ideas study س-5's cap — how many
- * units open orders may hold before booking closes (empty: no cap).
+ * units open orders may hold before booking closes. A pre-order is not saved without it (ق-541).
  */
 export function PreorderFields({
   draft,

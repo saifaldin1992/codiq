@@ -2,11 +2,15 @@
  * Ideas study س-5 — «حجزه 37 · بقي 13»: a cap on a pre-order product.
  *
  *   1. the merchant sets the cap with the product's market fields; a cap on a product that is not
- *      a pre-order is refused, and so is a cap below one;
+ *      a pre-order is refused, and so is a cap below one. ق-541: a pre-order is not saved without
+ *      one, and one saved before that rule is asked for it at its next save;
  *   2. checkout takes units up to the cap and refuses the line past it, naming what is left
  *      (PREORDER_CAP_REACHED) — the stock rule never applied to a pre-order, this does;
  *   3. a cancelled order holds nothing, so cancelling frees its units for the next shopper;
- *   4. the market product page says how many are booked and how many are left.
+ *   4. the market product page says how many are booked and how many are left;
+ *   5. a manual order obeys it too, unless the merchant goes past it on purpose;
+ *   6. ق-541: with one unit left of twenty-six, of two shoppers paying at the same moment one is
+ *      booked and one is refused, whether they asked for the same option or for two of them.
  *
  * Run: pnpm preorder-cap:test
  */
@@ -60,6 +64,17 @@ try {
     body: { ...PREORDER_FIELDS, preorderCap: 0 },
   });
   assert.equal(zero.status, 422, "a cap of zero is refused");
+  const write = (body) => request(fieldsPath, { method: "PUT", token, body });
+  const { preorderCap: _cap, ...older } = PREORDER_FIELDS;
+  const capless = [await write({ ...PREORDER_FIELDS, preorderCap: null }), await write(older)];
+  // One from before the rule.
+  await prisma.product.update({ where: { id: product.id }, data: { isPreorder: true } });
+  capless.push(await write(older));
+  assert.deepEqual(
+    capless.map((answer) => [answer.status, answer.payload.error?.code]),
+    Array.from({ length: 3 }, () => [422, "PREORDER_CAP_REQUIRED"]),
+    "a pre-order has a cap"
+  );
   const saved = await request(fieldsPath, {
     method: "PUT",
     token,
@@ -67,6 +82,7 @@ try {
   });
   assert.equal(saved.status, 200, JSON.stringify(saved.payload));
   assert.equal(saved.payload.product.preorderCap, 3);
+  assert.equal((await write(older)).payload.product.preorderCap, 3, "left out, it stays");
 
   // A shopper of the store, with an address; a refused checkout leaves its lines in the cart.
   const buyer = storefrontBuyer({
@@ -128,6 +144,54 @@ try {
     where: { orderId: forced.payload.order.id, toStatus: "new" },
   });
   assert.match(created.note ?? "", /تجاوز سقف الحجز/, "the override is on the order");
+
+  // 6. the last unit, asked for twice at once.
+  const lastUnit = async (tag, options) => {
+    const { id } = await prisma.product.create({
+      data: { storeId, sku: `${testId}-${tag}`, name: `حجز ${tag}`, priceIqd: 7000 },
+    });
+    await prisma.product.update({ where: { id }, data: { isPreorder: true, preorderCap: 26 } });
+    const { id: first } = await prisma.productVariant.findFirstOrThrow({
+      where: { productId: id, isDefault: true },
+    });
+    const ids = [first, first];
+    if (options === 2) {
+      const data = {
+        storeId,
+        productId: id,
+        sku: `${testId}-${tag}-2`,
+        name: "كبير",
+        priceIqd: 7000,
+      };
+      ids[1] = (await prisma.productVariant.create({ data })).id;
+    }
+    const taken = await request(`/merchant/stores/${slug}/manual-orders`, {
+      method: "POST",
+      token,
+      body: {
+        idempotencyKey: `${testId}-${tag}-25`,
+        customer: { fullName: "زبون الجملة", phone: `0790${String(Date.now()).slice(-7)}` },
+        fulfilment: "pickup",
+        items: [{ variantId: first, quantity: 25 }],
+      },
+    });
+    assert.equal(taken.status, 201, JSON.stringify(taken.payload));
+    const pair = [await shopper(10 * options), await shopper(10 * options + 1)];
+    for (const [at, who] of pair.entries()) await buyer.add(who, id, ids[at], 1);
+    const answers = await Promise.all(pair.map((who) => pay(who)));
+    assert.deepEqual(
+      answers.map((answer) => answer.payload.error?.code ?? answer.status).sort(),
+      [201, "PREORDER_CAP_REACHED"],
+      JSON.stringify(answers.map((answer) => answer.payload))
+    );
+    const { _sum } = await prisma.orderItem.aggregate({
+      where: { productId: id },
+      _sum: { quantity: true },
+    });
+    assert.equal(_sum.quantity, 26, "the twenty-seventh is never booked");
+  };
+  await lastUnit("one", 1);
+  await lastUnit("two", 2);
 
   console.log(
     "pre-order cap: set, enforced at checkout and on manual orders, freed, shown — passed"

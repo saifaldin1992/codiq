@@ -153,7 +153,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (621)
+## ٥. فهرس رموز الأخطاء (622)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -599,6 +599,7 @@ pnpm market:cart                               # اختبار واحد
 | `PLATFORM_THREAD_NOT_FOUND` | 404 | المحادثة غير موجودة. | modules/messaging/platform-desk.ts |
 | `POINTS_NOT_ENOUGH` | 409 | — | modules/market-rewards/rewards/coupons.ts |
 | `PREORDER_CAP_REACHED` | 422 | اكتمل الحجز المسبق لمنتج أو أكثر في سلتك أو لم يبقَ منه ما طلبت. راجع السلة. | modules/manual-orders/service.ts، services/preorder-bookings.ts |
+| `PREORDER_CAP_REQUIRED` | 422 | اكتب سقف الحجز: كم قطعة تقبل قبل أن يتوقّف الحجز. | services/preorder-bookings.ts |
 | `PRESCRIPTION_ALREADY_SUBMITTED` | 409، 422 | وصفة هذا الطلب قيد المراجعة أو مقبولة بالفعل. | services/prescription.service.ts |
 | `PRESCRIPTION_NOT_APPROVED` | 422 | هذا الطلب يحتاج وصفة مقبولة قبل تجهيزه. | services/order-lifecycle.service.ts |
 | `PRESCRIPTION_NOT_REQUIRED` | 422 | هذا الطلب لا يحتاج وصفة. | services/prescription.service.ts |

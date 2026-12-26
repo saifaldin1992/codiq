@@ -324,7 +324,7 @@ try {
     "brands.csv",
     "bundles.csv",
     "categories.csv",
-      "category-images.csv",
+    "category-images.csv",
     "collection_products.csv",
     "collections.csv",
     "coupons.csv",
@@ -755,21 +755,23 @@ try {
   const byHand = await zipOf({
     "products.csv":
       "product_sku,product_name,variant_sku,variant_name,price_iqd,stock_quantity,is_active\r\n" +
-      ["CHEAP", "TAG", "TWO", "FINE"].map(twoOptions).join(""),
+      ["CHEAP", "TAG", "TWO", "AHEAD", "FINE"].map(twoOptions).join(""),
     "product_details.csv":
-      "product_sku,tags,compare_at_price_iqd,digital_kind,brand\r\n" +
-      `${testId}-CHEAP,,4000,,\r\n${testId}-TAG,rubbish,,,\r\n` +
-      `${testId}-TWO,,,codes,\r\n${testId}-FINE,imported,6000,,علامة زائدة\r\n${testId}-FULL,limited_edition,,,\r\n`,
+      "product_sku,tags,compare_at_price_iqd,digital_kind,brand,is_preorder\r\n" +
+      `${testId}-CHEAP,,4000,,,\r\n${testId}-TAG,rubbish,,,,\r\n` +
+      `${testId}-TWO,,,codes,,\r\n${testId}-AHEAD,,,,,true\r\n` +
+      `${testId}-FINE,imported,6000,,علامة زائدة,\r\n${testId}-FULL,limited_edition,,,,\r\n`,
   });
   const partly = await restore(d.slug, d.token, byHand, false);
   assert.equal(partly.status, 201, JSON.stringify(partly.payload));
   assert.deepEqual(
     [partly.payload.createdProducts, partly.payload.detailsRefused, partly.payload.codesProducts],
-    [4, ["منتج CHEAP", "منتج TAG", "منتج TWO"], []]
+    // ق-541: the last one is a pre-order without a cap.
+    [5, ["منتج CHEAP", "منتج TAG", "منتج TWO", "منتج AHEAD"], []]
   );
   assert.deepEqual(partly.payload.brandsLeftOut, ["علامة زائدة"], "11: a store keeps a hundred");
   const now = await detailsIn(d.id);
-  for (const key of ["CHEAP", "TAG", "TWO"])
+  for (const key of ["CHEAP", "TAG", "TWO", "AHEAD"])
     assert.deepEqual([now[key].isActive, now[key].digital], [false, [null, null]], key);
   assert.deepEqual(
     [now.FINE.isActive, now.FINE.tags, now.FINE.compareAt],

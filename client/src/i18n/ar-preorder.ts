@@ -2,8 +2,9 @@
 export const arPreorder = {
   "preorder.releaseOn": "يصدر في",
   "preorder.shipsBy": "يُشحن بحلول",
-  "preorder.cap": "سقف الحجز (اختياريّ)",
-  "preorder.capHint": "عدد القطع التي تُقبل في الطلبات المفتوحة؛ الطلب الملغى يعيد مكانه.",
+  "preorder.cap": "سقف الحجز (كم قطعة تقبل)",
+  "preorder.capHint":
+    "حين تكتمل هذه القطع في الطلبات المفتوحة يتوقّف الحجز، والطلب الملغى يعيد مكانه.",
   "preorder.note": "احجزه الآن قبل وصول الشحنة.",
   "preorder.noteRelease": " يصدر في {date}.",
   "preorder.noteShips": " يُشحن بحلول {date}.",

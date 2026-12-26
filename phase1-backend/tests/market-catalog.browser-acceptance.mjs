@@ -108,6 +108,14 @@ try {
     "a «before» price below the price is refused, in words"
   );
   await merchant.getByTestId("market-editor-compare").fill("1800000");
+  // ق-541: a pre-order is not saved without its cap.
+  await merchant.getByTestId("market-editor-preorder").check();
+  await merchant.getByTestId("market-editor-save").click();
+  await merchant
+    .getByTestId("market-catalog-error")
+    .filter({ hasText: "اكتب سقف الحجز" })
+    .waitFor();
+  await merchant.getByTestId("market-editor-preorder").uncheck();
   await merchant.getByTestId("market-editor-max").fill("2");
   await merchant.getByTestId("market-editor-tag-warranty").check();
   await merchant.getByTestId("market-editor-add-spec").click();

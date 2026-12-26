@@ -17,6 +17,7 @@ import {
   pageOf,
   parseListLimit,
 } from "../../services/list-page.js";
+import { assertPreorderCapped } from "../../services/preorder-bookings.js";
 import { marketCategoryExists, marketCategoryTree } from "./categories.service.js";
 import type { ProductMarketFieldsInput } from "../../http/schemas/product-details.schema.js";
 
@@ -182,6 +183,8 @@ export async function updateProductMarketFields(
 ) {
   const current = await loadOwn(storeId, productId);
   refusePreorderOfCodes(input.isPreorder, current.digitalKind);
+  const cap = input.preorderCap === undefined ? current.preorderCap : input.preorderCap;
+  assertPreorderCapped(input.isPreorder, cap);
   await assertMarketCategory(input.marketCategoryId);
   if (input.compareAtPriceIqd !== null && input.compareAtPriceIqd <= current.priceIqd) {
     throw new HttpError(
@@ -207,10 +210,7 @@ export async function updateProductMarketFields(
         : null,
       maxPerOrder: input.maxPerOrder,
       // س-5: no pre-order, no cap; left out, the cap stays as it was.
-      ...(!input.isPreorder ? { preorderCap: null } : {}),
-      ...(input.isPreorder && input.preorderCap !== undefined
-        ? { preorderCap: input.preorderCap }
-        : {}),
+      preorderCap: input.isPreorder ? cap : null,
       ...(input.instalmentsEligible !== undefined
         ? { instalmentsEligible: input.instalmentsEligible }
         : {}),

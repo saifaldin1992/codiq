@@ -868,6 +868,7 @@
                   "PLATFORM_THREAD_NOT_FOUND",
                   "POINTS_NOT_ENOUGH",
                   "PREORDER_CAP_REACHED",
+                  "PREORDER_CAP_REQUIRED",
                   "PRESCRIPTION_ALREADY_SUBMITTED",
                   "PRESCRIPTION_NOT_APPROVED",
                   "PRESCRIPTION_NOT_REQUIRED",
@@ -116116,7 +116117,7 @@
             ]
           },
           "422": {
-            "description": "`ADDON_NOT_FOUND` · `CODES_NOT_PREORDER` · `COMPARE_AT_NOT_ABOVE_PRICE` · `INVALID_INCIDENT` · `UNKNOWN_MARKET_CATEGORY` · `VALIDATION_FAILED`",
+            "description": "`ADDON_NOT_FOUND` · `CODES_NOT_PREORDER` · `COMPARE_AT_NOT_ABOVE_PRICE` · `INVALID_INCIDENT` · `PREORDER_CAP_REQUIRED` · `UNKNOWN_MARKET_CATEGORY` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -116129,6 +116130,7 @@
               "CODES_NOT_PREORDER",
               "COMPARE_AT_NOT_ABOVE_PRICE",
               "INVALID_INCIDENT",
+              "PREORDER_CAP_REQUIRED",
               "UNKNOWN_MARKET_CATEGORY",
               "VALIDATION_FAILED"
             ]
@@ -124109,6 +124111,14 @@
       ],
       "messages": [
         "اكتمل الحجز المسبق لمنتج أو أكثر في سلتك أو لم يبقَ منه ما طلبت. راجع السلة."
+      ]
+    },
+    "PREORDER_CAP_REQUIRED": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "اكتب سقف الحجز: كم قطعة تقبل قبل أن يتوقّف الحجز."
       ]
     },
     "PRESCRIPTION_ALREADY_SUBMITTED": {

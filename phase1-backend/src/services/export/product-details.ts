@@ -20,6 +20,7 @@ import { productTextFields } from "../../http/schemas/product-texts.schema.js";
 import { productSaleSchema } from "../../http/schemas/product-sale.schema.js";
 import { STORE_BRANDS_MAX, storeBrandNameSchema } from "../../http/schemas/store-brands.schema.js";
 import { refusePreorderOfCodes } from "../digital-codes.js";
+import { assertPreorderCapped } from "../preorder-bookings.js";
 import { parseProductAttributes } from "../product-fields.js";
 import { saleWindow } from "../product-sale-fields.js";
 import { LIVE } from "../soft-delete/constants.js";
@@ -94,6 +95,7 @@ function detailsOf(row: Row, product: Incoming): Omit<Details, "parts"> {
       preorderCap: number(row.preorder_cap),
       maxPerOrder: number(row.max_per_order),
     });
+  assertPreorderCapped(fields.isPreorder, fields.preorderCap);
   if (fields.compareAtPriceIqd !== null && fields.compareAtPriceIqd <= product.rows[0]!.priceIqd)
     throw new HttpError(422, "COMPARE_AT_NOT_ABOVE_PRICE", "");
   return {

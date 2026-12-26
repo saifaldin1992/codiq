@@ -1,4 +1,4 @@
-/** The market fields of a product as its screen sends them: all of them, nothing chosen. */
+/** A pre-order's market fields as its screen sends them: its cap, and nothing else chosen. */
 export const PREORDER_FIELDS = {
   marketCategoryId: null,
   compareAtPriceIqd: null,
@@ -8,5 +8,6 @@ export const PREORDER_FIELDS = {
   isPreorder: true,
   preorderReleaseOn: null,
   preorderShipsBy: null,
+  preorderCap: 5,
   maxPerOrder: null,
 };
