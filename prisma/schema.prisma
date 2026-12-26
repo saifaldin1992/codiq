@@ -427,6 +427,8 @@ model Store {
   latitude                  Float?
   longitude                 Float?
   pickupEnabled             Boolean                   @default(false) @map("pickup_enabled")
+  /// ق-524: goods reaching this amount, after the store's discounts, pay no delivery fee.
+  freeDeliveryFromIqd       Int?                      @map("free_delivery_from_iqd")
   district                  District?                 @relation(fields: [districtId, governorateKey], references: [id, governorateKey], onDelete: Restrict, map: "stores_district_in_governorate")
   governorate               Governorate?              @relation(fields: [governorateKey], references: [key], onDelete: Restrict)
   openingHours              StoreOpeningHour[]

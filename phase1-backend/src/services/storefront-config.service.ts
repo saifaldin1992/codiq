@@ -13,10 +13,8 @@
  *
  * ── WHAT IS DELIBERATELY NOT HERE ──
  *
- *  · A language switch — there is no translation layer (P27-9); a toggle that
- *    flips direction on Arabic strings would be a lie.
- *  · Payment-method logos for methods that are not live — the payload carries
- *    the ENABLED methods, and today that is cash on delivery.
+ *  · A language switch — there is no translation layer (P27-9).
+ *  · Logos of payment methods that are not live — the payload carries the ENABLED ones.
  */
 import type { Prisma } from "@prisma/client";
 import { resolveSetting } from "./config.service.js";
@@ -44,10 +42,7 @@ import {
   type UpdateStorefrontSettingsInput,
 } from "../http/schemas/storefront-config.schema.js";
 
-/**
- * Merchant field → the public key(s) it becomes. Read by the guard, and by
- * nobody else: a comment can drift, a map that a test reads cannot.
- */
+/** Merchant field → the public key(s) it becomes; the guard reads it. */
 export const STOREFRONT_FIELDS: Record<keyof UpdateStorefrontSettingsInput, readonly string[]> = {
   name: ["name"],
   headline: ["headline"],
@@ -110,6 +105,7 @@ const SETTINGS_SELECT = {
   searchIndexingEnabled: true,
   homeSections: true,
   trustBadges: true,
+  freeDeliveryFromIqd: true,
   ...THEME_SELECT,
   ...THANKS_SELECT,
   ...LEGAL_SELECT,
@@ -119,8 +115,9 @@ type StoreRow = Prisma.StoreGetPayload<{ select: typeof SETTINGS_SELECT }>;
 
 /** What the merchant's panel reads: the row's own columns, with the lists resolved; the look is «هوية متجري»'s. */
 type Resolved = "id" | "slug" | "customPages" | "homeSections";
+type Elsewhere = "freeDeliveryFromIqd"; // ق-524: set beside the delivery fees
 type LookColumns = "logoObjectKey" | "coverObjectKey" | "themeAccent" | "themeFont";
-type StorefrontSettingsView = Omit<StoreRow, Resolved | LookColumns> & {
+type StorefrontSettingsView = Omit<StoreRow, Resolved | LookColumns | Elsewhere> & {
   storeSlug: string;
   customPages: CustomPageInput[];
   homeSections: HomeSectionView[];
@@ -304,6 +301,7 @@ interface PublicStorefrontConfig {
   theme?: PublicStoreTheme;
   orderThanks?: string;
   legal?: { name?: string; licence?: string };
+  freeDeliveryFromIqd?: number;
 }
 
 function compact<T extends Record<string, string | undefined>>(entries: T): T | undefined {
@@ -365,6 +363,7 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
     ...(publicTheme(row) ? { theme: publicTheme(row) } : {}), // م-2: absent on the platform's look
     ...(row.orderThanksText ? { orderThanks: row.orderThanksText } : {}), // ج-9
     ...(publicLegal(row) ? { legal: publicLegal(row) } : {}), // ق-505
+    ...(row.freeDeliveryFromIqd ? { freeDeliveryFromIqd: row.freeDeliveryFromIqd } : {}), // ق-524
     paymentMethods: methods,
     guestCheckout: await guestCheckoutAllowed(storeId), // what checkout accepts
     homeSections: resolveHomeSections(row.homeSections).filter((section) => section.enabled),

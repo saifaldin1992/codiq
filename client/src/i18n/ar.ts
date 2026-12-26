@@ -32,6 +32,7 @@ import { arDigital } from "./ar-digital";
 import { arDomains } from "./ar-domains";
 import { arEmpty } from "./ar-empty";
 import { arFieldNames } from "./ar-field-names";
+import { arFreeDelivery } from "./ar-free-delivery";
 import { arHelp } from "./ar-help";
 import { arHelpMoney } from "./ar-help-money";
 import { arHelpOrders } from "./ar-help-orders";
@@ -48,6 +49,7 @@ import { arManualForms } from "./ar-manual-forms";
 import { arManualOrder } from "./ar-manual-order";
 import { arMarketContent } from "./ar-market-content";
 import { arMarketingChoice } from "./ar-marketing-choice";
+import { arMarketCheckout } from "./ar-market-checkout";
 import { arMarketMap } from "./ar-market-map";
 import { arMarketPieces } from "./ar-market-pieces";
 import { arMarketProfile } from "./ar-market-profile";
@@ -142,6 +144,8 @@ export const ar = {
   ...arDashboard,
   ...arDeliveryAreas,
   ...arDeliveryRates,
+  ...arFreeDelivery,
+  ...arMarketCheckout,
   ...arDescription,
   ...arDevices,
   ...arDigital,

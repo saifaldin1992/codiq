@@ -19,6 +19,7 @@ import {
   type DeliveryArea,
 } from "@/lib/storefront-api";
 import { trackPurchase } from "@/lib/storefront-pixels";
+import { deliversFree } from "@shared/storefront/free-delivery";
 import { Notice } from "@/components/ui/notice";
 import { OrderReview, type Reviewed } from "../order-review";
 import { placeLandingOrder, type LandingForm } from "./api";
@@ -163,8 +164,10 @@ function useSum({ quantity, unitPriceIqd, freeDelivery, variantId }: Shown, area
   const order = [variantId, quantity, area?.key].join("|");
   const told = toldFor(order);
   const rate = area?.amountIqd ?? null;
-  const fee = told?.deliveryFeeIqd ?? (rate !== null && freeDelivery ? 0 : rate);
-  const total = told?.totalIqd ?? unitPriceIqd * quantity + (fee ?? 0);
+  const goods = unitPriceIqd * quantity;
+  const free = deliversFree([{ freeDelivery }], goods, useStorefront().config?.freeDeliveryFromIqd);
+  const fee = told?.deliveryFeeIqd ?? (rate !== null && free ? 0 : rate);
+  const total = told?.totalIqd ?? goods + (fee ?? 0);
   return { fee, total, agree: (now: ServerSums) => tellTotal(order, now) };
 }
 

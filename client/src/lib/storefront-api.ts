@@ -40,8 +40,7 @@ export type StorefrontProduct = {
   isAvailable: boolean;
   /** Audit 12-أ: more than one active variant — the card links to the product page instead of adding the default. */
   hasOptions?: boolean;
-  // ق-200: the «جديد» badge is an age threshold over this, computed on the client.
-  createdAt?: string;
+  createdAt?: string; // ق-200: the «جديد» badge is an age over this, computed on the client
 };
 export type ProductVariantOption = {
   id: string;
@@ -150,6 +149,7 @@ export type StorefrontConfig = {
   pages?: { slug: string; title: string }[]; // ق-211: his footer pages; a body is a request away
   paymentMethods: PublicPaymentMethod[];
   guestCheckout: boolean;
+  freeDeliveryFromIqd?: number; // ق-524
   homeSections: HomeSection[];
   trustBadges?: TrustBadge[]; // م-5
   theme?: { accent?: string; font?: StoreFont }; // م-2: absent on the platform's own look

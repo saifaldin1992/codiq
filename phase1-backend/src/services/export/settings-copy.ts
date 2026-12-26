@@ -17,6 +17,7 @@ import { updateDeliveryRateSchema } from "../../http/schemas/orders.schema.js";
 import { updateStorefrontSettingsSchema } from "../../http/schemas/storefront-config.schema.js";
 import { assertCapabilityAvailable } from "../availability.service.js";
 import { listDeliveryRates, updateDeliveryRate } from "../delivery-rates.service.js";
+import { freeDeliveryFrom, setFreeDeliveryFrom } from "../free-delivery.service.js";
 import { RETURN_REVERSAL_WINDOW_DAYS } from "../finance/ledger.js";
 import { readInvoiceSettings, saveInvoiceSettings } from "../invoice-settings.service.js";
 import { updateLoyaltySettings } from "../loyalty.service.js";
@@ -40,17 +41,20 @@ const ordersSchema = z
 const deliverySchema = z
   .object({
     rates: z.array(updateDeliveryRateSchema.extend({ governorate: z.string().max(80) })).max(40),
+    freeFromIqd: z.number().int().positive().max(2_000_000_000).nullable().optional(), // ق-524
   })
   .strict();
 
 async function saveDeliveryRates(storeId: string, value: z.infer<typeof deliverySchema>) {
   for (const { governorate, ...rate } of value.rates)
     await updateDeliveryRate(storeId, governorate, rate);
+  if (value.freeFromIqd !== undefined) await setFreeDeliveryFrom(storeId, value.freeFromIqd);
 }
 
 async function deliverySection(storeId: string) {
   const rates = await listDeliveryRates(storeId);
   return {
+    freeFromIqd: await freeDeliveryFrom(storeId),
     rates: rates.map(({ governorate, amountIqd, isEnabled, minDays, maxDays }) => ({
       governorate,
       amountIqd,

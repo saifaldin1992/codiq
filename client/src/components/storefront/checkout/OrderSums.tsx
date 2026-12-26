@@ -1,6 +1,7 @@
 import { Truck } from "lucide-react";
 import { BundleSavingLines } from "@/components/storefront/bundles/cart-saving";
 import { DeliveryWindow } from "@/components/storefront/delivery-window";
+import { FreeDeliveryLine } from "@/components/storefront/free-delivery-line";
 import { iqd } from "@/lib/locale";
 import type { OrderView } from "./sums";
 
@@ -16,6 +17,8 @@ export function Sums({ order }: { order: OrderView }) {
     loadingQuote,
     fee,
     typing,
+    left,
+    payableForGoods,
   } = order;
   return (
     <div className="mt-5 space-y-3 text-sm">
@@ -54,6 +57,7 @@ export function Sums({ order }: { order: OrderView }) {
         </strong>
       </div>
       <DeliveryWindow days={knownDelivery?.days} />
+      <FreeDeliveryLine left={left} goodsIqd={payableForGoods} />
     </div>
   );
 }

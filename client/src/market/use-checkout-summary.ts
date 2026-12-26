@@ -14,7 +14,7 @@ import type { CartLine } from "./market-cart";
 import type { InstalmentOffer } from "./components/InstalmentChooser";
 import { useLatestRequest } from "../hooks/useLatestRequest";
 
-type Summary = {
+export type Summary = {
   storeSlug: string;
   store: {
     name: string;
@@ -31,10 +31,12 @@ type Summary = {
     amountIqd: number | null;
     reason: string | null;
     free?: boolean;
+    leftToFreeIqd: number | null; // ق-524
     days?: DeliveryDays; // ج-7
   };
   coupon: { code: string; discountIqd: number; freeShipping: boolean } | { error: string } | null;
   discountIqd: number;
+  bundleSavingIqd: number; // inside discountIqd
   /** Marketplace M8b: the market coupons he holds, and the one chosen. The platform pays them. */
   platformCoupons: {
     walletId: string;

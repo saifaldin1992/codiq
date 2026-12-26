@@ -16,6 +16,9 @@ import {
   BundleSavingLines,
   useCartBundleSaving,
 } from "@/components/storefront/bundles/cart-saving";
+import { cartIsDigital } from "@/components/storefront/checkout-extras";
+import { CartDelivery } from "@/components/storefront/free-delivery-line";
+import { deliversFree, freeLine } from "@shared/storefront/free-delivery";
 import { iqd } from "@/lib/locale";
 
 export default function StorefrontCartPage() {
@@ -72,6 +75,7 @@ export default function StorefrontCartPage() {
     0
   );
   const total = itemsTotal - bundleSaving.totalIqd;
+  const free = deliversFree(cart.items.map(freeLine), total, config?.freeDeliveryFromIqd);
   const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
   // ق-201: a guest may check out when the merchant allows it; otherwise the
   // door is the sign-in page, with the way back to checkout kept.
@@ -205,12 +209,9 @@ export default function StorefrontCartPage() {
               <dd className="font-bold tabular-nums">{iqd(itemsTotal)}</dd>
             </div>
             <BundleSavingLines saving={bundleSaving} look="cart" />
-            <div className="flex justify-between">
-              <dt className="text-[var(--storefront-muted)]">التوصيل</dt>
-              <dd className="text-xs font-semibold text-[var(--storefront-muted)]">
-                يُحسب حسب المحافظة عند إتمام الطلب
-              </dd>
-            </div>
+            {cartIsDigital(cart) ? null : (
+              <CartDelivery free={free} goodsIqd={total} fromIqd={config?.freeDeliveryFromIqd} />
+            )}
             <div className="flex justify-between border-t border-[var(--storefront-border)] pt-3 text-base">
               <dt className="font-bold">الإجمالي قبل التوصيل</dt>
               <dd

@@ -72,6 +72,8 @@ const BOXES: Readonly<Record<string, string>> = {
   firstStoreName: "اسم المتجر",
   foot: "السطر الأخير في الوصل",
   footerNote: "السطر في أسفل الفاتورة",
+  freeFromIqd: "مبلغ التوصيل المجاني",
+  fromIqd: "مبلغ التوصيل المجاني",
   fullAddress: "العنوان الكامل",
   fullName: "الاسم الكامل",
   governorate: "المحافظة",

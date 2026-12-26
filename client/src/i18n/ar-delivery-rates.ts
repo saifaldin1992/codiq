@@ -21,6 +21,15 @@ export const arDeliveryRates = {
   "deliveryRates.free": "التوصيل مجاني للزبون",
   "deliveryRates.freeCount":
     "سعر التوصيل صفر في {count} من المحافظات المفعّلة، فلا يدفع الزبون أجرة التوصيل إليها.",
+  "deliveryRates.from.title": "توصيل مجاني فوق مبلغ",
+  "deliveryRates.from.hint":
+    "الطلب الذي تبلغ منتجاته هذا المبلغ بعد الخصم لا يدفع زبونه أجرة التوصيل، إلى كلّ المحافظات. وسلّته تقول له كم بقي.",
+  "deliveryRates.from.label": "مجاني من (د.ع)",
+  "deliveryRates.from.save": "احفظ",
+  "deliveryRates.from.stop": "أوقف",
+  "deliveryRates.from.bad": "اكتب المبلغ رقماً صحيحاً أكبر من صفر.",
+  "deliveryRates.from.on": "صار التوصيل مجانياً لكلّ طلب تبلغ منتجاته {amount}.",
+  "deliveryRates.from.stopped": "أُوقف التوصيل المجاني فوق مبلغ.",
   "deliveryRates.all.label": "سعر واحد لكلّ المحافظات",
   "deliveryRates.all.button": "طبّق على كلّ المحافظات",
   "deliveryRates.all.hint": "يغيّر السعر في كلّ المحافظات ويفعّلها كلّها.",

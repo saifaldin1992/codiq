@@ -14,7 +14,8 @@ import {
   Store,
 } from "lucide-react";
 import { useShopper } from "../market-shopper";
-import { cartWrite, PROBLEM_TEXT, useMarketCart, type CartLine } from "../market-cart";
+import { cartWrite, PROBLEM_TEXT, useMarketCart } from "../market-cart";
+import type { CartLine, CartStore } from "../market-cart";
 import { CartLoadFailed, useMarketCartFailed } from "../components/CartLoadFailed";
 import { MarketSignIn } from "./MarketSignInPages";
 import { MarketEmptyState } from "../MarketEmptyState";
@@ -22,6 +23,7 @@ import { askConfirm } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { iqd, LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { FreeDeliveryLine } from "@/components/storefront/free-delivery-line";
 import { Card } from "@/components/ui/card";
 import { MarketButtonLink } from "@/market/components/MarketButtonLink";
 import { Button, buttonLook } from "@/components/ui/button";
@@ -151,12 +153,7 @@ export function MarketCartPage() {
               />
             ))}
           </ul>
-          <div className="flex items-center justify-between border-t border-codiq-border pt-3">
-            <span className="text-xs text-codiq-text-muted">المجموع الفرعيّ</span>
-            <span className="text-base font-black text-codiq-text">
-              {iqd(group.subtotalIqd)}
-            </span>
-          </div>
+          <Subtotal group={group} />
           {group.ready ? (
             <Link
               href={`/checkout/${encodeURIComponent(group.store.slug)}`}
@@ -176,6 +173,22 @@ export function MarketCartPage() {
         أضف المزيد
       </Link>
     </div>
+  );
+}
+
+function Subtotal({ group }: { group: CartStore }) {
+  return (
+    <>
+      <div className="flex items-center justify-between border-t border-codiq-border pt-3">
+        <span className="text-xs text-codiq-text-muted">المجموع الفرعيّ</span>
+        <span className="text-base font-black text-codiq-text">
+          {iqd(group.subtotalIqd)}
+        </span>
+      </div>
+      <div className="text-codiq-accent empty:hidden">
+        <FreeDeliveryLine left={group.leftToFreeIqd} goodsIqd={group.subtotalIqd} />
+      </div>
+    </>
   );
 }
 

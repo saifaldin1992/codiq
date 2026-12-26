@@ -28,10 +28,11 @@ export type CartLine = {
     | "insufficient_stock"
     | "price_changed";
 };
-type CartStore = {
+export type CartStore = {
   store: { slug: string; name: string; logoUrl: string | null; pickupEnabled: boolean };
   lines: CartLine[];
   subtotalIqd: number;
+  leftToFreeIqd: number | null; // ق-524
   ready: boolean;
 };
 type MarketCart = { version: number; count: number; stores: CartStore[] };

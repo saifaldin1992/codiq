@@ -2,7 +2,7 @@
 import * as extras from "@/components/storefront/checkout-extras";
 import type { DeliveryQuote, Cart } from "@/lib/storefront-api";
 import { governorateLabel } from "@shared/geo/governorates";
-import { freeLine, shipsFree } from "@shared/storefront/free-delivery";
+import { deliversFree, freeLine, leftToFree } from "@shared/storefront/free-delivery";
 import type { Checkout } from "./use-checkout";
 
 /** The address typed on the page; a guest receives his own order until he names someone else. */
@@ -37,10 +37,13 @@ export function orderView(page: Checkout, cart: Cart) {
   // shopper's alike — so «عنوان جديد» is one press, not «save», «read» and «confirm».
   const typing = guestMode || showAddressForm;
   const knownDelivery = digitalOnly ? { governorate: "", amountIqd: 0 } : deliveryTo(page, typing);
-  // ك-5: a cart of «توصيل مجاني» products alone ships free, by the checkout's own rule.
-  const freeFee = appliedCoupon?.freeShipping || shipsFree(cart.items.map(freeLine));
   // CD-5: the SAME total the server computes — it caps the redemption at what is left for goods.
   const payableForGoods = Math.max(0, subtotal - discount);
+  // ك-5, ق-524: delivered free, by the checkout's own rule.
+  const from = page.config?.freeDeliveryFromIqd;
+  const freeGoods = deliversFree(cart.items.map(freeLine), payableForGoods, from);
+  const freeFee = appliedCoupon?.freeShipping || freeGoods;
+  const left = digitalOnly || freeFee ? null : leftToFree(payableForGoods, from);
   const loyaltyDiscount = customer ? Math.min(loyaltyDiscountIqd, payableForGoods) : 0;
   const place = typing ? draft.governorate : selectedAddressId;
   const orderSign = [cart.version, appliedCoupon?.code, place, loyaltyPoints].join("|");
@@ -52,7 +55,7 @@ export function orderView(page: Checkout, cart: Cart) {
   const addressComplete = digitalOnly || Object.values(needed).every(Boolean);
   // While he types, the button stays live and the browser points at the first empty field.
   const canSubmit = typing || digitalOnly || Boolean(selectedAddressId && page.delivery);
-  const delivers = { digitalOnly, knownDelivery, fee, typing };
+  const delivers = { digitalOnly, knownDelivery, fee, typing, left };
   const sums = { subtotal, couponOff, payableForGoods, loyaltyDiscount, total, orderSign };
   return { ...page, cart, ...delivers, ...sums, address, addressComplete, canSubmit };
 }

@@ -2,7 +2,7 @@
  * Storefront — checkout. Split verbatim from storefront.service.ts (review batch 2, ت-٣);
  * storefront.service.ts re-exports what it always exported.
  */
-import { hasFreeDelivery, shipsFree } from "../../../../shared/storefront/free-delivery.js";
+import { deliversFree, hasFreeDelivery } from "../../../../shared/storefront/free-delivery.js";
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { assertPreorderRoom } from "../preorder-bookings.js";
@@ -195,8 +195,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
               include: { order: { include: { items: true, statusEvents: true } } },
             });
             if (prior?.status === "succeeded" && prior.order) {
-              if (prior.requestFingerprint !== fingerprint)
-                throw alreadyPlaced(prior.order);
+              if (prior.requestFingerprint !== fingerprint) throw alreadyPlaced(prior.order);
               return { replayed: true, order: prior.order };
             }
             // MD-1: vacation mode refuses NEW checkouts only — browsing, the cart, and
@@ -224,6 +223,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 maintenanceUntil: true,
                 merchantId: true,
                 pickupEnabled: true,
+                freeDeliveryFromIqd: true,
               },
             });
             // ق-250: the same clock the shell reads — a window that began refuses checkout with its own sentence.
@@ -243,8 +243,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
               );
             if (gate && gate.status !== "active")
               throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
-            if (prior && prior.requestFingerprint !== fingerprint)
-              throw alreadyPlaced();
+            if (prior && prior.requestFingerprint !== fingerprint) throw alreadyPlaced();
             const request =
               prior ??
               (await tx.checkoutRequest.create({
@@ -319,17 +318,14 @@ export async function checkout(storeId: string, customerId: string, input: Check
               input.fulfilment !== "delivery"
             )
               throw new HttpError(422, "INVALID_FULFILMENT", "طريقة الاستلام غير معروفة.");
-            if (pickup) {
-              if (!gateRow.pickupEnabled)
-                throw new HttpError(
-                  422,
-                  "PICKUP_NOT_AVAILABLE",
-                  "هذا المتجر لا يتيح الاستلام من المتجر."
-                );
-            }
+            if (pickup && !gateRow.pickupEnabled)
+              throw new HttpError(
+                422,
+                "PICKUP_NOT_AVAILABLE",
+                "هذا المتجر لا يتيح الاستلام من المتجر."
+              );
             const deliveryRate = await checkoutDeliveryRate(tx, storeId, address, pickup);
-            // ق-209: any method the merchant switched on — cash at the door, or a
-            // manual wallet transfer he named. `undefined` still means cash.
+            // ق-209: any method the merchant switched on; `undefined` still means cash.
             const paymentMethod = await paymentMethodForCheckout(
               tx,
               storeId,
@@ -467,7 +463,6 @@ export async function checkout(storeId: string, customerId: string, input: Check
             }
             // Marketplace M2: the merchant's per-order cap counts every variant of the
             // product together («حدّ أقصى ٢ لكل طلب» means two phones, whatever colour).
-            // Read under the same lock as the stock, so a cap set mid-checkout applies.
             const unitsByProduct = new Map<string, number>();
             for (const item of cart.items) {
               const variant = variantById.get(item.variantId)!;
@@ -558,8 +553,10 @@ export async function checkout(storeId: string, customerId: string, input: Check
               ? computeCouponDiscount(coupon, subtotalIqd - bundles.totalIqd)
               : { discountIqd: 0, freeShipping: false };
             const discountIqd = couponResult.discountIqd + bundles.totalIqd;
-            // ك-5: every line tagged «توصيل مجاني» — no fee, and no coupon saving booked for it.
-            const free = shipsFree(cart.items.map((item) => variantById.get(item.variantId)!));
+            // ك-5, ق-524: delivered free — no fee, and no coupon saving booked for it.
+            const bought = cart.items.map((item) => variantById.get(item.variantId)!);
+            const from = gateRow.freeDeliveryFromIqd;
+            const free = deliversFree(bought, subtotalIqd - discountIqd, from);
             const deliveryFeeIqd = couponResult.freeShipping || free ? 0 : deliveryRate.amountIqd;
             // CD-5: the redemption is priced and WRITTEN in this transaction, after the coupon,
             // so points never buy what it discounted; the spend row goes in with the order below.
@@ -632,7 +629,9 @@ export async function checkout(storeId: string, customerId: string, input: Check
             const requiresPrescription = variants.some((variant) => variant.requiresPrescription);
             const order = await tx.storeOrder.create({
               data: {
-                storeId, customerId, phoneCheck: checkRow(input.phoneResult),
+                storeId,
+                customerId,
+                phoneCheck: checkRow(input.phoneResult),
                 loyaltyPointsSpent: loyaltyPreview.points,
                 loyaltyDiscountIqd: loyaltyPreview.discountIqd,
                 orderNumber: await nextOrderNumber(tx, storeId),
@@ -658,7 +657,8 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 totalIqd,
                 paymentStatus: initialPaymentStatus(paymentMethod),
                 paymentMethodCode: paymentMethod.code,
-                source: "storefront", viaMarket: input.viaMarket === true,
+                source: "storefront",
+                viaMarket: input.viaMarket === true,
                 updatedByKind: "customer",
                 items: {
                   create: cart.items.map((item) => {

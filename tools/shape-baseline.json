@@ -663,7 +663,7 @@
   },
   "phase1-backend/src/services/storefront-config.service.ts": {
    "longLines": 2,
-   "oversize": 27,
+   "oversize": 26,
    "longFunctions": 0
   },
   "phase1-backend/src/services/storefront-seo.service.ts": {
@@ -1248,7 +1248,7 @@
   },
   "client/src/market/pages/MarketCheckoutPage.tsx": {
    "longLines": 1,
-   "oversize": 160,
+   "oversize": 124,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketHelpPages.tsx": {

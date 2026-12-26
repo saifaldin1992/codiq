@@ -182,18 +182,23 @@ export async function deliveryHelp(scope: Scope): Promise<Draft[]> {
     return [{ kind: "text", body: "أضف عنوانك من «حسابي ← عناويني» لأخبرك بأجرة التوصيل إليه." }];
   const db = await dbForStore(scope.storeId);
   const [store, rate] = await Promise.all([
-    db.store.findUniqueOrThrow({ where: { id: scope.storeId }, select: { name: true } }),
+    db.store.findUniqueOrThrow({
+      where: { id: scope.storeId },
+      select: { name: true, freeDeliveryFromIqd: true },
+    }),
     db.deliveryRate.findUnique({
       where: { storeId_governorate: { storeId: scope.storeId, governorate } },
       select: { amountIqd: true, isEnabled: true },
     }),
   ]);
   const where = governorateLabel(governorate);
+  const from = store.freeDeliveryFromIqd; // ق-524
+  const free = from ? ` والتوصيل مجاني حين تبلغ منتجاتك ${iqd(from)}.` : "";
   return [
     {
       kind: "text",
       body: rate?.isEnabled
-        ? `أجرة التوصيل من ${store.name} إلى ${where}: ${iqd(rate.amountIqd)}.`
+        ? `أجرة التوصيل من ${store.name} إلى ${where}: ${iqd(rate.amountIqd)}.${free}`
         : `هذا المتجر لا يوصل إلى ${where} حالياً.`,
     },
   ];

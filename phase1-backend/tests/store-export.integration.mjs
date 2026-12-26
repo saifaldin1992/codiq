@@ -112,6 +112,7 @@ try {
   await prisma.deliveryRate.create({
     data: { storeId: a.id, governorate: "Baghdad", amountIqd: 3000, isEnabled: true },
   });
+  await prisma.store.update({ where: { id: a.id }, data: { freeDeliveryFromIqd: 40000 } });
   await prisma.deliveryRate.create({
     data: { storeId: b.id, governorate: "Baghdad", amountIqd: 9000 },
   });
@@ -473,6 +474,7 @@ try {
   );
   const bRate = await prisma.deliveryRate.findFirstOrThrow({ where: { storeId: b.id } });
   assert.deepEqual([bRate.amountIqd, bRate.isEnabled], [3000, true], "ق-429: the copy's price");
+  assert.equal(bStore.freeDeliveryFromIqd, 40000, "ق-524: and its free delivery");
   // Again: everything is already there, so nothing is added twice.
   const again = await restore(b.slug, b.token, zip.bytes, false);
   assert.equal(again.status, 201, JSON.stringify(again.payload));

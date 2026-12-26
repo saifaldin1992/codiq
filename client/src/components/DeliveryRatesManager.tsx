@@ -7,6 +7,7 @@ import "@/i18n/for-delivery-rates";
 import { governorateLabel } from "@shared/geo/governorates";
 import { Truck } from "lucide-react";
 import { ApplyToAll, FreeNote, SuggestedNote } from "@/components/delivery-rates/all-rows";
+import { FreeFromCard } from "@/components/delivery-rates/free-from";
 import { RateRow } from "@/components/delivery-rates/rate-row";
 import {
   EVERY_ROW,
@@ -56,6 +57,7 @@ export function DeliveryRatesManager({ storeSlug }: { storeSlug?: string }) {
         {page.rates === null && !failure ? <LoadingLine /> : null}
         {page.rates ? <Rates {...page} rates={page.rates} /> : null}
       </Card>
+      {page.rates ? <FreeFromCard storeSlug={storeSlug} /> : null}
     </div>
   );
 }

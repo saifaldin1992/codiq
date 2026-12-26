@@ -4,6 +4,7 @@ import { arBundles } from "./ar-bundles";
 import { arCheckout } from "./ar-checkout";
 import { arDeliveryAreas } from "./ar-delivery-areas";
 import { arDigital } from "./ar-digital";
+import { arFreeDelivery } from "./ar-free-delivery";
 import { arOrderReview } from "./ar-order-review";
 
-addWords(arBundles, arCheckout, arDeliveryAreas, arDigital, arOrderReview);
+addWords(arBundles, arCheckout, arDeliveryAreas, arDigital, arFreeDelivery, arOrderReview);

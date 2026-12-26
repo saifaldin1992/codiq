@@ -13,9 +13,8 @@ import type { CheckoutAddress as Address } from "../market-types";
 import { attemptIsOver, newKey, useCheckoutSummary } from "../use-checkout-summary";
 import { InstalmentChooser, type InstalmentPlan } from "../components/InstalmentChooser";
 import { PartnerPayButton, type PartnerLink } from "./MarketPartnerPages";
-import { DeliveryWindow } from "@/components/storefront/delivery-window";
+import { CheckoutTotals } from "../components/CheckoutTotals";
 import { PlatformCoupons } from "../components/PlatformCoupons";
-import { SummaryRow as Row } from "../components/SummaryRow";
 import { DigitalNoAddress } from "@/components/storefront/checkout-extras";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -402,47 +401,12 @@ export function MarketCheckoutPage() {
       />
 
       {summary ? (
-        <Card
-          as="section"
-          look="md"
-          className="space-y-1.5 text-sm"
-          data-testid="market-checkout-totals"
-        >
-          <Row label="المجموع الفرعيّ" value={iqd(summary.subtotalIqd)} />
-          {summary.discountIqd ? (
-            <Row label="خصم الكوبون" value={`− ${iqd(summary.discountIqd)}`} />
-          ) : null}
-          {summary.platformDiscountIqd ? (
-            <Row label="كوبون السوق" value={`− ${iqd(summary.platformDiscountIqd)}`} />
-          ) : null}
-          <Row
-            label={fulfilment === "pickup" ? "الاستلام من المتجر" : "رسوم التوصيل"}
-            value={summary.delivery.available ? (fee === 0 ? "مجاناً" : iqd(fee)) : "—"}
-          />
-          {fulfilment === "delivery" ? <DeliveryWindow days={summary.delivery.days} /> : null}
-          {!summary.delivery.available && summary.delivery.reason ? (
-            <p className="text-xs text-codiq-danger" data-testid="market-checkout-delivery-problem">
-              {summary.delivery.reason}
-            </p>
-          ) : null}
-          <div className="flex justify-between border-t border-codiq-border pt-2 text-base font-black text-codiq-text">
-            <span>الإجماليّ</span>
-            <span data-testid="market-checkout-total">{iqd(summary.totalIqd)}</span>
-          </div>
-          {payment === "cod" ? (
-            <p className="text-[11px] text-codiq-text-muted">تدفع نقداً عند الاستلام.</p>
-          ) : null}
-          {payment === "market_card" ? (
-            <p className="text-[11px] text-codiq-text-muted">
-              تدفع المبلغ كاملاً على صفحة بوابة الدفع بعد التأكيد.
-            </p>
-          ) : null}
-          {payment === "market_instalments" ? (
-            <p className="text-[11px] text-codiq-text-muted">
-              ثمن المنتجات بالأقساط، ورسوم التوصيل {iqd(fee)} نقداً عند الاستلام.
-            </p>
-          ) : null}
-        </Card>
+        <CheckoutTotals
+          summary={summary}
+          fee={fee}
+          pickup={fulfilment === "pickup"}
+          payment={payment}
+        />
       ) : (
         <LoadingLine className="text-center" />
       )}

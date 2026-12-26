@@ -4,6 +4,8 @@
  */
 import { withDays, type DeliveryDays } from "../../../../../shared/storefront/delivery-days.js";
 import { listedStoreTenant } from "../../market-stores/directory.service.js";
+import { leftToFree } from "../../../../../shared/storefront/free-delivery.js";
+import { bundleSaving } from "../cart/free-delivery.js";
 import { marketCartView } from "../cart.service.js";
 import { prisma } from "../../../db/prisma.js";
 import { enabledPaymentMethods } from "../../../services/payment-methods.service.js";
@@ -52,13 +54,15 @@ export async function checkoutSummary(
   }
 ) {
   const store = await listedStoreTenant(storeSlug);
-  const [view, storeRow, methods, anyRate] = await Promise.all([
+  const [view, saved, storeRow, methods, anyRate] = await Promise.all([
     marketCartView(shopper.id, store.id),
+    bundleSaving(shopper.id, store.id), // م-4: taken off before the coupon, as the checkout does
     prisma.store.findUniqueOrThrow({
       where: { id: store.id },
       select: {
         name: true,
         pickupEnabled: true,
+        freeDeliveryFromIqd: true,
         addressLine: true,
         latitude: true,
         longitude: true,
@@ -114,17 +118,16 @@ export async function checkoutSummary(
   } else {
     delivery = { available: false, amountIqd: null, reason: "اختر عنوان التوصيل." };
   }
+  const goods = group.subtotalIqd - saved;
   let coupon:
-    | { code: string; discountIqd: number; freeShipping: boolean }
-    | { error: string }
-    | null = null;
+    { code: string; discountIqd: number; freeShipping: boolean } | { error: string } | null = null;
   if (input.coupon) {
     const customer = await prisma.customer.findFirst({
       where: { storeId: store.id, shopperId: shopper.id },
       select: { id: true },
     });
     try {
-      const preview = await previewCoupon(store.id, customer?.id, input.coupon, group.subtotalIqd);
+      const preview = await previewCoupon(store.id, customer?.id, input.coupon, goods);
       coupon = {
         code: preview.code,
         discountIqd: preview.discountIqd,
@@ -139,13 +142,15 @@ export async function checkoutSummary(
       };
     }
   }
-  const discount = coupon && "discountIqd" in coupon ? coupon.discountIqd : 0;
-  // ك-5: a store's cart of «توصيل مجاني» products alone ships free (ق-298).
-  const free = delivery.available && input.fulfilment !== "pickup" && group.shipsFree;
-  const fee =
-    !delivery.available || free || (coupon && "freeShipping" in coupon && coupon.freeShipping)
-      ? 0
-      : (delivery.amountIqd ?? 0);
+  const discount = saved + (coupon && "discountIqd" in coupon ? coupon.discountIqd : 0);
+  // ك-5, ق-524: every product «توصيل مجاني», or goods that reach the store's own amount.
+  const carried = !group.digitalOnly && input.fulfilment !== "pickup";
+  const left = carried
+    ? leftToFree(group.subtotalIqd - discount, storeRow.freeDeliveryFromIqd)
+    : null;
+  const free = delivery.available && carried && (group.shipsFree || left === 0);
+  const waived = Boolean(coupon && "freeShipping" in coupon && coupon.freeShipping);
+  const fee = !delivery.available || free || waived ? 0 : (delivery.amountIqd ?? 0);
   // Marketplace M8b: the platform coupons he holds that work here, on what is left after the
   // store's coupon.
   const platformCoupons = await applicableCoupons(
@@ -176,9 +181,10 @@ export async function checkoutSummary(
     ready: group.ready,
     digitalOnly: group.digitalOnly,
     subtotalIqd: group.subtotalIqd,
-    delivery: { ...delivery, free },
+    delivery: { ...delivery, free, leftToFreeIqd: group.shipsFree || waived ? null : left },
     coupon,
     discountIqd: discount,
+    bundleSavingIqd: saved, // inside discountIqd
     platformCoupons,
     platformCoupon: chosen,
     platformDiscountIqd: platformDiscount,
