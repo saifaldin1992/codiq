@@ -91,7 +91,7 @@
  "client/src/components/TrashBin.tsx": 32,
  "client/src/components/UpgradeRequestsPanel.tsx": 15,
  "client/src/components/VariantManager.tsx": 28,
- "client/src/components/catalog/categories.tsx": 25,
+ "client/src/components/catalog/categories.tsx": 18,
  "client/src/components/catalog/editor.tsx": 5,
  "client/src/components/catalog/manager.tsx": 12,
  "client/src/components/catalog/preview-link.tsx": 4,

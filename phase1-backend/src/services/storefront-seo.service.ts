@@ -17,6 +17,7 @@
  * because those are real, and carries NO rating fields, because reviews do not
  * exist yet (they are CD-2). An empty `aggregateRating` is a fabricated one.
  */
+import { PRODUCT_CATEGORY, shownCategory } from "./storefront/categories.js";
 import { storeSharePath } from "./store-pictures.js";
 import { prisma } from "../db/prisma.js";
 import { dbForMarket } from "../db/tenant-router.js";
@@ -142,10 +143,11 @@ export async function storefrontSeoFor(
         ...CARD_PRICE_COLUMNS,
         stockQuantity: true,
         images: { select: { id: true }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], take: 1 },
-        category: { select: { name: true } },
+        category: PRODUCT_CATEGORY,
       },
     });
     if (productRow) {
+      const category = shownCategory(productRow.category);
       const live = await livePrices(
         prisma,
         productRow.variants.map((variant) => variant.id)
@@ -192,19 +194,19 @@ export async function storefrontSeoFor(
             "@type": "BreadcrumbList",
             itemListElement: [
               { "@type": "ListItem", position: 1, name: row.name, item: storeUrl },
-              ...(productRow.category
+              ...(category
                 ? [
                     {
                       "@type": "ListItem",
                       position: 2,
-                      name: productRow.category.name,
+                      name: category.name,
                       item: storeUrl,
                     },
                   ]
                 : []),
               {
                 "@type": "ListItem",
-                position: productRow.category ? 3 : 2,
+                position: category ? 3 : 2,
                 name: productRow.name,
                 item: productUrl,
               },

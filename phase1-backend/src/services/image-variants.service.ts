@@ -208,3 +208,16 @@ export function stripImageMetadata(source: Buffer | string, contentType: string)
     }
   });
 }
+
+/** ق-535 — one picture as a card shows it: upright, no wider than the card, no metadata. */
+export function cardPicture(source: Buffer | string): Promise<Buffer> {
+  const { width, quality } = IMAGE_VARIANTS.card;
+  return withSharp(async (sharp) => {
+    const image = sharp(source, SHARP_INPUT).rotate();
+    try {
+      return await image.resize({ width, withoutEnlargement: true }).webp({ quality }).toBuffer();
+    } catch {
+      throw new HttpError(422, "INVALID_IMAGE", "تعذّرت قراءة الصورة. جرّب صورةً أخرى.");
+    }
+  });
+}

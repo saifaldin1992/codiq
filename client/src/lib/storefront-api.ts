@@ -1,6 +1,7 @@
 import type { StoreOrderTerms } from "./store-order-terms";
 import { ERROR_TEXT } from "./error-text";
 import { StorefrontApiError, storefrontRequest } from "./storefront-request";
+import type { StorefrontCategory } from "@shared/storefront/category";
 import type { DeliveryDays } from "@shared/storefront/delivery-days";
 import type { CollectionLinks, HomeSection, ProductFilters } from "./storefront-home";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
@@ -67,7 +68,6 @@ export type ProductDetail = StorefrontProduct & ProductWords & {
 };
 /** ك-3: a store brand; the storefront list adds how many of its products are on sale. */
 export type StoreBrandTag = { id: string; name: string; productCount?: number };
-export type StorefrontCategory = { id: string; name: string; parentCategoryId?: string | null };
 type CartItem = {
   id: string;
   productId: string;

@@ -13,10 +13,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   StorefrontApiError,
-  type StorefrontCategory,
   type StorefrontConfig,
   storefrontApi,
 } from "@/lib/storefront-api";
+import type { StorefrontCategory } from "@shared/storefront/category";
 import { readPixelConsent, savePixelConsent, type PixelConsent } from "@/lib/pixel-consent";
 import { initStorefrontPixels } from "@/lib/storefront-pixels";
 

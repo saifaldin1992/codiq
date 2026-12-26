@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 3827,
-  "blocks": 293,
-  "percent": 1.65
+  "duplicatedLines": 3811,
+  "blocks": 291,
+  "percent": 1.64
  },
  "files": {
   "client/src/components/InventoryMovementsPanel.tsx": 9,
@@ -48,8 +48,6 @@
   "phase1-backend/src/services/search/postgres-trigram.engine.ts": 18,
   "phase1-backend/src/services/soft-delete/audit-log.service.ts": 8,
   "phase1-backend/src/services/stock-forecast.service.ts": 9,
-  "phase1-backend/src/services/storage/prescriptions.ts": 8,
-  "phase1-backend/src/services/storage/store-images.ts": 8,
   "phase1-backend/src/services/store-banner.service.ts": 8,
   "phase1-backend/src/services/storefront/cart.ts": 8,
   "phase1-backend/src/services/storefront/catalog.ts": 8,

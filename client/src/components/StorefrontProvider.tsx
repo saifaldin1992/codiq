@@ -12,11 +12,11 @@ import {
   Cart,
   Customer,
   errorMessage,
-  StorefrontCategory,
   StorefrontApiError,
   StorefrontConfig,
   storefrontApi,
 } from "@/lib/storefront-api";
+import type { StorefrontCategory } from "@shared/storefront/category";
 import { arStorefrontPieces as words } from "@/i18n/ar-storefront-pieces";
 import { trackPageView } from "@/lib/storefront-pixels";
 import { type PageName, useStoreTitle } from "@/lib/store-title";

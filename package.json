@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.95.0",
+  "version": "1.96.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -268,6 +268,8 @@
     "coupon-groups:test": "tsx phase1-backend/tests/coupon-groups.integration.mjs",
     "customer-invoice:test": "tsx phase1-backend/tests/customer-invoice.integration.mjs",
     "store-brands:test": "tsx phase1-backend/tests/store-brands.integration.mjs",
+    "category-look:test": "tsx phase1-backend/tests/category-look.integration.mjs",
+    "category-look:browser": "pnpm build && node --import tsx phase1-backend/tests/category-look.browser-acceptance.mjs",
     "stock-count:test": "tsx phase1-backend/tests/stock-count.integration.mjs",
     "stock-count:browser": "pnpm build && node --import tsx phase1-backend/tests/stock-count.browser-acceptance.mjs",
     "stock-table:test": "tsx phase1-backend/tests/stock-table.integration.mjs",

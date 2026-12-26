@@ -7,8 +7,7 @@
  * section, by the owner's decision.
  */
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "wouter";
-import { ArrowLeft, FolderTree, Quote } from "lucide-react";
+import { Quote } from "lucide-react";
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { BannerSlider } from "@/components/StoreBannerSlider";
@@ -16,6 +15,7 @@ import { StoreCollectionRails } from "@/components/StoreCollectionRails";
 import { ProductRail, SectionTitle } from "@/components/ProductRail";
 import { Stars } from "@/components/reviews/stars";
 import { StoreFaceWait } from "@/components/StorefrontStates";
+import { CategoryCards } from "@/components/storefront/category-cards";
 import { buildCategoryTree } from "@/lib/category-tree";
 import {
   errorMessage,
@@ -212,37 +212,7 @@ export default function StorefrontHomePage() {
               aria-label={section.title}
             >
               <SectionTitle title={section.title} href={`/store/${slug}/products`} />
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {roots.map((node) => (
-                  <li key={node.category.id}>
-                    <Link
-                      href={`/store/${slug}/categories/${node.category.id}`}
-                      className="flex h-full items-center justify-between gap-3 rounded-[20px] border border-[var(--storefront-border)] bg-[var(--storefront-surface)] px-4 py-4 transition hover:border-[var(--storefront-accent)] hover:shadow-sm"
-                    >
-                      <span className="flex min-w-0 items-center gap-2.5">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--storefront-accent-soft)] text-codiq-accent-on-soft">
-                          <FolderTree className="h-4 w-4" />
-                        </span>
-                        <span>
-                          <span className="block text-sm font-bold text-[var(--storefront-text)]">
-                            {node.category.name}
-                          </span>
-                          {node.children.length ? (
-                            <span className="block text-[11px] text-[var(--storefront-muted)]">
-                              {node.children
-                                .map((child) => child.category.name)
-                                .slice(0, 3)
-                                .join(" · ")}
-                              {node.children.length > 3 ? " …" : ""}
-                            </span>
-                          ) : null}
-                        </span>
-                      </span>
-                      <ArrowLeft className="h-4 w-4 shrink-0 text-[var(--storefront-muted)]" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <CategoryCards slug={slug} nodes={roots} />
             </section>
           );
         }

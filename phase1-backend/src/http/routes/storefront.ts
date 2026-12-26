@@ -108,7 +108,7 @@ export function registerStorefrontRoutes(app: Express) {
       cachePublicStorefront(response);
       response
         .status(200)
-        .json({ storeSlug: store.slug, categories: await publicCategories(store.id) });
+        .json({ storeSlug: store.slug, categories: await publicCategories(store) });
     })
   );
   // ق-162: which governorates this store delivers to, and for how much. No

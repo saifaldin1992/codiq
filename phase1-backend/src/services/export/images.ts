@@ -14,6 +14,7 @@
 import { dbForStore } from "../../db/tenant-router.js";
 import { CSV_UTF8_BOM, csvGuardedLine } from "../csv.js";
 import { getProductImageBytes } from "../storage/bucket.js";
+import { CATEGORY_ORDER } from "../store-categories.js";
 import { LIVE } from "../soft-delete/constants.js";
 import { eachPage } from "./sheet-walk.js";
 import type { ZipWriter } from "./zip.js";
@@ -111,6 +112,27 @@ async function storePictures(db: Db, storeId: string, put: Put) {
   return banners;
 }
 
+/** ق-535: the categories' pictures, by the category's name; `category-images.csv`. */
+async function categoryPictures(db: Db, storeId: string, put: Put) {
+  const rows = await db.productCategory.findMany({
+    where: { storeId, ...LIVE, imageObjectKey: { not: null } },
+    orderBy: CATEGORY_ORDER,
+  });
+  let manifest = csvGuardedLine(["category", "file"]);
+  let nth = 0;
+  for (const row of rows) {
+    nth += 1;
+    const picture = {
+      objectKey: row.imageObjectKey,
+      contentType: row.imageContentType,
+      byteSize: row.imageByteSize,
+    };
+    const file = await put(`category-${nth}`, `القسم ${row.name}`, picture);
+    if (file) manifest += csvGuardedLine([row.name, file]);
+  }
+  return manifest;
+}
+
 /** Each live product's pictures, by SKU — the store's own unique name for it; `images.csv`. */
 async function productPictures(db: Db, storeId: string, put: Put) {
   let manifest = csvGuardedLine(["product_sku", "file"]);
@@ -156,8 +178,10 @@ export async function exportImages(
   const db = await dbForStore(storeId);
   const { put, leftOut } = pictures(zip, budget);
   const banners = await storePictures(db, storeId, put);
+  const categories = await categoryPictures(db, storeId, put);
   const images = await productPictures(db, storeId, put);
   await zip.add("images.csv", Buffer.from(CSV_UTF8_BOM + images, "utf8"));
   await zip.add("banners.csv", Buffer.from(CSV_UTF8_BOM + banners, "utf8"));
+  await zip.add("category-images.csv", Buffer.from(CSV_UTF8_BOM + categories, "utf8"));
   return { leftOut };
 }

@@ -15,6 +15,9 @@ export const storeLogoPath = (slug: string, objectKey: Key) =>
 export const storeCoverPath = (slug: string, objectKey: Key) =>
   objectKey ? `${of(slug)}/cover?v=${versionOf(objectKey)}` : null;
 
+export const storeCategoryPicturePath = (slug: string, categoryId: string, objectKey: Key) =>
+  objectKey ? `${of(slug)}/categories/${categoryId}/picture?v=${versionOf(objectKey)}` : null;
+
 type Look = { slug: string; logoObjectKey: Key; themeAccent: Key };
 const onColour = (look: Look, objectKey: string) =>
   `v=${versionOf(objectKey)}${(look.themeAccent ?? "").replace("#", "-")}`;

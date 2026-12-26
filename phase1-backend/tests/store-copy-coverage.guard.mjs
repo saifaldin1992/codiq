@@ -22,7 +22,7 @@ const IN_THE_COPY = {
   ProductVariant: "products.csv",
   VariantCost: "variant_details.csv",
   ProductAddon: "product_addons.csv",
-  ProductCategory: "categories.csv",
+  ProductCategory: "categories.csv category-images.csv",
   ProductImage: "images.csv",
   StoreBrand: "brands.csv",
   StoreCollection: "collections.csv",

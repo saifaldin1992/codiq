@@ -324,6 +324,7 @@ try {
     "brands.csv",
     "bundles.csv",
     "categories.csv",
+      "category-images.csv",
     "collection_products.csv",
     "collections.csv",
     "coupons.csv",

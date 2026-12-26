@@ -236,7 +236,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
     }
   }
 
-  if (mode.startsWith("categories")) return <CategoryManager storeSlug={storeSlug} />;
+  if (storeSlug && mode === "categories") return <CategoryManager storeSlug={storeSlug} />;
   if (mode === "import-export") return <CsvTransferPanel storeSlug={storeSlug} />;
   if (!storeSlug)
     return (

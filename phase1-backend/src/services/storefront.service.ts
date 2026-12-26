@@ -8,12 +8,8 @@ export {
   REAUTH_WINDOW_MS,
   consumeStorefrontRateLimit,
 } from "./storefront/rate-limit.js";
-export {
-  publicCategories,
-  categoryFilterIds,
-  publicProducts,
-  publicProduct,
-} from "./storefront/catalog.js";
+export { publicCategories, categoryFilterIds } from "./storefront/categories.js";
+export { publicProducts, publicProduct } from "./storefront/catalog.js";
 export {
   currentCart,
   addCartItem,

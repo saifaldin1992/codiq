@@ -15,6 +15,8 @@ export const arStorefront = {
   "storefront.loadFailed": "لم تصل بيانات المتجر. تحقق من الشبكة ثم حاول مجددًا.",
   "storefront.available": "متوفر",
   "storefront.soldOut": "نفد المخزون حالياً",
+  "storefront.all": "كل المنتجات",
+  "storefront.categoryGone": "هذا القسم غير متاح الآن",
   "storefront.subcategories": "التصنيفات الفرعية",
   "storefront.details": "تفاصيل المنتج",
   "storefront.details.none": "لا يوجد وصف إضافي لهذا المنتج.",

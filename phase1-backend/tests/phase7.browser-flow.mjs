@@ -151,7 +151,7 @@ try {
   await page.getByLabel("السعر بالدينار العراقي").fill("17500");
   await page.getByLabel("كمية المخزون").fill("4");
   await page.getByLabel("حد تنبيه المخزون").fill("5");
-  await page.locator("select").selectOption({ label: "تصنيف متصفح محدّث" });
+  await page.getByLabel(/^التصنيف/).selectOption({ label: "تصنيف متصفح محدّث" });
   await page
     .locator('input[type="file"]')
     .setInputFiles({ name: "ui-product.png", mimeType: "image/png", buffer: png });
@@ -161,7 +161,7 @@ try {
   await page.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products`);
   await page.getByText("قهوة واجهة حية").waitFor();
   await page.getByRole("button", { name: "تعديل" }).click();
-  await page.getByLabel("الوصف").fill("وصف معدل من واجهة التاجر");
+  await page.getByTestId("product-description").fill("وصف معدل من واجهة التاجر");
   await page.getByRole("button", { name: "حفظ", exact: true }).click();
   await page.getByText("تم تحديث المنتج.").waitFor();
   const artifactsDir = process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/home/ubuntu";

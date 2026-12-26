@@ -92,6 +92,7 @@ import { arPlatformMonitoring } from "./ar-platform-monitoring";
 import { arPlatformRewards } from "./ar-platform-rewards";
 import { arPreorder } from "./ar-preorder";
 import { arPrescription } from "./ar-prescription";
+import { arCategoryLook } from "./ar-category-look";
 import { arStockCount } from "./ar-stock-count";
 import { arStockTable } from "./ar-stock-table";
 import { arPriceTable } from "./ar-price-table";
@@ -148,6 +149,7 @@ export const ar = {
   ...arPriceTable,
   ...arStockTable,
   ...arStockCount,
+  ...arCategoryLook,
   ...arCoupons,
   ...arCouriers,
   ...arCrash,

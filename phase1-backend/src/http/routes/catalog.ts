@@ -22,7 +22,6 @@ import {
   deleteProduct,
   deleteVariant,
   duplicateProduct,
-  listCategories,
   listProducts,
   listVariants,
   productInclude,
@@ -31,6 +30,7 @@ import {
   updateProduct,
   updateVariant,
 } from "../../services/product-catalog.service.js";
+import { listCategories } from "../../services/store-categories.js";
 import { addProductImages, productImageForStore } from "../../services/product-images.service.js";
 import {
   getProductImageBytes,
@@ -101,7 +101,7 @@ export function registerCatalogRoutes(app: ExpressApp) {
       const { store } = await requireStoreActor(request, "catalog.products.view");
       response
         .status(200)
-        .json({ storeSlug: store.slug, categories: await listCategories(store.id) });
+        .json({ storeSlug: store.slug, categories: await listCategories(store) });
     })
   );
   app.post(

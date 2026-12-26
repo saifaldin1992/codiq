@@ -9,7 +9,7 @@
 import { ZodError } from "zod";
 import { HttpError } from "../../auth/auth.errors.js";
 import { createStoreCollectionSchema } from "../../http/schemas/store-collections.schema.js";
-import { dbForStore } from "../../db/tenant-router.js";
+import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { normalizeCouponCode } from "../coupon.service.js";
 import { createCoupon } from "../coupon-admin.service.js";
 import { CSV_UTF8_BOM, csvGuardedLine, csvLine, csvUnguardField, parseCsv } from "../csv.js";
@@ -23,7 +23,7 @@ import {
   updateStoreCollection,
 } from "../store-collections.service.js";
 
-const CATEGORY_HEADER = ["name", "parent_name"];
+const CATEGORY_HEADER = ["name", "parent_name", "position", "hidden"];
 const COUPON_HEADER = [
   "code",
   "kind",
@@ -44,10 +44,12 @@ export async function exportCategoriesCsv(storeId: string) {
   const db = await dbForStore(storeId);
   const rows = await db.productCategory.findMany({
     where: { storeId, ...LIVE },
-    select: { name: true, parent: { select: { name: true } } },
+    select: { name: true, position: true, hidden: true, parent: { select: { name: true } } },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   });
-  const body = rows.map((row) => csvGuardedLine([row.name, row.parent?.name ?? ""]));
+  const body = rows.map(({ name, parent, position, hidden }) =>
+    csvGuardedLine([name, parent?.name ?? "", position, hidden])
+  );
   return sheetText([csvLine(CATEGORY_HEADER), ...body]);
 }
 
@@ -125,11 +127,16 @@ export async function restoreCategories(
 ) {
   const { have, ordered } = await missingCategories(storeId, data);
   if (dryRun) return { created: ordered.length };
+  const db = await dbForStoreWrite(storeId);
   let created = 0;
   for (const row of ordered) {
     const parentCategoryId = row.parent_name ? have.get(normalizeName(row.parent_name)) : undefined;
     const category = await createCategory(storeId, { name: row.name, parentCategoryId });
     have.set(normalizeName(category.name), category.id);
+    await db.productCategory.update({
+      where: { id: category.id },
+      data: { position: Number(row.position) || 0, hidden: row.hidden === "true" },
+    });
     created += 1;
   }
   return { created };

@@ -150,7 +150,7 @@
 | `product_addons` | `ProductAddon` | 8 | ✓ | `Product` | Marketplace M2: an optional extra sold with a product. |
 | `product_bundle_items` | `ProductBundleItem` | 5 | ✓ | `ProductBundle`، `ProductVariant` |  |
 | `product_bundles` | `ProductBundle` | 8 | ✓ | `Store` | Ideas study م-4 — several products sold together for one price (services/bundles). |
-| `product_categories` | `ProductCategory` | 12 | ✓ | `MarketCategory`، `ProductCategory`، `Store`، `StoreAuditEvent` |  |
+| `product_categories` | `ProductCategory` | 17 | ✓ | `MarketCategory`، `ProductCategory`، `Store`، `StoreAuditEvent` |  |
 | `product_image_embeddings` | `ProductImageEmbedding` | 6 | ✓ | `Product`، `ProductImage`، `Store` | Marketplace M12 — «البحث بالصورة»: one fingerprint per product, of its main picture (vector(256), read and written with raw SQL — Prisma cannot type it). |
 | `product_images` | `ProductImage` | 11 | ✓ | `Product`، `Store` |  |
 | `product_market_stats` | `ProductMarketStats` | 11 | ✓ | `Product` | Marketplace M2: per-product numbers the market lists sort by. Written only by the market-metrics job. |

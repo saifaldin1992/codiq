@@ -3,7 +3,7 @@
  * product-image-storage.service.ts (review batch 3, ت-٤);
  * product-image-storage.service.ts re-exports what it always exported.
  */
-import { stripImageMetadata } from "../image-variants.service.js";
+import { cardPicture, stripImageMetadata } from "../image-variants.service.js";
 import { randomUUID } from "node:crypto";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { uploadSource } from "../work/files.js";
@@ -17,18 +17,23 @@ import { s3Config, client, getProductImageBytes, deleteStoredObjects } from "./b
 async function putStoreImageUnder(prefix: string, file: Express.Multer.File) {
   const detected = validateStoreImage(file);
   const body = await stripImageMetadata(uploadSource(file), detected.contentType);
+  return keepUnder(prefix, { body, ...detected });
+}
+
+type Drawn = { body: Buffer; contentType: string; extension: string };
+async function keepUnder(prefix: string, { body, contentType, extension }: Drawn) {
   const config = s3Config();
-  const objectKey = `${prefix}/${randomUUID()}.${detected.extension}`;
+  const objectKey = `${prefix}/${randomUUID()}.${extension}`;
   await client(config).send(
     new PutObjectCommand({
       Bucket: config.bucket,
       Key: objectKey,
       Body: body,
-      ContentType: detected.contentType,
+      ContentType: contentType,
       ContentLength: body.length,
     })
   );
-  return { objectKey, contentType: detected.contentType, byteSize: body.length };
+  return { objectKey, contentType, byteSize: body.length };
 }
 
 /**
@@ -97,4 +102,16 @@ export async function putReviewPhoto(storeId: string, file: Express.Multer.File)
 
 export async function deleteReviewPhotoObjects(objectKeys: readonly string[]) {
   await deleteStoredObjects(objectKeys, "review-photo");
+}
+
+/** ق-535 — a category's picture, drawn no larger than the card it stands in. */
+export async function putCategoryPicture(storeId: string, file: Express.Multer.File) {
+  validateStoreImage(file);
+  const body = await cardPicture(uploadSource(file));
+  const webp = { contentType: "image/webp", extension: "webp" };
+  return keepUnder(`categories/${storeId}`, { body, ...webp });
+}
+
+export async function deleteCategoryPictures(objectKeys: readonly string[]) {
+  await deleteStoredObjects(objectKeys, "category-picture");
 }

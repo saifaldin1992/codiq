@@ -7,7 +7,7 @@
  },
  "totals": {
   "longLines": 241,
-  "oversizeFiles": 63,
+  "oversizeFiles": 62,
   "longFunctions": 365
  },
  "files": {
@@ -578,7 +578,7 @@
   },
   "phase1-backend/src/services/product-catalog.service.ts": {
    "longLines": 2,
-   "oversize": 442,
+   "oversize": 431,
    "longFunctions": 2
   },
   "phase1-backend/src/services/recommendation.service.ts": {
@@ -1003,7 +1003,7 @@
   },
   "client/src/components/catalog/categories.tsx": {
    "longLines": 0,
-   "oversize": 37,
+   "oversize": 0,
    "longFunctions": 1
   },
   "client/src/components/catalog/editor.tsx": {

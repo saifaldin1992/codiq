@@ -14,6 +14,7 @@ import {
   readListCursor,
 } from "./list-page.js";
 import { inSearchOrder, mergeSearchPages, searchEngine } from "./search/index.js";
+import { nextCategoryPosition } from "./store-categories.js";
 import { matchingProductIds } from "./product-search.js";
 import type { AuditActor } from "./soft-delete/audit-log.service.js";
 import { LIVE } from "./soft-delete/constants.js";
@@ -243,22 +244,6 @@ export function productPayload(
   };
 }
 
-export async function listCategories(storeId: string) {
-  // PG-2: the nested `_count` needs its OWN LIVE filter — without it a category
-  // would advertise products that are sitting in the trash bin.
-  return prisma.productCategory.findMany({
-    where: { storeId, ...LIVE },
-    select: {
-      id: true,
-      name: true,
-      parentCategoryId: true,
-      createdAt: true,
-      _count: { select: { products: { where: { deletedAt: null } } } },
-    },
-    orderBy: { name: "asc" },
-  });
-}
-
 export async function createCategory(storeId: string, body: Record<string, unknown>) {
   const name = requiredText(body.name, "name", 120);
   const normalizedName = normalizeName(name);
@@ -271,7 +256,10 @@ export async function createCategory(storeId: string, body: Record<string, unkno
   });
   if (existing) throw new HttpError(409, "DUPLICATE_CATEGORY", "يوجد تصنيف بهذا الاسم في المتجر.");
   return prisma.productCategory.create({
-    data: { storeId, name, normalizedName, parentCategoryId: parentCategoryId ?? null },
+    data: {
+      ...{ storeId, name, normalizedName, parentCategoryId: parentCategoryId ?? null },
+      position: await nextCategoryPosition(storeId),
+    },
     select: { id: true, name: true, parentCategoryId: true, createdAt: true },
   });
 }

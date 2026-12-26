@@ -3,17 +3,19 @@
  * batch 7, ت-٥);
  * ProductCatalogManager.tsx re-exports what it always exported.
  */
-import { CornerDownLeft, FolderTree } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 // PG-2: `window.confirm` could not state a single consequence, could not carry
 // a «تراجع», and could not answer a 409 without throwing the merchant back to
 // square one. The shared sheet does all three (plan §4).
 import { DeletionFlow, refusal, type Said, SaidLine, useDeletion } from "@/components/DeletionFlow";
+import { usePanelRead } from "@/hooks/usePanelRead";
+import { LoadingLine } from "@/components/ui/loading-line";
+import { NotRead } from "@/components/ui/not-read";
+import { CategoryTree } from "./category-tree";
 import { type Category, api, Input } from "./shared";
 import { SelectField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
-import { num } from "@/lib/locale";
 import { flattenCategoryTree } from "@/lib/category-tree";
 
 // ---------- Nested category tree helpers (approved 2026-08-26) ----------
@@ -91,51 +93,7 @@ function ParentCategorySelect({
   );
 }
 
-function CategoryTreeRow({
-  category,
-  depth,
-  childCount,
-  busy,
-  onRemove,
-}: {
-  category: Category;
-  depth: number;
-  childCount: number;
-  busy: boolean;
-  onRemove: (category: Category) => void;
-}) {
-  return (
-    <div
-      className="flex items-center justify-between gap-3 rounded-xl border border-codiq-border px-4 py-3"
-      style={{ marginRight: (depth - 1) * 24 }}
-    >
-      <span className="flex items-center gap-2 text-sm font-semibold text-codiq-text-secondary">
-        {depth > 1 ? (
-          <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-codiq-text-muted" />
-        ) : (
-          <FolderTree className="h-3.5 w-3.5 shrink-0 text-codiq-text-muted" />
-        )}
-        {category.name}
-        <span className="text-xs font-normal text-codiq-text-muted">
-          {num(category._count?.products ?? 0)} منتج{childCount ? ` · ${num(childCount)} فرع` : ""}
-        </span>
-      </span>
-      <Button
-        disabled={busy || (category._count?.products ?? 0) > 0 || childCount > 0}
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="text-codiq-danger-hover"
-        onClick={() => onRemove(category)}
-      >
-        إزالة
-      </Button>
-    </div>
-  );
-}
-
-export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
-  const [categories, setCategories] = useState<Category[]>([]);
+export function CategoryManager({ storeSlug }: { storeSlug: string }) {
   const [newName, setNewName] = useState("");
   const [newParentId, setNewParentId] = useState("");
   const [selectedId, setSelectedId] = useState("");
@@ -144,29 +102,12 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Said>(null);
   const deletion = useDeletion();
-  const base = storeSlug
-    ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/catalog/categories`
-    : null;
-  const refresh = useCallback(async () => {
-    if (!base) return;
-    try {
-      const data = await api<{ categories: Category[] }>(base);
-      setCategories(data.categories);
-    } catch (error) {
-      setMessage(refusal(error, "تعذر تحميل التصنيفات."));
-    }
-  }, [base]);
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  const base = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/catalog/categories`;
+  const read = usePanelRead<Category[]>(base, "categories");
+  const { setView: setCategories, reload: refresh } = read;
+  const categories = useMemo(() => read.view ?? [], [read.view]);
   const selected = categories.find((category) => category.id === selectedId);
   const tree = useMemo(() => flattenCategoryTree(categories), [categories]);
-  const childCounts = useMemo(() => {
-    const children = categoryChildrenMap(categories);
-    return new Map(
-      categories.map((category) => [category.id, (children.get(category.id) ?? []).length])
-    );
-  }, [categories]);
   const editExcluded = useMemo(() => {
     if (!selectedId) return new Set<string>();
     const excluded = categoryDescendantIds(categories, selectedId);
@@ -175,7 +116,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
   }, [categories, selectedId]);
   async function create(event: React.FormEvent) {
     event.preventDefault();
-    if (!base || !newName.trim()) return;
+    if (!newName.trim()) return;
     setBusy(true);
     try {
       await api(base, {
@@ -195,7 +136,7 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
   }
   async function saveEdit(event: React.FormEvent) {
     event.preventDefault();
-    if (!base || !selectedId || !renamed.trim()) return;
+    if (!selectedId || !renamed.trim()) return;
     setBusy(true);
     try {
       await api(`${base}/${selectedId}`, {
@@ -215,12 +156,8 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
     setMessage(null);
     deletion.ask({ entityType: "product_category", id: category.id, label: category.name });
   }
-  if (!storeSlug)
-    return (
-      <div className="rounded-[24px] border border-codiq-danger-border bg-codiq-danger-soft p-6 text-sm text-codiq-danger-hover">
-        يلزم اختيار متجر صريح قبل إدارة التصنيفات.
-      </div>
-    );
+  if (read.unread) return <NotRead why={read.unread} onRetry={() => void refresh()} />;
+  if (!read.view) return <LoadingLine />;
   return (
     <div className="space-y-5">
       <SaidLine>{message}</SaidLine>
@@ -318,27 +255,9 @@ export function CategoryManager({ storeSlug }: { storeSlug?: string }) {
           </Button>
         </Card>
       </div>
-      <Card as="section" look="xl">
-        <h2 className="font-bold text-codiq-text">شجرة تصنيفات المتجر</h2>
-        <p className="mt-1 text-xs leading-6 text-codiq-text-muted">
-          التصنيفات الفرعية تظهر بإزاحة تحت تصنيفها الأب. لا يمكن حذف تصنيف له فروع أو منتجات.
-        </p>
-        <div className="mt-4 space-y-2">
-          {tree.map(({ category, depth }) => (
-            <CategoryTreeRow
-              key={category.id}
-              category={category}
-              depth={depth}
-              childCount={childCounts.get(category.id) ?? 0}
-              busy={busy}
-              onRemove={askRemove}
-            />
-          ))}
-          {!categories.length ? (
-            <p className="text-sm text-codiq-text-muted">لا توجد تصنيفات بعد.</p>
-          ) : null}
-        </div>
-      </Card>
+      <CategoryTree
+        {...{ storeSlug, categories, setCategories, reload: refresh, onRemove: askRemove }}
+      />
     </div>
   );
 }

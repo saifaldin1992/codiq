@@ -79,10 +79,6 @@ export const ALLOWLIST: Record<string, string> = {
     "restoreFrom (ح-6) — the SKUs a restore must NOT recreate include the trashed ones: the store's SKU uniqueness spans the trash bin, so recreating a trashed SKU would collide with the row the merchant can still restore from «المحذوفات». Only `sku` is selected, nothing of the trashed row reaches the response.",
   "services/platform-staff.service.ts:removePlatformStaff":
     "removePlatformStaff (19-ب / ق-143) — `platform_staff` is NOT one of the five models PG-2 governs: it has no trash bin, no restore door, no purge job, and no TRASH_ENTITY_TYPES entry, deliberately (a removed platform-staff member is re-created, not un-deleted). Rule 3 exists so a MERCHANT-facing soft delete cannot bypass softDelete() and lose its audit event and retention clock; here the audit event is written in the same transaction by recordPlatformAuditEvent and every read of the table filters `deletedAt: null` through requirePlatformStaff/requireLiveMember. Routing this through services/soft-delete/ would mean minting a trash entity type the owner never asked for.",
-  "services/storefront/catalog.ts:publicCategories":
-    "publicCategories — a category is public only when a LIVE ACTIVE product hangs under it, and a trashed category cannot gain one (deletion requires zero live products, and a category is revived with any product restored into it). Structural, plan §6.2.",
-  "services/storefront/catalog.ts:categoryFilterIds":
-    "categoryFilterIds — collects ids for a public product filter; a trashed category can only ever match trashed/inactive products, which the isActive filter already excludes. Plan §6.2.",
   "services/storefront/catalog.ts:publicProducts":
     "publicProducts — guarded by isActive:true plus the products_deleted_implies_inactive CHECK. Plan §6.2 lists this read by name as invariant-protected.",
   "services/storefront/catalog.ts:publicProduct":
@@ -93,6 +89,8 @@ export const ALLOWLIST: Record<string, string> = {
     "mergeGuestCartIntoCustomer — re-prices a guest line only when variant AND product are active; a trashed one keeps the guest's snapshot price and is refused at checkout. Plan §6.2.",
   "services/storefront/cart.ts:reorderIntoCart":
     "reorder — skips any line whose variant or product is inactive, and a trashed one is inactive by CHECK. Plan §6.2.",
+  "services/entitlement/usage.ts:merchantUsage":
+    "merchantUsage — trashed categories MUST count here (ق-535): the picture of one in the bin is still stored until the purge deletes it, exactly like a trashed product's pictures. Only a sum of bytes is read.",
   "services/product-codes.ts:nextProductCode":
     "nextProductCode — trashed rows MUST count here (ق-478): a number given again while its first product is in the bin would refuse that product's restore over its own code.",
   "services/product-codes.ts:nextOptionCode":

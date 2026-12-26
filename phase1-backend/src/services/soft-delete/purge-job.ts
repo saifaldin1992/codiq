@@ -184,6 +184,11 @@ async function purgeOne(candidate: Candidate, cutoff: Date): Promise<string[] | 
         where: { id: candidate.id, ...stillExpired },
       }));
     } else if (candidate.entityType === "product_category") {
+      const pictured = await tx.productCategory.findMany({
+        where: { id: candidate.id, deletedAt: stillExpired.deletedAt },
+        select: { imageObjectKey: true },
+      });
+      objectKeys = pictured.flatMap(({ imageObjectKey }) => imageObjectKey ?? []);
       ({ count: removed } = await tx.productCategory.deleteMany({
         where: { id: candidate.id, ...stillExpired },
       }));

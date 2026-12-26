@@ -5,6 +5,7 @@
  * somewhere to send the shopper, a category can be linked and shared, and
  * the browser's Back does what he expects.
  */
+import { t } from "@/i18n";
 import { Crumbs } from "@/components/storefront/crumbs";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -140,7 +141,10 @@ export default function StorefrontCatalogPage() {
     event.preventDefault();
     go({ q: queryDraft.trim(), categoryId: "" });
   }
-  const title = query ? `نتائج البحث عن «${query}»` : current ? current.name : "كل المنتجات";
+  // ق-535: a category the merchant hid, or one that is gone; not said before the tree is read.
+  const gone = Boolean(categoryId && categories.length && !current);
+  const place = gone ? t("storefront.categoryGone") : (current?.name ?? t("storefront.all"));
+  const title = query ? `نتائج البحث عن «${query}»` : place;
   usePageName(title);
   const hasFilters = Boolean(query || categoryId || brandId || sort !== "newest");
 

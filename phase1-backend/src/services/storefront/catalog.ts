@@ -26,6 +26,7 @@ import { searchEngine } from "../search/index.js";
 import { isAvailable } from "./shared.js";
 import { rankedPage } from "./ranked-filter.js";
 import { railRanking } from "./rails.js";
+import { PRODUCT_CATEGORY, shownCategory, shownCategoryIds } from "./categories.js";
 import { landingOn } from "../landing/rules.js";
 
 /**
@@ -77,49 +78,6 @@ const PUBLIC_SEARCH_KIND = "storefront.products.search";
  */
 const STOREFRONT_SEARCH_CAP = 200;
 
-export async function publicCategories(storeId: string) {
-  // Nested category tree (2026-08-26): a category is public when it or any of
-  // its descendants (max depth 3) carries an active product, so parents of
-  // browsable subcategories stay visible even without direct products. Flat
-  // categories keep the exact pre-hierarchy behavior.
-  const withActiveProducts = { products: { some: { isActive: true } } } as const;
-  return prisma.productCategory.findMany({
-    where: {
-      storeId,
-      OR: [
-        withActiveProducts,
-        { children: { some: withActiveProducts } },
-        { children: { some: { children: { some: withActiveProducts } } } },
-      ],
-    },
-    select: { id: true, name: true, parentCategoryId: true },
-    orderBy: { name: "asc" },
-  });
-}
-
-/**
- * Nested category tree (2026-08-26): a category filter includes the products of
- * every descendant category. Resolved iteratively level by level — store-scoped
- * at each hop and cheap because the service caps the tree at 3 levels.
- */
-export async function categoryFilterIds(storeId: string, categoryId: string) {
-  const ids = [categoryId];
-  const seen = new Set(ids);
-  let frontier = ids;
-  while (frontier.length) {
-    const children = await prisma.productCategory.findMany({
-      where: { storeId, parentCategoryId: { in: frontier } },
-      select: { id: true },
-    });
-    frontier = children.map((child) => child.id).filter((id) => !seen.has(id));
-    for (const id of frontier) {
-      seen.add(id);
-      ids.push(id);
-    }
-  }
-  return ids;
-}
-
 export async function publicProducts(
   storeId: string,
   rawLimit: unknown,
@@ -136,7 +94,7 @@ export async function publicProducts(
   const query = optionalProductQuery(rawQuery);
   // ق-200, ق-279: the rails are ORDERINGS of this one list (see rails.ts). A search still
   // answers in relevance order.
-  const categoryIds = categoryId ? await categoryFilterIds(storeId, categoryId) : undefined;
+  const categoryIds = categoryId ? await shownCategoryIds(storeId, categoryId) : undefined;
   const narrow: Prisma.ProductWhereInput = {
     ...(categoryIds ? { categoryId: { in: categoryIds } } : {}),
     ...(brandId ? { brandId } : {}),
@@ -189,7 +147,7 @@ export async function publicProducts(
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit + 1,
     include: {
-      category: { select: { id: true, name: true, parentCategoryId: true } },
+      category: PRODUCT_CATEGORY,
       images: { select: { id: true, sortOrder: true }, orderBy: { sortOrder: "asc" }, take: 1 },
       variants: {
         where: { isActive: true },
@@ -231,7 +189,7 @@ export async function publicProducts(
         description: product.description,
         ...cardPrice(product, livePriceByVariant),
         saleEndsAt: liveSaleEndsAt(product), // ك-4: when the sale ends
-        category: product.category,
+        category: shownCategory(product.category),
         image: product.images[0] ?? null,
         // ق-200: the «جديد» badge is a client-side age threshold over this —
         // a stored flag goes stale and nobody clears it.
@@ -325,7 +283,7 @@ export async function publicProduct(storeId: string, productId: string, preview 
     where: { id: productId, storeId, ...(preview ? { deletedAt: null } : { isActive: true }) },
     include: {
       store: { select: { productLandingMode: true } }, // م-1
-      category: { select: { id: true, name: true, parentCategoryId: true } },
+      category: PRODUCT_CATEGORY,
       brand: { select: { id: true, name: true } },
       images: {
         select: { id: true, contentType: true, byteSize: true, sortOrder: true },
@@ -383,7 +341,7 @@ export async function publicProduct(storeId: string, productId: string, preview 
     priceIqd: product.priceIqd,
     compareAtPriceIqd: product.compareAtPriceIqd,
     saleEndsAt: liveSaleEndsAt(product), // ك-4: the countdown under the price
-    category: product.category,
+    category: shownCategory(product.category),
     brand: product.brand,
     images: product.images,
     isActive: product.isActive,

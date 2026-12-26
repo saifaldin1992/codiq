@@ -64,6 +64,7 @@ export const UNITS = {
   "phase1-backend/src/modules/market-help": "السوق — المساعدة والتواصل والملاحظات",
   "phase1-backend/src/modules/platform-identity":
     "الهوية البصرية لكودك: ألوانه وخطّه وأزراره وشعاره وأيقونته، بنسخ",
+  "phase1-backend/src/modules/category-look": "أقسام المتجر: صورتها وترتيبها وإخفاؤها",
   "phase1-backend/src/modules/store-look":
     "هوية المتجر: شعاره ولونه وخطّه وأيقونته وغلافه بحفظ واحد",
   "phase1-backend/src/modules/platform-legal": "الشروط والخصوصية وشروط التجّار",

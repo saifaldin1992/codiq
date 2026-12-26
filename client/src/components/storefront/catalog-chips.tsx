@@ -21,7 +21,7 @@ export function SubcategoryChips({
   nodes,
 }: {
   storeSlug: string;
-  nodes: TreeNode<{ id: string; name: string }>[];
+  nodes: TreeNode<{ id: string; name: string; imageUrl?: string | null }>[];
 }) {
   if (!nodes.length) return null;
   return (
@@ -32,6 +32,14 @@ export function SubcategoryChips({
             href={`/store/${storeSlug}/categories/${node.category.id}`}
             className={`${CHIP} ${CHIP_IDLE}`}
           >
+            {node.category.imageUrl ? (
+              <img
+                src={node.category.imageUrl}
+                alt=""
+                loading="lazy"
+                className="-ms-2 me-2 h-7 w-7 rounded-full object-cover"
+              />
+            ) : null}
             {node.category.name}
           </Link>
         </li>

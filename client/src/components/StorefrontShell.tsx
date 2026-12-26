@@ -51,7 +51,7 @@ import { PageBoundary } from "@/components/ErrorBoundary";
 import { StorefrontBottomNav } from "@/components/storefront/bottom-nav";
 import { DrawerCampaigns, DrawerPolicies } from "@/components/storefront/drawer-links";
 import { buildCategoryTree, type TreeNode } from "@/lib/category-tree";
-import type { StorefrontCategory } from "@/lib/storefront-api";
+import type { StorefrontCategory } from "@shared/storefront/category";
 import { AnnouncementStrip } from "@/components/storefront/announcement";
 import { storefrontVariables } from "@/lib/storefront-variables";
 import { IconButton } from "@/components/ui/icon-button";

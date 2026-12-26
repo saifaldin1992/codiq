@@ -1038,6 +1038,13 @@ model ProductCategory {
   marketCategory   MarketCategory?   @relation(fields: [marketCategoryId], references: [id], onDelete: SetNull)
   createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  /// ق-535: its place among the store's categories; all zero until he arranges them once.
+  position         Int               @default(0)
+  /// ق-535: not in the store's menu, nor are its branches; its products stay in the search.
+  hidden           Boolean           @default(false)
+  imageObjectKey   String?           @map("image_object_key") @db.Text
+  imageContentType String?           @map("image_content_type") @db.Text
+  imageByteSize    Int?              @map("image_byte_size")
   // PG-2 soft delete. No deletedWasActive: the model has no is_active column.
   deletedAt        DateTime?         @map("deleted_at") @db.Timestamptz(6)
   deletedEventId   String?           @map("deleted_event_id") @db.Uuid

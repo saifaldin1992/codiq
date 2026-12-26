@@ -13,6 +13,8 @@ export type Category = {
   id: string;
   name: string;
   parentCategoryId?: string | null;
+  hidden?: boolean; // ق-535
+  imageUrl?: string | null;
   _count?: { products: number };
 };
 
