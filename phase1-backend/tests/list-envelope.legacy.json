@@ -840,6 +840,14 @@
     ],
     "missingStoreSlug": []
   },
+  "modules/product-options/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/catalog/option-lists",
+        "reason": "BOUNDED — a store keeps at most 30 lists (LISTS_MAX, refused at saving with 409), each a name with its sizes and colours."
+      }
+    ]
+  },
   "modules/store-couriers/routes.ts": {
     "unpaginated": [
       {

@@ -81,7 +81,7 @@ export function PriceBoxes(props: {
 }
 
 export function PriceCard({ form, set }: Props) {
-  const maySeeCost = useMay()("catalog.products.update");
+  const maySeeCost = useMay()("catalog.costs.manage");
   return (
     <Card className="space-y-4">
       <h2 className="font-bold text-codiq-text">{t("price.title")}</h2>

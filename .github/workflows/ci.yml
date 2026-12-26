@@ -1392,6 +1392,9 @@ jobs:
       - name: "Integration — a product's specs, saved lists and Google's words (ق-531)"
         run: pnpm product-words:test
 
+      - name: "Integration — many prices in one press, and the cost for whom the merchant chooses (ق-532)"
+        run: pnpm price-table:test
+
       - name: "Integration — one price wherever a shopper sees it, and his word on the store's offers (ق-483)"
         run: pnpm shopper-prices:test
 
@@ -1794,6 +1797,9 @@ jobs:
 
       - name: "Browser acceptance — ready specs, saved lists and Google's words (ق-531)"
         run: node --import tsx phase1-backend/tests/product-words.browser-acceptance.mjs
+
+      - name: "Browser acceptance — the prices table, on a phone and for an employee (ق-532)"
+        run: node --import tsx phase1-backend/tests/price-table.browser-acceptance.mjs
 
       - name: Browser — a new merchant from an empty store to his example order, and «ساعدني» on every screen
         run: node --import tsx phase1-backend/tests/start-path.browser-acceptance.mjs

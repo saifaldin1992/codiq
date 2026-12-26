@@ -6,6 +6,7 @@ export const PERMISSION_LABELS: Record<StorePermissionCode, string> = {
   "catalog.products.create": "إضافة منتج",
   "catalog.products.update": "تعديل منتج",
   "catalog.products.delete": "حذف منتج",
+  "catalog.costs.manage": "الكلفة والربح",
   "catalog.categories.manage": "إدارة التصنيفات",
   "inventory.update": "تحديث المخزون",
   "orders.view": "عرض الطلبات",

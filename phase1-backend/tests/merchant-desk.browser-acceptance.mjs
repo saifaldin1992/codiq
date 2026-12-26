@@ -25,8 +25,7 @@ import {
   phoneBrowser,
   signInMerchantOnPage,
 } from "./helpers/browser-session.mjs";
-import { jsonRequest } from "./helpers/json-request.mjs";
-import { hireOrderStaff } from "./helpers/order-staff.mjs";
+import { orderStaffOnPage } from "./helpers/order-staff.mjs";
 
 const port = 3329;
 const base = `http://127.0.0.1:${port}`;
@@ -408,19 +407,8 @@ try {
   await step("example", () => checkExample(page, slug, desk));
 
   await step("employee", async () => {
-    const api = `${base}/api`;
-    const request = jsonRequest(api);
-    const { payload } = await request("/auth/merchant/login", {
-      method: "POST",
-      body: { identifier: merchant.email, password: merchant.password },
-    });
-    await hireOrderStaff(request, api, { slug, token: payload.accessToken, testId: runId });
     const his = await open("employee");
-    const signedIn = await his.request.post(`${api}/auth/staff/stores/${slug}/login`, {
-      headers: { origin: base },
-      data: { email: `${runId}.staff@codiq.test`, password: `${runId}-staff-temp-pass` },
-    });
-    assert.ok(signedIn.ok(), `the employee's sign-in answered ${signedIn.status()}`);
+    await orderStaffOnPage(his, base, { slug, merchant, testId: runId });
     await checkEmployee(his, slug, newest);
   });
 

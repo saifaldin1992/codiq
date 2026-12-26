@@ -14,6 +14,7 @@ export const arMerchantMenu = {
   "menu.products": "المنتجات",
   "menu.allProducts": "كلّ المنتجات",
   "menu.addProduct": "إضافة منتج",
+  "menu.priceTable": "جدول المنتجات",
   "menu.importExport": "استيراد وتصدير",
   "menu.categoriesBrands": "التصنيفات والعلامات",
   "menu.categories": "التصنيفات",

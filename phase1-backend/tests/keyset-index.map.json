@@ -180,6 +180,12 @@
       "index": "products_store_created_id_idx"
     },
     {
+      "key": "modules/price-table/service.ts#priceTable",
+      "model": "Product",
+      "column": "created_at",
+      "index": "products_store_created_id_idx"
+    },
+    {
       "key": "services/product-review.service.ts#listProductReviews",
       "model": "ProductReview",
       "column": "created_at",

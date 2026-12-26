@@ -50,6 +50,9 @@ export const PERMISSION_CODES = [
   "messages.reply",
   // ق-522: giving money back at the till. Not in store_staff's role: the merchant hands it out.
   "pos.return",
+  // ق-532: what a product costs and what it earns. In NO role: the merchant turns it on, one
+  // employee at a time.
+  "catalog.costs.manage",
 ] as const;
 
 export type PermissionCode = (typeof PERMISSION_CODES)[number];
@@ -63,12 +66,12 @@ export const KEY_PERMISSIONS: readonly PermissionCode[] = PERMISSION_CODES.slice
 export const STAFF_ROLE_CODES = ["store_manager", "store_staff"] as const;
 export type StaffRoleCode = (typeof STAFF_ROLE_CODES)[number];
 
-/**
- * Owner-approved D14-04 matrix. store_manager holds every code; store_staff holds the operational
- * four.
- */
+/** ق-532: a manager holds every code but the costs, which only the merchant hands out. */
+const MANAGER_CODES = PERMISSION_CODES.filter((code) => code !== "catalog.costs.manage");
+
+/** Owner-approved D14-04 matrix. store_staff holds the operational four. */
 export const ROLE_PERMISSION_MATRIX: Record<StaffRoleCode, readonly PermissionCode[]> = {
-  store_manager: PERMISSION_CODES,
+  store_manager: MANAGER_CODES,
   store_staff: [
     "catalog.products.view",
     "inventory.update",
@@ -188,14 +191,14 @@ export async function requireStoreStaff(
     throw new HttpError(403, "STORE_BOUNDARY_DENIED", "هذا المتجر ليس ضمن عضوياتك.");
   }
   // Phase 32 (ق-276): a merchant-level member — the store must be his merchant's, and his role
-  // projects the store permissions (manager: every code; accountant: none).
+  // projects the store permissions (manager: as a store manager; accountant: none).
   if (claims.merchantMembershipId) {
     const member = await liveMerchantMember(
       claims.merchantMembershipId,
       claims.subjectId,
       store.merchantId
     );
-    const codes = projectsStorePermissions(member.roleCode) ? PERMISSION_CODES : [];
+    const codes = projectsStorePermissions(member.roleCode) ? MANAGER_CODES : [];
     return staffContext(request, options, claims, store, member.staff, {
       membership: { id: member.id, roleCode: `merchant_${member.roleCode}`, permissionVersion: 1 },
       permissions: new Set(codes),

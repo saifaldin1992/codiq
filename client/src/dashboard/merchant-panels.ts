@@ -8,6 +8,10 @@ export const AbandonedCartsPanel = lazyScreen(
   () => import("@/components/AbandonedCartsPanel"),
   "AbandonedCartsPanel"
 );
+export const PriceTable = lazyScreen(
+  () => import("@/components/price-table/PriceTable"),
+  "PriceTable"
+);
 export const AccountSecurityPanel = lazyScreen(
   () => import("@/components/AccountSecurityPanel"),
   "AccountSecurityPanel"

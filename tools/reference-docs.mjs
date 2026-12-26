@@ -47,6 +47,15 @@ function readList(file, name) {
   return list;
 }
 
+/** `NAME = LIST.filter((code) => code !== "x")` → the list without x. */
+function allBut(list, file, name) {
+  const source = readFileSync(`${AUTH}/${file}`, "utf8");
+  const [, after = ""] = source.split(`${name} = PERMISSION_CODES.filter((code) => code !== "`);
+  const left = after.split('"')[0];
+  if (!list.includes(left)) throw new Error(`reference-docs: ${name} is not read`);
+  return list.filter((code) => code !== left);
+}
+
 /** `{ role: ["a", "b"], other: SOME_LIST }` → Map(role → codes). */
 function readMatrix(file, name, lists) {
   const source = stripComments(readFileSync(`${AUTH}/${file}`, "utf8"));
@@ -77,6 +86,7 @@ function permissionsDoc() {
   const store = readList("staff-permissions.ts", "PERMISSION_CODES");
   const storeMatrix = readMatrix("staff-permissions.ts", "ROLE_PERMISSION_MATRIX", {
     PERMISSION_CODES: store,
+    MANAGER_CODES: allBut(store, "staff-permissions.ts", "MANAGER_CODES"),
   });
   const keyLimit = store.indexOf("customers.manage");
   const platform = readList("shared/platform/permission-codes.ts", "PLATFORM_PERMISSION_CODES");
@@ -150,8 +160,7 @@ function readModels() {
       if (field && !line.trim().startsWith("@@") && !line.trim().startsWith("//")) {
         if (names.has(field[2])) {
           if (line.includes("fields:")) current.refs.add(field[2]);
-        }
-        else current.fields += 1;
+        } else current.fields += 1;
         if (field[1] === "storeId") current.scoped = true;
       }
     } else if (!line.trim()) doc = [];
@@ -163,7 +172,10 @@ function databaseDoc() {
   const models = readModels();
   const scoped = models.filter((model) => model.scoped).length;
   const rows = models.map((model) => {
-    const refs = [...model.refs].sort().map((ref) => `\`${ref}\``).join("، ");
+    const refs = [...model.refs]
+      .sort()
+      .map((ref) => `\`${ref}\``)
+      .join("، ");
     const note = model.doc.length > 160 ? `${model.doc.slice(0, 157)}…` : model.doc;
     const code = (text) => `\`${text}\``;
     const cells = [code(model.table), code(model.name), model.fields, model.scoped ? "✓" : ""];

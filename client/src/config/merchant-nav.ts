@@ -47,6 +47,7 @@ const daily: NavGroup[] = [
         path: "/merchant/dashboard/products",
         views: [
           { word: "menu.addProduct", path: "/merchant/dashboard/products/add" },
+          { word: "menu.priceTable", path: "/merchant/dashboard/products/table" },
           {
             word: "menu.importExport",
             path: "/merchant/dashboard/products/import-export",

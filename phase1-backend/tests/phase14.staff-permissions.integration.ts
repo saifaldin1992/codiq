@@ -316,7 +316,10 @@ try {
     headers: bearer(tokenManager),
   });
   assert.equal(managerSession.status, 200);
-  assert.deepEqual(managerSession.body.permissions, [...PERMISSION_CODES].sort());
+  assert.deepEqual(
+    managerSession.body.permissions,
+    [...ROLE_PERMISSION_MATRIX.store_manager].sort()
+  );
   const basicSession = await request("/staff/stores/phase14-a-one/session", {
     headers: bearer(tokenBasic),
   });
@@ -335,7 +338,11 @@ try {
       permissionOverrides: { permissionCode: string; effect: string }[]
     ) => resolvePermissionSet({ roleCode, permissionOverrides, customRole: null });
     const managerBase = resolve("store_manager", []);
-    assert.equal(managerBase.has(code), true, `store_manager base must grant ${code}`);
+    assert.equal(
+      managerBase.has(code),
+      ROLE_PERMISSION_MATRIX.store_manager.includes(code),
+      `store_manager base mismatch for ${code}`
+    );
     const staffBase = resolve("store_staff", []);
     assert.equal(
       staffBase.has(code),
@@ -473,6 +480,11 @@ try {
     // ق-522: giving money back at the till.
     "pos.return": (token) =>
       request("/merchant/stores/phase14-a-one/pos/returns/recent", { headers: bearer(token) }),
+    // ق-532: what the products cost and earn.
+    "catalog.costs.manage": (token) =>
+      request("/merchant/stores/phase14-a-one/marketing/analytics/profit", {
+        headers: bearer(token),
+      }),
   };
   const successStatus: Record<Exclude<PermissionCode, "settings.manage">, number> = {
     "catalog.products.view": 200,
@@ -493,6 +505,7 @@ try {
     "pos.sell": 200,
     "messages.reply": 200,
     "pos.return": 200,
+    "catalog.costs.manage": 200,
   };
   const endpointCodes = Object.keys(apiActions) as (keyof typeof apiActions)[];
 
@@ -517,11 +530,11 @@ try {
     denyOverrideNegative: 0,
   };
   for (const code of endpointCodes) {
-    // store_manager: authorized outcome for every code.
+    // store_manager: authorized for every code but the costs (ق-532), until they are turned on.
     const managerResult = await apiActions[code](tokenManager);
     assert.equal(
       managerResult.status,
-      successStatus[code],
+      ROLE_PERMISSION_MATRIX.store_manager.includes(code) ? successStatus[code] : 403,
       `manager ${code}: ${JSON.stringify(managerResult.body)}`
     );
     apiMatrix.managerPositive += 1;
@@ -1077,7 +1090,7 @@ try {
   });
   assert.deepEqual(
     promotedSession.body.permissions,
-    [...PERMISSION_CODES].sort(),
+    [...ROLE_PERMISSION_MATRIX.store_manager].sort(),
     "the new session carries the promoted role matrix"
   );
   summary.sessionLifecycle = {

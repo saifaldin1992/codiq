@@ -4,12 +4,13 @@
  * order written straight to the database, its lines priced as given.
  */
 import assert from "node:assert/strict";
+import { jsonRequest } from "./json-request.mjs";
 import { ownStaffPassword } from "./own-staff-password.ts";
 
-/** Hires `${testId}.staff@codiq.test` as store_staff and returns his access token. */
-export async function hireOrderStaff(request, base, { slug, token, testId }) {
-  const email = `${testId}.staff@codiq.test`;
-  const password = `${testId}-staff-temp-pass`;
+/** Hires `${testId}.${tag}@codiq.test` in `roleCode`: his membership's id and access token. */
+export async function hireInRole(request, base, { slug, token, testId, tag, roleCode }) {
+  const email = `${testId}.${tag}@codiq.test`;
+  const password = `${testId}-${tag}-temp-pass`;
   const hired = await request(`/merchant/stores/${slug}/team`, {
     method: "POST",
     token,
@@ -17,7 +18,7 @@ export async function hireOrderStaff(request, base, { slug, token, testId }) {
       email,
       displayName: "موظف الطلبات",
       temporaryPassword: password,
-      roleCode: "store_staff",
+      roleCode,
     },
   });
   assert.equal(hired.status, 201, JSON.stringify(hired.payload));
@@ -27,7 +28,27 @@ export async function hireOrderStaff(request, base, { slug, token, testId }) {
     body: { email, password },
   });
   assert.ok(login.payload?.accessToken, "the employee signed in");
-  return login.payload.accessToken;
+  return { id: hired.payload.membership.id, token: login.payload.accessToken };
+}
+
+/** The order employee, `${testId}.staff@codiq.test`: his access token. */
+export const hireOrderStaff = async (request, base, who) =>
+  (await hireInRole(request, base, { ...who, tag: "staff", roleCode: "store_staff" })).token;
+
+/** The merchant hires an order employee, who signs in on `page`. */
+export async function orderStaffOnPage(page, base, { slug, merchant, testId }) {
+  const api = `${base}/api`;
+  const request = jsonRequest(api);
+  const { payload } = await request("/auth/merchant/login", {
+    method: "POST",
+    body: { identifier: merchant.email, password: merchant.password },
+  });
+  await hireOrderStaff(request, api, { slug, token: payload.accessToken, testId });
+  const signedIn = await page.request.post(`${api}/auth/staff/stores/${slug}/login`, {
+    headers: { origin: base },
+    data: { email: `${testId}.staff@codiq.test`, password: `${testId}-staff-temp-pass` },
+  });
+  assert.ok(signedIn.ok(), `the employee's sign-in answered ${signedIn.status()}`);
 }
 
 /**

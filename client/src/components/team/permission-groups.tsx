@@ -19,6 +19,7 @@ const GROUPS = [
       "catalog.products.delete",
       "catalog.categories.manage",
       "inventory.update",
+      "catalog.costs.manage",
     ],
   },
   {

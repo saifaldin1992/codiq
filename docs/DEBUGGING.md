@@ -106,6 +106,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/platform-modules` | `pnpm events:test` |
 | `modules/platform-monitoring` | — |
 | `modules/platform-status` | — |
+| `modules/price-table` | — |
 | `modules/product-bundles` | `pnpm bundles:test` |
 | `modules/product-costs` | — |
 | `modules/product-images` | — |
@@ -147,7 +148,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (613)
+## ٥. فهرس رموز الأخطاء (614)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -291,7 +292,7 @@ pnpm market:cart                               # اختبار واحد
 | `DUPLICATE_SKU_IN_RESTORE` | 422 | — | services/soft-delete/soft-delete.service.ts |
 | `DUPLICATE_STORE_SLUG` | 409 | رابط المتجر مستخدم بالفعل. | http/errors.ts، services/merchant-store.service.ts، services/registration.service.ts |
 | `DUPLICATE_UPGRADE_REQUEST` | 409 | لديك طلب ترقية قيد المراجعة بالفعل — يُحسم أولاً ثم يمكن إرسال طلب جديد. | http/errors.ts، services/entitlement/merchants.ts |
-| `DUPLICATE_VARIANT` | 422 | ذُكر الخيار نفسه أكثر من مرّة. | modules/product-costs/service.ts |
+| `DUPLICATE_VARIANT` | 422 | ذُكر الخيار نفسه أكثر من مرّة. | modules/price-table/service.ts، modules/product-costs/service.ts |
 | `DUPLICATE_VARIANT_SKU` | 409 | يوجد خيار بهذا الرمز في المتجر. | http/errors.ts، services/product-catalog.service.ts |
 | `EMAIL_CHANGE_LINK_INVALID` | 400 | الرابط غير صالح أو انتهى. اطلب تغيير البريد من جديد من صفحة حسابك. | services/email-change.service.ts |
 | `EMAIL_CHANGE_NEEDS_MAIL` | 409 | تغيير البريد يحتاج رسالتي تأكيد، وإرسال البريد غير مفعّل على المنصة الآن. | services/email-change.service.ts |
@@ -594,6 +595,7 @@ pnpm market:cart                               # اختبار واحد
 | `PREVIEW_LINK_EXPIRED` | 410 | انتهت صلاحيّة رابط المعاينة (٢٤ ساعة). اطلب من المتجر رابطاً جديداً. | services/product-previews.service.ts |
 | `PREVIEW_LINK_NOT_FOUND` | 404 | رابط المعاينة غير صحيح. | services/product-previews.service.ts |
 | `PRICE_CHANGED` | 409 | تغيّر سعر الرموز. راجع السعر ثم أضف الرصيد. | services/message-credit/topups.ts |
+| `PRICE_CHANGED_SINCE` | 409 | — | modules/price-table/service.ts |
 | `PRINT_BATCH_TOO_LARGE` | 400 | — | services/order-print.service.ts |
 | `PRIZE_ALREADY_WON` | 409 | رُبحت هذه الجائزة؛ لا يتغيّر نوعها ولا قيمتها. أضف جائزة جديدة. | modules/market-wheel/wheel/owner.ts |
 | `PRIZE_NOT_FOUND` | 404 | الجائزة غير موجودة. | modules/market-wheel/wheel/owner.ts |
@@ -634,7 +636,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و95 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | أحد المنتجات ليس في متجرك. حدّث الجدول. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و96 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |
@@ -740,7 +742,7 @@ pnpm market:cart                               # اختبار واحد
 | `UNKNOWN_MARKET_CATEGORY` | 422 | فئة السوق غير موجودة. | modules/market-account/account.service.ts، modules/market-catalog/merchant.service.ts |
 | `UNKNOWN_PLAN` | 422 | الباقة غير موجودة. | services/merchant-audience.ts |
 | `UNKNOWN_SETTING` | 422 | — | services/config.service.ts |
-| `VALIDATION_FAILED` | 422 | بعض الزبائن ليسوا من زبائن هذا المتجر. | http/validate.ts، modules/customer-groups/service.ts، modules/delivery-stages/service.ts و1 غيرها |
+| `VALIDATION_FAILED` | 422 | السعر قبل الخصم يجب أن يكون أعلى من السعر. | http/validate.ts، modules/customer-groups/service.ts، modules/delivery-stages/service.ts و2 غيرها |
 | `VARIANT_IN_USE` | 409 | هذا الخيار في سلال زبائن الآن — لا يمكن حذفه. أوقفه بدلاً من ذلك. | services/product-catalog.service.ts |
 | `VARIANT_NOT_FOUND` | 422 | أحد الأصناف غير موجود في هذا المتجر. | services/pos-sold-lines.ts |
 | `VARIANT_REFERENCED_BY_ORDER` | 409 | هذا الخيار مذكور في طلبات سابقة — لا يمكن حذفه. أوقفه بدلاً من ذلك. | services/product-catalog.service.ts |

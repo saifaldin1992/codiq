@@ -4,6 +4,7 @@
  * filter is presentation only — the server's resolver stays the sole authority.
  */
 import { sectionIcon, type SectionIcon } from "@/components/ui/section-icon";
+import { t } from "@/i18n";
 import type { StorePermissionCode } from "./store-permission-codes";
 
 type StaffNavEntry = {
@@ -54,6 +55,15 @@ const staffNavEntries: StaffNavEntry[] = [
     label: "المنتجات",
     icon: sectionIcon("package"),
     segment: "products",
+    permission: "catalog.products.view",
+    status: "implemented",
+  },
+  // ق-532: the prices in a table; what they cost only for whoever the merchant lets see it.
+  {
+    id: "price-table",
+    label: t("menu.priceTable"),
+    icon: sectionIcon("squares-four"),
+    segment: "price-table",
     permission: "catalog.products.view",
     status: "implemented",
   },

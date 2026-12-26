@@ -54,7 +54,7 @@ const searchNeedleSchema = z
  * the unfiltered list; a floor that refused `?q=` would break every list page
  * that merely renders an empty search box.
  */
-const optionalSearchNeedleSchema = z.preprocess(
+export const optionalSearchNeedleSchema = z.preprocess(
   (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
   searchNeedleSchema.optional()
 );

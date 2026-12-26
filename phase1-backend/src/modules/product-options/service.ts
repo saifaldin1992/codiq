@@ -110,7 +110,8 @@ async function settleDefault(tx: Tx, productId: string, options: ProductVariant[
 
 async function lockProduct(tx: Tx, storeId: string, productId: string) {
   await tx.$queryRaw`SELECT id FROM products
-    WHERE id = ${productId}::uuid AND store_id = ${storeId}::uuid FOR UPDATE`;
+    WHERE id = ${productId}::uuid AND store_id = ${storeId}::uuid AND deleted_at IS NULL
+    FOR UPDATE`;
   const product = await tx.product.findFirst({
     where: { id: productId, storeId, ...LIVE },
     include: { variants: { where: LIVE, orderBy: { position: "asc" } } },

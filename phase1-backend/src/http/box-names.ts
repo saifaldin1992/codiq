@@ -156,6 +156,8 @@ const BOXES: Readonly<Record<string, string>> = {
   preorderReleaseOn: "تاريخ الصدور",
   preorderShipsBy: "تاريخ الشحن",
   priceIqd: "السعر",
+  toIqd: "السعر الجديد",
+  wasIqd: "السعر القديم",
   products: "المنتجات",
   q: "كلمة البحث",
   quantity: "الكمّيّة",

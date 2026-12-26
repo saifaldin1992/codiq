@@ -3,7 +3,8 @@
  *
  *   - per live variant: units sold, the goods, and the goods profit — COMPLETED orders only, the
  *     same rule and the same columns as the store's profit report (ج-2): lines sold before a
- *     cost was entered are reported as uncosted revenue, never guessed;
+ *     cost was entered are reported as uncosted revenue, never guessed. What it earned is told
+ *     only to whoever may see costs (ق-532);
  *   - the rating shoppers see: hidden and withdrawn reviews are out;
  *   - the ten latest orders holding the product, every status, so the merchant can open them.
  *
@@ -26,12 +27,20 @@ type RecentRow = {
   quantity: bigint;
 };
 
-const variantFigures = (row: VariantRow | undefined) => ({
-  unitsSold: Number(row?.units ?? 0),
-  ...goodsProfit(row),
+function variantFigures(row: VariantRow | undefined, withCosts: boolean) {
+  const { goodsIqd, ...costs } = goodsProfit(row);
+  return { unitsSold: Number(row?.units ?? 0), goodsIqd, ...(withCosts ? costs : {}) };
+}
+
+const orderFigures = (row: RecentRow) => ({
+  id: row.id,
+  orderNumber: row.order_number,
+  status: row.status,
+  createdAt: row.created_at.toISOString(),
+  quantity: Number(row.quantity),
 });
 
-export async function productInsights(storeId: string, productId: string) {
+export async function productInsights(storeId: string, productId: string, withCosts: boolean) {
   const db = await dbForStore(storeId);
   const variants = await db.productVariant.findMany({
     where: { storeId, productId, ...LIVE },
@@ -74,18 +83,15 @@ export async function productInsights(storeId: string, productId: string) {
       variantId: variant.id,
       name: variant.name,
       priceIqd: variant.priceIqd,
-      ...variantFigures(sold.find((row) => row.variant_id === variant.id)),
+      ...variantFigures(
+        sold.find((row) => row.variant_id === variant.id),
+        withCosts
+      ),
     })),
     rating: {
       average: average === null ? null : Math.round(average * 10) / 10,
       count: rating._count._all,
     },
-    recentOrders: recent.map((row) => ({
-      id: row.id,
-      orderNumber: row.order_number,
-      status: row.status,
-      createdAt: row.created_at.toISOString(),
-      quantity: Number(row.quantity),
-    })),
+    recentOrders: recent.map(orderFigures),
   };
 }

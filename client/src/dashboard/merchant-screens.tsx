@@ -57,6 +57,7 @@ import {
   StoreBrandsManager,
   StoreBundlesManager,
   StoreCollectionsPanel,
+  PriceTable,
   StoreCouriersCard,
   StoreMessagesWorkspace,
   StorePagesPanel,
@@ -114,6 +115,9 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/roadmap": () => <RoadmapPanel parts={merchantComing} />,
   "/merchant/dashboard/products": products("list"),
   "/merchant/dashboard/products/add": products("add"),
+  "/merchant/dashboard/products/table": inStore(({ storeSlug }) => (
+    <PriceTable storeSlug={storeSlug ?? ""} />
+  )),
   "/merchant/dashboard/products/categories": products("categories"),
   "/merchant/dashboard/products/inventory": products("inventory"),
   "/merchant/dashboard/products/movements": products("movements"),

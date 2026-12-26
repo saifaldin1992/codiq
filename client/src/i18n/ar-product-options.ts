@@ -30,11 +30,11 @@ export const arProductOptions = {
   "options.saved": "حُفظت القياسات والألوان.",
   "options.savedHidden":
     "حُفظت القياسات والألوان، وما له طلب أو سلة قديمة اختفى من المتجر ولم يُحذف.",
-  "options.count.one": "تركيبة واحدة",
+  "options.count.one": "تركيبة",
   "options.count.two": "تركيبتان",
   "options.count.few": "تركيبات",
   "options.count.many": "تركيبة",
-  "options.pieces.one": "قطعة واحدة",
+  "options.pieces.one": "قطعة",
   "options.pieces.two": "قطعتان",
   "options.pieces.few": "قطع",
   "options.pieces.many": "قطعة",

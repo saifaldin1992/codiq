@@ -37,7 +37,7 @@ export function registerOptionListRoutes(app: Express) {
     "/merchant/stores/:storeSlug/catalog/option-lists",
     asyncRoute(async (request, response) => {
       const { store } = await requireStoreActor(request, "catalog.products.view");
-      response.status(200).json({ lists: await listOptionLists(store.id) });
+      response.status(200).json({ storeSlug: store.slug, lists: await listOptionLists(store.id) });
     })
   );
   app.put(

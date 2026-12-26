@@ -16,8 +16,9 @@ type VariantInsight = {
   name: string;
   unitsSold: number;
   goodsIqd: number;
-  uncostedGoodsIqd: number;
-  profitIqd: number;
+  /** ق-532: absent for whoever may not see costs. */
+  uncostedGoodsIqd?: number;
+  profitIqd?: number;
 };
 type RecentOrder = {
   id: string;
@@ -44,11 +45,15 @@ function VariantLine({ variant, named }: { variant: VariantInsight; named: boole
           ? [
               t("insights.units", { count: amount(variant.unitsSold) }),
               t("insights.goods", { amount: amount(variant.goodsIqd) }),
-              t("insights.profit", { amount: amount(variant.profitIqd) }),
-            ].join(" · ")
+              variant.profitIqd === undefined
+                ? null
+                : t("insights.profit", { amount: amount(variant.profitIqd) }),
+            ]
+              .filter(Boolean)
+              .join(" · ")
           : t("insights.noSales")}
       </p>
-      {variant.uncostedGoodsIqd > 0 ? (
+      {variant.uncostedGoodsIqd ? (
         <p className={muted}>
           {t("insights.uncosted", { amount: amount(variant.uncostedGoodsIqd) })}
         </p>

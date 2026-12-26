@@ -41,10 +41,10 @@ function useLists(url: string) {
     void load();
   }, [load]);
   /** True once it is done and the lists are read again. */
-  const send = async (path: string, init: RequestInit) => {
+  const send = async (to: string, init: RequestInit) => {
     setFailure(null);
     try {
-      await dashboardApi(`${url}${path}`, init);
+      await dashboardApi(to, init);
       await load();
       return true;
     } catch (error) {
@@ -99,14 +99,14 @@ export function SavedLists({ base, options, onChange, children }: Props & { chil
     }
     const { sizes, colours } = options;
     const body = JSON.stringify({ name, sizes, colours });
-    const done = await send("", { method: "PUT", body });
+    const done = await send(`${base}/option-lists`, { method: "PUT", body });
     if (done) notifyDone(t("lists.kept"));
     return done;
   };
   const remove = async ({ id, name }: List) => {
     const detail = t("lists.removeDetail");
     if (await askConfirm(t("lists.removeAsk", { name }), { detail }))
-      await send(`/${id}`, { method: "DELETE" });
+      await send(`${base}/option-lists/${id}`, { method: "DELETE" });
   };
   return (
     <div className="space-y-4">

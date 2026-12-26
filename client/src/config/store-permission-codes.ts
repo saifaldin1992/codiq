@@ -20,6 +20,7 @@ export type StorePermissionCode =
   | "catalog.audit.view"
   | "pos.sell"
   | "pos.return"
+  | "catalog.costs.manage"
   | "messages.reply"
   | "team.manage"
   | "settings.manage";
