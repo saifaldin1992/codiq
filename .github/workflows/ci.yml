@@ -1124,6 +1124,9 @@ jobs:
       - name: "Integration — ق-132 the cashier under concurrency"
         run: pnpm pos:race
 
+      - name: "Integration — شاشة الكاشير بجانب البيع (ق-520)"
+        run: pnpm till:test
+
       - name: "Integration — WA-1 (ق-139) the manual WhatsApp channel"
         run: pnpm wa1:test
 
@@ -1678,6 +1681,9 @@ jobs:
 
       - name: "Browser — الكاشير دون اتصال (ق-142)"
         run: pnpm pos-offline:browser
+
+      - name: "Browser — الماسح وسلة الكاشير (ق-520)"
+        run: pnpm till-counter:browser
 
       - name: "Browser — 19-ب طاقم المنصة lifecycle (ق-143)"
         run: pnpm ps1:browser

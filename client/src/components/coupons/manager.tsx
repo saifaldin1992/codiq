@@ -2,6 +2,7 @@
  * The store's coupons — manager. Split verbatim from CouponsManager.tsx (review batch 7, ت-٣);
  * CouponsManager.tsx re-exports what it always exported.
  */
+import "@/i18n/for-coupons"; // first: its words
 import { useState, useCallback, useEffect } from "react";
 import { DeletionFlow, refusal, type Said, SaidLine, useDeletion } from "@/components/DeletionFlow";
 import { ShieldAlert, RefreshCw, TicketPercent } from "lucide-react";

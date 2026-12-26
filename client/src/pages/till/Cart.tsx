@@ -1,8 +1,9 @@
-import { Banknote, Trash2 } from "lucide-react";
+import { Banknote, Trash2, Undo2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { t } from "@/i18n";
 import { iqd } from "@/lib/locale";
 import { CartRow } from "./CartRow";
 import { money } from "./shared";
@@ -10,7 +11,7 @@ import type { TillView } from "./use-till";
 
 /** What is being sold, the discount, and «حصّل». */
 export function Cart({ till }: { till: TillView }) {
-  const { cart, stepLine, openPayment } = till;
+  const { cart, openPayment, asking } = till;
   return (
     <aside className="w-full shrink-0 lg:sticky lg:top-[84px] lg:w-[400px]">
       <Card>
@@ -23,16 +24,17 @@ export function Cart({ till }: { till: TillView }) {
         ) : (
           <ul className="space-y-2">
             {cart.map((line) => (
-              <CartRow key={line.variantId} line={line} onStep={stepLine} />
+              <CartRow key={line.variantId} line={line} till={till} />
             ))}
           </ul>
         )}
 
+        <UndoClear till={till} />
         <CartSums till={till} />
 
         <Button
           data-testid="till-collect"
-          disabled={cart.length === 0}
+          disabled={cart.length === 0 || asking}
           onClick={openPayment}
           className="mt-4 w-full gap-2 py-6 text-lg font-bold"
         >
@@ -47,6 +49,22 @@ export function Cart({ till }: { till: TillView }) {
         </p>
       </Card>
     </aside>
+  );
+}
+
+/** «إفراغ» asks nothing: one press brings the cart back. */
+function UndoClear({ till: { cart, cleared, undoClear } }: { till: TillView }) {
+  if (!cleared || cart.length > 0) return null;
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      data-testid="till-cart-undo"
+      className="mt-3 w-full"
+      onClick={undoClear}
+    >
+      <Undo2 className="h-4 w-4" /> {t("till.undoClear")}
+    </Button>
   );
 }
 
@@ -101,7 +119,10 @@ function CartSums({
       </label>
       <div className="flex items-center justify-between pt-1">
         <span className="text-sm font-bold">الإجمالي</span>
-        <span className="font-display text-2xl font-extrabold tabular-nums text-codiq-accent-strong">
+        <span
+          data-testid="till-total"
+          className="font-display text-2xl font-extrabold tabular-nums text-codiq-accent-strong"
+        >
           {iqd(total)}
         </span>
       </div>

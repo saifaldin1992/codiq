@@ -2,6 +2,7 @@
  * ق-334 (24-ب) — «نطاقك الخاصّ»: the owner types his domain, copies two records to his DNS
  * provider, and the platform does the rest — proof, certificate, and the store going live.
  */
+import "@/i18n/for-domains"; // first: its words
 import { Globe } from "lucide-react";
 import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";

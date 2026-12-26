@@ -244,16 +244,10 @@ try {
   // Bump the first line to 3 with the + stepper.
   await page.getByTestId(`till-line-inc-${defaultVariant.id}`).click();
   await page.getByTestId(`till-line-inc-${defaultVariant.id}`).click();
-  // The qty readout is the span between the − and + steppers, in ar-IQ digits.
+  // The quantity box is between the − and + steppers.
   await page.waitForFunction(
-    ({ testId, digits }) => {
-      const inc = document.querySelector(`[data-testid="${testId}"]`);
-      const ascii = (inc?.previousElementSibling?.textContent ?? "")
-        .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-        .replace(/\D/g, "");
-      return ascii === digits;
-    },
-    { testId: `till-line-inc-${defaultVariant.id}`, digits: "3" }
+    (testId) => document.querySelector(`[data-testid="${testId}"]`)?.value === "3",
+    `till-line-qty-${defaultVariant.id}`
   );
   // The cart footer total: 3×10,000 + 1×15,000 = 45,000 — read off the screen.
   await page.waitForFunction(() => {

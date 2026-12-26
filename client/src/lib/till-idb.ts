@@ -72,3 +72,9 @@ export function idbDelete(db: IDBDatabase, store: string, key: string): Promise<
     () => undefined
   );
 }
+
+/** ق-520: asks the browser not to clear this device's sales when its storage fills up. */
+export function keepStorage(): void {
+  if (typeof navigator === "undefined" || !navigator.storage?.persist) return;
+  navigator.storage.persist().catch(() => undefined);
+}

@@ -21,9 +21,10 @@
  */
 
 import { idbDelete, idbGet, idbGetAll, idbPut, idbPutDurable, openTillDb } from "./till-idb";
+import { type AttemptOutcome, sendAlone, sendSale } from "./till-send";
 
-type QueueShortfall = { variantId: string; shortfallQty: number };
-type QueueResult = { orderNumber: string; replayed: boolean; shortfalls: QueueShortfall[] };
+export type QueueShortfall = { variantId: string; shortfallQty: number };
+export type QueueResult = { orderNumber: string; replayed: boolean; shortfalls: QueueShortfall[] };
 type QueueLineLabel = { variantId: string; label: string };
 type QueueRecordState = "pending" | "failed" | "confirmed";
 
@@ -73,12 +74,6 @@ type ConfirmOutcome =
   | { kind: "rejected"; message: string }
   | { kind: "revoked" };
 
-type AttemptOutcome =
-  | { kind: "success"; result: QueueResult }
-  | { kind: "network" }
-  | { kind: "http"; status: number; code: string; message: string };
-
-const FETCH_TIMEOUT_MS = 4000;
 const CONFIRM_WAIT_MS = 4200;
 const BACKOFF_MS = [5000, 10000, 30000, 60000];
 const CONFIRMED_KEPT = 50;
@@ -125,7 +120,6 @@ function isQueueRecord(value: unknown): value is QueueRecord {
 
 class TillQueue {
   private readonly slug: string;
-  private readonly url: string;
   private db: IDBDatabase | null = null;
   private ready: Promise<void> | null = null;
   private records: QueueRecord[] = [];
@@ -142,7 +136,6 @@ class TillQueue {
 
   constructor(slug: string) {
     this.slug = slug;
-    this.url = `/api/merchant/stores/${encodeURIComponent(slug)}/pos/tickets`;
     this.snapshot = {
       records: [],
       pending: 0,
@@ -318,8 +311,7 @@ class TillQueue {
       await this.init();
       if (!this.db) return null;
       const value = (await idbGet(this.db, "kv", "catalog")) as
-        | { products?: P[]; fetchedAt?: number }
-        | undefined;
+        { products?: P[]; fetchedAt?: number } | undefined;
       if (!value || !Array.isArray(value.products) || typeof value.fetchedAt !== "number")
         return null;
       return { products: value.products, fetchedAt: value.fetchedAt };
@@ -491,55 +483,15 @@ class TillQueue {
 
   private async attempt(record: QueueRecord): Promise<AttemptOutcome> {
     record.attempts += 1;
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-    try {
-      const response = await fetch(this.url, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-        body: record.payload,
-        signal: controller.signal,
-      });
-      const payload: unknown = await response.json().catch(() => null);
-      if (response.ok) {
-        // HTTP 200 (replayed:true) and 201 are BOTH success — the replay path
-        // exists precisely for a committed sale whose response was lost.
-        const body = payload as {
-          order?: { orderNumber?: string };
-          replayed?: boolean;
-          shortfalls?: QueueShortfall[];
-        } | null;
-        const orderNumber = body?.order?.orderNumber;
-        if (typeof orderNumber !== "string") return { kind: "network" };
-        return {
-          kind: "success",
-          result: {
-            orderNumber,
-            replayed: body?.replayed === true,
-            shortfalls: body?.shortfalls ?? [],
-          },
-        };
-      }
-      if (response.status >= 500) return { kind: "network" };
-      const error = (payload as { error?: { code?: string; message?: string } } | null)?.error;
-      return {
-        kind: "http",
-        status: response.status,
-        code: typeof error?.code === "string" ? error.code : "",
-        message:
-          typeof error?.message === "string" && error.message
-            ? error.message
-            : "تعذر إتمام العملية.",
-      };
-    } catch {
-      // Abort (~4s) and TypeError both mean the server is unreachable — the
-      // 'offline' conclusion. Aborting a request the server still completes is
-      // safe: the retry replays the same ticketId and gets 200 replayed:true.
-      return { kind: "network" };
-    } finally {
-      window.clearTimeout(timer);
-    }
+    const send = async () => (await this.sentElsewhere(record)) ?? sendSale(this.slug, record);
+    return sendAlone(this.slug, send);
+  }
+
+  /** ق-520: another tab of this till sent it while this one waited for its turn. */
+  private async sentElsewhere(record: QueueRecord): Promise<AttemptOutcome | null> {
+    const kept = this.db && (await idbGet(this.db, "queue", record.ticketId).catch(() => null));
+    if (!isQueueRecord(kept) || kept.state !== "confirmed" || !kept.result) return null;
+    return { kind: "success", result: kept.result };
   }
 
   private scheduleRetry(): void {

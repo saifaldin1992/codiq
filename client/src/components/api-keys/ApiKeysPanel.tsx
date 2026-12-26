@@ -2,6 +2,7 @@
  * ق-323 (ت-9) — «مفاتيح الربط»: the store's owner makes a key, copies it once, and revokes it.
  * The server keeps only a hash, so the secret on this screen is the only copy there will be.
  */
+import "@/i18n/for-api-keys"; // first: its words
 import { useState } from "react";
 import { useDashboardResource } from "@/lib/use-dashboard-resource";
 import { KeyRound } from "lucide-react";

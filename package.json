@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.81.2",
+  "version": "1.82.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -69,6 +69,7 @@
     "phase16:test": "node --import tsx phase1-backend/tests/phase16.plans-entitlements.integration.ts",
     "phase16:browser": "pnpm build && node --import tsx phase1-backend/tests/phase16.browser-acceptance.mjs",
     "pos:browser": "pnpm build && node --import tsx phase1-backend/tests/pos.browser-acceptance.mjs",
+    "till-counter:browser": "pnpm build && node --import tsx phase1-backend/tests/till-counter.browser-acceptance.mjs",
     "pos-offline:browser": "pnpm build && node --import tsx phase1-backend/tests/pos-offline.browser-acceptance.mjs",
     "phase17:test": "node --import tsx phase1-backend/tests/phase17.finance.integration.ts",
     "checkout-flow:browser": "pnpm build && node --import tsx phase1-backend/tests/checkout-flow.browser-acceptance.mjs",
@@ -149,6 +150,7 @@
     "pg6:test": "tsx phase1-backend/tests/pg6.arabic-search.integration.mjs",
     "pg6:seed": "tsx phase1-backend/scripts/generate-search-corpus.ts",
     "ledger:sign": "tsx phase1-backend/tests/ledger-sign.guard.mjs",
+    "till:test": "tsx phase1-backend/tests/till.integration.mjs",
     "pos:test": "tsx phase1-backend/tests/pos.integration.mjs",
     "wa1:test": "tsx phase1-backend/tests/wa1.whatsapp-manual.integration.mjs",
     "ri1:test": "tsx phase1-backend/tests/ri1.return-inspection.integration.mjs",

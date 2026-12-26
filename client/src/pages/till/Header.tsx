@@ -5,20 +5,9 @@ import { DAY_MS, money, relativeAge } from "./shared";
 import { t } from "@/i18n";
 import type { TillView } from "./use-till";
 
-/**
- * Back the way he CAME, not to a hardcoded dashboard: the till serves merchants AND staff
- * (pos.sell), and their dashboards are different routes. history.back() returns each to his own;
- * opened from a bookmark, his own dashboard by who he is.
- */
-function leave(slug: string, isEmployee: boolean) {
-  if (window.history.length > 1) return window.history.back();
-  const whose = isEmployee ? "staff" : "merchant";
-  window.location.assign(`/${whose}/stores/${encodeURIComponent(slug)}/dashboard`);
-}
-
 /** The counter's top line: the queue's state, the device, and the way out. */
 export function TillHeader({ till }: { till: TillView }) {
-  const { slug, device, devices, setChoosing, isEmployee } = till;
+  const { slug, device, devices, setChoosing, askToLeave } = till;
   return (
     <header className="sticky top-0 z-40 border-b border-codiq-border bg-codiq-surface">
       <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -59,7 +48,7 @@ export function TillHeader({ till }: { till: TillView }) {
             variant="outline"
             size="xs"
             type="button"
-            onClick={() => leave(slug, isEmployee)}
+            onClick={askToLeave}
             data-testid="till-exit"
           >
             <LayoutDashboard className="h-3.5 w-3.5" /> خروج إلى اللوحة

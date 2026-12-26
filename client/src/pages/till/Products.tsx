@@ -1,7 +1,9 @@
 import { CircleAlert, RefreshCw, ScanBarcode } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
+import { t } from "@/i18n";
 import { ProductCard } from "./ProductCard";
 import { SHORT_QUERY_MESSAGE } from "./shared";
 import type { TillView } from "./use-till";
@@ -12,6 +14,7 @@ export function Products({ till }: { till: TillView }) {
   return (
     <section className="min-w-0 flex-1">
       <ScanBox till={till} />
+      <CodeMissing till={till} />
 
       {products === null && !catalogError && <LoadingSkeleton label="جارٍ تحميل المنتجات…" boxed />}
       <CatalogFailed till={till} />
@@ -53,6 +56,17 @@ function ScanBox({ till: { scanRef, search, setSearch, scanned } }: { till: Till
         autoComplete="off"
       />
     </div>
+  );
+}
+
+/** ق-520: the scanned code no product has. */
+function CodeMissing({ till: { missing } }: { till: TillView }) {
+  if (!missing) return null;
+  const words = missing.asked ? "till.codeMissing" : "till.codeNotHeld";
+  return (
+    <Notice tone="danger" testId="till-scan-missing" className="mb-4 text-base font-bold">
+      {t(words, { code: missing.code })}
+    </Notice>
   );
 }
 

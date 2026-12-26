@@ -1178,7 +1178,7 @@
   },
   "client/src/lib/till-queue.ts": {
    "longLines": 1,
-   "oversize": 322,
+   "oversize": 274,
    "longFunctions": 2
   },
   "client/src/market/LocationPicker.tsx": {

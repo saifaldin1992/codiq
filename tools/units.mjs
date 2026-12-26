@@ -99,6 +99,8 @@ export const UNITS = {
     "صفحة «رصيد الرسائل» عند التاجر، و«رصيد رسائل التجار» عند المالك (ق-516، ق-517)",
   "phase1-backend/src/modules/customer-sign-in":
     "دخول الزبون في متجر التاجر برمز على رقمه أو بريده (ق-519)",
+  "phase1-backend/src/modules/till":
+    "شاشة الكاشير بجانب البيع نفسه: الرمز الممسوح، والوصل، والإرجاع، وإغلاق اليوم (ق-520)",
   "phase1-backend/src/modules/phone-codes": "رمز يؤكّد رقم الزبون قبل أوّل طلب، وصفحة صاحب الرقم",
   "phase1-backend/src/modules/order-contact": "التأكيد مع الزبون قبل التجهيز (ق-473)",
   "phase1-backend/src/modules/merchant-attention": "ما ينتظر المتجر: نقاط القائمة وعدّاد المتابعة",

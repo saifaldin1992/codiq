@@ -7,6 +7,7 @@ function closePanel(till: TillView, key: string): (() => void) | "nothing" | fal
   if (till.done) return key === "Escape" || key === "F2" ? till.newSale : "nothing";
   if (till.revoked) return "nothing";
   if (till.queueOpen) return key === "Escape" ? till.closeQueue : "nothing";
+  if (till.panel) return key === "Escape" ? till.closePanel : "nothing";
   // The panel owns its keys: Enter lives on the received input, Esc closes.
   if (till.payment) return key === "Escape" ? till.closePayment : "nothing";
   // The chooser opened from «تغيير الجهاز» has a device behind it, so Esc

@@ -217,6 +217,14 @@
       }
     ]
   },
+  "modules/till/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/pos/scan",
+        "reason": "BOUNDED — the products of one whole scanned code, five at the most; a code names one product."
+      }
+    ]
+  },
   "public.ts": {
     "unpaginated": [
       {

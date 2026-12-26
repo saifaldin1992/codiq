@@ -1,13 +1,9 @@
 /** The merchant’s dashboard. */
 import { addWords } from "./index";
 import "./for-store-team";
-import { arApiKeys } from "./ar-api-keys";
 import { arBundles } from "./ar-bundles";
 import { arBusinessType } from "./ar-business-type";
 import { arCampaign } from "./ar-campaign";
-import { arCoupons } from "./ar-coupons";
-import { arCouriers } from "./ar-couriers";
-import { arDomains } from "./ar-domains";
 import { arHome } from "./ar-home";
 import { arIdentity } from "./ar-identity";
 import { arMerchantCards } from "./ar-merchant-cards";
@@ -19,13 +15,9 @@ import { arPreorder } from "./ar-preorder";
 import { arTrust } from "./ar-trust";
 
 addWords(
-  arApiKeys,
   arBundles,
   arBusinessType,
   arCampaign,
-  arCoupons,
-  arCouriers,
-  arDomains,
   arHome,
   arIdentity,
   arMerchantCards,

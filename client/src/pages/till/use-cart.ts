@@ -1,14 +1,17 @@
-/** ق-135 — the cart. Any edit discards the ticket: an edited sale is a different sale. */
+/** ق-135, ق-520 — the cart. Any edit discards the ticket: an edited sale is a different sale. */
 import { useCallback, useState } from "react";
 import { type CartLine, type CatalogProduct, type CatalogVariant, parseIqd } from "./shared";
 
 export function useTillCart(freshTicket: () => void, focusScan: () => void) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [discountText, setDiscountText] = useState("");
+  /** What «إفراغ» took away, until the next product. */
+  const [cleared, setCleared] = useState<{ lines: CartLine[]; discountText: string } | null>(null);
 
   const addLine = useCallback(
     (product: CatalogProduct, variant: CatalogVariant) => {
       freshTicket();
+      setCleared(null);
       setCart((prev) => {
         const existing = prev.find((line) => line.variantId === variant.id);
         if (existing)
@@ -44,8 +47,34 @@ export function useTillCart(freshTicket: () => void, focusScan: () => void) {
     focusScan();
   }
 
+  function setQuantity(variantId: string, quantity: number) {
+    freshTicket();
+    setCart((prev) =>
+      prev.map((line) => (line.variantId === variantId ? { ...line, quantity } : line))
+    );
+  }
+
+  function removeLine(variantId: string) {
+    freshTicket();
+    setCart((prev) => prev.filter((line) => line.variantId !== variantId));
+    focusScan();
+  }
+
+  const restore = useCallback((lines: CartLine[], text: string) => {
+    setCart(lines);
+    setDiscountText(text);
+    setCleared(null);
+  }, []);
+  function undoClear() {
+    if (!cleared) return;
+    freshTicket();
+    restore(cleared.lines, cleared.discountText);
+    focusScan();
+  }
+
   function clearCart() {
     freshTicket();
+    setCleared({ lines: cart, discountText });
     setCart([]);
     setDiscountText("");
     focusScan();
@@ -69,5 +98,6 @@ export function useTillCart(freshTicket: () => void, focusScan: () => void) {
 
   const sums = { subtotal, discount, total };
   const typed = { discountText, editDiscount, settleDiscount };
-  return { cart, addLine, stepLine, clearCart, emptyCart, ...typed, ...sums };
+  const lines = { addLine, stepLine, setQuantity, removeLine, restore };
+  return { cart, ...lines, cleared, undoClear, clearCart, emptyCart, ...typed, ...sums };
 }

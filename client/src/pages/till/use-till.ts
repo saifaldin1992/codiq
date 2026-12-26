@@ -11,19 +11,24 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { keepStorage } from "@/lib/till-idb";
 import { getTillQueue } from "@/lib/till-queue";
 import { registerTillServiceWorker, updateTillServiceWorker } from "@/lib/till-sw";
 import type { TillQueue } from "./shared";
 import { useTillCart } from "./use-cart";
 import { useTillCatalog } from "./use-catalog";
 import { useTillDevices } from "./use-devices";
+import { useKeptCart } from "./use-kept-cart";
+import { useTillPanels } from "./use-panels";
 import { useTillSale } from "./use-sale";
+import { useTillScan } from "./use-scan";
 import { useTillSearch } from "./use-search";
 
 /** The queue opens before anything asks it, and a long-lived till looks for a deploy. */
 function useQueueStart(queue: TillQueue) {
   useEffect(() => {
     void queue.init();
+    keepStorage();
     registerTillServiceWorker();
     updateTillServiceWorker();
     // 'online' is a HINT: the queue's own flush concludes reachability from fetch outcomes. It is
@@ -56,7 +61,8 @@ function useScanBox() {
       if (!modalOwnsFocusRef.current) scanRef.current?.focus();
     });
   }, []);
-  return { scanRef, modalOwnsFocusRef, focusScan };
+  const selectScan = useCallback(() => scanRef.current?.select(), []);
+  return { scanRef, modalOwnsFocusRef, focusScan, selectScan };
 }
 
 function useTillParts(slug: string) {
@@ -69,7 +75,7 @@ function useTillParts(slug: string) {
     ticketRef.current = null;
   }, []);
   const box = useScanBox();
-  const { focusScan } = box;
+  const { focusScan, selectScan } = box;
   const queue = useMemo(() => getTillQueue(slug), [slug]);
   const queueState = useSyncExternalStore(queue.subscribe, queue.getSnapshot);
   const [queueOpen, setQueueOpen] = useState(false);
@@ -78,9 +84,17 @@ function useTillParts(slug: string) {
   const catalog = useTillCatalog(base, queue);
   const finder = useTillSearch(base, catalog.sellable);
   const basket = useTillCart(freshTicket, focusScan);
-  const { device, choosing } = devices;
+  const { addLine } = basket;
+  const listed = finder.filtered.length;
+  const scan = useTillScan({ base, ...finder, listed, addLine, selectScan });
+  const { device } = devices;
+  // A code still being looked for is a product still missing from the sale.
+  const choosing = devices.choosing || scan.asking;
   const { takeSold } = catalog;
   const sale = useTillSale({ queue, device, choosing, basket, takeSold, ticketRef, focusScan });
+  useKeptCart({ slug, queue, basket, ticketRef, paying: sale.payment !== null });
+  const { cart } = basket;
+  const panels = useTillPanels({ slug, isEmployee: devices.isEmployee, cart, focusScan });
   const queued = { queue, queueState, queueOpen, setQueueOpen };
   return {
     slug,
@@ -90,19 +104,22 @@ function useTillParts(slug: string) {
     ...devices,
     ...catalog,
     ...finder,
+    ...scan,
     ...basket,
     ...sale,
+    ...panels,
   };
 }
 
 export function useTill(slug: string) {
   const parts = useTillParts(slug);
   const { queue, queueState, focusScan, device, modalOwnsFocusRef, setRevoked } = parts;
-  const { payment, done, revoked, choosing, queueOpen } = parts;
+  const { payment, done, revoked, choosing, queueOpen, panel } = parts;
   // A LAYOUT effect: a rAF callback runs BEFORE paint and a passive effect after it, so a
   // passive update would reach the pending frame one frame too late — the damaging one.
   useLayoutEffect(() => {
-    modalOwnsFocusRef.current = Boolean(payment || done || revoked || choosing || queueOpen);
+    const open = payment || done || revoked || choosing || queueOpen || panel;
+    modalOwnsFocusRef.current = Boolean(open);
   });
   // A fresh DEVICE_REVOKED met by the background flush raises the same screen
   // the direct confirm path does.
@@ -129,19 +146,10 @@ export function useTill(slug: string) {
     queue.resetHalt();
     void parts.loadDevices();
   }
-  function scanned() {
-    // Exactly one exact-SKU match adds instantly (the barcode-scanner path); anything else leaves
-    // the filtered grid to pick from.
-    const hits = parts.exactMatches();
-    if (hits.length !== 1) return;
-    parts.addLine(hits[0]!.product, hits[0]!.variant);
-    parts.setSearch("");
-  }
   return {
     ...parts,
     showOfflinePill,
     reloadAfterRevoke,
-    scanned,
     clearCart() {
       parts.clearCart();
       parts.setSaveFailed(false);

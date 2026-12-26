@@ -3,6 +3,7 @@
  * and the governorates each covers. Orders keep the courier's name as text, so removing one
  * never rewrites a parcel he already carried (modules/store-couriers).
  */
+import "@/i18n/for-couriers"; // first: its words
 import { type FormEvent, useState } from "react";
 import { askFirst } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";

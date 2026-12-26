@@ -4,6 +4,7 @@
  * definition); «كل التسجيلات» is the full append-only ledger. Ideas study ع-6 adds the totals
  * per campaign tag the merchant put on his coupons (analytics.service.ts `couponsUsage`).
  */
+import "@/i18n/for-coupons"; // first: its words
 import { TicketPercent } from "lucide-react";
 import { t } from "@/i18n";
 import { numberFormat as number } from "@/lib/locale";
