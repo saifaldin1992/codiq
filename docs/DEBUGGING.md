@@ -54,6 +54,7 @@ pnpm market:cart                               # اختبار واحد
 |---|---|
 | `auth` | `pnpm account-protection:test`، `pnpm banners:test`، `pnpm domains:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-account:test`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm money-screens:browser`، `pnpm password:hash`، `pnpm password:policy`، `pnpm password:unit`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm platform-monitoring:browser`، `pnpm platform-monitoring:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
 | `modules/api-keys` | — |
+| `modules/brand-agency` | `pnpm brand-agency:test` |
 | `modules/category-look` | — |
 | `modules/customer-birthday` | — |
 | `modules/customer-erasure` | `pnpm customer-erasure:test`، `pnpm market-number:test` |
@@ -131,7 +132,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-webhooks` | `pnpm features-stopping:test`، `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/till` | — |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm features-stopping:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pickup:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm brand-agency:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm features-stopping:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pickup:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
@@ -152,7 +153,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (619)
+## ٥. فهرس رموز الأخطاء (621)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -164,6 +165,8 @@ pnpm market:cart                               # اختبار واحد
 | `ADDRESS_BOOK_FULL` | 422 | — | services/storefront/addresses.ts |
 | `ADDRESS_NOT_FOUND` | 404 | العنوان غير موجود. | modules/market-account/account.service.ts، modules/market-cart/checkout/customer.ts، modules/market-wheel/wheel/wins.ts |
 | `ADDRESS_REQUIRED` | 422 | اختر العنوان الذي نوصل إليه جائزتك. | modules/market-wheel/wheel/wins.ts |
+| `AGENCY_PAPER_ENDED` | 422 | انتهت هذه الورقة. أرسل ورقة سارية. | modules/brand-agency/papers.ts |
+| `AGENCY_PAPER_WAITING` | 409 | ورقة هذه العلامة قيد المراجعة بالفعل. | modules/brand-agency/papers.ts |
 | `ALREADY_DECIDED` | 409 | هذا الطلب محسوم بالفعل. | services/entitlement/merchants.ts، services/registration.service.ts |
 | `ALREADY_ESCALATED` | 409 | المحادثة مرفوعة إلى دعم كودك بالفعل. | modules/messaging/moderation.ts |
 | `ALREADY_RATED` | 409 | قيّمت هذه المحادثة من قبل. | modules/messaging/desk.ts |
@@ -336,7 +339,7 @@ pnpm market:cart                               # اختبار واحد
 | `IDENTITY_VERSION_NOT_FOUND` | 404 | هذه النسخة غير موجودة | modules/platform-identity/service.ts |
 | `IMAGE_NOT_FOUND` | 404 | تعذّرت قراءة صورة المنتج. | services/storage/bucket.ts |
 | `IMAGE_PROCESSING_UNAVAILABLE` | 503 | تعذّرت معالجة الصور الآن. حاول بعد قليل. | services/image-engine.ts |
-| `IMAGE_REQUIRED` | 422 | أرفق صورة واضحة للوثيقة. | modules/category-look/routes.ts، modules/market-support/tickets.service.ts، modules/market-visual/routes.ts و3 غيرها |
+| `IMAGE_REQUIRED` | 422 | أرفق صورة واضحة للوثيقة. | modules/brand-agency/papers.ts، modules/category-look/routes.ts، modules/market-support/tickets.service.ts و4 غيرها |
 | `IMAGE_STORAGE_NOT_CONFIGURED` | 503 | تخزين الصور غير مفعّل على المنصّة بعد. | services/storage/bucket.ts |
 | `IMAGE_TYPE_NOT_ALLOWED` | 422 | الصورة يجب أن تكون JPG أو PNG أو WebP. | modules/market-visual/routes.ts |
 | `IMAGE_UNREADABLE` | 422 | تعذّرت قراءة الصورة. جرّب صورة JPG أو PNG أو WebP. | services/image-embedding.ts |
@@ -644,7 +647,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | أحد المنتجات ليس في متجرك. حدّث الجدول. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و100 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | أحد المنتجات ليس في متجرك. حدّث الجدول. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و102 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |

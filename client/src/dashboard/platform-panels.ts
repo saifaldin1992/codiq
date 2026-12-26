@@ -59,6 +59,10 @@ export const PlatformCustomersPanel = lazyScreen(
   () => import("@/components/platform-customers/PlatformCustomersPanel"),
   "PlatformCustomersPanel"
 );
+export const AgencyDesk = lazyScreen(
+  () => import("@/components/platform-agencies/AgencyDesk"),
+  "AgencyDesk"
+);
 export const PlatformIdentityPanel = lazyScreen(
   () => import("@/components/identity/PlatformIdentityPanel"),
   "PlatformIdentityPanel"

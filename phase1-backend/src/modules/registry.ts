@@ -20,6 +20,7 @@ import { marketCartModule } from "./market-cart/index.js";
 import { marketOrdersModule } from "./market-orders/index.js";
 import { marketHelpModule } from "./market-help/index.js";
 import { platformIdentityModule } from "./platform-identity/index.js";
+import { brandAgencyModule } from "./brand-agency/index.js";
 import { categoryLookModule } from "./category-look/index.js";
 import { storeLookModule } from "./store-look/index.js";
 import { platformLegalModule } from "./platform-legal/index.js";
@@ -110,6 +111,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   marketPartnerModule,
   platformIdentityModule,
   storeLookModule,
+  brandAgencyModule,
   categoryLookModule,
   platformLegalModule,
   messagingModule,

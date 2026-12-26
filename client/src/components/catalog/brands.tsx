@@ -19,13 +19,15 @@ import {
 } from "@/lib/store-brands";
 import { Notice } from "@/components/ui/notice";
 import { useStoreList } from "./use-store-list";
+import { BrandAgency } from "./brand-agency";
 import { BrandMarketLink } from "./brand-market-link";
 import { IconTile } from "@/components/ui/icon-tile";
 import { TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 export function StoreBrandsManager({ storeSlug }: { storeSlug: string }) {
   const storeBase = storeApiBase(storeSlug);
-  const { rows: brands, failure, act } = useStoreList(storeBase, fetchBrands, t("brands.failed"));
+  const list = useStoreList(storeBase, fetchBrands, t("brands.failed"));
+  const { rows: brands, failure, act } = list;
   return (
     <Card as="section" look="lg line" data-testid="store-brands" className="space-y-4">
       <div className="flex items-start gap-3">
@@ -56,7 +58,9 @@ export function StoreBrandsManager({ storeSlug }: { storeSlug: string }) {
                 link={(id, done) => act(() => linkPlatformBrand(storeBase, brand.id, id), done)}
               />
             }
-          />
+          >
+            <BrandAgency brand={brand} storeBase={storeBase} onSent={() => void list.reload()} />
+          </BrandLine>
         ))}
       </ul>
     </Card>
@@ -98,9 +102,11 @@ type LineProps = {
   onRename: (name: string) => Promise<boolean>;
   onDelete: () => Promise<boolean>;
   market: ReactNode;
+  /** Under the whole row, as wide as it: a form there needs the room. */
+  children: ReactNode;
 };
 
-function BrandLine({ brand, onRename, onDelete, market }: LineProps) {
+function BrandLine({ brand, onRename, onDelete, market, children }: LineProps) {
   const [draft, setDraft] = useState<string | null>(null);
   if (draft !== null)
     return (
@@ -125,32 +131,35 @@ function BrandLine({ brand, onRename, onDelete, market }: LineProps) {
       </li>
     );
   return (
-    <li data-testid={`brand-row-${brand.name}`} className="flex items-center gap-3 py-3">
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-bold text-codiq-text">{brand.name}</p>
-        <p className="text-xs text-codiq-text-muted">
-          {t("brands.count", { count: brand.productCount })}
-        </p>
-        {market}
+    <li data-testid={`brand-row-${brand.name}`} className="py-3">
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-bold text-codiq-text">{brand.name}</p>
+          <p className="text-xs text-codiq-text-muted">
+            {t("brands.count", { count: brand.productCount })}
+          </p>
+          {market}
+        </div>
+        <Button
+          size="sm"
+          variant="outline"
+          aria-label={t("brands.rename")}
+          onClick={() => setDraft(brand.name)}
+        >
+          <Pencil className="h-3.5 w-3.5" />
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          data-testid="brand-delete"
+          className="text-codiq-danger"
+          onClick={async () => (await askFirst("brand", brand.name)) && void onDelete()}
+        >
+          <Trash2 className="ml-1 h-3.5 w-3.5" />
+          {t("brands.delete")}
+        </Button>
       </div>
-      <Button
-        size="sm"
-        variant="outline"
-        aria-label={t("brands.rename")}
-        onClick={() => setDraft(brand.name)}
-      >
-        <Pencil className="h-3.5 w-3.5" />
-      </Button>
-      <Button
-        size="sm"
-        variant="outline"
-        data-testid="brand-delete"
-        className="text-codiq-danger"
-        onClick={async () => (await askFirst("brand", brand.name)) && void onDelete()}
-      >
-        <Trash2 className="ml-1 h-3.5 w-3.5" />
-        {t("brands.delete")}
-      </Button>
+      {children}
     </li>
   );
 }

@@ -91,6 +91,11 @@ function storeChanged(facts: Facts): string | null {
     const key = said[String(facts.decision)];
     return key ? withReason(t(key), facts.note) : null;
   }
+  if (facts.scope === "brand_agency") {
+    const said = { approve: "audit.agencyYes", reject: "audit.agencyNo" } as const;
+    const key = said[facts.decision as keyof typeof said] ?? "audit.agencyBack";
+    return withReason(t(key, { name: text(facts.brandName) ?? "" }), facts.note);
+  }
   if (facts.scope === "identity_verification")
     return withReason(
       t(facts.decision === "reject" ? "audit.identityNo" : "audit.identityYes"),

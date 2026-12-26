@@ -1,0 +1,30 @@
+# `brand-agency`
+
+<!-- مولَّد: node tools/module-readmes.mjs — لا يُحرَّر باليد. الغرض في tools/units.mjs. -->
+
+شارة «وكيل معتمد» لعلامة واحدة، بعد مراجعة ورقتها.
+
+كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
+
+## المسارات (4)
+
+- `POST /merchant/stores/:storeSlug/brands/:brandId/agency`
+- `GET /platform/brand-agencies`
+- `POST /platform/brand-agencies/:agencyId/answer`
+- `GET /platform/brand-agencies/:agencyId/paper`
+
+## الجداول (2)
+
+`brand_agencies`، `notification_outbox`
+
+## الاختبارات
+
+`pnpm brand-agency:test`
+
+واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
+
+## أين تُضاف ميزة
+
+- مسار جديد: `routes.ts` (الجلسة والصلاحيّة أوّلاً)، وجسمه مخطّط zod في `schema.ts`.
+- منطقه: ملفّ `*.service.ts` في أعلى الوحدة — لا ملفّ بعد. وحدةٌ أخرى تصل إليه من هنا فقط (`pnpm deps:guard`).
+- اختبار يفشل قبل وينجح بعد، يُشغَّل في CI (`pnpm ci:wiring`).

@@ -1,6 +1,7 @@
 /**
  * A store's short curated list on a merchant screen (brands ك-3, bundles م-4): the rows, the
- * error line, and `act` — every change runs once, says it is done, and reloads the list.
+ * error line, and `act` — every change runs once, says it is done, and reloads the list; `reload`
+ * is for a form that keeps its own refusal beside it.
  * `scope` is what `fetchRows` reads the list for (the store's API base, or its slug).
  */
 import { useCallback, useEffect, useState } from "react";
@@ -36,5 +37,5 @@ export function useStoreList<T>(
       return false;
     }
   };
-  return { rows, failure, act };
+  return { rows, failure, act, reload };
 }

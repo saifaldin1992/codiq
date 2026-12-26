@@ -177,6 +177,27 @@ assert.match(letGo("records").body, /ناقصاً أسبوعاً/);
 assert.match(letGo("moved").body, /متجر آخر/);
 assert.match(letGo("moved").body, /https:\/\/codiq\.test\/store\/sara/);
 
+// ق-538: the answer to an agency's paper — until when the badge shows, or why it does not.
+const agency = (decision, more) =>
+  render(
+    "brand.agency_answered",
+    {
+      ...{ storeName: "متجر سارة", brandName: "نور", decision, ...more },
+      settingsPath: "/merchant/stores/sara/dashboard/products/brands",
+    },
+    "merchant"
+  );
+const accepted = agency("approve", { endsOn: "2027-12-26" });
+NOT_STOCK(accepted, "an agency's answer");
+assert.match(accepted.subject, /ظهرت شارة «وكيل معتمد»/);
+assert.match(accepted.body, /حتى 2027-12-26/);
+for (const decision of ["reject", "withdraw"]) {
+  const told = agency(decision, { note: "الختم غير ظاهر" });
+  assert.doesNotMatch(told.subject, /ظهرت شارة/, decision);
+  assert.match(told.body, /السبب: الختم غير ظاهر/, decision);
+  assert.match(told.body, /codiq\.test\/merchant\/stores\/sara\/dashboard\/products\/brands/);
+}
+
 const samePrice = render("subscription.renewal_terms", { ...terms, priceAfter: 40000 }, "account");
 assert.match(samePrice.body, /يبقى سعر الشهر 40,000 د\.ع/);
 assert.match(

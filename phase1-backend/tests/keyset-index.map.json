@@ -305,6 +305,12 @@
       "index": "store_identity_requests_queue_idx"
     },
     {
+      "key": "modules/brand-agency/answer.ts#agencyQueue",
+      "model": "BrandAgency",
+      "column": "created_at",
+      "index": "brand_agencies_queue_idx"
+    },
+    {
       "key": "modules/store-identity/queue.ts#unverifiedStores",
       "model": "Store",
       "column": "created_at",

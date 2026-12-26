@@ -194,6 +194,7 @@ const BOXES: Readonly<Record<string, string>> = {
   sortOrder: "الترتيب",
   specs: "المواصفات",
   stars: "التقييم",
+  endsOn: "تاريخ انتهاء الورقة",
   startsAt: "وقت البداية",
   stock: "المخزون",
   stockQuantity: "الكمّيّة المتوفّرة",

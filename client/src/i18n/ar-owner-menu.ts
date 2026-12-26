@@ -14,6 +14,7 @@ export const arOwnerMenu = {
   "ownerMenu.registrations": "طلبات التسجيل",
   "ownerMenu.stores": "المتاجر",
   "ownerMenu.identity": "التوثيق",
+  "ownerMenu.agencies": "وكالات العلامات",
   "ownerMenu.orders": "الطلبات",
   "ownerMenu.allOrders": "كلّ الطلبات",
   "ownerMenu.actionNeeded": "بحاجة لإجراء",

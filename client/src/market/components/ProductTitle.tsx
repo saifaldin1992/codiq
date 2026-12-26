@@ -3,6 +3,7 @@
  * to the brand's page when the store linked it to the platform's brand, the plain name otherwise.
  */
 import { Link } from "wouter";
+import { ShownAgency } from "@/components/storefront/shown-agency";
 import { t } from "@/i18n";
 import { FavouriteHeart } from "./FavouriteButtons";
 import type { MarketProductDetail } from "../market-products";
@@ -24,6 +25,7 @@ export function ProductTitle({ product }: { product: MarketProductDetail }) {
           {t("platformBrands.market.brand", { name: brand.name })}
         </p>
       ) : null}
+      <ShownAgency agency={product.agency} />
       <div className="flex items-start justify-between gap-2">
         <h1
           className="text-lg font-black leading-7 text-codiq-text"

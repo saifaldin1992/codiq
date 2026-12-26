@@ -23,6 +23,7 @@ import { livePrices } from "../live-price.js";
 import { textsPayload } from "../product-fields.js";
 import { liveSaleEndsAt } from "../product-sale-fields.js";
 import { searchEngine } from "../search/index.js";
+import { agenciesInForce, brandShown } from "../agency-badge.js";
 import { isAvailable } from "./shared.js";
 import { rankedPage } from "./ranked-filter.js";
 import { railRanking } from "./rails.js";
@@ -286,7 +287,7 @@ export async function publicProduct(storeId: string, productId: string, preview 
     include: {
       store: { select: { productLandingMode: true } }, // م-1
       category: PRODUCT_CATEGORY,
-      brand: { select: { id: true, name: true } },
+      brand: { select: { id: true, name: true, agencies: agenciesInForce() } },
       images: {
         select: { id: true, contentType: true, byteSize: true, sortOrder: true },
         orderBy: { sortOrder: "asc" },
@@ -344,7 +345,7 @@ export async function publicProduct(storeId: string, productId: string, preview 
     compareAtPriceIqd: product.compareAtPriceIqd,
     saleEndsAt: liveSaleEndsAt(product), // ك-4: the countdown under the price
     category: shownCategory(product.category),
-    brand: product.brand,
+    brand: brandShown(product.brand),
     images: product.images,
     isActive: product.isActive,
     requiresPrescription: product.requiresPrescription,

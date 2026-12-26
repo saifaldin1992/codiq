@@ -2,7 +2,8 @@
  * Ideas study ك-3 — the store's brands, from the merchant's side. Each call takes the store's
  * API base (`/api/merchant/stores/<slug>`), which the catalog screens already hold.
  */
-import { dashboardApi } from "@/lib/dashboard-api";
+import type { BrandAgencyState } from "@shared/storefront/brand-agency";
+import { dashboardApi, dashboardFetch } from "@/lib/dashboard-api";
 
 /** ك-3: a brand the platform keeps, with its page in the market (`/brand/<slug>`). */
 export type PlatformBrandRef = { id: string; slug: string; name: string; logoUrl: string | null };
@@ -14,6 +15,7 @@ export type StoreBrand = {
   /** The platform's brand this one is linked to, and — while unlinked — one named like it. */
   platformBrand: PlatformBrandRef | null;
   suggestion: PlatformBrandRef | null;
+  agency: BrandAgencyState; // ق-538
 };
 
 export const storeApiBase = (storeSlug: string) =>
@@ -39,6 +41,19 @@ export function renameBrand(storeBase: string, brandId: string, name: string) {
 
 export function removeBrand(storeBase: string, brandId: string) {
   return dashboardApi<null>(`${storeBase}/brands/${encodeURIComponent(brandId)}`, json("DELETE"));
+}
+
+/** ق-538: one photo of the paper, and the last day it holds. */
+export function sendAgencyPaper(
+  storeBase: string,
+  brandId: string,
+  { image, endsOn }: { image: File; endsOn: string }
+) {
+  const form = new FormData();
+  form.append("endsOn", endsOn);
+  form.append("image", image);
+  const url = `${storeBase}/brands/${encodeURIComponent(brandId)}/agency`;
+  return dashboardFetch<{ sent: true }>(url, { method: "POST", body: form });
 }
 
 /** `null` takes the product out of its brand. */

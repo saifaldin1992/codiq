@@ -7,7 +7,9 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { t } from "@/i18n";
 import type { TreeNode } from "@/lib/category-tree";
-import { type StoreBrandTag, storefrontApi } from "@/lib/storefront-api";
+import { storefrontApi } from "@/lib/storefront-api";
+import type { StoreBrandTag } from "@shared/storefront/store-brand";
+import { ShownAgency } from "./shown-agency";
 
 const CHIP =
   "inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors";
@@ -83,9 +85,12 @@ export function BrandChips({
     </li>
   );
   return (
-    <ul className="flex flex-wrap gap-2" aria-label={t("brands.storefront.label")}>
-      {chip("", t("brands.storefront.all"))}
-      {brands.map((brand) => chip(brand.id, brand.name))}
-    </ul>
+    <div>
+      <ul className="flex flex-wrap gap-2" aria-label={t("brands.storefront.label")}>
+        {chip("", t("brands.storefront.all"))}
+        {brands.map((brand) => chip(brand.id, brand.name))}
+      </ul>
+      <ShownAgency agency={brands.find((brand) => brand.id === selected)?.agency} />
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import type { StorefrontCategory } from "@shared/storefront/category";
 import type { DeliveryDays } from "@shared/storefront/delivery-days";
 import type { CollectionLinks, HomeSection, ProductFilters } from "./storefront-home";
 import type { TrustBadge } from "@shared/storefront/trust-badges";
+import type { StoreBrandTag } from "@shared/storefront/store-brand";
 import type { StoreFont } from "@shared/storefront/theme";
 import type { ProductWords } from "./product-words";
 import type { StorefrontPixelIds } from "./storefront-pixels";
@@ -65,8 +66,6 @@ export type ProductDetail = StorefrontProduct &
     rating?: { average: number | null; count: number }; // ق-200: it rides the product fetch
     brand?: StoreBrandTag | null; // ك-3
   };
-/** ك-3: a store brand; the storefront list adds how many of its products are on sale. */
-export type StoreBrandTag = { id: string; name: string; productCount?: number };
 type CartItem = {
   id: string;
   productId: string;

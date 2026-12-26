@@ -15,9 +15,9 @@
 - `PUT /merchant/stores/:storeSlug/catalog/products/:productId/brand`
 - `GET /store/:storeSlug/brands`
 
-## الجداول (2)
+## الجداول (3)
 
-`products`، `store_brands`
+`brand_agencies`، `products`، `store_brands`
 
 ## الاختبارات
 

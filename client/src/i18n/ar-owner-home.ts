@@ -15,6 +15,8 @@ export const arOwnerHome = {
   "awaiting.upgrade_requests.hint": "تاجر طلب باقة أعلى وينتظر اعتمادها.",
   "awaiting.identity_requests": "وثائق توثيق تنتظر قرارك",
   "awaiting.identity_requests.hint": "تاجر أرسل وثيقته لتوثيق متجره.",
+  "awaiting.brand_agencies": "أوراق وكالة تنتظر ردّك",
+  "awaiting.brand_agencies.hint": "تاجر يقول إنه وكيل علامة، وأرسل ورقتها.",
   "awaiting.merchant_messages": "رسائل تجار بلا رد",
   "awaiting.merchant_messages.hint": "تاجر كتب لكودك وينتظر الجواب.",
   "awaiting.escalated_conversations": "محادثات مرفوعة لك",

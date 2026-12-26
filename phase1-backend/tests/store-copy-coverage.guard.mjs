@@ -121,6 +121,7 @@ const LEFT_OUT = {
   StorePushBroadcast: "a notice already sent",
   CustomerReliabilityLookup: "who looked a number up, kept to answer for the lookup",
   StoreAuditEvent: "the record kept about the store, which stays where it cannot be edited",
+  BrandAgency: "the platform's answer about one store, which another store may not bring with it",
   StoreIdentityRequest: "an identity document, seen by the platform's reviewer only",
   AvailabilityOverride: PLATFORM,
   FeatureFlagRule: PLATFORM,

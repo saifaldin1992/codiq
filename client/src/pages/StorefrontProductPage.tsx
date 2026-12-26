@@ -33,6 +33,7 @@ import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { usePageName } from "@/hooks/usePageName";
 import { trackAddToCart } from "@/lib/storefront-pixels";
 import { numberFormat as number } from "@/lib/locale";
+import { ShownAgency } from "@/components/storefront/shown-agency";
 import { ShownNumbers } from "@/components/storefront/shown-numbers";
 import { AvailabilityBadge } from "@/components/storefront/availability-badge";
 
@@ -169,6 +170,7 @@ export default function StorefrontProductPage() {
               category={product.category}
               brand={product.brand}
             />
+            <ShownAgency agency={product.brand?.agency} />
             <h1 className="mt-2 text-2xl font-black text-[var(--storefront-text)] sm:text-3xl">
               {product.name}
             </h1>

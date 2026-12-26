@@ -1,4 +1,5 @@
 /** Product shapes from /api/market/products and the browser-only «recently viewed» list. */
+import type { AgencyBadge } from "@shared/storefront/brand-agency";
 export type MarketProductCard = {
   id: string;
   name: string;
@@ -31,6 +32,7 @@ export type MarketProductDetail = MarketProductCard & {
   category: { slug: string; name: string } | null;
   /** ك-3: `slug` opens the brand's page in the market; a store's own brand has none. */
   brand: { slug: string | null; name: string } | null;
+  agency: AgencyBadge | null; // ق-538
   images: string[];
   variants: {
     id: string;

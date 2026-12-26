@@ -97,7 +97,7 @@ try {
   const shopBrands = await shop("/brands");
   assert.equal(shopBrands.status, 200, JSON.stringify(shopBrands.payload));
   assert.deepEqual(shopBrands.payload.brands, [
-    { id: brand.id, name: "نسيج بغداد", productCount: 1 },
+    { id: brand.id, name: "نسيج بغداد", productCount: 1, agency: null },
   ]);
   const narrowed = await shop(`/products?brandId=${brand.id}`);
   assert.deepEqual(
@@ -112,7 +112,7 @@ try {
     "a search keeps the brand"
   );
   const page = await shop(`/products/${shirt.id}`);
-  assert.deepEqual(page.payload.product.brand, { id: brand.id, name: "نسيج بغداد" });
+  assert.deepEqual(page.payload.product.brand, { id: brand.id, name: "نسيج بغداد", agency: null });
   assert.equal((await shop(`/products?brandId=${other.id}`)).payload.products.length, 0);
 
   const cleared = await assign(a, draft.id, null);

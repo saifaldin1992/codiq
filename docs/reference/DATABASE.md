@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**212 جدولاً**، منها **109** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**213 جدولاً**، منها **110** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -17,6 +17,7 @@
 |---|---|--:|:-:|---|---|
 | `assistant_model_calls` | `AssistantModelCall` | 10 | ✓ | `Conversation`، `Store` | ر-د (ق-266): one call to the language model behind the assistant — its choice and its cost. |
 | `availability_overrides` | `AvailabilityOverride` | 16 | ✓ | `Capability`، `Merchant`، `Service`، `Store` | One row: in this scope (platform \| merchant \| store) this service OR capability is in this state, for this reason, between these moments. Revoked by stamping… |
+| `brand_agencies` | `BrandAgency` | 12 | ✓ | `PlatformOwner`، `Store`، `StoreBrand` | ق-538: the paper that says a store is the agent of ONE brand, and the owner's answer to it. |
 | `capabilities` | `Capability` | 9 |  | `Service` |  |
 | `cart_items` | `CartItem` | 11 | ✓ | `Product`، `ProductVariant`، `ShoppingCart` |  |
 | `checkout_requests` | `CheckoutRequest` | 9 | ✓ | `Customer`، `Store`، `StoreOrder` |  |

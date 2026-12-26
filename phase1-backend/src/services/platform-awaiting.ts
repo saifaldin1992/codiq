@@ -15,6 +15,11 @@ export interface MessagesAwaiting {
   reports: number;
 }
 
+const PENDING = { where: { status: "pending" } };
+const ESCALATED = {
+  where: { escalatedAt: { not: null }, status: { in: ["open", "in_progress"] } },
+};
+
 /** One line per queue, in the order they are read: first who cannot work until an answer. */
 const queues = (messages: MessagesAwaiting, now: Date) => ({
   registration_requests: {
@@ -23,11 +28,15 @@ const queues = (messages: MessagesAwaiting, now: Date) => ({
   },
   upgrade_requests: {
     page: "/upgrade-requests",
-    count: () => prisma.planUpgradeRequest.count({ where: { status: "pending" } }),
+    count: () => prisma.planUpgradeRequest.count(PENDING),
   },
   identity_requests: {
     page: "/identity",
-    count: () => dbForPlatformDesk().storeIdentityRequest.count({ where: { status: "pending" } }),
+    count: () => dbForPlatformDesk().storeIdentityRequest.count(PENDING),
+  },
+  brand_agencies: {
+    page: "/brand-agencies",
+    count: () => dbForPlatformDesk().brandAgency.count(PENDING),
   },
   merchant_messages: {
     page: "/messages",
@@ -43,10 +52,7 @@ const queues = (messages: MessagesAwaiting, now: Date) => ({
   },
   escalated_tickets: {
     page: "/market-support",
-    count: () =>
-      dbForPlatformDesk().supportTicket.count({
-        where: { escalatedAt: { not: null }, status: { in: ["open", "in_progress"] } },
-      }),
+    count: () => dbForPlatformDesk().supportTicket.count(ESCALATED),
   },
   contact_messages: {
     page: "/market-support",
@@ -66,7 +72,7 @@ const queues = (messages: MessagesAwaiting, now: Date) => ({
   },
   market_reels: {
     page: "/market-reels",
-    count: () => dbForPlatformDesk().marketReel.count({ where: { status: "pending" } }),
+    count: () => dbForPlatformDesk().marketReel.count(PENDING),
   },
   // Claimed by the shopper with an address: the platform sends it.
   wheel_prizes: {

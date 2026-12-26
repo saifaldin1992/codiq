@@ -9,6 +9,7 @@ import { openSecret } from "../../auth/secret-box.js";
 import { MAINTENANCE_NOTICE_EVENTS, maintenanceMessage } from "../maintenance-message.js";
 import { ACCOUNT_EVENTS, accountMessage } from "../account-message.js";
 import { EMAIL_CODE_EVENT, emailCodeMessage } from "../email-code-message.js";
+import { AGENCY_EVENT, agencyMessage } from "../agency-message.js";
 import { DOMAIN_EVENTS, domainMessage } from "../domain-message.js";
 import { BILLING_NOTICE_EVENTS, billingMessage } from "../billing-message.js";
 import { featuresStoppingMessage } from "../features-stopping-message.js";
@@ -205,6 +206,7 @@ export function renderMessage(row: {
   }
   if (row.eventType === EMAIL_CODE_EVENT) return emailCodeMessage(storeName, payload);
   if (ACCOUNT_EVENTS.includes(row.eventType)) return accountMessage(row.eventType, payload);
+  if (row.eventType === AGENCY_EVENT) return agencyMessage(storeName, payload, linkLine);
   if (DOMAIN_EVENTS.includes(row.eventType))
     return domainMessage(row.eventType, storeName, payload, linkLine);
   // ق-250: a maintenance window that touches this merchant (scheduled, ended, cancelled).

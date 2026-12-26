@@ -34,6 +34,7 @@ export const arMailEvents: Record<string, string> = {
   "subscription.orders_near": "طلبات الشهر قاربت الحد",
   "subscription.orders_reached": "طلبات الشهر وصلت الحد",
   "subscription.features_stopping": "ميزات تتوقف مع باقة أصغر",
+  "brand.agency_answered": "جواب ورقة وكالة",
   "store.domain_failing": "سجلّ دومين ناقص",
   "store.domain_released": "انفصل دومين متجر",
   "maintenance.scheduled": "صيانة مجدولة",

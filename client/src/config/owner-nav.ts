@@ -26,6 +26,7 @@ const daily: NavGroup[] = [
       },
       { word: "ownerMenu.stores", path: "/platform/dashboard/stores" },
       { word: "ownerMenu.identity", path: "/platform/dashboard/identity" },
+      { word: "ownerMenu.agencies", path: "/platform/dashboard/brand-agencies" },
     ],
   },
   {

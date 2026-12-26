@@ -23,6 +23,7 @@ import {
 } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { storeImageConstraints } from "../../services/product-image-storage.service.js";
+import { showDocument } from "./document.js";
 import { identityQueue } from "./queue.js";
 import {
   identityDecisionSchema,
@@ -85,11 +86,7 @@ export function registerStoreIdentityRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       await requirePlatformOwner(request);
       const { requestId } = parseOrThrow(identityRequestParamsSchema, request.params);
-      const document = await identityDocument(requestId);
-      // never cached anywhere: it is deleted at the decision and must not outlive it
-      response.setHeader("cache-control", "no-store");
-      response.setHeader("content-disposition", "inline");
-      response.status(200).contentType(document.contentType).send(Buffer.from(document.bytes));
+      showDocument(response, await identityDocument(requestId));
     })
   );
   app.post(

@@ -155,7 +155,7 @@ try {
   const publicCategories = await request(`/store/${storeA.slug}/categories`);
   assert.equal(publicCategories.status, 200);
   assert.deepEqual(publicCategories.payload.categories, [
-    { id: categoryA.id, name: categoryA.name, parentCategoryId: null },
+    { id: categoryA.id, name: categoryA.name, parentCategoryId: null, imageUrl: null },
   ]);
   const filteredPublicProducts = await request(
     `/store/${storeA.slug}/products?categoryId=${categoryA.id}`

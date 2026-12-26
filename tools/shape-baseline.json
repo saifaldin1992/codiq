@@ -1173,7 +1173,7 @@
   },
   "client/src/lib/storefront-api.ts": {
    "longLines": 2,
-   "oversize": 292,
+   "oversize": 291,
    "longFunctions": 0
   },
   "client/src/lib/till-queue.ts": {

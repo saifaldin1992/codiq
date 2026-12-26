@@ -41,6 +41,8 @@ export const arHelpProducts = {
   "guide.products-categories.a2": "تبقى منتجاته في متجرك، بلا تصنيف.",
   "guide.products-brands.1": "أضف العلامات التي تبيعها، مع شعار كل منها.",
   "guide.products-brands.2": "اختر العلامة في صفحة المنتج، فيجدها الزبون بها.",
+  "guide.products-brands.3":
+    "إن كنت وكيل علامة، أرسل صورة ورقة الوكالة من تحت اسمها، فتظهر شارة «وكيل معتمد» بعد مراجعتها.",
   "guide.products-brands.q1": "ماذا يحدث إن حذفت علامة؟",
   "guide.products-brands.a1": "تبقى منتجاتها كما هي، بلا علامة.",
   "guide.products-bundles.1": "الحزمة عدة منتجات بسعر واحد ورابط واحد.",

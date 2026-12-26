@@ -9,7 +9,9 @@ import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { STORE_BRANDS_MAX } from "../../http/schemas/store-brands.schema.js";
 import { LIVE } from "../../services/soft-delete/constants.js";
+import { agenciesInForce, badgeOf, lastPapers } from "../../services/agency-badge.js";
 import { brandsNamedLike, brandView } from "../platform-brands/service.js";
+import { removeDocument } from "../store-identity/document.js";
 
 const brandNotFound = (): never => {
   throw new HttpError(404, "RESOURCE_NOT_FOUND", "العلامة غير موجودة في هذا المتجر.");
@@ -36,6 +38,7 @@ export async function storeBrands(storeId: string) {
       id: true,
       name: true,
       platformBrand: { select: { id: true, slug: true, name: true, logoObjectKey: true } },
+      agencies: agenciesInForce(),
       _count: { select: { products: { where: LIVE } } },
     },
     orderBy: [{ name: "asc" }, { id: "asc" }],
@@ -44,9 +47,14 @@ export async function storeBrands(storeId: string) {
   const named = await brandsNamedLike(
     brands.filter((brand) => !brand.platformBrand).map((brand) => brand.name)
   );
-  return brands.map(({ _count, platformBrand, ...brand }) => ({
+  const papers = await lastPapers(db, storeId);
+  return brands.map(({ _count, platformBrand, agencies, ...brand }) => ({
     ...brand,
     productCount: _count.products,
+    agency: {
+      badge: badgeOf({ name: brand.name, agencies }),
+      lastPaper: papers.get(brand.id) ?? null,
+    },
     platformBrand: platformBrand ? brandView(platformBrand) : null,
     suggestion: platformBrand ? null : (named.get(brand.name.trim().toLowerCase()) ?? null),
   }));
@@ -57,11 +65,20 @@ export async function storefrontBrands(storeId: string) {
   const db = await dbForStore(storeId);
   const brands = await db.storeBrand.findMany({
     where: { storeId, products: { some: ON_SALE } },
-    select: { id: true, name: true, _count: { select: { products: { where: ON_SALE } } } },
+    select: {
+      id: true,
+      name: true,
+      agencies: agenciesInForce(),
+      _count: { select: { products: { where: ON_SALE } } },
+    },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     take: STORE_BRANDS_MAX,
   });
-  return brands.map(({ _count, ...brand }) => ({ ...brand, productCount: _count.products }));
+  return brands.map(({ _count, agencies, ...brand }) => ({
+    ...brand,
+    productCount: _count.products,
+    agency: badgeOf({ name: brand.name, agencies }),
+  }));
 }
 
 export async function addStoreBrand(storeId: string, name: string) {
@@ -86,14 +103,22 @@ export async function renameStoreBrand(storeId: string, brandId: string, name: s
   return count ? { id: brandId, name } : brandNotFound();
 }
 
-/** The products stay — trashed ones too — without a brand; then the brand goes. */
+/**
+ * The products stay — trashed ones too — without a brand; then the brand goes, and with it a
+ * paper of its agency that was waiting for an answer.
+ */
 export async function removeStoreBrand(storeId: string, brandId: string) {
   const db = await dbForStoreWrite(storeId);
+  const waiting = await db.brandAgency.findMany({
+    where: { storeId, brandId, status: "pending" },
+    select: { objectKey: true },
+  });
   await db.$transaction(async (tx) => {
     await tx.product.updateMany({ where: { storeId, brandId }, data: { brandId: null } });
     const { count } = await tx.storeBrand.deleteMany({ where: { id: brandId, storeId } });
     if (!count) brandNotFound();
   });
+  for (const { objectKey } of waiting) await removeDocument(objectKey);
 }
 
 /** A live product of the store under one of the store's brands, or `null` for none. */

@@ -26,6 +26,7 @@ import { marketProductMatch, type MarketProductMatch } from "../../services/sear
 import { specRows } from "../../services/product-fields.js";
 import { toGovernorateKey } from "../../services/governorates.js";
 import { baghdadDay, recordVisit } from "../../services/store-traffic.service.js";
+import { agenciesInForce, badgeOf } from "../../services/agency-badge.js";
 import { shrunkRating } from "../market-stores/market-score.js";
 import { listedStoreTenant } from "../market-stores/directory.service.js";
 import { categoryWithDescendants } from "./categories.service.js";
@@ -301,7 +302,13 @@ export async function marketProductPage(productId: string, options: { countView:
         instalmentsCashPrice: true,
         marketCategory: { select: { slug: true, nameAr: true } },
         category: { select: { marketCategory: { select: { slug: true, nameAr: true } } } },
-        brand: { select: { name: true, platformBrand: { select: { slug: true, name: true } } } },
+        brand: {
+          select: {
+            name: true,
+            platformBrand: { select: { slug: true, name: true } },
+            agencies: agenciesInForce(),
+          },
+        },
         images: { select: { id: true }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], take: 12 },
         variants: {
           where: { isActive: true, deletedAt: null },
@@ -346,6 +353,7 @@ export async function marketProductPage(productId: string, options: { countView:
       brand: product.brand
         ? (product.brand.platformBrand ?? { slug: null, name: product.brand.name })
         : null,
+      agency: product.brand ? badgeOf(product.brand) : null, // ق-538
       images: product.images.map((image) => imageUrl(row.store_slug, row.id, image.id) as string),
       variants: product.variants.map((variant) => ({
         id: variant.id,

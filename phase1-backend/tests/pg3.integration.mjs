@@ -227,6 +227,8 @@ try {
       // ق-419: a working domain lost a DNS record, and a domain let go — his shop's address, to him.
       "store.domain_failing": "operational",
       "store.domain_released": "operational",
+      // ق-538: the answer to a paper he sent, and its reason — his to know whatever he muted.
+      "brand.agency_answered": "operational",
       // ق-250: the merchant is told a maintenance window was scheduled and that it ended. Operational —
       // it is about the platform he runs his shop on, and the second store must not send it twice
       // (storeless rows, like the two account types above). Drained AFTER order mail, before marketing.

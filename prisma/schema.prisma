@@ -30,6 +30,7 @@ model PlatformOwner {
   verifiedStores         Store[]                     @relation("StoreVerifiedByOwner")
   identityVerifiedStores Store[]                     @relation("StoreIdentityVerifiedBy")
   identityDecisions      StoreIdentityRequest[]
+  brandAgencies          BrandAgency[]
   knownDevices           PlatformKnownDevice[]
   alertsOff              PlatformAlertOff[]
 
@@ -419,6 +420,7 @@ model Store {
   marketHiddenUnverified    Boolean                   @default(false) @map("market_hidden_unverified")
   identityVerifiedByOwner   PlatformOwner?            @relation("StoreIdentityVerifiedBy", fields: [identityVerifiedByOwnerId], references: [id], onDelete: Restrict)
   identityRequests          StoreIdentityRequest[]
+  brandAgencies             BrandAgency[]
   /// Marketplace M0 (migration 20261121090000): what the market directory shows.
   /// `district` must lie inside `governorateKey` — a composite FK, not a promise.
   businessType              String?                   @map("business_type") @db.Text
@@ -4331,10 +4333,39 @@ model StoreBrand {
   platformBrand   PlatformBrand? @relation(fields: [platformBrandId], references: [id], onDelete: SetNull)
   store           Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
   products        Product[]
+  agencies        BrandAgency[]
 
   @@unique([id, storeId], map: "store_brands_id_store_uq")
   @@index([platformBrandId], map: "store_brands_platform_brand_idx")
   @@map("store_brands")
+}
+
+/// ق-538: the paper that says a store is the agent of ONE brand, and the owner's answer to it.
+model BrandAgency {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId          String         @map("store_id") @db.Uuid
+  brandId          String         @map("brand_id") @db.Uuid
+  /// The brand as the paper names it: a brand renamed since is not that brand.
+  brandName        String         @map("brand_name") @db.Text
+  /// The badge shows through this day, Baghdad's.
+  paperEndsOn      DateTime       @map("paper_ends_on") @db.Date
+  /// Held only while the request waits (ق-289).
+  objectKey        String?        @unique @map("object_key") @db.Text
+  contentType      String?        @map("content_type") @db.Text
+  /// pending, approved, rejected or withdrawn.
+  status           String         @default("pending") @db.Text
+  decisionNote     String?        @map("decision_note") @db.Text
+  decidedAt        DateTime?      @map("decided_at") @db.Timestamptz(3)
+  decidedByOwnerId String?        @map("decided_by_owner_id") @db.Uuid
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  store            Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  brand            StoreBrand     @relation(fields: [brandId, storeId], references: [id, storeId], onDelete: Cascade, map: "brand_agencies_brand_fk")
+  decidedByOwner   PlatformOwner? @relation(fields: [decidedByOwnerId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt, id], map: "brand_agencies_queue_idx")
+  @@index([brandId, createdAt(sort: Desc)], map: "brand_agencies_brand_idx")
+  @@index([storeId], map: "brand_agencies_store_idx")
+  @@map("brand_agencies")
 }
 
 /// Ideas study م-4 — several products sold together for one price (services/bundles).

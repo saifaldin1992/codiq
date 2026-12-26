@@ -85,7 +85,7 @@ export async function deleteStoreLookObjects(objectKeys: readonly string[]) {
  * and bucket as every store image; no plan meter, because the platform pays.
  */
 export async function putMarketImage(
-  kind: "banners" | "avatars" | "tickets" | "reel-posters" | "identity" | "brands",
+  kind: "banners" | "avatars" | "tickets" | "reel-posters" | "identity" | "agencies" | "brands",
   file: Express.Multer.File
 ) {
   return putStoreImageUnder(`market/${kind}`, file);
