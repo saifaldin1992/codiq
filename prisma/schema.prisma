@@ -370,6 +370,9 @@ model Store {
   /// ق-286: may search engines index the store? New stores start hidden.
   searchIndexingEnabled     Boolean                   @default(false) @map("search_indexing_enabled")
   trustBadges               String[]                  @default([]) @map("trust_badges")
+  /// ق-537: whether shoppers see how many are left, and how many were sold.
+  showStockLeft             Boolean                   @default(false) @map("show_stock_left")
+  showSoldCount             Boolean                   @default(false) @map("show_sold_count")
   /// م-2: the store's colour, #rrggbb lower-case; null is the platform's own.
   themeAccent               String?                   @map("theme_accent") @db.Text
   /// م-2: rubik | cairo | tajawal | almarai (STORE_FONTS).

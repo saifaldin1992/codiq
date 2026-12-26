@@ -195,6 +195,9 @@ export const updateStorefrontSettingsSchema = z
     productLandingMode: z.enum(["off", "all", "selected"]).optional(),
     // ق-286: whether search engines may list the store.
     searchIndexingEnabled: z.boolean().optional(),
+    // ق-537: the numbers beside a product.
+    showStockLeft: z.boolean().optional(),
+    showSoldCount: z.boolean().optional(),
     // م-5: the promises the merchant puts on the trust strip, each once.
     trustBadges: z
       .array(z.enum(TRUST_BADGES))

@@ -55,6 +55,7 @@ import { merchantProfileModule } from "./merchant-profile/index.js";
 import { storeRolesModule } from "./store-roles/index.js";
 import { storeExportModule } from "./store-export/index.js";
 import { productInsightsModule } from "./product-insights/index.js";
+import { productNumbersModule } from "./product-numbers/index.js";
 import { digitalProductsModule } from "./digital-products/index.js";
 import { platformMailModule } from "./platform-mail/index.js";
 import { invoiceSettingsModule } from "./invoice-settings/index.js";
@@ -160,6 +161,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   storeRolesModule,
   storeExportModule,
   productInsightsModule,
+  productNumbersModule,
   digitalProductsModule,
   platformMailModule,
   phoneCodesModule,

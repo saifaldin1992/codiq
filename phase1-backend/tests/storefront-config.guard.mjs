@@ -54,6 +54,7 @@ const storefront = [
   ...folder("client/src/components/storefront/checkout/"),
   "client/src/pages/StorefrontCartPage.tsx",
   "client/src/pages/StorefrontPolicyPage.tsx",
+  "client/src/components/storefront/shown-numbers.tsx",
 ]
   .map(read)
   .join("\n");

@@ -45,6 +45,9 @@ export type Settings = {
   homeSections: HomeSection[];
   /** م-5: the promises on the trust strip. */
   trustBadges: TrustBadge[];
+  /** ق-537: the numbers beside a product. */
+  showStockLeft: boolean;
+  showSoldCount: boolean;
   /** ج-9: the merchant's words after an order. */
   orderThanksText: string | null;
   /** ق-505: who stands behind the store. */

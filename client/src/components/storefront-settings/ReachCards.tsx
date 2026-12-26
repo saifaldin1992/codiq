@@ -10,6 +10,7 @@ import { t } from "@/i18n";
 import { Notice } from "@/components/ui/notice";
 import { SettingsCard, useSection, type Settings } from "./kit";
 import { LandingCard } from "./LandingCard";
+import { NumbersCard } from "./NumbersCard";
 import { Chip } from "@/components/ui/chip";
 
 type CardProps = { settings: Settings; base: string; onSaved: (settings: Settings) => void };
@@ -134,7 +135,7 @@ function TrustBadgesCard(props: CardProps) {
   );
 }
 
-/** The last four cards of «واجهة المتجر», in the order the panel shows them. */
+/** The last five cards of «واجهة المتجر», in the order the panel shows them. */
 export function ReachCards(props: CardProps) {
   return (
     <>
@@ -142,6 +143,7 @@ export function ReachCards(props: CardProps) {
       <LandingCard {...props} />
       <SearchIndexingCard {...props} />
       <TrustBadgesCard {...props} />
+      <NumbersCard {...props} />
     </>
   );
 }

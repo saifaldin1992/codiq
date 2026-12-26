@@ -28,6 +28,13 @@ import { enabledPaymentMethods, type EnabledPaymentMethod } from "./payment-meth
 import { THEME_SELECT, publicTheme } from "./storefront-theme.js";
 import { THANKS_SELECT, thanksSettings, thanksUpdate } from "./storefront-thanks.js";
 import { LEGAL_SELECT, legalSettings, legalUpdate, publicLegal } from "./storefront-legal.js";
+import {
+  NUMBERS_SELECT,
+  numbersSettings,
+  numbersUpdate,
+  showsNumbers,
+} from "./storefront-numbers.js";
+import { policyText } from "./storefront-pages.js";
 import type { PublicStoreTheme } from "./storefront-theme.js";
 import {
   resolveCustomPages,
@@ -37,7 +44,6 @@ import {
 import {
   SOCIAL_PREFIXES,
   POLICY_KINDS,
-  POLICY_TITLES,
   type CustomPageInput,
   type PolicyKind,
   type UpdateStorefrontSettingsInput,
@@ -71,6 +77,8 @@ export const STOREFRONT_FIELDS: Record<keyof UpdateStorefrontSettingsInput, read
   searchIndexingEnabled: [],
   homeSections: ["homeSections"],
   trustBadges: ["trustBadges"], // م-5: the strip above the footer
+  showStockLeft: ["productNumbers"], // ق-537: beside a product, on its card and its page
+  showSoldCount: ["productNumbers"],
   legalName: ["legal"], // ق-505: the last lines of every page
   licenceNumber: ["legal"],
   orderThanksText: ["orderThanks"], // ج-9: read by checkout after the order
@@ -110,6 +118,7 @@ const SETTINGS_SELECT = {
   ...THEME_SELECT,
   ...THANKS_SELECT,
   ...LEGAL_SELECT,
+  ...NUMBERS_SELECT,
 } satisfies Prisma.StoreSelect;
 
 type StoreRow = Prisma.StoreGetPayload<{ select: typeof SETTINGS_SELECT }>;
@@ -154,6 +163,7 @@ function settingsView(row: StoreRow): StorefrontSettingsView {
     trustBadges: row.trustBadges,
     ...thanksSettings(row),
     ...legalSettings(row),
+    ...numbersSettings(row),
   };
 }
 
@@ -238,7 +248,7 @@ export async function updateStorefrontSettings(
   if (input.searchIndexingEnabled !== undefined)
     data.searchIndexingEnabled = input.searchIndexingEnabled;
   if (input.trustBadges !== undefined) data.trustBadges = input.trustBadges;
-  Object.assign(data, thanksUpdate(input), legalUpdate(input));
+  Object.assign(data, thanksUpdate(input), legalUpdate(input), numbersUpdate(input));
   if (input.homeSections !== undefined) {
     data.homeSections = input.homeSections.map((section) => ({
       key: section.key,
@@ -299,6 +309,7 @@ interface PublicStorefrontConfig {
   guestCheckout: boolean;
   homeSections: HomeSectionView[];
   trustBadges?: string[];
+  productNumbers?: true;
   theme?: PublicStoreTheme;
   orderThanks?: string;
   legal?: { name?: string; licence?: string };
@@ -360,6 +371,7 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
     ...(policies.length ? { policies } : {}),
     ...(pages.length ? { pages } : {}),
     ...(row.trustBadges.length ? { trustBadges: row.trustBadges } : {}),
+    ...(showsNumbers(row) ? { productNumbers: true } : {}), // ق-537
     ...(publicTheme(row) ? { theme: publicTheme(row) } : {}), // م-2: absent on the platform's look
     ...(row.orderThanksText ? { orderThanks: row.orderThanksText } : {}), // ج-9
     ...(publicLegal(row) ? { legal: publicLegal(row) } : {}), // ق-505
@@ -368,56 +380,6 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
     guestCheckout: await guestCheckoutAllowed(storeId), // what checkout accepts
     homeSections: resolveHomeSections(row.homeSections).filter((section) => section.enabled),
   };
-}
-
-function policyText(
-  row: Pick<StoreRow, "policyReturn" | "policyPrivacy" | "policyDelivery">,
-  kind: PolicyKind
-): string | null {
-  return kind === "return"
-    ? row.policyReturn
-    : kind === "privacy"
-      ? row.policyPrivacy
-      : row.policyDelivery;
-}
-
-export async function storePolicy(
-  storeId: string,
-  rawKind: string
-): Promise<{ kind: PolicyKind; title: string; body: string }> {
-  const kind = POLICY_KINDS.find((entry) => entry === rawKind);
-  if (!kind) throw new HttpError(404, "RESOURCE_NOT_FOUND", "السياسة المطلوبة غير موجودة.");
-  const row = await prisma.store.findUnique({
-    where: { id: storeId },
-    select: { policyReturn: true, policyPrivacy: true, policyDelivery: true },
-  });
-  const body = row ? policyText(row, kind) : null;
-  if (!body) throw new HttpError(404, "RESOURCE_NOT_FOUND", "لم يكتب المتجر هذه السياسة بعد.");
-  return { kind, title: POLICY_TITLES[kind], body };
-}
-
-/**
- * ق-211 — one of the merchant's own pages, by its slug.
- *
- * Deliberately the same shape `storePolicy` returns, so the storefront draws both
- * with one component: a title and a body, or a 404. A slug that is not in the
- * array is not found — there is no «empty page» state for a page the merchant
- * never wrote.
- */
-export async function storeCustomPage(
-  storeId: string,
-  rawSlug: string
-): Promise<{ slug: string; title: string; body: string }> {
-  const slug = String(rawSlug ?? "")
-    .trim()
-    .toLowerCase();
-  const row = await prisma.store.findUnique({
-    where: { id: storeId },
-    select: { customPages: true },
-  });
-  const page = resolveCustomPages(row?.customPages).find((entry) => entry.slug === slug);
-  if (!page) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الصفحة المطلوبة غير موجودة.");
-  return { slug: page.slug, title: page.title, body: page.body };
 }
 
 /** Read at checkout: may a shopper with no account buy here? */

@@ -22,12 +22,11 @@ import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { parseOrThrow } from "../validate.js";
 import { updateStorefrontSettingsSchema } from "../schemas/storefront-config.schema.js";
 import {
-  storeCustomPage,
   storeLogoObject,
-  storePolicy,
   storefrontSettings,
   updateStorefrontSettings,
 } from "../../services/storefront-config.service.js";
+import { storeCustomPage, storePolicy } from "../../services/storefront-pages.js";
 import { getStoreLogoBytes } from "../../services/product-image-storage.service.js";
 import { storeAppFace, storeIconSvg, storeWebManifest } from "../../services/storefront-web-app.js";
 

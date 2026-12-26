@@ -6,8 +6,8 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 241,
-  "oversizeFiles": 62,
+  "longLines": 240,
+  "oversizeFiles": 61,
   "longFunctions": 365
  },
  "files": {
@@ -663,7 +663,7 @@
   },
   "phase1-backend/src/services/storefront-config.service.ts": {
    "longLines": 2,
-   "oversize": 26,
+   "oversize": 0,
    "longFunctions": 0
   },
   "phase1-backend/src/services/storefront-seo.service.ts": {
@@ -1172,7 +1172,7 @@
    "longFunctions": 1
   },
   "client/src/lib/storefront-api.ts": {
-   "longLines": 3,
+   "longLines": 2,
    "oversize": 292,
    "longFunctions": 0
   },

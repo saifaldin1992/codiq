@@ -7,6 +7,7 @@ import { Link } from "wouter";
 import { PackageX, Plus } from "lucide-react";
 import { Button, buttonLook } from "@/components/ui/button";
 import { StorefrontProduct, storefrontApi } from "@/lib/storefront-api";
+import { ShownNumbers } from "@/components/storefront/shown-numbers";
 import { priceLabel, discountOf, formatIqd } from "@/lib/price-label";
 
 /** «جديد» is an age, not a flag: a fortnight, and it clears itself. */
@@ -120,6 +121,12 @@ export function ProductCard({
           >
             {formatIqd.format(discount.beforeIqd)}
           </p>
+        ) : null}
+        {product.isAvailable ? (
+          <ShownNumbers
+            productId={product.id}
+            className="mt-1 text-center text-xs text-[var(--storefront-muted)]"
+          />
         ) : null}
       </Link>
       {product.hasOptions && product.isAvailable ? (

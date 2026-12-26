@@ -41,8 +41,7 @@ export type StorefrontProduct = {
   requiresPrescription?: boolean; // Phase 20B-1: the prescription badge
   freeDelivery?: boolean; // ك-5: tagged «توصيل مجاني» — the checkout keeps the promise
   isAvailable: boolean;
-  /** Audit 12-أ: more than one active variant — the card links to the product page instead of adding the default. */
-  hasOptions?: boolean;
+  hasOptions?: boolean; // 12-أ: several sizes, so the card opens the product’s page
   createdAt?: string; // ق-200: the «جديد» badge is an age over this, computed on the client
 };
 export type ProductVariantOption = {
@@ -58,14 +57,14 @@ export type ProductVariantOption = {
   isDefault: boolean;
   isAvailable: boolean; // Phase 20A: availability only, never raw stock quantities
 };
-export type ProductDetail = StorefrontProduct & ProductWords & {
-  images: Array<{ id: string; contentType: string; byteSize: number; sortOrder: number }>;
-  isActive: boolean;
-  variants?: ProductVariantOption[];
-  // ق-200: the star row rides the product fetch.
-  rating?: { average: number | null; count: number };
-  brand?: StoreBrandTag | null; // ك-3
-};
+export type ProductDetail = StorefrontProduct &
+  ProductWords & {
+    images: Array<{ id: string; contentType: string; byteSize: number; sortOrder: number }>;
+    isActive: boolean;
+    variants?: ProductVariantOption[];
+    rating?: { average: number | null; count: number }; // ق-200: it rides the product fetch
+    brand?: StoreBrandTag | null; // ك-3
+  };
 /** ك-3: a store brand; the storefront list adds how many of its products are on sale. */
 export type StoreBrandTag = { id: string; name: string; productCount?: number };
 type CartItem = {
@@ -150,6 +149,7 @@ export type StorefrontConfig = StoreOrderTerms & {
   guestCheckout: boolean;
   homeSections: HomeSection[];
   trustBadges?: TrustBadge[]; // م-5
+  productNumbers?: true; // ق-537
   theme?: { accent?: string; font?: StoreFont }; // م-2: absent on the platform's own look
   pixels?: StorefrontPixelIds;
   vacation?: { message: string };

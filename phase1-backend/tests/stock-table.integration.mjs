@@ -15,6 +15,7 @@
 import assert from "node:assert/strict";
 import { firstDayStores } from "./helpers/first-day-store.mjs";
 import { startTestApi } from "./helpers/json-app.mjs";
+import { merchantShelf } from "./helpers/merchant-shelf.mjs";
 import { hireInRole, sellLines } from "./helpers/order-staff.mjs";
 import { readXlsx } from "../src/services/product-sheet/xlsx.ts";
 
@@ -28,14 +29,7 @@ try {
   const a = await signUp("a", 1);
   const b = await signUp("b", 2);
   const { id: storeId } = await prisma.store.findUniqueOrThrow({ where: { slug: a.slug } });
-  const ask = (method, path, body, token = a.token) =>
-    request(`/merchant/stores/${a.slug}${path}`, { method, token, body });
-  const add = async (name, stockQuantity) => {
-    const body = { name, priceIqd: 25000, isActive: true, stockQuantity };
-    const made = await ask("POST", "/catalog/products", body);
-    assert.equal(made.status, 201, JSON.stringify(made.payload));
-    return made.payload.product;
-  };
+  const { ask, add } = merchantShelf(request, a);
   const lines = async (query = "") => {
     const answer = await ask("GET", `/inventory/table?limit=100${query}`);
     assert.equal(answer.status, 200, JSON.stringify(answer.payload));

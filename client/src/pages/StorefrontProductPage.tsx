@@ -33,6 +33,7 @@ import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { usePageName } from "@/hooks/usePageName";
 import { trackAddToCart } from "@/lib/storefront-pixels";
 import { numberFormat as number } from "@/lib/locale";
+import { ShownNumbers } from "@/components/storefront/shown-numbers";
 import { AvailabilityBadge } from "@/components/storefront/availability-badge";
 
 // Below the fold: read after the product itself has opened.
@@ -193,6 +194,11 @@ export default function StorefrontProductPage() {
             </p>
             <SaleCountdown endsAt={product.saleEndsAt} />
             <AvailabilityBadge available={available} />
+            <ShownNumbers
+              productId={product.id}
+              variantId={selectedVariant?.id}
+              className="mt-2 text-sm text-[var(--storefront-muted)]"
+            />
             {product.requiresPrescription ? (
               <p className="mt-3 rounded-2xl bg-codiq-highlight-soft p-3 text-xs leading-6 text-codiq-highlight-strong">
                 هذا المنتج يتطلب وصفة طبية: بعد إنشاء الطلب سيُطلب منك رفع صورة الوصفة من صفحة

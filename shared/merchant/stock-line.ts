@@ -1,3 +1,6 @@
+/** A size with this many left or fewer is nearly out, whatever alert its merchant set. */
+export const FEW_LEFT = 3;
+
 /** ق-533 — one line of the stock table: a size, what is on hand, reserved and left to sell. */
 export type StockLine = {
   variantId: string;

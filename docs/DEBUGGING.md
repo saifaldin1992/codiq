@@ -112,6 +112,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/product-costs` | — |
 | `modules/product-images` | — |
 | `modules/product-insights` | — |
+| `modules/product-numbers` | — |
 | `modules/product-options` | `pnpm product-options:test` |
 | `modules/product-previews` | — |
 | `modules/product-sale` | — |
@@ -433,7 +434,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_PRINT_SELECTION` | 400 | اختر طلباً واحداً على الأقل للطباعة. | services/order-print.service.ts |
 | `INVALID_PRODUCT` | 400 | اختر المنتج. | services/storefront/cart.ts |
 | `INVALID_PRODUCT_ATTRIBUTES` | 422 | خصائص المنتج غير صالحة: كل مجموعة تحتاج اسماً وصفاً واحداً على الأقل (مفتاح وقيمة). | services/product-fields.ts |
-| `INVALID_PRODUCT_FILTER` | 400 | نص البحث غير صالح. | services/storefront/catalog.ts |
+| `INVALID_PRODUCT_FILTER` | 400 | قائمة المنتجات المطلوبة غير صالحة. | modules/product-numbers/service.ts، services/storefront/catalog.ts |
 | `INVALID_PRODUCT_IMAGE` | 422 | أبعاد الصورة أكبر من المسموح (١٠٠ ميغابكسل). صغّرها ثم أعد رفعها. | http/errors.ts، http/routes/catalog.ts، services/image-variants.service.ts و1 غيرها |
 | `INVALID_PRODUCT_SORT` | 422 | الترتيب: الأحدث أو الأكثر مبيعاً أو الأعلى تقييماً. | services/storefront/rails.ts |
 | `INVALID_RECOVERY_COUPON` | 422 | كوبون الاسترجاع غير صالح. | services/abandoned-cart.service.ts |
@@ -643,7 +644,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | أحد المنتجات ليس في متجرك. حدّث الجدول. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و99 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | أحد المنتجات ليس في متجرك. حدّث الجدول. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و100 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |

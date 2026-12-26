@@ -4,7 +4,7 @@
  * sizes of one product are never split between two.
  */
 import { Prisma } from "@prisma/client";
-import type { StockLine } from "../../../../shared/merchant/stock-line.js";
+import { FEW_LEFT, type StockLine } from "../../../../shared/merchant/stock-line.js";
 import { dbForStore } from "../../db/tenant-router.js";
 import type { StockTableQuery } from "../../http/schemas/stock-table.schema.js";
 import {
@@ -18,14 +18,12 @@ import { writeXlsx } from "../../services/product-sheet/write-xlsx.js";
 import { containsWords } from "../../services/search/contains.js";
 
 const KIND = "merchant.inventory.table";
-/** A size with this many left or fewer is nearly out, whatever alert its merchant set. */
-const FEW = 3;
 
 type Read = StockLine & { createdAt: Date };
 
 const SHOWN = {
   all: Prisma.sql`TRUE`,
-  low: Prisma.sql`available > 0 AND available <= GREATEST(threshold, ${FEW}::int)`,
+  low: Prisma.sql`available > 0 AND available <= GREATEST(threshold, ${FEW_LEFT}::int)`,
   out: Prisma.sql`available <= 0`,
 } satisfies Record<StockTableQuery["show"], Prisma.Sql>;
 

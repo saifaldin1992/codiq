@@ -1407,6 +1407,9 @@ jobs:
       - name: "Integration — the products a merchant pins at the front of the store (ق-536)"
         run: pnpm pinned-products:test
 
+      - name: "Integration — how many are left of a product, and how many were sold (ق-537)"
+        run: pnpm product-numbers:test
+
       - name: "Integration — one price wherever a shopper sees it, and his word on the store's offers (ق-483)"
         run: pnpm shopper-prices:test
 
@@ -1824,6 +1827,9 @@ jobs:
 
       - name: "Browser acceptance — pinning products, and the shopper who meets them (ق-536)"
         run: node --import tsx phase1-backend/tests/pinned-products.browser-acceptance.mjs
+
+      - name: "Browser acceptance — the numbers beside a product, switched on by its merchant (ق-537)"
+        run: node --import tsx phase1-backend/tests/product-numbers.browser-acceptance.mjs
 
       - name: Browser — a new merchant from an empty store to his example order, and «ساعدني» on every screen
         run: node --import tsx phase1-backend/tests/start-path.browser-acceptance.mjs
