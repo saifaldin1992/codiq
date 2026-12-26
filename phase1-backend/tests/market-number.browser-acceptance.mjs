@@ -98,7 +98,10 @@ try {
   await desk.goto(`${base}/platform/dashboard/customers`);
   const search = async (phone) => {
     await desk.getByTestId("customers-search").fill(phone);
+    // The whole list is up until the search begins: its answer is waited for, not a total.
+    const answered = desk.waitForResponse((answer) => answer.url().endsWith(`?q=${phone}`));
     await desk.getByRole("button", { name: "ابحث" }).click();
+    await answered;
     await desk.getByTestId("customers-total").waitFor();
   };
   await search(hers);
