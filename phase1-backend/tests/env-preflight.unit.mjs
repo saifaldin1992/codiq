@@ -70,6 +70,8 @@ const COMPLETE = {
   // ق-322: phone notifications; without the pair the shopper hears by mail and page only.
   CODIQ_VAPID_PUBLIC_KEY: "BPublicKeyOfTheVapidPairInBase64UrlForTheTestOnly",
   CODIQ_VAPID_PRIVATE_KEY: "privateKeyOfTheVapidPairForTheTestOnly",
+  // ق-515: without a sender no code is asked for, and every order passes as it did.
+  CODIQ_PHONE_CODES_PROVIDER: "a-message-company",
 };
 
 // ============================================================

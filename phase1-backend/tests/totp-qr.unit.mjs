@@ -59,12 +59,14 @@ for (const account of accounts) {
 }
 
 const source = readFileSync(CARD, "utf8");
+// The picture itself is drawn in one place, for every screen that shows one.
+const picture = readFileSync(CARD.replace("OwnerAccountPanels", "totp-qr"), "utf8");
 assert.ok(
-  /toDataURL\(\s*material\.uri\b/.test(source),
+  /useQrImage\(material\?*\.uri\)/.test(source) && /toDataURL\(\s*uri\b/.test(picture),
   "the card must encode the SERVER's uri — re-deriving one here would let the image and the key below it describe different accounts"
 );
 assert.ok(
-  source.includes('await import("qrcode")'),
+  !/from "qrcode"/.test(source + picture) && picture.includes('import("qrcode")'),
   "the encoder must stay dynamically imported, so it costs nothing until enrolment begins"
 );
 // ح-1: one card serves the owner and the merchant, so its test ids are `${id}-…` and the
