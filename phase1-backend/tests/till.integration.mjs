@@ -114,6 +114,10 @@ try {
   );
   assert.ok(binned.status < 300, JSON.stringify(binned.payload));
   assert.deepEqual(await scan("SHIRT-L"), [], "one in the bin is not sold");
+  const gone = await goods(a.store.id, "GONE-1", 5_000, 1);
+  const bin = { deletedAt: new Date(), isActive: false };
+  await prisma.product.update({ where: { id: gone.product.id }, data: bin });
+  assert.deepEqual(await scan("GONE-1"), [], "nor a product in the bin");
   const foreign = await request(`/merchant/stores/${a.slug}/pos/scan?code=1`, { token: b.token });
   assert.ok([403, 404].includes(foreign.status), `another merchant: ${foreign.status}`);
 

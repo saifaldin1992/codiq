@@ -4,6 +4,7 @@
  */
 import { dbForStore } from "../../db/tenant-router.js";
 import { AT_TILL } from "../../services/digital-codes.js";
+import { LIVE } from "../../services/soft-delete/constants.js";
 
 const VARIANT = {
   id: true,
@@ -24,7 +25,7 @@ export async function productsOfCode(storeId: string, code: string) {
   if (!found.length) return [];
   const variants = { where: { id: { in: found.map((row) => row.id) } }, select: VARIANT };
   return db.product.findMany({
-    where: { storeId, ...AT_TILL, variants: { some: variants.where } },
+    where: { storeId, ...LIVE, ...AT_TILL, variants: { some: variants.where } },
     select: { id: true, sku: true, name: true, isActive: true, variants },
   });
 }
