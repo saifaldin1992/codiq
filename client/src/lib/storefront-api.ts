@@ -266,7 +266,7 @@ type ReorderSkip = {
   reason: ReorderSkipReason;
 };
 
-function path(...segments: string[]) {
+export function path(...segments: string[]) {
   return `/api/store/${segments.map(encodeURIComponent).join("/").replace(/%2F/g, "/")}`;
 }
 

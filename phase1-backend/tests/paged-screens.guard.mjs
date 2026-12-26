@@ -149,7 +149,8 @@ function calledPaths(source) {
     const cut = text.search(/\?|\$\{[^}]*\?/);
     out.add((cut < 0 ? text : text.slice(0, cut)).slice(4).replace(/\$\{[^}]*\}/g, "x"));
   }
-  for (const match of source.matchAll(/[(,]\s*["'](\/api\/[^"'?]+)/g)) out.add(match[1].slice(4));
+  for (const match of source.matchAll(/[(,]\s*["'](\/api\/[^"'?]+)/g))
+    if (!writes(source, match.index + match[0].length + 1)) out.add(match[1].slice(4));
   return out;
 }
 

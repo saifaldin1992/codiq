@@ -4,8 +4,7 @@
  * order it opened while the code itself is kept (30 days, retention.ts).
  */
 import { Prisma } from "@prisma/client";
-import { prisma } from "../../db/prisma.js";
-import { dbForStore } from "../../db/tenant-router.js";
+import { dbForPlatformDesk, dbForStore } from "../../db/tenant-router.js";
 import {
   encodeListCursor,
   keysetWhere,
@@ -54,7 +53,7 @@ export async function creditEntries(
 ) {
   const limit = parseListLimit(query.limit);
   const cursor = await readListCursor(KIND, query.cursor);
-  const rows = await prisma.messageCreditEntry.findMany({
+  const rows = await dbForPlatformDesk().messageCreditEntry.findMany({
     where: {
       ...{ merchantId, kind: { not: "returned" }, returned: { is: null } },
       ...(query.channel ? { channel: query.channel } : {}),

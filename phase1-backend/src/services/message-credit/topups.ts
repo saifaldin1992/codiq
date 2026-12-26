@@ -5,6 +5,7 @@
 import { HttpError } from "../../auth/auth.errors.js";
 import type { PlatformActor } from "../../auth/platform-permissions.js";
 import { prisma } from "../../db/prisma.js";
+import { dbForPlatformDesk } from "../../db/tenant-router.js";
 import {
   encodeListCursor,
   keysetWhere,
@@ -67,7 +68,7 @@ export async function addCredit(
 export async function recentTopups(query: { cursor?: string; limit?: unknown }) {
   const limit = parseListLimit(query.limit);
   const cursor = await readListCursor(RECENT, query.cursor);
-  const rows = await prisma.messageCreditEntry.findMany({
+  const rows = await dbForPlatformDesk().messageCreditEntry.findMany({
     where: { kind: "topup", ...keysetWhere("createdAt", "desc", cursor) },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit + 1,

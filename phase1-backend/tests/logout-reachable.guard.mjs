@@ -55,6 +55,12 @@ assert.match(
   /optional\("\/api\/auth\/logout", \{\s*method: "POST"/,
   "signOut() calls POST /api/auth/logout"
 );
+// ق-519: the store's shell and its «طلباتك» leave through one hook, which must reach the store's.
+assert.match(
+  read("client/src/components/StorefrontProvider.tsx"),
+  /function useLeaveStore\(\)[\s\S]*storefrontApi\.logout\(/,
+  "useLeaveStore() ends the store's session"
+);
 const missing = [];
 const checked = [];
 
@@ -64,7 +70,7 @@ for (const { who, file } of SHELLS) {
   // A logout endpoint must be called. The customer's runs through the
   // storefront's own scoped route rather than /auth/logout, and that is
   // correct — his session belongs to one store.
-  const calls = /\bsignOut\(\)/.test(source) || /\.logout\(/.test(source);
+  const calls = /\bsignOut\(\)/.test(source) || /\buseLeaveStore\(\)/.test(source);
 
   // …and a person must be able to cause it: a handler on a button or on a menu
   // item. Deliberately loose: the defect this exists to

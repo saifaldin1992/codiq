@@ -56,11 +56,11 @@ export async function creditSettings(client: DbClient = prisma): Promise<CreditS
 export async function writeCreditSettings(actor: PlatformActor, after: CreditSettings) {
   return prisma.$transaction(async (tx) => {
     const before = await creditSettings(tx);
-    const value = JSON.stringify(after);
+    const written = JSON.stringify(after);
     await tx.platformSetting.upsert({
       where: { key: KEY },
-      create: { key: KEY, value },
-      update: { value },
+      create: { key: KEY, value: written },
+      update: { value: written },
     });
     await recordPlatformAuditEvent(tx, {
       entityType: "setting",

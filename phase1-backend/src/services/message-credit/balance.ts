@@ -1,10 +1,12 @@
 /**
  * ق-516 — what a merchant has left, and what one message takes from it: the month's codes first,
  * then the extra he bought, which waits for him past the month's end. All his stores draw on one
- * credit. The balance is never stored; it is the sum of its lines.
+ * credit, so its lines are the platform desk's, not one store's. The balance is never stored; it
+ * is the sum of its lines.
  */
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
+import { dbForPlatformDesk } from "../../db/tenant-router.js";
 import type { DbClient } from "../entitlement/plans.js";
 import { monthStartBaghdad } from "../entitlement/usage.js";
 import type { PhoneChannel } from "../phone-codes/provider.js";
@@ -97,9 +99,11 @@ export async function takeCredit(message: {
 
 /** The message was not handed over: its codes come back, once, to where they were. */
 export async function giveBack(entryId: string) {
-  const taken = await prisma.messageCreditEntry.findUniqueOrThrow({ where: { id: entryId } });
+  const taken = await dbForPlatformDesk().messageCreditEntry.findUniqueOrThrow({
+    where: { id: entryId },
+  });
   const { merchantId, storeId, channel, codeId } = taken;
-  await prisma.messageCreditEntry.create({
+  await dbForPlatformDesk().messageCreditEntry.create({
     data: {
       ...{ merchantId, storeId, channel, codeId, kind: "returned", reversesId: taken.id },
       ...{ monthlyDelta: -taken.monthlyDelta, extraDelta: -taken.extraDelta },

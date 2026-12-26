@@ -54,6 +54,7 @@ function registerCodeDoor(app: Express) {
     "/store/:storeSlug/account/ways",
     asyncRoute(async (request, response) => {
       const store = await resolveStorefrontStore(request.params.storeSlug);
+      response.setHeader("cache-control", "no-store"); // the last code may have just been spent
       response.status(200).json({ codes: await waysIn(store.id) });
     })
   );
