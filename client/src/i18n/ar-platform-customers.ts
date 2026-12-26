@@ -16,6 +16,11 @@ export const arPlatformCustomers = {
   "platformCustomers.col.lastOrder": "آخر طلب",
   "platformCustomers.yes": "نعم",
   "platformCustomers.no": "لا",
+  "platformCustomers.free": "حرّر الرقم",
+  "platformCustomers.free.ask": "تحرّر الرقم {phone}؟",
+  "platformCustomers.free.detail":
+    "يُحذف حساب السوق الذي كُتب به هذا الرقم، ويقدر صاحبه أن يسجّل به. تأكّد أولاً من صاحب الرقم.",
+  "platformCustomers.free.done": "صار الرقم حرّاً",
   "platformCustomers.none": "—",
   "platformCustomers.noInternal": "في السوق فقط",
   "platformCustomers.empty": "لا زبائن بهذا البحث.",

@@ -64,6 +64,10 @@ import { webhookSweepJob } from "../modules/store-webhooks/dispatch.js";
 import { domainSweepJob } from "../modules/store-domains/service.js";
 import { settleStoreDomains } from "../services/store-domain-pause.js";
 import { ERASURE_REPLAY_INTERVAL_MS, erasureJob } from "../modules/customer-erasure/job.js";
+import {
+  freeUnclaimedNumbers,
+  UNCLAIMED_SWEEP_INTERVAL_MS,
+} from "../modules/customer-erasure/unclaimed.js";
 import { lenderSweep } from "../modules/market-payments/payments/lender-sync.js";
 import { partnerLinksSweep } from "../modules/market-partner/partner/complete.js";
 import { paymentsCatchUp } from "../modules/market-payments/payments/after-order.js";
@@ -228,6 +232,12 @@ const JOBS: ScheduledJob[] = [
   { name: "partner-links", everyMs: 0, run: () => partnerLinksSweep() },
   // ق-420: what a deleted account still owes, and whoever an older copy brought back.
   { name: "erasure", everyMs: ERASURE_REPLAY_INTERVAL_MS, run: () => erasureJob() },
+  // ق-518: a market number typed and never confirmed is free after seven days.
+  {
+    name: "unclaimed-numbers",
+    everyMs: UNCLAIMED_SWEEP_INTERVAL_MS,
+    run: () => freeUnclaimedNumbers(),
+  },
   {
     name: "retention",
     everyMs: intervalFromEnv(

@@ -4,7 +4,7 @@
  * code is asked for. A number no message can reach is not held up: the order goes as it is.
  */
 import "@/i18n/for-phone-code"; // first: its words
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
+import { useCountdown } from "@/hooks/useCountdown";
 import { t } from "@/i18n";
 import { displayPhone } from "@/lib/contact-links";
 import { num } from "@/lib/locale";
@@ -44,17 +45,6 @@ type Stage =
 
 const OTHER = { whatsapp: "sms", sms: "whatsapp" } as const;
 const ASK: Stage = { at: "ask", noWhatsapp: false };
-
-/** Seconds until another code may be asked for, counted down on screen. */
-function useCountdown() {
-  const [left, setLeft] = useState(0);
-  useEffect(() => {
-    if (left <= 0) return undefined;
-    const tick = setTimeout(() => setLeft(left - 1), 1000);
-    return () => clearTimeout(tick);
-  }, [left]);
-  return [left, setLeft] as const;
-}
 
 function useCodeStep(door: CodeDoor, { phone, onReady }: StepProps) {
   const [stage, setStage] = useState<Stage>(ASK);

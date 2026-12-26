@@ -22,7 +22,8 @@ const HOUR_MS = 60 * 60 * 1000;
 const PER_HOUR = 5;
 const PER_DAY = 15;
 
-type CodePurpose = "order";
+/** `recover` (ق-518): a new password for the account of this number. */
+type CodePurpose = "order" | "recover";
 /** Where the number is confirmed: a store, or the market (`storeId: null`). */
 type CodePlace = { storeId: string | null };
 type Asked = { place: CodePlace; purpose: CodePurpose; phone: string };
@@ -82,37 +83,29 @@ async function paidFor(
   return sent;
 }
 
-/**
- * Sends a new code, in the store's or the market's name. Answers false when the message could not
- * be handed over on this channel.
- */
-export async function sendCode(
-  asked: Asked & { signedBy: string },
-  channel: PhoneChannel
-): Promise<boolean> {
-  const sender = codeSender();
-  if (!sender) return false;
+type Signed = Asked & { signedBy: string };
+
+/** Writes a new code and answers it, or refuses: too soon after the last, or over his budget. */
+async function newCode(asked: Asked, channel: PhoneChannel) {
   const { place, purpose, phone } = asked;
   const now = new Date();
   const id = crypto.randomUUID();
   const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
   const his = { storeId: place.storeId, destination: phone, purpose };
   const db = await codesOf(place);
-  const recent = await db.phoneCode.findFirst({
+  const last = {
     where: { ...his, channel, failedAt: null },
     orderBy: { createdAt: "desc" },
-  });
+  } as const;
   const waits = (row: { createdAt: Date } | null) =>
     row !== null && now.valueOf() - row.createdAt.valueOf() < RESEND_SECONDS * 1000;
+  const recent = await db.phoneCode.findFirst(last);
   if (recent && waits(recent)) throw tooSoon(recent.createdAt, now);
   await withinBudgets(asked);
   await db.$transaction(async (tx) => {
     await inTurn(tx, asked);
     // Two presses at once: the second meets the first's code and waits like anyone.
-    const meanwhile = await tx.phoneCode.findFirst({
-      where: { ...his, channel, failedAt: null },
-      orderBy: { createdAt: "desc" },
-    });
+    const meanwhile = await tx.phoneCode.findFirst(last);
     if (meanwhile && waits(meanwhile)) throw tooSoon(meanwhile.createdAt, now);
     await tx.phoneCode.create({
       data: {
@@ -122,15 +115,51 @@ export async function sendCode(
       },
     });
   });
-  const message = { to: phone, channel, code, body: words(asked.signedBy, code) };
-  const sent = await paidFor(place, { channel, codeId: id }, () =>
+  return { id, code };
+}
+
+/** Hands the message over; false when it could not be. */
+async function handOver(
+  { place, phone, signedBy }: Signed,
+  channel: PhoneChannel,
+  { id, code }: { id: string; code: string }
+) {
+  const sender = codeSender();
+  if (!sender) return false;
+  const message = { to: phone, channel, code, body: words(signedBy, code) };
+  return paidFor(place, { channel, codeId: id }, () =>
     sender.send(message).catch((error: unknown) => {
       logger.error("phone_code.send_failed", { channel, err: error });
       return false;
     })
   );
-  if (!sent) await db.phoneCode.update({ where: { id }, data: { failedAt: new Date() } });
+}
+
+/**
+ * Sends a new code, in the store's or the market's name. Answers false when the message could not
+ * be handed over on this channel.
+ */
+export async function sendCode(asked: Signed, channel: PhoneChannel): Promise<boolean> {
+  if (!codeSender()) return false;
+  const made = await newCode(asked, channel);
+  const sent = await handOver(asked, channel, made);
+  if (!sent) {
+    const db = await codesOf(asked.place);
+    await db.phoneCode.update({ where: { id: made.id }, data: { failedAt: new Date() } });
+  }
   return sent;
+}
+
+/**
+ * ق-518: a code asked for before anyone is signed in. The page is told the same thing, as fast,
+ * whether the number is somebody's or nobody's; only somebody's is written to.
+ */
+export async function sendCodeQuietly(asked: Signed, channel: PhoneChannel, somebodys: boolean) {
+  const made = await newCode(asked, channel);
+  if (somebodys)
+    void handOver(asked, channel, made).catch((error: unknown) =>
+      logger.error("phone_code.send_failed", { channel, err: error })
+    );
 }
 
 const TRIES_LEFT = [

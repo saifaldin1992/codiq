@@ -6,21 +6,21 @@
  *   owner  GET /platform/customers?q=&cursor= — one row per phone, newest first
  *   owner  GET /platform/customers/export.csv?q= — the same, as a file
  *   owner  GET /platform/customers/:internalId — one internal number in full
+ *   owner  POST /platform/customers/free-number — a market number nobody confirmed (ق-518)
  */
 import type { Express } from "express";
-import { asyncRoute, requirePlatformOwner } from "../../http/shared.js";
+import { requirePlatformOwnerActor } from "../../auth/platform-permissions.js";
+import { asyncRoute, requirePlatformOwner, requireTrustedWriteOrigin } from "../../http/shared.js";
 import { sendRows } from "../../http/large-uploads.js";
 import { parseOrThrow } from "../../http/validate.js";
+import { freeNumber } from "../customer-erasure/unclaimed.js";
 import {
   customerDirectorySchema,
   customerExportSchema,
+  freeNumberSchema,
   internalCustomerParamsSchema,
 } from "./schema.js";
-import {
-  customerDirectory,
-  internalCustomerDetail,
-  exportCustomerDirectory,
-} from "./service.js";
+import { customerDirectory, internalCustomerDetail, exportCustomerDirectory } from "./service.js";
 
 export function registerPlatformCustomersRoutes(app: Express) {
   app.get(
@@ -42,6 +42,16 @@ export function registerPlatformCustomersRoutes(app: Express) {
         response.setHeader("Cache-Control", "no-store");
       };
       await sendRows(response, (write) => exportCustomerDirectory(q, begin, write));
+    })
+  );
+  app.post(
+    "/platform/customers/free-number",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const actor = await requirePlatformOwnerActor(request);
+      const { phone } = parseOrThrow(freeNumberSchema, request.body ?? {});
+      await freeNumber(actor, phone);
+      response.status(200).json({ freed: true });
     })
   );
   app.get(

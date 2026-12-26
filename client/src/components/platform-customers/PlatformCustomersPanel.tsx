@@ -16,6 +16,7 @@ import {
 } from "@/lib/platform-customers";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { CustomerIdentityView } from "./CustomerIdentityView";
+import { FreeNumber } from "./FreeNumber";
 import { TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Button, buttonLook } from "@/components/ui/button";
@@ -36,6 +37,7 @@ function useCustomers(query: string) {
   const [data, setData] = useState<PlatformCustomerPage | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [reads, setReads] = useState(0);
   useEffect(() => {
     let live = true;
     setFailed(false);
@@ -46,7 +48,7 @@ function useCustomers(query: string) {
     return () => {
       live = false;
     };
-  }, [query]);
+  }, [query, reads]);
   const loadMore = useCallback(
     (cursor: string) => {
       setBusy(true);
@@ -61,15 +63,17 @@ function useCustomers(query: string) {
     },
     [query]
   );
-  return { data, failed, busy, loadMore };
+  return { data, failed, busy, loadMore, reload: () => setReads((now) => now + 1) };
 }
 
 function CustomersTable({
   data,
   onOpen,
+  onFreed,
 }: {
   data: PlatformCustomerPage;
   onOpen: (internalId: string) => void;
+  onFreed: () => void;
 }) {
   if (!data.customers.length)
     return <p className="text-sm text-codiq-text-muted">{t("platformCustomers.empty")}</p>;
@@ -112,7 +116,8 @@ function CustomersTable({
               <td className="px-2 py-2">{numberFormat.format(row.stores)}</td>
               <td className="px-2 py-2">{numberFormat.format(row.orders)}</td>
               <td className="px-2 py-2">
-                {t(row.marketAccount ? "platformCustomers.yes" : "platformCustomers.no")}
+                {t(row.marketAccount ? "platformCustomers.yes" : "platformCustomers.no")}{" "}
+                {row.numberFreeable ? <FreeNumber phone={row.phone} onFreed={onFreed} /> : null}
               </td>
               <td className="px-2 py-2">{day(row.firstSeenAt)}</td>
               <td className="px-2 py-2">{day(row.lastOrderAt)}</td>
@@ -168,9 +173,8 @@ export function PlatformCustomersPanel() {
   const [draft, setDraft] = useState("");
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
-  const { data, failed, busy, loadMore } = useCustomers(query);
-  if (openId)
-    return <CustomerIdentityView internalId={openId} onBack={() => setOpenId(null)} />;
+  const { data, failed, busy, loadMore, reload } = useCustomers(query);
+  if (openId) return <CustomerIdentityView internalId={openId} onBack={() => setOpenId(null)} />;
   return (
     <Card as="section" look="lg line" data-testid="platform-customers" className="space-y-4">
       <h2 className="text-lg font-bold text-codiq-text">{t("platformCustomers.title")}</h2>
@@ -186,7 +190,7 @@ export function PlatformCustomersPanel() {
           <p data-testid="customers-total" className="text-xs font-bold text-codiq-text-muted">
             {t("platformCustomers.total", { count: numberFormat.format(data.total) })}
           </p>
-          <CustomersTable data={data} onOpen={setOpenId} />
+          <CustomersTable data={data} onOpen={setOpenId} onFreed={reload} />
           <LoadMoreButton
             cursor={data.nextCursor}
             busy={busy}

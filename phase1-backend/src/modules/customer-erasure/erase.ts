@@ -7,7 +7,7 @@
  * for him — and a customer of ONE store. The same number in another store is another account, and
  * it stays there.
  */
-import type { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import type { StoreActor } from "../../auth/staff-permissions.js";
 import { dbForMarket, dbForStoreWrite } from "../../db/tenant-router.js";
@@ -24,6 +24,8 @@ import { settleErasure } from "./owed.js";
 type Tx = Prisma.TransactionClient;
 /** `again`: he was deleted once and an older copy of the database brought him back. */
 type How = { again?: boolean };
+/** ق-518: only while this still holds of the row `s`, and what is written beside it. */
+type HowInMarket = How & { onlyIf?: Prisma.Sql; record?: (tx: Tx) => Promise<unknown> };
 /** `by`: the store deletes its customer (ق-505); without it, he deletes himself. */
 type HowInStore = How & { by?: StoreActor };
 /** A customer of many years has many orders; the default five seconds is a small shop's. */
@@ -47,16 +49,20 @@ async function eraseIn(db: PrismaClient, work: (tx: Tx) => Promise<string | null
 }
 
 /** False when there is nobody to delete: no such account, or already deleted. */
-export async function eraseShopper(shopperId: string, how: How = {}): Promise<boolean> {
+export async function eraseShopper(shopperId: string, how: HowInMarket = {}): Promise<boolean> {
   return eraseIn(dbForMarket(), async (tx) => {
     const [live] = await tx.$queryRaw<{ id: string }[]>`
-      SELECT id FROM shoppers WHERE id = ${shopperId}::uuid AND erased_at IS NULL FOR UPDATE`;
+      SELECT s.id FROM shoppers s
+       WHERE s.id = ${shopperId}::uuid AND s.erased_at IS NULL AND ${how.onlyIf ?? Prisma.sql`TRUE`}
+         FOR UPDATE OF s`;
     if (!live) return null;
     const rows = await tx.$queryRaw<{ id: string }[]>`
       SELECT id FROM customers WHERE shopper_id = ${shopperId}::uuid ORDER BY id FOR UPDATE`;
     const customers = rows.map((row) => row.id);
     if (!how.again) await assertNothingOpen(tx, customers, shopperId);
-    return owe(tx, "shopper", shopperId, await forgetShopper(tx, shopperId, customers));
+    const pictures = await forgetShopper(tx, shopperId, customers);
+    await how.record?.(tx);
+    return owe(tx, "shopper", shopperId, pictures);
   });
 }
 

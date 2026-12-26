@@ -13,6 +13,7 @@ export const arPlatformAudit: Record<PlatformAuditAction, string> = {
   subscription_assigned: "أُسند اشتراك",
   subscription_payment_recorded: "سُجّلت دفعة اشتراك",
   message_credit_added: "أُضيف رصيد رسائل لتاجر",
+  market_number_freed: "حُرّر رقم هاتف في السوق",
   subscription_payment_corrected: "صُحّحت دفعة اشتراك",
   merchant_payment_recorded: "سُجّلت دفعة لحساب التاجر",
   merchant_payment_corrected: "صُحّحت دفعة لحساب التاجر",

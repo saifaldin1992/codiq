@@ -24,9 +24,14 @@ export type Shopper = {
   avatarUrl: string | null;
   memberSince: string;
 };
-type State = { status: "loading" | "signed-out" | "signed-in"; shopper: Shopper | null };
+type State = {
+  status: "loading" | "signed-out" | "signed-in";
+  shopper: Shopper | null;
+  /** ق-518: a code can reach a number, so signing up asks for no address. */
+  codesByPhone: boolean;
+};
 
-let state: State = { status: "loading", shopper: null };
+let state: State = { status: "loading", shopper: null, codesByPhone: false };
 let requested = false;
 const listeners = new Set<(next: State) => void>();
 
@@ -39,7 +44,8 @@ function publish(next: State) {
 export const shopperNow = () => state;
 
 export function setShopper(shopper: Shopper | null) {
-  publish(shopper ? { status: "signed-in", shopper } : { status: "signed-out", shopper: null });
+  const codesByPhone = shopper?.codesByPhone ?? state.codesByPhone;
+  publish({ status: shopper ? "signed-in" : "signed-out", shopper, codesByPhone });
 }
 
 /**
@@ -48,10 +54,14 @@ export function setShopper(shopper: Shopper | null) {
  */
 export async function loadShopper(attempt = 0): Promise<void> {
   try {
-    const answer = await exchange<{ shopper?: Shopper } | null>("/api/market/me", {
-      background: attempt < 2, // the last try is the one the page is left without
-    });
+    const answer = await exchange<{ shopper?: Shopper; codesByPhone?: boolean } | null>(
+      "/api/market/me",
+      {
+        background: attempt < 2, // the last try is the one the page is left without
+      }
+    );
     if (answer.status < 500) {
+      state = { ...state, codesByPhone: answer.payload?.codesByPhone ?? state.codesByPhone };
       setShopper((answer.ok && answer.payload?.shopper) || null);
       return;
     }

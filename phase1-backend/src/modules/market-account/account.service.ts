@@ -82,11 +82,12 @@ export async function updateProfile(shopperId: string, input: ProfileInput) {
   }
   const current = await prisma.shopper.findUniqueOrThrow({
     where: { id: shopperId },
-    select: { email: true, emailVerifiedAt: true, passwordHash: true },
+    select: { email: true, emailVerifiedAt: true, phoneVerifiedAt: true, passwordHash: true },
   });
   const email = input.email ? normalizeEmail(input.email) : null;
-  // The address is how a password account recovers: it cannot be removed, only replaced.
-  if (!email && current.passwordHash)
+  // An account recovers by its confirmed number or by its address: the last of them stays.
+  const byNumber = codeSender() !== null && current.phoneVerifiedAt !== null;
+  if (!email && current.email && current.passwordHash && !byNumber)
     throw new HttpError(422, "SHOPPER_EMAIL_REQUIRED", "البريد الإلكترونيّ مطلوب لاستعادة حسابك.");
   const changedEmail = email !== current.email;
   if (changedEmail && email) {

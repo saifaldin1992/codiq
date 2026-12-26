@@ -54,7 +54,7 @@ export async function assertShopperMayBuy(shopperId: string): Promise<PhoneResul
       return "unconfirmed";
     throw new HttpError(428, "PHONE_CODE_REQUIRED", "أكّد رقمك برمز يصلك، ثم يُرسل طلبك.");
   }
-  if (shopper.emailVerifiedAt || byPartner) return undefined;
+  if (shopper.emailVerifiedAt || shopper.phoneVerifiedAt || byPartner) return undefined;
   throw new HttpError(
     403,
     "SHOPPER_EMAIL_UNCONFIRMED",

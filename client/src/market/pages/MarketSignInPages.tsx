@@ -1,12 +1,15 @@
 /**
- * The market's door, by the owner's decision of 2026-12-07: phone + PASSWORD, an email address
- * that is required and confirmed by a link, and «نسيت كلمة المرور» by that address. No SMS or
- * WhatsApp code anywhere. The confirmation screens are MarketEmailConfirm.tsx.
+ * The market's door: phone + PASSWORD. ق-518: where codes are sent the email is his choice and a
+ * forgotten password comes back by a code (ForgotByPhone.tsx); where they are not, the address is
+ * required, confirmed by a link (MarketEmailConfirm.tsx) and recovers the account.
  */
+import "@/i18n/for-market-recover"; // first: its words
 import { LegalConsentNote } from "@/components/legal/LegalLinks";
 import { useState } from "react";
 import { Phone } from "lucide-react";
-import { accountCall, setShopper, type Shopper } from "../market-shopper";
+import { t } from "@/i18n";
+import { accountCall, setShopper, useShopper, type Shopper } from "../market-shopper";
+import { ForgotByPhone } from "./ForgotByPhone";
 import { Form, Problem, SubmitButton, SignInField, useSubmit } from "./sign-in-parts";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
@@ -14,7 +17,7 @@ import { Button } from "@/components/ui/button";
 
 export { EmailConfirmBanner, MarketConfirmEmailPage } from "./MarketEmailConfirm";
 
-type Mode = "login" | "register" | "forgot";
+type Mode = "login" | "register" | "forgot" | "forgot-email";
 type FormProps = { onDone?: (shopper: Shopper) => void; go: (mode: Mode) => void };
 
 /** Sign in or sign up: the answer is a shopper and a session cookie either way. */
@@ -97,17 +100,18 @@ const REGISTER_FIELDS = [
 function RegisterForm({ onDone, go }: FormProps) {
   const [form, setForm] = useState({ fullName: "", phone: "", email: "", password: "" });
   const { busy, failure, enter } = useEnter("/api/market/auth/register", onDone);
+  const { codesByPhone } = useShopper();
   const ready =
     form.fullName.trim().length >= 2 &&
     form.phone.trim().length >= 10 &&
-    form.email.includes("@") &&
+    (codesByPhone && !form.email.trim() ? true : form.email.includes("@")) &&
     form.password.length > 0;
   return (
     <Form onSubmit={() => void enter(form)}>
       {REGISTER_FIELDS.map(([key, label, kind, testId]) => (
         <SignInField
           key={key}
-          label={label}
+          label={key === "email" && codesByPhone ? t("recover.emailOptional") : label}
           value={form[key]}
           onChange={(value) => setForm((current) => ({ ...current, [key]: value }))}
           kind={kind}
@@ -126,7 +130,16 @@ function RegisterForm({ onDone, go }: FormProps) {
   );
 }
 
-function ForgotForm({ go }: FormProps) {
+/** By a code to the number where codes are sent, and by the mailbox where they are not. */
+function ForgotForm({ onDone, go }: FormProps) {
+  const { codesByPhone } = useShopper();
+  if (!codesByPhone) return <ForgotByEmail go={go} />;
+  return (
+    <ForgotByPhone onDone={onDone} onBack={() => go("login")} onEmail={() => go("forgot-email")} />
+  );
+}
+
+function ForgotByEmail({ go }: FormProps) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const { busy, failure, run } = useSubmit();
@@ -171,16 +184,28 @@ function ForgotForm({ go }: FormProps) {
   );
 }
 
+const LINK_BY_EMAIL: [string, string] = ["نسيت كلمة المرور", "نرسل رابط الاستعادة إلى بريدك"];
 const TITLES: Record<Mode, [string, string]> = {
   login: ["تسجيل الدخول", "برقم هاتفك وكلمة المرور"],
   register: ["حساب جديد", "تؤكّد بريدك برابط قبل أول طلب"],
-  forgot: ["نسيت كلمة المرور", "نرسل رابط الاستعادة إلى بريدك"],
+  forgot: LINK_BY_EMAIL,
+  "forgot-email": LINK_BY_EMAIL,
 };
-const FORMS = { login: LoginForm, register: RegisterForm, forgot: ForgotForm };
+/** What changes in them where codes are sent. */
+const BY_CODE = { register: "recover.registerLead", forgot: "recover.lead" } as const;
+const FORMS = {
+  login: LoginForm,
+  register: RegisterForm,
+  forgot: ForgotForm,
+  "forgot-email": ForgotByEmail,
+};
 
 export function MarketSignIn({ onDone }: { onDone?: (shopper: Shopper) => void }) {
   const [mode, setMode] = useState<Mode>("login");
-  const [title, subtitle] = TITLES[mode];
+  const { codesByPhone } = useShopper();
+  const [title, usual] = TITLES[mode];
+  const byCode = codesByPhone && (mode === "register" || mode === "forgot");
+  const subtitle = byCode ? t(BY_CODE[mode]) : usual;
   const Shown = FORMS[mode];
   return (
     <Card as="section" look="lg soft" className="space-y-4" data-testid="market-sign-in">

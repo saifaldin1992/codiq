@@ -1,6 +1,7 @@
 /**
- * The market's sign-in, by the owner's decision of 2026-12-07: phone + PASSWORD, an email address
- * that is required and confirmed by a link, and recovery by that address. No SMS or WhatsApp code.
+ * The market's sign-in: phone + PASSWORD. ق-518 (ق-389): the email is his to give or leave — the
+ * password comes back by a code to the number (recover.ts). While nothing sends codes the rule of
+ * 2026-12-07 stands: the address is required, confirmed by a link, and recovers the account.
  *
  * What the phone is now: a number the shopper typed, unique to one account, NOT proven. So:
  *   · buying waits for a proof of who he is (`assertShopperMayBuy`, phone.ts): the code sent to
@@ -25,6 +26,7 @@ import {
 } from "../../auth/identity.js";
 import { sealSecret } from "../../auth/secret-box.js";
 import { publicUrl } from "../../notifications/messaging-compliance.service.js";
+import { codeSender } from "../../services/phone-codes/provider.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront/rate-limit.js";
 
 const EMAIL_CONFIRM_EVENT_TYPE = "shopper.email_confirm";
@@ -34,7 +36,7 @@ const CONFIRM_RESEND_WINDOW_MS = 60 * 60 * 1000;
 
 const sha256 = (value: string) => crypto.createHash("sha256").update(value).digest("hex");
 
-function phoneOrThrow(raw: unknown): string {
+export function phoneOrThrow(raw: unknown): string {
   try {
     return normalizeIraqiMobile(raw);
   } catch {
@@ -96,15 +98,17 @@ export async function sendEmailConfirmation(
 export async function registerShopper(input: {
   phone: string;
   fullName: string;
-  email: string;
+  email?: string;
   password: string;
 }) {
   const phone = phoneOrThrow(input.phone);
-  const email = normalizeEmail(input.email);
+  const email = input.email ? normalizeEmail(input.email) : null;
+  if (!email && !codeSender())
+    throw new HttpError(422, "SHOPPER_EMAIL_REQUIRED", "البريد الإلكترونيّ مطلوب لاستعادة حسابك.");
   const passwordHash = await createPasswordHash(input.password);
   const [phoneHolder, emailHolder] = await Promise.all([
     prisma.shopper.findUnique({ where: { phoneNormalized: phone }, select: { id: true } }),
-    prisma.shopper.findFirst({ where: { email }, select: { id: true } }),
+    email ? prisma.shopper.findFirst({ where: { email }, select: { id: true } }) : null,
   ]);
   if (phoneHolder)
     throw new HttpError(

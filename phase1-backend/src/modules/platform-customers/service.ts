@@ -9,6 +9,7 @@
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForPlatformDesk } from "../../db/tenant-router.js";
+import { FREEABLE } from "../customer-erasure/unclaimed.js";
 import { reliabilityOf } from "../../services/orders/customer-reliability.js";
 import { CSV_UTF8_BOM, csvGuardedLine, type RowWriter } from "../../services/csv.js";
 import {
@@ -29,6 +30,7 @@ type DirectoryRow = {
   phone: string;
   identity_id: string | null;
   shopper_id: string | null;
+  freeable: boolean;
   first_seen: Date;
   stores: number;
   orders: number;
@@ -71,6 +73,7 @@ async function directoryRows(filter: Prisma.Sql, limit: number, after: After) {
        ORDER BY first_seen DESC, row_key DESC LIMIT ${limit}
     )
     SELECT f.*,
+      EXISTS (SELECT 1 FROM shoppers s WHERE s.id = f.shopper_id AND ${FREEABLE}) AS freeable,
       (SELECT count(DISTINCT c.store_id) FROM customers c
         WHERE c.identity_id = f.identity_id)::int AS stores,
       (SELECT count(*) FROM customers c
@@ -87,6 +90,7 @@ const shaped = (row: DirectoryRow) => ({
   phone: row.phone,
   internalId: row.identity_id,
   marketAccount: row.shopper_id !== null,
+  numberFreeable: row.freeable, // ق-518
   firstSeenAt: row.first_seen,
   stores: row.stores,
   orders: row.orders,

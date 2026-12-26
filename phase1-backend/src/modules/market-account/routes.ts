@@ -43,13 +43,17 @@ import {
   resendEmailConfirmation,
 } from "./password-auth.js";
 import { CODE_MINUTES, RESEND_SECONDS } from "../../services/phone-codes/codes.js";
+import { codeSender } from "../../services/phone-codes/provider.js";
 import { readCodeSchema, sendCodeSchema } from "../phone-codes/schema.js";
 import { confirmShopperPhone, sendShopperCode } from "./phone.js";
+import { recoverByCode, sendRecoveryCode } from "./recover.js";
 import {
   addressSchema,
   confirmEmailSchema,
   loginSchema,
   profileSchema,
+  recoverSchema,
+  recoveryCodeSchema,
   registerSchema,
 } from "./schema.js";
 
@@ -63,6 +67,9 @@ async function guardAvatarUpload(request: Request) {
   const { shopper } = await requireShopper(request);
   await limitUpload("shopper_avatar_upload", shopper.id);
 }
+
+const limitRecovery = (request: Request, scope: string) =>
+  limitByPhone(request, { scope, place: "market", phone: request.body?.phone, limit: 15 });
 
 export function registerMarketAccountRoutes(app: Express) {
   // ── sign-in ───────────────────────────────────────────────────────────────
@@ -99,6 +106,32 @@ export function registerMarketAccountRoutes(app: Express) {
       const input = parseOrThrow(loginSchema, request.body ?? {});
       const result = await loginShopper(input);
       await refund();
+      setShopperCookie(response, result.token);
+      response
+        .status(200)
+        .json({ shopper: shopperView(result.shopper), accessToken: result.token });
+    })
+  );
+
+  // ق-518: «نسيت كلمة المرور» by a code to the number.
+  app.post(
+    "/market/auth/recovery/code",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      await limitRecovery(request, "market_recover_ask");
+      const { phone, channel } = parseOrThrow(recoveryCodeSchema, request.body ?? {});
+      await sendRecoveryCode(phone, channel);
+      response
+        .status(200)
+        .json({ step: "code", minutes: CODE_MINUTES, resendAfterSeconds: RESEND_SECONDS });
+    })
+  );
+  app.post(
+    "/market/auth/recovery",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      await limitRecovery(request, "market_recover");
+      const result = await recoverByCode(parseOrThrow(recoverSchema, request.body ?? {}));
       setShopperCookie(response, result.token);
       response
         .status(200)
@@ -174,7 +207,8 @@ export function registerMarketAccountRoutes(app: Express) {
     "/market/me",
     asyncRoute(async (request, response) => {
       if (!shopperToken(request)) {
-        response.status(200).json({ shopper: null });
+        // The sign-up page asks for an address only while no code can reach a number.
+        response.status(200).json({ shopper: null, codesByPhone: codeSender() !== null });
         return;
       }
       const { shopper } = await requireShopper(request);

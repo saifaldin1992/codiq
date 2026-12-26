@@ -3,6 +3,7 @@
  * the rule lives.
  */
 import { z } from "zod";
+import { readCodeSchema, sendCodeSchema } from "../phone-codes/schema.js";
 
 const phone = z.string().trim().min(8).max(20);
 
@@ -12,10 +13,14 @@ const password = z.string().min(1).max(200);
 export const registerSchema = z.object({
   phone,
   fullName: z.string().trim().min(2).max(80),
-  email: z.string().trim().max(254).email("البريد الإلكترونيّ غير صحيح"),
+  email: z
+    .union([z.literal(""), z.string().trim().max(254).email("البريد الإلكترونيّ غير صحيح")])
+    .optional(),
   password,
 });
 export const loginSchema = z.object({ phone, password });
+export const recoveryCodeSchema = sendCodeSchema.pick({ channel: true }).extend({ phone });
+export const recoverSchema = readCodeSchema.pick({ code: true }).extend({ phone, password });
 export const confirmEmailSchema = z.object({ token: z.string().min(20).max(200) });
 
 export const profileSchema = z.object({

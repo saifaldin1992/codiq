@@ -12,7 +12,7 @@ export function EmailConfirmBanner() {
   const { shopper } = useShopper();
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
   const [failure, setFailure] = useState<string | null>(null);
-  if (!shopper || shopper.emailVerified || shopper.codesByPhone) return null;
+  if (!shopper?.email || shopper.emailVerified || shopper.codesByPhone) return null;
   const resend = async () => {
     setState("busy");
     setFailure(null);

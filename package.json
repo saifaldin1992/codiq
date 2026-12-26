@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.79.0",
+  "version": "1.80.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -81,6 +81,7 @@
     "delivery-rates:browser": "pnpm build && node --import tsx phase1-backend/tests/delivery-rates.browser-acceptance.mjs",
     "order-contact:browser": "pnpm build && node --import tsx phase1-backend/tests/order-contact.browser-acceptance.mjs",
     "message-credit:browser": "pnpm build && node --import tsx phase1-backend/tests/message-credit.browser-acceptance.mjs",
+    "market-number:browser": "pnpm build && node --import tsx phase1-backend/tests/market-number.browser-acceptance.mjs",
     "phone-codes:browser": "pnpm build && node --import tsx phase1-backend/tests/phone-codes.browser-acceptance.mjs",
     "orders-list:browser": "pnpm build && node --import tsx phase1-backend/tests/orders-list.browser-acceptance.mjs",
     "money-screens:browser": "pnpm build && node --import tsx phase1-backend/tests/money-screens.browser-acceptance.mjs",
@@ -220,6 +221,7 @@
     "delivery-first-day:test": "tsx phase1-backend/tests/delivery-first-day.integration.mjs",
     "order-contact:test": "tsx phase1-backend/tests/order-contact.integration.mjs",
     "message-credit:test": "tsx phase1-backend/tests/message-credit.integration.mjs",
+    "market-number:test": "tsx phase1-backend/tests/market-number.integration.mjs",
     "phone-codes:test": "tsx phase1-backend/tests/phone-codes.integration.mjs",
     "order-stages:test": "tsx phase1-backend/tests/order-stages.integration.mjs",
     "customer-birthday:test": "tsx phase1-backend/tests/customer-birthday.integration.mjs",

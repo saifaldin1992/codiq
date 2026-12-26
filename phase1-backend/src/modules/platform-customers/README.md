@@ -6,11 +6,12 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (3)
+## المسارات (4)
 
 - `GET /platform/customers`
 - `GET /platform/customers/:internalId`
 - `GET /platform/customers/export.csv`
+- `POST /platform/customers/free-number`
 
 ## الجداول (6)
 

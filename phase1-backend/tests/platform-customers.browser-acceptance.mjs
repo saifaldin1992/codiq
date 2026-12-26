@@ -53,7 +53,9 @@ try {
       totalIqd: 10000,
     },
   });
-  await prisma.shopper.create({ data: { phoneNormalized: phone, fullName: "متسوّق المتصفّح" } });
+  await prisma.shopper.create({
+    data: { phoneNormalized: phone, fullName: "متسوّق المتصفّح", phoneVerifiedAt: new Date() },
+  });
   const { id: internalId } = await prisma.customerIdentity.findUniqueOrThrow({
     where: { phoneNormalized: phone },
   });

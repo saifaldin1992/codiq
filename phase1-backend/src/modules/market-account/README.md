@@ -6,11 +6,13 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (18)
+## المسارات (20)
 
 - `POST /market/auth/confirm-email`
 - `POST /market/auth/login`
 - `POST /market/auth/logout`
+- `POST /market/auth/recovery`
+- `POST /market/auth/recovery/code`
 - `POST /market/auth/register`
 - `GET /market/me`
 - `PUT /market/me`
@@ -27,9 +29,9 @@
 - `POST /market/me/phone-code`
 - `POST /market/me/phone-code/verify`
 
-## الجداول (6)
+## الجداول (7)
 
-`delivery_rates`، `districts`، `notification_outbox`، `shopper_addresses`، `shopper_email_confirmations`، `shoppers`
+`delivery_rates`، `districts`، `notification_outbox`، `push_subscriptions`، `shopper_addresses`، `shopper_email_confirmations`، `shoppers`
 
 ## الاختبارات
 

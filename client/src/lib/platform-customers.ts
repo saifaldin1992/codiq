@@ -10,6 +10,8 @@ type PlatformCustomerRow = {
   phone: string;
   internalId: string | null;
   marketAccount: boolean;
+  /** ق-518: nobody confirmed the number, and its account has nothing in it. */
+  numberFreeable: boolean;
   firstSeenAt: string;
   stores: number;
   orders: number;
@@ -55,6 +57,9 @@ export const platformCustomers = (q: string, cursor: string | null) =>
   );
 
 export const platformCustomersExportHref = (q: string) => `${BASE}/export.csv?${searchOf(q)}`;
+
+export const freeMarketNumber = (phone: string) =>
+  dashboardApi(`${BASE}/free-number`, { method: "POST", body: JSON.stringify({ phone }) });
 
 export const customerIdentity = (internalId: string) =>
   dashboardApi<CustomerIdentityDetail>(`${BASE}/${encodeURIComponent(internalId)}`);
