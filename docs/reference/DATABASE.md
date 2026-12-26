@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**199 جدولاً**، منها **106** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**202 جدولاً**، منها **106** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -113,13 +113,16 @@
 | `plan_versions` | `PlanVersion` | 7 |  | `Plan` | Phase 30: one published set of a plan's terms. Never updated — a term change publishes the next version. `limits` is {feature_code: limit}. |
 | `plans` | `Plan` | 11 |  |  |  |
 | `platform_audit_events` | `PlatformAuditEvent` | 10 |  |  | «مَن فعل ماذا على مستوى المنصة» — append-only in the database (`platform_audit_events_immutable`), TEXT snapshots rather than joins, and NO purge ever. Writt… |
+| `platform_backups` | `PlatformBackup` | 2 |  |  | ق-527 — a copy of the database that reached its bucket, written by the backup itself. |
 | `platform_brands` | `PlatformBrand` | 6 |  |  | Ideas study ك-3 — the brands the platform keeps, with a logo and a page in the market. |
 | `platform_broadcast_recipients` | `PlatformBroadcastRecipient` | 4 |  | `Merchant`، `PlatformBroadcast` |  |
 | `platform_broadcasts` | `PlatformBroadcast` | 9 |  |  | ر-ب: an announcement to every merchant or a segment. No replies; reads are counted. |
 | `platform_coupon_stores` | `PlatformCouponStore` | 2 | ✓ | `PlatformCoupon`، `Store` |  |
 | `platform_coupons` | `PlatformCoupon` | 18 |  |  | Marketplace M8b: a coupon the PLATFORM funds. |
+| `platform_fault_hours` | `PlatformFaultHour` | 4 |  |  | ق-527 — the server's own faults (the 500s nothing foresaw, and jobs that failed), by the hour. The place is a route's pattern or a job's name, never the faul… |
 | `platform_health_alerts` | `PlatformHealthAlert` | 4 |  |  |  |
 | `platform_identity_versions` | `PlatformIdentityVersion` | 10 |  |  | ق-508: one published look of Codiq itself; the highest version is the one people see. |
+| `platform_known_devices` | `PlatformKnownDevice` | 6 |  | `PlatformOwner`، `PlatformStaff` | ق-527 — the browsers the owner's account and his team's have signed in from: the hash of a token each keeps in a cookie. The CHECK in the migration says exac… |
 | `platform_owner_recovery_codes` | `PlatformOwnerRecoveryCode` | 5 |  | `PlatformOwner` |  |
 | `platform_owner_sessions` | `PlatformOwnerSession` | 8 |  | `PlatformOwner` |  |
 | `platform_owners` | `PlatformOwner` | 10 |  |  |  |

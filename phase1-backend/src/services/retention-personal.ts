@@ -107,4 +107,32 @@ export const PERSONAL_SWEEPS: readonly Sweep[] = [
         SELECT id FROM verified_devices WHERE last_used_at <= ${cutoff} LIMIT ${limit}
       )`,
   },
+  {
+    table: "platform_known_devices",
+    retentionDays: RETENTION_DAYS.platformDevices,
+    deleteBatch: (cutoff, limit) => prisma.$executeRaw`
+      DELETE FROM platform_known_devices WHERE id IN (
+        SELECT id FROM platform_known_devices WHERE last_used_at <= ${cutoff} LIMIT ${limit}
+      )`,
+  },
+  {
+    table: "platform_fault_hours",
+    retentionDays: RETENTION_DAYS.platformWatch,
+    deleteBatch: (cutoff, limit) => prisma.$executeRaw`
+      DELETE FROM platform_fault_hours WHERE hour IN (
+        SELECT hour FROM platform_fault_hours WHERE hour <= ${cutoff} LIMIT ${limit}
+      )`,
+  },
+  {
+    // The newest stays whatever its age: a platform whose backups stopped must keep saying so.
+    table: "platform_backups",
+    retentionDays: RETENTION_DAYS.platformWatch,
+    deleteBatch: (cutoff, limit) => prisma.$executeRaw`
+      DELETE FROM platform_backups WHERE finished_at IN (
+        SELECT finished_at FROM platform_backups
+        WHERE finished_at <= ${cutoff}
+          AND finished_at < (SELECT max(finished_at) FROM platform_backups)
+        LIMIT ${limit}
+      )`,
+  },
 ];

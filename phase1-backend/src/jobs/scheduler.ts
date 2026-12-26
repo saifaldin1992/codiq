@@ -38,6 +38,7 @@
  * every signal were lost forever, nothing would be stranded longer than a tick.
  */
 import { runJobPass } from "../logging/context.js";
+import { noteFault } from "../services/platform-faults.js";
 import { logger } from "../logging/logger.js";
 
 export interface ScheduledJob {
@@ -65,6 +66,12 @@ interface JobScheduler {
   stop: () => void;
   /** For tests: run one tick synchronously rather than waiting for the timer. */
   tickNow: () => Promise<void>;
+}
+
+/** Said in the log, and counted among the faults the owner is mailed about (ق-527). */
+function jobFailed(name: string, error: unknown) {
+  logger.error("job.failed", { job: name, err: error });
+  noteFault(`job:${name}`);
 }
 
 export function startJobScheduler(
@@ -110,7 +117,7 @@ export function startJobScheduler(
           // One job's failure must not cost its siblings their turn. Each used
           // to have its own `.catch` on its own timer; the burst keeps that
           // isolation rather than trading it for the shared window.
-          logger.error("job.failed", { job: job.name, err: error });
+          jobFailed(job.name, error);
         }
       }
     } finally {

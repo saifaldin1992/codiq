@@ -15,6 +15,7 @@
 import { Container, getContainer, getRandom } from "@cloudflare/containers";
 import { forContainer } from "./forward";
 import { nearVisitor } from "./near-visitor";
+import { readiness, resendMail, watchPlatform, type WatchState } from "./watch";
 
 /** Every variable the app reads (see .env.example). */
 const PASSTHROUGH = [
@@ -114,6 +115,8 @@ export interface Env extends Partial<Record<PassthroughName, string>> {
   PLATFORM: DurableObjectNamespace<PlatformContainer>;
   /** How many instances requests are spread across. Must not exceed `max_instances`. */
   INSTANCES?: string;
+  /** ق-527: who is mailed when the platform is down. The watch is off while it is unset. */
+  CODIQ_ALERT_EMAIL?: string;
 }
 
 function containerEnv(env: Env): Record<string, string> {
@@ -140,6 +143,22 @@ export class PlatformContainer extends Container<Env> {
     super(ctx, env);
     this.envVars = containerEnv(env);
   }
+
+  /** ق-527: what the watch remembers from one look to the next, beside the container. */
+  watchState(): Promise<WatchState | undefined> {
+    return this.ctx.storage.get<WatchState>(WATCH_STATE);
+  }
+
+  keepWatchState(state: WatchState): Promise<void> {
+    return this.ctx.storage.put(WATCH_STATE, state);
+  }
+}
+
+const WATCH_STATE = "codiq.watch";
+
+function ownerMail(env: Env) {
+  const { CODIQ_RESEND_API_KEY: key, CODIQ_MAIL_FROM: from, CODIQ_ALERT_EMAIL: to } = env;
+  return key && from && to ? resendMail({ key, from, to }) : null;
 }
 
 function instanceCount(env: Env): number {
@@ -161,7 +180,7 @@ export default {
    * Every five minutes: wake (or keep awake) instance-0. A request renews the
    * container's activity, so with `sleepAfter = 15m` it never sleeps, and the
    * notification worker inside it is always running. `/api/ready` also checks
-   * the database, so a failure shows up in the Worker's logs.
+   * the database; ق-527: when it does not answer twice running, the owner is mailed.
    */
   async scheduled(
     _controller: ScheduledController,
@@ -169,13 +188,23 @@ export default {
     ctx: ExecutionContext
   ): Promise<void> {
     const primary = getContainer(env.PLATFORM, "instance-0");
-    ctx.waitUntil(
-      primary.fetch(new Request("http://localhost/api/ready")).then(async (response) => {
-        if (!response.ok)
-          console.error(
-            `keep-warm: /api/ready answered ${response.status}: ${(await response.text()).slice(0, 300)}`
-          );
-      })
+    const ask = readiness((signal) =>
+      primary.fetch(new Request("http://localhost/api/ready", { signal }))
     );
+    const look = async () => {
+      const wrong = await ask();
+      if (wrong) console.error(`keep-warm: /api/ready: ${wrong}`);
+      return wrong;
+    };
+    const mail = ownerMail(env);
+    if (!mail) {
+      ctx.waitUntil(look());
+      return;
+    }
+    const memory = {
+      read: () => primary.watchState(),
+      write: (state: WatchState) => primary.keepWatchState(state),
+    };
+    ctx.waitUntil(watchPlatform({ look, memory, mail, now: Date.now() }));
   },
 } satisfies ExportedHandler<Env>;

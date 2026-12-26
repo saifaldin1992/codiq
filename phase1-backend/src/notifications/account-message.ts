@@ -5,10 +5,11 @@
  * ق-434, ق-477: and what waits for the owner himself — documents to decide, a store that wrote.
  */
 import { openSecret } from "../auth/secret-box.js";
-import { ACCOUNT_NOTICE_EVENT, type AccountNotice } from "../services/account-notice.js";
+import { ACCOUNT_NOTICE_EVENT, type SecondFactorNotice } from "../services/account-notice.js";
 import { REGISTRATION_EVENTS } from "../services/registration-mail.js";
 import { baghdadDay } from "../services/store-traffic.service.js";
 import { publicUrl } from "./messaging-compliance.service.js";
+import { newDeviceMessage } from "./new-device-message.js";
 
 export const ACCOUNT_EVENTS: readonly string[] = [
   ACCOUNT_NOTICE_EVENT,
@@ -18,7 +19,7 @@ export const ACCOUNT_EVENTS: readonly string[] = [
   ...REGISTRATION_EVENTS,
 ];
 
-const NOTICES: Record<AccountNotice, { subject: string; body: string }> = {
+const NOTICES: Record<SecondFactorNotice, { subject: string; body: string }> = {
   second_factor_stopped: {
     subject: "أوقفنا محاولة دخول إلى حسابك في كودك",
     body:
@@ -85,7 +86,8 @@ function registrationDecided(eventType: string, payload: Record<string, unknown>
 }
 
 export function accountMessage(eventType: string, payload: Record<string, unknown>) {
-  if (eventType === ACCOUNT_NOTICE_EVENT) return NOTICES[payload.notice as AccountNotice];
+  if (eventType === ACCOUNT_NOTICE_EVENT)
+    return NOTICES[payload.notice as SecondFactorNotice] ?? newDeviceMessage(payload);
   if (eventType === "identity.waiting") return identityWaiting(payload);
   if (eventType === "platform_message.received") return storeWrote(payload);
   if (REGISTRATION_EVENTS.includes(eventType)) return registrationDecided(eventType, payload);

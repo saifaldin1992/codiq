@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.88.0",
+  "version": "1.89.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -325,6 +325,8 @@
     "column:roundtrip": "node phase1-backend/tests/column-round-trip.guard.mjs",
     "order:money": "node phase1-backend/tests/order-money.guard.mjs",
     "health:test": "node --import tsx phase1-backend/tests/platform-health.integration.mjs",
+    "platform-alerts:test": "tsx phase1-backend/tests/platform-alerts.integration.mjs",
+    "platform-watch:test": "pnpm build && node --import tsx phase1-backend/tests/platform-watch.acceptance.mjs",
     "docs:fresh": "node phase1-backend/tests/docs-freshness.guard.mjs",
     "ci:wiring": "node phase1-backend/tests/ci-wiring.guard.mjs",
     "deps:guard": "node phase1-backend/tests/dependency-rules.guard.mjs",

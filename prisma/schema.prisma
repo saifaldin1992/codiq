@@ -30,6 +30,7 @@ model PlatformOwner {
   verifiedStores         Store[]                     @relation("StoreVerifiedByOwner")
   identityVerifiedStores Store[]                     @relation("StoreIdentityVerifiedBy")
   identityDecisions      StoreIdentityRequest[]
+  knownDevices           PlatformKnownDevice[]
 
   @@map("platform_owners")
 }
@@ -1676,6 +1677,7 @@ model PlatformStaff {
   settlements            Settlement[]                      @relation("SettlementSettledByStaff")
   merchantPayments       MerchantPayment[]
   decidedUpgradeRequests PlanUpgradeRequest[]              @relation("UpgradeRequestDecidedByStaff")
+  knownDevices           PlatformKnownDevice[]
 
   @@map("platform_staff")
 }
@@ -4694,4 +4696,41 @@ model MessageCreditEntry {
   @@unique([merchantId, requestId], map: "message_credit_entries_request_once")
   @@index([merchantId, createdAt(sort: Desc), id(sort: Desc)], map: "message_credit_entries_merchant_idx")
   @@map("message_credit_entries")
+}
+
+/// ق-527 — the server's own faults (the 500s nothing foresaw, and jobs that failed), by the hour.
+/// The place is a route's pattern or a job's name, never the fault's text.
+model PlatformFaultHour {
+  hour          DateTime @id @db.Timestamptz(3)
+  faults        Int
+  lastPlace     String   @map("last_place") @db.Text
+  lastRequestId String?  @map("last_request_id") @db.Text
+
+  @@map("platform_fault_hours")
+}
+
+/// ق-527 — a copy of the database that reached its bucket, written by the backup itself.
+model PlatformBackup {
+  finishedAt DateTime @id @map("finished_at") @db.Timestamptz(3)
+  bytes      BigInt
+
+  @@map("platform_backups")
+}
+
+/// ق-527 — the browsers the owner's account and his team's have signed in from: the hash of a
+/// token each keeps in a cookie. The CHECK in the migration says exactly one account.
+model PlatformKnownDevice {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  platformOwnerId String?        @map("platform_owner_id") @db.Uuid
+  platformStaffId String?        @map("platform_staff_id") @db.Uuid
+  deviceHash      String         @map("device_hash") @db.Text
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt      DateTime       @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  platformOwner   PlatformOwner? @relation(fields: [platformOwnerId], references: [id], onDelete: Cascade)
+  platformStaff   PlatformStaff? @relation(fields: [platformStaffId], references: [id], onDelete: Cascade)
+
+  @@unique([platformOwnerId, deviceHash], map: "platform_known_devices_owner_once")
+  @@unique([platformStaffId, deviceHash], map: "platform_known_devices_staff_once")
+  @@index([lastUsedAt], map: "platform_known_devices_used_idx")
+  @@map("platform_known_devices")
 }

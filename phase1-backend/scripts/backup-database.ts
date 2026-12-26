@@ -37,7 +37,9 @@
 
 import { spawn } from "node:child_process";
 import { copyFile } from "node:fs/promises";
+import { PrismaClient } from "@prisma/client";
 import { BACKUP_POLICY } from "../src/backup/backup-policy.js";
+import { recordBackup } from "../src/backup/backup-record.js";
 import { currentBackupKey, encryptBackupStream } from "../src/backup/backup-envelope.js";
 import {
   backupClient,
@@ -132,6 +134,18 @@ function parseToFile(argv: readonly string[]): string | null {
   return value;
 }
 
+/** ق-527: the platform mails its owner when the last copy is too old, so each says it was made. */
+async function writeDown(url: string, bytes: number) {
+  const db = new PrismaClient({ datasourceUrl: url });
+  try {
+    await recordBackup(db, { finishedAt: new Date(), bytes });
+  } catch {
+    console.error("[backup] the copy is safe, but could not be written down in the database");
+  } finally {
+    await db.$disconnect();
+  }
+}
+
 async function main(): Promise<void> {
   const startedAt = new Date();
   const toFile = parseToFile(process.argv.slice(2));
@@ -224,6 +238,8 @@ async function main(): Promise<void> {
   } finally {
     await spooled.cleanup();
   }
+
+  await writeDown(url, spooled.bytes);
 
   // Only now, with a fresh copy provably in the bucket, may anything be deleted.
   const stored = await listBackups(client!, storage!);

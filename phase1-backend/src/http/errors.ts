@@ -15,7 +15,7 @@ import { EMAIL_TAKEN_ON_PLATFORM, HttpError } from "../auth/auth.errors.js";
 import { currentCorrelationId, currentLogContext, newCorrelationId } from "../logging/context.js";
 import { logger } from "../logging/logger.js";
 import { redactKey } from "../logging/redact.js";
-import { reportServerFault } from "../observability/sentry.js";
+import { reportFault } from "../services/platform-faults.js";
 import { CORRELATION_HEADER, routePatternOf } from "./correlation.js";
 import {
   fkRuleFor,
@@ -148,7 +148,7 @@ function logOutcome(error: unknown, request: Request, outcome: ErrorOutcome): vo
     // than restated: what Sentry sees is exactly what the platform already
     // classifies as its own fault — never a refusal it made correctly. Inert
     // when SENTRY_DSN is unset, and it cannot throw.
-    reportServerFault(error, {
+    reportFault(error, {
       requestId: currentCorrelationId() ?? "unknown",
       route: fields.route,
       status: outcome.status,

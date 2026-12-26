@@ -41,4 +41,10 @@ const missing = [...read].filter((name) => !passed.has(name) && !OWNER_ONLY.incl
 assert.deepEqual(missing, [], "read by the server but never handed to it by the Worker");
 assert.ok(read.size > 40, `the scan found the settings it should (${read.size})`);
 
+// ق-527: the Worker's own setting, which the deploy must carry to it: named as a secret, and sent.
+const deploy = readFileSync(".github/workflows/deploy.yml", "utf8");
+assert.match(worker, /CODIQ_ALERT_EMAIL/);
+assert.match(deploy, /CODIQ_ALERT_EMAIL: \$\{\{ secrets\.CODIQ_ALERT_EMAIL \}\}/);
+assert.match(deploy, /' CODIQ_POSTGRES_URL[^']* CODIQ_ALERT_EMAIL /);
+
 console.log(JSON.stringify({ suite: "cloudflare-passthrough", status: "passed", read: read.size }));

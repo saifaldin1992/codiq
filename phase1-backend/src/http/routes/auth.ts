@@ -22,6 +22,7 @@ import {
 import { asyncRoute, requireTrustedWriteOrigin, setWebSession } from "../shared.js";
 
 import { clientIp } from "../client-ip.js";
+import { rememberPlatformDevice } from "../platform-device.js";
 export function registerAuthRoutes(app: Express) {
   // Platform-owner registration is a bootstrap-only surface: closed unless
   // CODIQ_ALLOW_OWNER_REGISTRATION=true (CI/tests or a deliberate bootstrap window).
@@ -56,6 +57,7 @@ export function registerAuthRoutes(app: Express) {
         totpCode: body.totpCode,
       });
       setWebSession(response, session.accessToken);
+      await rememberPlatformDevice(request, response, session.accessToken);
       response.status(200).json(session);
     })
   );
@@ -152,6 +154,7 @@ export function registerAuthRoutes(app: Express) {
       const body = parseOrThrow(loginPlatformStaffSchema, request.body ?? {});
       const session = await loginPlatformStaff(body);
       setWebSession(response, session.accessToken);
+      await rememberPlatformDevice(request, response, session.accessToken);
       response.status(200).json(session);
     })
   );

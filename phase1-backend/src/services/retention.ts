@@ -82,6 +82,10 @@ export const RETENTION_DAYS = {
   phoneCodes: 30,
   /** ق-515 `verified_devices`, counted from the last order: as long as its cookie. */
   verifiedDevices: 365,
+  /** ق-527 `platform_known_devices`, counted from the last sign-in: as long as its cookie. */
+  platformDevices: 365,
+  /** ق-527 `platform_fault_hours` and `platform_backups`: counts and dates, no person in them. */
+  platformWatch: 90,
 } as const;
 
 /** The instant a row of `window` age becomes eligible, given the sweep's `now`. */

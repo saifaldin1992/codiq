@@ -63,9 +63,13 @@ import { dbForPlatformDesk } from "../db/tenant-router.js";
 import { logger } from "../logging/logger.js";
 import type { NotificationProvider } from "../notifications/notification-provider.js";
 import { supportReplyTo } from "../notifications/notification-provider.js";
+import { noBackupSince } from "../backup/backup-record.js";
+import { faultsSince } from "./platform-faults.js";
+import { baghdadDay } from "./store-traffic.service.js";
 
 /** Mirrored by the CHECK constraint on `platform_health_alerts.kind`. */
-type HealthAlertKind = "outbox_dead_letters" | "outbox_stalled" | "outbox_failing";
+type HealthAlertKind =
+  "outbox_dead_letters" | "outbox_stalled" | "outbox_failing" | "server_faults" | "backup_late";
 
 /**
  * Five minutes. Short enough that a stalled queue is caught inside one delivery
@@ -89,6 +93,9 @@ const DEAD_LETTER_WINDOW_MS = 24 * 60 * 60 * 1000;
  * late. Five refusals in a row take about eight minutes.
  */
 const FAILING_AFTER_ATTEMPTS = 5;
+
+/** ق-527: so long without a new fault, and the alert is over. */
+const FAULT_WINDOW_MS = 6 * 60 * 60 * 1000;
 
 interface HealthCheck {
   kind: HealthAlertKind;
@@ -117,6 +124,7 @@ export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
   ]);
 
   return [
+    ...(await platformChecks(now)),
     {
       kind: "outbox_dead_letters",
       failing: deadLetters > 0,
@@ -131,6 +139,31 @@ export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
       kind: "outbox_failing",
       failing: failing > 0,
       detail: `${failing} رسالة يرفضها مزوّد البريد منذ دقائق، وتُعاد محاولتها يوماً كاملاً ولا تضيع. السبب عند المزوّد غالباً (مفتاح، دومين، حصّة، أو توقّف): افتح لوحته. وحين يعود تُرسل وحدها خلال ربع ساعة تقريباً.`,
+    },
+  ];
+}
+
+/** ق-527: the server's own faults, and the last copy of the database. */
+async function platformChecks(now: Date): Promise<HealthCheck[]> {
+  const [faults, noCopySince] = await Promise.all([
+    faultsSince(new Date(now.valueOf() - FAULT_WINDOW_MS)),
+    noBackupSince(prisma, now),
+  ]);
+  const last = faults.last;
+  const where = last
+    ? `\n\nللمبرمج — آخر موضع: ${last.lastPlace}` +
+      (last.lastRequestId ? `، ورقم الطلب في السجلّ: ${last.lastRequestId}` : "")
+    : "";
+  return [
+    {
+      kind: "server_faults",
+      failing: faults.count > 0,
+      detail: `حدث خلل في المنصّة ${faults.count} مرّة خلال آخر ستّ ساعات. من صادفه رأى «حدث خطأ غير متوقع»، أو تعطّل عملٌ يجري في الخلفيّة. أرسل هذه الرسالة إلى مبرمج المنصّة.${where}`,
+    },
+    {
+      kind: "backup_late",
+      failing: noCopySince !== null,
+      detail: `النسخة الاحتياطيّة لبيانات المنصّة تُؤخذ كلّ ستّ ساعات، ولم تصل واحدة منذ ${noCopySince ? baghdadDay(noCopySince) : ""}. المنصّة تعمل، لكنّ ما استجدّ بعدها لا نسخة له. اطلب من مبرمج المنصّة أن يفتح «backup» في GitHub Actions ويرى سبب توقّفها.`,
     },
   ];
 }
@@ -241,4 +274,6 @@ const ALERT_TITLES: Record<HealthAlertKind, string> = {
   outbox_dead_letters: "رسائل استسلمت نهائياً",
   outbox_stalled: "إرسال الرسائل متوقّف",
   outbox_failing: "مزوّد البريد يرفض الرسائل",
+  server_faults: "حدث خلل في المنصّة",
+  backup_late: "النسخة الاحتياطية متأخرة",
 };
