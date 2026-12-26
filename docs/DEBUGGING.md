@@ -124,7 +124,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-webhooks` | `pnpm features-stopping:test`، `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/till` | — |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm features-stopping:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm features-stopping:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pickup:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
@@ -343,7 +343,7 @@ pnpm market:cart                               # اختبار واحد
 | `INSUFFICIENT_LOYALTY_POINTS` | 422 | — | services/loyalty.service.ts |
 | `INTERNAL_ERROR` | 500 | حدث خطأ غير متوقع عندنا. حاول مرة أخرى بعد قليل. | http/errors.ts، services/order-bulk.service.ts |
 | `INVALID_ABANDONED_CART_WINDOW` | 422 | — | services/abandoned-cart.service.ts |
-| `INVALID_ADDRESS` | 400 | اختر عنواناً محفوظاً أو اكتب عنوان التوصيل. | services/storefront/addresses.ts، services/storefront/shared.ts |
+| `INVALID_ADDRESS` | 400 | اختر عنواناً محفوظاً أو اكتب عنوان التوصيل. | services/storefront/addresses.ts، services/storefront/pickup.ts، services/storefront/shared.ts |
 | `INVALID_AVATAR_IMAGE` | 422 | اختر صورة PNG أو JPEG أو WebP. | modules/market-account/account.service.ts |
 | `INVALID_BANNER_IMAGE` | 422 | صورة البنر مطلوبة. | modules/market-home/content.service.ts، services/store-banner.service.ts |
 | `INVALID_BANNER_LINK` | 422 | رابط الشريحة يجب أن يبدأ بـ http:// أو https:// | services/store-banner.service.ts |

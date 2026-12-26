@@ -33,7 +33,14 @@ export const summaryQuerySchema = z.object({
 
 const MARKET_NOTE_MAX = 470;
 
+/** ق-525: the name and number a store calls when he comes for his order. */
+const contact = z.object({
+  recipientName: z.string().trim().min(2, "اكتب اسم المستلم").max(240),
+  phoneContact: z.string().trim().min(1, "اكتب رقم الهاتف").max(40),
+});
+
 export const placeOrderSchema = z.object({
+  contact: contact.nullable().optional(),
   addressId: z.string().uuid().optional(), // ق-318: an all-digital cart goes nowhere
   fulfilment: z.enum(["delivery", "pickup"]).default("delivery"),
   paymentMethodCode: z.string().trim().min(1).max(40).default("cod"),

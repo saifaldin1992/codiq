@@ -72,6 +72,8 @@ import { arPhoneCode } from "./ar-phone-code";
 import { arOrderList } from "./ar-order-list";
 import { arOrderPage } from "./ar-order-page";
 import { arOrders } from "./ar-orders";
+import { arPickup } from "./ar-pickup";
+import { arPickupMerchant } from "./ar-pickup-merchant";
 import { arOwnerMenu } from "./ar-owner-menu";
 import { arOwnerForms } from "./ar-owner-forms";
 import { arOwnerHome } from "./ar-owner-home";
@@ -190,6 +192,8 @@ export const ar = {
   ...arOrderList,
   ...arOrderPage,
   ...arOrders,
+  ...arPickup,
+  ...arPickupMerchant,
   ...arOwnerMenu,
   ...arOwnerForms,
   ...arOwnerHome,

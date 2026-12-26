@@ -20,6 +20,8 @@ export type Reviewed = {
   /** The name and the phone, then the address when something is delivered. */
   who: string[];
   address: string[];
+  /** ق-525: he collects it — what to say in the address’s place. */
+  pickup?: string[];
   payment: string;
   discountIqd: number;
   /** Null when nothing is delivered. */
@@ -106,7 +108,7 @@ function Recipient({ order, busy, onEdit }: RecipientProps) {
         ))}
       </p>
       <p className="mt-1 leading-6 text-codiq-text-secondary">
-        {order.address.filter(Boolean).join(t("review.comma"))}
+        {(order.pickup ?? order.address).filter(Boolean).join(t("review.comma"))}
       </p>
     </section>
   );

@@ -40,4 +40,5 @@ export const arInvoice = {
   "invoice.sample.product": "قميص قطنيّ",
   "invoice.sample.variant": "أزرق / L",
   "invoice.sample.note": "الرجاء الاتصال قبل الوصول",
+  "invoice.pickup": "استلام من المتجر",
 } as const;

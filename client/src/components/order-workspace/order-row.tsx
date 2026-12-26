@@ -8,6 +8,7 @@ import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { StageBadge } from "./board-filters";
 import { ContactBadge } from "./contact";
+import { PickupBadge } from "./pickup-badge";
 import { NumberBadge } from "./number-mark";
 import { DeliveryRecordChip } from "./delivery-record";
 import {
@@ -91,7 +92,8 @@ function OrderSummary({ order, scope, board, view, justArrived }: SummaryProps) 
     <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center gap-2">
         <p className="font-bold text-codiq-text">{order.orderNumber}</p>
-        <StatusBadge status={order.status} />
+        <StatusBadge status={order.status} fulfilment={order.fulfilment} />
+        <PickupBadge order={order} />
         <NumberBadge mark={order.numberMark} />
         <ContactBadge mark={order.contactMark} />
         {justArrived ? <Badge tone="accent">{t("orders.list.arrived.now")}</Badge> : null}

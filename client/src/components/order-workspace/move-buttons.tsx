@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { iqd } from "@/lib/locale";
 import { ReturnButton } from "./return-reason";
-import { statuses, type Order, type OrderStatus } from "./shared";
+import { statuses, statusWords, type Order, type OrderStatus } from "./shared";
 
 type Props = {
   order: Order;
@@ -72,7 +72,7 @@ export function MoveButtons({ order, targets, pending, blockedWords, onMove }: P
             {pending === target ? <LoaderCircle className="ml-2 h-4 w-4 animate-spin" /> : null}
             {stops(target)
               ? t(`orderPage.${target}`)
-              : t("orderPage.moveTo", { label: statuses[target].label })}
+              : t("orderPage.moveTo", { label: statusWords(target, order.fulfilment) })}
           </Button>
         );
       })}

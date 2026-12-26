@@ -1,5 +1,6 @@
 /** ق-505 — the checkout's order as «راجع طلبك» shows it. */
 import type { Reviewed } from "@/components/storefront/order-review";
+import { t } from "@/i18n";
 import { displayPhone } from "@/lib/contact-links";
 import type { OrderView } from "./sums";
 
@@ -11,12 +12,15 @@ function recipient(order: OrderView) {
 }
 
 export function reviewed(order: OrderView): Reviewed {
-  const { cart, customer, digitalOnly, guestMode, knownDelivery } = order;
-  const fee = digitalOnly ? 0 : (order.fee ?? 0);
-  const to = digitalOnly ? undefined : recipient(order);
+  const { cart, customer, goesNowhere, guestMode, knownDelivery, pickup } = order;
+  const fee = goesNowhere ? 0 : (order.fee ?? 0);
+  const to = goesNowhere ? undefined : recipient(order);
+  const { recipientName, phoneContact } = order.draft;
   const buyer = guestMode
     ? [order.guestName, order.guestPhone]
-    : [customer?.fullName ?? "", customer?.phoneNormalized ?? ""];
+    : pickup
+      ? [recipientName, phoneContact]
+      : [customer?.fullName ?? "", customer?.phoneNormalized ?? ""];
   const [name = "", phone = ""] = to ? [to.recipientName, to.phone] : buyer;
   return {
     lines: cart.items.map((item) => ({
@@ -29,9 +33,10 @@ export function reviewed(order: OrderView): Reviewed {
     address: to
       ? [knownDelivery?.governorate ?? "", to.city, to.fullAddress, to.landmark ?? ""]
       : [],
+    pickup: pickup ? [t("pickup.title"), order.config?.contact?.addressLine ?? ""] : undefined,
     payment: order.method.displayName,
     discountIqd: order.subtotal + fee - order.total,
-    feeIqd: digitalOnly ? null : fee,
+    feeIqd: goesNowhere ? null : fee,
     totalIqd: order.total,
   };
 }

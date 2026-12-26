@@ -11,10 +11,10 @@ import type { OrderView } from "./sums";
 
 /** Where the order goes: a saved address, or one typed here. */
 export function AddressCard({ order }: { order: OrderView }) {
-  const { digitalOnly, customer, guestMode, loadingAddresses, addresses } = order;
+  const { goesNowhere, customer, guestMode, loadingAddresses, addresses } = order;
   const { showAddressForm, setShowAddressForm, setPageError } = order;
   // Not merely hidden: a field nobody sees would still be required.
-  if (digitalOnly) return null;
+  if (goesNowhere) return null;
   return (
     <Card as="section" look="lg line">
       <div className="flex items-center justify-between gap-3">

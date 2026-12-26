@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ReliabilityCard } from "@/components/reliability/ReliabilityCard";
 import { DeliveryRecordChip } from "./delivery-record";
+import { PickupBadge } from "./pickup-badge";
 import { NumberHint } from "./number-mark";
 import { QuickActions } from "./quick-actions";
 import { formatAmount, formatDate, prescriptionBadges, StatusBadge } from "./shared";
@@ -39,7 +40,8 @@ export function OrderHead({ order, scope, onBack, children }: Props) {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-2xl font-bold text-codiq-text">{order.orderNumber}</h2>
-            <StatusBadge status={order.status} />
+            <StatusBadge status={order.status} fulfilment={order.fulfilment} />
+            <PickupBadge order={order} />
             <DeliveryRecordChip record={order.deliveryRecord} />
             {rx ? (
               <Badge data-testid="order-prescription-badge" className={rx.className}>

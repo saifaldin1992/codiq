@@ -35,27 +35,29 @@ export function orderView(page: Checkout, cart: Cart) {
   const digitalOnly = extras.cartIsDigital(cart); // ق-318: nothing to deliver, no fee
   // ق-464: a typed address is priced off the store's own list, a guest's and a signed-in
   // shopper's alike — so «عنوان جديد» is one press, not «save», «read» and «confirm».
-  const typing = guestMode || showAddressForm;
-  const knownDelivery = digitalOnly ? { governorate: "", amountIqd: 0 } : deliveryTo(page, typing);
+  const pickup = page.wantsPickup && !digitalOnly && Boolean(page.config?.pickup); // ق-525
+  const goesNowhere = digitalOnly || pickup;
+  const typing = !pickup && (guestMode || showAddressForm);
+  const knownDelivery = goesNowhere ? { governorate: "", amountIqd: 0 } : deliveryTo(page, typing);
   // CD-5: the SAME total the server computes — it caps the redemption at what is left for goods.
   const payableForGoods = Math.max(0, subtotal - discount);
   // ك-5, ق-524: delivered free, by the checkout's own rule.
   const from = page.config?.freeDeliveryFromIqd;
   const freeGoods = deliversFree(cart.items.map(freeLine), payableForGoods, from);
   const freeFee = appliedCoupon?.freeShipping || freeGoods;
-  const left = digitalOnly || freeFee ? null : leftToFree(payableForGoods, from);
+  const left = goesNowhere || freeFee ? null : leftToFree(payableForGoods, from);
   const loyaltyDiscount = customer ? Math.min(loyaltyDiscountIqd, payableForGoods) : 0;
-  const place = typing ? draft.governorate : selectedAddressId;
+  const place = pickup ? "pickup" : typing ? draft.governorate : selectedAddressId;
   const orderSign = [cart.version, appliedCoupon?.code, place, loyaltyPoints].join("|");
   const told = toldFor(orderSign);
   const fee = told?.deliveryFeeIqd ?? (freeFee ? 0 : knownDelivery?.amountIqd);
   const total = told?.totalIqd ?? subtotal - discount - loyaltyDiscount + (fee ?? 0);
   const address = typedAddress(page);
   const { landmark: _optional, ...needed } = address;
-  const addressComplete = digitalOnly || Object.values(needed).every(Boolean);
+  const addressComplete = goesNowhere || Object.values(needed).every(Boolean);
   // While he types, the button stays live and the browser points at the first empty field.
-  const canSubmit = typing || digitalOnly || Boolean(selectedAddressId && page.delivery);
-  const delivers = { digitalOnly, knownDelivery, fee, typing, left };
+  const canSubmit = typing || goesNowhere || Boolean(selectedAddressId && page.delivery);
+  const delivers = { digitalOnly, pickup, goesNowhere, knownDelivery, fee, typing, left };
   const sums = { subtotal, couponOff, payableForGoods, loyaltyDiscount, total, orderSign };
   return { ...page, cart, ...delivers, ...sums, address, addressComplete, canSubmit };
 }

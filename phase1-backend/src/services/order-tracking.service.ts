@@ -41,6 +41,7 @@ export const ORDER_TRACKING_KEYS = [
   "itemCount",
   "totalIqd",
   "governorate",
+  "pickup",
   "createdAt",
 ] as const;
 export const ORDER_TRACKING_TIMELINE_KEYS = ["toStatus", "createdAt"] as const;
@@ -62,6 +63,7 @@ interface OrderTrackingView {
   itemCount: number;
   totalIqd: number;
   governorate: string | null;
+  pickup: boolean; // ق-525: he comes for it, so its words are «جاهز للاستلام»
   createdAt: Date;
 }
 
@@ -134,6 +136,7 @@ const trackedOrder = (storeId: string, orderNumber: string, recipientPhone: stri
       status: true,
       totalIqd: true,
       shippingGovernorate: true,
+      fulfilment: true,
       createdAt: true,
       items: { select: { quantity: true } },
       // Public timeline: the transition and when it happened. NEVER actorKind,
@@ -159,6 +162,7 @@ export async function trackPublicOrder(
     itemCount: order.items.reduce((sum, item) => sum + item.quantity, 0),
     totalIqd: order.totalIqd,
     governorate: order.shippingGovernorate,
+    pickup: order.fulfilment === "pickup",
     createdAt: order.createdAt,
   };
 }

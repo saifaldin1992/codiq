@@ -106,7 +106,7 @@ export default function CustomerOrderDetailPage() {
           </div>
           <span className="inline-flex h-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-black">
             <StatusIcon className="h-4 w-4" />
-            {orderStatusLabel(order.status)}
+            {orderStatusLabel(order.status, order.fulfilment === "pickup")}
           </span>
         </div>
       </div>
@@ -175,7 +175,7 @@ export default function CustomerOrderDetailPage() {
               </div>
             ) : null}
             <div className="flex justify-between text-codiq-text-muted">
-              <span>التوصيل</span>
+              <span>{order.fulfilment === "pickup" ? t("pickup.self") : "التوصيل"}</span>
               <span>{iqd(order.deliveryFeeIqd)}</span>
             </div>
             <div className="flex justify-between pt-1 text-base">
@@ -189,7 +189,10 @@ export default function CustomerOrderDetailPage() {
             <Clock3 className="h-5 w-5 text-codiq-accent" />
             <h2 className="font-black text-codiq-text">مسار الطلب</h2>
           </div>
-          <OrderStatusTimeline events={order.statusEvents} />
+          <OrderStatusTimeline
+            events={order.statusEvents}
+            pickup={order.fulfilment === "pickup"}
+          />
           <p className="mt-6 rounded-2xl bg-codiq-canvas p-3 text-xs leading-5 text-codiq-text-muted">
             {t("orders.path.hint")}
           </p>

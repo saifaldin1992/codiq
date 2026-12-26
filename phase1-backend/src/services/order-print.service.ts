@@ -77,6 +77,7 @@ export async function orderPrintSheet(storeId: string, ids: string[]) {
         orderNumber: true,
         status: true,
         createdAt: true,
+        fulfilment: true,
         customerName: true,
         recipientPhone: true,
         shippingGovernorate: true,

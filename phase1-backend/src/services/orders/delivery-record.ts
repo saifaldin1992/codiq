@@ -44,6 +44,7 @@ async function deliveryRecords(
         COUNT(DISTINCT e.order_id) FILTER (WHERE e.to_status = 'completed')::int AS delivered,
         COUNT(DISTINCT e.order_id) FILTER (
           WHERE e.from_status = 'out_for_delivery' AND e.to_status = 'returned'
+            AND o.fulfilment <> 'pickup'
         )::int AS refused
       FROM customers c
       JOIN store_orders o ON o.customer_id = c.id AND o.store_id = c.store_id
@@ -92,6 +93,7 @@ async function deliveryRecordOf(storeId: string, phone: string | null) {
     db.storeOrder.count({
       where: {
         ...his,
+        fulfilment: { not: "pickup" },
         statusEvents: { some: { fromStatus: "out_for_delivery", toStatus: "returned" } },
       },
     }),

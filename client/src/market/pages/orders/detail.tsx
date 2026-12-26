@@ -18,8 +18,10 @@ import { MarketSignIn } from "../MarketAccountPages";
 import { OrderTicketLink } from "../MarketTicketsPages";
 import { MessageStoreButton } from "../../components/MessageButtons";
 import { OnlinePaymentCard, OrderTotals } from "./parts";
+import { OrderPlace } from "./place";
 import { OrderLoadFailed } from "./OrderLoadFailed";
 import { MarketDigitalItems } from "@/components/digital/received-items";
+import { t } from "@/i18n";
 import { iqd, LOCALE } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
@@ -163,7 +165,9 @@ export function MarketOrderPage() {
                 <span
                   className={`text-[10px] ${at <= rank ? "font-bold text-codiq-text" : "text-codiq-text-muted"}`}
                 >
-                  {step.label}
+                  {order.fulfilment === "pickup" && step.key === "out_for_delivery"
+                    ? t("pickup.ready")
+                    : step.label}
                 </span>
               </li>
             ))}
@@ -222,34 +226,7 @@ export function MarketOrderPage() {
       ) : null}
       <MarketDigitalItems orderId={order.id} />
       <OrderTotals order={order} />
-      <Card as="section" look="md" className="space-y-1 text-xs text-codiq-text-secondary">
-        <p className="text-sm font-black text-codiq-text">
-          {order.fulfilment === "pickup" ? "الاستلام من المتجر" : "التوصيل إلى"}
-        </p>
-        {order.fulfilment === "pickup" ? (
-          <p>
-            {order.store.addressLine ?? "سيتواصل معك المتجر بموعد الاستلام."}
-            {order.store.latitude !== null ? (
-              <>
-                {" "}
-                —{" "}
-                <a
-                  href={`https://www.openstreetmap.org/?mlat=${order.store.latitude}&mlon=${order.store.longitude}#map=17/${order.store.latitude}/${order.store.longitude}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold text-codiq-accent"
-                >
-                  الاتجاهات
-                </a>
-              </>
-            ) : null}
-          </p>
-        ) : (
-          <p>
-            {order.customerName} · {order.governorateName} — {order.shippingAddressLine1}
-          </p>
-        )}
-      </Card>
+      <OrderPlace order={order} />
       {afterSales.canRate || afterSales.rating ? (
         afterSales.canRate ? (
           <RateOrder

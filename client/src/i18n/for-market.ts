@@ -7,6 +7,7 @@ import { arFreeDelivery } from "./ar-free-delivery";
 import { arMarketCheckout } from "./ar-market-checkout";
 import { arMarketMap } from "./ar-market-map";
 import { arMarketPieces } from "./ar-market-pieces";
+import { arPickup } from "./ar-pickup";
 import { arPlatformBrands } from "./ar-platform-brands";
 import { arPreorder } from "./ar-preorder";
 import { arPush } from "./ar-push";
@@ -22,6 +23,7 @@ addWords(
   arMarketCheckout,
   arMarketMap,
   arMarketPieces,
+  arPickup,
   arPlatformBrands,
   arPreorder,
   arPush,

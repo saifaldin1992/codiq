@@ -11,6 +11,7 @@ import { arList } from "./ar-list";
 import { arManualForms } from "./ar-manual-forms";
 import { arManualOrder } from "./ar-manual-order";
 import { arOrders } from "./ar-orders";
+import { arPickupMerchant } from "./ar-pickup-merchant";
 import { arPlanGate } from "./ar-plan-gate";
 import { arPrescription } from "./ar-prescription";
 import { arReliability } from "./ar-reliability";
@@ -29,6 +30,7 @@ addWords(
   arManualForms,
   arManualOrder,
   arOrders,
+  arPickupMerchant,
   arPlanGate,
   arPrescription,
   arReliability,

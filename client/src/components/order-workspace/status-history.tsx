@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { t } from "@/i18n";
 import { arOrderReturns as words } from "@/i18n/ar-order-returns";
 import type { ContactEntry } from "./contact";
-import { formatDate, labelForActor, statuses, type OrderEvent } from "./shared";
+import { formatDate, labelForActor, statusWords, type OrderEvent } from "./shared";
 import { Card } from "@/components/ui/card";
 
 const DOT =
@@ -21,13 +21,13 @@ const reasonWords = (code: string) =>
 
 type Entry = { id: string; at: string; by: string; title: string; move?: OrderEvent };
 
-const moveEntry = (event: OrderEvent): Entry => ({
+const moveEntry = (event: OrderEvent, fulfilment?: string): Entry => ({
   id: event.id,
   at: event.createdAt,
   by: event.actorKind,
   title:
-    (event.fromStatus ? `${statuses[event.fromStatus].label} ← ` : "") +
-    statuses[event.toStatus].label,
+    (event.fromStatus ? `${statusWords(event.fromStatus, fulfilment)} ← ` : "") +
+    statusWords(event.toStatus, fulfilment),
   move: event,
 });
 const contactEntry = (entry: ContactEntry): Entry => ({
@@ -37,8 +37,11 @@ const contactEntry = (entry: ContactEntry): Entry => ({
   title: t(`orderContact.mark.${entry.mark}`),
 });
 
-export function StatusHistory(props: { events: OrderEvent[]; marks?: ContactEntry[] }) {
-  const entries = [...props.events.map(moveEntry), ...(props.marks ?? []).map(contactEntry)].sort(
+type Props = { events: OrderEvent[]; marks?: ContactEntry[]; fulfilment?: string };
+
+export function StatusHistory({ events, marks = [], fulfilment }: Props) {
+  const moves = events.map((event) => moveEntry(event, fulfilment));
+  const entries = [...moves, ...marks.map(contactEntry)].sort(
     (a, b) => Date.parse(a.at) - Date.parse(b.at)
   );
   return (

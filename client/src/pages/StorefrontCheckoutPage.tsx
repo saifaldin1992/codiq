@@ -21,6 +21,7 @@ import { EmptyState, ErrorState, StoreFaceWait } from "@/components/StorefrontSt
 import { AddressCard } from "@/components/storefront/checkout/AddressCard";
 import { GuestCard } from "@/components/storefront/checkout/GuestCard";
 import { NoteCard } from "@/components/storefront/checkout/NoteCard";
+import { PickupCard } from "@/components/storefront/checkout/PickupCard";
 import { PaymentCard } from "@/components/storefront/checkout/PaymentCard";
 import { Refusal } from "@/components/storefront/checkout/Refusal";
 import { SummaryCard } from "@/components/storefront/checkout/SummaryCard";
@@ -75,6 +76,7 @@ function CheckoutForm({ order }: { order: OrderView }) {
         <div className="space-y-4">
           <GuestCard order={order} />
           {digitalOnly ? <extras.DigitalNoAddress className={card} /> : null}
+          <PickupCard order={order} />
           <AddressCard order={order} />
           <PaymentCard order={order} />
           <NoteCard order={order} />

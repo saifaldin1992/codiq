@@ -5,6 +5,8 @@ export const arMarketCheckout = {
   "marketCheckout.coupon": "خصم الكوبون",
   "marketCheckout.marketCoupon": "كوبون السوق",
   "marketCheckout.pickup": "الاستلام من المتجر",
+  "marketCheckout.goesTo": "التوصيل إلى",
+  "marketCheckout.willCall": "سيتواصل معك المتجر بموعد الاستلام.",
   "marketCheckout.fee": "رسوم التوصيل",
   "marketCheckout.free": "مجاناً",
   "marketCheckout.total": "الإجماليّ",

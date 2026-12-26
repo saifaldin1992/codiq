@@ -142,6 +142,7 @@ const BOXES: Readonly<Record<string, string>> = {
   periodFrom: "بداية المدّة",
   periodTo: "نهاية المدّة",
   phone: "رقم الهاتف",
+  phoneContact: "رقم الهاتف",
   planCode: "رمز الباقة",
   pointValueIqd: "قيمة النقطة",
   points: "النقاط",

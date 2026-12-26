@@ -18,7 +18,9 @@ const LABELS: Record<string, MessageKey> = {
   returned: "orderStatus.returned",
 };
 
-export function orderStatusLabel(status: string) {
+/** ق-525: an order he collects himself is «جاهز للاستلام», never on its way to him. */
+export function orderStatusLabel(status: string, pickup = false) {
+  if (pickup && status === "out_for_delivery") return t("orderStatus.readyToCollect");
   const key = LABELS[status];
   return key ? t(key) : status;
 }

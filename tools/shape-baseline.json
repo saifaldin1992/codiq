@@ -648,7 +648,7 @@
   },
   "phase1-backend/src/services/storefront/checkout.ts": {
    "longLines": 3,
-   "oversize": 385,
+   "oversize": 384,
    "longFunctions": 2
   },
   "phase1-backend/src/services/storefront/orders.ts": {
@@ -1173,7 +1173,7 @@
   },
   "client/src/lib/storefront-api.ts": {
    "longLines": 4,
-   "oversize": 303,
+   "oversize": 294,
    "longFunctions": 0
   },
   "client/src/lib/till-queue.ts": {
@@ -1248,7 +1248,7 @@
   },
   "client/src/market/pages/MarketCheckoutPage.tsx": {
    "longLines": 1,
-   "oversize": 124,
+   "oversize": 109,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketHelpPages.tsx": {

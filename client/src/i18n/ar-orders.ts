@@ -4,6 +4,7 @@ export const arOrders = {
   "orderStatus.processing": "قيد المعالجة",
   "orderStatus.preparation": "قيد التجهيز",
   "orderStatus.out_for_delivery": "خرج للتوصيل",
+  "orderStatus.readyToCollect": "جاهز للاستلام",
   "orderStatus.completed": "مكتمل",
   "orderStatus.cancelled": "ملغي",
   "orderStatus.rejected": "مرفوض",

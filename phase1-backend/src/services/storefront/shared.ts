@@ -24,6 +24,8 @@ export type CheckoutInput = {
   note?: unknown;
   loyaltyPoints?: unknown;
   fulfilment?: unknown;
+  /** ق-525: who collects a pick-up, when he is not the buyer on file. */
+  contact?: unknown;
   platformCouponWalletId?: unknown;
   /** ق-464: the total the shopper pressed on; when it was sent, no other total is charged. */
   expectedTotalIqd?: unknown;

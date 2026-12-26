@@ -24,9 +24,11 @@ type Terms = {
     phoneContact: string;
     landmark: string;
   };
+  fulfilment?: "pickup"; // ق-525
   /** The total on the button he pressed: the server charges it, or shows the new one first. */
   expectedTotalIqd: number;
 };
+type Contact = { recipientName: string; phoneContact: string };
 type Placed = { order: CustomerOrder; replayed: boolean };
 
 /** The body goes as it came, whole: a field added to its type is sent (ق-163). */
@@ -41,7 +43,7 @@ function place<Answer>(url: string, { idempotencyKey, ...body }: Terms) {
 /** Signed in: to an address on file, or to the one typed here, which the order then keeps. */
 export const placeOrder = (
   slug: string,
-  body: Terms & { addressId?: string; loyaltyPoints?: number }
+  body: Terms & { addressId?: string; contact?: Contact; loyaltyPoints?: number }
 ) => place<Placed>(`/api/store/${encodeURIComponent(slug)}/checkout`, body);
 
 /**

@@ -261,10 +261,9 @@ export async function listStoreOrders(
     ...(tag ? { internalTags: { some: { storeId, tagNormalized: tag } } } : {}),
     ...keysetWhere("createdAt", "desc", cursor),
   };
-  // MD-1: the internal tag relation rides the MERCHANT list row so the tag chips
-  // need no extra request per row. Naming the relation here is what makes it
-  // visible — the platform and storefront order payloads never name it, so they
-  // stay tag-free by construction.
+  // MD-1: the internal tag relation rides the MERCHANT list row, so the chips need no request per
+  // row. Naming it here is what makes it visible: the platform and storefront order payloads
+  // never name it, so they stay tag-free by construction.
   const [rows, facets] = await Promise.all([
     prisma.storeOrder.findMany({
       where,
@@ -280,6 +279,7 @@ export async function listStoreOrders(
         createdAt: true,
         statusUpdatedAt: true,
         deliveryStage: true, // ع-1: the badge beside the status
+        fulfilment: true, // ق-525: a pick-up is marked
         codesOwed: true,
         internalTags: {
           select: { tag: true },
@@ -287,9 +287,8 @@ export async function listStoreOrders(
         },
       },
     }),
-    // The chips must offer every tag the STORE uses, not only the ones that
-    // happen to sit on the loaded page — otherwise a tag whose orders are all on
-    // page 3 is unreachable. One grouped, indexed read per page.
+    // The chips offer every tag the STORE uses, not only those on the loaded page — a tag whose
+    // orders are all on page 3 would be unreachable. One grouped, indexed read per page.
     prisma.orderTag.groupBy({
       by: ["tagNormalized"],
       where: { storeId },
@@ -492,6 +491,7 @@ export async function transitionOrderStatus(
       toStatus,
       customerEmail: current.customerEmail,
       actorKind: actor.kind,
+      pickup: current.fulfilment === "pickup",
     });
     // CD-1b: the courier notice rides the transition's own transaction; the dedupe key makes a
     // repeat impossible. A pick-up order passes this edge at the counter, where no courier comes.

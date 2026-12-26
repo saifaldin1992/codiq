@@ -9,6 +9,7 @@ import { normalizePhone } from "../../auth/identity.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { GOVERNORATE_KEYS, governorateLabel, toGovernorateKey } from "../governorates.js";
 import { optionalText, requiredText, type CheckoutInput } from "./shared.js";
+import { whoCollects } from "./pickup.js";
 import { cartIsAllDigital } from "../digital-delivery.js";
 
 const LANDMARK_LENGTH = 200;
@@ -122,14 +123,10 @@ export async function deleteAddress(storeId: string, customerId: string, address
 }
 
 /**
- * ق-318 — who a digital-only order goes to: the buyer's own name and phone on file, and no place.
+ * ق-318 — who an order that goes nowhere is for: the buyer's name and phone on file, no place.
  * The order's address columns stay empty; the codes and content reach him on the order itself.
  */
-async function digitalBuyerContact(
-  tx: Prisma.TransactionClient,
-  storeId: string,
-  customerId: string
-) {
+async function buyerContact(tx: Prisma.TransactionClient, storeId: string, customerId: string) {
   const customer = await tx.customer.findFirst({
     where: { id: customerId, storeId },
     select: { fullName: true, phoneNormalized: true },
@@ -251,7 +248,7 @@ export async function checkoutDeliveryRate(
   return deliveryRateForGovernorate(tx, storeId, governorate);
 }
 
-/** ق-318 — the address a checkout ships to, or, for a cart that is all digital, the buyer. */
+/** The address a checkout ships to; the buyer for an all-digital cart (ق-318) or a pick-up. */
 export async function addressOrDigitalContact(
   tx: Prisma.TransactionClient,
   storeId: string,
@@ -259,9 +256,11 @@ export async function addressOrDigitalContact(
   input: CheckoutInput,
   variantIds: string[]
 ) {
-  return (await cartIsAllDigital(tx, variantIds))
-    ? digitalBuyerContact(tx, storeId, customerId)
-    : addressForCheckout(tx, storeId, customerId, input);
+  if (await cartIsAllDigital(tx, variantIds)) return buyerContact(tx, storeId, customerId);
+  if (input.fulfilment === "pickup")
+    // ق-525
+    return whoCollects(await buyerContact(tx, storeId, customerId), input.contact);
+  return addressForCheckout(tx, storeId, customerId, input);
 }
 
 export async function deliveryQuote(storeId: string, customerId: string, addressId: string) {

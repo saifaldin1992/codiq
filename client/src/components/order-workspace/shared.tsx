@@ -2,6 +2,7 @@
  * The orders workspace — shared. Split verbatim from OrderWorkspace.tsx (review batch 7, ت-٢);
  * OrderWorkspace.tsx re-exports what it always exported.
  */
+import { t } from "@/i18n";
 import type { Contact, RowMark } from "./contact";
 import type { NumberMark } from "./number-mark";
 import { StatusIcon } from "./status-icon";
@@ -252,12 +253,20 @@ export function formatDate(value: string) {
 export const api = <T,>(url: string, init?: RequestOptions) =>
   dashboardFetch<T>(url, init, "تعذر إتمام طلب الأوامر.");
 
-export function StatusBadge({ status }: { status: OrderStatus }) {
+/** ق-525: an order its buyer collects is «جاهز للاستلام» where another is «قيد التوصيل». */
+export const statusWords = (status: OrderStatus, fulfilment?: string) =>
+  fulfilment === "pickup" && status === "out_for_delivery"
+    ? t("pickupOrder.ready")
+    : statuses[status].label;
+
+type StatusProps = { status: OrderStatus; fulfilment?: string };
+
+export function StatusBadge({ status, fulfilment }: StatusProps) {
   const config = statuses[status];
   return (
     <Badge className={config.className}>
       <StatusIcon status={status} />
-      {config.label}
+      {statusWords(status, fulfilment)}
     </Badge>
   );
 }

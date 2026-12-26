@@ -19,6 +19,7 @@
 import type { Prisma } from "@prisma/client";
 import { resolveSetting } from "./config.service.js";
 import { prisma } from "../db/prisma.js";
+import { DELIVERY_SELECT, publicDelivery, type DeliveryRow } from "./storefront/pickup.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { toE164 } from "../auth/identity.js";
 import { storeCoverPath, storeLogoPath } from "./store-pictures.js";
@@ -105,7 +106,7 @@ const SETTINGS_SELECT = {
   searchIndexingEnabled: true,
   homeSections: true,
   trustBadges: true,
-  freeDeliveryFromIqd: true,
+  ...DELIVERY_SELECT,
   ...THEME_SELECT,
   ...THANKS_SELECT,
   ...LEGAL_SELECT,
@@ -115,7 +116,7 @@ type StoreRow = Prisma.StoreGetPayload<{ select: typeof SETTINGS_SELECT }>;
 
 /** What the merchant's panel reads: the row's own columns, with the lists resolved; the look is «هوية متجري»'s. */
 type Resolved = "id" | "slug" | "customPages" | "homeSections";
-type Elsewhere = "freeDeliveryFromIqd"; // ق-524: set beside the delivery fees
+type Elsewhere = keyof DeliveryRow; // ق-524, ق-525: set beside the delivery fees
 type LookColumns = "logoObjectKey" | "coverObjectKey" | "themeAccent" | "themeFont";
 type StorefrontSettingsView = Omit<StoreRow, Resolved | LookColumns | Elsewhere> & {
   storeSlug: string;
@@ -302,6 +303,7 @@ interface PublicStorefrontConfig {
   orderThanks?: string;
   legal?: { name?: string; licence?: string };
   freeDeliveryFromIqd?: number;
+  pickup?: { latitude: number; longitude: number };
 }
 
 function compact<T extends Record<string, string | undefined>>(entries: T): T | undefined {
@@ -310,9 +312,7 @@ function compact<T extends Record<string, string | undefined>>(entries: T): T | 
 }
 
 /**
- * Everything the storefront needs to draw the shop, in the shape the shell and
- * the home page read. Optional keys are ABSENT rather than null when there is
- * nothing to say — the gating `pixels`, `vacation` and `verified` established.
+ * Everything the storefront needs to draw the shop. Optional keys are ABSENT, never null.
  */
 export async function publicStorefrontConfig(storeId: string): Promise<PublicStorefrontConfig> {
   // ق-209: the methods the merchant switched on, with what a wallet transfer
@@ -363,7 +363,7 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
     ...(publicTheme(row) ? { theme: publicTheme(row) } : {}), // م-2: absent on the platform's look
     ...(row.orderThanksText ? { orderThanks: row.orderThanksText } : {}), // ج-9
     ...(publicLegal(row) ? { legal: publicLegal(row) } : {}), // ق-505
-    ...(row.freeDeliveryFromIqd ? { freeDeliveryFromIqd: row.freeDeliveryFromIqd } : {}), // ق-524
+    ...publicDelivery(row), // ق-524, ق-525
     paymentMethods: methods,
     guestCheckout: await guestCheckoutAllowed(storeId), // what checkout accepts
     homeSections: resolveHomeSections(row.homeSections).filter((section) => section.enabled),

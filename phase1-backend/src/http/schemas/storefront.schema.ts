@@ -108,6 +108,12 @@ export const createAddressSchema = z.object({
  */
 export const updateAddressSchema = createAddressSchema;
 
+/** ق-525: he comes for it himself; `contact` is the name and number the store calls. */
+const pickupTerms = {
+  fulfilment: z.enum(["delivery", "pickup"]).optional(),
+  contact: z.object({ recipientName: z.string(), phoneContact: z.string() }).optional(),
+};
+
 /**
  * Checkout — the payload 25أ extends.
  *
@@ -126,6 +132,7 @@ export const checkoutSchema = z.object({
   note: z.unknown().optional(),
   loyaltyPoints: z.unknown().optional(),
   expectedTotalIqd: z.number().int().optional(), // ق-464: the total he pressed on
+  ...pickupTerms,
 });
 
 /**
@@ -143,6 +150,7 @@ export const guestCheckoutSchema = z.object({
   phone: z.unknown().optional(),
   email: z.unknown().optional(),
   expectedTotalIqd: z.number().int().optional(), // ق-464
+  fulfilment: pickupTerms.fulfilment,
 });
 
 /** ق-201 — the one field that turns a guest into an account. */

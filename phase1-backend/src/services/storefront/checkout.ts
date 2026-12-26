@@ -117,7 +117,7 @@ export function checkoutFingerprint(input: CheckoutInput, cartVersion: number) {
       ...(couponCode ? { couponCode } : {}),
       ...(note ? { note } : {}),
       ...(loyaltyPoints ? { loyaltyPoints } : {}),
-      ...(pickup ? { fulfilment: "pickup" } : {}),
+      ...(pickup ? { fulfilment: "pickup", contact: input.contact } : {}),
       ...(platformCoupon ? { platformCoupon } : {}),
     })
   );
@@ -307,10 +307,8 @@ export async function checkout(storeId: string, customerId: string, input: Check
             // ق-318: a cart that is all digital goes nowhere — no address asked, no fee charged.
             const lines = cart.items.map((item) => item.variantId);
             const address = await addressOrDigitalContact(tx, storeId, customerId, input, lines);
-            // Marketplace M5: a counter pick-up needs no courier — no rate, no fee — and
-            // only a store that offers it (stores.pickup_enabled, which itself requires
-            // the store's place on the map) may take one. The address still carries the
-            // shopper's name and phone, which is how the store calls him to collect.
+            // Marketplace M5, ق-525: a pick-up has no address, no rate and no fee, and only a
+            // store that offers it (which requires its place on the map) may take one.
             const pickup = input.fulfilment === "pickup";
             if (
               input.fulfilment !== undefined &&
@@ -756,6 +754,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
               totalIqd: order.totalIqd,
               customerName: order.customerName,
               customerEmail: order.customerEmail,
+              pickup,
             });
             return { replayed: false, order };
           },

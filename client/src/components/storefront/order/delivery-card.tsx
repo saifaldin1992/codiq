@@ -1,5 +1,7 @@
 /** ق-483 — on the shopper's order: who receives it, where, and what he asked the store for. */
 import { MapPin } from "lucide-react";
+import { ShopPlace } from "@/components/storefront/pickup";
+import { useStorefront } from "@/components/StorefrontProvider";
 import { Card } from "@/components/ui/card";
 import { arOrderDelivery as words } from "@/i18n/ar-order-delivery";
 import type { CustomerOrder } from "@/lib/storefront-api";
@@ -25,12 +27,16 @@ function linesOf(order: CustomerOrder): [string, string | null | undefined][] {
 
 export function DeliveryCard({ order }: { order: CustomerOrder }) {
   const pickup = order.fulfilment === "pickup";
+  const { config } = useStorefront();
   return (
     <Card as="section" look="lg line" data-testid="order-delivery">
       <div className="flex items-center gap-2">
         <MapPin className="h-5 w-5 text-codiq-accent" />
         <h2 className="font-black text-codiq-text">{pickup ? words.pickup : words.title}</h2>
       </div>
+      {pickup && config?.pickup ? (
+        <ShopPlace place={{ ...config.pickup, addressLine: config.contact?.addressLine }} />
+      ) : null}
       <dl className="mt-4 space-y-2.5 text-sm">
         {linesOf(order).map(([label, value]) =>
           value ? (

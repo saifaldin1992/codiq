@@ -36,13 +36,21 @@ const terms = (order: OrderView) => ({
   couponCode: order.appliedCoupon?.code,
   note: order.note.trim() || undefined,
   expectedTotalIqd: order.total,
+  fulfilment: order.pickup ? ("pickup" as const) : undefined,
 });
+
+/** ق-525: the name and number of a signed-in shopper who collects it; null while one is missing. */
+function whoComes({ draft }: OrderView) {
+  const [recipientName, phoneContact] = [draft.recipientName.trim(), draft.phoneContact.trim()];
+  return recipientName && phoneContact ? { recipientName, phoneContact } : null;
+}
 
 /** What the order still needs before it can be reviewed; null when it is whole. */
 function missing(order: OrderView): string | null {
   const { guestMode, guestName, guestPhone, typing } = order;
   if (guestMode && (!guestName.trim() || !guestPhone.trim())) return t("checkout.needsBuyer");
-  if (order.digitalOnly) return null;
+  if (order.pickup && !guestMode && !whoComes(order)) return t("checkout.needsBuyer");
+  if (order.goesNowhere) return null;
   if (typing && !order.addressComplete) return t("checkout.needsAddress");
   if (typing) return null;
   if (!order.selectedAddressId) return t("checkout.needsChoice");
@@ -56,7 +64,7 @@ async function placeAsGuest(order: OrderView) {
     fullName: guestName.trim(),
     phone: guestPhone.trim(),
     email: guestEmail.trim() || undefined,
-    address: order.digitalOnly ? undefined : order.address,
+    address: order.goesNowhere ? undefined : order.address,
   });
   await order.refreshCart().catch(() => undefined);
   if (result.account) {
@@ -76,6 +84,7 @@ async function placeAsGuest(order: OrderView) {
 /** Where a signed-in shopper's order goes: nowhere, the address he typed, or the one he chose. */
 function destination(order: OrderView) {
   if (order.digitalOnly) return {};
+  if (order.pickup) return { contact: whoComes(order) ?? undefined };
   if (order.typing) return { address: order.address };
   return { addressId: order.selectedAddressId ?? undefined };
 }

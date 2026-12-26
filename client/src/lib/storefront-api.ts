@@ -150,6 +150,7 @@ export type StorefrontConfig = {
   paymentMethods: PublicPaymentMethod[];
   guestCheckout: boolean;
   freeDeliveryFromIqd?: number; // ق-524
+  pickup?: { latitude: number; longitude: number }; // ق-525
   homeSections: HomeSection[];
   trustBadges?: TrustBadge[]; // م-5
   theme?: { accent?: string; font?: StoreFont }; // م-2: absent on the platform's own look
@@ -208,6 +209,7 @@ export type OrderListItem = {
   totalIqd: number;
   createdAt: string;
   statusUpdatedAt: string;
+  fulfilment?: "delivery" | "pickup"; // ق-483
 };
 type PrescriptionStatus = "pending_upload" | "pending_review" | "approved" | "rejected";
 export type CouponPreview = {
@@ -238,7 +240,6 @@ export type CustomerOrder = OrderListItem & {
   statusEvents: TimelineEvent[];
   customerName: string;
   recipientPhone: string | null;
-  fulfilment?: "delivery" | "pickup"; // ق-483
   paymentMethodCode?: string;
   shippingGovernorate: string | null;
   shippingAddressLine1: string | null;
@@ -248,16 +249,6 @@ export type CustomerOrder = OrderListItem & {
 type TimelineEvent = { fromStatus: string | null; toStatus: string; createdAt: string };
 // CD-1a: the PUBLIC tracking projection — no customer identity (name, email, phone, address)
 // and a timeline of transitions and times. In lockstep with the server's ORDER_TRACKING_KEYS.
-type TrackedTimelineEvent = { toStatus: string; createdAt: string };
-export type TrackedOrder = {
-  orderNumber: string;
-  status: string;
-  statusTimeline: TrackedTimelineEvent[];
-  itemCount: number;
-  totalIqd: number;
-  governorate: string | null;
-  createdAt: string;
-};
 // CD-1c: one-click reorder is best-effort — each line it could not add comes back with a reason.
 type ReorderSkipReason = "product_unavailable" | "insufficient_stock" | "quantity_limit";
 type ReorderSkip = {

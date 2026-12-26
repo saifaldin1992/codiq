@@ -97,6 +97,7 @@ export async function enqueueOrderCreated(
     totalIqd: number;
     customerName: string;
     customerEmail: string | null;
+    pickup?: boolean;
   }
 ) {
   const policy = await storeNotificationPolicy(tx, input.storeId);
@@ -106,6 +107,7 @@ export async function enqueueOrderCreated(
     totalIqd: input.totalIqd,
     customerName: input.customerName,
     storeName: policy.storeName,
+    pickup: input.pickup === true,
   };
   if (policy.preferences.orderCreated) {
     await tx.notificationOutbox.create({
@@ -146,6 +148,7 @@ export async function enqueueOrderStatusChanged(
     fromStatus: string;
     toStatus: string;
     customerEmail: string | null;
+    pickup?: boolean;
     /**
      * ق-214 — WHO moved the order. A merchant does not need an email telling him
      * what he himself just did, and sending one is not free: the operational
@@ -169,6 +172,7 @@ export async function enqueueOrderStatusChanged(
     fromStatus: input.fromStatus,
     toStatus: input.toStatus,
     storeName: policy.storeName,
+    pickup: input.pickup === true,
   };
   const movedByTheShop = input.actorKind === "merchant" || input.actorKind === "staff";
   if (policy.preferences.orderStatusChanged && !movedByTheShop) {

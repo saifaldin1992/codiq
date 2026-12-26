@@ -8,7 +8,7 @@
  * order's customer row carries the shopper, so both are reached.
  */
 import { dbForMarket, dbForStore } from "../../db/tenant-router.js";
-import { ORDER_STATUS_LABELS_AR } from "../../services/order-status-labels.js";
+import { ORDER_STATUS_LABELS_AR, orderStatusAr } from "../../services/order-status-labels.js";
 import { deliver, TARGET, type PushMessage } from "./deliver.js";
 import { vapidKeys } from "./vapid.js";
 
@@ -52,6 +52,7 @@ export async function pushOrderStatus(event: {
     where: { id: event.orderId, storeId: event.storeId },
     select: {
       orderNumber: true,
+      fulfilment: true,
       customer: { select: { id: true, shopperId: true } },
       store: { select: { name: true, slug: true } },
     },
@@ -63,7 +64,7 @@ export async function pushOrderStatus(event: {
     { customerId: order.customer.id, shopperId: order.customer.shopperId },
     {
       title: order.store.name,
-      body: `طلبك ${order.orderNumber}: ${ORDER_STATUS_LABELS_AR[event.to]}`,
+      body: `طلبك ${order.orderNumber}: ${orderStatusAr(event.to, order.fulfilment === "pickup")}`,
       tag: `order-${event.orderId}`,
     },
     {

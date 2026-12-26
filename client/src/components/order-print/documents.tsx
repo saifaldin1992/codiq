@@ -25,6 +25,7 @@ type Item = {
   lineTotalIqd: number;
 };
 export type PrintOrder = {
+  fulfilment?: string;
   id: string;
   orderNumber: string;
   status: string;
@@ -141,6 +142,15 @@ export function Header({ sheet }: { sheet: Pick<Sheet, "store"> }) {
   );
 }
 
+/** Where it goes, in one line; a pick-up (ق-525) and an all-digital order go nowhere. */
+function placeOf({ fulfilment, shippingGovernorate, ...order }: PrintOrder) {
+  if (fulfilment === "pickup") return t("invoice.pickup");
+  const governorate = shippingGovernorate && governorateLabel(shippingGovernorate);
+  return [governorate, order.shippingAddressLine1, order.shippingAddressLine2]
+    .filter(Boolean)
+    .join(" — ");
+}
+
 export function Address({ order }: { order: PrintOrder }) {
   return (
     <>
@@ -148,9 +158,8 @@ export function Address({ order }: { order: PrintOrder }) {
       <p className="mt-0.5 text-base font-bold">
         <Ltr>{order.recipientPhone}</Ltr>
       </p>
-      <p className="mt-1 text-sm font-semibold leading-6">
-        {governorateLabel(order.shippingGovernorate)} — {order.shippingAddressLine1}
-        {order.shippingAddressLine2 ? ` — ${order.shippingAddressLine2}` : ""}
+      <p className="mt-1 text-sm font-semibold leading-6" data-testid="print-place">
+        {placeOf(order)}
       </p>
       {order.shippingLandmark ? (
         <p className="text-sm font-bold leading-6" data-testid="print-landmark">
@@ -215,7 +224,10 @@ export function InvoiceTotals({ order }: { order: PrintOrder }) {
   return (
     <dl className="mt-2.5 ms-auto w-full max-w-[280px] space-y-1 text-[13px]">
       <Row label="المجموع" value={iqd(order.subtotalIqd)} />
-      <Row label="التوصيل" value={iqd(order.deliveryFeeIqd)} />
+      <Row
+        label={order.fulfilment === "pickup" ? t("invoice.pickup") : "التوصيل"}
+        value={iqd(order.deliveryFeeIqd)}
+      />
       {order.discountIqd > 0 ? (
         <Row
           label={`الخصم${order.couponCode ? ` (${order.couponCode})` : ""}`}

@@ -226,6 +226,12 @@ try {
     "no delivery fee for a pick-up"
   );
   await page.unroute(deliverySummaryOfB);
+  // ق-525: his name (from his address: the account has none) and number, and no address to pick.
+  assert.equal(await page.getByTestId("pickup-name").inputValue(), "سارة");
+  assert.ok(await page.getByTestId("market-checkout-addresses").isHidden());
+  await page.getByTestId("pickup-place").waitFor();
+  if (process.env.SHOTS)
+    await page.screenshot({ path: `${process.env.SHOTS}/market-pickup.png`, fullPage: true });
   await page.getByTestId("market-checkout-place").click();
   await page.getByTestId("market-order-placed").waitFor();
   assert.equal(await page.getByTestId("market-cart-badge").count(), 0, "the basket is empty");

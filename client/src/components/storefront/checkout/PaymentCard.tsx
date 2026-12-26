@@ -1,11 +1,14 @@
 import { Banknote, Wallet } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { t } from "@/i18n";
 import { heading } from "./look";
 import type { OrderView } from "./sums";
 
+const cashHint = (pickup: boolean) => t(pickup ? "pickup.cash" : "pickup.cashCourier");
+
 /** ق-209: the payment methods the merchant switched on. */
 export function PaymentCard({ order }: { order: OrderView }) {
-  const { methods, method } = order;
+  const { methods, method, pickup } = order;
   return (
     <Card as="section" look="lg line" data-testid="payment-method">
       <div className="flex items-center gap-2">
@@ -17,7 +20,7 @@ export function PaymentCard({ order }: { order: OrderView }) {
           <Banknote className="h-5 w-5 text-codiq-success" />
           <span className="font-bold text-codiq-text">{method.displayName}</span>
           <span className="text-xs text-codiq-text-muted">
-            {method.kind === "cod" ? "تدفع نقداً للمندوب عند التسليم." : "تحويل يدوي قبل التسليم."}
+            {method.kind === "cod" ? cashHint(pickup) : "تحويل يدوي قبل التسليم."}
           </span>
         </div>
       ) : (
@@ -29,7 +32,7 @@ export function PaymentCard({ order }: { order: OrderView }) {
 }
 
 function PaymentChoice({
-  order: { methods, paymentMethodCode, setPaymentMethodCode },
+  order: { methods, paymentMethodCode, pickup, setPaymentMethodCode },
 }: {
   order: OrderView;
 }) {
@@ -58,7 +61,7 @@ function PaymentChoice({
             <span className="block font-bold text-codiq-text">{entry.displayName}</span>
             <span className="block text-xs text-codiq-text-muted">
               {entry.kind === "cod"
-                ? "تدفع نقداً للمندوب عند التسليم."
+                ? cashHint(pickup)
                 : "تحوّل المبلغ قبل التسليم ويؤكد المتجر استلامه."}
             </span>
           </span>

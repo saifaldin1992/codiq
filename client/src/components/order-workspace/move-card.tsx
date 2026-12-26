@@ -89,7 +89,8 @@ export function MoveCard(props: Props) {
   const targets = transitions[order.status];
   const waits = waitsFor(order);
   const stopped = order.status === "cancelled" || order.status === "rejected";
-  const carried = targets.includes("out_for_delivery") || (order.handedOverAt && !stopped);
+  const onItsWay = targets.includes("out_for_delivery") || (order.handedOverAt && !stopped);
+  const carried = onItsWay && order.fulfilment !== "pickup";
   return (
     <div className="mt-3 rounded-[20px] border border-codiq-border bg-codiq-surface-sunken p-3 sm:p-4">
       <div className="flex items-center gap-2">

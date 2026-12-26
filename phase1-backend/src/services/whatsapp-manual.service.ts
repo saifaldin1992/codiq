@@ -24,6 +24,7 @@
  *  - The audit row stores what the SERVER rendered. The POST takes a
  *    templateKey only; a client-supplied body would make the audit worthless.
  */
+import { orderStatusAr } from "./order-status-labels.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { toE164 } from "../auth/identity.js";
 import { prisma } from "../db/prisma.js";
@@ -189,6 +190,18 @@ function contextFor(
   return key === "courierDispatched" ? { ...context, cashIqd: cashToCollectIqd(order) } : context;
 }
 
+/** ق-525: nobody carries a pick-up — the courier's message is «طلبك جاهز» for it. */
+const READY = "out_for_delivery";
+const READY_WORDS =
+  "طلبك {{رقم_الطلب}} جاهز للاستلام من {{اسم_المتجر}}.\nالمبلغ عند الاستلام: {{المبلغ}}.\n{{رابط_التتبع}}";
+const isReady = (key: WhatsappTemplateKey, { fulfilment }: { fulfilment: string }) =>
+  key === "courierDispatched" && fulfilment === "pickup";
+const templateFor = (
+  key: WhatsappTemplateKey,
+  templates: Record<WhatsappTemplateKey, string>,
+  order: { fulfilment: string }
+) => (isReady(key, order) ? READY_WORDS : templates[key]);
+
 function waUrlFor(e164: string, body: string): string {
   return `https://wa.me/${e164.slice(1)}?text=${encodeURIComponent(body)}`;
 }
@@ -209,6 +222,7 @@ async function scopedOrder(storeId: string, orderId: string) {
       receivedIqd: true,
       courierName: true,
       status: true,
+      fulfilment: true,
       ...NUMBER_FIELDS,
     },
   });
@@ -314,11 +328,13 @@ export async function whatsappPanelForOrder(storeId: string, orderId: string) {
     reason,
     templates: WHATSAPP_TEMPLATE_KEYS.map((key) => {
       const body =
-        renderWhatsappTemplate(templates[key], contextFor(key, order, context)) +
-        ownerLine(store.slug, order);
+        renderWhatsappTemplate(
+          templateFor(key, templates, order),
+          contextFor(key, order, context)
+        ) + ownerLine(store.slug, order);
       return {
         key,
-        label: WHATSAPP_TEMPLATE_LABELS[key],
+        label: isReady(key, order) ? orderStatusAr(READY, true) : WHATSAPP_TEMPLATE_LABELS[key],
         body,
         waUrl: e164 ? waUrlFor(e164, body) : null,
       };
@@ -366,7 +382,8 @@ export async function recordWhatsappSend(
     courierName: order.courierName,
   });
   const rendered =
-    renderWhatsappTemplate(templates[templateKey], context) + ownerLine(store.slug, order);
+    renderWhatsappTemplate(templateFor(templateKey, templates, order), context) +
+    ownerLine(store.slug, order);
   const send = await prisma.orderWhatsappSend.create({
     data: {
       storeId,

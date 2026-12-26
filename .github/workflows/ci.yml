@@ -546,6 +546,8 @@ jobs:
         run: pnpm platform-landing:test
       - name: "Integration — «توصيل مجاني» on a product is kept by the checkout (ك-5)"
         run: pnpm free-delivery:test
+      - name: "Integration — استلام من المتجر بلا عنوان وبلا أجرة (ق-525)"
+        run: pnpm pickup:test
       - name: "Integration — the delivery window per governorate, before he pays (ج-7)"
         run: pnpm delivery-days:test
       - name: "Integration — the shopper's record at this store's door (ج-12)"
@@ -1696,6 +1698,9 @@ jobs:
 
       - name: "Browser — يوم بيع كامل حتى إغلاق الصندوق (ق-523)"
         run: pnpm till-day:browser
+
+      - name: "Browser — استلام من المتجر من التاجر إلى الزبون (ق-525)"
+        run: pnpm pickup:browser
 
       - name: "Browser — 19-ب طاقم المنصة lifecycle (ق-143)"
         run: pnpm ps1:browser

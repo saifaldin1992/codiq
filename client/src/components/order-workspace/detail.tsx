@@ -97,7 +97,11 @@ export function OrderDetail({ scope, mode, navigate }: Props) {
       </div>
       {merchant ? <StorePanels order={order} scope={merchant} load={load} /> : null}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
-        <StatusHistory events={order.statusEvents ?? []} marks={order.contact?.marks} />
+        <StatusHistory
+          events={order.statusEvents ?? []}
+          marks={order.contact?.marks}
+          fulfilment={order.fulfilment}
+        />
         <AboutCard order={order} scope={scope} />
       </div>
     </section>

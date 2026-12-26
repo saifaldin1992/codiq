@@ -16,8 +16,8 @@ import { FormPage } from "@/components/storefront/form-page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { errorMessage, StorefrontApiError, TrackedOrder } from "@/lib/storefront-api";
-import { trackOrder } from "@/lib/order-lookup-api";
+import { errorMessage, StorefrontApiError } from "@/lib/storefront-api";
+import { trackOrder, type TrackedOrder } from "@/lib/order-lookup-api";
 import { OrderStatusTimeline } from "@/components/OrderStatusTimeline";
 import { orderDateTime, orderStatusLabel } from "@/lib/customer-order-status";
 import { Notice } from "@/components/ui/notice";
@@ -140,7 +140,7 @@ export default function StorefrontTrackOrderPage() {
               </div>
               <span className="inline-flex h-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-black">
                 <Truck className="h-4 w-4" />
-                {orderStatusLabel(order.status)}
+                {orderStatusLabel(order.status, order.pickup)}
               </span>
             </div>
             <div className="mt-6 grid gap-3 border-t border-white/15 pt-5 text-sm sm:grid-cols-3">
@@ -170,7 +170,7 @@ export default function StorefrontTrackOrderPage() {
           <Card look="lg line">
             <h3 className="font-black text-codiq-text">مسار الطلب</h3>
             {order.statusTimeline.length ? (
-              <OrderStatusTimeline events={order.statusTimeline} />
+              <OrderStatusTimeline events={order.statusTimeline} pickup={order.pickup} />
             ) : (
               <p className="mt-4 text-sm leading-6 text-codiq-text-muted">
                 لا توجد تحديثات على المسار بعد.

@@ -5,7 +5,7 @@
  */
 import { Suspense, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
-import { LoaderCircle, MapPin, Package, Store, Truck } from "lucide-react";
+import { LoaderCircle, Package } from "lucide-react";
 import { accountCall, displayPhone, useShopper } from "../market-shopper";
 import { refreshCart } from "../market-cart";
 import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
@@ -15,13 +15,14 @@ import { InstalmentChooser, type InstalmentPlan } from "../components/Instalment
 import { PartnerPayButton, type PartnerLink } from "./MarketPartnerPages";
 import { CheckoutTotals } from "../components/CheckoutTotals";
 import { PlatformCoupons } from "../components/PlatformCoupons";
+import { usePickupContact, whole } from "../use-pickup-contact";
+import { FulfilmentChoice, PickupContact, ShopPlace } from "@/components/storefront/pickup";
 import { DigitalNoAddress } from "@/components/storefront/checkout-extras";
 import { Notice } from "@/components/ui/notice";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { TextAreaField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
 import { iqd, num } from "@/lib/locale";
 import { lazyScreen } from "@/lib/lazy-page";
 import { NEEDS_CODE } from "@/components/phone-code";
@@ -36,6 +37,8 @@ export function MarketCheckoutPage() {
   const [addresses, setAddresses] = useState<Address[] | null>(null);
   const [addressId, setAddressId] = useState<string | null>(null);
   const [fulfilment, setFulfilment] = useState<"delivery" | "pickup">("delivery");
+  const pickup = fulfilment === "pickup";
+  const [contact, setContact] = usePickupContact(shopper, addresses, addressId);
   const [couponDraft, setCouponDraft] = useState("");
   const [coupon, setCoupon] = useState("");
   const [platformCoupon, setPlatformCoupon] = useState("");
@@ -86,9 +89,10 @@ export function MarketCheckoutPage() {
     : 0;
   if (status === "loading") return null;
   if (!shopper) return <MarketSignIn />;
+  const goesNowhere = pickup || summary?.digitalOnly;
 
   const place = async () => {
-    if ((!addressId && !summary?.digitalOnly) || !summary) return;
+    if ((!addressId && !goesNowhere) || !summary) return;
     setPlacing(true);
     setFailure(null);
     try {
@@ -100,8 +104,8 @@ export function MarketCheckoutPage() {
         headers: { "idempotency-key": key },
         // Only a coupon the summary accepted travels; a refused one stays on screen, explained.
         body: JSON.stringify({
-          addressId: summary.digitalOnly ? undefined : addressId,
-          fulfilment,
+          addressId: goesNowhere ? undefined : addressId,
+          ...{ fulfilment, contact: pickup ? contact : undefined },
           paymentMethodCode: payment,
           couponCode: summary.coupon && "code" in summary.coupon ? summary.coupon.code : null,
           note: note.trim() || null,
@@ -143,7 +147,7 @@ export function MarketCheckoutPage() {
   const canPlace =
     summary?.ready &&
     summary.delivery.available &&
-    (addressId || summary.digitalOnly) &&
+    (pickup ? whole(contact) : addressId || summary.digitalOnly) &&
     !placing &&
     payment !== "market_partner" &&
     (payment !== "market_instalments" || (plan && planCode.length === 6));
@@ -155,38 +159,21 @@ export function MarketCheckoutPage() {
       </h1>
       <EmailConfirmBanner />
 
-      {shown?.store.pickupEnabled ? (
-        <section className="grid grid-cols-2 gap-2" data-testid="market-checkout-fulfilment">
-          {(
-            [
-              ["delivery", "توصيل إلى عنواني", Truck],
-              ["pickup", "استلام من المتجر", Store],
-            ] as const
-          ).map(([value, label, Icon]) => (
-            <Chip
-              on={fulfilment === value}
-              className="py-3 text-sm"
-              key={value}
-              onClick={() => setFulfilment(value)}
-              data-testid={`market-checkout-${value}`}
-            >
-              <Icon className="h-4 w-4" /> {label}
-            </Chip>
-          ))}
-        </section>
+      {shown?.store.pickupEnabled && !shown.digitalOnly ? (
+        <FulfilmentChoice
+          pickup={pickup}
+          onChoose={(chosen) => {
+            setFulfilment(chosen ? "pickup" : "delivery");
+            // The partner app asks for an address; a pick-up has none.
+            if (chosen && payment === "market_partner") setPayment("cod");
+          }}
+          testId="market-checkout"
+        />
       ) : null}
-      {fulfilment === "pickup" && shown?.store.location ? (
-        <Card
-          as="a"
-          look="sm soft"
-          href={`https://www.openstreetmap.org/?mlat=${shown.store.location.latitude}&mlon=${shown.store.location.longitude}#map=17/${shown.store.location.latitude}/${shown.store.location.longitude}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-2 text-xs font-semibold text-codiq-accent"
-        >
-          <MapPin className="h-4 w-4" /> موقع المتجر
-          {shown.store.location.addressLine ? `: ${shown.store.location.addressLine}` : ""} —
-          الاتجاهات
+      {pickup ? (
+        <Card as="section" look="md" className="space-y-3">
+          {shown?.store.location ? <ShopPlace place={shown.store.location} /> : null}
+          <PickupContact contact={contact} onChange={setContact} />
         </Card>
       ) : null}
 
@@ -196,12 +183,10 @@ export function MarketCheckoutPage() {
         look="md"
         className="space-y-2"
         data-testid="market-checkout-addresses"
-        hidden={summary?.digitalOnly}
+        hidden={summary?.digitalOnly || pickup}
       >
         <div className="flex items-center justify-between">
-          <p className="text-sm font-black text-codiq-text">
-            {fulfilment === "pickup" ? "بيانات التواصل" : "عنوان التوصيل"}
-          </p>
+          <p className="text-sm font-black text-codiq-text">عنوان التوصيل</p>
           <Link href="/account/addresses/new" className="text-xs font-bold text-codiq-accent">
             إضافة عنوان
           </Link>
@@ -301,7 +286,7 @@ export function MarketCheckoutPage() {
             أقساط شهريّة
           </label>
         ) : null}
-        {partner?.linked ? (
+        {partner?.linked && !pickup ? (
           <label className="flex items-center gap-2 text-sm text-codiq-text">
             <input
               type="radio"
@@ -404,7 +389,7 @@ export function MarketCheckoutPage() {
         <CheckoutTotals
           summary={summary}
           fee={fee}
-          pickup={fulfilment === "pickup"}
+          pickup={pickup}
           payment={payment}
         />
       ) : (

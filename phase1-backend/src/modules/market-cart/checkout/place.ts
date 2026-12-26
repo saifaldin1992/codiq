@@ -26,6 +26,7 @@ export async function placeMarketOrder(
   input: {
     addressId?: string;
     fulfilment: "delivery" | "pickup";
+    contact?: { recipientName: string; phoneContact: string } | null;
     paymentMethodCode: string;
     couponCode?: string | null;
     note?: string | null;
@@ -64,8 +65,13 @@ export async function placeMarketOrder(
   const customerId = await customerForShopper(
     store.id,
     shopper,
-    address?.recipientName ?? shopper.fullName ?? ""
+    address?.recipientName ?? shopper.fullName ?? input.contact?.recipientName ?? ""
   );
+  // ق-525: a pick-up asks for his name and number alone; what he left out is his account's.
+  const contact = input.contact ?? {
+    recipientName: address?.recipientName ?? shopper.fullName ?? "",
+    phoneContact: address?.phoneNormalized ?? shopper.phoneNormalized,
+  };
 
   // A repeated tap with the same key is the same order, whatever the cart now holds.
   const { key: idempotencyKey, prior } = await attemptUnder(
@@ -173,6 +179,7 @@ export async function placeMarketOrder(
       couponCode: input.couponCode ?? undefined,
       note: extra || undefined,
       fulfilment: input.fulfilment,
+      contact,
       platformCouponWalletId: input.platformCouponWalletId ?? undefined,
       marketPayment,
       phoneResult,

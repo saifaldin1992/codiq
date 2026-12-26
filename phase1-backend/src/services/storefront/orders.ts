@@ -55,6 +55,7 @@ export async function customerOrders(
       totalIqd: true,
       createdAt: true,
       statusUpdatedAt: true,
+      fulfilment: true,
     },
   });
   const { page, nextCursor } = pageOf(rows, limit, (last) =>

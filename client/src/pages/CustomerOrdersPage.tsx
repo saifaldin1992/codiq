@@ -103,7 +103,7 @@ export default function CustomerOrdersPage() {
             </Link>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-codiq-neutral-soft pt-4">
               <Badge tone="accent" size="lg">
-                {orderStatusLabel(order.status)}
+                {orderStatusLabel(order.status, order.fulfilment === "pickup")}
               </Badge>
               <div className="flex items-center gap-3">
                 <Button

@@ -70,7 +70,13 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
       onPlan(
         await accountCall<InstalmentPlan>(
           `/api/market/checkout/${encodeURIComponent(slug)}/instalments`,
-          { method: "POST", body: JSON.stringify({ lender: chosen.id, months, ...request }) }
+          {
+            method: "POST",
+            body: JSON.stringify({
+              ...{ lender: chosen.id, months, ...request },
+              addressId: request.addressId ?? undefined,
+            }),
+          }
         )
       );
       onCode("");

@@ -2,7 +2,7 @@
  * Market checkout — orders. Split verbatim from checkout.service.ts (review batch 2, ت-١٢);
  * checkout.service.ts re-exports what it always exported.
  */
-import { ORDER_STATUS_LABELS_AR } from "../../../services/order-status-labels.js";
+import { orderStatusAr } from "../../../services/order-status-labels.js";
 import {
   parseListLimit,
   cursorDate,
@@ -65,7 +65,7 @@ export async function shopperOrders(
       id: row.id,
       orderNumber: row.orderNumber,
       status: row.status,
-      statusLabel: ORDER_STATUS_LABELS_AR[row.status] ?? row.status,
+      statusLabel: orderStatusAr(row.status, row.fulfilment === "pickup"),
       fulfilment: row.fulfilment,
       totalIqd: row.totalIqd,
       createdAt: row.createdAt,
@@ -136,13 +136,13 @@ export async function shopperOrder(shopperId: string, orderId: string) {
     afterSales: await afterSalesState(order),
     order: {
       ...shown,
-      statusLabel: ORDER_STATUS_LABELS_AR[order.status] ?? order.status,
+      statusLabel: orderStatusAr(order.status, order.fulfilment === "pickup"),
       governorateName: order.shippingGovernorate
         ? governorateLabel(order.shippingGovernorate)
         : null,
       timeline: order.statusEvents.map((event) => ({
         status: event.toStatus,
-        label: ORDER_STATUS_LABELS_AR[event.toStatus] ?? event.toStatus,
+        label: orderStatusAr(event.toStatus, order.fulfilment === "pickup"),
         at: event.createdAt,
       })),
       // Marketplace M13a: how it is paid online, if it is.

@@ -208,6 +208,7 @@ export function useCheckout() {
   const [loyaltyDiscountIqd, setLoyaltyDiscountIqd] = useState(0);
   // PG-5 (ق-73): «اتصل قبل الوصول» · «هدية». Sent only when written.
   const [note, setNote] = useState("");
+  const [wantsPickup, setPickup] = useState(false); // ق-525
   const guestMode = !customer && Boolean(config?.guestCheckout);
   const asked = {
     bundleSaving: useCartBundleSaving(slug, cart, savingReads), // م-4: before the coupon
@@ -224,8 +225,19 @@ export function useCheckout() {
   const points = { loyaltyPoints, setLoyaltyPoints, loyaltyDiscountIqd, setLoyaltyDiscountIqd };
   const said = { pageError, setPageError, refused, setRefused, priceMoved, setPriceMoved };
   const attempt = { submitting, setSubmitting, idempotencyKey, setIdempotencyKey, note, setNote };
+  const collects = { wantsPickup, setPickup };
   const [codeAsked, setCodeAsked] = useState(false); // ق-515: his number waits for a code
   const door = { accountExists, setAccountExists, codeAsked, setCodeAsked };
-  return { ...store, navigate, guestMode, ...asked, ...points, ...said, ...door, ...attempt };
+  return {
+    ...store,
+    ...collects,
+    navigate,
+    guestMode,
+    ...asked,
+    ...points,
+    ...said,
+    ...door,
+    ...attempt,
+  };
 }
 export type Checkout = ReturnType<typeof useCheckout>;

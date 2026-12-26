@@ -3,7 +3,7 @@
  * (review batch 5, ت-١); outbox-worker.ts re-exports what it always exported.
  */
 import { publicUrl } from "../messaging-compliance.service.js";
-import { ORDER_STATUS_LABELS_AR } from "../../services/order-status-labels.js";
+import { orderStatusAr } from "../../services/order-status-labels.js";
 import { courierDispatchedMessage } from "../courier-message.js";
 import { openSecret } from "../../auth/secret-box.js";
 import { MAINTENANCE_NOTICE_EVENTS, maintenanceMessage } from "../maintenance-message.js";
@@ -39,10 +39,8 @@ interface RenderedMessage {
  * guard below refuses it.
  */
 // Review batch 5, ت-٤: the shopper's words, not the database codes.
-function statusLabel(code: unknown): string {
-  const text = String(code ?? "");
-  return ORDER_STATUS_LABELS_AR[text] ?? text;
-}
+const statusLabel = (code: unknown, pickup: unknown) =>
+  orderStatusAr(String(code ?? ""), pickup === true);
 
 function linkLine(prefix: string, relativePath: unknown): string {
   const path = typeof relativePath === "string" && relativePath ? relativePath : null;
@@ -62,7 +60,7 @@ export function renderMessage(row: {
     if (row.recipientKind === "merchant") {
       return {
         subject: `طلب جديد ${orderNumber}`,
-        body: `وصل طلب جديد إلى ${storeName}.\nرقم الطلب: ${orderNumber}\nالزبون: ${String(payload.customerName ?? "")}\nالإجمالي: ${String(payload.totalIqd ?? "")} د.ع`,
+        body: `وصل طلب جديد إلى ${storeName}.\nرقم الطلب: ${orderNumber}\nالزبون: ${String(payload.customerName ?? "")}\nالإجمالي: ${String(payload.totalIqd ?? "")} د.ع${payload.pickup === true ? "\nالاستلام: من المتجر" : ""}`,
       };
     }
     return {
@@ -127,7 +125,7 @@ export function renderMessage(row: {
     const orderNumber = String(payload.orderNumber ?? "");
     return {
       subject: `تحديث حالة الطلب ${orderNumber}`,
-      body: `تغيرت حالة الطلب ${orderNumber} في ${storeName} من ${statusLabel(payload.fromStatus)} إلى ${statusLabel(payload.toStatus)}.`,
+      body: `تغيرت حالة الطلب ${orderNumber} في ${storeName} من ${statusLabel(payload.fromStatus, payload.pickup)} إلى ${statusLabel(payload.toStatus, payload.pickup)}.`,
     };
   }
   // CD-1b: «مندوبك في الطريق» — the courier-dispatched notice, customers only.

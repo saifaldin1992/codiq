@@ -5,7 +5,7 @@
  * elsewhere.
  */
 import { dbForStore } from "../../db/tenant-router.js";
-import { ORDER_STATUS_LABELS_AR } from "../../services/order-status-labels.js";
+import { orderStatusAr } from "../../services/order-status-labels.js";
 import { governorateLabel } from "../../services/governorates.js";
 import { DELIVERY_STAGES, labelOf } from "../market-orders/reasons.js";
 import { ticketEligibility } from "../market-support/tickets.service.js";
@@ -48,6 +48,7 @@ async function ordersIn(scope: Scope, where: Record<string, unknown> = {}) {
       orderNumber: true,
       status: true,
       deliveryStage: true,
+      fulfilment: true,
       totalIqd: true,
       createdAt: true,
     },
@@ -60,7 +61,7 @@ async function ordersIn(scope: Scope, where: Record<string, unknown> = {}) {
 type OrderRow = Awaited<ReturnType<typeof ordersIn>>[number];
 
 function orderCard(scope: Scope, order: OrderRow): Draft {
-  const statusLabel = ORDER_STATUS_LABELS_AR[order.status] ?? order.status;
+  const statusLabel = orderStatusAr(order.status, order.fulfilment === "pickup");
   return {
     kind: "card",
     body: `طلب ${order.orderNumber} — ${statusLabel}`,
