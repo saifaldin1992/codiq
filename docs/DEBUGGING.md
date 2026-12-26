@@ -52,7 +52,7 @@ pnpm market:cart                               # اختبار واحد
 
 | الجزء | الاختبارات |
 |---|---|
-| `auth` | `pnpm account-protection:test`، `pnpm banners:test`، `pnpm domains:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-account:test`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm money-screens:browser`، `pnpm password:hash`، `pnpm password:policy`، `pnpm password:unit`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
+| `auth` | `pnpm account-protection:test`، `pnpm banners:test`، `pnpm domains:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-account:test`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm money-screens:browser`، `pnpm password:hash`، `pnpm password:policy`، `pnpm password:unit`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm platform-monitoring:browser`، `pnpm platform-monitoring:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
 | `modules/api-keys` | — |
 | `modules/customer-birthday` | — |
 | `modules/customer-erasure` | `pnpm customer-erasure:test`، `pnpm market-number:test` |
@@ -104,6 +104,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/platform-legal` | — |
 | `modules/platform-mail` | — |
 | `modules/platform-modules` | `pnpm events:test` |
+| `modules/platform-monitoring` | — |
 | `modules/platform-status` | — |
 | `modules/product-bundles` | `pnpm bundles:test` |
 | `modules/product-costs` | — |
@@ -145,7 +146,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (605)
+## ٥. فهرس رموز الأخطاء (610)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -301,6 +302,8 @@ pnpm market:cart                               # اختبار واحد
 | `EMPTY_MEMBERSHIP_UPDATE` | 400 | roleCode أو isActive مطلوب. | services/platform-staff.service.ts، services/staff.service.ts |
 | `ESCALATION_RESOLVED` | 409 | أُنهيت متابعة الدعم لهذه المحادثة. | modules/messaging/moderation.ts |
 | `EXCHANGE_STOCK_SHORT` | 422 | لا يكفي المخزون لإرسال البديل الآن. | services/returns/exchange.ts |
+| `FAULT_ANNOUNCED` | 409 | أُعلن هذا العطل للتجار من قبل. | modules/platform-monitoring/status.ts |
+| `FAULT_OVER` | 409 | انتهى هذا العطل قبل أن يُعلن. | modules/platform-monitoring/status.ts |
 | `FAVOURITES_FULL` | 409 | — | modules/market-help/favourites.service.ts |
 | `FEEDBACK_TOO_SOON` | 429 | شكراً لك، وصلنا تقييمك مؤخّراً. يمكنك التقييم مجدّداً بعد أسبوع. | modules/market-help/help.service.ts |
 | `FLAG_NOT_FOUND` | 404 | العلم المطلوب غير موجود. | services/feature-flags.service.ts |
@@ -468,6 +471,8 @@ pnpm market:cart                               # اختبار واحد
 | `MAIL_NOT_FAILED` | 409 | هذه الرسالة أُرسلت أو تنتظر الإرسال. | modules/platform-mail/service.ts |
 | `MAIL_NOT_FOUND` | 404 | الرسالة غير موجودة. | modules/platform-mail/service.ts |
 | `MAIL_NOT_RESENDABLE` | 409 | لا تُعاد هذه الرسالة: انتهت صلاحيّة رابطها، أو لم يعد لها عنوان. | modules/platform-mail/service.ts |
+| `MAIL_NOT_SET` | 409 | بريد المنصة غير مضبوط بعد، فلن يصلك أي تنبيه. | modules/platform-monitoring/alerts.ts |
+| `MAIL_REFUSED` | 502 | رفضت شركة البريد الرسالة. اطلب من مبرمج المنصة فحصها. | modules/platform-monitoring/alerts.ts |
 | `MAINTENANCE_WINDOW_NOT_FOUND` | 404 | لا نافذة بهذا الرقم في هذا المتجر. | services/maintenance.service.ts |
 | `MAINTENANCE_WINDOW_NOT_LIVE` | 409 | هذه النافذة انتهت أو أُلغيت من قبل. | services/maintenance.service.ts |
 | `MAINTENANCE_WINDOW_PLATFORM_OWNED` | 403 | هذه النافذة من المنصّة — تواصل مع الدعم لرفعها. | services/maintenance.service.ts |
@@ -526,6 +531,7 @@ pnpm market:cart                               # اختبار واحد
 | `ORDER_VERSION_CONFLICT` | 409 | تغيّر الطلب من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة. | services/delivery/handover.ts، services/order-lifecycle.service.ts، services/order-self-cancel.service.ts |
 | `OVERRIDE_NOT_FOUND` | 404 | التجاوز المطلوب غير موجود. | services/availability/overrides.ts |
 | `OVERRIDE_TARGET_REQUIRED` | 422 | بريد التاجر نصّ. | http/routes/platform-services.ts، services/availability/overrides.ts |
+| `OWN_DEVICE` | 409 | هذا جهازك الحالي. اخرج منه من القائمة. | modules/platform-monitoring/sign-ins.ts |
 | `OWNER_ONLY` | 403 | — | services/entitlement/subscription-payments.ts |
 | `OWNER_ONLY_FIELD` | 403 | — | http/routes/platform.ts |
 | `PAID_DAYS_LEFT` | 409 | — | services/entitlement/plan-change.ts |
@@ -624,7 +630,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و92 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و93 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |

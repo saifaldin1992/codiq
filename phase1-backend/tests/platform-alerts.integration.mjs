@@ -117,7 +117,7 @@ try {
   assert.equal((await signIn(phone, owner, IPHONE)).status, 200);
   const [, second] = await notices(email);
   assert.match(second.subject, /جهاز جديد/);
-  assert.match(second.body, /Safari على iPhone/);
+  assert.match(second.body, /سفاري على آيفون/);
 
   // His team: the member hears of it, and so does the owner, by name.
   const staff = { email: `${run}.staff@codiq.test`, path: "/auth/platform/staff/login" };
@@ -134,7 +134,7 @@ try {
   assert.equal((await notices(staff.email)).length, 1);
   const told = (await notices(email)).at(-1);
   assert.match(told.subject, /سارة من الدعم/);
-  assert.match(told.body, /Chrome على Windows/);
+  assert.match(told.body, /كروم على ويندوز/);
   assert.equal((await signIn(desk, staff)).status, 200);
   assert.equal((await signIn(desk, owner)).status, 200);
   assert.equal((await notices(email)).length, 3, "both are known on this browser now");

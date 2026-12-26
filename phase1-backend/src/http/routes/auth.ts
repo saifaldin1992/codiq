@@ -23,6 +23,7 @@ import { asyncRoute, requireTrustedWriteOrigin, setWebSession } from "../shared.
 
 import { clientIp } from "../client-ip.js";
 import { rememberPlatformDevice } from "../platform-device.js";
+import { signInDoor } from "../sign-in-watch.js";
 export function registerAuthRoutes(app: Express) {
   // Platform-owner registration is a bootstrap-only surface: closed unless
   // CODIQ_ALLOW_OWNER_REGISTRATION=true (CI/tests or a deliberate bootstrap window).
@@ -42,7 +43,7 @@ export function registerAuthRoutes(app: Express) {
   );
   app.post(
     "/auth/platform/login",
-    asyncRoute(async (request, response) => {
+    signInDoor("platform_owner", async (request, response) => {
       requireTrustedWriteOrigin(request);
       await consumeStorefrontRateLimit({
         scope: "dashboard_login",
@@ -77,7 +78,7 @@ export function registerAuthRoutes(app: Express) {
   // account out of its own door with ten deliberate failures.
   app.post(
     "/auth/merchant/login",
-    asyncRoute(async (request, response) => {
+    signInDoor("merchant", async (request, response) => {
       requireTrustedWriteOrigin(request);
       const rateKey = { scope: "dashboard_login", rawKey: `merchant:${clientIp(request)}` };
       await consumeStorefrontRateLimit({ ...rateKey, limit: 30, windowMs: 10 * 60 * 1000 });
@@ -121,7 +122,7 @@ export function registerAuthRoutes(app: Express) {
   // without it thirty honest sign-ins lock out the thirty-first.
   app.post(
     "/auth/staff/stores/:storeSlug/login",
-    asyncRoute(async (request, response) => {
+    signInDoor("staff", async (request, response) => {
       requireTrustedWriteOrigin(request);
       const rateKey = { scope: "dashboard_login", rawKey: `staff:${clientIp(request)}` };
       await consumeStorefrontRateLimit({ ...rateKey, limit: 30, windowMs: 10 * 60 * 1000 });
@@ -143,7 +144,7 @@ export function registerAuthRoutes(app: Express) {
   // hyphenated sibling path would NOT be covered.
   app.post(
     "/auth/platform/staff/login",
-    asyncRoute(async (request, response) => {
+    signInDoor("platform_staff", async (request, response) => {
       requireTrustedWriteOrigin(request);
       await consumeStorefrontRateLimit({
         scope: "dashboard_login",

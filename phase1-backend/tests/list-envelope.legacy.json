@@ -905,5 +905,26 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/platform-monitoring/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /platform/monitoring/light",
+        "reason": "NOT A LIST — one colour and what it is about (ق-529)."
+      },
+      {
+        "route": "GET /platform/monitoring/status",
+        "reason": "BOUNDED — what is wrong now on one screen (ق-529): at most twenty open faults with fifty stores each, and the last ten that ended."
+      },
+      {
+        "route": "GET /platform/monitoring/sign-ins",
+        "reason": "BOUNDED — the last day's wrong sign-ins by account, the fifty most tried, and the open devices of the owner and his team, a hundred of each at most (ق-529)."
+      },
+      {
+        "route": "GET /platform/monitoring/alerts",
+        "reason": "BOUNDED — five switches and the last twenty alerts he was sent (ق-529)."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

@@ -13,7 +13,7 @@
  * the boundary, so a binding added to the Worker never leaks into the app.
  */
 import { Container, getContainer, getRandom } from "@cloudflare/containers";
-import { forContainer } from "./forward";
+import { forContainer, WATCH_HEADER } from "./forward";
 import { nearVisitor } from "./near-visitor";
 import { readiness, resendMail, watchPlatform, type WatchState } from "./watch";
 
@@ -155,6 +155,7 @@ export class PlatformContainer extends Container<Env> {
 }
 
 const WATCH_STATE = "codiq.watch";
+const READY = "http://localhost/api/ready";
 
 function ownerMail(env: Env) {
   const { CODIQ_RESEND_API_KEY: key, CODIQ_MAIL_FROM: from, CODIQ_ALERT_EMAIL: to } = env;
@@ -189,7 +190,7 @@ export default {
   ): Promise<void> {
     const primary = getContainer(env.PLATFORM, "instance-0");
     const ask = readiness((signal) =>
-      primary.fetch(new Request("http://localhost/api/ready", { signal }))
+      primary.fetch(new Request(READY, { signal, headers: { [WATCH_HEADER]: "1" } }))
     );
     const look = async () => {
       const wrong = await ask();

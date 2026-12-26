@@ -115,6 +115,9 @@ const setup: NavGroup[] = [
     part: "ownerMenu.partPlatform",
     tabs: true,
     entries: [
+      { word: "ownerMenu.status", path: "/platform/dashboard/status" },
+      { word: "ownerMenu.signIns", path: "/platform/dashboard/sign-ins" },
+      { word: "ownerMenu.alerts", path: "/platform/dashboard/alerts" },
       { word: "ownerMenu.audit", path: "/platform/dashboard/audit" },
       { word: "ownerMenu.maintenance", path: "/platform/dashboard/maintenance" },
       { word: "ownerMenu.vitals", path: "/platform/dashboard/vitals" },
@@ -169,11 +172,6 @@ export const ownerMenu: NavMenu = {
 };
 
 export const ownerComing: ComingPart[] = [
-  { word: "ownerMenu.home", items: ["ownerComing.light"] },
-  {
-    word: "ownerMenu.monitoring",
-    items: ["ownerComing.status", "ownerComing.signIns", "ownerComing.alerts"],
-  },
   { word: "ownerMenu.face", items: ["ownerComing.help"] },
   { word: "ownerMenu.settings", items: ["ownerComing.integrations"] },
 ];
@@ -181,7 +179,7 @@ export const ownerComing: ComingPart[] = [
 /** Older addresses and the page each one opens now. */
 export const ownerMoved: Readonly<Record<string, string>> = {
   "/platform/dashboard/account/profile": "/platform/dashboard/account/security",
-  "/platform/dashboard/account/notifications": ownerRoadmap,
+  "/platform/dashboard/account/notifications": "/platform/dashboard/alerts",
   "/platform/dashboard/account/language": ownerRoadmap,
   "/platform/dashboard/developers": ownerRoadmap,
   "/platform/dashboard/domains-links": ownerRoadmap,

@@ -1,3 +1,6 @@
+/** ق-529: how the watch names itself to the server, which so knows that it is still watched. */
+export const WATCH_HEADER = "x-codiq-watch";
+
 /**
  * The request as the container receives it.
  *
@@ -10,5 +13,7 @@
 export function forContainer(request: Request): Request {
   const forwarded = new Request(request);
   forwarded.headers.set("x-forwarded-proto", new URL(request.url).protocol.replace(":", ""));
+  // Only the watch itself says it is the watch (ق-529).
+  forwarded.headers.delete(WATCH_HEADER);
   return forwarded;
 }

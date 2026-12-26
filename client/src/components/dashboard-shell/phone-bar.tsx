@@ -15,7 +15,15 @@ const BAR = [
 ].join(" ");
 const CELL = "flex w-full flex-col items-center gap-1 pb-1.5 pt-2 text-[11px] font-bold";
 
-type BarPlace = { word: MessageKey; icon: SectionIcon; path: string; group: string };
+/** ق-529: a coloured mark on the place's icon, and what it says to a screen reader. */
+type Dot = { look: string; says: string };
+type BarPlace = {
+  word: MessageKey;
+  icon: SectionIcon;
+  path: string;
+  group: string;
+  dot?: Dot;
+};
 
 export function PhoneBar(props: {
   places: readonly BarPlace[];
@@ -32,6 +40,7 @@ export function PhoneBar(props: {
       icon={place.icon}
       label={t(place.word)}
       here={place.group === props.here}
+      dot={place.dot}
       onClick={() => props.go(place.path)}
     />
   ));
@@ -46,7 +55,13 @@ export function PhoneBar(props: {
   );
 }
 
-function Cell(props: { icon: SectionIcon; label: string; here: boolean; onClick: () => void }) {
+function Cell(props: {
+  icon: SectionIcon;
+  label: string;
+  here: boolean;
+  dot?: Dot;
+  onClick: () => void;
+}) {
   const Icon = props.icon;
   const tone = props.here ? "text-codiq-accent" : "text-codiq-text-muted";
   return (
@@ -57,7 +72,17 @@ function Cell(props: { icon: SectionIcon; label: string; here: boolean; onClick:
         aria-current={props.here ? "page" : undefined}
         className={`${CELL} ${tone}`}
       >
-        <Icon className="h-6 w-6" />
+        <span className="relative">
+          <Icon className="h-6 w-6" />
+          {props.dot ? (
+            <i
+              role="img"
+              aria-label={props.dot.says}
+              className={`absolute -end-1 -top-0.5 h-3 w-3 rounded-full ring-2 ring-codiq-surface ${props.dot.look}`}
+              data-testid="phone-bar-dot"
+            />
+          ) : null}
+        </span>
         {props.label}
       </button>
     </li>

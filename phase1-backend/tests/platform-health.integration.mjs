@@ -34,6 +34,12 @@ const { FakeNotificationProvider } = await import("./helpers/fake-notification-p
 await prisma.platformHealthAlert.deleteMany();
 await prisma.$executeRawUnsafe("TRUNCATE TABLE notification_outbox CASCADE");
 await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
+// ق-527, ق-529: what the suites before it broke, tried and were seen doing.
+await prisma.platformFaultHour.deleteMany();
+await prisma.platformFault.deleteMany();
+await prisma.platformHeartbeat.deleteMany();
+await prisma.platformBackup.deleteMany();
+await prisma.platformSignInTry.deleteMany();
 
 const summary = {};
 try {

@@ -3,6 +3,7 @@
  * A new store starts with the 19 governorates on at one suggested price (ق-476); it receives
  * checkout orders only for governorates enabled here.
  */
+import "@/i18n/for-store-desk";
 import "@/i18n/for-delivery-rates";
 import { governorateLabel } from "@shared/geo/governorates";
 import { Truck } from "lucide-react";

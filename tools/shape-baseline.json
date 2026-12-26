@@ -53,7 +53,7 @@
   },
   "phase1-backend/src/http/errors.ts": {
    "longLines": 2,
-   "oversize": 45,
+   "oversize": 41,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/account-security.ts": {

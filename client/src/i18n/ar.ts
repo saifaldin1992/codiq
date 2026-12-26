@@ -87,6 +87,8 @@ import { arPlatformActs } from "./ar-platform-acts";
 import { arPlatformBrands } from "./ar-platform-brands";
 import { arPlatformCustomers } from "./ar-platform-customers";
 import { arPlatformDirectories } from "./ar-platform-directories";
+import { arPlatformLight } from "./ar-platform-light";
+import { arPlatformMonitoring } from "./ar-platform-monitoring";
 import { arPlatformRewards } from "./ar-platform-rewards";
 import { arPreorder } from "./ar-preorder";
 import { arPrescription } from "./ar-prescription";
@@ -209,6 +211,8 @@ export const ar = {
   ...arPlatformBrands,
   ...arPlatformCustomers,
   ...arPlatformDirectories,
+  ...arPlatformLight,
+  ...arPlatformMonitoring,
   ...arPlatformRewards,
   ...arPreorder,
   ...arPrescription,

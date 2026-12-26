@@ -31,6 +31,7 @@ model PlatformOwner {
   identityVerifiedStores Store[]                     @relation("StoreIdentityVerifiedBy")
   identityDecisions      StoreIdentityRequest[]
   knownDevices           PlatformKnownDevice[]
+  alertsOff              PlatformAlertOff[]
 
   @@map("platform_owners")
 }
@@ -542,6 +543,8 @@ model Store {
   domain             StoreDomain?
   reliabilityLookups CustomerReliabilityLookup[]
   erasureRequests    CustomerErasureRequest[]
+
+  faults PlatformFaultStore[]
 
   @@index([merchantId])
   // 20-3: the platform store directory pages (createdAt, id) desc across all tenants.
@@ -2774,6 +2777,8 @@ model Incident {
   updatedAt     DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   updates       IncidentUpdate[]
 
+  announcement PlatformAnnouncement?
+
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "incidents_created_id_idx")
   @@map("incidents")
 }
@@ -4733,4 +4738,91 @@ model PlatformKnownDevice {
   @@unique([platformStaffId, deviceHash], map: "platform_known_devices_staff_once")
   @@index([lastUsedAt], map: "platform_known_devices_used_idx")
   @@map("platform_known_devices")
+}
+
+/// ق-529 — one place of the platform that kept failing, from its first fault to its last. It is
+/// over when nothing was added for a while; the same place failing later is a new row.
+model PlatformFault {
+  id            String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  part          String               @db.Text
+  /// The route's pattern or the job's name, never the fault's text.
+  place         String               @db.Text
+  times         Int
+  lastRequestId String?              @map("last_request_id") @db.Text
+  openedAt      DateTime             @map("opened_at") @db.Timestamptz(3)
+  lastAt        DateTime             @map("last_at") @db.Timestamptz(3)
+  stores        PlatformFaultStore[]
+
+  @@index([lastAt(sort: Desc)], map: "platform_faults_last_idx")
+  @@index([place, lastAt(sort: Desc)], map: "platform_faults_place_idx")
+  @@map("platform_faults")
+}
+
+model PlatformFaultStore {
+  faultId String        @map("fault_id") @db.Uuid
+  storeId String        @map("store_id") @db.Uuid
+  times   Int
+  fault   PlatformFault @relation(fields: [faultId], references: [id], onDelete: Cascade)
+  store   Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@id([faultId, storeId])
+  @@index([storeId], map: "platform_fault_stores_store_idx")
+  @@map("platform_fault_stores")
+}
+
+/// ق-529 — wrong sign-ins to a dashboard, by the hour. An address that belongs to nobody has no
+/// account and is not written down; the password never is. The unique constraint
+/// (hour, account_kind, account_id, device), nulls counted as equal, lives in the migration.
+model PlatformSignInTry {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hour        DateTime @db.Timestamptz(3)
+  accountKind String   @map("account_kind") @db.Text
+  accountId   String?  @map("account_id") @db.Uuid
+  device      String   @db.Text
+  tries       Int
+  blocked     Int      @default(0)
+  lastAt      DateTime @map("last_at") @db.Timestamptz(3)
+
+  @@unique([hour, accountKind, accountId, device], map: "platform_sign_in_tries_once")
+  @@map("platform_sign_in_tries")
+}
+
+/// ق-529 — when a watcher was last seen: the watch from outside, and the scheduled jobs.
+model PlatformHeartbeat {
+  kind   String   @id @db.Text
+  beatAt DateTime @map("beat_at") @db.Timestamptz(3)
+
+  @@map("platform_heartbeats")
+}
+
+/// ق-529 — what the owner was told, and when it was over. A sign-in has no end.
+model PlatformAlertLog {
+  id       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind     String    @db.Text
+  detail   String    @db.Text
+  openedAt DateTime  @default(now()) @map("opened_at") @db.Timestamptz(3)
+  closedAt DateTime? @map("closed_at") @db.Timestamptz(3)
+
+  @@index([openedAt(sort: Desc)], map: "platform_alert_log_opened_idx")
+  @@map("platform_alert_log")
+}
+
+/// ق-529 — a mail one owner turned off. No row: it is sent.
+model PlatformAlertOff {
+  platformOwnerId String        @map("platform_owner_id") @db.Uuid
+  kind            String        @db.Text
+  platformOwner   PlatformOwner @relation(fields: [platformOwnerId], references: [id], onDelete: Cascade)
+
+  @@id([platformOwnerId, kind])
+  @@map("platform_alerts_off")
+}
+
+/// ق-529 — the incident that told the merchants of a fault. `subject` is «fault:<id>», or the kind
+/// of an open alert.
+model PlatformAnnouncement {
+  subject    String   @id @db.Text
+  incidentId String   @unique @map("incident_id") @db.Uuid
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@map("platform_announcements")
 }

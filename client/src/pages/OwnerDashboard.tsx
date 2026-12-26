@@ -12,7 +12,7 @@ import { NavGroups } from "@/components/dashboard-shell/nav-groups";
 import { MenuIdentity } from "@/components/dashboard-shell/staff-parts";
 import { MissingPage } from "@/components/dashboard-shell/missing-page";
 import { PageHead } from "@/components/dashboard-shell/page-head";
-import { PhoneBar } from "@/components/dashboard-shell/phone-bar";
+import { iconOf, OwnerBar } from "@/components/dashboard-shell/owner-bar";
 import { ViewTabs } from "@/components/dashboard-shell/view-tabs";
 import { dashboardPage, tabsAt } from "@/dashboard/menu-places";
 import { PageBoundary } from "@/components/ErrorBoundary";
@@ -23,7 +23,6 @@ import { signOut } from "@/lib/sign-out";
 import { OwnerHome } from "@/components/OwnerHome";
 import { OWNER_SCREENS } from "./owner-screens";
 import { Card } from "@/components/ui/card";
-import { sectionIcon } from "@/components/ui/section-icon";
 import { exchange } from "@/lib/net";
 import {
   AccountSecurityPanel,
@@ -36,36 +35,11 @@ import {
   PlatformSettingsPanel,
 } from "@/dashboard/shell-panels";
 
-const HOME = sectionIcon("house");
-const iconOf = (id: string) => ownerMenu.groups.find((group) => group.id === id)?.icon ?? HOME;
 function detailOf(page: { id: string; missing: boolean }, address: string) {
   if (page.missing) return t("notFound.body");
   if (address === ownerRoadmap) return t("shell.comingBody");
   return t(`ownerHint.${page.id}` as MessageKey);
 }
-/** ق-407: the bar at the foot of the phone. */
-const BAR = [
-  { word: "ownerMenu.home", icon: HOME, path: ownerHome, group: "home" },
-  {
-    word: "ownerMenu.barMerchants",
-    icon: iconOf("merchants"),
-    path: "/platform/dashboard/merchants",
-    group: "merchants",
-  },
-  {
-    word: "ownerMenu.messages",
-    icon: iconOf("messages"),
-    path: "/platform/dashboard/messages",
-    group: "messages",
-  },
-  {
-    word: "ownerMenu.barMonitoring",
-    icon: iconOf("monitoring"),
-    path: "/platform/dashboard/audit",
-    group: "monitoring",
-  },
-] as const;
-
 const HEAD_LIGHT = {
   backgroundImage: "linear-gradient(110deg, var(--codiq-surface) 40%, var(--codiq-accent-soft))",
 };
@@ -169,9 +143,7 @@ export default function OwnerDashboard() {
       widthClass="w-[310px]"
       menu={(close) => <OwnerMenu location={location} navigate={navigate} close={close} />}
       actions={null}
-      foot={
-        <PhoneBar places={BAR} here={page.id} go={navigate} onMore={() => setSectionsOpen(true)} />
-      }
+      foot={<OwnerBar here={page.id} go={navigate} onMore={() => setSectionsOpen(true)} />}
     >
       {sectionsOpen ? (
         <Suspense>

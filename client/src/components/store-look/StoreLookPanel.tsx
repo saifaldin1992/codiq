@@ -3,6 +3,7 @@
  * place, seen before they are saved and saved together. They reach the store, the invoice, the
  * mails, the picture of a shared link and the phone's home screen.
  */
+import "@/i18n/for-store-desk";
 import { Button } from "@/components/ui/button";
 import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";

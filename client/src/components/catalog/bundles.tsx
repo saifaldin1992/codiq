@@ -3,6 +3,7 @@
  * products' total, the saving, and the link to share in an ad. A bundle with a product taken off
  * sale stays on the list, marked, and is not shown to shoppers until it is fixed.
  */
+import "@/i18n/for-store-desk";
 import { useState } from "react";
 import { Boxes, Link2, Pencil, Plus, Trash2 } from "lucide-react";
 import { askFirst } from "@/components/ui/confirm-dialog";

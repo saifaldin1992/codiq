@@ -2,6 +2,7 @@
  * codiq menus pass A — store customers (merchant and staff; the server enforces customers.view).
  * Segments: الجدد = سجّلوا خلال ٣٠ يوماً؛ شرائح النشاط في customers/activity.tsx (ت-2).
  */
+import "@/i18n/for-store-desk";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { useCallback, useEffect, useState } from "react";
 import { Search, UsersRound } from "lucide-react";

@@ -148,11 +148,7 @@ function logOutcome(error: unknown, request: Request, outcome: ErrorOutcome): vo
     // than restated: what Sentry sees is exactly what the platform already
     // classifies as its own fault — never a refusal it made correctly. Inert
     // when SENTRY_DSN is unset, and it cannot throw.
-    reportFault(error, {
-      requestId: currentCorrelationId() ?? "unknown",
-      route: fields.route,
-      status: outcome.status,
-    });
+    reportFault(error, { requestId: currentCorrelationId() ?? "unknown", ...fields });
     return;
   }
   if (outcome.status >= 500) {

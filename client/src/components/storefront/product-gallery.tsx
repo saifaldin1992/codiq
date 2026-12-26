@@ -2,10 +2,14 @@
  * ق-483 — a product's pictures: a finger moves from one to the next, a tap opens the picture on
  * the whole screen (image-viewer.tsx), and the small ones below jump to theirs.
  */
-import { useRef, useState, type ReactNode } from "react";
+import { Suspense, useRef, useState, type ReactNode } from "react";
 import { arProductGallery as words } from "@/i18n/ar-product-gallery";
+import { lazyScreen } from "@/lib/lazy-page";
 import { storefrontApi, type ProductDetail } from "@/lib/storefront-api";
-import { ImageViewer, type Slide } from "./image-viewer";
+import type { Slide } from "./image-viewer";
+
+/** It comes with the first tap on a picture. */
+const ImageViewer = lazyScreen(() => import("./image-viewer"), "ImageViewer");
 
 const FRAME =
   "relative aspect-square overflow-hidden rounded-[22px] bg-[var(--storefront-accent-soft)]";
@@ -100,12 +104,14 @@ export function ProductGallery(props: {
       </div>
       {slides.length > 1 ? <Thumbs slides={slides} index={index} onPick={go} /> : null}
       {open === null ? null : (
-        <ImageViewer
-          slides={slides}
-          start={open}
-          name={product.name}
-          onClose={() => setOpen(null)}
-        />
+        <Suspense>
+          <ImageViewer
+            slides={slides}
+            start={open}
+            name={product.name}
+            onClose={() => setOpen(null)}
+          />
+        </Suspense>
       )}
     </div>
   );

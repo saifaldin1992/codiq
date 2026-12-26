@@ -37,6 +37,9 @@ import {
   TestimonialsPanel,
   UpgradeRequestsPanel,
   VitalsPanel,
+  StatusPanel,
+  SignInsPanel,
+  AlertsPanel,
 } from "@/dashboard/platform-panels";
 
 /**
@@ -47,6 +50,9 @@ export const OWNER_SCREENS: Record<string, ComponentType> = {
   "/platform/dashboard/stores": PlatformStoresDirectory,
   "/platform/dashboard/services": OwnerAvailability,
   "/platform/dashboard/maintenance": OwnerMaintenance,
+  "/platform/dashboard/status": StatusPanel,
+  "/platform/dashboard/sign-ins": SignInsPanel,
+  "/platform/dashboard/alerts": AlertsPanel,
   "/platform/dashboard/audit": AuditTimeline,
   [ownerRoadmap]: () => createElement(RoadmapPanel, { parts: ownerComing }),
   "/platform/dashboard/modules": PlatformModulesPanel,

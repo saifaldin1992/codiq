@@ -148,3 +148,19 @@ export const VitalsPanel = lazyScreen(
   () => import("@/components/platform-vitals/VitalsPanel"),
   "VitalsPanel"
 );
+export const HomeLight = lazyScreen(
+  () => import("@/components/platform-monitoring/HomeLight"),
+  "HomeLight"
+);
+export const StatusPanel = lazyScreen(
+  () => import("@/components/platform-monitoring/StatusPanel"),
+  "StatusPanel"
+);
+export const SignInsPanel = lazyScreen(
+  () => import("@/components/platform-monitoring/SignInsPanel"),
+  "SignInsPanel"
+);
+export const AlertsPanel = lazyScreen(
+  () => import("@/components/platform-monitoring/AlertsPanel"),
+  "AlertsPanel"
+);

@@ -84,7 +84,10 @@ export const RETENTION_DAYS = {
   verifiedDevices: 365,
   /** ق-527 `platform_known_devices`, counted from the last sign-in: as long as its cookie. */
   platformDevices: 365,
-  /** ق-527 `platform_fault_hours` and `platform_backups`: counts and dates, no person in them. */
+  /**
+   * ق-527, ق-529: the owner's monitoring (faults, backups, what he was told) and the wrong
+   * sign-ins to the dashboards.
+   */
   platformWatch: 90,
 } as const;
 

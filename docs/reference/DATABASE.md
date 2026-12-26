@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**202 جدولاً**، منها **106** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**209 جدولاً**، منها **107** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -112,6 +112,9 @@
 | `plan_upgrade_requests` | `PlanUpgradeRequest` | 10 |  | `Merchant`، `Plan`، `PlatformOwner`، `PlatformStaff` |  |
 | `plan_versions` | `PlanVersion` | 7 |  | `Plan` | Phase 30: one published set of a plan's terms. Never updated — a term change publishes the next version. `limits` is {feature_code: limit}. |
 | `plans` | `Plan` | 11 |  |  |  |
+| `platform_alert_log` | `PlatformAlertLog` | 5 |  |  | ق-529 — what the owner was told, and when it was over. A sign-in has no end. |
+| `platform_alerts_off` | `PlatformAlertOff` | 2 |  | `PlatformOwner` | ق-529 — a mail one owner turned off. No row: it is sent. |
+| `platform_announcements` | `PlatformAnnouncement` | 2 |  | `Incident` | ق-529 — the incident that told the merchants of a fault. `subject` is «fault:<id>», or the kind of an open alert. |
 | `platform_audit_events` | `PlatformAuditEvent` | 10 |  |  | «مَن فعل ماذا على مستوى المنصة» — append-only in the database (`platform_audit_events_immutable`), TEXT snapshots rather than joins, and NO purge ever. Writt… |
 | `platform_backups` | `PlatformBackup` | 2 |  |  | ق-527 — a copy of the database that reached its bucket, written by the backup itself. |
 | `platform_brands` | `PlatformBrand` | 6 |  |  | Ideas study ك-3 — the brands the platform keeps, with a logo and a page in the market. |
@@ -120,13 +123,17 @@
 | `platform_coupon_stores` | `PlatformCouponStore` | 2 | ✓ | `PlatformCoupon`، `Store` |  |
 | `platform_coupons` | `PlatformCoupon` | 18 |  |  | Marketplace M8b: a coupon the PLATFORM funds. |
 | `platform_fault_hours` | `PlatformFaultHour` | 4 |  |  | ق-527 — the server's own faults (the 500s nothing foresaw, and jobs that failed), by the hour. The place is a route's pattern or a job's name, never the faul… |
+| `platform_fault_stores` | `PlatformFaultStore` | 3 | ✓ | `PlatformFault`، `Store` |  |
+| `platform_faults` | `PlatformFault` | 7 |  |  | ق-529 — one place of the platform that kept failing, from its first fault to its last. It is over when nothing was added for a while; the same place failing … |
 | `platform_health_alerts` | `PlatformHealthAlert` | 4 |  |  |  |
+| `platform_heartbeats` | `PlatformHeartbeat` | 2 |  |  | ق-529 — when a watcher was last seen: the watch from outside, and the scheduled jobs. |
 | `platform_identity_versions` | `PlatformIdentityVersion` | 10 |  |  | ق-508: one published look of Codiq itself; the highest version is the one people see. |
 | `platform_known_devices` | `PlatformKnownDevice` | 6 |  | `PlatformOwner`، `PlatformStaff` | ق-527 — the browsers the owner's account and his team's have signed in from: the hash of a token each keeps in a cookie. The CHECK in the migration says exac… |
 | `platform_owner_recovery_codes` | `PlatformOwnerRecoveryCode` | 5 |  | `PlatformOwner` |  |
 | `platform_owner_sessions` | `PlatformOwnerSession` | 8 |  | `PlatformOwner` |  |
 | `platform_owners` | `PlatformOwner` | 10 |  |  |  |
 | `platform_settings` | `PlatformSetting` | 3 |  |  |  |
+| `platform_sign_in_tries` | `PlatformSignInTry` | 8 |  |  | ق-529 — wrong sign-ins to a dashboard, by the hour. An address that belongs to nobody has no account and is not written down; the password never is. The uniq… |
 | `platform_staff` | `PlatformStaff` | 13 |  |  | المرحلة 19-ب (ق-143) — the platform's own staff, the FIFTH identity kind. One platform means no tenant boundary: the membership collapses into this row (role… |
 | `platform_staff_permission_overrides` | `PlatformStaffPermissionOverride` | 6 |  | `PlatformStaff` |  |
 | `platform_staff_sessions` | `PlatformStaffSession` | 8 |  | `PlatformStaff` | The FIFTH session table — the four-way separation in session.service.ts is deliberate, and the fifth identity follows it rather than borrowing a table. |

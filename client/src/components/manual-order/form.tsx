@@ -5,6 +5,7 @@
  * received is recorded with its method; a discount per line, and the delivery fee from the
  * table unless he types another. The server (modules/manual-orders) decides every figure again.
  */
+import "@/i18n/for-store-desk";
 import { useEffect, useMemo, useState } from "react";
 import { t } from "@/i18n";
 import { DashboardApiError, dashboardApi } from "@/lib/dashboard-api";

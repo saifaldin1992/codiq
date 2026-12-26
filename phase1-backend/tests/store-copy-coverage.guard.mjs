@@ -87,6 +87,7 @@ const LEFT_OUT = {
   StoreApiKey: SECRET,
   StoreWebhook: SECRET,
   PushSubscription: SECRET,
+  PlatformFaultStore: "which stores a fault of the platform touched: the owner's own monitoring",
   PosDevice: "a till's registration: it is made again on the next machine",
   ShoppingCart: PASSING,
   CartItem: PASSING,

@@ -25,6 +25,7 @@ import { t } from "@/i18n";
 import { num } from "@/lib/locale";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Card } from "@/components/ui/card";
+import { LightAtHome } from "@/components/platform-monitoring/light-at-home";
 import { usePanelRead } from "@/hooks/usePanelRead";
 
 /**
@@ -158,12 +159,12 @@ export function OwnerHome({ navigate }: { navigate: (path: string) => void }) {
 
   return (
     <div className="space-y-5" data-testid="owner-home">
+      <LightAtHome navigate={navigate} />
       {read.unread ? <NotRead why={read.unread} onRetry={() => void read.reload()} /> : null}
 
       {/* 1 — what is waiting on HIM. First, because it is the only part he must act on. */}
       <section>
         <SectionLabel icon={Clock}>
-          
           ما ينتظر قرارك
         </SectionLabel>
         <div className="mt-3 space-y-2">

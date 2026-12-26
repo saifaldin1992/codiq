@@ -72,5 +72,6 @@ const PLATFORM_AUDIT_ACTIONS = [
   "mail_resent", // ق-427
   "message_credit_added", // ق-516
   "market_number_freed", // ق-518
+  "platform_devices_ended", // ق-529
 ] as const;
 export type PlatformAuditAction = (typeof PLATFORM_AUDIT_ACTIONS)[number];

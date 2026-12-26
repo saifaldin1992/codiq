@@ -3,6 +3,7 @@
  * on the right, redrawn with every keystroke from a sample order, so the merchant sees what
  * the paper will say before he prints a real one. Saved once, applied to every print.
  */
+import "@/i18n/for-store-desk";
 import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";

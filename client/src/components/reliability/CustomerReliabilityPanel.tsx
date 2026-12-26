@@ -3,6 +3,7 @@
  * every Codiq store. Opened by the top plan; on another plan the screen stays, greyed under
  * PlanGate's «ترقية», and the server refuses the lookup (PLAN_FEATURE_LOCKED).
  */
+import "@/i18n/for-store-desk";
 import { useEffect, useState } from "react";
 import { t } from "@/i18n";
 import { reliabilityView, type ReliabilityView } from "@/lib/customer-reliability";

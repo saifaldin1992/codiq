@@ -64,12 +64,18 @@ import { logger } from "../logging/logger.js";
 import type { NotificationProvider } from "../notifications/notification-provider.js";
 import { supportReplyTo } from "../notifications/notification-provider.js";
 import { noBackupSince } from "../backup/backup-record.js";
+import {
+  alertRecipients,
+  closeAlert,
+  keepAlert,
+  SWITCH_OF,
+  type AlertSwitch,
+  type HealthAlertKind,
+} from "./platform-alert-log.js";
 import { faultsSince } from "./platform-faults.js";
+import { beat } from "./platform-heartbeat.js";
+import { manyTries } from "./sign-in-tries.js";
 import { baghdadDay } from "./store-traffic.service.js";
-
-/** Mirrored by the CHECK constraint on `platform_health_alerts.kind`. */
-type HealthAlertKind =
-  "outbox_dead_letters" | "outbox_stalled" | "outbox_failing" | "server_faults" | "backup_late";
 
 /**
  * Five minutes. Short enough that a stalled queue is caught inside one delivery
@@ -145,9 +151,10 @@ export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
 
 /** ق-527: the server's own faults, and the last copy of the database. */
 async function platformChecks(now: Date): Promise<HealthCheck[]> {
-  const [faults, noCopySince] = await Promise.all([
+  const [faults, noCopySince, tries] = await Promise.all([
     faultsSince(new Date(now.valueOf() - FAULT_WINDOW_MS)),
     noBackupSince(prisma, now),
+    manyTries(now),
   ]);
   const last = faults.last;
   const where = last
@@ -165,16 +172,12 @@ async function platformChecks(now: Date): Promise<HealthCheck[]> {
       failing: noCopySince !== null,
       detail: `النسخة الاحتياطيّة لبيانات المنصّة تُؤخذ كلّ ستّ ساعات، ولم تصل واحدة منذ ${noCopySince ? baghdadDay(noCopySince) : ""}. المنصّة تعمل، لكنّ ما استجدّ بعدها لا نسخة له. اطلب من مبرمج المنصّة أن يفتح «backup» في GitHub Actions ويرى سبب توقّفها.`,
     },
+    {
+      kind: "sign_in_tries",
+      failing: tries !== null,
+      detail: `أحدٌ يجرّب كلمات مرور على حسابك أو حساب من فريقك: ${tries ?? 0} محاولة خطأ خلال ساعة، ولم يدخل بها. إن لم تكن أنت، فغيّر كلمة المرور. أيّ حساب، ومن أيّ جهاز، في لوحتك ← «المراقبة» ← «الدخول والمحاولات».`,
+    },
   ];
-}
-
-/** Every platform owner who can still sign in. */
-async function alertRecipients(): Promise<string[]> {
-  const owners = await prisma.platformOwner.findMany({
-    where: { isActive: true },
-    select: { email: true },
-  });
-  return owners.map((owner) => owner.email);
 }
 
 /**
@@ -186,13 +189,14 @@ async function alertRecipients(): Promise<string[]> {
  */
 async function mailOwners(
   provider: NotificationProvider,
+  mails: AlertSwitch[],
   subject: string,
   body: string
 ): Promise<number> {
-  const recipients = await alertRecipients();
+  const recipients = await alertRecipients(...mails);
   if (!recipients.length) {
-    // Not an error: a platform with no active owner has nobody to wake. Said
-    // out loud so a silent channel is never mistaken for a healthy one.
+    // Not an error: a platform with no active owner has nobody to wake, or he turned this mail
+    // off (ق-529). Said out loud so a silent channel is never mistaken for a healthy one.
     logger.warn("health.no_recipients", { job: "health-watch" });
     return 0;
   }
@@ -227,6 +231,7 @@ export async function runHealthWatch(
   now = new Date()
 ): Promise<HealthWatchResult> {
   const result: HealthWatchResult = { opened: [], resolved: [], stillOpen: [], notified: 0 };
+  await beat("jobs", now);
   const checks = await evaluateHealth(now);
   const open = new Set(
     (await prisma.platformHealthAlert.findMany({ select: { kind: true } })).map((row) => row.kind)
@@ -240,6 +245,7 @@ export async function runHealthWatch(
       await prisma.platformHealthAlert.create({
         data: { kind: check.kind, openedAt: now, lastNotifiedAt: now, detail: check.detail },
       });
+      await keepAlert(check.kind, check.detail, now);
       result.opened.push(check.kind);
       logger.error("health.alert_opened", {
         job: "health-watch",
@@ -249,6 +255,7 @@ export async function runHealthWatch(
       if (provider)
         result.notified += await mailOwners(
           provider,
+          [SWITCH_OF[check.kind]],
           `تنبيه من كودك: ${ALERT_TITLES[check.kind]}`,
           `${check.detail}\n\nهذه رسالة آليّة من مراقب صحّة المنصّة. سيصلك إشعارٌ آخر حين تنتهي الحالة.`
         );
@@ -256,11 +263,13 @@ export async function runHealthWatch(
       result.stillOpen.push(check.kind);
     } else if (open.has(check.kind)) {
       await prisma.platformHealthAlert.delete({ where: { kind: check.kind } });
+      await closeAlert(check.kind, now);
       result.resolved.push(check.kind);
       logger.info("health.alert_resolved", { job: "health-watch", kind: check.kind });
       if (provider)
         result.notified += await mailOwners(
           provider,
+          [SWITCH_OF[check.kind], "back"],
           `انتهت: ${ALERT_TITLES[check.kind]}`,
           `الحالة التي نبّهناك إليها لم تعد قائمة. لا إجراء مطلوب.`
         );
@@ -276,4 +285,5 @@ const ALERT_TITLES: Record<HealthAlertKind, string> = {
   outbox_failing: "مزوّد البريد يرفض الرسائل",
   server_faults: "حدث خلل في المنصّة",
   backup_late: "النسخة الاحتياطية متأخرة",
+  sign_in_tries: "محاولات دخول كثيرة",
 };

@@ -4,7 +4,6 @@ import { installModuleSubscriptions, registerModuleRoutes } from "../modules/reg
 import { HttpError } from "../auth/auth.errors.js";
 import { config } from "../config.js";
 import { readinessSummary } from "../config/environment-report.js";
-import { prisma } from "../db/prisma.js";
 import { isEmailProviderConfigured } from "../notifications/notification-provider.js";
 import { demoBlockedSurfaceGuard } from "../demo/demo-mode.js";
 import { API_MOUNT_V1, isStorefrontPath } from "./api-version.js";
@@ -12,6 +11,7 @@ import { correlationMiddleware } from "./correlation.js";
 import { errorHandler } from "./errors.js";
 import { securityHeaders } from "./security-headers.js";
 import { storeAddressApi } from "./store-address.js";
+import { answerWatch, WATCH_HEADER } from "../services/platform-heartbeat.js";
 import { searchEngine } from "../services/search/index.js";
 import { asyncRoute } from "./shared.js";
 
@@ -94,8 +94,8 @@ export function createApp() {
   app.get("/health", (_request, response) => response.status(200).json({ status: "ok" }));
   app.get(
     "/ready",
-    asyncRoute(async (_request, response) => {
-      await prisma.$queryRaw`SELECT 1`;
+    asyncRoute(async (request, response) => {
+      await answerWatch(request.header(WATCH_HEADER));
       // PG-6 (ق-74): which engine answered, and the word-similarity threshold
       // THIS connection actually sees. `ALTER DATABASE … SET` applies to NEW
       // sessions only, so a pooled connection older than the migration keeps the

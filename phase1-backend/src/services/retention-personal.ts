@@ -135,4 +135,28 @@ export const PERSONAL_SWEEPS: readonly Sweep[] = [
         LIMIT ${limit}
       )`,
   },
+  {
+    table: "platform_faults",
+    retentionDays: RETENTION_DAYS.platformWatch,
+    deleteBatch: (cutoff, limit) => prisma.$executeRaw`
+      DELETE FROM platform_faults WHERE id IN (
+        SELECT id FROM platform_faults WHERE last_at <= ${cutoff} LIMIT ${limit}
+      )`,
+  },
+  {
+    table: "platform_sign_in_tries",
+    retentionDays: RETENTION_DAYS.platformWatch,
+    deleteBatch: (cutoff, limit) => prisma.$executeRaw`
+      DELETE FROM platform_sign_in_tries WHERE id IN (
+        SELECT id FROM platform_sign_in_tries WHERE last_at <= ${cutoff} LIMIT ${limit}
+      )`,
+  },
+  {
+    table: "platform_alert_log",
+    retentionDays: RETENTION_DAYS.platformWatch,
+    deleteBatch: (cutoff, limit) => prisma.$executeRaw`
+      DELETE FROM platform_alert_log WHERE id IN (
+        SELECT id FROM platform_alert_log WHERE opened_at <= ${cutoff} LIMIT ${limit}
+      )`,
+  },
 ];

@@ -881,6 +881,8 @@ jobs:
         run: pnpm health:test
       - name: "Integration — ما يراسَل به مالك المنصة: خلل، نسخة متأخرة، جهاز جديد (ق-527)"
         run: pnpm platform-alerts:test
+      - name: "Integration — قائمة مراقبة المنصة: الضوء والأعطال والدخول والتنبيهات (ق-529)"
+        run: pnpm platform-monitoring:test
       - name: Guard — a document that states a countable fact must state the true one (ق-189)
         run: pnpm docs:fresh
 
@@ -1710,6 +1712,8 @@ jobs:
         run: pnpm order-terms:browser
       - name: "Stopped on purpose — المنصة توقفت فيصل مالكها بريد (ق-527)"
         run: pnpm platform-watch:test
+      - name: "Browser — عطل ومحاولات دخول خطأ عمداً، يراها المالك بلوحته (ق-529)"
+        run: pnpm platform-monitoring:browser
 
       - name: "Browser — 19-ب طاقم المنصة lifecycle (ق-143)"
         run: pnpm ps1:browser
