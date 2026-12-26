@@ -1694,6 +1694,9 @@ jobs:
       - name: "Browser — الإرجاع من الكاشير (ق-522)"
         run: pnpm till-return:browser
 
+      - name: "Browser — يوم بيع كامل حتى إغلاق الصندوق (ق-523)"
+        run: pnpm till-day:browser
+
       - name: "Browser — 19-ب طاقم المنصة lifecycle (ق-143)"
         run: pnpm ps1:browser
 

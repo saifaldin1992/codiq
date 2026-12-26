@@ -187,7 +187,7 @@ function Router() {
           {/* ق-132: the till is a FULL-SCREEN counter surface, deliberately outside
           the dashboard shell — a cashier with a queue does not navigate. */}
           <Route path={"/merchant/stores/:storeSlug/till"} component={TillPage} />
-          <Route path={"/merchant/stores/:storeSlug/till/return"} component={TillDeskPage} />
+          <Route path={"/merchant/stores/:storeSlug/till/:desk"} component={TillDeskPage} />
           <Route
             path={"/staff/stores/:storeSlug/dashboard/:section/:subsection"}
             component={StaffDashboard}

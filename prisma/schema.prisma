@@ -460,6 +460,7 @@ model Store {
   posDevices                PosDevice[]
   posTickets                PosTicket[]
   posReturns                PosReturn[]
+  posDayCloses              PosDayClose[]
   posReturnLines            PosReturnLine[]
   posTicketShortfalls       PosTicketShortfall[]
   posPriceDeviations        PosPriceDeviation[]
@@ -2391,17 +2392,20 @@ model PlatformOwnerRecoveryCode {
 /// ق-132 — a till the merchant paired. Revocable, never deleted: past sales
 /// keep their provenance, and «this device was revoked on X» stays a fact.
 model PosDevice {
-  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId     String      @map("store_id") @db.Uuid
-  label       String      @db.Text
-  deviceShort String      @map("device_short") @db.Text
-  revokedAt   DateTime?   @map("revoked_at") @db.Timestamptz(6)
-  lastSeenAt  DateTime?   @map("last_seen_at") @db.Timestamptz(6)
-  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
-  store       Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String        @map("store_id") @db.Uuid
+  label       String        @db.Text
+  deviceShort String        @map("device_short") @db.Text
+  revokedAt   DateTime?     @map("revoked_at") @db.Timestamptz(6)
+  lastSeenAt  DateTime?     @map("last_seen_at") @db.Timestamptz(6)
+  /// ق-523: sales since then belong to a day; a close takes them in.
+  daySince    DateTime      @default(now()) @map("day_since") @db.Timestamptz(6)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  store       Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
   tickets     PosTicket[]
   returns     PosReturn[]
+  dayCloses   PosDayClose[]
 
   @@unique([id, storeId])
   @@unique([storeId, deviceShort])
@@ -2424,6 +2428,8 @@ model PosTicket {
   orderId            String?              @map("order_id") @db.Uuid
   /// ق-521: the device's own count, printed on the receipt before the sale arrives.
   receiptNumber      Int?                 @map("receipt_number")
+  /// ق-523: null while the day is open.
+  dayCloseId         String?              @map("day_close_id") @db.Uuid
   deviceReportedAt   DateTime             @map("device_reported_at") @db.Timestamptz(6)
   receivedAt         DateTime             @default(now()) @map("received_at") @db.Timestamptz(6)
   createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -2433,10 +2439,12 @@ model PosTicket {
   order              StoreOrder?          @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Restrict)
   shortfalls         PosTicketShortfall[]
   priceDeviations    PosPriceDeviation[]
+  dayClose           PosDayClose?         @relation(fields: [dayCloseId, storeId], references: [id, storeId], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([storeId, deviceId, ticketId])
   @@unique([id, storeId])
   @@index([storeId, deviceId, createdAt(sort: Desc)], map: "pos_tickets_lookup_idx")
+  @@index([storeId, deviceId, dayCloseId, createdAt], map: "pos_tickets_day_idx")
   @@index([storeId, deviceId, receiptNumber(sort: Desc)], map: "pos_tickets_receipt_idx")
   @@map("pos_tickets")
 }
@@ -2464,26 +2472,64 @@ model PosTicketShortfall {
 
 /// ق-522: one time a customer brought pieces of a counter sale back. No device: the orders page.
 model PosReturn {
-  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId   String          @map("store_id") @db.Uuid
-  returnId  String          @map("return_id") @db.Uuid
-  orderId   String          @map("order_id") @db.Uuid
-  deviceId  String?         @map("device_id") @db.Uuid
-  reason    String          @db.Text
-  refundIqd Int             @map("refund_iqd")
-  actorKind String          @map("actor_kind") @db.Text
-  actorId   String?         @map("actor_id") @db.Uuid
-  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  store     Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order     StoreOrder      @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade)
-  device    PosDevice?      @relation(fields: [deviceId, storeId], references: [id, storeId], onDelete: Restrict)
-  lines     PosReturnLine[]
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId    String          @map("store_id") @db.Uuid
+  returnId   String          @map("return_id") @db.Uuid
+  orderId    String          @map("order_id") @db.Uuid
+  deviceId   String?         @map("device_id") @db.Uuid
+  reason     String          @db.Text
+  refundIqd  Int             @map("refund_iqd")
+  /// ق-523: null while the day is open; what the return really put on the shelf.
+  dayCloseId String?         @map("day_close_id") @db.Uuid
+  shelvedQty Int             @default(0) @map("shelved_qty")
+  actorKind  String          @map("actor_kind") @db.Text
+  actorId    String?         @map("actor_id") @db.Uuid
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  store      Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order      StoreOrder      @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade)
+  device     PosDevice?      @relation(fields: [deviceId, storeId], references: [id, storeId], onDelete: Restrict)
+  lines      PosReturnLine[]
+  dayClose   PosDayClose?    @relation(fields: [dayCloseId, storeId], references: [id, storeId], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([storeId, returnId])
   @@unique([id, storeId])
   @@index([orderId, createdAt(sort: Desc)], map: "pos_returns_order_idx")
   @@index([storeId, deviceId, createdAt(sort: Desc)], map: "pos_returns_device_idx")
+  @@index([storeId, deviceId, dayCloseId, createdAt], map: "pos_returns_day_idx")
   @@map("pos_returns")
+}
+
+/// ق-523 — a till's day, closed: the report as it was signed. Nothing changes it afterwards.
+model PosDayClose {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId      String      @map("store_id") @db.Uuid
+  closeId      String      @map("close_id") @db.Uuid
+  deviceId     String      @map("device_id") @db.Uuid
+  openedAt     DateTime    @map("opened_at") @db.Timestamptz(6)
+  openingIqd   BigInt      @map("opening_iqd")
+  salesCount   Int         @default(0) @map("sales_count")
+  salesIqd     BigInt      @default(0) @map("sales_iqd")
+  returnsCount Int         @default(0) @map("returns_count")
+  refundsIqd   BigInt      @default(0) @map("refunds_iqd")
+  takenIqd     BigInt      @map("taken_iqd")
+  countedIqd   BigInt      @map("counted_iqd")
+  piecesSold   Int         @default(0) @map("pieces_sold")
+  piecesShort  Int         @default(0) @map("pieces_short")
+  piecesBack   Int         @default(0) @map("pieces_back")
+  reason       String?     @db.Text
+  actorKind    String      @map("actor_kind") @db.Text
+  actorId      String      @map("actor_id") @db.Uuid
+  closedAt     DateTime    @default(now()) @map("closed_at") @db.Timestamptz(3)
+  store        Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  device       PosDevice   @relation(fields: [deviceId, storeId], references: [id, storeId], onDelete: Restrict)
+  tickets      PosTicket[]
+  returns      PosReturn[]
+
+  @@unique([storeId, closeId])
+  @@unique([id, storeId])
+  @@index([storeId, closedAt(sort: Desc), id(sort: Desc)], map: "pos_day_closes_store_idx")
+  @@index([storeId, deviceId, closedAt(sort: Desc)], map: "pos_day_closes_device_idx")
+  @@map("pos_day_closes")
 }
 
 model PosReturnLine {

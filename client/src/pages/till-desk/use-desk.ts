@@ -1,5 +1,5 @@
 /** ق-522 — the pages opened from the till stand on what it kept: the device, and its paper. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { getTillQueue } from "@/lib/till-queue";
 import type { PosDevice } from "../till/shared";
 import { useTillPrint } from "../till/use-print";
@@ -7,6 +7,7 @@ import { useTillPrint } from "../till/use-print";
 export function useDesk(slug: string) {
   const base = `/api/merchant/stores/${encodeURIComponent(slug)}`;
   const queue = useMemo(() => getTillQueue(slug), [slug]);
+  const queueState = useSyncExternalStore(queue.subscribe, queue.getSnapshot);
   const [device, setDevice] = useState<PosDevice | null>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -23,7 +24,8 @@ export function useDesk(slug: string) {
   const printer = useTillPrint({ base, slug, queue, device });
   /** Sales of this device the server has not got yet. */
   const waiting = () => queue.getSnapshot().pending;
-  return { base, slug, device, ready, printer, waiting };
+  const till = `/merchant/stores/${encodeURIComponent(slug)}/till`;
+  return { base, slug, till, device, ready, printer, queueState, waiting };
 }
 
 export type Desk = ReturnType<typeof useDesk>;

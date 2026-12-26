@@ -21,6 +21,7 @@ import { exportSettingsJson } from "./settings-copy.js";
 import { writeSheet, type CopySheet } from "./sheet-walk.js";
 import { exportCustomersCsv, exportLedgerCsv, exportReviewsCsv } from "./sheets.js";
 import { STORE_SHEETS } from "./store-sheets.js";
+import { TILL_SHEETS } from "./till-sheets.js";
 import { writeZip } from "./zip.js";
 
 /** ق-428: a copy is packed or read back one at a time; the next one waits its turn. */
@@ -91,7 +92,8 @@ export async function fullStoreExport(
     where: { id: storeId },
     select: { id: true, name: true },
   });
-  const sheets = [...CATALOG_SHEETS, ...ORDER_SHEETS, ...CUSTOMER_SHEETS, ...STORE_SHEETS, ...more];
+  const ours = [CATALOG_SHEETS, ORDER_SHEETS, TILL_SHEETS, CUSTOMER_SHEETS, STORE_SHEETS];
+  const sheets = [...ours.flat(), ...more];
   await writeZip(
     path,
     async (zip) => {

@@ -58,6 +58,8 @@
     {"route": "GET /merchant/stores/:storeSlug/pos/returns/recent", "capability": "pos.sell"},
     {"route": "GET /merchant/stores/:storeSlug/pos/returns/sale", "capability": "pos.sell"},
     {"route": "POST /merchant/stores/:storeSlug/pos/returns", "capability": "pos.sell"},
+    {"route": "GET /merchant/stores/:storeSlug/pos/day", "capability": "pos.sell"},
+    {"route": "POST /merchant/stores/:storeSlug/pos/day/close", "capability": "pos.sell"},
     {"route": "GET /merchant/stores/:storeSlug/loyalty", "capability": "offers.loyalty"},
     {"route": "PUT /merchant/stores/:storeSlug/loyalty", "capability": "offers.loyalty"},
     {"route": "PATCH /merchant/stores/:storeSlug/team/:membershipId", "capability": "team.staff"},

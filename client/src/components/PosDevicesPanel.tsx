@@ -36,7 +36,7 @@ import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
-import { ReceiptSettingsCard } from "@/components/till-paper/ReceiptSettingsCard";
+import { TillCards } from "@/components/till-paper/TillCards";
 import { PriceDeviationsCard } from "./PosPriceDeviationsCard";
 import { count, formatWhen, ReviewedButton, useReviewQueue } from "./pos-review-queue";
 import { Badge } from "@/components/ui/badge";
@@ -96,7 +96,7 @@ export function PosDevicesPanel({ storeSlug }: { storeSlug?: string }) {
   return (
     <div className="max-w-[900px] space-y-5">
       <DevicesCard storeSlug={storeSlug} />
-      <ReceiptSettingsCard storeSlug={storeSlug} />
+      <TillCards storeSlug={storeSlug} />
       <ShortfallsCard storeSlug={storeSlug} />
       <PriceDeviationsCard storeSlug={storeSlug} />
     </div>

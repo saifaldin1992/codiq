@@ -26,6 +26,7 @@ export function formatWhen(value: string | null): string {
 export function useReviewQueue<T>(storeSlug: string, path: string, key: string, hideOn403 = false) {
   const base = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/pos/${path}`;
   const [rows, setRows] = useState<T[] | null>(null);
+  const [first, setFirst] = useState<Record<string, unknown> | null>(null);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -41,6 +42,7 @@ export function useReviewQueue<T>(storeSlug: string, path: string, key: string, 
         const body = await dashboardApi<Record<string, unknown>>(`${base}?${query.toString()}`);
         const page = (body[key] ?? []) as T[];
         setRows((current) => (cursor ? [...(current ?? []), ...page] : page));
+        if (!cursor) setFirst(body);
         setNextCursor((body.nextCursor as string | null) ?? null);
         setFailure(null);
       } catch (error) {
@@ -76,7 +78,7 @@ export function useReviewQueue<T>(storeSlug: string, path: string, key: string, 
     busy: loadingMore,
     onLoad: (cursor: string) => void load(cursor),
   };
-  return { rows, failure, forbidden, busy, review, more };
+  return { rows, first, failure, forbidden, busy, review, more };
 }
 
 export function ReviewedButton(props: { busy: boolean; testId: string; onClick: () => void }) {

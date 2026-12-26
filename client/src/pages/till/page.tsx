@@ -12,7 +12,7 @@ import { CashPanel } from "./CashPanel";
 import { DeviceChooser, DevicesFailed, NoDevice } from "./Devices";
 import { DonePanel } from "./DonePanel";
 import { TillHeader } from "./Header";
-import { LeavePanel, NoReturnPanel } from "./LeavePanel";
+import { LeavePanel, NoNetPanel } from "./LeavePanel";
 import { Products } from "./Products";
 import { QueueDrawer } from "./QueueDrawer";
 import { RevokedPanel } from "./RevokedPanel";
@@ -80,7 +80,7 @@ function TillScreen({ till }: { till: TillView }) {
       <QueueDrawer till={till} />
 
       <LeavePanel till={till} />
-      <NoReturnPanel till={till} />
+      <NoNetPanel till={till} />
       <PrintPaper job={till.printer.printJob} />
     </div>
   );

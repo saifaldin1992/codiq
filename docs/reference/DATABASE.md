@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**198 جدولاً**، منها **105** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**199 جدولاً**، منها **106** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -130,12 +130,13 @@
 | `platform_testimonials` | `PlatformTestimonial` | 7 |  |  | Ideas study ع-13: a merchant's words for the landing page; only the published ones show. |
 | `platform_thread_messages` | `PlatformThreadMessage` | 7 | ✓ | `PlatformThread` |  |
 | `platform_threads` | `PlatformThread` | 11 | ✓ | `Store` | ر-ب: the one conversation between a store and the platform (its owner on the store's side). |
-| `pos_devices` | `PosDevice` | 8 | ✓ | `Store` | ق-132 — a till the merchant paired. Revocable, never deleted: past sales keep their provenance, and «this device was revoked on X» stays a fact. |
+| `pos_day_closes` | `PosDayClose` | 19 | ✓ | `PosDevice`، `Store` | ق-523 — a till's day, closed: the report as it was signed. Nothing changes it afterwards. |
+| `pos_devices` | `PosDevice` | 9 | ✓ | `Store` | ق-132 — a till the merchant paired. Revocable, never deleted: past sales keep their provenance, and «this device was revoked on X» stays a fact. |
 | `pos_price_deviations` | `PosPriceDeviation` | 11 | ✓ | `PosTicket`، `ProductVariant`، `Store` | A till price that differed from the catalog at sync time, or a ticket-level discount — written beside the sale, never refusing it, reviewed by the owner. |
 | `pos_return_lines` | `PosReturnLine` | 6 | ✓ | `OrderItem`، `PosReturn`، `Store` |  |
-| `pos_returns` | `PosReturn` | 10 | ✓ | `PosDevice`، `Store`، `StoreOrder` | ق-522: one time a customer brought pieces of a counter sale back. No device: the orders page. |
+| `pos_returns` | `PosReturn` | 12 | ✓ | `PosDayClose`، `PosDevice`، `Store`، `StoreOrder` | ق-522: one time a customer brought pieces of a counter sale back. No device: the orders page. |
 | `pos_ticket_shortfalls` | `PosTicketShortfall` | 9 | ✓ | `PosTicket`، `ProductVariant`، `Store` | ق-132 — stock the till sold that the shelf no longer had by sync time. The decrement clamps at zero (the CHECK forbids negatives) and the gap is recorded HER… |
-| `pos_tickets` | `PosTicket` | 12 | ✓ | `PosDevice`، `Store`، `StoreOrder` | ق-132 — device-minted idempotency for a counter sale. The UNIQUE on (store, device, ticket) makes a retry COLLIDE and return the original order instead of se… |
+| `pos_tickets` | `PosTicket` | 13 | ✓ | `PosDayClose`، `PosDevice`، `Store`، `StoreOrder` | ق-132 — device-minted idempotency for a counter sale. The UNIQUE on (store, device, ticket) makes a retry COLLIDE and return the original order instead of se… |
 | `product_addons` | `ProductAddon` | 8 | ✓ | `Product` | Marketplace M2: an optional extra sold with a product. |
 | `product_bundle_items` | `ProductBundleItem` | 5 | ✓ | `ProductBundle`، `ProductVariant` |  |
 | `product_bundles` | `ProductBundle` | 8 | ✓ | `Store` | Ideas study م-4 — several products sold together for one price (services/bundles). |

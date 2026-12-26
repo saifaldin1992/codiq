@@ -51,11 +51,7 @@ export function TillHeader({ till }: { till: TillView }) {
               تغيير الجهاز
             </Button>
           )}
-          {device && till.printer.mayReturn && (
-            <Button variant="outline" size="xs" data-testid="till-return" onClick={till.openReturn}>
-              <Undo2 className="h-3.5 w-3.5" /> {t("till.return")}
-            </Button>
-          )}
+          {device && <DeskButtons till={till} />}
           <Button
             variant="outline"
             size="xs"
@@ -68,6 +64,32 @@ export function TillHeader({ till }: { till: TillView }) {
         </div>
       </div>
     </header>
+  );
+}
+
+/** The pages beside the sale: a return, for whoever may, and the end of the day. */
+function DeskButtons({ till: { printer, openDesk } }: { till: TillView }) {
+  return (
+    <>
+      {printer.mayReturn && (
+        <Button
+          variant="outline"
+          size="xs"
+          data-testid="till-return"
+          onClick={() => openDesk("return")}
+        >
+          <Undo2 className="h-3.5 w-3.5" /> {t("till.return")}
+        </Button>
+      )}
+      <Button
+        variant="outline"
+        size="xs"
+        data-testid="till-close-day"
+        onClick={() => openDesk("close")}
+      >
+        {t("till.close")}
+      </Button>
+    </>
   );
 }
 

@@ -3,23 +3,28 @@ import { t } from "@/i18n";
 import { TillDialog } from "./shared";
 import type { TillView } from "./use-till";
 
-/** ق-522 — the return's page needs a connection. */
-export function NoReturnPanel({ till: { panel, closePanel, goReturn } }: { till: TillView }) {
+const NEEDS_NET = {
+  return: ["till.return", "till.returnOffline"],
+  close: ["till.close", "till.closeOffline"],
+} as const;
+
+/** ق-522, ق-523 — the return and the day's close need a connection. */
+export function NoNetPanel({ till: { panel, closePanel, goTo } }: { till: TillView }) {
+  if (!panel || panel === "leave") return null;
+  const [title, why] = NEEDS_NET[panel];
   return (
-    panel === "return" && (
-      <TillDialog label={t("till.return")} panel="revoked" testId="till-return-offline">
-        <h2 className="mb-2 text-lg font-bold">{t("till.return")}</h2>
-        <p className="mb-6 text-sm leading-7 text-codiq-text-muted">{t("till.returnOffline")}</p>
-        <div className="flex gap-2">
-          <Button className="flex-1 font-bold" onClick={closePanel}>
-            {t("till.back")}
-          </Button>
-          <Button variant="outline" className="flex-1 font-bold" onClick={goReturn}>
-            {t("till.tryNow")}
-          </Button>
-        </div>
-      </TillDialog>
-    )
+    <TillDialog label={t(title)} panel="revoked" testId={`till-${panel}-offline`}>
+      <h2 className="mb-2 text-lg font-bold">{t(title)}</h2>
+      <p className="mb-6 text-sm leading-7 text-codiq-text-muted">{t(why)}</p>
+      <div className="flex gap-2">
+        <Button className="flex-1 font-bold" onClick={closePanel}>
+          {t("till.back")}
+        </Button>
+        <Button variant="outline" className="flex-1 font-bold" onClick={() => goTo(panel)}>
+          {t("till.tryNow")}
+        </Button>
+      </div>
+    </TillDialog>
   );
 }
 

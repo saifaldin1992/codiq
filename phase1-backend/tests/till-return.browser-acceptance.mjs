@@ -12,9 +12,8 @@
  * Run: pnpm till-return:browser
  */
 import assert from "node:assert/strict";
-import { merchantDesk } from "./helpers/browser-session.mjs";
 import { killTree } from "./helpers/child-process.mjs";
-import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { shopCounter } from "./helpers/shop-counter.mjs";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
 
 const runId = `back${Date.now().toString(36)}`;
@@ -24,47 +23,18 @@ const { web, base } = startWebServer({ port: 3384, dbUrl });
 let browser;
 try {
   await waitUntilUp(`${base}/api/health`);
-  const desk = await merchantDesk(prisma, registerMerchantDirect, base, runId);
-  browser = desk.browser;
-  const { page, store, errors } = desk;
-  const goods = async (sku, name, priceIqd) => {
-    const { variants } = await prisma.product.create({
-      data: { storeId: store.id, sku, name, priceIqd, isActive: true },
-      include: { variants: true },
-    });
-    const where = { id: variants[0].id };
-    await prisma.productVariant.update({ where, data: { stockQuantity: 10 } });
-    return variants[0].id;
-  };
-  const cup = await goods("CUP", "كوب خزف أزرق", 6000);
-  const plate = await goods("PLATE", "صحن تقديم كبير", 15_000);
-  await prisma.posDevice.create({
-    data: { storeId: store.id, label: "كاشير الواجهة", deviceShort: "K7M2" },
-  });
-  const stock = async (id) =>
-    (await prisma.productVariant.findUniqueOrThrow({ where: { id } })).stockQuantity;
-
+  const counter = await shopCounter(prisma, base, runId);
+  browser = counter.browser;
+  const { page, store, errors, cup, plate, stock, at, scan, till } = counter;
   const context = page.context();
-  await context.addInitScript(() => {
-    window.papers = [];
-    window.print = () =>
-      window.papers.push(document.querySelector("[data-print-root] .cq-paper").textContent);
-  });
-  const at = (id) => page.getByTestId(id);
-  const scan = async (code, variantId) => {
-    await at("till-scan").fill(code);
-    await page.keyboard.press("Enter");
-    await at(`till-line-qty-${variantId}`).waitFor();
-  };
 
   // ── 1. sold for 26,000 instead of 27,000, and one cup comes back ─────────
-  const till = `${base}/merchant/stores/${store.slug}/till`;
   await page.goto(till);
   await at(`till-add-${cup}`).waitFor();
-  await scan("CUP", cup);
+  await scan("CUP");
   await at(`till-line-qty-${cup}`).fill("2");
   await page.keyboard.press("Enter");
-  await scan("PLATE", plate);
+  await scan("PLATE");
   await at("till-discount").fill("1000");
   await page.keyboard.press("F2");
   await at("till-received").fill("26000");
@@ -73,7 +43,7 @@ try {
   const number = await at("till-order-number").innerText();
   await at("till-new-sale").click();
   // The next customer's cart is open when the first one comes back.
-  await scan("PLATE", plate);
+  await scan("PLATE");
   await at("till-return").click();
   await at("return-number").waitFor();
   const scanReceipt = async (code) => {

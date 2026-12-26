@@ -17,6 +17,7 @@ import { Prisma } from "@prisma/client";
 import { fieldLabel } from "./field-labels.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
+import { refundsOfStandingSales } from "./pos-returns.service.js";
 import { ORDER_STATUSES } from "./order-lifecycle.service.js";
 import { activityWhere } from "./customer-activity.js";
 import { LIVE } from "./soft-delete/constants.js";
@@ -103,10 +104,7 @@ export async function analyticsSummary(storeId: string, query: Record<string, un
       _count: { _all: true },
     }),
     // ق-522: and the pieces that came back of a sale that stands, on that sale's own clock.
-    prisma.posReturn.aggregate({
-      where: { storeId, order: { soldAt: range, status: "completed" } },
-      _sum: { refundIqd: true },
-    }),
+    refundsOfStandingSales(storeId, range),
   ]);
   // The totalsFromGroups signed pattern (finance.service.ts): completed adds, everything else
   // subtracts.
@@ -156,7 +154,7 @@ export async function analyticsSummary(storeId: string, query: Record<string, un
     pos: {
       completedSales: posLive._count._all,
       returnedSales: posReturned._count._all,
-      takingsIqd: (posLive._sum.totalIqd ?? 0) - (posPieces._sum.refundIqd ?? 0),
+      takingsIqd: (posLive._sum.totalIqd ?? 0) - posPieces,
       countsTowardPlanQuota: false,
     },
   };

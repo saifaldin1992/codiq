@@ -6,6 +6,8 @@
  *          second sale of the same number. The receipt's settings are the merchant's to change.
  *   ق-522  pieces of a receipt come back: the customer gets what he paid for them, a sound piece
  *          returns to the shelf and a damaged one does not, and no piece comes back twice.
+ *   ق-523  the day is closed on its own sales and returns, once: the drawer beside what was counted,
+ *          a difference with its reason, and the goods as the stock moved.
  *
  * Run: pnpm till:test
  */
@@ -18,6 +20,8 @@ import { testDatabase } from "./helpers/web-server.mjs";
 process.env.SESSION_JWT_SECRET ??= "till-integration-secret-not-for-production";
 const { prisma } = await testDatabase();
 const { createApp } = await import("../src/http/app.ts");
+const { writeSheet } = await import("../src/services/export/sheet-walk.ts");
+const { TILL_SHEETS } = await import("../src/services/export/till-sheets.ts");
 const server = createApp().listen(0);
 await new Promise((resolve) => server.once("listening", resolve));
 const request = jsonRequest(`http://127.0.0.1:${server.address().port}`, {
@@ -302,6 +306,90 @@ try {
   assert.equal((await asStaff("/returns/recent")).status, 200);
   const elsewhere = await b.get(`/returns/sale?number=${full}`);
   assert.deepEqual(elsewhere.payload.sales, [], "another store's receipt is not here");
+
+  // ── ق-523: the day's close ────────────────────────────────────────────────
+  const today = async (of = a) => (await of.get(`/day?deviceId=${deviceId}`)).payload.day;
+  const day = await today();
+  assert.equal(day.openingIqd, null, "a till never closed is asked what it began with");
+  assert.deepEqual(
+    [day.salesCount, day.salesIqd, day.returnsCount, day.refundsIqd],
+    [5, 83_000, 4, 44_000],
+    "the return made on the orders page did not come out of this drawer"
+  );
+  const stockMoves = await prisma.inventoryMovement.aggregate({
+    where: { storeId: a.store.id, reason: { startsWith: "pos_" } },
+    _sum: { delta: true },
+  });
+  assert.equal(day.piecesSold, 9);
+  assert.equal(
+    day.piecesShort + day.piecesBack - day.piecesSold,
+    stockMoves._sum.delta,
+    "the goods of the report are the goods the stock lost"
+  );
+  const close = (more, of = a) =>
+    of.call("POST", "/day/close", {
+      ...{ closeId: randomUUID(), deviceId, openingIqd: 50_000, takenIqd: 20_000, reason: "" },
+      ...{ countedIqd: 69_000, expectedIqd: 69_000, ...more },
+    });
+  const list = async (query = "") => (await a.get(`/day-closes${query}`)).payload;
+  assert.deepEqual(
+    (await list()).open.map((entry) => [entry.device, entry.salesCount]),
+    [["كاشير ١", 5]]
+  );
+  const silent = await close({ countedIqd: 68_000 });
+  assert.deepEqual([silent.status, silent.payload.error.code], [422, "REASON_REQUIRED"]);
+  await sell(1044);
+  assert.equal((await close()).status, 409, "a sale arrived after the comparison");
+  assert.equal((await today()).salesCount, 6, "a close refused takes nothing in");
+  assert.ok([403, 404].includes((await close({}, b)).status), "another store's till");
+  const short = { countedIqd: 78_000, expectedIqd: 79_000, reason: "خطأ في الباقي" };
+  const attempts = [close(short), close(short)];
+  const [firstClose, otherClose] = await Promise.all(attempts);
+  const won = [firstClose, otherClose].find((reply) => reply.status === 201);
+  assert.ok(won, JSON.stringify([firstClose.payload, otherClose.payload]));
+  assert.equal([firstClose, otherClose].filter((reply) => reply.status === 201).length, 1);
+  await sell(1045);
+  const { close: report } = won.payload;
+  assert.deepEqual(
+    [report.salesCount, report.expectedIqd, report.countedIqd, report.reason],
+    [6, 79_000, 78_000, "خطأ في الباقي"]
+  );
+  const next = await today();
+  assert.deepEqual([next.openingIqd, next.salesCount, next.returnsCount], [78_000, 1, 0]);
+  assert.equal((await close({ openingIqd: 0 })).status, 409, "a day begins with what was counted");
+  const even = { closeId: randomUUID(), openingIqd: 78_000, takenIqd: 0 };
+  const whole = { ...even, countedIqd: 88_000, expectedIqd: 88_000 };
+  assert.equal((await close(whole)).status, 201);
+  const replay = await close(whole);
+  assert.deepEqual([replay.status, replay.payload.replayed], [200, true]);
+  assert.equal(replay.payload.close.reason, null);
+  const page1 = await list("?limit=1");
+  assert.deepEqual([page1.closes.length, page1.closes[0].salesCount, page1.open], [1, 1, []]);
+  const page2 = await list(`?limit=1&cursor=${encodeURIComponent(page1.nextCursor)}`);
+  assert.deepEqual(
+    page2.closes.map((entry) => [entry.id, entry.by, entry.device]),
+    [[report.id, "صاحب المتجر", "كاشير ١"]]
+  );
+  // The merchant's full copy has them both.
+  const copied = async (sheet) => {
+    let text = "";
+    await writeSheet(sheet, a.store.id, async (part) => void (text += part));
+    return text.trim().split("\r\n").slice(1);
+  };
+  const [returnsCopy, daysCopy] = await Promise.all(TILL_SHEETS.map(copied));
+  assert.equal(returnsCopy.length, 5, "each piece that came back, the orders page's too");
+  assert.ok(returnsCopy.some((row) => row.includes(",14500,") && row.includes(",true,")));
+  assert.equal(daysCopy.length, 2);
+  assert.ok(daysCopy.some((row) => row.includes(",50000,93000,44000,20000,78000,6,4,")));
+  // The report stays as it was signed when a piece of that day comes back later.
+  const [later] = await open("1044");
+  const shirtBack = { itemId: later.lines[0].itemId, quantity: 1, damaged: false };
+  const after = await send({ orderId: later.orderId, refundIqd: 10_000, lines: [shirtBack] });
+  assert.equal(after.status, 201, JSON.stringify(after.payload));
+  assert.deepEqual((await list()).closes[1], page2.closes[0]);
+  assert.equal((await today()).refundsIqd, 10_000);
+  assert.equal((await asStaff(`/day?deviceId=${deviceId}`)).status, 200, "whoever sells closes");
+  assert.equal((await asStaff("/day-closes")).status, 403, "the list is the merchant's");
 
   console.log(JSON.stringify({ suite: "till", status: "passed" }));
 } finally {

@@ -217,6 +217,14 @@
       }
     ]
   },
+  "modules/till/routes/days.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/pos/day",
+        "reason": "NOT A LIST — the sums of one till's open day."
+      }
+    ]
+  },
   "modules/till/routes/returns.ts": {
     "unpaginated": [
       {

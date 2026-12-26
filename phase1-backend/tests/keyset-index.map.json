@@ -168,6 +168,12 @@
       "index": "pos_price_deviations_open_created_id_idx"
     },
     {
+      "key": "modules/till/day-report.ts#dayCloses",
+      "model": "PosDayClose",
+      "column": "closed_at",
+      "index": "pos_day_closes_store_idx"
+    },
+    {
       "key": "services/product-catalog.service.ts#listProducts",
       "model": "Product",
       "column": "created_at",

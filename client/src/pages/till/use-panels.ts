@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 
-type Panel = "leave" | "return";
+type DeskPage = "return" | "close";
+type Panel = "leave" | DeskPage;
 
 /**
  * Back the way he CAME, not to a hardcoded dashboard: the till serves merchants AND staff
@@ -26,7 +27,7 @@ type Needs = {
 export function useTillPanels({ slug, isEmployee, offline, cart, focusScan }: Needs) {
   const [here, navigate] = useLocation();
   const [panel, openPanel] = useState<Panel | null>(null);
-  const goReturn = () => navigate(`${here}/return`);
+  const goTo = (page: DeskPage) => navigate(`${here}/${page}`);
   const leave = () => leaveTill(slug, isEmployee);
   return {
     panel,
@@ -36,10 +37,10 @@ export function useTillPanels({ slug, isEmployee, offline, cart, focusScan }: Ne
       focusScan();
     },
     leave,
+    /** These pages need a connection; without one the cashier is told so here. */
+    openDesk: (page: DeskPage) => (offline ? openPanel(page) : goTo(page)),
+    goTo,
     /** A sale still in the cart is told first. */
-    /** The return's page needs a connection; without one the cashier is told so here. */
-    openReturn: () => (offline ? openPanel("return") : goReturn()),
-    goReturn,
     askToLeave: () => (cart.length ? openPanel("leave") : leave()),
   };
 }

@@ -352,6 +352,8 @@ try {
     "shipments.csv",
     "store.csv",
     "team.csv",
+    "till_days.csv",
+    "till_returns.csv",
     "variant_details.csv",
     "wishlist.csv",
   ]);

@@ -1,4 +1,5 @@
 import { defineModule } from "../platform-module.js";
+import { registerTillDayRoutes } from "./routes/days.js";
 import { registerTillReturnRoutes } from "./routes/returns.js";
 import { registerTillRoutes } from "./routes.js";
 
@@ -10,5 +11,6 @@ export const tillModule = defineModule({
   register(app) {
     registerTillRoutes(app);
     registerTillReturnRoutes(app);
+    registerTillDayRoutes(app);
   },
 });

@@ -45,3 +45,19 @@ export const tillReturnSchema = z.strictObject({
     .max(100),
 });
 export type TillReturn = z.infer<typeof tillReturnSchema>;
+
+const drawerIqd = z.number().int().min(0).max(1_000_000_000_000);
+
+export const tillDayQuerySchema = z.object({ deviceId: z.uuid() });
+
+/** ق-523: the drawer as counted, beside what the cashier was shown it should hold. */
+export const tillDayCloseSchema = z.strictObject({
+  closeId: z.uuid(),
+  deviceId: z.uuid(),
+  openingIqd: drawerIqd,
+  takenIqd: drawerIqd,
+  countedIqd: drawerIqd,
+  expectedIqd: z.number().int(),
+  reason: z.string().trim().max(80),
+});
+export type TillDayClose = z.infer<typeof tillDayCloseSchema>;

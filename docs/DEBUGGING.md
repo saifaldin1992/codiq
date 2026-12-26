@@ -129,7 +129,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
 | `services/entitlement` | `pnpm backend:review`، `pnpm billing:test`، `pnpm config:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm order-limit:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm renewal-terms:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
-| `services/export` | `pnpm product-sheet:test`، `pnpm store-export:test` |
+| `services/export` | `pnpm product-sheet:test`، `pnpm store-export:test`، `pnpm till:test` |
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
 | `services/landing` | `pnpm landing-orders:test` |
 | `services/message-credit` | `pnpm customer-sign-in:test`، `pnpm message-credit:test` |
@@ -145,7 +145,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (601)
+## ٥. فهرس رموز الأخطاء (603)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -246,6 +246,7 @@ pnpm market:cart                               # اختبار واحد
 | `CUSTOMER_PHONE_UNVERIFIED` | 409 | هذا الرقم اشترى من هنا سابقاً. ادخل برمز يصل إليه، وتجد طلباتك. | auth/customer-phone-holder.ts |
 | `CUSTOMER_SESSION_REQUIRED` | 401 | سجّل الدخول لمتابعة هذه الخطوة. | http/shared.ts |
 | `DATA_CELL_NOT_ACTIVE` | 409 | — | http/separation-refusals.ts |
+| `DAY_CHANGED` | 409 | وصلت بيعات أو إرجاعات بعد أن قارنت، أو أُغلق اليوم من نافذة أخرى. قارن من جديد. | modules/till/days.ts |
 | `DEAL_CHANGED` | 409 | تغيّر هذا العرض للتوّ — حدّث القائمة. | modules/market-campaigns/campaigns/deals.ts |
 | `DEAL_EXISTS` | 409 | هذا المنتج مقترح في هذه الساعة بالفعل. | modules/market-campaigns/campaigns/deals.ts |
 | `DEAL_NOT_FOUND` | 404 | العرض غير موجود. | modules/market-campaigns/campaigns/deals.ts |
@@ -602,6 +603,7 @@ pnpm market:cart                               # اختبار واحد
 | `PUSH_QUIET_HOURS` | 422 | — | modules/push-notifications/broadcast.ts |
 | `RATE_LIMITED` | 429 | محاولات كثيرة. حاول مرة أخرى بعد قليل. | http/routes/store-traffic.ts، modules/store-export/routes.ts، services/storefront/rate-limit.ts |
 | `RATING_WINDOW_CLOSED` | 422 | — | modules/market-orders/after-sales/shopper.ts |
+| `REASON_REQUIRED` | 422 | اكتب سبب الفرق ثم أغلق اليوم. | modules/till/days.ts |
 | `RECEIVED_EXCEEDS_TOTAL` | 422 | المبلغ المستلَم أكبر من مبلغ الطلب — راجع المبلغ أو الخصم. | modules/manual-orders/service.ts |
 | `REEL_CHANGED` | 409 | تغيّر هذا المقطع للتوّ — حدّث القائمة. | modules/market-reels/reels.service.ts |
 | `REEL_NOT_FOUND` | 404 | المقطع غير موجود. | modules/market-reels/reels.service.ts |
@@ -620,7 +622,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و91 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | إعدادات الإشعارات غير موجودة لهذا المتجر. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و92 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |

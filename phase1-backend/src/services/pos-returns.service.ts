@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { HttpError } from "../auth/auth.errors.js";
+import { dbForStore } from "../db/tenant-router.js";
 import { refundIqd } from "../../../shared/pos/refund.js";
 
 /**
@@ -118,7 +119,8 @@ function forTheShelf(sale: PosSale, pieces: ReturnedPiece[]) {
 }
 
 async function backToShelf(tx: Tx, storeId: string, sale: PosSale, pieces: ReturnedPiece[]) {
-  for (const { variantId, productId, quantity } of forTheShelf(sale, pieces)) {
+  const shelf = forTheShelf(sale, pieces);
+  for (const { variantId, productId, quantity } of shelf) {
     const restored = await tx.productVariant.updateMany({
       where: { id: variantId, storeId, deletedAt: null },
       data: { stockQuantity: { increment: quantity } },
@@ -133,6 +135,7 @@ async function backToShelf(tx: Tx, storeId: string, sale: PosSale, pieces: Retur
       data: { storeId, productId, variantId, delta: quantity, reason: "pos_returned_restored" },
     });
   }
+  return shelf.reduce((sum, entry) => sum + entry.quantity, 0);
 }
 
 /** What the customer is owed for `pieces`, on top of what they already got. */
@@ -159,8 +162,10 @@ type Coming = {
 /** Writes one return of a locked sale: the row, its pieces, and the shelf. */
 export async function recordPosReturn(tx: Tx, storeId: string, sale: PosSale, coming: Coming) {
   const { returnId, deviceId, reason, refund, actor, pieces } = coming;
+  const shelvedQty = await backToShelf(tx, storeId, sale, pieces);
   const row = await tx.posReturn.create({
     data: {
+      shelvedQty,
       ...{ storeId, returnId, orderId: sale.id, deviceId, reason, refundIqd: refund },
       ...{ actorKind: actor.kind, actorId: actor.id },
     },
@@ -170,7 +175,6 @@ export async function recordPosReturn(tx: Tx, storeId: string, sale: PosSale, co
       return { storeId, posReturnId: row.id, orderItemId: itemId, quantity, damaged };
     }),
   });
-  await backToShelf(tx, storeId, sale, pieces);
   return row;
 }
 
@@ -202,4 +206,14 @@ export async function restockPosReturn(
     pieces,
   };
   await recordPosReturn(tx, storeId, sale, coming);
+}
+
+/** Given back for pieces of sales that stand, by when each sale was made. */
+export async function refundsOfStandingSales(storeId: string, soldAt: { gte: Date; lte: Date }) {
+  const db = await dbForStore(storeId);
+  const { _sum } = await db.posReturn.aggregate({
+    where: { storeId, order: { soldAt, status: "completed" } },
+    _sum: { refundIqd: true },
+  });
+  return _sum.refundIqd ?? 0;
 }
