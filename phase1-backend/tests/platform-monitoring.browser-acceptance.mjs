@@ -111,7 +111,11 @@ try {
   for (const one of [page, wide]) one.on("pageerror", (error) => errors.push(String(error)));
   const open = async (on, path) => {
     await on.goto(`${base}${DESK}${path}`);
-    await on.waitForLoadState("networkidle");
+    // Not «networkidle»: once an answer in the browser's cache is stale it is used at once and
+    // renewed in the background, and the tool counts that renewal as a page still loading.
+    await on.waitForFunction(
+      () => document.querySelector("h1") && !document.querySelector(".animate-spin, .animate-pulse")
+    );
   };
   const picture = async (on, name) => {
     const over = await on.evaluate(
