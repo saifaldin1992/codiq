@@ -789,6 +789,20 @@
     ],
     "missingStoreSlug": []
   },
+  "modules/stock-table/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/inventory/table.xlsx",
+        "reason": "NOT A JSON LIST — the stock file (ق-533), an Excel workbook written page by page on its own keyset. Every line in one file is the point of it; the screen's list has its cursor."
+      }
+    ],
+    "missingStoreSlug": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/inventory/table.xlsx",
+        "reason": "NOT A JSON ENVELOPE — a workbook with its own Content-Disposition, same reason as the products file."
+      }
+    ]
+  },
   "modules/store-export/routes.ts": {
     "unpaginated": [
       {

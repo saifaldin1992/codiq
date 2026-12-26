@@ -358,6 +358,10 @@
   ],
   "cursors": [
     {
+      "key": "modules/stock-table/service.ts#stockTable",
+      "times": ["Product.createdAt"]
+    },
+    {
       "key": "modules/market-campaigns/campaigns/deals.ts#campaignDeals",
       "times": ["MarketDeal.createdAt"]
     },

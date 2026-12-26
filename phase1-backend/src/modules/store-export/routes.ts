@@ -4,12 +4,12 @@
  * no combination of permissions stands in for owning the store. Two copies a day: each one reads
  * the whole store. A copy that was not made is not one of them.
  */
-import type { Express, Request, Response } from "express";
+import type { Express, Request } from "express";
 import { HttpError } from "../../auth/auth.errors.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { isOwnerInPerson } from "../../auth/api-key-actor.js";
 import { assertCapabilityAvailable } from "../../services/availability.service.js";
-import { largeUpload, sendFile, uploadedRoute } from "../../http/large-uploads.js";
+import { largeUpload, sendFile, sendWorkbook, uploadedRoute } from "../../http/large-uploads.js";
 import { copyTurn, fullStoreExport } from "../../services/export/full-export.js";
 import { RESTORE_UPLOAD_BYTES, restoreStoreCopy } from "../../services/export/restore.js";
 import { writeProductsFile, writeReadyFile } from "../../services/product-sheet/files.js";
@@ -57,19 +57,6 @@ async function oneOfToday<Made>(storeId: string, make: () => Promise<Made>): Pro
     throw error;
   }
 }
-
-/** ق-495: a workbook, written to a file of its own and sent at the visitor's pace. */
-const sendWorkbook = (response: Response, name: string, write: (path: string) => Promise<void>) =>
-  withWorkFile(async (path) => {
-    await write(path);
-    response.setHeader(
-      "Content-Type",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    );
-    response.setHeader("Cache-Control", "private, no-store");
-    response.setHeader("Content-Disposition", `attachment; filename="${name}.xlsx"`);
-    await sendFile(response, path);
-  });
 
 function registerProductFiles(app: Express) {
   app.get(

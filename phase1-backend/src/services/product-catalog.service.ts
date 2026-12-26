@@ -25,7 +25,7 @@ import {
 } from "./variant-fields.js";
 import { softDelete } from "./soft-delete/soft-delete.service.js";
 import { AT_TILL, refuseOptionOnDigital } from "./digital-codes.js";
-import { applyVariantInventory } from "./variant-inventory.js";
+import { applyVariantInventory, type StockActor } from "./variant-inventory.js";
 import { nextOptionCode, nextProductCode, productIdFor, takeCodeTurn } from "./product-codes.js";
 import { dropVariant, variantHold } from "./variant-removal.js";
 
@@ -553,6 +553,7 @@ const stockWrite = (body: Record<string, unknown>) => ({
     body.expectedStockQuantity,
     "expectedStockQuantity"
   ),
+  by: body.by as StockActor | undefined,
 });
 
 export async function adjustInventory(
@@ -560,8 +561,7 @@ export async function adjustInventory(
   productId: string,
   body: Record<string, unknown>
 ) {
-  // Phase 20A: the legacy product-level inventory endpoint keeps working by
-  // adjusting the product's implicit default variant.
+  // Phase 20A: the product-level door adjusts the product's implicit default variant.
   const existing = await scopedProduct(storeId, productId);
   const defaultVariant = existing.variants.find((variant) => variant.isDefault);
   if (!defaultVariant)

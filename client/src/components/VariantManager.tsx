@@ -1,6 +1,6 @@
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { Boxes, LoaderCircle, PackageMinus, Plus } from "lucide-react";
+import { Boxes, LoaderCircle, Plus } from "lucide-react";
 import { SwatchDot, SwatchField } from "@/components/variants/swatch";
 import { QuantityNote, QuantityNoteField } from "@/components/variants/quantity-note";
 import { StockForm, type StockChange } from "@/components/variants/stock-form";
@@ -22,7 +22,6 @@ import {
   type VariantDraft } from "./variant-draft";
 import { Badge } from "@/components/ui/badge";
 import { refusal, type Said, SaidLine } from "@/components/DeletionFlow";
-import { Card } from "@/components/ui/card";
 
 /**
  * Phase 20A-2: the merchant's variant editor. Every product owns at least an implicit
@@ -414,77 +413,5 @@ export function VariantManager({
         ) : null}
       </div>
     </div>
-  );
-}
-
-/**
- * Inventory workspace card: one low-stock product expanded into its variant
- * rows, each adjustable through the variant inventory route.
- */
-export function VariantInventoryPanel({
-  base,
-  product,
-  onChanged,
-}: {
-  base: string;
-  product: { id: string; name: string; variants: ProductVariantRecord[] };
-  onChanged?: () => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<Said>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
-  async function save(variant: ProductVariantRecord, change: StockChange) {
-    setBusy(true);
-    const variantUrl = `${base}/products/${product.id}/variants/${variant.id}`;
-    const refused = await sendStock(variantUrl, change);
-    setBusy(false);
-    onChanged?.();
-    if (refused) return refused;
-    setMessage("تم تحديث مخزون الخيار.");
-    setOpenId(null);
-    return null;
-  }
-  return (
-    <Card className="border-codiq-danger-border">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-bold text-codiq-text-secondary">{product.name}</p>
-        <Badge tone="danger">تنبيه مخزون</Badge>
-      </div>
-      <SaidLine className="mt-3">{message}</SaidLine>
-      <div className="mt-3 space-y-2.5">
-        {product.variants.map((variant) => (
-          <div
-            key={variant.id}
-            data-testid={`inventory-variant-row-${variant.sku}`}
-            className="rounded-xl border border-codiq-border p-3.5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold text-codiq-text-secondary">{variant.name}</span>
-                <VariantBadges variant={variant} />
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={busy}
-                onClick={() => setOpenId(openId === variant.id ? null : variant.id)}
-              >
-                <PackageMinus className="ml-1 h-3.5 w-3.5" />
-                ضبط المخزون
-              </Button>
-            </div>
-            <VariantMeta variant={variant} />
-            {openId === variant.id ? (
-              <StockForm
-                seen={variant.stockQuantity}
-                busy={busy}
-                onSave={(change) => save(variant, change)}
-              />
-            ) : null}
-          </div>
-        ))}
-      </div>
-    </Card>
   );
 }

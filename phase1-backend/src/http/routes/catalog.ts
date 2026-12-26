@@ -213,13 +213,12 @@ export function registerCatalogRoutes(app: ExpressApp) {
     "/merchant/stores/:storeSlug/catalog/products/:productId/inventory",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const { store } = await requireStoreActor(request, "inventory.update");
+      const { store, actor } = await requireStoreActor(request, "inventory.update");
       response.status(200).json({
-        product: await adjustInventory(
-          store.id,
-          request.params.productId,
-          parseOrThrow(inventoryAdjustmentSchema, request.body ?? {})
-        ),
+        product: await adjustInventory(store.id, request.params.productId, {
+          ...parseOrThrow(inventoryAdjustmentSchema, request.body ?? {}),
+          by: actor,
+        }),
       });
     })
   );
@@ -237,7 +236,8 @@ export function registerCatalogRoutes(app: ExpressApp) {
           store.id,
           request.query.limit,
           request.query.cursor,
-          request.query.productId
+          request.query.productId,
+          request.query.q
         )),
       });
     })
@@ -296,13 +296,13 @@ export function registerCatalogRoutes(app: ExpressApp) {
     "/merchant/stores/:storeSlug/catalog/products/:productId/variants/:variantId/inventory",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const { store } = await requireStoreActor(request, "inventory.update");
+      const { store, actor } = await requireStoreActor(request, "inventory.update");
       response.status(200).json({
         variant: await adjustVariantInventory(
           store.id,
           request.params.productId,
           request.params.variantId,
-          parseOrThrow(inventoryAdjustmentSchema, request.body ?? {})
+          { ...parseOrThrow(inventoryAdjustmentSchema, request.body ?? {}), by: actor }
         ),
       });
     })

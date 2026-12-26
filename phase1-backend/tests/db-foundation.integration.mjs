@@ -168,6 +168,7 @@ const WITHOUT_KEY = new Map([
   ["email_change_requests.subject_id", SUBJECT],
   ["incident_updates.created_by_id", ACTOR],
   ["incidents.created_by_id", ACTOR],
+  ["inventory_movements.actor_id", ACTOR],
   ["inventory_reservations.inspected_by_id", ACTOR],
   ["maintenance_windows.cancelled_by_id", ACTOR],
   ["maintenance_windows.created_by_id", ACTOR],

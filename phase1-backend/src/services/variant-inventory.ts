@@ -38,20 +38,41 @@ export const inventoryWriteHooks: { beforeLock: null | (() => Promise<void>) } =
   beforeLock: null,
 };
 
+/** Who changed it: the merchant himself, or one of his staff. */
+export type StockActor = { kind: "merchant" | "staff"; id: string };
+type StockWrite = {
+  stockQuantity: number;
+  reason: string;
+  expectedStockQuantity?: number;
+  by?: StockActor;
+};
+
+/** ق-533: pieces promised to open orders stay on the shelf; raising the number is allowed. */
+function refuseUnderReserved(target: number, current: number, reserved: number) {
+  if (target < current && target < reserved)
+    throw new HttpError(
+      409,
+      "STOCK_RESERVED",
+      `منها ${reserved} محجوزة لطلبات لم تكتمل، فلا ينزل العدد عن ذلك.`
+    );
+}
+
 export async function applyVariantInventory(
   storeId: string,
   productId: string,
   variant: { id: string },
-  write: { stockQuantity: number; reason: string; expectedStockQuantity?: number }
+  write: StockWrite
 ) {
-  const { stockQuantity, reason, expectedStockQuantity } = write;
+  const { stockQuantity, reason, expectedStockQuantity, by } = write;
   const db = await dbForStoreWrite(storeId);
   return db.$transaction(async (tx) => {
     if (inventoryWriteHooks.beforeLock) await inventoryWriteHooks.beforeLock();
     const locked = await tx.$queryRaw<
-      Array<{ stock_quantity: number; digital_kind: string | null }>
+      Array<{ stock_quantity: number; digital_kind: string | null; reserved: number }>
     >`
-      SELECT v.stock_quantity, p.digital_kind
+      SELECT v.stock_quantity, p.digital_kind,
+             COALESCE((SELECT SUM(r.quantity) FROM inventory_reservations r
+                WHERE r.variant_id = v.id AND r.status = 'active'), 0)::int AS reserved
         FROM product_variants v JOIN products p ON p.id = v.product_id
        WHERE v.id = ${variant.id}::uuid AND v.store_id = ${storeId}::uuid AND v.deleted_at IS NULL
          FOR UPDATE OF v`;
@@ -72,6 +93,7 @@ export async function applyVariantInventory(
         `تغيّر المخزون منذ فتح الشاشة: كان ${expectedStockQuantity} وصار ${current}. حدّث الشاشة ثم أعد المحاولة.`
       );
     }
+    refuseUnderReserved(stockQuantity, current, locked[0].reserved);
     const updated = await tx.productVariant.update({
       where: { id: variant.id },
       data: { stockQuantity },
@@ -79,7 +101,10 @@ export async function applyVariantInventory(
     });
     if (stockQuantity !== current) {
       await tx.inventoryMovement.create({
-        data: { storeId, productId, variantId: variant.id, delta: stockQuantity - current, reason },
+        data: {
+          ...{ storeId, productId, variantId: variant.id, delta: stockQuantity - current, reason },
+          ...(by ? { actorKind: by.kind, actorId: by.id } : {}),
+        },
       });
       await enqueueLowStockIfCrossed(tx, {
         storeId,

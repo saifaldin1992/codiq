@@ -50,13 +50,15 @@ export const arHelpProducts = {
   "guide.products-bundles.a1": "حين تكون كل منتجاتها في سلته، ولو أضافها واحداً واحداً.",
   "guide.products-bundles.q2": "لماذا لا تظهر حزمتي؟",
   "guide.products-bundles.a2": "لأنها مخفية، أو لأن أحد منتجاتها غير معروض.",
-  "guide.products-inventory.1": "هنا المنتجات التي نفدت أو أوشكت.",
-  "guide.products-inventory.2": "حدد لكل منتج «حد تنبيه المخزون»، فيظهر هنا حين يصل إليه.",
+  "guide.products-inventory.1": "كل قياس له سطر: الموجود عندك، والمحجوز لطلبات، والمتاح للبيع.",
+  "guide.products-inventory.2": "اختر «قارب النفاد» لتشاهد ما يحتاج أن تطلبه.",
+  "guide.products-inventory.3": "اكتب العدد الجديد في خانة «الموجود»، ثم اضغط «احفظ».",
   "guide.products-inventory.q1": "متى ينقص المخزون؟",
   "guide.products-inventory.a1":
     "تُحجز القطعة حين يصل الطلب، وتخرج نهائياً حين يكتمل، وتعود إن أُلغي.",
   "guide.products-inventory.q2": "كيف أزيد الكمية؟",
-  "guide.products-inventory.a2": "افتح المنتج واكتب الكمية الجديدة، وتُسجَّل في «حركة المخزون».",
+  "guide.products-inventory.a2":
+    "اكتب العدد الجديد أمام القياس هنا، ويُكتب في «حركة المخزون» باسمك.",
   "guide.products-forecast.1": "نحسب من بيعك الأخير بعد كم يوماً ينفد كل منتج.",
   "guide.products-forecast.2": "الأقرب نفاداً يظهر أولاً.",
   "guide.products-forecast.q1": "لماذا لا يظهر أحد منتجاتي؟",

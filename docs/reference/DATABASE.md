@@ -50,7 +50,7 @@
 | `help_sections` | `HelpSection` | 6 |  |  | Marketplace M7: FAQ sections and articles, managed by the platform owner. |
 | `incident_updates` | `IncidentUpdate` | 7 |  | `Incident` | Append-only (trigger `incident_updates_immutable`): the incident's history. |
 | `incidents` | `Incident` | 13 |  |  | ق-250: an incident with its four states; `blocks` decides whether the affected capabilities close or merely say so. |
-| `inventory_movements` | `InventoryMovement` | 11 | ✓ | `Product`، `ProductVariant`، `Store` |  |
+| `inventory_movements` | `InventoryMovement` | 13 | ✓ | `Product`، `ProductVariant`، `Store` |  |
 | `inventory_reservations` | `InventoryReservation` | 20 | ✓ | `Product`، `ProductVariant`، `Store`، `StoreOrder` |  |
 | `ledger_entries` | `LedgerEntry` | 15 | ✓ | `Merchant`، `Store`، `StoreOrder` |  |
 | `legal_documents` | `LegalDocument` | 7 |  |  |  |

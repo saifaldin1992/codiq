@@ -998,7 +998,7 @@
   },
   "client/src/components/VariantManager.tsx": {
    "longLines": 0,
-   "oversize": 172,
+   "oversize": 100,
    "longFunctions": 2
   },
   "client/src/components/catalog/categories.tsx": {
@@ -1013,7 +1013,7 @@
   },
   "client/src/components/catalog/manager.tsx": {
    "longLines": 1,
-   "oversize": 44,
+   "oversize": 12,
    "longFunctions": 1
   },
   "client/src/components/coupons/manager.tsx": {

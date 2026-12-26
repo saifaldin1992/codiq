@@ -6,7 +6,13 @@ import { rm } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
 import type { Request, Response } from "express";
 import multer, { type Options } from "multer";
-import { readWorkFile, workFileName, workFileSize, workFolder } from "../services/work/files.js";
+import {
+  readWorkFile,
+  withWorkFile,
+  workFileName,
+  workFileSize,
+  workFolder,
+} from "../services/work/files.js";
 import { asyncRoute, uploadLimits } from "./shared.js";
 
 type LargeUpload = { fileSize: number; files: number; fileFilter?: Options["fileFilter"] };
@@ -88,3 +94,20 @@ export async function sendFile(response: Response, path: string) {
     if (!response.destroyed) throw error;
   }
 }
+
+/** ق-495: a workbook, written to a file of its own and sent at the visitor's pace. */
+export const sendWorkbook = (
+  response: Response,
+  name: string,
+  write: (path: string) => Promise<void>
+) =>
+  withWorkFile(async (path) => {
+    await write(path);
+    response.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+    response.setHeader("Cache-Control", "private, no-store");
+    response.setHeader("Content-Disposition", `attachment; filename="${name}.xlsx"`);
+    await sendFile(response, path);
+  });

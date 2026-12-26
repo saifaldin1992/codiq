@@ -42,7 +42,7 @@ export type Product = {
   variants?: ProductVariantRecord[];
 };
 
-export type Mode = "list" | "add" | "categories" | "inventory" | "movements" | "import-export";
+export type Mode = "list" | "add" | "categories" | "import-export";
 
 /**
  * PG-6 (ق-74) — the catalog search is the SERVER's now.

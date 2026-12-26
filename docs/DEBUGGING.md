@@ -116,6 +116,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/product-sale` | — |
 | `modules/push-notifications` | `pnpm push:broadcast:test`، `pnpm push:deals:test` |
 | `modules/return-policy` | — |
+| `modules/stock-table` | — |
 | `modules/store-brands` | — |
 | `modules/store-collections` | — |
 | `modules/store-couriers` | — |
@@ -139,7 +140,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test`، `pnpm phone-codes:test` |
 | `services/password-reset` | `pnpm domains:test`، `pnpm pr1:test` |
 | `services/phone-codes` | `pnpm customer-sign-in:test`، `pnpm market-number:test`، `pnpm message-credit:test`، `pnpm phone-codes:test` |
-| `services/product-sheet` | `pnpm product-sheet:test` |
+| `services/product-sheet` | `pnpm product-sheet:test`، `pnpm stock-table:test` |
 | `services/returns` | — |
 | `services/reviews` | — |
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
@@ -148,7 +149,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (614)
+## ٥. فهرس رموز الأخطاء (615)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -696,6 +697,7 @@ pnpm market:cart                               # اختبار واحد
 | `STAFF_STORE_CONTEXT_NOT_FOUND` | 404 | ليس لك عضوية نشطة في هذا المتجر. | auth/auth.service.ts، auth/staff-invitation.ts |
 | `STOCK_CHANGED` | 409 | — | services/variant-inventory.ts |
 | `STOCK_IS_ITS_CODES` | 422 | مخزون هذا المنتج هو رموزه: أضف رموزاً أو احذف منها. | services/variant-inventory.ts |
+| `STOCK_RESERVED` | 409 | — | services/variant-inventory.ts |
 | `STORE_BOUNDARY_DENIED` | 403 | جلستك لمتجر آخر — سجّل الدخول في هذا المتجر. | auth/api-key-actor.ts، auth/staff-permissions.ts، http/shared.ts و1 غيرها |
 | `STORE_BRAND_LIMIT` | 409 | — | modules/store-brands/service.ts |
 | `STORE_BRAND_NAME_TAKEN` | 409 | توجد علامة بهذا الاسم في متجرك. | modules/store-brands/service.ts |

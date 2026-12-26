@@ -7,17 +7,19 @@
  * snapshot name and SKU the row carries, so a movement stays legible after the
  * product it belonged to is gone.
  */
+import "@/i18n/for-store-desk";
 import { Notice } from "@/components/ui/notice";
 import { StockRecordName } from "@/components/StockRecordName";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
+import { useSettled } from "@/hooks/usePagedRows";
 import { useLatestRequest } from "@/hooks/useLatestRequest";
 import { ArrowDownRight, ArrowUpRight, History } from "lucide-react";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { LOCALE, dateTimeFormat as dateTime } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
-import { SelectField } from "@/components/ui/field";
+import { TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { arMovementReasons } from "@/i18n/ar-movement-reasons";
@@ -33,6 +35,14 @@ type Movement = {
   variantName: string | null;
   variantSku: string | null;
   createdAt: string;
+  by: { kind: string; name: string | null } | null;
+};
+
+/** Who changed it by hand; a sale has no name beside it. */
+const whose = ({ by }: Movement) => {
+  if (!by) return "";
+  const gone = by.kind === "merchant" ? "movements.owner" : "movements.former";
+  return ` · ${by.name ?? t(gone)}`;
 };
 
 const numberFormat = new Intl.NumberFormat(LOCALE, { signDisplay: "always" });
@@ -40,17 +50,11 @@ const numberFormat = new Intl.NumberFormat(LOCALE, { signDisplay: "always" });
 const api = <T,>(url: string, init?: RequestInit) =>
   dashboardFetch<T>(url, init, "تعذر تحميل حركة المخزون.");
 
-export function InventoryMovementsPanel({
-  storeSlug,
-  products,
-}: {
-  storeSlug: string;
-  /** The products already on screen, so the filter is a choice rather than an id to type. */
-  products?: { id: string; name: string }[];
-}) {
+export function InventoryMovementsPanel({ storeSlug }: { storeSlug: string }) {
   const [rows, setRows] = useState<Movement[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
-  const [productId, setProductId] = useState("");
+  const [typed, setTyped] = useState("");
+  const query = useSettled(typed);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const base = `/api/merchant/stores/${encodeURIComponent(storeSlug)}/inventory/movements`;
@@ -62,11 +66,11 @@ export function InventoryMovementsPanel({
       setBusy(true);
       setFailure(null);
       try {
-        const query = new URLSearchParams({ limit: "25" });
-        if (filter) query.set("productId", filter);
-        if (after) query.set("cursor", after);
+        const asked = new URLSearchParams({ limit: "25" });
+        if (filter) asked.set("q", filter);
+        if (after) asked.set("cursor", after);
         const result = await api<{ movements: Movement[]; nextCursor: string | null }>(
-          `${base}?${query.toString()}`
+          `${base}?${asked.toString()}`
         );
         if (!isCurrent()) return;
         setRows((previous) =>
@@ -84,8 +88,8 @@ export function InventoryMovementsPanel({
   );
 
   useEffect(() => {
-    void loadPage(null, productId);
-  }, [loadPage, productId]);
+    void loadPage(null, query);
+  }, [loadPage, query]);
 
   return (
     <Card as="section" look="lg line" data-testid="inventory-movements">
@@ -99,22 +103,14 @@ export function InventoryMovementsPanel({
             كل زيادة ونقصان، وسببه. يبقى السجل حتى بعد حذف المنتج.
           </p>
         </div>
-        {products?.length ? (
-          <SelectField
-            className="w-auto"
-            aria-label={t("fieldName.movementsProduct")}
-            data-testid="inventory-movements-filter"
-            value={productId}
-            onChange={(event) => setProductId(event.target.value)}
-          >
-            <option value="">كل المنتجات</option>
-            {products.map((product) => (
-              <option key={product.id} value={product.id}>
-                {product.name}
-              </option>
-            ))}
-          </SelectField>
-        ) : null}
+        <TextField
+          className="w-full sm:w-64"
+          aria-label={t("fieldName.movementsProduct")}
+          placeholder={t("movements.search")}
+          data-testid="inventory-movements-filter"
+          value={typed}
+          onChange={(event) => setTyped(event.target.value)}
+        />
       </div>
 
       <Notice tone="danger" className="mt-4">
@@ -123,7 +119,7 @@ export function InventoryMovementsPanel({
       {rows === null && !failure ? <LoadingLine className="mt-4" /> : null}
       {rows?.length === 0 ? (
         <p className="mt-4 text-sm text-codiq-text-muted">
-          لا حركة بعد{productId ? " على هذا المنتج" : ""}.
+          {t(query ? "movements.none" : "movements.empty")}
         </p>
       ) : null}
 
@@ -148,6 +144,7 @@ export function InventoryMovementsPanel({
                 </p>
                 <p className="mt-0.5 text-[11px] text-codiq-text-muted">
                   {dateTime.format(new Date(row.createdAt))}
+                  {whose(row)}
                 </p>
               </div>
               <Badge tone={row.delta < 0 ? "danger" : "success"} dir="ltr">
@@ -166,7 +163,7 @@ export function InventoryMovementsPanel({
       <LoadMoreButton
         cursor={cursor}
         busy={busy}
-        onLoad={(after) => void loadPage(after, productId)}
+        onLoad={(after) => void loadPage(after, query)}
         testId="inventory-movements-more"
       />
     </Card>

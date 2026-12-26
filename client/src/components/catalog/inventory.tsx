@@ -1,35 +1,17 @@
-/** «المخزون»: the returned goods waiting for a decision, and what is out of stock or near it. */
+/** «المخزون»: the returned goods waiting for a decision, and the stock of every size. */
+import "@/i18n/for-store-desk";
 import { ReturnInspectionCard } from "@/components/ReturnInspectionCard";
 import { ReturnInspectionHistory } from "@/components/ReturnInspectionHistory";
-import { VariantInventoryPanel } from "@/components/VariantManager";
-import { t } from "@/i18n";
-import type { Product } from "./shared";
+import { StockTable } from "@/components/stock-table/StockTable";
 
-export function InventorySection(props: {
-  storeSlug: string;
-  base: string;
-  low: Product[];
-  refresh: () => Promise<void>;
-}) {
+export function InventorySection({ storeSlug }: { storeSlug: string }) {
   return (
     <div className="space-y-3">
       {/* RI-1: the returns-inspection queue lives on the INVENTORY screen — the goods decision
           is inventory authority; staff gating rides the screen's own inventory.update. */}
-      <ReturnInspectionCard storeSlug={props.storeSlug} />
-      <ReturnInspectionHistory storeSlug={props.storeSlug} />
-      {props.low.map((product) => (
-        <VariantInventoryPanel
-          key={product.id}
-          base={props.base}
-          product={{ id: product.id, name: product.name, variants: product.variants ?? [] }}
-          onChanged={() => void props.refresh()}
-        />
-      ))}
-      {props.low.length ? null : (
-        <p className="rounded-[24px] bg-codiq-success-soft p-6 text-sm text-codiq-success">
-          {t("catalog.nothingLow")}
-        </p>
-      )}
+      <ReturnInspectionCard storeSlug={storeSlug} />
+      <ReturnInspectionHistory storeSlug={storeSlug} />
+      <StockTable storeSlug={storeSlug} />
     </div>
   );
 }

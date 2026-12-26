@@ -58,6 +58,11 @@ try {
     assert.equal(answer.status, 200, JSON.stringify(answer.payload));
     return delivered(a.email);
   };
+  // ق-533: his number stops at what an open order holds, and this order is not the subject here.
+  await prisma.inventoryReservation.updateMany({
+    where: { storeId: a.id },
+    data: { status: "released", releasedAt: new Date(), releaseReason: "cancelled" },
+  });
   const low = ["تنبيه مخزون منخفض — مصباح"];
   const out = ["نفد من المخزون — مصباح"];
   assert.deepEqual(await setStock(lamp, 4), []);

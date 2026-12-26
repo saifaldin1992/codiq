@@ -1108,6 +1108,9 @@ model InventoryMovement {
   productSku  String          @default(dbgenerated()) @map("product_sku") @db.Text
   variantName String?         @map("variant_name") @db.Text
   variantSku  String?         @map("variant_sku") @db.Text
+  /// ق-533: whoever changed the stock by hand ('merchant' or 'staff'); NULL for a sale.
+  actorKind   String?         @map("actor_kind") @db.Text
+  actorId     String?         @map("actor_id") @db.Uuid
   createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   store       Store           @relation(fields: [storeId], references: [id], onDelete: Restrict)
   product     Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)

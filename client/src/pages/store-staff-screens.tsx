@@ -15,6 +15,10 @@ const ProductCatalogManager = lazyScreen(
   () => import("@/components/ProductCatalogManager"),
   "ProductCatalogManager"
 );
+const InventorySection = lazyScreen(
+  () => import("@/components/catalog/inventory"),
+  "InventorySection"
+);
 const PriceTable = lazyScreen(() => import("@/components/price-table/PriceTable"), "PriceTable");
 const StoreMessagesWorkspace = lazyScreen(
   () => import("@/components/StoreMessagesWorkspace"),
@@ -49,7 +53,7 @@ export const STORE_STAFF_SCREENS: Record<string, StaffScreen> = {
   },
   inventory: {
     permission: "inventory.update",
-    render: (slug) => <ProductCatalogManager storeSlug={slug} mode="inventory" />,
+    render: (slug) => <InventorySection storeSlug={slug} />,
   },
   // Menus pass A: the merchant's directory.
   customers: {

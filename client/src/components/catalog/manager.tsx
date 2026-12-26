@@ -3,18 +3,16 @@
  * 7, ت-٥);
  * ProductCatalogManager.tsx re-exports what it always exported.
  */
-import { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 // PG-2: `window.confirm` could not state a single consequence, could not carry
 // a «تراجع», and could not answer a 409 without throwing the merchant back to
 // square one. The shared sheet does all three (plan §4).
 import { DeletionFlow, refusal, type Said, SaidLine, useDeletion } from "@/components/DeletionFlow";
 import { ShieldAlert } from "lucide-react";
 import { useListPrefs } from "@/lib/list-prefs";
-import { fetchAllPages, fetchPage, refetchPages } from "@/lib/paged-list";
+import { fetchPage, refetchPages } from "@/lib/paged-list";
 import { CatalogProductCard } from "./product-card";
 import { ProductShareCard } from "@/components/ProductShareCard";
-import { InventoryMovementsPanel } from "@/components/InventoryMovementsPanel";
-import { InventorySection } from "./inventory";
 import {
   type Mode,
   type Product,
@@ -43,7 +41,6 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   const [products, setProducts] = useState<Product[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [lowStockRows, setLowStockRows] = useState<Product[]>([]);
   const shownFor = useRef({ query: "", count: 0 });
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -77,9 +74,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
   const deletion = useDeletion();
 
   const base = storeSlug ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/catalog` : null;
-  // PG-6: the search box belongs to the LIST screen. «الجرد» and the returns
-  // queue read the same `products` array and have no search box of their own,
-  // so a `?q=` left in the address bar must not narrow their haystack.
+  // PG-6: the search box belongs to the LIST screen.
   const activeQuery = mode === "list" ? appliedQuery : "";
   const listQuery =
     mode === "list"
@@ -96,23 +91,17 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
       // PG-6: `limit` is unchanged — the cap is on the ANSWER now, not on the
       // haystack the browser then filtered, so page 2 of the catalog no longer
       // hides its own matches.
-      // Review batch 7, ت-٤: page one was all the list ever showed (no «تحميل المزيد»), and
-      // «الجرد» built its low-stock alerts from that page — a store past a hundred products
-      // was told «no alerts» while some ran out. The list follows the cursor now, a reload
-      // keeps the pages on screen, and the alerts read every low-stock page from the server.
+      // Review batch 7, ت-٤: page one was all the list ever showed. The list follows the cursor
+      // now, and a reload keeps the pages on screen.
       const keep = shownFor.current.query === listUrl ? shownFor.current.count : 0;
-      const [page, categoryData, low] = await Promise.all([
+      const [page, categoryData] = await Promise.all([
         refetchPages<Product>(`${base}${listUrl}`, "products", keep),
         api<{ categories: Category[] }>(`${base}/categories`),
-        mode === "inventory"
-          ? fetchAllPages<Product>(`${base}/products?limit=100&lowStock=true`, "products")
-          : null,
       ]);
       if (!isCurrent()) return;
       shownFor.current = { query: listUrl, count: page.rows.length };
       setProducts(page.rows);
       setCursor(page.nextCursor);
-      if (low) setLowStockRows(low);
       setCategories(categoryData.categories);
       // What an act just said stays; the reason of an earlier failed read goes.
       setMessage((said) => (typeof said === "string" ? said : null));
@@ -124,7 +113,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
         setSearching(false);
       }
     }
-  }, [base, listUrl, mode, begin]);
+  }, [base, listUrl, begin]);
 
   // PG-6: the loading branch below replaces the whole workspace, which would unmount the search
   // box and steal the caret on every debounce tick; only a first load or a store switch earns it.
@@ -150,18 +139,6 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
     return () => window.clearTimeout(timer);
   }, [listFilter, appliedQuery]);
 
-  // Phase 20A: a product is low-stock when ANY of its variants is low-stock
-  // (matching the server-side merchant filter); legacy payloads without
-  // variants fall back to the product flag.
-  const lowStock = useMemo(
-    () =>
-      lowStockRows.filter((product) =>
-        product.variants?.length
-          ? product.variants.some((variant) => variant.isLowStock)
-          : product.isLowStock
-      ),
-    [lowStockRows]
-  );
   const trimmedFilter = listFilter.trim();
   const tooShort = trimmedFilter.length > 0 && trimmedFilter.length < MIN_SEARCH_LENGTH;
 
@@ -297,15 +274,6 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
       />
       {mode === "add" && base ? (
         <AddProductForm base={base} categories={categories} onSaved={() => void refresh()} />
-      ) : null}
-      {mode === "inventory" && base ? (
-        <InventorySection storeSlug={storeSlug} base={base} low={lowStock} refresh={refresh} />
-      ) : null}
-      {mode === "movements" ? (
-        <InventoryMovementsPanel
-          storeSlug={storeSlug}
-          products={products.map((product) => ({ id: product.id, name: product.name }))}
-        />
       ) : null}
       {mode === "list" ? (
         <ProductListSection

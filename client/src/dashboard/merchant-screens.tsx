@@ -6,7 +6,7 @@
  * `config/merchant-nav.ts`. Nothing in MerchantDashboard.tsx changes, and `pnpm screens:guard`
  * refuses one without the other. An older address is one line in `config/merchant-coming.ts`.
  */
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ComponentType, ReactNode } from "react";
 import { PlanGate } from "@/components/plans/PlanGate";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
@@ -57,6 +57,8 @@ import {
   StoreBrandsManager,
   StoreBundlesManager,
   StoreCollectionsPanel,
+  InventoryMovementsPanel,
+  InventorySection,
   PriceTable,
   StoreCouriersCard,
   StoreMessagesWorkspace,
@@ -93,6 +95,10 @@ const inStore =
       </Notice>
     );
 
+/** A screen that needs its store and nothing else. */
+const ofStore = (Screen: ComponentType<{ storeSlug: string }>) =>
+  inStore(({ storeSlug }) => <Screen storeSlug={storeSlug ?? ""} />);
+
 /** The screens under /orders/ — any other segment there is an order id (screens:guard). */
 export const ORDER_SCREENS = new Set([
   "manual",
@@ -115,19 +121,13 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/roadmap": () => <RoadmapPanel parts={merchantComing} />,
   "/merchant/dashboard/products": products("list"),
   "/merchant/dashboard/products/add": products("add"),
-  "/merchant/dashboard/products/table": inStore(({ storeSlug }) => (
-    <PriceTable storeSlug={storeSlug ?? ""} />
-  )),
+  "/merchant/dashboard/products/table": ofStore(PriceTable),
   "/merchant/dashboard/products/categories": products("categories"),
-  "/merchant/dashboard/products/inventory": products("inventory"),
-  "/merchant/dashboard/products/movements": products("movements"),
+  "/merchant/dashboard/products/inventory": ofStore(InventorySection),
+  "/merchant/dashboard/products/movements": ofStore(InventoryMovementsPanel),
   "/merchant/dashboard/products/import-export": products("import-export"),
-  "/merchant/dashboard/customers/groups": inStore(({ storeSlug }) => (
-    <CustomerGroupsScreen storeSlug={storeSlug ?? ""} />
-  )),
-  "/merchant/dashboard/settings/couriers": inStore(({ storeSlug }) => (
-    <StoreCouriersCard storeSlug={storeSlug ?? ""} />
-  )),
+  "/merchant/dashboard/customers/groups": ofStore(CustomerGroupsScreen),
+  "/merchant/dashboard/settings/couriers": ofStore(StoreCouriersCard),
   "/merchant/dashboard/settings/pages": ({ storeSlug }) => (
     <StorePagesPanel storeSlug={storeSlug} />
   ),
@@ -166,34 +166,22 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
   "/merchant/dashboard/marketing/reports": inStore(({ storeSlug }) => (
     <MerchantAnalytics storeSlug={storeSlug} showCoupons />
   )),
-  "/merchant/dashboard/products/forecast": inStore(({ storeSlug }) => (
-    <StockForecastPanel storeSlug={storeSlug ?? ""} />
-  )),
-  "/merchant/dashboard/marketing/monthly": inStore(({ storeSlug }) => (
-    <MerchantMonthlyReport storeSlug={storeSlug ?? ""} />
-  )),
+  "/merchant/dashboard/products/forecast": ofStore(StockForecastPanel),
+  "/merchant/dashboard/marketing/monthly": ofStore(MerchantMonthlyReport),
   "/merchant/dashboard/orders/manual": inStore(({ storeSlug, navigate }) => (
     <ManualOrderForm storeSlug={storeSlug ?? ""} navigate={navigate} />
   )),
-  "/merchant/dashboard/orders/returns": inStore(({ storeSlug }) => (
-    <ReturnsQueue storeSlug={storeSlug ?? ""} />
-  )),
+  "/merchant/dashboard/orders/returns": ofStore(ReturnsQueue),
   "/merchant/dashboard/orders/support-tickets": inStore(({ storeSlug }) => (
     <SupportTicketsWorkspace kind="store" storeSlug={storeSlug} />
   )),
-  "/merchant/dashboard/orders/messages": inStore(({ storeSlug }) => (
-    <StoreMessagesWorkspace storeSlug={storeSlug ?? ""} />
-  )),
+  "/merchant/dashboard/orders/messages": ofStore(StoreMessagesWorkspace),
   "/merchant/dashboard/orders/message-credit": () => <MerchantCredit />,
-  "/merchant/dashboard/orders/codiq": inStore(({ storeSlug }) => (
-    <MerchantCodiqMessages storeSlug={storeSlug ?? ""} />
-  )),
+  "/merchant/dashboard/orders/codiq": ofStore(MerchantCodiqMessages),
   "/merchant/dashboard/orders/team": inStore(({ storeSlug }) => (
     <TeamMessages team="store" storeSlug={storeSlug ?? ""} />
   )),
-  "/merchant/dashboard/products/reviews": inStore(({ storeSlug }) => (
-    <ReviewModeration storeSlug={storeSlug ?? ""} />
-  )),
+  "/merchant/dashboard/products/reviews": ofStore(ReviewModeration),
   "/merchant/dashboard/marketing/coupons": ({ storeSlug }) => (
     <CouponsManager storeSlug={storeSlug} />
   ),
@@ -238,18 +226,14 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
     <MarketReelsPanel storeSlug={storeSlug} />
   )),
   // ك-3: the store's brands; products go under one from their own card.
-  "/merchant/dashboard/products/brands": inStore(({ storeSlug }) => (
-    <StoreBrandsManager storeSlug={storeSlug ?? ""} />
-  )),
+  "/merchant/dashboard/products/brands": ofStore(StoreBrandsManager),
   // م-4: several products for one price, behind one link.
   "/merchant/dashboard/products/bundles": inStore(({ storeSlug }) => (
     <PlanGate storeSlug={storeSlug} feature="bundles">
       <StoreBundlesManager storeSlug={storeSlug ?? ""} />
     </PlanGate>
   )),
-  "/merchant/dashboard/settings/invoice": inStore(({ storeSlug }) => (
-    <InvoiceCustomizer storeSlug={storeSlug ?? ""} />
-  )),
+  "/merchant/dashboard/settings/invoice": ofStore(InvoiceCustomizer),
   "/merchant/dashboard/settings/pos": ({ storeSlug }) => <PosDevicesPanel storeSlug={storeSlug} />,
   "/merchant/dashboard/marketing/push": ({ storeSlug }) => (
     <PushBroadcastPanel storeSlug={storeSlug} />
@@ -271,9 +255,7 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
     </PlanGate>
   ),
   "/merchant/dashboard/settings/domain": ({ storeSlug }) => <DomainPanel storeSlug={storeSlug} />,
-  "/merchant/dashboard/settings/privacy": inStore(({ storeSlug }) => (
-    <CustomerPrivacyPanel storeSlug={storeSlug ?? ""} />
-  )),
+  "/merchant/dashboard/settings/privacy": ofStore(CustomerPrivacyPanel),
   "/merchant/dashboard/settings/trash": ({ storeSlug }) => <TrashBin storeSlug={storeSlug} />,
   "/merchant/dashboard/settings/subscription": () => <SubscriptionPanel />,
   "/merchant/dashboard/orders/settlements": ({ storeSlug }) => (
