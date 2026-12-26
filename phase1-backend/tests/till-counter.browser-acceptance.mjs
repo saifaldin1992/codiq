@@ -111,6 +111,21 @@ try {
   await page.keyboard.press("Enter");
   await total.filter({ hasText: "٢٠٧٬٠٠٠" }).waitFor(); // 40 × 5,000 + 7,000
 
+  // A slow device: the scan box takes the keyboard back at the next frame, and by then he is
+  // already in another box. What he types stays there.
+  await page.evaluate(() => {
+    window.quickFrame = window.requestAnimationFrame;
+    window.requestAnimationFrame = (act) => window.setTimeout(act, 300);
+  });
+  await at(`till-line-qty-${cup.id}`).focus();
+  await page.keyboard.press("Enter");
+  await at("till-discount").focus();
+  await page.waitForTimeout(600);
+  await page.keyboard.type("1000");
+  assert.equal(await at("till-discount").inputValue(), "1000", "typed where he put it");
+  assert.equal(await at("till-scan").inputValue(), "");
+  await page.evaluate(() => (window.requestAnimationFrame = window.quickFrame));
+
   // ── 4. the cart outlives the page ────────────────────────────────────────
   await at("till-discount").fill("2000");
   await page.waitForTimeout(400);

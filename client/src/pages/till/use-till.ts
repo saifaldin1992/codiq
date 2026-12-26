@@ -58,8 +58,12 @@ function useScanBox() {
   // closes, and every close path calls focusScan again.
   const modalOwnsFocusRef = useRef(false);
   const focusScan = useCallback(() => {
+    const from = document.activeElement;
     requestAnimationFrame(() => {
-      if (!modalOwnsFocusRef.current) scanRef.current?.focus();
+      // On a slow device he may be in another box before that frame: it is his, and stays so.
+      const now = document.activeElement;
+      const movedOn = now !== from && now instanceof HTMLInputElement;
+      if (!modalOwnsFocusRef.current && !movedOn) scanRef.current?.focus();
     });
   }, []);
   const selectScan = useCallback(() => scanRef.current?.select(), []);
