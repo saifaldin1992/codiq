@@ -185,6 +185,7 @@ const WITHOUT_KEY = new Map([
   ["platform_audit_events.actor_id", ACTOR],
   ["platform_audit_events.entity_id", SUBJECT],
   ["platform_broadcasts.author_id", ACTOR],
+  ["platform_sign_in_tries.account_id", SUBJECT],
   ["platform_thread_messages.author_id", ACTOR],
   ["pos_day_closes.actor_id", ACTOR],
   ["pos_day_closes.close_id", "minted by the till: it names the close itself"],
