@@ -4,7 +4,8 @@
  * per-store customer row's normalised phone (ق-201 shadow rows included), so one store never
  * sees what the phone did at another. Counts only; the phone never leaves this query.
  *
- *   orders    — every order of that phone at this store (this one included)
+ *   orders    — every order of that phone at this store (this one included), but for those its
+ *               owner said are not his (ق-515)
  *   delivered — orders that reached «completed» (a later return does not undo the hand-over)
  *   refused   — parcels turned back AT THE DOOR: out_for_delivery → returned
  *
@@ -16,6 +17,7 @@ import { orderForStore } from "../order-lifecycle.service.js";
 import { BUYER_ACCOUNT, hasAccount } from "./buyer-account.js";
 import { contactOf, currentMarks } from "./contact-marks.js";
 import { reliabilityForOrder } from "./customer-reliability.js";
+import { notDisputed, numberMarks } from "./number-marks.js";
 import { firstPictures, withPicture } from "./line-pictures.js";
 
 type DeliveryRecord = { orders: number; delivered: number; refused: number };
@@ -47,6 +49,7 @@ async function deliveryRecords(
       JOIN store_orders o ON o.customer_id = c.id AND o.store_id = c.store_id
       LEFT JOIN order_status_events e ON e.order_id = o.id AND e.store_id = o.store_id
       WHERE c.store_id = ${storeId}::uuid AND c.phone_normalized IN (SELECT phone FROM page)
+        AND ${notDisputed}
       GROUP BY c.phone_normalized
     )
     SELECT page.order_id, history.orders, history.delivered, history.refused
@@ -78,7 +81,11 @@ async function buyerOf(storeId: string, orderId: string) {
 async function deliveryRecordOf(storeId: string, phone: string | null) {
   if (!phone) return null;
   const db = await dbForStore(storeId);
-  const his = { storeId, customer: { is: { storeId, phoneNormalized: phone } } };
+  const his = {
+    storeId,
+    customer: { is: { storeId, phoneNormalized: phone } },
+    NOT: { phoneCheck: { is: { disputedAt: { not: null } } } },
+  };
   const [orders, delivered, refused] = await Promise.all([
     db.storeOrder.count({ where: his }),
     db.storeOrder.count({ where: { ...his, statusEvents: { some: { toStatus: "completed" } } } }),
@@ -98,11 +105,16 @@ async function deliveryRecordOf(storeId: string, phone: string | null) {
  */
 export async function withRecords<T extends { orders: { id: string }[] }>(id: string, list: T) {
   const ids = list.orders.map((order) => order.id);
-  const [records, marks] = await Promise.all([deliveryRecords(id, ids), currentMarks(id, ids)]);
+  const [records, marks, numbers] = await Promise.all([
+    deliveryRecords(id, ids),
+    currentMarks(id, ids),
+    numberMarks(id, ids),
+  ]);
   const orders = list.orders.map((o) => ({
     ...o,
     deliveryRecord: records.get(o.id) ?? null,
     contactMark: marks.get(o.id) ?? null,
+    numberMark: numbers.get(o.id) ?? null, // ق-515
   }));
   return { ...list, orders };
 }
@@ -118,12 +130,14 @@ export async function orderWithRecord(storeId: string, orderId: string, merchant
     buyerOf(storeId, orderId),
   ]);
   const lines = order.items ?? [];
-  const [pictures, deliveryRecord, reliability, contact] = await Promise.all([
+  const [pictures, deliveryRecord, reliability, contact, numbers] = await Promise.all([
     firstPictures(storeId, lines), // ق-481
     deliveryRecordOf(storeId, phone),
     reliabilityForOrder(merchantId, phone),
     contactOf(storeId, order), // ق-473
+    numberMarks(storeId, [orderId]), // ق-515
   ]);
   const items = lines.map((line) => withPicture(pictures, line));
-  return { ...order, items, buyerHasAccount, deliveryRecord, reliability, contact };
+  const numberMark = numbers.get(orderId) ?? null;
+  return { ...order, items, buyerHasAccount, deliveryRecord, reliability, contact, numberMark };
 }

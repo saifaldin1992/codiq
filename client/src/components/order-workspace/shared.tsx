@@ -3,6 +3,7 @@
  * OrderWorkspace.tsx re-exports what it always exported.
  */
 import type { Contact, RowMark } from "./contact";
+import type { NumberMark } from "./number-mark";
 import { StatusIcon } from "./status-icon";
 import { DashboardApiError as ApiError, dashboardFetch } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime, iqd } from "@/lib/locale";
@@ -62,6 +63,7 @@ export type Order = OrderReceived & {
   trackingNumber: string | null;
   deliveryStage?: string | null; // ع-1: the stage beside the status (list rows)
   codesOwed?: boolean; // ق-432: paid for and still owed codes
+  numberMark?: NumberMark | null; // ق-515: whether a code confirmed his number
   contactMark?: RowMark; // ق-473: what the customer said (list rows)
   contact?: Contact; // and the whole record, on the order's page
   deliveryRecord?: DeliveryRecord | null; // ج-12: the phone's record at this store's door

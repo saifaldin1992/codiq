@@ -11,6 +11,7 @@ import { useState, type FormEvent } from "react";
 import { t } from "@/i18n";
 import * as extras from "@/components/storefront/checkout-extras";
 import { card, signInHref } from "@/components/storefront/checkout/look";
+import { StoreCodeStep } from "@/components/phone-code";
 import { readyToReview, submitOrder } from "@/components/storefront/checkout/place-order";
 import { reviewed } from "@/components/storefront/checkout/reviewed";
 import { OrderReview } from "@/components/storefront/order-review";
@@ -86,6 +87,16 @@ function CheckoutForm({ order }: { order: OrderView }) {
           busy={order.submitting}
           onConfirm={() => void confirm()}
           onClose={() => setReviewing(false)}
+        />
+      ) : null}
+      {order.codeAsked ? (
+        <StoreCodeStep
+          ordering
+          slug={order.slug}
+          phone={order.guestMode ? order.guestPhone : (order.customer?.phoneNormalized ?? "")}
+          onPhone={order.guestMode ? order.setGuestPhone : undefined}
+          onReady={() => submitOrder(order)}
+          onClose={() => order.setCodeAsked(false)}
         />
       ) : null}
     </section>

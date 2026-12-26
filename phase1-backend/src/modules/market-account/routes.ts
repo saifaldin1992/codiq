@@ -42,6 +42,9 @@ import {
   registerShopper,
   resendEmailConfirmation,
 } from "./password-auth.js";
+import { CODE_MINUTES, RESEND_SECONDS } from "../../services/phone-codes/codes.js";
+import { readCodeSchema, sendCodeSchema } from "../phone-codes/schema.js";
+import { confirmShopperPhone, sendShopperCode } from "./phone.js";
 import {
   addressSchema,
   confirmEmailSchema,
@@ -125,6 +128,30 @@ export function registerMarketAccountRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const { shopper } = await requireShopper(request);
       response.status(200).json(await resendEmailConfirmation(shopper.id));
+    })
+  );
+
+  // ق-515: his number, confirmed once for the whole market.
+  app.post(
+    "/market/me/phone-code",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const { shopper } = await requireShopper(request);
+      const { channel } = parseOrThrow(sendCodeSchema.pick({ channel: true }), request.body ?? {});
+      const step = await sendShopperCode(shopper, channel);
+      response
+        .status(200)
+        .json({ step, minutes: CODE_MINUTES, resendAfterSeconds: RESEND_SECONDS });
+    })
+  );
+  app.post(
+    "/market/me/phone-code/verify",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const { shopper } = await requireShopper(request);
+      const { code } = parseOrThrow(readCodeSchema.pick({ code: true }), request.body ?? {});
+      await confirmShopperPhone(shopper, code);
+      response.status(200).json({ confirmed: true });
     })
   );
 

@@ -224,7 +224,8 @@ export function useCheckout() {
   const points = { loyaltyPoints, setLoyaltyPoints, loyaltyDiscountIqd, setLoyaltyDiscountIqd };
   const said = { pageError, setPageError, refused, setRefused, priceMoved, setPriceMoved };
   const attempt = { submitting, setSubmitting, idempotencyKey, setIdempotencyKey, note, setNote };
-  const door = { accountExists, setAccountExists };
+  const [codeAsked, setCodeAsked] = useState(false); // ق-515: his number waits for a code
+  const door = { accountExists, setAccountExists, codeAsked, setCodeAsked };
   return { ...store, navigate, guestMode, ...asked, ...points, ...said, ...door, ...attempt };
 }
 export type Checkout = ReturnType<typeof useCheckout>;

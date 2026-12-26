@@ -15,6 +15,8 @@ export type Shopper = {
   email: string | null;
   /** False until the link in the confirmation mail is opened; buying waits for it. */
   emailVerified: boolean;
+  /** ق-515: buying waits for a code to his number, and the address is his own affair. */
+  codesByPhone: boolean;
   /** False for an account the partner app opened: it signs in from there. */
   hasPassword: boolean;
   gender: "male" | "female" | null;

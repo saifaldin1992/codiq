@@ -199,6 +199,13 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
     requiredInDeployment: false,
   },
   {
+    // ق-515. Optional: until the message company is tied no code is sent, and none is asked for.
+    key: "phoneCodes",
+    consequence: "لا رمز يؤكّد رقم الزبون قبل أوّل طلب — الطلبات تمرّ كما هي.",
+    required: ["CODIQ_PHONE_CODES_PROVIDER"],
+    requiredInDeployment: false,
+  },
+  {
     // Marketplace M11. Optional: without it the market's map draws its pins on a
     // plain background. The key inside the URL stays here — tiles go through
     // /api/market/map/tiles — so it must be an https template with {z} {x} {y}

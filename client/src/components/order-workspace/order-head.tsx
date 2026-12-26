@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ReliabilityCard } from "@/components/reliability/ReliabilityCard";
 import { DeliveryRecordChip } from "./delivery-record";
+import { NumberHint } from "./number-mark";
 import { QuickActions } from "./quick-actions";
 import { formatAmount, formatDate, prescriptionBadges, StatusBadge } from "./shared";
 import type { Order, Scope } from "./shared";
@@ -49,6 +50,7 @@ export function OrderHead({ order, scope, onBack, children }: Props) {
           <p className="mt-1.5 text-sm text-codiq-text-muted">
             {t("orderPage.placedAt", { at: formatDate(order.createdAt) })}
           </p>
+          <NumberHint mark={order.numberMark} />
         </div>
         <div className="rounded-2xl bg-codiq-canvas px-4 py-2.5 text-left">
           <p className="text-[11px] font-bold text-codiq-text-muted">{t("orderPage.total")}</p>

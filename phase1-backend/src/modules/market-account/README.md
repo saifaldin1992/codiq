@@ -6,7 +6,7 @@
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (16)
+## المسارات (18)
 
 - `POST /market/auth/confirm-email`
 - `POST /market/auth/login`
@@ -24,6 +24,8 @@
 - `DELETE /market/me/avatar`
 - `GET /market/me/avatar`
 - `POST /market/me/confirm-email/resend`
+- `POST /market/me/phone-code`
+- `POST /market/me/phone-code/verify`
 
 ## الجداول (6)
 
@@ -31,7 +33,7 @@
 
 ## الاختبارات
 
-`pnpm market:account`، `pnpm market:account:browser`
+`pnpm market:account`، `pnpm market:account:browser`، `pnpm phone-codes:test`
 
 واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
 

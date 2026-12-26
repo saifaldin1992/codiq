@@ -13,6 +13,9 @@ function testSwitchesLeftOn(
     names.push("CODIQ_ALLOW_OWNER_REGISTRATION");
   // Marketplace M13a: the test payment providers approve whatever the shopper clicks.
   if (environment.CODIQ_PAYMENTS_PROVIDER?.trim() === "fake") names.push("CODIQ_PAYMENTS_PROVIDER");
+  // ق-515: the test sender hands codes to nobody, and writes them to a file.
+  if (environment.CODIQ_PHONE_CODES_PROVIDER?.trim() === "fake")
+    names.push("CODIQ_PHONE_CODES_PROVIDER");
   if (!names.length) return null;
   return {
     names,

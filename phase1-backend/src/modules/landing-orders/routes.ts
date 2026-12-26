@@ -16,6 +16,7 @@ import {
   resolveStorefrontStore,
   setCustomerSession,
 } from "../../http/shared.js";
+import { orderingPress } from "../../http/phone-gate.js";
 import { limitOrders, phoneKey } from "../../http/customer-limits.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { landingOrderSchema } from "./schema.js";
@@ -31,10 +32,10 @@ export function registerLandingOrderRoutes(app: Express) {
       const input = parseOrThrow(landingOrderSchema, request.body ?? {});
       // The product first: a product the template is off for creates no customer row.
       const variant = await landingVariant(store.id, input.variantId);
-      const idempotencyKey = request.header("idempotency-key");
-      const placed = await asGuest(store.id, input, (customer) =>
-        placeLandingOrder(store.id, customer, variant, { ...input, idempotencyKey })
-      );
+      const placed = await asGuest(store.id, input, async (customer) => {
+        const order = { ...input, ...(await orderingPress(request, store, customer)) };
+        return placeLandingOrder(store.id, customer, variant, order);
+      });
       const { customer, created, result } = placed;
       const accessToken = created ? await createTypedSession("customer", customer.id) : null;
       // A new row came with a session, and a session's cart is the row's: what he browsed as a

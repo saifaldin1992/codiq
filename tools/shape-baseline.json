@@ -138,7 +138,7 @@
   },
   "phase1-backend/src/http/routes/storefront.ts": {
    "longLines": 0,
-   "oversize": 189,
+   "oversize": 188,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/team.ts": {
@@ -1248,7 +1248,7 @@
   },
   "client/src/market/pages/MarketCheckoutPage.tsx": {
    "longLines": 1,
-   "oversize": 183,
+   "oversize": 160,
    "longFunctions": 1
   },
   "client/src/market/pages/MarketHelpPages.tsx": {

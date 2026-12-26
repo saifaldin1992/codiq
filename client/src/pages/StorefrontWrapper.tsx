@@ -41,6 +41,7 @@ const StorefrontCheckoutPage = lazyPage(() => import("./StorefrontCheckoutPage")
 const CustomerOrdersPage = lazyPage(() => import("./CustomerOrdersPage"));
 const CustomerOrderDetailPage = lazyPage(() => import("./CustomerOrderDetailPage"));
 const StorefrontTrackOrderPage = lazyPage(() => import("./StorefrontTrackOrderPage"));
+const StorefrontNumberOwnerPage = lazyPage(() => import("./StorefrontNumberOwnerPage"));
 // ع-15 — built from Astryx; lazy, so the design system's stylesheet comes only with it.
 const StorefrontHelpPage = lazyPage(() => import("./StorefrontHelpPage"));
 const StorefrontPrivacyPage = lazyPage(() => import("./StorefrontPrivacyPage")); // ق-505
@@ -70,11 +71,9 @@ export default function StorefrontWrapper() {
   const [location] = useLocation();
   useWebManifest(`/api/store/${encodeURIComponent(storeSlug)}/manifest.webmanifest`); // ت-7
   let page = <StorefrontHomePage />;
-  if (/\/products$/.test(location)) page = <StorefrontCatalogPage />;
-  else if (/\/categories\/[^/]+$/.test(location)) page = <StorefrontCatalogPage />;
-  else if (/\/policies\/[^/]+$/.test(location)) page = <StorefrontPolicyPage />;
-  // ق-211: the merchant's own footer pages, drawn by the same component.
-  else if (/\/pages\/[^/]+$/.test(location)) page = <StorefrontPolicyPage />;
+  if (/\/(products|categories\/[^/]+)$/.test(location)) page = <StorefrontCatalogPage />;
+  // ق-211: the merchant's own footer pages, drawn by the same component as the policies.
+  else if (/\/(policies|pages)\/[^/]+$/.test(location)) page = <StorefrontPolicyPage />;
   else if (/\/products\/[^/]+$/.test(location)) page = <StorefrontProductPage />;
   // ق-281: a 24-hour link to a product shoppers cannot see yet.
   else if (/\/preview\/[^/]+$/.test(location)) page = <StorefrontPreviewPage />;
@@ -94,6 +93,8 @@ export default function StorefrontWrapper() {
   // CD-1a: the public «أين طلبي؟» page — inside the storefront shell, but it
   // needs no customer session of any kind.
   else if (/\/track$/.test(location)) page = <StorefrontTrackOrderPage />;
+  else if (/\/number$/.test(location))
+    page = <StorefrontNumberOwnerPage />; // ق-515
   else if (/\/help$/.test(location)) page = <StorefrontHelpPage />;
   else if (/\/privacy$/.test(location)) page = <StorefrontPrivacyPage />;
   return (

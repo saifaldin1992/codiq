@@ -11,6 +11,7 @@
  *   refused     — turned back AT THE DOOR for a reason that is HIS doing (refused, unreachable,
  *                 not there, wrong address, no money) — never a late courier or a damaged item;
  *   returnedAfter — brought back after the hand-over because he changed his mind.
+ * An order the number's owner said is not his is not on his record (ق-515).
  * Only delivery orders count: a counter sale or a pick-up is «completed» without a door.
  * A store whose own door refusals are implausible (more than half of 20 or more) is not
  * believed: its refusals are left out, so one store cannot blacken a number on its own.
@@ -21,6 +22,7 @@ import { prisma } from "../../db/prisma.js";
 import { dbForPlatformDesk } from "../../db/tenant-router.js";
 import { activePlanForMerchant } from "../entitlement/plans.js";
 import { CUSTOMER_FAULT_REASONS } from "../../../../shared/orders/return-reasons.js";
+import { notDisputed } from "./number-marks.js";
 import type { ReliabilityRecord } from "../../../../shared/customers/reliability.js";
 
 export const MIN_RATED = 3;
@@ -40,7 +42,7 @@ export async function reliabilityOf(phone: string): Promise<ReliabilityRecord> {
         JOIN customers c ON c.identity_id = i.id
         JOIN store_orders o ON o.customer_id = c.id AND o.store_id = c.store_id
        WHERE i.phone_normalized = ${phone}
-         AND o.source <> 'pos' AND o.fulfilment = 'delivery'
+         AND o.source <> 'pos' AND o.fulfilment = 'delivery' AND ${notDisputed}
     ), outcome AS (
       SELECT h.id, h.store_id,
         COALESCE(bool_or(e.to_status = 'completed'), false) AS delivered,

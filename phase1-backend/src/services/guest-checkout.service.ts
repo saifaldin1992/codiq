@@ -35,6 +35,7 @@ import { HttpError } from "../auth/auth.errors.js";
 import { normalizeOptionalEmail, normalizePhone } from "../auth/identity.js";
 import { checkout } from "./storefront.service.js";
 import { guestCheckoutAllowed } from "./storefront-config.service.js";
+import type { PhoneResult } from "./phone-codes/check-row.js";
 import { inStoreLine } from "./storefront/checkout-queue.js";
 
 interface GuestIdentityInput {
@@ -221,6 +222,7 @@ interface GuestCheckoutInput {
   couponCode?: unknown;
   note?: unknown;
   expectedTotalIqd?: unknown;
+  phoneResult?: PhoneResult;
 }
 
 /** The guest's own cart, checked out as the row his phone names. */
@@ -234,6 +236,7 @@ export function guestCheckout(
   return checkout(storeId, customer.id, {
     ...{ idempotencyKey, cartVersion, address, paymentMethodCode, couponCode, note },
     expectedTotalIqd: input.expectedTotalIqd,
+    phoneResult: input.phoneResult,
     guestCartToken: guestToken ?? "",
   });
 }

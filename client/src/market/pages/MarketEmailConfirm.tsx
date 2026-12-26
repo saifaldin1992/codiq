@@ -12,7 +12,7 @@ export function EmailConfirmBanner() {
   const { shopper } = useShopper();
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
   const [failure, setFailure] = useState<string | null>(null);
-  if (!shopper || shopper.emailVerified) return null;
+  if (!shopper || shopper.emailVerified || shopper.codesByPhone) return null;
   const resend = async () => {
     setState("busy");
     setFailure(null);
@@ -57,10 +57,7 @@ function Confirmed() {
   return (
     <>
       <CircleCheck className="mx-auto h-10 w-10 text-codiq-accent" />
-      <p
-        className="text-base font-black text-codiq-text"
-        data-testid="market-confirm-email-done"
-      >
+      <p className="text-base font-black text-codiq-text" data-testid="market-confirm-email-done">
         تمّ تأكيد بريدك — تستطيع الشراء الآن.
       </p>
       <Link href="/account" className={buttonLook({ size: "lg", className: "w-full" })}>

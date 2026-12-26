@@ -47,6 +47,7 @@ import { addressOrDigitalContact, checkoutDeliveryRate } from "./addresses.js";
 import { requestedLoyaltyPoints } from "./loyalty-request.js";
 import { withCodesCounted } from "../digital-codes.js";
 import { cartBundleDiscounts } from "../bundles/cart-discounts.js";
+import { checkRow } from "../phone-codes/check-row.js";
 
 /**
  * PG-5 (ق-73) — what the customer asks for at checkout: «اتصل قبل الوصول»,
@@ -631,8 +632,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
             const requiresPrescription = variants.some((variant) => variant.requiresPrescription);
             const order = await tx.storeOrder.create({
               data: {
-                storeId,
-                customerId,
+                storeId, customerId, phoneCheck: checkRow(input.phoneResult),
                 loyaltyPointsSpent: loyaltyPreview.points,
                 loyaltyDiscountIqd: loyaltyPreview.discountIqd,
                 orderNumber: await nextOrderNumber(tx, storeId),

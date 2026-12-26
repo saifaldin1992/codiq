@@ -16,6 +16,13 @@ export type ApiErrorCode =
   // 19-د: a cart line's price no longer matches the live product. The server has
   // already written the true price onto the cart, so a refresh shows the shopper
   // what he will pay and his next tap goes through.
+  // ق-515: his number waits for a code; then why the code was not taken or not sent.
+  | "PHONE_CODE_REQUIRED"
+  | "CODE_WRONG"
+  | "CODE_SPENT"
+  | "CODE_EXPIRED"
+  | "CODE_TOO_SOON"
+  | "NUMBER_LINK_INVALID"
   | "CART_PRICE_CHANGED"
   // ق-464: a fee, a coupon or a bundle moved since the total on the button was drawn.
   | "ORDER_TOTAL_CHANGED"

@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**192 جدولاً**، منها **99** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**195 جدولاً**، منها **102** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -97,6 +97,7 @@
 | `order_handover_codes` | `OrderHandoverCode` | 6 | ✓ | `StoreOrder` | Marketplace M6: four digits the shopper hands over; the store types them to mark the order delivered. |
 | `order_items` | `OrderItem` | 14 |  | `Product`، `ProductVariant`، `StoreOrder` |  |
 | `order_notes` | `OrderNote` | 7 | ✓ | `Store`، `StoreOrder` |  |
+| `order_phone_checks` | `OrderPhoneCheck` | 5 | ✓ | `StoreOrder` | ق-515 — whether an order's number was confirmed by a code, and whether its owner said the order is not his. No row: no code was asked for when it was placed. |
 | `order_prescriptions` | `OrderPrescription` | 12 | ✓ | `Customer`، `Store`، `StoreOrder` |  |
 | `order_ratings` | `OrderRating` | 10 | ✓ | `Shopper`، `Store`، `StoreOrder` | Marketplace M6: the shopper's rating of one delivered order. |
 | `order_status_events` | `OrderStatusEvent` | 10 | ✓ | `Store`، `StoreOrder` |  |
@@ -105,6 +106,7 @@
 | `partner_handoff_nonces` | `PartnerHandoffNonce` | 3 |  |  |  |
 | `password_reset_tokens` | `PasswordResetToken` | 11 | ✓ | `Store` | PR-1 (19-أ) — «استعادة كلمة السر». A single-use, short-lived account recovery token, stored as a HASH: the platform never keeps a copy of the link it mailed.… |
 | `payment_methods` | `PaymentMethod` | 8 | ✓ | `Store` |  |
+| `phone_codes` | `PhoneCode` | 11 | ✓ | `Store` | ق-515 — a one-time code sent to a phone; `storeId` is null for the market's own. Only its keyed hash is kept. `failedAt`: the message could not be handed over. |
 | `plan_features` | `PlanFeature` | 6 |  | `Plan` |  |
 | `plan_upgrade_requests` | `PlanUpgradeRequest` | 10 |  | `Merchant`، `Plan`، `PlatformOwner`، `PlatformStaff` |  |
 | `plan_versions` | `PlanVersion` | 7 |  | `Plan` | Phase 30: one published set of a plan's terms. Never updated — a term change publishes the next version. `limits` is {feature_code: limit}. |
@@ -162,7 +164,7 @@
 | `shopper_partner_links` | `ShopperPartnerLink` | 6 |  | `Shopper` | Marketplace M13b (A2) — a partner app's account linked to a market shopper. |
 | `shopper_points_entries` | `ShopperPointsEntry` | 7 |  | `PlatformCoupon`، `Shopper`، `StoreOrder` | Marketplace M8b: the platform points ledger. Append-only; the balance is the sum. |
 | `shopper_sessions` | `ShopperSession` | 8 |  | `Shopper` |  |
-| `shoppers` | `Shopper` | 16 |  |  | Marketplace M4: the market's shopper — one account across every store, signed in by phone. |
+| `shoppers` | `Shopper` | 17 |  |  | Marketplace M4: the market's shopper — one account across every store, signed in by phone. |
 | `shopping_carts` | `ShoppingCart` | 14 | ✓ | `Customer`، `ShoppingCart`، `Store`، `StoreOrder` |  |
 | `staff` | `Staff` | 9 |  |  |  |
 | `staff_membership_permission_overrides` | `StaffMembershipPermissionOverride` | 6 |  | `StoreStaffMembership` |  |
@@ -201,6 +203,7 @@
 | `team_reads` | `TeamRead` | 4 |  | `TeamThread` |  |
 | `team_threads` | `TeamThread` | 10 | ✓ | `Store` | Messaging ر-ج (ق-265): a store's team room or the platform's, or a one-to-one line between two members. Membership is never stored — it is asked of the live … |
 | `variant_costs` | `VariantCost` | 4 | ✓ | `ProductVariant`، `Store` | Ideas study ج-2 — what a variant costs the merchant. Its own table so no catalog or storefront read can carry it; only the costs endpoints and the profit rep… |
+| `verified_devices` | `VerifiedDevice` | 6 | ✓ | `Store` | ق-515 — a device that typed the code of this number in this store: it is not asked again. |
 | `web_vital_samples` | `WebVitalSample` | 6 |  |  | ق-327: one speed number from a real visitor's device. Anonymous by construction — no column can name a person (no address, browser string, path, session or s… |
 | `wheel_prizes` | `WheelPrize` | 12 |  | `MarketWheel`، `PlatformCoupon` | Marketplace M9: a segment of the wheel. `weight` and `stock` never leave the server. |
 | `wheel_spin_grants` | `WheelSpinGrant` | 6 |  | `MarketWheel`، `Shopper`، `StoreOrder` |  |

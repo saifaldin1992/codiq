@@ -7,6 +7,7 @@ import "@/i18n/for-order-form"; // first: its words
 import { useState, type FormEvent } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
+import { NEEDS_CODE, StoreCodeStep } from "@/components/phone-code";
 import { useStorefront } from "@/components/StorefrontProvider";
 import { t } from "@/i18n";
 import { orderPlacedBefore } from "@/lib/checkout-api";
@@ -59,6 +60,7 @@ function useLandingSubmit({ storeSlug, variantId, quantity, onMoved }: Props) {
   const [key, setKey] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [codeAsked, setCodeAsked] = useState(false); // ق-515
   const track = (number: string) =>
     navigate(`/store/${storeSlug}/track?order=${encodeURIComponent(number)}`);
 
@@ -77,6 +79,9 @@ function useLandingSubmit({ storeSlug, variantId, quantity, onMoved }: Props) {
   function refused(caught: unknown, totalIqd: number) {
     const lost = caught instanceof StorefrontApiError && caught.status === 0;
     if (lost) return setError(t("checkout.noAnswer"));
+    const needsCode = caught instanceof StorefrontApiError && caught.code === NEEDS_CODE;
+    setCodeAsked(needsCode);
+    if (needsCode) return;
     setKey(crypto.randomUUID());
     const earlier = orderPlacedBefore(caught);
     if (earlier) {
@@ -106,7 +111,7 @@ function useLandingSubmit({ storeSlug, variantId, quantity, onMoved }: Props) {
       setBusy(false);
     }
   }
-  return { busy, error, submit };
+  return { busy, error, submit, codeAsked, setCodeAsked };
 }
 
 function Field({ name, draft, set, ...rest }: FieldProps) {
@@ -189,7 +194,7 @@ export function LandingOrderForm({ onStale, ...props }: Shown & { onStale: () =>
     where.loadAreas();
     onStale();
   };
-  const { busy, error, submit } = useLandingSubmit({ ...props, onMoved });
+  const { busy, error, submit, ...code } = useLandingSubmit({ ...props, onMoved });
   const [reviewing, setReviewing] = useState(false); // ق-505
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -197,7 +202,6 @@ export function LandingOrderForm({ onStale, ...props }: Shown & { onStale: () =>
     if (fee !== null && !busy) setReviewing(true);
   }
   const confirm = () => submit(form, total).finally(() => setReviewing(false));
-  const field = { draft: form, set: setForm, required: true };
   return (
     <form
       onSubmit={onSubmit}
@@ -205,13 +209,7 @@ export function LandingOrderForm({ onStale, ...props }: Shown & { onStale: () =>
       className="space-y-3 rounded-2xl border-2 border-[var(--storefront-accent)] p-4"
     >
       <h2 className="font-black text-[var(--storefront-text)]">{t("landing.form.title")}</h2>
-      <Field name="fullName" autoComplete="name" {...field} />
-      <Field name="phone" type="tel" inputMode="tel" dir="ltr" autoComplete="tel" {...field} />
-      <GovernorateSelect where={where} form={form} set={setForm} />
-      <Field name="city" autoComplete="address-level2" {...field} />
-      <Field name="fullAddress" autoComplete="street-address" {...field} />
-      <Field name="landmark" maxLength={200} draft={form} set={setForm} />
-      <Field name="note" draft={form} set={setForm} />
+      <Fields where={where} form={form} set={setForm} />
       <Totals total={total} fee={fee} />
       <DeliveryWindow days={area?.days} />
       <p className="text-xs text-[var(--storefront-muted)]">{t("landing.form.alone")}</p>
@@ -232,7 +230,32 @@ export function LandingOrderForm({ onStale, ...props }: Shown & { onStale: () =>
           onClose={() => setReviewing(false)}
         />
       ) : null}
+      {code.codeAsked ? (
+        <StoreCodeStep
+          ordering
+          slug={props.storeSlug}
+          phone={form.phone}
+          onPhone={(phone) => setForm({ ...form, phone })}
+          onReady={() => submit(form, total)}
+          onClose={() => code.setCodeAsked(false)}
+        />
+      ) : null}
     </form>
+  );
+}
+
+function Fields({ where, form, set }: SelectProps) {
+  const field = { draft: form, set, required: true };
+  return (
+    <>
+      <Field name="fullName" autoComplete="name" {...field} />
+      <Field name="phone" type="tel" inputMode="tel" dir="ltr" autoComplete="tel" {...field} />
+      <GovernorateSelect where={where} form={form} set={set} />
+      <Field name="city" autoComplete="address-level2" {...field} />
+      <Field name="fullAddress" autoComplete="street-address" {...field} />
+      <Field name="landmark" maxLength={200} draft={form} set={set} />
+      <Field name="note" draft={form} set={set} />
+    </>
   );
 }
 

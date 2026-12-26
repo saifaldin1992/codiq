@@ -2,6 +2,7 @@
  * The orders workspace — whatsapp. Split verbatim from OrderWorkspace.tsx (review batch 7, ت-٢);
  * OrderWorkspace.tsx re-exports what it always exported.
  */
+import { t } from "@/i18n";
 import { useState, useCallback, useEffect } from "react";
 import { MessageSquareText } from "lucide-react";
 import {
@@ -31,7 +32,7 @@ type WhatsappPanel = {
   orderId: string;
   recipientPhone: string | null;
   waReady: boolean;
-  reason: "no_phone" | "invalid_phone" | null;
+  reason: "no_phone" | "invalid_phone" | "disputed" | null;
   templates: Array<{ key: string; label: string; body: string; waUrl: string | null }>;
   sends: Array<{
     id: string;
@@ -117,7 +118,9 @@ export function OrderWhatsappPanel({
       </div>
       {!mayWrite ? null : !panel.waReady ? (
         <p className="mt-4 rounded-2xl bg-codiq-canvas px-4 py-3 text-sm leading-7 text-codiq-text-secondary">
-          {panel.reason === "no_phone" ? (
+          {panel.reason === "disputed" ? (
+            t("numberMark.disputed.noMessages")
+          ) : panel.reason === "no_phone" ? (
             "لا يوجد رقم هاتف مسجل لهذا الطلب — أُنشئ من الكاشير أو دون رقم."
           ) : (
             <>

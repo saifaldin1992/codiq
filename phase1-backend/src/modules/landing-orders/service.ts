@@ -21,6 +21,7 @@ import { alreadyPlaced } from "../../services/storefront/already-placed.js";
 import { LIVE } from "../../services/soft-delete/constants.js";
 import type { guestCustomerFor } from "../../services/guest-checkout.service.js";
 import { landingOn } from "../../services/landing/rules.js";
+import type { PhoneResult } from "../../services/phone-codes/check-row.js";
 import type { LandingOrderInput } from "./schema.js";
 
 type GuestCustomer = Awaited<ReturnType<typeof guestCustomerFor>>["customer"];
@@ -136,7 +137,7 @@ export async function placeLandingOrder(
   storeId: string,
   customer: GuestCustomer,
   variant: LandingVariant,
-  input: LandingOrderInput & { idempotencyKey: unknown }
+  input: LandingOrderInput & { idempotencyKey: unknown; phoneResult?: PhoneResult }
 ) {
   // Before the cart is touched: setting the line bumps the version the fingerprint was made with.
   const prior = await placedBefore(storeId, customer.id, input);
@@ -159,6 +160,7 @@ export async function placeLandingOrder(
       note: input.note,
       expectedTotalIqd: input.expectedTotalIqd,
       loyaltyPoints: undefined,
+      phoneResult: input.phoneResult,
     });
   } catch (error) {
     await emptyShadowCart(storeId, customer.id);

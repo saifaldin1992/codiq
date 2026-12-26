@@ -3,6 +3,7 @@
  * the delivery addresses. Every read and write is scoped to the signed-in
  * shopper — an address id of someone else answers 404, the same as no address.
  */
+import { codeSender } from "../../services/phone-codes/provider.js";
 import {
   assertEmailChangeCanStart,
   requestEmailChange,
@@ -60,6 +61,7 @@ export function shopperView(row: ShopperRow) {
     email: row.email,
     // False until the link in the mail is opened; buying waits for it.
     emailVerified: row.emailVerifiedAt !== null,
+    codesByPhone: codeSender() !== null, // ق-515: then the number is what buying waits for
     // None for an account the partner app opened (ق-420: deleting it asks for no password).
     hasPassword: row.passwordHash !== null,
     gender: row.gender,

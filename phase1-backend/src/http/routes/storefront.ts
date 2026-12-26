@@ -4,6 +4,7 @@ import multer from "multer";
 import { HttpError } from "../../auth/auth.errors.js";
 import { loginCustomer, registerCustomer, setGuestPassword } from "../../auth/auth.service.js";
 import { asGuest, guestAnswer, guestCheckout } from "../../services/guest-checkout.service.js";
+import { orderingPress } from "../phone-gate.js";
 import { createTypedSession, verifyTypedSession } from "../../auth/identity.js";
 import { prisma } from "../../db/prisma.js";
 import {
@@ -489,10 +490,8 @@ export function registerStorefrontRoutes(app: Express) {
       // it would turn a shopper's second tap on «تأكيد الطلب» into 409
       // IDEMPOTENCY_KEY_REUSED instead of a replay. See storefront.schema.ts.
       const body = parseOrThrow(checkoutSchema, request.body ?? {});
-      const result = await checkout(store.id, customer.id, {
-        ...body,
-        idempotencyKey: request.header("idempotency-key"),
-      });
+      const press = await orderingPress(request, store, customer);
+      const result = await checkout(store.id, customer.id, { ...body, ...press });
       // ق-224: a replay is a read of a saved result, not a creation attempt — the
       // budget it just spent goes back, so a shopper retrying over a dropped
       // connection is never told «كثرت المحاولات» about his own existing order.
@@ -514,10 +513,10 @@ export function registerStorefrontRoutes(app: Express) {
       // The same two budgets as the signed-in door (ق-196), the person's keyed on his phone.
       await limitOrders(request, "checkout", `guest:${phoneKey(request.body?.phone)}`);
       const body = parseOrThrow(guestCheckoutSchema, request.body ?? {});
-      const idempotencyKey = request.header("idempotency-key");
-      const placed = await asGuest(store.id, body, (customer) =>
-        guestCheckout(store.id, customer, guestCartToken(request), { ...body, idempotencyKey })
-      );
+      const placed = await asGuest(store.id, body, async (customer) => {
+        const input = { ...body, ...(await orderingPress(request, store, customer)) };
+        return guestCheckout(store.id, customer, guestCartToken(request), input);
+      });
       // ق-232: a session — and the row itself — only for a row this request created. A phone
       // that already has history here gets its order back and nothing else.
       const { customer, created, result } = placed;

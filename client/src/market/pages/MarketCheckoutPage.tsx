@@ -3,7 +3,7 @@
  * total the store's own checkout will charge. The idempotency key lives for the attempt: a double
  * tap, or a retry after a dropped connection, is the same order.
  */
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { LoaderCircle, MapPin, Package, Store, Truck } from "lucide-react";
 import { accountCall, displayPhone, useShopper } from "../market-shopper";
@@ -14,6 +14,7 @@ import { attemptIsOver, newKey, useCheckoutSummary } from "../use-checkout-summa
 import { InstalmentChooser, type InstalmentPlan } from "../components/InstalmentChooser";
 import { PartnerPayButton, type PartnerLink } from "./MarketPartnerPages";
 import { DeliveryWindow } from "@/components/storefront/delivery-window";
+import { PlatformCoupons } from "../components/PlatformCoupons";
 import { SummaryRow as Row } from "../components/SummaryRow";
 import { DigitalNoAddress } from "@/components/storefront/checkout-extras";
 import { Notice } from "@/components/ui/notice";
@@ -23,6 +24,11 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { iqd, num } from "@/lib/locale";
+import { lazyScreen } from "@/lib/lazy-page";
+import { NEEDS_CODE } from "@/components/phone-code";
+
+const load = () => import("../components/MarketPhoneCode");
+const MarketPhoneCode = lazyScreen(load, "MarketPhoneCode");
 
 export function MarketCheckoutPage() {
   const { slug = "" } = useParams<{ slug: string }>();
@@ -42,6 +48,7 @@ export function MarketCheckoutPage() {
   const [plan, setPlan] = useState<InstalmentPlan | null>(null);
   const [planCode, setPlanCode] = useState("");
   const [partner, setPartner] = useState<PartnerLink>(null);
+  const [codeAsked, setCodeAsked] = useState(false); // ق-515
 
   useEffect(() => {
     if (shopper)
@@ -114,6 +121,8 @@ export function MarketCheckoutPage() {
       navigate(`/orders/${result.order.id}?placed=1`);
     } catch (error) {
       const code = (error as { code?: string }).code;
+      setCodeAsked(code === NEEDS_CODE);
+      if (code === NEEDS_CODE) return;
       setFailure((error as Error).message);
       if (attemptIsOver(code)) {
         setKey(newKey());
@@ -386,52 +395,11 @@ export function MarketCheckoutPage() {
           placeholder="ملاحظات للمتجر (اختياريّ)"
         />
       </Card>
-      {summary?.platformCoupons.length ? (
-        <Card
-          as="section"
-          look="md"
-          className="space-y-2"
-          data-testid="market-checkout-platform-coupons"
-        >
-          <p className="text-sm font-black text-codiq-text">كوبونات السوق</p>
-          {summary.platformCoupons.map((entry) => (
-            <label
-              key={entry.walletId}
-              className={`flex items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 text-xs ${platformCoupon === entry.walletId ? "border-codiq-accent bg-codiq-accent-soft" : "border-codiq-border"} ${entry.usable ? "" : "opacity-60"}`}
-            >
-              <span className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="platform-coupon"
-                  disabled={!entry.usable}
-                  checked={platformCoupon === entry.walletId}
-                  onChange={() => setPlatformCoupon(entry.walletId)}
-                  data-testid={`market-checkout-platform-${entry.code}`}
-                />
-                <span>
-                  <span className="block font-bold text-codiq-text">{entry.title}</span>
-                  {entry.reason ? (
-                    <span className="text-[11px] text-codiq-text-muted">{entry.reason}</span>
-                  ) : null}
-                </span>
-              </span>
-              {entry.usable ? (
-                <span className="font-black text-codiq-success">− {iqd(entry.discountIqd)}</span>
-              ) : null}
-            </label>
-          ))}
-          {platformCoupon ? (
-            <Button
-              variant="text"
-              type="button"
-              onClick={() => setPlatformCoupon("")}
-              className="text-codiq-danger"
-            >
-              بدون كوبون السوق
-            </Button>
-          ) : null}
-        </Card>
-      ) : null}
+      <PlatformCoupons
+        offered={summary?.platformCoupons ?? []}
+        chosen={platformCoupon}
+        choose={setPlatformCoupon}
+      />
 
       {summary ? (
         <Card
@@ -491,6 +459,16 @@ export function MarketCheckoutPage() {
         {placing ? <LoaderCircle className="ml-1 inline h-4 w-4 animate-spin" /> : null} تأكيد الطلب{" "}
         {summary ? `· ${iqd(summary.totalIqd)}` : ""}
       </Button>
+      {codeAsked ? (
+        <Suspense fallback={null}>
+          <MarketPhoneCode
+            ordering
+            phone={shopper.phone}
+            onReady={place}
+            onClose={() => setCodeAsked(false)}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

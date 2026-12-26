@@ -66,6 +66,7 @@ import { productImagesModule } from "./product-images/index.js";
 import { merchantAttentionModule } from "./merchant-attention/index.js";
 import { orderBoardModule } from "./order-board/index.js";
 import { orderContactModule } from "./order-contact/index.js";
+import { phoneCodesModule } from "./phone-codes/index.js";
 import { manualOrdersModule } from "./manual-orders/index.js";
 import { landingOrdersModule } from "./landing-orders/index.js";
 import { productBundlesModule } from "./product-bundles/index.js";
@@ -146,6 +147,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   productInsightsModule,
   digitalProductsModule,
   platformMailModule,
+  phoneCodesModule,
 ];
 
 export const PLATFORM_MODULES: readonly PlatformModule[] = [...CORE_MODULES, ...EXTENSION_MODULES];

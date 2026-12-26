@@ -68,7 +68,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/landing-orders` | `pnpm landing-orders:test` |
 | `modules/link-sharing` | — |
 | `modules/manual-orders` | `pnpm manual-orders:test` |
-| `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser` |
+| `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser`، `pnpm phone-codes:test` |
 | `modules/market-campaigns` | `pnpm campaign-days:unit`، `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
 | `modules/market-cart` | `pnpm market:cart`، `pnpm market:cart:browser`، `pnpm market:partner`، `pnpm market:password` |
 | `modules/market-catalog` | `pnpm baghdad-windows:test`، `pnpm market:catalog`، `pnpm market:catalog:browser`، `pnpm market:home`، `pnpm market:price` |
@@ -93,6 +93,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/messaging` | `pnpm messaging:desk`، `pnpm messaging:platform` |
 | `modules/order-board` | — |
 | `modules/order-contact` | — |
+| `modules/phone-codes` | — |
 | `modules/plan-switches` | `pnpm plan-switches:test` |
 | `modules/platform-brands` | `pnpm platform-brands:test` |
 | `modules/platform-customers` | — |
@@ -128,8 +129,9 @@ pnpm market:cart                               # اختبار واحد
 | `services/export` | `pnpm product-sheet:test`، `pnpm store-export:test` |
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
 | `services/landing` | `pnpm landing-orders:test` |
-| `services/orders` | `pnpm order:export`، `pnpm phase20b3:test` |
+| `services/orders` | `pnpm order:export`، `pnpm phase20b3:test`، `pnpm phone-codes:test` |
 | `services/password-reset` | `pnpm domains:test`، `pnpm pr1:test` |
+| `services/phone-codes` | `pnpm phone-codes:test` |
 | `services/product-sheet` | `pnpm product-sheet:test` |
 | `services/returns` | — |
 | `services/reviews` | — |
@@ -139,7 +141,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (588)
+## ٥. فهرس رموز الأخطاء (594)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -192,6 +194,10 @@ pnpm market:cart                               # اختبار واحد
 | `CATEGORY_IN_USE` | 409 | لا يمكن حذف تصنيف ما زالت له منتجات. انقل منتجاته إلى تصنيف آخر أو احذفها أولاً. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `CATEGORY_NAME_TAKEN` | 409 | — | services/soft-delete/soft-delete.service.ts |
 | `CATEGORY_NOT_FOUND` | 404 | التصنيف غير موجود في سلة المحذوفات. | modules/market-catalog/categories.service.ts، modules/market-catalog/merchant.service.ts، modules/market-home/content.service.ts و3 غيرها |
+| `CODE_EXPIRED` | 410 | انتهت صلاحية الرمز. اطلب رمزاً جديداً. | services/phone-codes/codes.ts |
+| `CODE_SPENT` | 422 | الرمز غير صحيح، وانتهت محاولاته. اطلب رمزاً جديداً. | services/phone-codes/codes.ts |
+| `CODE_TOO_SOON` | 429 | أرسلنا رمزاً قبل قليل. انتظر لحظات ثم اطلب رمزاً جديداً. | services/phone-codes/codes.ts |
+| `CODE_WRONG` | 422 | — | services/phone-codes/codes.ts |
 | `CODES_NOT_PREORDER` | 422 | منتج الرموز لا يُباع طلباً مسبقاً؛ يُباع بعدد رموزه المتوفّرة. | services/digital-codes.ts |
 | `COLLECTION_LIMIT_REACHED` | 409 | — | services/store-collections.service.ts |
 | `COLLECTION_NOT_FOUND` | 404 | المجموعة غير موجودة. | modules/market-home/home.service.ts، modules/market-home/lists.service.ts، services/store-collections.service.ts |
@@ -491,6 +497,7 @@ pnpm market:cart                               # اختبار واحد
 | `NO_SPINS_LEFT` | 409 | انتهت لفّاتك. لفّة جديدة غداً، أو اكسب لفّات بالتسوّق. | modules/market-wheel/wheel/play.ts |
 | `NOT_A_CODES_PRODUCT` | 422 | اجعل المنتج «رموزاً» قبل رفع الرموز. | modules/digital-products/service.ts |
 | `NOTHING_TO_UPDATE` | 422 | لا يوجد تغيير لتطبيقه. | services/store-banner.service.ts |
+| `NUMBER_LINK_INVALID` | 404 | الرابط غير صالح. | services/phone-codes/number-owner.ts |
 | `ORDER_CLOSED` | 409 | الطلب ملغى أو مُرجَع؛ لا يُسلَّم شيء. | modules/digital-products/routes.ts |
 | `ORDER_CONTACT_CLOSED` | 409 | يُسجَّل التأكيد لطلب أرسله الزبون ولم يبدأ تجهيزه بعد. | services/orders/contact-marks.ts |
 | `ORDER_LIMIT_EXCEEDED` | 422 | منتج أو أكثر يتجاوز الحد المسموح في الطلب الواحد. | modules/market-cart/cart/rules.ts، services/storefront/cart.ts، services/storefront/checkout.ts |
@@ -537,6 +544,7 @@ pnpm market:cart                               # اختبار واحد
 | `PAYMENT_PROVIDER_UNAVAILABLE` | 502 | تعذّر الوصول إلى بوابة الدفع — لم يُحتسب أيّ مبلغ وأُلغي الطلب. جرّب مرّة أخرى أو ادفع نقداً. | modules/market-payments/payments/card.ts |
 | `PAYMENT_SIGNATURE_INVALID` | 401 | توقيع الإشعار غير صحيح. | modules/market-payments/payments/card.ts |
 | `PAYMENTS_OFF` | 404 | الدفع الإلكترونيّ غير مفعّل. | modules/market-payments/payments/card.ts |
+| `PHONE_CODE_REQUIRED` | 428 | أكّد رقمك برمز يصلك، ثم يُرسل طلبك. | modules/market-account/phone.ts، services/phone-codes/order-check.ts |
 | `PICKUP_NOT_AVAILABLE` | 422 | هذا المتجر لا يتيح الاستلام من المتجر. | services/storefront/checkout.ts |
 | `PLAN_FEATURE_LOCKED` | 403 | — | services/entitlement/switches.ts |
 | `PLAN_LIMIT_EXCEEDED` | 403 | — | services/entitlement/usage.ts، services/storefront/checkout.ts |
@@ -640,7 +648,7 @@ pnpm market:cart                               # اختبار واحد
 | `SHOPPER_DISABLED` | 403 | هذا الحساب موقوف. تواصل مع الدعم. | modules/market-account/password-auth.ts، modules/market-partner/partner/sign-in.ts |
 | `SHOPPER_EMAIL_REQUIRED` | 422 | البريد الإلكترونيّ مطلوب لاستعادة حسابك. | modules/market-account/account.service.ts |
 | `SHOPPER_EMAIL_TAKEN` | 409 | هذا البريد مسجّل لحساب آخر في السوق. | modules/market-account/account.service.ts، modules/market-account/password-auth.ts |
-| `SHOPPER_EMAIL_UNCONFIRMED` | 403 | أكّد بريدك الإلكترونيّ أوّلاً — افتح الرابط الذي أرسلناه إليك، أو اطلب رابطاً جديداً من صفحة حسابك. | modules/market-account/password-auth.ts |
+| `SHOPPER_EMAIL_UNCONFIRMED` | 403 | أكّد بريدك الإلكترونيّ أوّلاً — افتح الرابط الذي أرسلناه إليك، أو اطلب رابطاً جديداً من صفحة حسابك. | modules/market-account/phone.ts |
 | `SHOPPER_NOT_FOUND` | 404 | لا يوجد متسوّق بهذا الرقم. | modules/market-wheel/wheel/owner.ts |
 | `SHOPPER_PHONE_TAKEN` | 409 | هذا الرقم أو البريد مسجّل في السوق. | modules/market-account/password-auth.ts |
 | `SHOPPER_SESSION_REQUIRED` | 401 | سجّل الدخول برقم هاتفك للمتابعة. | modules/market-account/shopper-auth.ts |

@@ -2,6 +2,7 @@
  * ق-429 — what happened to each order beside its lines: orders.csv has the lines and the money
  * the customer was asked for.
  */
+import { numberState } from "../phone-codes/number-owner.js";
 import { eachOrderPage, type CopySheet, type Reading } from "./sheet-walk.js";
 
 const BY_TIME = [{ createdAt: "asc" }, { id: "asc" }] as const;
@@ -27,13 +28,14 @@ const details: CopySheet = {
     "cancel_reason",
     "prescription_status",
     "addons_json",
+    "phone_check",
   ],
   rows: (reading) =>
     eachOrderPage(reading, async (ids, numberOf) => {
       const rows = await reading.db.storeOrder.findMany({
         where: { storeId: reading.storeId, id: { in: ids } },
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        include: { items: { select: { sku: true, addons: true } } },
+        include: { items: { select: { sku: true, addons: true } }, phoneCheck: true },
       });
       for (const row of rows) {
         const addons = row.items.filter((item) => JSON.stringify(item.addons) !== "[]");
@@ -51,6 +53,7 @@ const details: CopySheet = {
           row.cancelReasonCode,
           row.prescriptionStatus,
           addons.length ? JSON.stringify(addons) : "",
+          numberState(row.phoneCheck),
         ]);
       }
     }),

@@ -25,4 +25,6 @@ export const arMarketPieces = {
   "market.welcome.offers": "عروض جديدة كل يوم",
   "market.welcome.delivery": "توصيل لباب بيتك",
   "market.welcome.cash": "ادفع نقداً عند الاستلام",
+  "market.coupons": "كوبونات السوق",
+  "market.coupons.none": "بدون كوبون السوق",
 } as const;

@@ -472,6 +472,8 @@ model Store {
   orderNotes                OrderNote[]
   orderTags                 OrderTag[]
   orderContactMarks         OrderContactMark[]
+  phoneCodes                PhoneCode[]
+  verifiedDevices           VerifiedDevice[]
   whatsappSends             OrderWhatsappSend[]
   auditEvents               StoreAuditEvent[]
   /// PR-1: customer reset tokens only — a storefront customer is keyed per store.
@@ -1181,6 +1183,7 @@ model StoreOrder {
   internalNotes          OrderNote[]
   internalTags           OrderTag[]
   contactMarks           OrderContactMark[] // ق-473
+  phoneCheck             OrderPhoneCheck? // ق-515
   // WA-1 (ق-131/ق-139): the manual WhatsApp audit — a RELATION for the same
   // reason the notes are: no storefront/customer query names it, so the
   // recipient phone and message bodies can never ride the customer payload.
@@ -2937,6 +2940,8 @@ model Shopper {
   passwordHash       String?                    @map("password_hash") @db.Text
   /// Set when the shopper opened the confirmation link; no purchase before it.
   emailVerifiedAt    DateTime?                  @map("email_verified_at") @db.Timestamptz(6)
+  /// ق-515: set when the shopper typed the code sent to his number — once for the whole market.
+  phoneVerifiedAt    DateTime?                  @map("phone_verified_at") @db.Timestamptz(3)
   gender             String?                    @db.Text
   interests          Int[]                      @default([])
   avatarObjectKey    String?                    @unique @map("avatar_object_key") @db.Text
@@ -3062,6 +3067,57 @@ model MarketCartItem {
   @@index([cartId, storeId, createdAt], map: "market_cart_items_cart_idx")
   @@index([variantId], map: "market_cart_items_variant_idx")
   @@map("market_cart_items")
+}
+
+/// ق-515 — a one-time code sent to a phone; `storeId` is null for the market's own. Only its keyed
+/// hash is kept. `failedAt`: the message could not be handed over.
+model PhoneCode {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String?   @map("store_id") @db.Uuid
+  purpose     String    @db.Text
+  channel     String    @db.Text
+  destination String    @db.Text
+  codeHash    String    @map("code_hash") @db.Text
+  attempts    Int       @default(0)
+  failedAt    DateTime? @map("failed_at") @db.Timestamptz(3)
+  consumedAt  DateTime? @map("consumed_at") @db.Timestamptz(3)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  store       Store?    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([destination, storeId, createdAt(sort: Desc)], map: "phone_codes_destination_idx")
+  @@index([createdAt], map: "phone_codes_created_idx")
+  @@index([storeId], map: "phone_codes_store_idx")
+  @@map("phone_codes")
+}
+
+/// ق-515 — a device that typed the code of this number in this store: it is not asked again.
+model VerifiedDevice {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId         String   @map("store_id") @db.Uuid
+  phoneNormalized String   @map("phone_normalized") @db.Text
+  deviceHash      String   @map("device_hash") @db.Text
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt      DateTime @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  store           Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, phoneNormalized, deviceHash], map: "verified_devices_once")
+  @@index([lastUsedAt], map: "verified_devices_used_idx")
+  @@map("verified_devices")
+}
+
+/// ق-515 — whether an order's number was confirmed by a code, and whether its owner said the order
+/// is not his. No row: no code was asked for when it was placed.
+model OrderPhoneCheck {
+  orderId    String     @id @map("order_id") @db.Uuid
+  storeId    String     @map("store_id") @db.Uuid
+  result     String     @db.Text
+  disputedAt DateTime?  @map("disputed_at") @db.Timestamptz(3)
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  order      StoreOrder @relation(fields: [orderId, storeId], references: [id, storeId], onDelete: Cascade, map: "order_phone_checks_order_store_fk")
+
+  @@unique([orderId, storeId], map: "order_phone_checks_order_store")
+  @@map("order_phone_checks")
 }
 
 /// Marketplace M6: four digits the shopper hands over; the store types them to mark the order delivered.

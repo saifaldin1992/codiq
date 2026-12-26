@@ -29,6 +29,7 @@ import { toE164 } from "../auth/identity.js";
 import { prisma } from "../db/prisma.js";
 import { publicUrl } from "../notifications/messaging-compliance.service.js";
 import { cashToCollectIqd } from "./delivery/fields.js";
+import { NUMBER_FIELDS, numberState, ownerLine } from "./phone-codes/number-owner.js";
 
 const WHATSAPP_TEMPLATE_KEYS = ["orderCreated", "courierDispatched", "orderCompleted"] as const;
 type WhatsappTemplateKey = (typeof WHATSAPP_TEMPLATE_KEYS)[number];
@@ -201,7 +202,6 @@ async function scopedOrder(storeId: string, orderId: string) {
       id: true,
       orderNumber: true,
       customerName: true,
-      recipientPhone: true,
       totalIqd: true,
       deliveryFeeIqd: true,
       paymentStatus: true,
@@ -209,11 +209,16 @@ async function scopedOrder(storeId: string, orderId: string) {
       receivedIqd: true,
       courierName: true,
       status: true,
+      ...NUMBER_FIELDS,
     },
   });
   if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود في هذا المتجر.");
   return order;
 }
+
+/** ق-515: the owner of the number said the order is not his — he is written to no more about it. */
+const reachable = (order: Awaited<ReturnType<typeof scopedOrder>>) =>
+  numberState(order.phoneCheck) === "disputed" ? null : toE164(order.recipientPhone);
 
 async function storeContext(storeId: string) {
   const store = await prisma.store.findUnique({
@@ -278,13 +283,15 @@ export async function whatsappPanelForOrder(storeId: string, orderId: string) {
     select: { configuration: true },
   });
   const templates = normalizeWhatsappTemplates(settings?.configuration);
-  const e164 = toE164(order.recipientPhone);
+  const e164 = reachable(order);
   const reason =
     order.recipientPhone == null || order.recipientPhone.trim() === ""
       ? "no_phone"
       : e164
         ? null
-        : "invalid_phone";
+        : toE164(order.recipientPhone)
+          ? "disputed"
+          : "invalid_phone";
   const context: RenderContext = {
     customerName: order.customerName,
     orderNumber: order.orderNumber,
@@ -306,7 +313,9 @@ export async function whatsappPanelForOrder(storeId: string, orderId: string) {
     waReady: e164 !== null,
     reason,
     templates: WHATSAPP_TEMPLATE_KEYS.map((key) => {
-      const body = renderWhatsappTemplate(templates[key], contextFor(key, order, context));
+      const body =
+        renderWhatsappTemplate(templates[key], contextFor(key, order, context)) +
+        ownerLine(store.slug, order);
       return {
         key,
         label: WHATSAPP_TEMPLATE_LABELS[key],
@@ -335,7 +344,7 @@ export async function recordWhatsappSend(
   }
   const templateKey = key as WhatsappTemplateKey;
   const [order, store] = await Promise.all([scopedOrder(storeId, orderId), storeContext(storeId)]);
-  const e164 = toE164(order.recipientPhone);
+  const e164 = reachable(order);
   if (!e164) {
     throw new HttpError(
       422,
@@ -348,17 +357,16 @@ export async function recordWhatsappSend(
     select: { configuration: true },
   });
   const templates = normalizeWhatsappTemplates(settings?.configuration);
-  const rendered = renderWhatsappTemplate(
-    templates[templateKey],
-    contextFor(templateKey, order, {
-      customerName: order.customerName,
-      orderNumber: order.orderNumber,
-      storeName: store.name,
-      storeSlug: store.slug,
-      totalIqd: order.totalIqd,
+  const context = contextFor(templateKey, order, {
+    customerName: order.customerName,
+    orderNumber: order.orderNumber,
+    storeName: store.name,
+    storeSlug: store.slug,
+    totalIqd: order.totalIqd,
     courierName: order.courierName,
-    })
-  );
+  });
+  const rendered =
+    renderWhatsappTemplate(templates[templateKey], context) + ownerLine(store.slug, order);
   const send = await prisma.orderWhatsappSend.create({
     data: {
       storeId,

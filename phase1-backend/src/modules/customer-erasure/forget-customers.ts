@@ -114,6 +114,14 @@ async function dropWhatServedHim(tx: Tx, customers: string[]): Promise<string[]>
   await tx.$executeRaw`
     DELETE FROM password_reset_tokens WHERE subject_id = ANY(${customers}::uuid[])`;
   await tx.$executeRaw`
+    DELETE FROM phone_codes p USING customers c
+     WHERE c.id = ANY(${customers}::uuid[]) AND p.store_id = c.store_id
+       AND p.destination = c.phone_normalized`;
+  await tx.$executeRaw`
+    DELETE FROM verified_devices d USING customers c
+     WHERE c.id = ANY(${customers}::uuid[]) AND d.store_id = c.store_id
+       AND d.phone_normalized = c.phone_normalized`;
+  await tx.$executeRaw`
     DELETE FROM cart_items WHERE cart_id IN (
       SELECT id FROM shopping_carts
        WHERE customer_id = ANY(${customers}::uuid[]) AND status = 'active')`;

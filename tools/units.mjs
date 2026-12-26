@@ -39,6 +39,8 @@ export const UNITS = {
   "phase1-backend/src/services/orders":
     "تصفية قائمة الطلبات وتصديرها، وسجلّ الزبون عند الباب (ج-12)",
   "phase1-backend/src/services/password-reset": "استعادة كلمة المرور",
+  "phase1-backend/src/services/phone-codes":
+    "رمز تأكيد الرقم: الإرسال والقراءة والأجهزة وصاحب الرقم (ق-515)",
   "phase1-backend/src/services/search": "البحث العربيّ في القاعدة",
   "phase1-backend/src/services/soft-delete":
     "سلّة المحذوفات: الحذف والاسترجاع والتفريغ وسجلّ التدقيق",
@@ -91,6 +93,7 @@ export const UNITS = {
   "phase1-backend/src/modules/plan-switches": "ميزات الباقة وقفل ما لا تفتحه (ل-13)",
   "phase1-backend/src/modules/platform-landing": "شهادات التجّار وأرقام الصفحة التعريفيّة (ع-13)",
   "phase1-backend/src/modules/order-board": "عدّادات تبويبات حالة الطلبات تحت الفلاتر المعروضة",
+  "phase1-backend/src/modules/phone-codes": "رمز يؤكّد رقم الزبون قبل أوّل طلب، وصفحة صاحب الرقم",
   "phase1-backend/src/modules/order-contact": "التأكيد مع الزبون قبل التجهيز (ق-473)",
   "phase1-backend/src/modules/merchant-attention": "ما ينتظر المتجر: نقاط القائمة وعدّاد المتابعة",
   "phase1-backend/src/modules/invoice-settings": "مخصِّص الفاتورة: الترويسة والتذييل وما يُطبع",

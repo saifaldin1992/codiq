@@ -91,4 +91,20 @@ export const PERSONAL_SWEEPS: readonly Sweep[] = [
         SELECT id FROM password_reset_tokens WHERE created_at <= ${cutoff} LIMIT ${limit}
       )`,
   },
+  {
+    table: "phone_codes",
+    retentionDays: RETENTION_DAYS.phoneCodes,
+    deleteBatch: (cutoff, limit) => prisma.$executeRaw`
+      DELETE FROM phone_codes WHERE id IN (
+        SELECT id FROM phone_codes WHERE created_at <= ${cutoff} LIMIT ${limit}
+      )`,
+  },
+  {
+    table: "verified_devices",
+    retentionDays: RETENTION_DAYS.verifiedDevices,
+    deleteBatch: (cutoff, limit) => prisma.$executeRaw`
+      DELETE FROM verified_devices WHERE id IN (
+        SELECT id FROM verified_devices WHERE last_used_at <= ${cutoff} LIMIT ${limit}
+      )`,
+  },
 ];

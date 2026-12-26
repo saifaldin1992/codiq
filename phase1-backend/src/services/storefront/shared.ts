@@ -33,6 +33,8 @@ export type CheckoutInput = {
   marketPayment?: "card" | "instalments" | "partner";
   /** ق-300: set only by the market's checkout — the order pays the market's commission. */
   viaMarket?: boolean;
+  /** ق-515: whether his number was confirmed by a code — answered by the door he ordered at. */
+  phoneResult?: "confirmed" | "unconfirmed";
 };
 
 export function hash(value: string) {

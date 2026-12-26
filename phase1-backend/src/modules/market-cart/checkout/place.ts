@@ -18,7 +18,7 @@ import { ensureHandoverCode } from "../../market-orders/after-sales.service.js";
 import { repriceMarketLines } from "../cart.service.js";
 import { type ShopperRef, shopperAddress, customerForShopper } from "./customer.js";
 import { goodsToCover } from "./summary.js";
-import { assertShopperMayBuy } from "../../market-account/password-auth.js";
+import { assertShopperMayBuy } from "../../market-account/phone.js";
 
 export async function placeMarketOrder(
   shopper: ShopperRef,
@@ -36,8 +36,8 @@ export async function placeMarketOrder(
   pressKey: unknown,
   options: { paidByPartner?: boolean } = {}
 ) {
-  // No order before the address is confirmed: the phone alone proves nothing now.
-  await assertShopperMayBuy(shopper.id);
+  // No order before he proved who he is: the phone he typed alone proves nothing.
+  const phoneResult = await assertShopperMayBuy(shopper.id);
   const store = await listedStoreTenant(storeSlug);
   // Marketplace M13a: an online method is the market's, not the store's.
   const marketPayment =
@@ -175,6 +175,7 @@ export async function placeMarketOrder(
       fulfilment: input.fulfilment,
       platformCouponWalletId: input.platformCouponWalletId ?? undefined,
       marketPayment,
+      phoneResult,
       viaMarket: true,
     });
     // The shopper's receipt code, issued with the order (idempotent on a replay).

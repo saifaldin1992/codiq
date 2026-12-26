@@ -78,6 +78,10 @@ export const RETENTION_DAYS = {
   phonesInRecords: 365,
   /** `password_reset_tokens`, counted from `created_at`. A link lives an hour. */
   passwordResetTokens: 30,
+  /** ق-515 `phone_codes`, counted from `created_at`. A code lives ten minutes. */
+  phoneCodes: 30,
+  /** ق-515 `verified_devices`, counted from the last order: as long as its cookie. */
+  verifiedDevices: 365,
 } as const;
 
 /** The instant a row of `window` age becomes eligible, given the sweep's `now`. */

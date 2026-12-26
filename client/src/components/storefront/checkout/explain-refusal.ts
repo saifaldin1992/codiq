@@ -1,4 +1,5 @@
 /** ق-464 — an order that was not placed: what the page says, and what it reads again. */
+import { NEEDS_CODE } from "@/components/phone-code";
 import { newAttemptKey, REFRESH_AND_RETRY } from "@/components/storefront/checkout-extras";
 import { sumsIn } from "@/components/storefront/use-server-total";
 import { t } from "@/i18n";
@@ -10,6 +11,9 @@ import type { OrderView } from "./sums";
 export async function explainRefusal(order: OrderView, error: unknown) {
   const api = error instanceof StorefrontApiError ? error : null;
   const code = api?.code ?? null;
+  // ق-515: nothing is wrong — his number is confirmed first, then the same press goes again.
+  order.setCodeAsked(code === NEEDS_CODE);
+  if (code === NEEDS_CODE) return;
   const earlier = orderPlacedBefore(error);
   if (earlier) return showEarlierOrder(order, earlier);
   // The answer was lost, not refused: the same key goes again, so it is one order either way.

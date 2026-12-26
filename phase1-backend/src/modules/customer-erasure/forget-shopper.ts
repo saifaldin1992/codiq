@@ -62,6 +62,9 @@ async function forgetAccountLinks(tx: Tx, shopperId: string): Promise<string[]> 
     DELETE FROM email_change_requests WHERE subject_id = ${shopperId}::uuid
     RETURNING ARRAY[current_email, new_email] AS emails`;
   await tx.$executeRaw`DELETE FROM password_reset_tokens WHERE subject_id = ${shopperId}::uuid`;
+  await tx.$executeRaw`
+    DELETE FROM phone_codes p USING shoppers s
+     WHERE s.id = ${shopperId}::uuid AND p.store_id IS NULL AND p.destination = s.phone_normalized`;
   return [...confirmations.map((row) => row.email), ...changes.flatMap((row) => row.emails)];
 }
 
@@ -83,7 +86,8 @@ export async function forgetShopper(
   await tx.$executeRaw`
     UPDATE shoppers
        SET phone_normalized = NULL, full_name = NULL, email = NULL, password_hash = NULL,
-           email_verified_at = NULL, gender = NULL, interests = '{}', avatar_object_key = NULL,
+           email_verified_at = NULL, phone_verified_at = NULL, gender = NULL,
+           interests = '{}', avatar_object_key = NULL,
            avatar_content_type = NULL, avatar_byte_size = NULL, last_login_at = NULL,
            is_active = false, erased_at = now(), updated_at = now()
      WHERE id = ${shopperId}::uuid`;

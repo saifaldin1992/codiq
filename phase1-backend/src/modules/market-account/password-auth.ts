@@ -3,8 +3,8 @@
  * that is required and confirmed by a link, and recovery by that address. No SMS or WhatsApp code.
  *
  * What the phone is now: a number the shopper typed, unique to one account, NOT proven. So:
- *   · buying waits for the confirmed address (`assertShopperMayBuy`) — the address is what a
- *     stranger who typed someone else's number cannot also hold;
+ *   · buying waits for a proof of who he is (`assertShopperMayBuy`, phone.ts): the code sent to
+ *     the number, or, while no code is sent, the confirmed address;
  *   · a store's customer row is never claimed by phone (market-cart/checkout/customer.ts);
  *   · the partner app does not attach to an account someone made here with that number
  *     (market-partner/partner/sign-in.ts).
@@ -202,21 +202,4 @@ export async function resendEmailConfirmation(shopperId: string) {
     windowMs: CONFIRM_RESEND_WINDOW_MS,
   });
   return sendEmailConfirmation(shopperId);
-}
-
-/**
- * Buying waits for a confirmed address — or for the partner app, which proved the phone itself.
- * Without this, a stranger who typed another person's number could order in that number's name.
- */
-export async function assertShopperMayBuy(shopperId: string): Promise<void> {
-  const shopper = await prisma.shopper.findUniqueOrThrow({
-    where: { id: shopperId },
-    select: { emailVerifiedAt: true, _count: { select: { partnerLinks: true } } },
-  });
-  if (shopper.emailVerifiedAt || shopper._count.partnerLinks > 0) return;
-  throw new HttpError(
-    403,
-    "SHOPPER_EMAIL_UNCONFIRMED",
-    "أكّد بريدك الإلكترونيّ أوّلاً — افتح الرابط الذي أرسلناه إليك، أو اطلب رابطاً جديداً من صفحة حسابك."
-  );
 }
