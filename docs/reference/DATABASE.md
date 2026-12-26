@@ -159,7 +159,7 @@
 | `product_reviews` | `ProductReview` | 12 | ✓ | `Customer`، `Product`، `Store`، `StoreOrder` | CD-2: a product review. The verified-buyer badge is `orderId`, not a flag — every row names the completed order that entitles it, matched by (id, storeId, cu… |
 | `product_variants` | `ProductVariant` | 20 | ✓ | `Product`، `StoreAuditEvent` |  |
 | `product_views_daily` | `ProductViewDaily` | 4 | ✓ | `Product` | ق-202: product views per day, feeding «الأكثر زيارة» on the merchant's home. |
-| `products` | `Product` | 45 | ✓ | `MarketCategory`، `ProductCategory`، `Store`، `StoreAuditEvent`، `StoreBrand` |  |
+| `products` | `Product` | 46 | ✓ | `MarketCategory`، `ProductCategory`، `Store`، `StoreAuditEvent`، `StoreBrand` |  |
 | `push_subscriptions` | `PushSubscription` | 12 | ✓ | `Customer`، `Shopper`، `Store` | ق-322: one browser that agreed to push notifications — a market shopper's (market app) or one store's customer's (that store's app), never both (CHECK push_s… |
 | `reserved_store_slugs` | `ReservedStoreSlug` | 3 |  |  | 19-د: the labels a merchant may not claim as a store slug or subdomain, because the platform answers on them. Mirrored by `services/reserved-slugs.ts` (the a… |
 | `return_requests` | `ReturnRequest` | 15 | ✓ | `Customer`، `Store`، `StoreOrder` | CD-3: a shopper's return request and the merchant's answer.  This model NEVER touches money. Approving a request calls `transitionOrderStatus(..., "returned"… |

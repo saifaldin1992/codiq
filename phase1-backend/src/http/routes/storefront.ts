@@ -35,7 +35,7 @@ import {
   publicCategories,
   publicDeliveryAreas,
   publicProduct,
-  publicProducts,
+  storeProducts,
   removeCartItem,
   updateAddress,
   updateCartItem,
@@ -127,12 +127,12 @@ export function registerStorefrontRoutes(app: Express) {
     "/store/:storeSlug/products",
     asyncRoute(async (request, response) => {
       const store = await resolveStorefrontStore(request.params.storeSlug);
-      // ق-200: `sort` picks a rail — newest (default), best_selling, top_rated; ق-279:
-      // `collectionId` the merchant's own.
+      // ق-200: `sort` picks a rail — newest, best_selling, top_rated, pinned; ق-279:
+      // `collectionId` the merchant's own. ق-536: none is the merchant's order, pinned first.
       const { limit, cursor, categoryId, q, sort, collectionId, brandId } = request.query;
       cachePublicStorefront(response);
-      const filters = [categoryId, q, sort, collectionId, brandId] as const;
-      const page = await publicProducts(store.id, limit, cursor, ...filters);
+      const asked = { limit, cursor, categoryId, q, sort, collectionId, brandId };
+      const page = await storeProducts(store.id, asked);
       response.status(200).json({ storeSlug: store.slug, ...page });
     })
   );

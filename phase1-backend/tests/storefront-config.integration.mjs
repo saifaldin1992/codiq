@@ -247,9 +247,10 @@ try {
   assert.equal(sections.status, 200, JSON.stringify(sections.payload));
   assert.deepEqual(
     sections.payload.storefront.homeSections
-      .slice(0, 2)
+      .slice(0, 3)
       .map((section) => [section.key, section.enabled, section.title]),
     [
+      ["pinned", true, "مختارات المتجر"], // ق-536: first until he gives it another place
       ["best_selling", true, "الأكثر طلباً"],
       ["reviews", false, "آراء الزبائن"],
     ],
@@ -306,7 +307,7 @@ try {
     false,
     "a section switched off is not sent to the shopper at all"
   );
-  assert.equal(config.homeSections[0].title, "الأكثر طلباً");
+  assert.equal(config.homeSections[1].title, "الأكثر طلباً");
   summary.publicMirrors = Object.keys(config).sort();
 
   // ── 3b. م-5: the trust strip — known promises only, each once, in one order ──

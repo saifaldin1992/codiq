@@ -4,12 +4,14 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import type { HomeSection } from "@/lib/storefront-api";
+import { arPinned } from "@/i18n/ar-pinned";
 import { useTyped } from "@/lib/use-typed";
 import { SaveRow } from "./fields";
 import { type Settings, SettingsCard, useSection } from "./kit";
 
 const SECTION_HINT: Record<HomeSection["key"], string> = {
   banners: "الصور الكبيرة (السلايدر)",
+  pinned: arPinned["pinned.title"],
   categories: "التصنيفات",
   newest: "أحدث المنتجات",
   best_selling: "الأكثر مبيعاً — من طلبات حقيقية",

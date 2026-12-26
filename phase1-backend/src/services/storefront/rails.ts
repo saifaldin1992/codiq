@@ -6,6 +6,7 @@
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { prisma } from "../../db/prisma.js";
+import { pinnedIds } from "../pinned-products.js";
 import { collectionProductIds } from "../store-collections.service.js";
 
 // ق-200: the front page's rails. Each is an ORDERING of the public list: ids are
@@ -18,14 +19,17 @@ const PUBLIC_TOP_RATED_KIND = "storefront.products.top_rated";
 // ق-279: the merchant's own ordering of the same public list.
 const PUBLIC_COLLECTION_KIND = "storefront.products.collection";
 
+// ق-536: what the merchant pinned, in his order.
+const PUBLIC_PINNED_KIND = "storefront.products.pinned";
+
 /** Nobody scrolls past four dozen of «the best» — and a rail is a handful anyway. */
 const PUBLIC_RAIL_CAP = 48;
 
-type PublicProductSort = "newest" | "best_selling" | "top_rated";
+type PublicProductSort = "newest" | "best_selling" | "top_rated" | "pinned";
 
 function optionalProductSort(raw: unknown): PublicProductSort {
   if (raw === undefined || raw === null || raw === "" || raw === "newest") return "newest";
-  if (raw === "best_selling" || raw === "top_rated") return raw;
+  if (raw === "best_selling" || raw === "top_rated" || raw === "pinned") return raw;
   throw new HttpError(
     422,
     "INVALID_PRODUCT_SORT",
@@ -109,6 +113,8 @@ export async function railRanking(
     return { kind: PUBLIC_COLLECTION_KIND, ids, collection: true };
   }
   if (input.searching || sort === "newest") return null;
+  if (sort === "pinned")
+    return { kind: PUBLIC_PINNED_KIND, ids: await pinnedIds(storeId), collection: false };
   const ids =
     sort === "best_selling"
       ? await bestSellingIds(storeId, input.categoryIds, PUBLIC_RAIL_CAP)

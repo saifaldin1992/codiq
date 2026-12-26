@@ -6,6 +6,7 @@
  * the browser's Back does what he expects.
  */
 import { t } from "@/i18n";
+import { arStorefront } from "@/i18n/ar-storefront";
 import { Crumbs } from "@/components/storefront/crumbs";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -23,14 +24,15 @@ import { buildCategoryTree, categoryPath } from "@/lib/category-tree";
 import { errorMessage, ProductSort, StorefrontProduct, storefrontApi } from "@/lib/storefront-api";
 
 const NO_PRODUCTS = "لم يضف هذا المتجر منتجات فعالة بعد.";
-const SORT_LABELS: Record<ProductSort, string> = {
+const SORT_LABELS: Record<Exclude<ProductSort, "pinned">, string> = {
+  store: arStorefront["storefront.storeOrder"], // ق-536
   newest: "الأحدث",
   best_selling: "الأكثر مبيعاً",
   top_rated: "الأعلى تقييماً",
 };
 
 function readSort(raw: string | null): ProductSort {
-  return raw === "best_selling" || raw === "top_rated" ? raw : "newest";
+  return raw === "best_selling" || raw === "top_rated" || raw === "newest" ? raw : "store";
 }
 
 export default function StorefrontCatalogPage() {
@@ -128,7 +130,7 @@ export default function StorefrontCatalogPage() {
     const s = next.sort ?? sort;
     const brand = next.brandId ?? brandId;
     if (q) search.set("q", q);
-    if (s !== "newest") search.set("sort", s);
+    if (s !== "store") search.set("sort", s);
     if (brand) search.set("brandId", brand);
     const category = next.categoryId ?? categoryId;
     const base = category
@@ -146,7 +148,7 @@ export default function StorefrontCatalogPage() {
   const place = gone ? t("storefront.categoryGone") : (current?.name ?? t("storefront.all"));
   const title = query ? `نتائج البحث عن «${query}»` : place;
   usePageName(title);
-  const hasFilters = Boolean(query || categoryId || brandId || sort !== "newest");
+  const hasFilters = Boolean(query || categoryId || brandId || sort !== "store");
 
   return (
     <section className="space-y-6">
@@ -163,7 +165,7 @@ export default function StorefrontCatalogPage() {
             aria-label="ترتيب المنتجات"
             className="h-10 rounded-xl border border-[var(--storefront-border)] bg-[var(--storefront-surface)] px-3 text-sm font-bold text-[var(--storefront-text)] outline-none focus:border-[var(--storefront-accent)]"
           >
-            {(Object.keys(SORT_LABELS) as ProductSort[]).map((key) => (
+            {(Object.keys(SORT_LABELS) as (keyof typeof SORT_LABELS)[]).map((key) => (
               <option key={key} value={key}>
                 {SORT_LABELS[key]}
               </option>

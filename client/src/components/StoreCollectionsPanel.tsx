@@ -4,17 +4,18 @@
  * «مجموعاتي» block in «واجهة المتجر». The server checks every product is his.
  */
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { Card } from "@/components/ui/card";
 import { ProductPickerDialog } from "@/components/catalog/product-picker";
+import { movedItem, type PickedItem as Item, PickedRow } from "@/components/catalog/picked-row";
+import { PinnedProducts } from "@/components/catalog/pinned-products";
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 
-type Item = { id: string; name: string; isActive: boolean };
 type Collection = {
   id: string;
   title: string;
@@ -84,39 +85,6 @@ function CampaignControls(props: {
   );
 }
 
-function ItemRow(props: { item: Item; index: number; count: number; move: (to: number) => void }) {
-  const { item, index, count, move } = props;
-  return (
-    <li className="flex items-center gap-2 rounded-xl bg-codiq-surface-sunken px-3 py-2 text-sm">
-      <span className="min-w-0 flex-1 truncate">
-        {item.name}
-        {item.isActive ? "" : " · مخفيّ، لا يظهر للزبون"}
-      </span>
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-label="أعلى"
-        disabled={!index}
-        onClick={() => move(index - 1)}
-      >
-        <ArrowUp className="h-4 w-4" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-label="أسفل"
-        disabled={index === count - 1}
-        onClick={() => move(index + 1)}
-      >
-        <ArrowDown className="h-4 w-4" />
-      </Button>
-      <Button variant="ghost" size="sm" aria-label="إزالة من المجموعة" onClick={() => move(-1)}>
-        <X className="h-4 w-4" />
-      </Button>
-    </li>
-  );
-}
-
 function CollectionHeader(props: {
   collection: Collection;
   patch: (body: object) => void;
@@ -169,12 +137,7 @@ function CollectionCard(props: {
       method: "PUT",
       body: JSON.stringify({ productIds: items.map((item) => item.id) }),
     });
-  const move = (from: number, to: number) => {
-    const next = [...collection.products];
-    const [taken] = next.splice(from, 1);
-    if (to >= 0) next.splice(to, 0, taken);
-    void save(next);
-  };
+  const move = (from: number, to: number) => void save(movedItem(collection.products, from, to));
   return (
     <Card as="li" look="lg soft" data-testid="store-collection" className="space-y-3">
       <CollectionHeader
@@ -184,7 +147,7 @@ function CollectionCard(props: {
       />
       <ol className="space-y-1.5">
         {collection.products.map((item, index) => (
-          <ItemRow
+          <PickedRow
             key={item.id}
             item={item}
             index={index}
@@ -261,6 +224,7 @@ export function StoreCollectionsPanel({ storeSlug = "" }: { storeSlug?: string }
   };
   return (
     <div className="max-w-[860px] space-y-5">
+      <PinnedProducts storeSlug={storeSlug} />
       <p className="text-sm leading-7 text-codiq-text-secondary">{INTRO}</p>
       <NewCollection base={base} onChanged={changed} />
       <ErrorLine text={error} />

@@ -151,7 +151,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (618)
+## ٥. فهرس رموز الأخطاء (619)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -575,6 +575,7 @@ pnpm market:cart                               # اختبار واحد
 | `PHONE_CODE_REQUIRED` | 428 | أكّد رقمك برمز يصلك، ثم يُرسل طلبك. | modules/market-account/phone.ts، services/phone-codes/order-check.ts |
 | `PHONE_CODES_OFF` | 409 | استعد كلمة المرور من بريدك الإلكترونيّ. | modules/market-account/recover.ts |
 | `PICKUP_NOT_AVAILABLE` | 422 | هذا المتجر لا يتيح الاستلام من المتجر. | services/storefront/checkout.ts |
+| `PINNED_PRODUCT_NOT_FOUND` | 422 | أحد المنتجات المختارة ليس من منتجات متجرك أو حُذف. حدّث الصفحة واختر من جديد. | services/pinned-products.ts |
 | `PLAN_FEATURE_LOCKED` | 403 | — | services/entitlement/switches.ts |
 | `PLAN_LIMIT_EXCEEDED` | 403 | — | services/entitlement/usage.ts، services/storefront/checkout.ts |
 | `PLAN_NOT_AVAILABLE` | 409 | الباقة المطلوبة لم تعد متاحة — أُرشفت بعد إرسال الطلب. | services/entitlement/merchants.ts |

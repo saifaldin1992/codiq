@@ -60,11 +60,12 @@ function ReviewsRail({ title, reviews }: { title: string; reviews: StoreReview[]
   );
 }
 
-const SORT_OF: Record<"newest" | "best_selling" | "top_rated", ProductSort> = {
+const SORT_OF = {
+  pinned: "pinned", // ق-536
   newest: "newest",
   best_selling: "best_selling",
   top_rated: "top_rated",
-};
+} as const;
 
 export default function StorefrontHomePage() {
   const { slug, config, categories, setCart, setNotice } = useStorefront();
@@ -92,14 +93,10 @@ export default function StorefrontHomePage() {
     if (!config) return;
     let cancelled = false;
     for (const section of config.homeSections) {
-      if (
-        section.key === "newest" ||
-        section.key === "best_selling" ||
-        section.key === "top_rated"
-      ) {
-        const sort = SORT_OF[section.key];
+      const sort = SORT_OF[section.key as keyof typeof SORT_OF];
+      if (sort) {
         storefrontApi
-          .listProducts(slug, { sort, limit: RAIL_SIZE })
+          .listProducts(slug, { sort, limit: sort === "pinned" ? 10 : RAIL_SIZE })
           .then((data) => {
             if (!cancelled) setRails((current) => ({ ...current, [sort]: data.products }));
           })
@@ -236,7 +233,7 @@ export default function StorefrontHomePage() {
             testId={`home-rail-${section.key}`}
             slug={slug}
             title={section.title}
-            href={`/store/${slug}/products?sort=${sort}`}
+            href={`/store/${slug}/products${sort === "pinned" ? "" : `?sort=${sort}`}`}
             products={products}
             adding={adding}
             onAdd={(id) => void add(id)}

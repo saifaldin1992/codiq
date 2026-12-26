@@ -37,6 +37,12 @@ export function resolveHomeSections(stored: unknown): HomeSectionView[] {
       title: entry.title?.trim() || HOME_SECTION_DEFAULT_TITLES[entry.key],
     });
   }
+  // ق-536: a list saved before there were pinned products has them first, under the slides.
+  if (out.length && !seen.has("pinned")) {
+    seen.add("pinned");
+    const title = HOME_SECTION_DEFAULT_TITLES.pinned;
+    out.splice(out[0]?.key === "banners" ? 1 : 0, 0, { key: "pinned", enabled: true, title });
+  }
   for (const key of HOME_SECTION_KEYS) {
     if (!seen.has(key)) out.push({ key, enabled: true, title: HOME_SECTION_DEFAULT_TITLES[key] });
   }

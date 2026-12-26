@@ -10,6 +10,7 @@ export {
 } from "./storefront/rate-limit.js";
 export { publicCategories, categoryFilterIds } from "./storefront/categories.js";
 export { publicProducts, publicProduct } from "./storefront/catalog.js";
+export { storeProducts } from "./storefront/store-order.js";
 export {
   currentCart,
   addCartItem,

@@ -3,7 +3,7 @@
  * SKU, narrow to a category, tick several, see «N محدّد», and put the chosen ones in order (drag,
  * or the arrows for a keyboard). Nothing is saved until «تمّ»; closing the window drops the edit.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Check, GripVertical, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,73 +15,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { dashboardApi, failureText } from "@/lib/dashboard-api";
 import { t } from "@/i18n";
+import { num } from "@/lib/locale";
 import { SelectField } from "@/components/ui/field";
-
-type PickedProduct = { id: string; name: string; sku?: string; isActive: boolean };
-type Category = { id: string; name: string };
-
-function useCategories(slug: string, open: boolean) {
-  const [categories, setCategories] = useState<Category[]>([]);
-  useEffect(() => {
-    if (!open) return;
-    dashboardApi<{ categories: Category[] }>(`/api/merchant/stores/${slug}/catalog/categories`)
-      .then((body) => setCategories(body.categories))
-      .catch(() => setCategories([]));
-  }, [open, slug]);
-  return categories;
-}
-
-type Page = { products: PickedProduct[]; nextCursor: string | null };
-
-/**
- * The store's products for the current search and category, newest first, twenty at a time;
- * «المزيد» follows the cursor, so a large category is never cut at its first page.
- */
-type Shop = { storeSlug: string; open: boolean };
-
-function useCandidates({ storeSlug, open }: Shop, query: string, categoryId: string) {
-  const [found, setFound] = useState<PickedProduct[]>([]);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [why, setWhy] = useState<string | null>(null);
-  const slug = encodeURIComponent(storeSlug);
-  const categories = useCategories(slug, open);
-  const fetchPage = useCallback(
-    (after: string | null) => {
-      const params = new URLSearchParams({ limit: "20" });
-      const needle = query.trim();
-      if (needle.length >= 2) params.set("q", needle);
-      if (categoryId) params.set("categoryId", categoryId);
-      if (after) params.set("cursor", after);
-      return dashboardApi<Page>(`/api/merchant/stores/${slug}/catalog/products?${params}`);
-    },
-    [slug, query, categoryId]
-  );
-  useEffect(() => {
-    if (!open) return;
-    let live = true;
-    const timer = window.setTimeout(() => {
-      fetchPage(null)
-        .then((page) => live && (setFound(page.products), setCursor(page.nextCursor), setWhy(null)))
-        .catch((error) => live && (setFound([]), setCursor(null), setWhy(failureText(error))));
-    }, 250);
-    return () => {
-      live = false;
-      window.clearTimeout(timer);
-    };
-  }, [open, fetchPage]);
-  const more = () =>
-    cursor &&
-    void fetchPage(cursor)
-      .then((page) => {
-        setFound((shown) => [...shown, ...page.products]);
-        setCursor(page.nextCursor);
-        setWhy(null);
-      })
-      .catch((error) => setWhy(failureText(error)));
-  return { found, why, categories, more: cursor ? more : null };
-}
+import { type Category, type PickedProduct, useCandidates } from "./use-candidates";
 
 function ChosenList(props: {
   chosen: PickedProduct[];
@@ -226,12 +163,34 @@ function Filters(props: {
   );
 }
 
+function Foot(props: { tooMany: boolean; close: () => void; done: () => void }) {
+  return (
+    <div className="flex justify-end gap-2">
+      <Button variant="ghost" onClick={props.close}>
+        {t("picker.cancel")}
+      </Button>
+      <Button
+        data-testid="picker-done"
+        disabled={props.tooMany}
+        onClick={() => {
+          props.done();
+          props.close();
+        }}
+      >
+        {t("picker.done")}
+      </Button>
+    </div>
+  );
+}
+
 export function ProductPickerDialog(props: {
   storeSlug: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initial: PickedProduct[];
   onDone: (chosen: PickedProduct[]) => void;
+  /** ق-536: how many may be chosen; none is no limit here. */
+  max?: number;
 }) {
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -246,6 +205,7 @@ export function ProductPickerDialog(props: {
         ? current.filter((entry) => entry.id !== item.id)
         : [...current, item]
     );
+  const tooMany = props.max !== undefined && chosen.length > props.max;
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent
@@ -272,21 +232,15 @@ export function ProductPickerDialog(props: {
         <p className="text-sm font-bold text-codiq-text" data-testid="picker-count">
           {t("picker.count", { count: chosen.length })}
         </p>
+        {tooMany ? (
+          <Notice tone="warning">{t("picker.tooMany", { max: num(props.max ?? 0) })}</Notice>
+        ) : null}
         <ChosenList chosen={chosen} setChosen={setChosen} />
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => props.onOpenChange(false)}>
-            {t("picker.cancel")}
-          </Button>
-          <Button
-            data-testid="picker-done"
-            onClick={() => {
-              props.onDone(chosen);
-              props.onOpenChange(false);
-            }}
-          >
-            {t("picker.done")}
-          </Button>
-        </div>
+        <Foot
+          tooMany={tooMany}
+          close={() => props.onOpenChange(false)}
+          done={() => props.onDone(chosen)}
+        />
       </DialogContent>
     </Dialog>
   );

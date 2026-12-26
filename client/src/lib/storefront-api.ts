@@ -283,7 +283,7 @@ export const storefrontApi = {
     if (filters.collectionId) params.set("collectionId", filters.collectionId);
     if (filters.brandId) params.set("brandId", filters.brandId);
     if (filters.query) params.set("q", filters.query);
-    if (filters.sort && filters.sort !== "newest") params.set("sort", filters.sort);
+    if (filters.sort && filters.sort !== "store") params.set("sort", filters.sort);
     if (cursor) params.set("cursor", cursor);
     return storefrontRequest<{ products: StorefrontProduct[]; nextCursor: string | null }>(
       `${path(slug, "products")}?${params.toString()}`

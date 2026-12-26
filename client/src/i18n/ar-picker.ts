@@ -11,6 +11,8 @@ export const arPicker = {
   "picker.up": "أعلى",
   "picker.down": "أسفل",
   "picker.remove": "إزالة",
+  "picker.isHidden": " · مخفيّ، لا يظهر للزبون",
+  "picker.tooMany": "{max} منتجات على الأكثر. أزل ما زاد.",
   "picker.cancel": "إلغاء",
   "picker.done": "تمّ",
   "picker.open": "اختيار المنتجات",

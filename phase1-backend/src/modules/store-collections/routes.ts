@@ -13,10 +13,12 @@ import {
   setCollectionProducts,
   updateStoreCollection,
 } from "../../services/store-collections.service.js";
+import { listPinned, setPinned } from "../../services/pinned-products.js";
 import { parseOrThrow } from "../../http/validate.js";
 import {
   collectionProductsSchema,
   createStoreCollectionSchema,
+  pinnedProductsSchema,
   updateStoreCollectionSchema,
 } from "../../http/schemas/store-collections.schema.js";
 import {
@@ -28,12 +30,34 @@ import {
 
 export function registerStoreCollectionRoutes(app: Express) {
   registerMerchantSide(app);
+  registerPinned(app);
   app.get(
     "/store/:storeSlug/collections",
     asyncRoute(async (request, response) => {
       const store = await resolveStorefrontStore(request.params.storeSlug);
       cachePublicStorefront(response);
       response.status(200).json({ storeSlug: store.slug, ...(await publicCollections(store.id)) });
+    })
+  );
+}
+
+/** ق-536: the products at the front of the store. */
+function registerPinned(app: Express) {
+  app.get(
+    "/merchant/stores/:storeSlug/pinned-products",
+    asyncRoute(async (request, response) => {
+      const { store } = await requireStoreActor(request, "settings.manage");
+      response.status(200).json({ storeSlug: store.slug, ...(await listPinned(store.id)) });
+    })
+  );
+  app.put(
+    "/merchant/stores/:storeSlug/pinned-products",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const { store } = await requireStoreActor(request, "settings.manage");
+      const { productIds } = parseOrThrow(pinnedProductsSchema, request.body ?? {});
+      const pinned = await setPinned(store.id, productIds);
+      response.status(200).json({ storeSlug: store.slug, ...pinned });
     })
   );
 }

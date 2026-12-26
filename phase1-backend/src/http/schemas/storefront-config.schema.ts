@@ -23,6 +23,7 @@ import { z } from "zod";
  */
 export const HOME_SECTION_KEYS = [
   "banners",
+  "pinned",
   "categories",
   "collections",
   "newest",
@@ -40,6 +41,7 @@ export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
  */
 export const HOME_SECTION_DEFAULT_TITLES: Record<HomeSectionKey, string> = {
   banners: "",
+  pinned: "مختارات المتجر", // ق-536
   categories: "تسوّق حسب التصنيف",
   // ق-279: each collection is its own rail under its own title; this block only places them.
   collections: "",

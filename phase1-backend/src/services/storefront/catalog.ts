@@ -86,7 +86,8 @@ export async function publicProducts(
   rawQuery?: unknown,
   rawSort?: unknown,
   rawCollectionId?: unknown,
-  rawBrandId?: unknown
+  rawBrandId?: unknown,
+  without?: string[] // ق-536: the pinned ones, already shown above
 ) {
   const limit = parseListLimit(rawLimit, 100, 24);
   const categoryId = optionalFilterId(rawCategoryId, "التصنيف المختار غير صالح.");
@@ -98,6 +99,7 @@ export async function publicProducts(
   const narrow: Prisma.ProductWhereInput = {
     ...(categoryIds ? { categoryId: { in: categoryIds } } : {}),
     ...(brandId ? { brandId } : {}),
+    ...(without ? { id: { notIn: without } } : {}),
   };
   const rail = await railRanking(storeId, {
     rawSort,

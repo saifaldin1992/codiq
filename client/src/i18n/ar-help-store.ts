@@ -17,7 +17,8 @@ export const arHelpStore = {
   "guide.settings-storefront.q3": "كيف أرى متجري كما يراه الزبون؟",
   "guide.settings-storefront.a3": "اضغط «افتح المتجر» في أعلى الصفحة.",
   "guide.settings-collections.1": "المجموعة شريط منتجات تختارها أنت، بعنوان وترتيب.",
-  "guide.settings-collections.2": "أنشئها، ثم أضف منتجاتها، ورتّبها بالأسهم.",
+  "guide.settings-collections.2":
+    "أنشئها، ثم أضف منتجاتها، ورتّبها بالأسهم. و«منتجات في أول المتجر» تظهر قبل غيرها.",
   "guide.settings-collections.q1": "أين تظهر المجموعة؟",
   "guide.settings-collections.a1":
     "في الصفحة الرئيسية، في مكان قسم «مجموعاتي» الذي تحدده في «شكل المتجر».",

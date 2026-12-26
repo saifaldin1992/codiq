@@ -6,6 +6,7 @@
 /** ق-199: a front-page section the merchant switched on, in his order, under his title. */
 type HomeSectionKey =
   | "banners"
+  | "pinned" // ق-536
   | "categories"
   | "collections"
   | "newest"
@@ -15,7 +16,8 @@ type HomeSectionKey =
   | "reviews";
 export type HomeSection = { key: HomeSectionKey; enabled: boolean; title: string };
 
-export type ProductSort = "newest" | "best_selling" | "top_rated";
+/** «store» is the merchant's own order (ق-536): what he pinned, then the newest. */
+export type ProductSort = "store" | "pinned" | "newest" | "best_selling" | "top_rated";
 
 /** What a product list asks the catalog for — a rail is a sort, a collection, or a category. */
 export type ProductFilters = {

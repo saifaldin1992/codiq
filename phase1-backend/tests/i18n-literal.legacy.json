@@ -70,7 +70,7 @@
  "client/src/components/StaffInvitationAnswer.tsx": 7,
  "client/src/components/StaffSecurityScreen.tsx": 2,
  "client/src/components/StockForecastPanel.tsx": 13,
- "client/src/components/StoreCollectionsPanel.tsx": 14,
+ "client/src/components/StoreCollectionsPanel.tsx": 10,
  "client/src/components/StoreMessagesWorkspace.tsx": 21,
  "client/src/components/StoreMessagingCapsPanel.tsx": 14,
  "client/src/components/StoreSavedReplies.tsx": 7,

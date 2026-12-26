@@ -48,6 +48,8 @@ type PlannedDetails = {
 };
 
 const number = (cell = "") => (cell ? Number(cell) : null);
+/** ق-536: its place at the front of the store, 1 to 10; anything else is not pinned. */
+const pinned = (cell = "") => (/^([1-9]|10)$/.test(cell) ? Number(cell) : null);
 const list = (cell = ""): unknown => (cell ? JSON.parse(cell) : []);
 const day = (cell = "") => cell.slice(0, 10) || null;
 const date = (text: string | null) => (text ? new Date(`${text}T00:00:00Z`) : null);
@@ -110,6 +112,7 @@ function detailsOf(row: Row, product: Incoming): Omit<Details, "parts"> {
         seoDescription: row.seo_description || null,
       }),
       landingEnabled: row.landing_page === "true",
+      pinPosition: pinned(row.pin_position),
       // The options keep their own; a product stopped on its own stays stopped.
       ...(row.is_active === "false" ? { isActive: false } : {}),
     },

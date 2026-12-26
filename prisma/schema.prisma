@@ -893,6 +893,8 @@ model Product {
   requiresPrescription  Boolean                  @default(false) @map("requires_prescription")
   /// م-1: this product opens as an ad landing page when the store's mode is `selected`.
   landingEnabled        Boolean                  @default(false) @map("landing_enabled")
+  /// ق-536: 1 to 10 when the merchant pinned it at the front of the store.
+  pinPosition           Int?                     @map("pin_position") @db.SmallInt
   /// ق-199: typed attribute groups («النوتة العطرية»: مقدمة/قلب/قاعدة) — a list of
   /// `{ group, rows: [{ key, value }] }`, shape fixed by zod, label owned by the merchant.
   attributes            Json                     @default("[]") @db.JsonB
