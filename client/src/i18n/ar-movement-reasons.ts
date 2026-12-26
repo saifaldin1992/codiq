@@ -2,7 +2,10 @@
 export const arMovementReasons: Record<string, string> = {
   initial_stock: "رصيد افتتاحي",
   stock_table: "تعديل من جدول المخزون",
-  stock_count: "تصحيح بعد الجرد",
+  stock_count_unknown: "تصحيح بعد الجرد",
+  stock_count_damaged: "تصحيح بعد الجرد: تالف",
+  stock_count_lost: "تصحيح بعد الجرد: ضائع",
+  stock_count_entry: "تصحيح بعد الجرد: خطأ في الإدخال",
   pos_sale: "بيع من الكاشير",
   pos_returned_restored: "مرتجع الكاشير أُعيد إلى المخزون",
   storefront_cod_completed: "طلب من المتجر اكتمل",

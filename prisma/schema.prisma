@@ -383,6 +383,7 @@ model Store {
   customerGroups            CustomerGroup[]
   couriers                  StoreCourier[]
   optionLists               StoreOptionList[]
+  stockCounts               StockCount[]
   brands                    StoreBrand[]
   bundles                   ProductBundle[]
   homeSections              Json                      @default("[]") @map("home_sections") @db.JsonB
@@ -1015,6 +1016,7 @@ model ProductVariant {
   wishlistItems         WishlistItem[]
   costs                 VariantCost[]
   bundleItems           ProductBundleItem[]
+  countLines            StockCountLine[]
 
   // PG-2: @@unique([storeId, sku]) removed — replaced by the partial unique
   // index product_variants_store_sku_live_key (migration 20260828090200).
@@ -1046,6 +1048,7 @@ model ProductCategory {
   deletedEvent     StoreAuditEvent?  @relation("CategoryDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
   children         ProductCategory[] @relation("CategoryHierarchy")
   products         Product[]
+  stockCounts      StockCount[]
 
   // PG-2: @@unique([storeId, normalizedName]) removed — replaced by the partial
   // unique index product_categories_store_name_live_key (migration 20260828090200).
@@ -4385,6 +4388,45 @@ model StoreOptionList {
 
   @@unique([storeId, name], map: "store_option_lists_store_name_uq")
   @@map("store_option_lists")
+}
+
+/// ق-534 — a count of what is on the shelf, of the whole store or one category.
+model StockCount {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId      String           @map("store_id") @db.Uuid
+  categoryId   String?          @map("category_id") @db.Uuid
+  categoryName String?          @map("category_name") @db.Text
+  /// 'open', 'done' or 'cancelled'; one open count in a store (a partial unique index).
+  status       String           @default("open") @db.Text
+  startedAt    DateTime         @default(now()) @map("started_at") @db.Timestamptz(3)
+  endedAt      DateTime?        @map("ended_at") @db.Timestamptz(3)
+  store        Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  category     ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  lines        StockCountLine[]
+
+  @@index([storeId, startedAt(sort: Desc)], map: "stock_counts_store_started_idx")
+  @@index([categoryId], map: "stock_counts_category_idx")
+  @@map("stock_counts")
+}
+
+/// ق-534 — one size to count. `onShelf` is what Codiq held when it was counted.
+model StockCountLine {
+  id        String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  countId   String         @map("count_id") @db.Uuid
+  variantId String         @map("variant_id") @db.Uuid
+  place     Int
+  counted   Int?
+  onShelf   Int?           @map("on_shelf")
+  /// 'unknown', 'damaged', 'lost' or 'entry': why it differs.
+  reason    String         @default("unknown") @db.Text
+  corrected Boolean        @default(false)
+  count     StockCount     @relation(fields: [countId], references: [id], onDelete: Cascade)
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([countId, variantId], map: "stock_count_lines_variant_uq")
+  @@unique([countId, place], map: "stock_count_lines_place_uq")
+  @@index([variantId], map: "stock_count_lines_variant_idx")
+  @@map("stock_count_lines")
 }
 
 /// Ideas study ج-10 — one of the store's own couriers. Orders keep the courier's name (ق-246);

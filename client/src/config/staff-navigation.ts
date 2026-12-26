@@ -75,6 +75,15 @@ const staffNavEntries: StaffNavEntry[] = [
     permission: "inventory.update",
     status: "implemented",
   },
+  // ق-534: counting the shelf.
+  {
+    id: "stock-count",
+    label: t("menu.stockCount"),
+    icon: sectionIcon("stack"),
+    segment: "stock-count",
+    permission: "inventory.update",
+    status: "implemented",
+  },
   {
     id: "customers",
     label: "الزبائن",

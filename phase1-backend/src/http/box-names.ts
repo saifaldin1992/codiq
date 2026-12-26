@@ -217,6 +217,7 @@ const BOXES: Readonly<Record<string, string>> = {
   totalLimit: "الكمّيّة",
   totpCode: "رمز التحقّق",
   trackingNumber: "رقم التتبّع",
+  counted: "ما عددته",
   trialCodes: "رموز شهر التجربة",
   unitPriceIqd: "سعر القطعة",
   url: "الرابط",

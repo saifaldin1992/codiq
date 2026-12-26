@@ -61,3 +61,10 @@ export function categoryPath<T extends TreeCategory>(
   }
   return path;
 }
+
+/** The tree as a flat list, a branch under its parent, each with its depth (1-based). */
+export function flattenCategoryTree<T extends TreeCategory>(categories: readonly T[]) {
+  const walk = (nodes: TreeNode<T>[]): { category: T; depth: number }[] =>
+    nodes.flatMap(({ category, depth, children }) => [{ category, depth }, ...walk(children)]);
+  return walk(buildCategoryTree(categories));
+}

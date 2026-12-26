@@ -1003,7 +1003,7 @@
   },
   "client/src/components/catalog/categories.tsx": {
    "longLines": 0,
-   "oversize": 49,
+   "oversize": 37,
    "longFunctions": 1
   },
   "client/src/components/catalog/editor.tsx": {

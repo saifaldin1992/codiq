@@ -59,6 +59,13 @@ export const arHelpProducts = {
   "guide.products-inventory.q2": "كيف أزيد الكمية؟",
   "guide.products-inventory.a2":
     "اكتب العدد الجديد أمام القياس هنا، ويُكتب في «حركة المخزون» باسمك.",
+  "guide.products-count.1": "اختر المخزون كله أو قسماً واحداً، ثم اكتب ما تعدّه على الرف.",
+  "guide.products-count.2": "اضغط «شاهد الفرق»، واختر سبب كل فرق.",
+  "guide.products-count.3": "لا يتغير مخزونك إلا بعد أن تضغط «وافق وصحّح المخزون».",
+  "guide.products-count.q1": "هل أوقف البيع أثناء الجرد؟",
+  "guide.products-count.a1": "لا. ما يُباع بعد أن تعد الصنف يُحسب وحده.",
+  "guide.products-count.q2": "هل أكمله غداً؟",
+  "guide.products-count.a2": "نعم، ما عددته محفوظ، وتكمله من أي جهاز.",
   "guide.products-forecast.1": "نحسب من بيعك الأخير بعد كم يوماً ينفد كل منتج.",
   "guide.products-forecast.2": "الأقرب نفاداً يظهر أولاً.",
   "guide.products-forecast.q1": "لماذا لا يظهر أحد منتجاتي؟",

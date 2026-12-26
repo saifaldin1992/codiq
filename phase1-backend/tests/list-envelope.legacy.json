@@ -789,6 +789,20 @@
     ],
     "missingStoreSlug": []
   },
+  "modules/stock-count/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/inventory/counts/:countId/report.xlsx",
+        "reason": "NOT A JSON LIST — the report of one count (ق-534), an Excel workbook written page by page on its own keyset."
+      }
+    ],
+    "missingStoreSlug": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/inventory/counts/:countId/report.xlsx",
+        "reason": "NOT A JSON ENVELOPE — a workbook with its own Content-Disposition, same reason as the stock file."
+      }
+    ]
+  },
   "modules/stock-table/routes.ts": {
     "unpaginated": [
       {

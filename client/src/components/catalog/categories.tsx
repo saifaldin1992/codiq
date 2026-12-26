@@ -14,6 +14,7 @@ import { type Category, api, Input } from "./shared";
 import { SelectField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { num } from "@/lib/locale";
+import { flattenCategoryTree } from "@/lib/category-tree";
 
 // ---------- Nested category tree helpers (approved 2026-08-26) ----------
 const CATEGORY_MAX_DEPTH = 3;
@@ -51,20 +52,6 @@ function categorySubtreeHeight(categories: Category[], categoryId: string): numb
   const walk = (id: string): number =>
     1 + Math.max(0, ...(children.get(id) ?? []).map((child) => walk(child.id)));
   return walk(categoryId);
-}
-
-/** Flat depth-first list of the tree, each entry annotated with its depth (1-based). */
-function flattenCategoryTree(categories: Category[]) {
-  const children = categoryChildrenMap(categories);
-  const rows: Array<{ category: Category; depth: number }> = [];
-  const walk = (parentId: string | null, depth: number) => {
-    for (const category of children.get(parentId) ?? []) {
-      rows.push({ category, depth });
-      if (depth < CATEGORY_MAX_DEPTH) walk(category.id, depth + 1);
-    }
-  };
-  walk(null, 1);
-  return rows;
 }
 
 function ParentCategorySelect({

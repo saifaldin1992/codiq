@@ -16,6 +16,10 @@ export const InventoryMovementsPanel = lazyScreen(
   () => import("@/components/InventoryMovementsPanel"),
   "InventoryMovementsPanel"
 );
+export const StockCount = lazyScreen(
+  () => import("@/components/stock-count/StockCount"),
+  "StockCount"
+);
 export const PriceTable = lazyScreen(
   () => import("@/components/price-table/PriceTable"),
   "PriceTable"

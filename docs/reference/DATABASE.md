@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**210 جدولاً**، منها **108** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**212 جدولاً**، منها **109** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -183,6 +183,8 @@
 | `staff` | `Staff` | 9 |  |  |  |
 | `staff_membership_permission_overrides` | `StaffMembershipPermissionOverride` | 6 |  | `StoreStaffMembership` |  |
 | `staff_sessions` | `StaffSession` | 11 | ✓ | `MerchantMembership`، `StoreStaffMembership` |  |
+| `stock_count_lines` | `StockCountLine` | 8 |  | `ProductVariant`، `StockCount` | ق-534 — one size to count. `onShelf` is what Codiq held when it was counted. |
+| `stock_counts` | `StockCount` | 7 | ✓ | `ProductCategory`، `Store` | ق-534 — a count of what is on the shelf, of the whole store or one category. |
 | `store_api_keys` | `StoreApiKey` | 9 | ✓ | `Store` | ق-323 (ت-9): a store's API key — read and write on catalogue, stock and orders, as its owner. |
 | `store_audit_events` | `StoreAuditEvent` | 12 | ✓ | `Store` |  |
 | `store_banners` | `StoreBanner` | 11 | ✓ | `Store` | PG-3: a complaint outlives the message that caused it, so the outbox link is nullable and detaches rather than cascading. ق-188 — one row per open health ale… |

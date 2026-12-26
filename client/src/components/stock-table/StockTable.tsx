@@ -1,6 +1,7 @@
 /** ق-533 — every size in the store: on hand, reserved, left to sell; searched, and as a file. */
 import "@/i18n/for-stock-table";
 import { useState } from "react";
+import { Link } from "wouter";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -20,7 +21,7 @@ type Show = (typeof SHOWS)[number];
 const NOTHING = { all: "stock.empty", low: "stock.noLow", out: "stock.noOut" } as const;
 const RULES = ["stock.rule.reserved", "stock.rule.floor", "stock.rule.written"] as const;
 
-function Rules() {
+function Rules({ countPath }: { countPath: string }) {
   return (
     <Card as="section" className="space-y-2">
       <h2 className="font-bold text-codiq-text">{t("stock.rule.title")}</h2>
@@ -29,6 +30,9 @@ function Rules() {
           <li key={rule}>{t(rule)}</li>
         ))}
       </ul>
+      <Button asChild>
+        <Link href={countPath}>{t("stock.count")}</Link>
+      </Button>
     </Card>
   );
 }
@@ -75,8 +79,8 @@ function Lines(props: { base: string; query: string; show: Show }) {
   );
 }
 
-export function StockTable({ storeSlug }: { storeSlug: string }) {
-  const base = `/api/merchant/stores/${encodeURIComponent(storeSlug)}`;
+export function StockTable(props: { storeSlug: string; countPath: string }) {
+  const base = `/api/merchant/stores/${encodeURIComponent(props.storeSlug)}`;
   const [typed, setTyped] = useState("");
   const [show, setShow] = useState<Show>("all");
   const query = useSettled(typed);
@@ -108,7 +112,7 @@ export function StockTable({ storeSlug }: { storeSlug: string }) {
         </div>
         <Lines key={`${show} ${query}`} base={base} query={query} show={show} />
       </Card>
-      <Rules />
+      <Rules countPath={props.countPath} />
     </div>
   );
 }

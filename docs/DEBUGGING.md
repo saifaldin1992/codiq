@@ -116,6 +116,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/product-sale` | — |
 | `modules/push-notifications` | `pnpm push:broadcast:test`، `pnpm push:deals:test` |
 | `modules/return-policy` | — |
+| `modules/stock-count` | — |
 | `modules/stock-table` | — |
 | `modules/store-brands` | — |
 | `modules/store-collections` | — |
@@ -140,7 +141,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test`، `pnpm phone-codes:test` |
 | `services/password-reset` | `pnpm domains:test`، `pnpm pr1:test` |
 | `services/phone-codes` | `pnpm customer-sign-in:test`، `pnpm market-number:test`، `pnpm message-credit:test`، `pnpm phone-codes:test` |
-| `services/product-sheet` | `pnpm product-sheet:test`، `pnpm stock-table:test` |
+| `services/product-sheet` | `pnpm product-sheet:test`، `pnpm stock-count:test`، `pnpm stock-table:test` |
 | `services/returns` | — |
 | `services/reviews` | — |
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
@@ -149,7 +150,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (615)
+## ٥. فهرس رموز الأخطاء (618)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -217,6 +218,8 @@ pnpm market:cart                               # اختبار واحد
 | `CONVERSATION_BLOCKED` | 403 | هذه المحادثة محظورة، ولا تُرسل فيها رسائل. | modules/messaging/thread.ts |
 | `CONVERSATION_NOT_CLOSED` | 409 | تُقيَّم المحادثة بعد إغلاقها. | modules/messaging/desk.ts |
 | `CONVERSATION_NOT_FOUND` | 404 | المحادثة غير موجودة. | modules/messaging/access.ts، modules/messaging/moderation.ts، modules/messaging/thread.ts |
+| `COUNT_ALREADY_ENDED` | 409 | انتهى هذا الجرد من جهاز آخر. حدّث الشاشة. | modules/stock-count/service.ts |
+| `COUNT_ALREADY_OPEN` | 409 | يوجد جرد مفتوح. أكمله أو ألغِه أولاً. | modules/stock-count/service.ts |
 | `COUPON_ALREADY_CLAIMED` | 409 | هذا الكوبون في كوبوناتك بالفعل. | modules/market-rewards/rewards/coupons.ts |
 | `COUPON_ALREADY_ISSUED` | 409 | وُزّع هذا الكوبون؛ لا تتغيّر قيمته ولا شروطه. أنشئ كوبوناً جديداً. | modules/market-rewards/rewards/owner.ts |
 | `COUPON_CODE_TAKEN` | 409 | يوجد كوبون بهذا الرمز. | modules/market-rewards/rewards/owner.ts، services/soft-delete/soft-delete.service.ts |
@@ -515,6 +518,7 @@ pnpm market:cart                               # اختبار واحد
 | `NO_EMAIL` | 409 | لا بريد في حسابك. | modules/customer-sign-in/service.ts |
 | `NO_SPINS_LEFT` | 409 | انتهت لفّاتك. لفّة جديدة غداً، أو اكسب لفّات بالتسوّق. | modules/market-wheel/wheel/play.ts |
 | `NOT_A_CODES_PRODUCT` | 422 | اجعل المنتج «رموزاً» قبل رفع الرموز. | modules/digital-products/service.ts |
+| `NOTHING_TO_COUNT` | 422 | لا يوجد منتج يُعدّ هنا. اختر قسماً آخر. | modules/stock-count/service.ts |
 | `NOTHING_TO_UPDATE` | 422 | لا يوجد تغيير لتطبيقه. | services/store-banner.service.ts |
 | `NUMBER_LINK_INVALID` | 404 | الرابط غير صالح. | services/phone-codes/number-owner.ts |
 | `NUMBER_NOT_FREEABLE` | 409 | لا يُحرَّر هذا الرقم: أكّده صاحبه، أو على حسابه طلبات. وصاحب الرقم يستعيد حسابه برمز. | modules/customer-erasure/unclaimed.ts |
@@ -637,7 +641,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | أحد المنتجات ليس في متجرك. حدّث الجدول. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و96 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | أحد المنتجات ليس في متجرك. حدّث الجدول. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و98 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |

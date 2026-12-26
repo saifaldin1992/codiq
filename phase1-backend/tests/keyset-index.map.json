@@ -40,6 +40,13 @@
       "index": "notification_outbox_failed_idx"
     },
     {
+      "key": "modules/stock-count/lines.ts#pageOfLines",
+      "model": "StockCountLine",
+      "column": "place",
+      "index": null,
+      "reason": "Ordered by (place, id), and `stock_count_lines_place_uq` is UNIQUE on (count_id, place), so place alone orders the lines of one count and the id tiebreaker is unreachable. Measured 0.095 ms and 13 buffers half way down a count of 8,000 lines, in a table of 103,971."
+    },
+    {
       "key": "http/routes/orders.ts#sendOrdersForStore",
       "model": "StoreOrder",
       "column": "order_number",

@@ -100,6 +100,11 @@ export async function applyVariantInventory(
       include: { product: { select: { name: true } } },
     });
     if (stockQuantity !== current) {
+      // ق-534: a number typed by hand undoes what an open count wrote: count it again.
+      await tx.stockCountLine.updateMany({
+        where: { variantId: variant.id, count: { status: "open" } },
+        data: { counted: null, onShelf: null },
+      });
       await tx.inventoryMovement.create({
         data: {
           ...{ storeId, productId, variantId: variant.id, delta: stockQuantity - current, reason },

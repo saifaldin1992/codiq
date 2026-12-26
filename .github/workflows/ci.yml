@@ -1398,6 +1398,9 @@ jobs:
       - name: "Integration — the stock of every size, and who changed it (ق-533)"
         run: pnpm stock-table:test
 
+      - name: "Integration — counting the shelf, and correcting it once he agrees (ق-534)"
+        run: pnpm stock-count:test
+
       - name: "Integration — one price wherever a shopper sees it, and his word on the store's offers (ق-483)"
         run: pnpm shopper-prices:test
 
@@ -1806,6 +1809,9 @@ jobs:
 
       - name: "Browser acceptance — the stock table on a phone, and the movements' search (ق-533)"
         run: node --import tsx phase1-backend/tests/stock-table.browser-acceptance.mjs
+
+      - name: "Browser acceptance — counting the shelf on a phone, with its camera (ق-534)"
+        run: node --import tsx phase1-backend/tests/stock-count.browser-acceptance.mjs
 
       - name: Browser — a new merchant from an empty store to his example order, and «ساعدني» on every screen
         run: node --import tsx phase1-backend/tests/start-path.browser-acceptance.mjs

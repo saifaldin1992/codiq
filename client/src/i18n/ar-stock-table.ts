@@ -3,6 +3,7 @@ export const arStockTable = {
   "stock.hint": "كل منتج وكل قياس: كم عندك، وكم محجوز، وكم تستطيع أن تبيع.",
   "stock.search": "ابحث بالاسم أو القياس أو الرمز",
   "stock.file": "نزّل ملف",
+  "stock.count": "ابدأ جرداً",
   "stock.show": "أي سطور",
   "stock.show.all": "الكل",
   "stock.show.low": "قارب النفاد",

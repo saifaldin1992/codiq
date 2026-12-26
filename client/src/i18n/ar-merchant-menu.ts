@@ -21,6 +21,7 @@ export const arMerchantMenu = {
   "menu.brands": "العلامات",
   "menu.bundles": "الحزم",
   "menu.inventory": "المخزون",
+  "menu.stockCount": "جرد المخزون",
   "menu.forecast": "متى ينفد مخزونك",
   "menu.movements": "حركة المخزون",
   "menu.customers": "الزبائن",
