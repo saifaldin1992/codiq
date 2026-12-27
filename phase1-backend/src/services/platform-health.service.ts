@@ -100,6 +100,9 @@ const DEAD_LETTER_WINDOW_MS = 24 * 60 * 60 * 1000;
  */
 const FAILING_AFTER_ATTEMPTS = 5;
 
+/** ق-549: the second sender hides an outage of the first one, so the owner is told of it. */
+const SECOND_SENDER_WINDOW_MS = 60 * 60 * 1000;
+
 /** ق-527: so long without a new fault, and the alert is over. */
 const FAULT_WINDOW_MS = 6 * 60 * 60 * 1000;
 
@@ -111,7 +114,7 @@ interface HealthCheck {
 }
 
 export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
-  const [deadLetters, stalled, failing] = await Promise.all([
+  const [deadLetters, stalled, failing, bySecond] = await Promise.all([
     dbForPlatformDesk().notificationOutbox.count({
       where: {
         status: "dead_letter",
@@ -127,6 +130,7 @@ export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
     dbForPlatformDesk().notificationOutbox.count({
       where: { status: "retry_scheduled", attemptCount: { gte: FAILING_AFTER_ATTEMPTS } },
     }),
+    sentBySecond(now),
   ]);
 
   return [
@@ -143,11 +147,26 @@ export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
     },
     {
       kind: "outbox_failing",
-      failing: failing > 0,
-      detail: `${failing} رسالة يرفضها مزوّد البريد منذ دقائق، وتُعاد محاولتها يوماً كاملاً ولا تضيع. السبب عند المزوّد غالباً (مفتاح، دومين، حصّة، أو توقّف): افتح لوحته. وحين يعود تُرسل وحدها خلال ربع ساعة تقريباً.`,
+      failing: failing + bySecond > 0,
+      detail: !failing
+        ? secondSends(bySecond)
+        : `${failing} رسالة يرفضها مزوّد البريد منذ دقائق، وتُعاد محاولتها يوماً كاملاً ولا تضيع. السبب عند المزوّد غالباً (مفتاح، دومين، حصّة، أو توقّف): افتح لوحته. وحين يعود تُرسل وحدها خلال ربع ساعة تقريباً.`,
     },
   ];
 }
+
+/** A sent row keeps the time it was due, and that is what the queue's index is ordered by. */
+const sentBySecond = (now: Date) =>
+  dbForPlatformDesk().notificationOutbox.count({
+    where: {
+      status: "sent",
+      nextAttemptAt: { gte: new Date(now.valueOf() - SECOND_SENDER_WINDOW_MS) },
+      lastOutcome: "cloudflare_accepted",
+    },
+  });
+
+const secondSends = (count: number) =>
+  `${count} رسالة خرجت خلال الساعة الأخيرة من المرسل الاحتياطي، لأنّ المزوّد الأوّل رفضها أو لم يُجب. الرسائل تصل، لكنّ الاحتياطي له حدّ يوميّ. السبب عند المزوّد الأوّل غالباً (مفتاح، دومين، حصّة، أو توقّف): افتح لوحته.`;
 
 /** ق-527: the server's own faults, and the last copy of the database. */
 async function platformChecks(now: Date): Promise<HealthCheck[]> {

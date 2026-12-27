@@ -62,11 +62,16 @@ export const arMailReasons: Record<string, string> = {
   render_failed: "تعذّر تجهيز الرسالة ({value}).",
   http_failed: "رفضها مزوّد البريد ({value}).",
   smtp_failed: "تعذّر الاتصال بمزوّد البريد ({value}).",
+  // ق-549: the second sender, asked when the first refuses or does not answer.
+  cloudflare_failed: "رفضها المرسل الاحتياطي ({value}).",
+  cloudflare_returned: "أعادها بريد المستلم: العنوان خطأ، أو صندوقه لا يستقبل.",
+  mail_refused_twice: "رفضها مزوّد البريد، ثمّ المرسل الاحتياطي ({value}).",
   stale_claim_recovered: "توقّف العامل أثناء إرسالها.",
   // Sent: the badge says it already.
   http_accepted: "",
   http_accepted_before: "",
   smtp_accepted: "",
+  cloudflare_accepted: "",
 };
 
 export const arMail = {

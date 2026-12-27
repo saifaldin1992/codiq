@@ -163,6 +163,10 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
       "CODIQ_SMTP_PASS",
       "CODIQ_SMTP_FAMILY",
       "CODIQ_SUPPORT_EMAIL",
+      // ق-549: the second sender. Without it a refused message waits for the first.
+      "CODIQ_CF_MAIL_API_TOKEN",
+      "CODIQ_CF_MAIL_ACCOUNT_ID",
+      "CODIQ_CF_MAIL_FROM",
     ],
     requiredInDeployment: true,
   },

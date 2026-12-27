@@ -22,6 +22,8 @@
  *   `pnpm mail:probe -- --to someone@example.com`
  *       …then sends one real message end to end. Only this proves delivery.
  *
+ *   `--second` with either: the sender that takes over when the first refuses (ق-549).
+ *
  * IT WRITES NO ROW. The outbox is the record of what the PLATFORM sent to a
  * customer; an operator's probe is not that, and seeding it would corrupt the
  * one table «did the merchant get his email?» is answered from.
@@ -38,6 +40,8 @@ import {
   resolveNotificationProvider,
   smtpSettingsFromEnv,
 } from "../src/notifications/notification-provider.js";
+import { cloudflareMailSettingsFromEnv } from "../src/notifications/cloudflare-mail.js";
+import { SecondSenderProvider } from "../src/notifications/second-sender.js";
 
 function flag(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
@@ -60,6 +64,7 @@ function describeSettings() {
       provider: "resend",
       from: http.from,
       apiKey: process.env.CODIQ_RESEND_API_KEY ? "set" : "absent",
+      second: cloudflareMailSettingsFromEnv() ? "cloudflare" : "absent",
     };
   }
   const settings = smtpSettingsFromEnv();
@@ -75,6 +80,17 @@ function describeSettings() {
     user: settings.user ? "set" : "absent",
     pass: process.env.CODIQ_SMTP_PASS ? "set" : "absent",
   };
+}
+
+/** The one that sends first; with `--second`, the one that sends in its place (ق-549). */
+function chosenSender() {
+  const provider = resolveNotificationProvider();
+  if (provider instanceof SecondSenderProvider)
+    return process.argv.includes("--second") ? provider.second : provider.first;
+  if (process.argv.includes("--second")) return null;
+  return provider instanceof HttpEmailProvider || provider instanceof SmtpEmailProvider
+    ? provider
+    : null;
 }
 
 async function main() {
@@ -117,17 +133,14 @@ async function main() {
 
   // Resolved exactly as the outbox worker resolves it, so the probe cannot pass
   // on a transport the platform would not have chosen.
-  const provider = resolveNotificationProvider();
-  if (
-    !provider ||
-    !(provider instanceof HttpEmailProvider || provider instanceof SmtpEmailProvider)
-  ) {
+  const provider = chosenSender();
+  if (!provider) {
     console.error(
       JSON.stringify(
         {
           probe: "mail",
           result: "provider_disabled",
-          reason: "no provider resolved — see CODIQ_DEMO_MODE.",
+          reason: "no provider resolved — see CODIQ_DEMO_MODE, or CODIQ_CF_MAIL_* for --second.",
         },
         null,
         2

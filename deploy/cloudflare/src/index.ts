@@ -41,6 +41,10 @@ const PASSTHROUGH = [
   "CODIQ_SUPPORT_EMAIL",
   "CODIQ_RESEND_API_KEY",
   "CODIQ_RESEND_WEBHOOK_SECRET",
+  // ق-549: the second mail sender. Unset, there is only the first.
+  "CODIQ_CF_MAIL_API_TOKEN",
+  "CODIQ_CF_MAIL_ACCOUNT_ID",
+  "CODIQ_CF_MAIL_FROM",
   "CODIQ_SMTP_HOST",
   "CODIQ_SMTP_PORT",
   "CODIQ_SMTP_SECURE",

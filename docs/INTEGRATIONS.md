@@ -11,6 +11,7 @@
 | **تخزين الصور** (S3 متوافق: R2 أو غيره) | `PRODUCT_S3_BUCKET`، `PRODUCT_S3_ENDPOINT`، `PRODUCT_S3_REGION`، `PRODUCT_S3_ACCESS_KEY_ID`، `PRODUCT_S3_SECRET_ACCESS_KEY`، `PRODUCT_S3_FORCE_PATH_STYLE` | رفع الصور والوصفات معطّل | — |
 | **النسخ الاحتياطيّ** (S3 منفصل) | `CODIQ_BACKUP_S3_*` بالأسماء نفسها | لا نسخ خارج القاعدة | [الاستعادة](DISASTER_RECOVERY.md) |
 | **البريد** (Resend أو SMTP) | `CODIQ_RESEND_API_KEY` و`CODIQ_MAIL_FROM`، أو `CODIQ_SMTP_HOST` و`CODIQ_SMTP_PORT` و`CODIQ_SMTP_USER` و`CODIQ_SMTP_PASS` و`CODIQ_SMTP_FROM`؛ و`CODIQ_SUPPORT_EMAIL` | الرسائل تُعلَّم «تخطّي» في طابور الإشعارات | ADR-004 |
+| **مرسل البريد الثاني** (Cloudflare Email Service) | `CODIQ_CF_MAIL_API_TOKEN` و`CODIQ_CF_MAIL_ACCOUNT_ID`، و`CODIQ_CF_MAIL_FROM` إن اختلف العنوان | لا مرسل ثانٍ: ما رفضه الأوّل يُعاد معه | ق-549 |
 | **إشعارات المتصفّح** (Web Push) | `CODIQ_VAPID_PUBLIC_KEY`، `CODIQ_VAPID_PRIVATE_KEY`، `CODIQ_VAPID_SUBJECT` | الإشعارات معطّلة | ق-322 |
 | **الدفع الإلكترونيّ والتقسيط** | `CODIQ_PAYMENTS_PROVIDER`، `CODIQ_PAYMENTS_WEBHOOK_SECRET` | الدفع نقداً عند الاستلام فقط. اليوم لا مزوّد حقيقيّ: `fake` للاختبار، ومزوّد حقيقيّ = محوّل جديد في `modules/market-payments/providers.ts` | M13a |
 | **رموز الهاتف** | `CODIQ_PHONE_CODES_PROVIDER` | لا رمز يُطلب، والطلبات تمرّ كما هي. اليوم لا شركة رسائل: `fake` للاختبار، والشركة = مرسِل جديد في `services/phone-codes/provider.ts` | ق-515 |

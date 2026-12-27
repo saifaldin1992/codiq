@@ -581,6 +581,9 @@ jobs:
         run: pnpm digital-codes:test
       - name: "Integration — mail: tried for a day, arrives once, «أعد الإرسال»"
         run: pnpm mail:retry
+
+      - name: "Integration — mail: the first sender stops, the second sends it once (ق-549)"
+        run: pnpm mail:second
       - name: "Integration — heavy work takes turns, on the disk, with flat memory (ق-428)"
         run: pnpm heavy:work
       - name: "Integration — a deleted picture comes back from its second copy (ق-431)"

@@ -1,8 +1,6 @@
 /**
- * codiq phase 15 — notification provider abstraction (ADR-004).
- * One real provider ships in this phase: platform-level SMTP email, configured
- * exclusively through server environment variables. The Iraqi SMS channel stays
- * an explicit stub until an SMS provider is contracted (integrations phase).
+ * The platform's mail senders (ADR-004): Resend over HTTPS or SMTP, configured by the server's
+ * environment alone, with a second sender behind Resend (ق-549, second-sender.ts).
  * Provider secrets never reach API responses, client code, or the outbox log.
  */
 import dns from "node:dns/promises";
@@ -11,6 +9,7 @@ import type { Transporter } from "nodemailer";
 import { demoModeFromEnv } from "../config.js";
 import type { EmailMessage } from "./email-message.js";
 import { comeBack, unsubscribeHeaders } from "./mail-headers.js";
+import { withSecondSender } from "./second-sender.js";
 
 export interface SmsMessage {
   to: string;
@@ -153,6 +152,7 @@ export function isEmailProviderConfigured(env: NodeJS.ProcessEnv = process.env):
  */
 export class HttpEmailProvider implements NotificationProvider {
   readonly name = "resend-email";
+  patienceMs = 20_000;
   private readonly settings: HttpMailSettings;
   private readonly endpoint: string;
 
@@ -183,7 +183,7 @@ export class HttpEmailProvider implements NotificationProvider {
           ...(message.replyTo ? { reply_to: [message.replyTo] } : {}),
           ...(message.unsubscribe ? { headers: unsubscribeHeaders(message.unsubscribe) } : {}),
         }),
-        signal: AbortSignal.timeout(20_000),
+        signal: AbortSignal.timeout(this.patienceMs),
       });
       if (response.ok) return { ok: true, outcome: "http_accepted" };
       // 422 is about this message; everything else — a key, our own sender address, a quota, a
@@ -402,7 +402,7 @@ export function resolveNotificationProvider(
   // settings are. A deployment that configures both is telling us it has an API
   // key, and the API key is the transport that works.
   const http = httpMailSettingsFromEnv(env);
-  if (http) return new HttpEmailProvider(http);
+  if (http) return withSecondSender(new HttpEmailProvider(http), env);
   const smtp = smtpSettingsFromEnv(env);
   if (smtp) return new SmtpEmailProvider(smtp);
   return null;
