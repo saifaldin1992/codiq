@@ -13,6 +13,7 @@ import {
   correctPricesAndRefuse,
 } from "./agreed-price.js";
 import { alreadyPlaced, cartAlreadyOrdered } from "./already-placed.js";
+import { perOption, shortLines } from "./order-lines.js";
 import { refusedLine } from "./refused-line.js";
 import { assertMinimum, secondPhoneOf } from "./order-terms.js";
 import {
@@ -308,8 +309,10 @@ export async function checkout(storeId: string, customerId: string, input: Check
               throw error;
             }
             // ق-318: a cart that is all digital goes nowhere — no address asked, no fee charged.
-            const lines = cart.items.map((item) => item.variantId);
-            const address = await addressOrDigitalContact(tx, storeId, customerId, input, lines);
+            // ق-543: the market's own lines, when it sent them with the cart it wrote.
+            const items = input.marketLines ?? cart.items;
+            const ids = Array.from(new Set(items.map((item) => item.variantId)));
+            const address = await addressOrDigitalContact(tx, storeId, customerId, input, ids);
             // Marketplace M5, ق-525: a pick-up has no address, no rate and no fee, and only a
             // store that offers it (which requires its place on the map) may take one.
             const pickup = input.fulfilment === "pickup";
@@ -353,7 +356,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
             // be is_active — and they are written out anyway so the protection is
             // VISIBLE where it is used instead of implicit two files away. A missing
             // row here lands in the same 422 PRODUCT_UNAVAILABLE as a deactivated one.
-            const variantIds = [...cart.items.map((item) => item.variantId)].sort();
+            const variantIds = ids.sort();
             // Marketplace M8a: `price_iqd` here is the LIVE price (codiq_live_price): the list
             // price, or an approved hourly deal's while its hour runs. A cart priced during
             // the hour and paid after it fails the snapshot check below and is re-priced.
@@ -413,7 +416,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
             // every refusal below carries `lines` — product, variant, asked and left — for EVERY
             // offending line, the shape `reorderIntoCart` returns as `skipped[]`. Codes and
             // sentences unchanged; only `details` grew.
-            const unavailable = cart.items.filter((item) => {
+            const unavailable = items.filter((item) => {
               const variant = variantById.get(item.variantId);
               return !variant || !variant.productActive || !variant.variantActive;
             });
@@ -440,19 +443,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 reservation._sum.quantity ?? 0,
               ])
             );
-            const short = cart.items.flatMap((item) => {
-              const variant = variantById.get(item.variantId)!;
-              // Marketplace M5: a pre-order is ordered BEFORE the stock arrives — that is
-              // what it is. Its units are still reserved; it completes once the stock is there.
-              if (variant.isPreorder) return [];
-              const available = Math.max(
-                0,
-                variant.stockQuantity - (reservedByVariant.get(item.variantId) ?? 0)
-              );
-              return available < item.quantity
-                ? [refusedLine(item, variant, "insufficient_stock", available)]
-                : [];
-            });
+            const short = shortLines(items, variantById, reservedByVariant);
             if (short.length) {
               throw new HttpError(
                 422,
@@ -464,14 +455,14 @@ export async function checkout(storeId: string, customerId: string, input: Check
             // Marketplace M2: the merchant's per-order cap counts every variant of the
             // product together («حدّ أقصى ٢ لكل طلب» means two phones, whatever colour).
             const unitsByProduct = new Map<string, number>();
-            for (const item of cart.items) {
+            for (const item of items) {
               const variant = variantById.get(item.variantId)!;
               unitsByProduct.set(
                 variant.productId,
                 (unitsByProduct.get(variant.productId) ?? 0) + item.quantity
               );
             }
-            const overCap = cart.items.flatMap((item) => {
+            const overCap = items.flatMap((item) => {
               const variant = variantById.get(item.variantId)!;
               return variant.maxPerOrder !== null &&
                 (unitsByProduct.get(variant.productId) ?? 0) > variant.maxPerOrder
@@ -486,7 +477,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 { lines: overCap }
               );
             }
-            await assertPreorderRoom(tx, storeId, cart.items, variantById); // س-5
+            await assertPreorderRoom(tx, storeId, items, variantById); // س-5
             /**
              * 19-د — THE SNAPSHOT IS RECONCILED WITH THE LOCKED PRICE BEFORE ANY MONEY
              * IS DECIDED.
@@ -510,7 +501,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
             // Marketplace M5: paid add-ons, read inside the same transaction and held to
             // the same rule as the price — a removed add-on refuses the line by name, a
             // re-priced one is a moved price.
-            const addonIds = Array.from(new Set(cart.items.flatMap((item) => item.addonIds)));
+            const addonIds = Array.from(new Set(items.flatMap((item) => item.addonIds)));
             const addonRows = addonIds.length
               ? await tx.productAddon.findMany({
                   where: { id: { in: addonIds }, storeId, isActive: true },
@@ -518,7 +509,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 })
               : [];
             const addonById = new Map(addonRows.map((row) => [row.id, row]));
-            const missingAddons = cart.items.filter((item) =>
+            const missingAddons = items.filter((item) =>
               item.addonIds.some((id) => addonById.get(id)?.productId !== item.productId)
             );
             if (missingAddons.length) {
@@ -535,11 +526,11 @@ export async function checkout(storeId: string, customerId: string, input: Check
             }
             const liveAddons = (item: { addonIds: string[] }) =>
               item.addonIds.reduce((sum, id) => sum + (addonById.get(id)?.priceIqd ?? 0), 0);
-            assertLinePrices(cart, variantById, liveAddons);
+            assertLinePrices({ id: cart.id, items }, variantById, liveAddons);
             // The add-ons are inside the line's unit price: one number for every reader.
             const unitPrice = (item: { priceSnapshotIqd: number; addonsSnapshotIqd: number }) =>
               item.priceSnapshotIqd + item.addonsSnapshotIqd;
-            const subtotalIqd = cart.items.reduce(
+            const subtotalIqd = items.reduce(
               (sum, item) => sum + item.quantity * unitPrice(item),
               0
             );
@@ -547,14 +538,14 @@ export async function checkout(storeId: string, customerId: string, input: Check
             // free_shipping zeroes the delivery fee ONLY (the waived amount is
             // snapshotted on the redemption) and never touches discount_iqd.
             // م-4: the bundles the cart holds whole, at the prices just checked; the coupon after.
-            const bundles = await cartBundleDiscounts(tx, storeId, cart.items);
+            const bundles = await cartBundleDiscounts(tx, storeId, items);
             const couponResult = coupon
               ? computeCouponDiscount(coupon, subtotalIqd - bundles.totalIqd)
               : { discountIqd: 0, freeShipping: false };
             const discountIqd = couponResult.discountIqd + bundles.totalIqd;
             assertMinimum(subtotalIqd - discountIqd, gateRow.minOrderIqd); // ق-526
             // ك-5, ق-524: delivered free — no fee, and no coupon saving booked for it.
-            const bought = cart.items.map((item) => variantById.get(item.variantId)!);
+            const bought = items.map((item) => variantById.get(item.variantId)!);
             const from = gateRow.freeDeliveryFromIqd;
             const free = deliversFree(bought, subtotalIqd - discountIqd, from);
             const deliveryFeeIqd = couponResult.freeShipping || free ? 0 : deliveryRate.amountIqd;
@@ -661,7 +652,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 viaMarket: input.viaMarket === true,
                 updatedByKind: "customer",
                 items: {
-                  create: cart.items.map((item) => {
+                  create: items.map((item) => {
                     const variant = variantById.get(item.variantId)!;
                     return {
                       productId: item.productId,
@@ -718,7 +709,7 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 },
               });
             await tx.inventoryReservation.createMany({
-              data: cart.items.map((item) => ({
+              data: perOption(items).map((item) => ({
                 storeId,
                 orderId: order.id,
                 productId: item.productId,

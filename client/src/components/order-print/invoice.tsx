@@ -110,7 +110,7 @@ function InvoiceItems({ storeSlug, order, choice, storefront }: ItemsProps) {
                 <span className="flex items-center gap-2">
                   {src ? <ItemPicture src={src} /> : null}
                   <span>
-                    {lineName(item.productName, item.variantName)}
+                    {lineName(item.productName, item.variantName, item.addons)}
                     {choice.showSku && item.sku ? (
                       <span className="block text-[10px] font-normal text-codiq-text-secondary">
                         {t("invoice.code")} <Ltr>{item.sku}</Ltr>

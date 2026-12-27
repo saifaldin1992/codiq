@@ -6,6 +6,8 @@ import { listedStoreTenant } from "../../market-stores/directory.service.js";
 import { HttpError } from "../../../auth/auth.errors.js";
 import { paymentsMode } from "../../market-payments/providers.js";
 import { priorSucceededCheckout, checkout } from "../../../services/storefront.service.js";
+import { perOption } from "../../../services/storefront/order-lines.js";
+import { MAX_CART_QUANTITY } from "../../../services/storefront/shared.js";
 import { prisma } from "../../../db/prisma.js";
 import {
   confirmInstalmentPlan,
@@ -116,12 +118,12 @@ export async function placeMarketOrder(
         }));
       await tx.cartItem.deleteMany({ where: { cartId: storeCart.id, storeId: store.id } });
       await tx.cartItem.createMany({
-        data: lines.map((line) => ({
+        data: perOption(lines).map((line) => ({
           cartId: storeCart.id,
           storeId: store.id,
           productId: line.productId,
           variantId: line.variantId,
-          quantity: line.quantity,
+          quantity: Math.min(line.quantity, MAX_CART_QUANTITY),
           priceSnapshotIqd: line.priceSnapshotIqd,
           addonIds: line.addonIds,
           addonsSnapshotIqd: line.addonsSnapshotIqd,
@@ -186,6 +188,7 @@ export async function placeMarketOrder(
       marketPayment,
       phoneResult,
       viaMarket: true,
+      marketLines: lines,
     });
     // The shopper's receipt code, issued with the order (idempotent on a replay).
     await ensureHandoverCode(result.order.id, store.id);

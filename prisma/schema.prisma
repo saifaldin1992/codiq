@@ -3201,7 +3201,8 @@ model MarketCartItem {
   cart              MarketCart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
   variant           ProductVariant @relation(fields: [variantId, productId, storeId], references: [id, productId, storeId], onDelete: Cascade, map: "market_cart_items_variant_fk")
 
-  @@unique([cartId, variantId], map: "market_cart_items_cart_variant_key")
+  /// ق-543: one line per choice — the option and its paid add-ons, their ids in order.
+  @@unique([cartId, variantId, addonIds], map: "market_cart_items_choice_key")
   @@index([cartId, storeId, createdAt], map: "market_cart_items_cart_idx")
   @@index([variantId], map: "market_cart_items_variant_idx")
   @@map("market_cart_items")

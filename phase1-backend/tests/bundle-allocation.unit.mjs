@@ -54,6 +54,18 @@ const bundle = (id, priceIqd, items) => ({ id, name: id, priceIqd, items });
   assert.equal(result.totalIqd, 20000);
 }
 
+// ── ق-543: the option twice in the cart, with other add-ons: its units count together ────
+{
+  const lines = [line("a1", "A", 1, 8000), line("a2", "A", 2, 8000), line("b", "B", 1, 4000)];
+  const items = [
+    { variantId: "A", quantity: 3 },
+    { variantId: "B", quantity: 1 },
+  ];
+  const result = applyBundles([bundle("four", 21000, items)], lines);
+  // 28,000 → 7,000 off: A 6,000, a third of it on its one unit; B the rest.
+  assert.deepEqual(Object.fromEntries(result.lineDiscounts), { a1: 2000, a2: 4000, b: 1000 });
+}
+
 // ── a missing item: no bundle, no discount ────────────────────────────────────────────────
 {
   const result = applyBundles(

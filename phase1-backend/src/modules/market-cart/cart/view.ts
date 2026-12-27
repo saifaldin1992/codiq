@@ -115,10 +115,10 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
       .map((id) => addonById.get(id))
       .filter((addon): addon is { id: string; name: string; priceIqd: number } => Boolean(addon));
     const liveAddons = addons.reduce((sum, addon) => sum + addon.priceIqd, 0);
-    const available = Math.max(
-      0,
-      line.variant.stockQuantity - (reservedBy.get(line.variantId) ?? 0)
-    );
+    // ق-543: an option's lines take from one stock, the first in the cart before the next.
+    const taken = reservedBy.get(line.variantId) ?? 0;
+    const available = Math.max(0, line.variant.stockQuantity - taken);
+    reservedBy.set(line.variantId, taken + line.quantity);
     const livePrice = livePriceBy.get(line.variantId) ?? line.variant.priceIqd;
     const problem = !live
       ? "unavailable"

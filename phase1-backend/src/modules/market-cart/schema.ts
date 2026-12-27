@@ -4,7 +4,8 @@ import { z } from "zod";
 const addonIds = z
   .array(z.string().uuid())
   .max(20)
-  .transform((ids) => Array.from(new Set(ids)));
+  // ق-543: in one order — a line of the cart is an option and this list, compared as written.
+  .transform((ids) => Array.from(new Set(ids)).sort());
 
 export const addItemSchema = z
   .object({

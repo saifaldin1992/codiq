@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.103.0",
+  "version": "1.104.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -485,6 +485,7 @@
     "team:messages:browser": "pnpm build && node --import tsx phase1-backend/tests/team-messages.browser-acceptance.mjs",
     "market:account:browser": "pnpm build && node --import tsx phase1-backend/tests/market-account.browser-acceptance.mjs",
     "market:cart": "tsx phase1-backend/tests/market-cart.integration.mjs",
+    "market:choices": "tsx phase1-backend/tests/market-cart-choices.integration.mjs",
     "market:cart:browser": "pnpm build && node --import tsx phase1-backend/tests/market-cart.browser-acceptance.mjs",
     "market:orders": "tsx phase1-backend/tests/market-orders.integration.mjs",
     "market:orders:browser": "pnpm build && node --import tsx phase1-backend/tests/market-orders.browser-acceptance.mjs",

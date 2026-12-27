@@ -22,7 +22,7 @@ type Item = {
   productId?: string | null;
   imageId?: string | null;
   unitPriceIqd: number;
-  lineTotalIqd: number;
+  lineTotalIqd: number; addons?: { name: string }[];
 };
 export type PrintOrder = {
   fulfilment?: string;
@@ -212,7 +212,8 @@ function LabelItems({ items }: { items: Item[] }) {
     >
       {items.map((item) => (
         <li key={item.id}>
-          {money.format(item.quantity)} × {lineName(item.productName, item.variantName)}
+          {money.format(item.quantity)} ×{" "}
+          {lineName(item.productName, item.variantName, item.addons)}
         </li>
       ))}
     </ul>

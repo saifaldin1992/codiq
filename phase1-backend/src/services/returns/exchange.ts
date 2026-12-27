@@ -10,6 +10,7 @@ import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { domainEvents } from "../../events/domain-events.js";
 import { nextOrderNumber } from "../order-number.js";
+import { perOption } from "../storefront/order-lines.js";
 
 type Tx = Prisma.TransactionClient;
 type Shelf = { id: string; product_id: string; available: number };
@@ -56,10 +57,10 @@ async function holdStock(
   shelf: Map<string, Shelf>
 ) {
   await tx.inventoryReservation.createMany({
-    data: lines.map((item) => ({
+    data: perOption(lines.map((item) => ({ ...item, variantId: item.variantId! }))).map((item) => ({
       ...ids,
       productId: shelf.get(item.variantId!)!.product_id,
-      variantId: item.variantId!,
+      variantId: item.variantId,
       quantity: item.quantity,
       status: "active",
     })),
@@ -108,6 +109,7 @@ async function createExchangeOrder(
           quantity: item.quantity,
           unitPriceIqd: 0,
           lineTotalIqd: 0,
+          addons: item.addons ?? [], // named so it is packed as the first one was
         })),
       },
       statusEvents: {

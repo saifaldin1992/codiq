@@ -106,6 +106,12 @@ export async function addonsTotal(
   return rows.reduce((sum, row) => sum + row.priceIqd, 0);
 }
 
+const shortOf = (stock: number, available: number) => {
+  if (!stock) return "نفد هذا الخيار.";
+  if (available === stock) return `المتوفّر من هذا الخيار ${stock} فقط.`;
+  return `المتوفّر من هذا الخيار ${stock}، وفي سلتك منه ${stock - available}.`;
+};
+
 /**
  * The line would hold `quantity`: within 99, within the product's per-order cap (all its variants
  * together), within stock unless pre-order.
@@ -142,13 +148,20 @@ export async function assertQuantity(
     }
   }
   if (!variant.product.isPreorder) {
-    const available = await availableOf(client, variant.id, variant.stockQuantity);
+    // ق-543: the option's other lines (with other add-ons) take from the same stock.
+    const held = await client.marketCartItem.aggregate({
+      where: {
+        cartId,
+        variantId: variant.id,
+        ...(exceptLineId ? { id: { not: exceptLineId } } : {}),
+      },
+      _sum: { quantity: true },
+    });
+    const stock = await availableOf(client, variant.id, variant.stockQuantity);
+    const available = Math.max(0, stock - (held._sum.quantity ?? 0));
     if (available < quantity)
-      throw new HttpError(
-        422,
-        "INSUFFICIENT_AVAILABLE_STOCK",
-        available ? `المتوفّر من هذا الخيار ${available} فقط.` : "نفد هذا الخيار.",
-        { available }
-      );
+      throw new HttpError(422, "INSUFFICIENT_AVAILABLE_STOCK", shortOf(stock, available), {
+        available,
+      });
   }
 }

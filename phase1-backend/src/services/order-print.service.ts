@@ -113,6 +113,7 @@ export async function orderPrintSheet(storeId: string, ids: string[]) {
             quantity: true,
             unitPriceIqd: true,
             lineTotalIqd: true,
+            addons: true, // ق-543: the paid extras inside the line's price, by name
           },
         },
       },

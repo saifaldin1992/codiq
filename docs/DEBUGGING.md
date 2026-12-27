@@ -73,7 +73,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/manual-orders` | `pnpm manual-orders:test` |
 | `modules/market-account` | `pnpm market:account`، `pnpm market:account:browser`، `pnpm phone-codes:test` |
 | `modules/market-campaigns` | `pnpm campaign-days:unit`، `pnpm market:campaigns`، `pnpm market:campaigns:browser` |
-| `modules/market-cart` | `pnpm market:cart`، `pnpm market:cart:browser`، `pnpm market:partner`، `pnpm market:password` |
+| `modules/market-cart` | `pnpm market:cart`، `pnpm market:cart:browser`، `pnpm market:choices`، `pnpm market:partner`، `pnpm market:password` |
 | `modules/market-catalog` | `pnpm baghdad-windows:test`، `pnpm market:catalog`، `pnpm market:catalog:browser`، `pnpm market:home`، `pnpm market:price` |
 | `modules/market-geo` | `pnpm market:foundation`، `pnpm market:map` |
 | `modules/market-help` | `pnpm market:help`، `pnpm market:help:browser` |

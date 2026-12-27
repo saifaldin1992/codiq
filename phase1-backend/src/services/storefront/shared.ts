@@ -5,6 +5,7 @@
 import crypto from "node:crypto";
 import { fieldLabel } from "../field-labels.js";
 import { HttpError } from "../../auth/auth.errors.js";
+import type { OrderedLine } from "./order-lines.js";
 
 const GUEST_CART_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -36,6 +37,8 @@ export type CheckoutInput = {
   marketPayment?: "card" | "instalments" | "partner";
   /** ق-300: set only by the market's checkout — the order pays the market's commission. */
   viaMarket?: boolean;
+  /** ق-543: set only by the market's checkout — its cart's lines, an option once per add-ons. */
+  marketLines?: OrderedLine[];
   /** ق-515: whether his number was confirmed by a code — answered by the door he ordered at. */
   phoneResult?: "confirmed" | "unconfirmed";
 };

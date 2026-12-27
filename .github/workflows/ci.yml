@@ -696,6 +696,9 @@ jobs:
       - name: Integration — marketplace M5 (one cart, per-store checkout through the store's own checkout, my orders)
         run: pnpm market:cart
 
+      - name: "Integration — ق-543 (one product with two sets of add-ons: two lines, from the cart to the paper)"
+        run: pnpm market:choices
+
       - name: Integration — marketplace M6 (cancel reasons, receipt code hand-over, delivery stages, ratings, returns)
         run: pnpm market:orders
 

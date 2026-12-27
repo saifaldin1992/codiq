@@ -58,7 +58,7 @@ try {
       },
     });
   const [, first] = [await pictureOf(2), await pictureOf(1)];
-  const line = (productName, variantName, quantity, unitPriceIqd) => ({
+  const line = (productName, variantName, quantity, unitPriceIqd, addons = []) => ({
     ...(productName === SHIRT ? { productId: shirt.id } : {}),
     productName,
     variantName,
@@ -66,7 +66,9 @@ try {
     quantity,
     unitPriceIqd,
     lineTotalIqd: quantity * unitPriceIqd,
+    addons,
   });
+  const wrap = [{ id: "1", name: "تغليف هدية", priceIqd: 2000 }];
   const order = await prisma.storeOrder.create({
     data: {
       storeId: store.id,
@@ -109,8 +111,9 @@ try {
   });
   const market = await another("1027", {
     customerId: (await buyer({ passwordHash: "x" })).id,
-    viaMarket: true,
-    status: "preparation",
+    ...{ viaMarket: true, status: "preparation" },
+    ...{ shippingGovernorate: "Baghdad", shippingAddressLine1: order.shippingAddressLine1 },
+    items: { create: [line(LAMP, LAMP, 1, 13000), line(LAMP, LAMP, 1, 15000, wrap)] },
   });
   const leaving = await another("1028", {
     status: "preparation",
@@ -195,6 +198,20 @@ try {
   await open(market.id);
   await heading.waitFor();
   assert.deepEqual(await shown(), [0, 1, 1]);
+  // ق-543: the papers name the paid extra, so the two lines of one product are told apart.
+  for (const [name, find] of [
+    ["label", (dialog) => dialog.getByTestId("label-items").locator("li")],
+    ["invoice", (dialog) => dialog.locator("table").first().locator("tbody tr")],
+  ]) {
+    await page.getByTestId(`order-print-${name}`).click();
+    const rows = find(page.getByRole("dialog"));
+    await rows.first().waitFor();
+    const wrapped = (await rows.allInnerTexts()).map((row) => row.includes(`${LAMP} + تغليف هدية`));
+    assert.deepEqual(wrapped.sort(), [false, true], name);
+    if (process.env.SHOTS)
+      await page.screenshot({ path: `${process.env.SHOTS}/extra-${name}.png` });
+    await page.getByRole("dialog").getByRole("button", { name: "إغلاق" }).click();
+  }
 
   // ── 5. the message follows the order ─────────────────────────────────────
   await open(leaving.id);

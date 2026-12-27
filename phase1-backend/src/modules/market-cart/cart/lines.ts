@@ -27,6 +27,18 @@ async function lockCart(tx: Prisma.TransactionClient, cartId: string) {
   await tx.$queryRaw`SELECT id FROM market_carts WHERE id = ${cartId}::uuid FOR UPDATE`;
 }
 
+/** The line already holding this very choice: the option, and its paid add-ons. */
+function lineOf(
+  tx: Prisma.TransactionClient,
+  cartId: string,
+  variantId: string,
+  addonIds: string[]
+) {
+  return tx.marketCartItem.findUnique({
+    where: { cartId_variantId_addonIds: { cartId, variantId, addonIds } },
+  });
+}
+
 export async function addCartLine(
   shopperId: string,
   input: { productId?: string; variantId?: string; quantity: number; addonIds: string[] }
@@ -50,9 +62,8 @@ export async function addCartLine(
           });
       assertSellable(variant);
       const addons = await addonsTotal(tx, variant.productId, input.addonIds);
-      const existing = await tx.marketCartItem.findUnique({
-        where: { cartId_variantId: { cartId: cart.id, variantId: variant.id } },
-      });
+      // ق-543: the same option with other add-ons is a line of its own; only the same choice grows.
+      const existing = await lineOf(tx, cart.id, variant.id, input.addonIds);
       if (!existing && (await tx.marketCartItem.count({ where: { cartId: cart.id } })) >= MAX_LINES)
         throw new HttpError(422, "CART_FULL", "السلة ممتلئة.");
       const quantity = (existing?.quantity ?? 0) + input.quantity;
@@ -62,7 +73,6 @@ export async function addCartLine(
       // Marketplace M8a: the LIVE price — an hourly deal's while it runs.
       const data = {
         quantity,
-        addonIds: input.addonIds,
         priceSnapshotIqd: await livePriceOf(tx, variant.id, variant.priceIqd),
         addonsSnapshotIqd: addons,
       };
@@ -75,6 +85,7 @@ export async function addCartLine(
             storeId: variant.storeId,
             productId: variant.productId,
             variantId: variant.id,
+            addonIds: input.addonIds,
           },
         });
       await tx.marketCart.update({ where: { id: cart.id }, data: { version: { increment: 1 } } });
@@ -94,20 +105,15 @@ export async function updateCartLine(
       const line = await tx.marketCartItem.findFirst({ where: { id: lineId, cartId: cart.id } });
       if (!line) throw new HttpError(404, "CART_LINE_NOT_FOUND", "هذا المنتج لم يعد في سلتك.");
       const variantId = input.variantId ?? line.variantId;
-      if (
-        variantId !== line.variantId &&
-        (await tx.marketCartItem.findUnique({
-          where: { cartId_variantId: { cartId: cart.id, variantId } },
-        }))
-      ) {
+      const addonIds = input.addonIds ?? line.addonIds;
+      const same = await lineOf(tx, cart.id, variantId, addonIds);
+      if (same && same.id !== line.id)
         throw new HttpError(409, "CART_LINE_EXISTS", "هذا الاختيار موجود في سلتك بالفعل.");
-      }
       const variant = await tx.productVariant.findFirst({
         where: { id: variantId, productId: line.productId, deletedAt: null },
         select: VARIANT_FACTS,
       });
       assertSellable(variant);
-      const addonIds = input.addonIds ?? line.addonIds;
       const quantity = input.quantity ?? line.quantity;
       await assertQuantity(tx, cart.id, variant, quantity, line.id);
       const changedChoice = variantId !== line.variantId || input.addonIds !== undefined;

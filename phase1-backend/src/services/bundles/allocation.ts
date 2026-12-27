@@ -49,9 +49,26 @@ function shares(saving: number, weights: number[]): number[] {
   return out;
 }
 
+/** ق-543: an option in two lines of the cart — its discount over both, by what each costs. */
+function overLines(lines: PricedLine[], discounts: Map<string, number>) {
+  return new Map(
+    Array.from(discounts).flatMap(([variantId, discount]) => {
+      if (!discount) return [];
+      const own = lines.filter((line) => line.variantId === variantId);
+      const each = shares(
+        discount,
+        own.map((line) => line.unitPriceIqd * line.quantity)
+      );
+      return own.map((line, index) => [line.id, each[index]] as const);
+    })
+  );
+}
+
 export function applyBundles(bundles: BundleDefinition[], lines: PricedLine[]) {
   const lineOf = new Map(lines.map((line) => [line.variantId, line]));
-  const left = new Map(lines.map((line) => [line.variantId, line.quantity]));
+  const left = new Map<string, number>();
+  for (const line of lines)
+    left.set(line.variantId, (left.get(line.variantId) ?? 0) + line.quantity);
   const priced = bundles.flatMap((bundle) => {
     const weights = bundle.items.map((item) =>
       lineOf.has(item.variantId) ? lineOf.get(item.variantId)!.unitPriceIqd * item.quantity : -1
@@ -62,7 +79,7 @@ export function applyBundles(bundles: BundleDefinition[], lines: PricedLine[]) {
   });
   priced.sort((a, b) => b.saving - a.saving || a.bundle.id.localeCompare(b.bundle.id));
   const applied: AppliedBundle[] = [];
-  const lineDiscounts = new Map<string, number>();
+  const discounts = new Map<string, number>();
   for (const { bundle, weights, saving } of priced) {
     const count = Math.min(
       ...bundle.items.map((item) => Math.floor((left.get(item.variantId) ?? 0) / item.quantity))
@@ -70,12 +87,12 @@ export function applyBundles(bundles: BundleDefinition[], lines: PricedLine[]) {
     if (count < 1) continue;
     const each = shares(saving, weights);
     bundle.items.forEach((item, index) => {
-      const line = lineOf.get(item.variantId)!;
       left.set(item.variantId, left.get(item.variantId)! - count * item.quantity);
-      lineDiscounts.set(line.id, (lineDiscounts.get(line.id) ?? 0) + count * each[index]);
+      const before = discounts.get(item.variantId) ?? 0;
+      discounts.set(item.variantId, before + count * each[index]);
     });
     applied.push({ bundleId: bundle.id, name: bundle.name, count, discountIqd: count * saving });
   }
   const totalIqd = applied.reduce((sum, entry) => sum + entry.discountIqd, 0);
-  return { applied, lineDiscounts, totalIqd };
+  return { applied, lineDiscounts: overLines(lines, discounts), totalIqd };
 }

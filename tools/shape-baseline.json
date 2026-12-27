@@ -648,7 +648,7 @@
   },
   "phase1-backend/src/services/storefront/checkout.ts": {
    "longLines": 3,
-   "oversize": 384,
+   "oversize": 375,
    "longFunctions": 2
   },
   "phase1-backend/src/services/storefront/orders.ts": {

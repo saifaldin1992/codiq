@@ -277,7 +277,7 @@ try {
     (
       await shopper.request(`/market/cart/items/${bigLine.id}`, {
         method: "PATCH",
-        body: { variantId: a1v1.id },
+        body: { variantId: a1v1.id, addonIds: [gift.id] },
       })
     ).payload.error.code,
     "CART_LINE_EXISTS",
