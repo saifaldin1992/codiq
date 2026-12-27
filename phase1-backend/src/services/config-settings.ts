@@ -20,6 +20,8 @@ export interface SettingDefinition {
   /** Integer bounds accepted at the platform and merchant levels. */
   min?: number;
   max?: number;
+  /** The owner's alone: not among the settings a merchant reads. */
+  ownerOnly?: true;
 }
 
 export const SETTINGS = [
@@ -135,6 +137,19 @@ export const SETTINGS = [
     levels: ["platform"],
     min: 3,
     max: 365,
+  },
+  {
+    code: "instalments.minimum_iqd",
+    label: "أقل مبلغ للأقساط (دينار)",
+    description:
+      "ما كان أقل منه لا يُعرض عليه قسط ولا يُدفع بالأقساط في السوق. والأقساط نفسها تبدأ بعد الاتفاق مع شركة التقسيط.",
+    type: "integer",
+    rule: "pref",
+    default: 100_000,
+    levels: ["platform"],
+    min: 0,
+    max: 100_000_000,
+    ownerOnly: true,
   },
   {
     code: "marketing.opt_in",

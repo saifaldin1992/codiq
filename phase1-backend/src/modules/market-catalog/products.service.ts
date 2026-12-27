@@ -377,7 +377,7 @@ export async function marketProductPage(productId: string, options: { countView:
       maxPerOrder: row.max_per_order,
       storefrontPath: `/store/${encodeURIComponent(row.store_slug)}/products/${encodeURIComponent(row.id)}`,
       // Marketplace M13a (E6): «أو من X د.ع شهرياً» beside the cash price, when a lender is on.
-      instalments: instalmentTeaser(row.min_price, product),
+      instalments: await instalmentTeaser(row.min_price, product),
     },
   };
 }

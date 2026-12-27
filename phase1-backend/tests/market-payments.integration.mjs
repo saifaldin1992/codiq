@@ -228,6 +228,39 @@ try {
   );
   summary.offers = true;
 
+  // ── 1b. ق-544: the least amount sold in instalments is the owner's number ─
+  const [under, over] = [await make("سمّاعة", 99_000), await make("ساعة", 100_000)];
+  const teaserOf = async (product) =>
+    (await shopper.api(`/market/products/${product.id}`)).payload.product.instalments;
+  const least = (value) =>
+    owner("/platform/config/instalments.minimum_iqd", {
+      method: "PUT",
+      body: { value },
+      headers: { authorization: `Bearer ${ownerToken}` },
+    });
+  assert.deepEqual(
+    [await teaserOf(under), (await teaserOf(over))?.months],
+    [null, 12],
+    "100,000 until he writes another: a product under it names no instalment"
+  );
+  await prisma.marketCartItem.deleteMany({ where: { cart: { shopperId: shopper.id } } });
+  await fill(shopper.api, [[under, 1]]);
+  const firstReason = async () =>
+    (await summaryOf(shopper.api)).online.instalments.lenders.map((entry) => entry.reason);
+  assert.match((await firstReason())[0], /أقلّ مبلغ للتقسيط ١٠٠٬٠٠٠/);
+  assert.equal((await least(700_000)).status, 200);
+  assert.equal(await teaserOf(phone), null, "raised, it holds at once");
+  await prisma.marketCartItem.deleteMany({ where: { cart: { shopperId: shopper.id } } });
+  await fill(shopper.api, [[phone, 1]]);
+  assert.ok((await firstReason()).every((reason) => /٧٠٠٬٠٠٠/.test(reason)));
+  const below = await shopper.api(`/market/checkout/${store.slug}/instalments`, {
+    method: "POST",
+    body: { addressId: address.id, lender: "fake-instalments-a", months: 6 },
+  });
+  assert.equal(below.status, 422, "no plan starts under it");
+  assert.equal((await least(null)).status, 200);
+  summary.minimum = true;
+
   // ── 2. card ──────────────────────────────────────────────────────────────
   const card = await place(shopper.api, { paymentMethodCode: "market_card" }, "card-1");
   assert.equal(card.status, 201, JSON.stringify(card.payload));

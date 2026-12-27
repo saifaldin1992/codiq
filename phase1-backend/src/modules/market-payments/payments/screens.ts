@@ -14,6 +14,7 @@ import {
 import { ERASED_NAME } from "../../../services/erased-name.js";
 import { paymentsMode, lenders, monthlyFor } from "../providers.js";
 import { expireStalePayments } from "./card.js";
+import { instalmentMinimum } from "./minimum.js";
 
 // ── screens ──────────────────────────────────────────────────────────────────
 
@@ -127,11 +128,12 @@ export async function paymentsForOwner(input: {
 }
 
 /** E6: «أو من X د.ع شهرياً» beside a product's price, from the lenders' terms. */
-export function instalmentTeaser(
+export async function instalmentTeaser(
   priceIqd: number,
   product: { instalmentsEligible: boolean; instalmentsCashPrice: boolean }
 ) {
   if (!product.instalmentsEligible || paymentsMode() === "off") return null;
+  if (priceIqd < (await instalmentMinimum())) return null;
   const candidates = lenders()
     .filter((entry) => priceIqd >= entry.minimumIqd)
     .flatMap((entry) =>

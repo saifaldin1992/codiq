@@ -292,7 +292,7 @@ export async function platformConfigView(client: DbClient = prisma) {
     description: definition.description,
     type: definition.type,
     rule: definition.rule,
-    ruleLabel: RULE_LABELS_AR[definition.rule],
+    ruleLabel: "ownerOnly" in definition ? "قرارك وحدك" : RULE_LABELS_AR[definition.rule],
     default: definition.default,
     levels: definition.levels,
     levelLabels: definition.levels.map((level) => LEVEL_LABELS_AR[level]),
@@ -335,7 +335,7 @@ export async function merchantConfigView(
   client: DbClient = prisma
 ) {
   const collected = await collectLevels({ merchantId, storeId }, client);
-  return SETTINGS.map((definition) => {
+  return SETTINGS.filter((setting) => !("ownerOnly" in setting)).map((definition) => {
     const resolved = resolveFromLevels(definition, levelsFor(definition.code, collected));
     return {
       code: definition.code,

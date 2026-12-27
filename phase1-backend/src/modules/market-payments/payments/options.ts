@@ -6,6 +6,7 @@ import { logger } from "../../../logging/logger.js";
 import { paymentsMode, cardGateway, lenders, monthlyFor } from "../providers.js";
 import { prisma } from "../../../db/prisma.js";
 import { expireStalePayments } from "./card.js";
+import { instalmentMinimum } from "./minimum.js";
 import type { Shopper } from "./events.js";
 
 // ── what the checkout may offer ─────────────────────────────────────────────
@@ -42,6 +43,7 @@ export async function onlineOptions(shopper: Shopper, storeId: string, goodsIqd:
   });
   const eligible = products.length > 0 && products.every((row) => row.instalmentsEligible);
   const cashPrice = products.length > 0 && products.every((row) => row.instalmentsCashPrice);
+  const least = await instalmentMinimum();
   const offers = await Promise.all(
     lenders().map(async (entry) => {
       const account = await entry.account(shopper.phoneNormalized);
@@ -51,13 +53,15 @@ export async function onlineOptions(shopper: Shopper, storeId: string, goodsIqd:
         .map((term) => monthlyFor(goodsIqd, term, cashPrice));
       const reason = !eligible
         ? "بعض منتجات هذا الطلب غير متاحة بالتقسيط."
-        : goodsIqd < entry.minimumIqd
-          ? `أقلّ مبلغ للتقسيط لدى هذه الجهة ${entry.minimumIqd.toLocaleString("ar-IQ")} د.ع.`
-          : !account.hasAccount
-            ? account.reason
-            : goodsIqd > account.capacityIqd
-              ? `سعتك المتاحة ${account.capacityIqd.toLocaleString("ar-IQ")} د.ع — أقلّ من قيمة الطلب.`
-              : null;
+        : goodsIqd < least
+          ? `أقلّ مبلغ للتقسيط ${least.toLocaleString("ar-IQ")} د.ع.`
+          : goodsIqd < entry.minimumIqd
+            ? `أقلّ مبلغ للتقسيط لدى هذه الجهة ${entry.minimumIqd.toLocaleString("ar-IQ")} د.ع.`
+            : !account.hasAccount
+              ? account.reason
+              : goodsIqd > account.capacityIqd
+                ? `سعتك المتاحة ${account.capacityIqd.toLocaleString("ar-IQ")} د.ع — أقلّ من قيمة الطلب.`
+                : null;
       return {
         id: entry.id,
         name: entry.name,
