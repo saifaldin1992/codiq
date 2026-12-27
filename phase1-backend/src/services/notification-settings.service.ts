@@ -22,7 +22,7 @@ import {
 import {
   normalizeWhatsappTemplates,
   validateWhatsappTemplatesInput,
-} from "./whatsapp-manual.service.js";
+} from "./whatsapp/templates.js";
 import { openSecret, sealSecret } from "../auth/secret-box.js";
 
 /**

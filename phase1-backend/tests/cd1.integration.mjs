@@ -303,9 +303,10 @@ try {
   // --- 1. EXACT key sets: the projection is an allow-list, not a filter. ---
   assert.deepEqual(
     Object.keys(hit.payload).sort(),
-    ["order"],
-    "the envelope carries the projection and nothing else"
+    ["order", "whatsappUrl"],
+    "the envelope carries the projection, and the store's own link when it has one (ق-552)"
   );
+  assert.equal(hit.payload.whatsappUrl, null);
   assert.deepEqual(
     Object.keys(hit.payload.order).sort(),
     [...ORDER_TRACKING_KEYS].sort(),

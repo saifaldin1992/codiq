@@ -1036,6 +1036,7 @@
                   "WEBHOOK_NOT_FOUND",
                   "WEBHOOK_SIGNATURE_INVALID",
                   "WEBHOOK_URL_REFUSED",
+                  "WHATSAPP_NO_COURIER_MESSAGE",
                   "WHATSAPP_NO_RECIPIENT_PHONE",
                   "WHEEL_CLOSED",
                   "WHEEL_NOT_FOUND",
@@ -10207,7 +10208,9 @@
             "enum": [
               "orderCreated",
               "courierDispatched",
-              "orderCompleted"
+              "orderCompleted",
+              "noAnswer",
+              "courierParcel"
             ]
           }
         },
@@ -50119,34 +50122,8 @@
               "STORE_BOUNDARY_DENIED"
             ]
           },
-          "404": {
-            "description": "`RESOURCE_NOT_FOUND`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "RESOURCE_NOT_FOUND"
-            ]
-          },
           "413": {
             "$ref": "#/components/responses/BodyTooLarge"
-          },
-          "422": {
-            "description": "`INVALID_INCIDENT`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_INCIDENT"
-            ]
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
@@ -78405,14 +78382,12 @@
         ],
         "responses": {
           "200": {
-            "description": "استجابة ناجحة.",
+            "description": "استجابة ناجحة — الجسم يُركِّبه الخدمةُ نفسها، فمفاتيحه غير مقروءة من المسار.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {
-                    "order": {}
-                  }
+                  "description": "الجسم من تركيب الخدمة — غير مشتق من المسار، فلا يُدَّعى له شكل هنا."
                 }
               }
             }
@@ -78464,19 +78439,6 @@
           },
           "413": {
             "$ref": "#/components/responses/BodyTooLarge"
-          },
-          "422": {
-            "description": "`INVALID_INCIDENT`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_INCIDENT"
-            ]
           },
           "423": {
             "description": "`STORE_IN_MAINTENANCE`",
@@ -96935,9 +96897,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {
-                    "send": {}
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -97012,7 +96972,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `INVALID_INPUT` · `VALIDATION_FAILED` · `WHATSAPP_NO_RECIPIENT_PHONE`",
+            "description": "`INVALID_INCIDENT` · `INVALID_INPUT` · `VALIDATION_FAILED` · `WHATSAPP_NO_COURIER_MESSAGE` · `WHATSAPP_NO_RECIPIENT_PHONE`",
             "content": {
               "application/json": {
                 "schema": {
@@ -97024,6 +96984,7 @@
               "INVALID_INCIDENT",
               "INVALID_INPUT",
               "VALIDATION_FAILED",
+              "WHATSAPP_NO_COURIER_MESSAGE",
               "WHATSAPP_NO_RECIPIENT_PHONE"
             ]
           },
@@ -112501,9 +112462,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {
-                    "order": {}
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -122508,13 +122467,13 @@
         "رموز الخيارات غير صالحة.",
         "سعر الباقة يجب أن يكون عدداً صحيحاً غير سالب.",
         "عمولة الباقة يجب أن تكون بين 0 و10000 (كلّ 100 = 1%).",
-        "قالب واتساب غير معروف.",
         "قوالب واتساب غير صالحة.",
         "قيمة النقطة: رقم صحيح بين 1 و10000 دينار.",
         "لون الخيار يُكتب بصيغة #rrggbb.",
         "مجموعة الزبائن غير موجودة في هذا المتجر.",
         "نقاط كل 1000 دينار: رقم صحيح بين 0 و1000.",
         "نوع الكوبون: نسبة أو مبلغ ثابت أو توصيل مجاني.",
+        "هذه الرسالة غير متاحة لمتجرك حالياً.",
         "وصف الكمّيّة حتى 40 حرفاً.",
         "وصف الكمّيّة نصّ."
       ]
@@ -125545,6 +125504,14 @@
         422
       ],
       "messages": []
+    },
+    "WHATSAPP_NO_COURIER_MESSAGE": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "لا رسالة للمندوب عن هذا الطلب: لا يوصله أحد، أو انتهى."
+      ]
     },
     "WHATSAPP_NO_RECIPIENT_PHONE": {
       "statuses": [

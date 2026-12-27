@@ -41,6 +41,7 @@ import {
   updateCartItem,
 } from "../../services/storefront.service.js";
 import { customerOrderView } from "../../services/storefront/order-view.js";
+import { askStoreLink } from "../../services/whatsapp/ready.js";
 import {
   addCartItemSchema,
   checkoutSchema,
@@ -550,9 +551,8 @@ export function registerStorefrontRoutes(app: Express) {
     "/store/:storeSlug/account/orders/:orderId",
     asyncRoute(async (request, response) => {
       const { store, customer } = await requireStorefrontCustomer(request);
-      response
-        .status(200)
-        .json({ order: await customerOrder(store.id, customer.id, request.params.orderId) });
+      const order = await customerOrder(store.id, customer.id, request.params.orderId);
+      response.json({ order, whatsappUrl: await askStoreLink(store.id, order.orderNumber) });
     })
   );
   app.get(

@@ -54,6 +54,7 @@ import {
 
 import { orderLookup } from "../order-lookup.js";
 import { assertCapabilityAvailable } from "../../services/availability.service.js";
+import { askStoreLink } from "../../services/whatsapp/ready.js";
 export function registerCustomerDelightRoutes(app: Express) {
   app.post(
     "/store/:storeSlug/orders/track",
@@ -62,7 +63,9 @@ export function registerCustomerDelightRoutes(app: Express) {
       const store = await resolveStorefrontStore(request.params.storeSlug);
       await assertCapabilityAvailable("cx.tracking", store);
       const query = await orderLookup(request);
-      response.status(200).json({ order: await trackPublicOrder(store.id, query) });
+      const order = await trackPublicOrder(store.id, query);
+      const whatsappUrl = await askStoreLink(store.id, order.orderNumber);
+      response.status(200).json({ order, whatsappUrl });
     })
   );
 

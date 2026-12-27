@@ -587,6 +587,9 @@ jobs:
 
       - name: "Integration — the outbox carries a WhatsApp message by the sandbox, once (ق-551)"
         run: pnpm outbox:whatsapp
+
+      - name: "Integration — ready WhatsApp messages of an order, to its customer, its store and its courier (ق-552)"
+        run: pnpm whatsapp:ready
       - name: "Integration — heavy work takes turns, on the disk, with flat memory (ق-428)"
         run: pnpm heavy:work
       - name: "Integration — a deleted picture comes back from its second copy (ق-431)"

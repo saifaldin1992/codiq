@@ -31,6 +31,8 @@ export const UNITS = {
   "phase1-backend/src/services/entitlement": "الخطط وحدودها ونسخها، والاشتراكات",
   "phase1-backend/src/services/export":
     "النسخة الكاملة من بيانات المتجر (ح-6): أوراق CSV وملف ZIP",
+  "phase1-backend/src/services/whatsapp":
+    "رسائل واتساب الجاهزة: نصوصها وروابطها ورسالة المندوب (يرسلها الشخص من واتسابه)",
   "phase1-backend/src/services/work": "الشغل الثقيل: الدور والملفّات المؤقّتة (ق-428)",
   "phase1-backend/src/services/product-sheet":
     "ملف المنتجات: قراءة Excel وCSV وكتابتهما بأسماء الأعمدة العربية (ق-495)",

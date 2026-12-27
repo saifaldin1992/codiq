@@ -57,7 +57,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/brand-agency` | `pnpm brand-agency:test` |
 | `modules/category-look` | — |
 | `modules/customer-birthday` | — |
-| `modules/customer-erasure` | `pnpm customer-erasure:test`، `pnpm market-number:test` |
+| `modules/customer-erasure` | `pnpm customer-erasure:test`، `pnpm market-number:test`، `pnpm whatsapp:ready` |
 | `modules/customer-groups` | — |
 | `modules/customer-invoice` | — |
 | `modules/customer-reliability` | — |
@@ -151,9 +151,10 @@ pnpm market:cart                               # اختبار واحد
 | `services/soft-delete` | `pnpm everyday:fixes:test`، `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
+| `services/whatsapp` | — |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (622)
+## ٥. فهرس رموز الأخطاء (623)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -393,7 +394,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_IMAGE` | 422 | تعذّرت قراءة الصورة. جرّب صورةً أخرى. | services/image-variants.service.ts |
 | `INVALID_INBOX_KEY` | 422 | إشعار غير معروف. | modules/market-help/inbox.service.ts |
 | `INVALID_INCIDENT` | 422 | «يؤثّر في» قائمة رموز خدمات أو ميزات. | services/incidents.service.ts |
-| `INVALID_INPUT` | 422 | approve يجب أن يكون true أو false. | modules/platform-brands/service.ts، modules/store-brands/service.ts، services/abandoned-cart.service.ts و19 غيرها |
+| `INVALID_INPUT` | 422 | approve يجب أن يكون true أو false. | modules/platform-brands/service.ts، modules/store-brands/service.ts، services/abandoned-cart.service.ts و20 غيرها |
 | `INVALID_INSPECTION_SPLIT` | 422 | — | services/return-inspection.service.ts |
 | `INVALID_JSON_BODY` | 400 | البيانات المرسلة غير مقروءة. | http/caller-errors.ts |
 | `INVALID_LIMIT` | 400 | — | services/list-page.ts |
@@ -767,6 +768,7 @@ pnpm market:cart                               # اختبار واحد
 | `WEBHOOK_NOT_FOUND` | 404 | لا يوجد رابط بهذا. | modules/store-webhooks/service.ts |
 | `WEBHOOK_SIGNATURE_INVALID` | 401 | توقيع الرابط غير صحيح. | http/routes/webhooks.ts |
 | `WEBHOOK_URL_REFUSED` | 422 | — | modules/store-webhooks/service.ts |
+| `WHATSAPP_NO_COURIER_MESSAGE` | 422 | لا رسالة للمندوب عن هذا الطلب: لا يوصله أحد، أو انتهى. | services/whatsapp-manual.service.ts |
 | `WHATSAPP_NO_RECIPIENT_PHONE` | 422 | لا يوجد رقم هاتف صالح لهذا الطلب، فلا رسالة يمكن إرسالها. | services/whatsapp-manual.service.ts |
 | `WHEEL_CLOSED` | 409 | العجلة مسكّرة حالياً. | modules/market-wheel/wheel/play.ts |
 | `WHEEL_NOT_FOUND` | 404 | العجلة غير موجودة. | modules/market-wheel/wheel/owner.ts |

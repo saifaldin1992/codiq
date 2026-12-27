@@ -14,6 +14,7 @@ import { prisma } from "../../../db/prisma.js";
 import { HttpError } from "../../../auth/auth.errors.js";
 import { afterSalesState } from "../../market-orders/after-sales.service.js";
 import { governorateLabel } from "../../../services/governorates.js";
+import { aboutOrderLink } from "../../../services/whatsapp/ready.js";
 
 // ── طلباتي ───────────────────────────────────────────────────────────────────
 
@@ -132,10 +133,13 @@ export async function shopperOrder(shopperId: string, orderId: string) {
   });
   if (!order) throw new HttpError(404, "ORDER_NOT_FOUND", "الطلب غير موجود.");
   const { storeId: _storeId, deliveryStage: _stage, cancelReasonCode: _reason, ...shown } = order;
+  const { supportWhatsapp, ...store } = order.store;
   return {
     afterSales: await afterSalesState(order),
     order: {
       ...shown,
+      store,
+      whatsappUrl: aboutOrderLink(supportWhatsapp, order.orderNumber),
       statusLabel: orderStatusAr(order.status, order.fulfilment === "pickup"),
       governorateName: order.shippingGovernorate
         ? governorateLabel(order.shippingGovernorate)
