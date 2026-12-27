@@ -80,7 +80,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/market-home` | `pnpm market:home`، `pnpm market:home:browser` |
 | `modules/market-orders` | `pnpm market:orders`، `pnpm market:orders:browser` |
 | `modules/market-partner` | `pnpm market:partner`، `pnpm market:partner:browser` |
-| `modules/market-payments` | `pnpm market:payments`، `pnpm market:payments:browser` |
+| `modules/market-payments` | `pnpm market:payments`، `pnpm market:payments:browser`، `pnpm store:card:test` |
 | `modules/market-reels` | `pnpm market:reels`، `pnpm market:reels:browser` |
 | `modules/market-rewards` | `pnpm market:rewards`، `pnpm market:rewards:browser` |
 | `modules/market-stores` | `pnpm backend:review`، `pnpm baghdad-windows:test`، `pnpm market:map`، `pnpm market:orders`، `pnpm market:score`، `pnpm market:stores`، `pnpm market:stores:browser` |

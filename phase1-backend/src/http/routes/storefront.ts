@@ -4,6 +4,7 @@ import multer from "multer";
 import { HttpError } from "../../auth/auth.errors.js";
 import { loginCustomer, registerCustomer, setGuestPassword } from "../../auth/auth.service.js";
 import { asGuest, guestAnswer, guestCheckout } from "../../services/guest-checkout.service.js";
+import { cardPaymentOf } from "../../modules/market-payments/store-card.js";
 import { orderingPress } from "../phone-gate.js";
 import { createTypedSession, verifyTypedSession } from "../../auth/identity.js";
 import { prisma } from "../../db/prisma.js";
@@ -14,7 +15,6 @@ import {
 import {
   getProductImageBytes,
   prescriptionImageConstraints,
-  productImageConstraints,
 } from "../../services/product-image-storage.service.js";
 import {
   DEFAULT_SERVED_VARIANT,
@@ -474,13 +474,10 @@ export function registerStorefrontRoutes(app: Express) {
       const { store, customer } = await requireStorefrontCustomer(request);
       // ق-196 — twelve per SHOPPER bounds one shopper, and bounds nothing else.
       //
-      // Registration is eight per address per ten minutes, and each of those eight
-      // accounts then gets its own fresh twelve — so one address could mint 96 real
-      // cash-on-delivery orders every ten minutes. Every one is a row in the
-      // merchant's dashboard, a reservation against his stock, and (on a pharmacy
-      // store) a prescription upload charged to his storage plan. A shop drowning
-      // in fake COD orders cannot tell which ones to phone, which is the whole of
-      // his working day.
+      // Registration is eight per address per ten minutes, and each of those eight accounts then
+      // gets its own fresh twelve — so one address could mint 96 real cash-on-delivery orders
+      // every ten minutes, each a reservation against the merchant's stock. A shop drowning in
+      // fake COD orders cannot tell which ones to phone.
       //
       // The address's ceiling is deliberately loose (ق-417): an Iraqi mobile network puts a
       // neighbourhood behind one address, so this must never be the ceiling an
@@ -497,9 +494,10 @@ export function registerStorefrontRoutes(app: Express) {
       // connection is never told «كثرت المحاولات» about his own existing order.
       if (result.replayed)
         await refundStorefrontWriteWithAddressCeiling(request, "checkout", customer.id);
-      response
-        .status(result.replayed ? 200 : 201)
-        .json({ order: customerOrderView(result.order), replayed: result.replayed });
+      const payment = await cardPaymentOf(store, result.order); // ق-550
+      const order = customerOrderView(result.order);
+      const { replayed } = result;
+      response.status(replayed ? 200 : 201).json({ order, replayed, ...payment });
     })
   );
   // ق-201 — buying without an account. The shopper's phone becomes a shadow customer row
@@ -520,10 +518,12 @@ export function registerStorefrontRoutes(app: Express) {
       // ق-232: a session — and the row itself — only for a row this request created. A phone
       // that already has history here gets its order back and nothing else.
       const { customer, created, result } = placed;
+      const payment = await cardPaymentOf(store, result.order);
       const accessToken = created ? await createTypedSession("customer", customer.id) : null;
       if (accessToken) setCustomerSession(response, store.slug, accessToken);
       clearGuestCartCookie(response, store.slug);
-      response.status(result.replayed ? 200 : 201).json(guestAnswer(placed, accessToken));
+      const answer = { ...guestAnswer(placed, accessToken), ...payment };
+      response.status(result.replayed ? 200 : 201).json(answer);
     })
   );
   // ق-201 — a guest chooses a password and becomes an account, orders included.

@@ -13,7 +13,7 @@ import { parseOrThrow } from "../../http/validate.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { requirePlatformActor } from "../../auth/platform-permissions.js";
 import { requireShopper } from "../market-account/shopper-auth.js";
-import { prisma } from "../../db/prisma.js";
+import { dbForMarket } from "../../db/tenant-router.js";
 import { handleCardNotification, paymentsForOwner, shopperPayment } from "./payments.service.js";
 import { paymentsMode, signNotification } from "./providers.js";
 import { ownerPaymentsQuerySchema, testProviderSchema } from "./schema.js";
@@ -39,7 +39,7 @@ export function registerMarketPaymentsRoutes(app: Express) {
       if (paymentsMode() !== "fake") throw new HttpError(404, "RESOURCE_NOT_FOUND", "غير موجود.");
       const { shopper } = await requireShopper(request);
       const input = parseOrThrow(testProviderSchema, request.body ?? {});
-      const payment = await prisma.marketPayment.findFirst({
+      const payment = await dbForMarket().marketPayment.findFirst({
         where: { id: String(request.params.paymentId), shopperId: shopper.id, method: "card" },
         select: { providerRef: true, amountIqd: true },
       });

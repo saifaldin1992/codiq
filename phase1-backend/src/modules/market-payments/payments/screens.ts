@@ -74,6 +74,8 @@ export async function shopperPayment(shopperId: string, paymentId: string) {
 }
 
 const OWNER_KIND = "market-payments";
+const phoneTail = (phone: string | null | undefined) =>
+  phone ? `•••${phone.slice(-4)}` : ERASED_NAME;
 
 /** The owner's ledger of online payments, newest first. */
 export async function paymentsForOwner(input: {
@@ -96,7 +98,7 @@ export async function paymentsForOwner(input: {
     take: limit + 1,
     include: {
       store: { select: { name: true, slug: true } },
-      order: { select: { orderNumber: true, status: true } },
+      order: { select: { orderNumber: true, status: true, recipientPhone: true } },
       shopper: { select: { phoneNormalized: true } },
     },
   });
@@ -118,10 +120,10 @@ export async function paymentsForOwner(input: {
       createdAt: row.createdAt,
       paidAt: row.paidAt,
       store: row.store,
-      order: row.order,
-      shopperPhone: row.shopper.phoneNormalized
-        ? `•••${row.shopper.phoneNormalized.slice(-4)}`
-        : ERASED_NAME,
+      order: row.order && { orderNumber: row.order.orderNumber, status: row.order.status },
+      shopperPhone: phoneTail(
+        row.shopper ? row.shopper.phoneNormalized : row.order?.recipientPhone
+      ),
     })),
     nextCursor,
   };

@@ -111792,6 +111792,19 @@
           "500": {
             "$ref": "#/components/responses/InternalError"
           },
+          "502": {
+            "description": "`PAYMENT_PROVIDER_UNAVAILABLE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "PAYMENT_PROVIDER_UNAVAILABLE"
+            ]
+          },
           "default": {
             "$ref": "#/components/responses/Error"
           }
@@ -111928,7 +111941,7 @@
             ]
           },
           "422": {
-            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `GUEST_CHECKOUT_DISABLED` · `INSUFFICIENT_AVAILABLE_STOCK` · `INVALID_FULFILMENT` · `INVALID_FULL_NAME` · `INVALID_INCIDENT` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PICKUP_NOT_AVAILABLE` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
+            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `GUEST_CHECKOUT_DISABLED` · `INSUFFICIENT_AVAILABLE_STOCK` · `INVALID_FULFILMENT` · `INVALID_FULL_NAME` · `INVALID_INCIDENT` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PAYMENT_METHOD_NOT_SUPPORTED` · `PICKUP_NOT_AVAILABLE` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -111946,6 +111959,7 @@
               "INVALID_INCIDENT",
               "ORDER_LIMIT_EXCEEDED",
               "ORDER_TOTAL_TOO_LARGE",
+              "PAYMENT_METHOD_NOT_SUPPORTED",
               "PICKUP_NOT_AVAILABLE",
               "PRODUCT_UNAVAILABLE",
               "STORE_ON_VACATION",
@@ -111967,6 +111981,19 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "description": "`PAYMENT_PROVIDER_UNAVAILABLE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "PAYMENT_PROVIDER_UNAVAILABLE"
+            ]
           },
           "default": {
             "$ref": "#/components/responses/Error"

@@ -13,13 +13,13 @@
 - `POST /payments/webhooks/card`
 - `GET /platform/market/payments`
 
-## الجداول (5)
+## الجداول (7)
 
-`market_cart_items`، `market_payment_events`، `market_payments`، `products`، `store_orders`
+`checkout_requests`، `market_cart_items`، `market_payment_events`، `market_payments`، `products`، `shopping_carts`، `store_orders`
 
 ## الاختبارات
 
-`pnpm market:payments`، `pnpm market:payments:browser`
+`pnpm market:payments`، `pnpm market:payments:browser`، `pnpm store:card:test`
 
 واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
 

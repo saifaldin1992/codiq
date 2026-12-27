@@ -127,15 +127,15 @@ export function checkoutFingerprint(input: CheckoutInput, cartVersion: number) {
 }
 
 /**
- * What an order's payment status is the moment it is placed (review batch 2, ر-٢ — this
- * was a five-level nested condition inside the order write).
+ * What an order's payment status is the moment it is placed (review batch 2, ر-٢).
  *   - a manual transfer waits for the merchant to confirm it;
- *   - the market's card waits for the gateway's signed notification;
+ *   - a card, the market's or the store's, waits for the gateway's signed notification;
  *   - the market's instalments are covered by the lender (delivery is cash);
  *   - the partner app has already taken the money;
  *   - everything else (cash at the door) is unpaid until delivery.
  */
-const MARKET_PAYMENT_STATUS: Record<string, string> = {
+const ONLINE_PAYMENT_STATUS: Record<string, string> = {
+  card: "awaiting_payment",
   market_card: "awaiting_payment",
   market_instalments: "instalments",
   market_partner: "paid",
@@ -143,7 +143,7 @@ const MARKET_PAYMENT_STATUS: Record<string, string> = {
 
 function initialPaymentStatus(method: { kind: string; code: string }): string {
   if (method.kind === "manual_transfer") return "awaiting_transfer";
-  return MARKET_PAYMENT_STATUS[method.code] ?? "unpaid";
+  return ONLINE_PAYMENT_STATUS[method.code] ?? "unpaid";
 }
 
 /**

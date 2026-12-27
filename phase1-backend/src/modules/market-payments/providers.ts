@@ -16,6 +16,7 @@
  */
 import { createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { logger } from "../../logging/logger.js";
+import { paymentsMode } from "../../services/payments-mode.js";
 
 type CardSession = { providerRef: string; redirectUrl: string };
 type CardNotification = {
@@ -32,6 +33,8 @@ interface CardGateway {
     paymentId: string;
     amountIqd: number;
     description: string;
+    /** The page of ours he pays from and comes back to: the market's, or the store's (ق-550). */
+    payPath: string;
   }): Promise<CardSession>;
   /** The notification's body, if its signature is the provider's; null otherwise. */
   verifyNotification(rawBody: Buffer, signature: string | undefined): CardNotification | null;
@@ -91,7 +94,7 @@ const fakeCard: CardGateway = {
     // The «hosted page» of the test provider is a page of this app that plays the provider's part.
     return {
       providerRef: `fc_${randomBytes(12).toString("hex")}`,
-      redirectUrl: `/market/pay/${input.paymentId}`,
+      redirectUrl: input.payPath,
     };
   },
   verifyNotification(rawBody, signature) {
@@ -221,9 +224,7 @@ const fakeLenders: InstalmentLender[] = [
   }),
 ];
 
-export function paymentsMode(): "off" | "fake" {
-  return process.env.CODIQ_PAYMENTS_PROVIDER?.trim() === "fake" ? "fake" : "off";
-}
+export { paymentsMode };
 export function cardGateway(): CardGateway | null {
   return paymentsMode() === "fake" ? fakeCard : null;
 }

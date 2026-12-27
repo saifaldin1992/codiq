@@ -741,6 +741,9 @@ jobs:
       - name: "Integration — marketplace M13a (card payment and instalments with test providers: signed notifications only, expiry cancels, refunds and plan adjustment follow the order)"
         run: pnpm market:payments
 
+      - name: "Integration — a store's own order paid by card in the sandbox, and given back (ق-550)"
+        run: pnpm store:card:test
+
       - name: "Integration — marketplace M13b (partner app: signed single-use sign-in, account link, payment links that pay once for exactly their cart)"
         run: pnpm market:partner
 

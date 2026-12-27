@@ -31,7 +31,6 @@
  "phase1-backend/src/modules/market-payments/payments/instalments.ts": 7,
  "phase1-backend/src/modules/market-payments/payments/options.ts": 2,
  "phase1-backend/src/modules/market-payments/payments/screens.ts": 2,
- "phase1-backend/src/modules/market-payments/routes.ts": 1,
  "phase1-backend/src/modules/market-reels/reels.service.ts": 13,
  "phase1-backend/src/modules/market-rewards/rewards/coupons.ts": 1,
  "phase1-backend/src/modules/market-rewards/rewards/owner.ts": 2,
