@@ -584,6 +584,9 @@ jobs:
 
       - name: "Integration — mail: the first sender stops, the second sends it once (ق-549)"
         run: pnpm mail:second
+
+      - name: "Integration — the outbox carries a WhatsApp message by the sandbox, once (ق-551)"
+        run: pnpm outbox:whatsapp
       - name: "Integration — heavy work takes turns, on the disk, with flat memory (ق-428)"
         run: pnpm heavy:work
       - name: "Integration — a deleted picture comes back from its second copy (ق-431)"

@@ -16,6 +16,8 @@ function testSwitchesLeftOn(
   // ق-515: the test sender hands codes to nobody, and writes them to a file.
   if (environment.CODIQ_PHONE_CODES_PROVIDER?.trim() === "fake")
     names.push("CODIQ_PHONE_CODES_PROVIDER");
+  // ق-551: the sandbox says «sent» and nobody's phone rings.
+  if (environment.CODIQ_WHATSAPP_PROVIDER?.trim() === "fake") names.push("CODIQ_WHATSAPP_PROVIDER");
   if (!names.length) return null;
   return {
     names,

@@ -15,6 +15,7 @@
 | **إشعارات المتصفّح** (Web Push) | `CODIQ_VAPID_PUBLIC_KEY`، `CODIQ_VAPID_PRIVATE_KEY`، `CODIQ_VAPID_SUBJECT` | الإشعارات معطّلة | ق-322 |
 | **الدفع الإلكترونيّ والتقسيط** | `CODIQ_PAYMENTS_PROVIDER`، `CODIQ_PAYMENTS_WEBHOOK_SECRET` | الدفع نقداً عند الاستلام فقط. اليوم لا مزوّد حقيقيّ: `fake` للاختبار، ومزوّد حقيقيّ = محوّل جديد في `modules/market-payments/providers.ts`. ومتجر التاجر يحتاج معه مفتاح `store_card_payments` (ق-550) | M13a |
 | **رموز الهاتف** | `CODIQ_PHONE_CODES_PROVIDER` | لا رمز يُطلب، والطلبات تمرّ كما هي. اليوم لا شركة رسائل: `fake` للاختبار، والشركة = مرسِل جديد في `services/phone-codes/provider.ts` | ق-515 |
+| **رسائل واتساب من رقم المنصّة** | `CODIQ_WHATSAPP_PROVIDER`، ومفتاح المالك `whatsapp_messages` | لا رسالة بالواتساب، والبريد كما هو. اليوم لا شركة: `fake` للاختبار، والشركة = مرسِل جديد في `notifications/whatsapp-provider.ts` | ق-551 |
 | **تطبيق شريك** (دخول وروابط دفع) | `CODIQ_PARTNER_APP_ID`، `CODIQ_PARTNER_APP_NAME`، `CODIQ_PARTNER_APP_SECRET`، `CODIQ_PARTNER_APP_PAY_URL` | معطّل (السرّ ٣٢ حرفاً على الأقلّ شرط التفعيل) | M13b |
 | **النطاقات الخاصّة** (Cloudflare for SaaS) | `CODIQ_CF_SAAS_ZONE_ID`، `CODIQ_CF_SAAS_API_TOKEN`، `CODIQ_CF_API_BASE` | التحقّق من النطاق يدويّ | [النطاقات](CUSTOM_DOMAINS.md) |
 | **التتبّع** (OpenTelemetry) | `CODIQ_OTEL_ENDPOINT`، `CODIQ_OTEL_HEADERS` | لا يُرسَل شيء؛ السجلّ وحده | [التتبّع](TRACING.md) |

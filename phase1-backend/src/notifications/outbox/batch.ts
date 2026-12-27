@@ -2,9 +2,8 @@
  * Outbox worker — batch. Split verbatim from outbox-worker.ts
  * (review batch 5, ت-١); outbox-worker.ts re-exports what it always exported.
  */
-import { customerMailHtml } from "../store-mail.js";
 import crypto from "node:crypto";
-import { type NotificationProvider, type ProviderResult } from "../notification-provider.js";
+import type { NotificationProvider } from "../notification-provider.js";
 import { prisma } from "../../db/prisma.js";
 import {
   notificationKind,
@@ -20,7 +19,8 @@ import {
   unsubscribeUrl,
 } from "../messaging-compliance.service.js";
 import { dayIsOver, failAttempt, giveUp, linkExpired, settle } from "./attempts.js";
-import { renderMessage, replyToFor, withStockForecast } from "./render.js";
+import { cannotLeave, carry } from "./carry.js";
+import { renderMessage, withStockForecast } from "./render.js";
 import type { NotificationOutbox } from "@prisma/client";
 
 export const STALE_CLAIM_RECOVERY_MS = 5 * 60 * 1000;
@@ -133,19 +133,9 @@ async function processClaimedRow(
   now: Date,
   result: OutboxBatchResult
 ): Promise<void> {
-  if (!provider) {
-    await settle(row.id, claimToken, {
-      status: "skipped",
-      lastOutcome: "no_provider_configured",
-    });
-    result.skipped += 1;
-    return;
-  }
-  if (!row.recipient) {
-    await settle(row.id, claimToken, {
-      status: "skipped",
-      lastOutcome: "no_recipient_address",
-    });
+  const refusal = await cannotLeave(row, provider);
+  if (refusal || !row.recipient) {
+    await settle(row.id, claimToken, { status: "skipped", lastOutcome: refusal?.outcome });
     result.skipped += 1;
     return;
   }
@@ -338,33 +328,8 @@ async function processClaimedRow(
     data: { claimedAt: new Date(), firstAttemptAt: row.firstAttemptAt ?? now },
   });
   if (stillOurs.count !== 1) return;
-  let outcome: ProviderResult;
-  try {
-    outcome =
-      row.channel === "sms"
-        ? await provider.sendSms({ to: row.recipient, body: message.body })
-        : // ق-184: the reply path is per-audience, decided by `supportReplyTo` —
-          // the platform's own mail (merchant, account) carries the platform's
-          // address. ق-199 supplies the other half: a SHOPPER's mail carries the
-          // STORE's support address, when the merchant has written one, so a
-          // reply to an order confirmation reaches the shop and not the platform.
-          // This is the ONE place a message becomes an email, so it is the one
-          // place the decision can be made once.
-          await provider.sendEmail({
-            to: row.recipient,
-            subject: message.subject,
-            body: message.body,
-            html: message.html ?? (await customerMailHtml(row, message.body)),
-            replyTo: await replyToFor(row),
-            unsubscribe,
-            key: row.id, // ق-427: one message, however many times it is tried
-          });
-  } catch (error) {
-    outcome = {
-      ok: false,
-      outcome: error instanceof Error ? `provider_threw:${error.name}` : "provider_threw",
-    };
-  }
+  const letter = { ...message, unsubscribe };
+  const outcome = await carry({ ...row, recipient: row.recipient }, provider, letter);
 
   if (outcome.ok) {
     // `now`, not `new Date()`. The daily cap counts rows whose sentAt falls in

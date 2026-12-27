@@ -210,6 +210,13 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
     requiredInDeployment: false,
   },
   {
+    // ق-551. Optional, and behind the owner's switch: until then no message goes by WhatsApp.
+    key: "whatsapp",
+    consequence: "لا رسالة تخرج بالواتساب من رقم المنصّة — رسائل الطلبات تبقى بالبريد.",
+    required: ["CODIQ_WHATSAPP_PROVIDER"],
+    requiredInDeployment: false,
+  },
+  {
     // Marketplace M11. Optional: without it the market's map draws its pins on a
     // plain background. The key inside the URL stays here — tiles go through
     // /api/market/map/tiles — so it must be an https template with {z} {x} {y}
