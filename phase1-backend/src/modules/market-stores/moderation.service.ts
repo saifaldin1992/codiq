@@ -14,6 +14,7 @@ import {
   parseListLimit,
 } from "../../services/list-page.js";
 import { governorateLabel } from "../../services/governorates.js";
+import { productFlagsOf } from "../market-catalog/in-market.js";
 import { recomputeMarketMetrics } from "./metrics.service.js";
 import { storeLogoUrl } from "./presentation.js";
 import { MARKET_QUEUE_FILTERS } from "./schema.js";
@@ -70,6 +71,7 @@ export async function marketQueue(rawStatus: unknown, rawCursor: unknown, rawLim
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(kind, last.marketStatusAt ?? new Date(0), last.id)
   );
+  const flagsOf = await productFlagsOf(page.map((row) => row.id));
   return {
     status,
     stores: page.map((row) => ({
@@ -84,6 +86,7 @@ export async function marketQueue(rawStatus: unknown, rawCursor: unknown, rawLim
       merchantName: row.merchant.ownerName,
       businessName: row.merchant.businessName,
       activeProducts: row._count.products,
+      productFlags: flagsOf(row.id),
       status: row.marketStatus,
       statusAt: row.marketStatusAt,
       note: row.marketStatusNote,

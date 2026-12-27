@@ -106,6 +106,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
       !line.variant.deletedAt &&
       product.isActive &&
       !product.deletedAt &&
+      product.images.length > 0 && // ق-542
       store.marketStatus === "listed" &&
       store.isActive &&
       !CLOSED_STORE_STATUSES.has(store.status);

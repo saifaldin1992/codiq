@@ -20,6 +20,7 @@ import { storefrontBuyer } from "./helpers/storefront-buyer.mjs";
 import { cookieBrowser } from "./helpers/cookie-browser.mjs";
 import { registerTestShopper } from "./helpers/market-shopper.mjs";
 import { closeCodes, openCodes } from "./helpers/codes-switch.mjs";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 const testId = `dig-${Date.now()}`;
 const { prisma, server, base, request } = await startTestApi(
@@ -42,7 +43,14 @@ try {
   await prisma.deliveryRate.create({ data: fee });
   const makeProduct = async (sku, name) => {
     const product = await prisma.product.create({
-      data: { storeId, sku: `${testId}-${sku}`, name, priceIqd: 10000, isActive: true },
+      data: {
+        storeId,
+        images: pictureIn(storeId),
+        sku: `${testId}-${sku}`,
+        name,
+        priceIqd: 10000,
+        isActive: true,
+      },
     });
     const variant = await prisma.productVariant.findFirstOrThrow({
       where: { productId: product.id, isDefault: true },

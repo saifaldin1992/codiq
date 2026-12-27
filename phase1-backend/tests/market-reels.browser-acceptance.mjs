@@ -18,6 +18,7 @@ import { chromium, devices } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer } from "./helpers/web-server.mjs";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 const port = 3292;
 const s3Port = 4597;
@@ -129,6 +130,7 @@ try {
   const dress = await prisma.product.create({
     data: {
       storeId: store.id,
+      images: pictureIn(store.id),
       sku: `${runId}-1`,
       name: `فستان ${runId}`,
       priceIqd: 45000,

@@ -18,6 +18,7 @@ import {
   parseListLimit,
 } from "../../services/list-page.js";
 import { assertPreorderCapped } from "../../services/preorder-bookings.js";
+import { twinsAmong } from "./in-market.js";
 import { marketCategoryExists, marketCategoryTree } from "./categories.service.js";
 import type { ProductMarketFieldsInput } from "../../http/schemas/product-details.schema.js";
 
@@ -70,6 +71,7 @@ const FIELDS_SELECT = {
   instalmentsEligible: true,
   instalmentsCashPrice: true,
   category: { select: { name: true, marketCategoryId: true } },
+  images: { select: { id: true }, take: 1 },
   addons: {
     select: { id: true, name: true, priceIqd: true, isActive: true },
     orderBy: [{ sortOrder: "asc" as const }, { createdAt: "asc" as const }],
@@ -79,13 +81,16 @@ const FIELDS_SELECT = {
 type FieldsRow = Prisma.ProductGetPayload<{ select: typeof FIELDS_SELECT }>;
 const dateOnly = (value: Date | null) => (value ? value.toISOString().slice(0, 10) : null);
 
-function fieldsView(row: FieldsRow) {
+function fieldsView(row: FieldsRow, twins: Set<string>) {
   return {
     id: row.id,
     name: row.name,
     priceIqd: row.priceIqd,
     isActive: row.isActive,
     storeCategory: row.category?.name ?? null,
+    // ق-542: without one the market does not show it; a shared name is only pointed at.
+    hasPicture: row.images.length > 0,
+    sharesName: twins.has(row.id),
     // What the market will file it under: its own choice, else its store category's mapping.
     effectiveMarketCategoryId: row.marketCategoryId ?? row.category?.marketCategoryId ?? null,
     marketCategoryId: row.marketCategoryId,
@@ -131,7 +136,11 @@ export async function marketProductFieldsPage(
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor("merchant-market-products", last.createdAt, last.id)
   );
-  return { products: page.map(fieldsView), nextCursor };
+  const twins = await twinsAmong(
+    storeId,
+    page.map((row) => row.id)
+  );
+  return { products: page.map((row) => fieldsView(row, twins)), nextCursor };
 }
 
 async function loadOwn(storeId: string, productId: string) {
@@ -225,5 +234,6 @@ export async function updateProductMarketFields(
     select: { id: true },
   });
   await prisma.$transaction([...(addons ? addonWrites(storeId, current, addons) : []), fields]);
-  return { product: fieldsView(await loadOwn(storeId, productId)) };
+  const twins = await twinsAmong(storeId, [current.id]);
+  return { product: fieldsView(await loadOwn(storeId, productId), twins) };
 }

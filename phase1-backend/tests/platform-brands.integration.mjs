@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 import { HeadObjectCommand } from "@aws-sdk/client-s3";
 import { startMotoBucket } from "./helpers/moto-bucket.mjs";
 import { platformOwnerToken, uploadPng } from "./helpers/platform-owner.mjs";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const testId = `pb${Date.now().toString(36)}`;
@@ -172,6 +173,7 @@ try {
     prisma.product.create({
       data: {
         storeId: store.id,
+        images: pictureIn(store.id),
         sku: `${testId}-${label}`,
         name: `منتج ${label} ${testId}`,
         priceIqd: 10000,

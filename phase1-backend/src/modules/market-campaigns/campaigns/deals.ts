@@ -171,11 +171,21 @@ export async function proposeDeal(
     );
   const product = await prisma.product.findFirst({
     where: { id: input.productId, storeId, isActive: true, deletedAt: null },
-    select: { id: true, store: { select: { marketStatus: true } } },
+    select: {
+      id: true,
+      images: { select: { id: true }, take: 1 },
+      store: { select: { marketStatus: true } },
+    },
   });
   if (!product) throw new HttpError(404, "PRODUCT_NOT_FOUND", "المنتج غير موجود في متجرك.");
   if (product.store.marketStatus !== "listed")
     throw new HttpError(409, "STORE_NOT_LISTED", "متجرك ليس معروضاً في السوق بعد.");
+  if (!product.images.length)
+    throw new HttpError(
+      422,
+      "PRODUCT_WITHOUT_PICTURE",
+      "أضف صورة لهذا المنتج أولاً، فلا يظهر في السوق منتج بلا صورة."
+    );
   const existing = await prisma.marketDeal.findUnique({
     where: { slotId_productId: { slotId: slot.id, productId: product.id } },
   });

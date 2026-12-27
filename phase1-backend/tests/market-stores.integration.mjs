@@ -16,6 +16,7 @@
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
@@ -251,6 +252,22 @@ try {
   assert.ok(queued, "the request is in the owner's pending queue");
   assert.equal(queued.location, "بغداد · الكاظمية");
   assert.equal(queued.activeProducts, 1);
+  // ق-542: what he has to look at before he answers.
+  assert.deepEqual(queued.productFlags, { bare: 1, twins: 0 }, "it has no picture");
+  const same = { storeId: a.id, name: " منتج", priceIqd: 1000 };
+  const twin = await prisma.product.create({
+    data: { ...same, sku: `${testId}-twin`, images: pictureIn(a.id) },
+  });
+  await prisma.product.create({ data: { ...same, sku: `${testId}-off`, isActive: false } });
+  const again = await request("/platform/market/stores?status=pending&limit=100", {
+    token: ownerToken,
+  });
+  assert.deepEqual(
+    again.payload.stores.find((row) => row.slug === a.slug).productFlags,
+    { bare: 1, twins: 2 },
+    "two of one name on sale; one that is stopped is not counted"
+  );
+  await prisma.product.delete({ where: { id: twin.id } });
 
   const noReason = await request(`/platform/market/stores/${a.id}/decision`, {
     method: "PUT",
@@ -385,8 +402,11 @@ try {
     "the three listed stores are in the market"
   );
   const ofType = async (type) =>
-    (await request(`/market/stores?q=${encodeURIComponent(testId)}&type=${encodeURIComponent(type)}`))
-      .payload.stores.map((store) => store.slug);
+    (
+      await request(
+        `/market/stores?q=${encodeURIComponent(testId)}&type=${encodeURIComponent(type)}`
+      )
+    ).payload.stores.map((store) => store.slug);
   assert.ok((await ofType("إلكترونيات وهواتف")).includes(a.slug), "the directory filters by type");
   assert.ok(!(await ofType("عطور")).includes(a.slug));
   const cardB = all.payload.stores.find((store) => store.slug === b.slug);

@@ -18,6 +18,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 process.env.CODIQ_PAYMENTS_PROVIDER = "fake";
@@ -111,6 +112,7 @@ try {
     prisma.product.create({
       data: {
         storeId: store.id,
+        images: pictureIn(store.id),
         sku: `${testId}-${Math.random().toString(36).slice(2, 8)}`,
         name,
         priceIqd,

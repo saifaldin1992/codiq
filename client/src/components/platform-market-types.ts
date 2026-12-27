@@ -11,6 +11,8 @@ export type Row = {
   merchantName: string | null;
   businessName: string;
   activeProducts: number;
+  /** Of those: without a picture, and sharing a name with another of the store. */
+  productFlags: { bare: number; twins: number };
   status: Status;
   statusAt: string | null;
   note: string | null;

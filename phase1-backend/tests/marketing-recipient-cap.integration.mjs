@@ -30,9 +30,8 @@ process.env.CODIQ_PUBLIC_BASE_URL = "https://demo.example.test";
 const { prisma } = await import("../src/db/prisma.ts");
 const { processOutboxBatch } = await import("../src/notifications/outbox-worker.ts");
 const { FakeNotificationProvider } = await import("./helpers/fake-notification-provider.ts");
-const { MARKETING_RECIPIENT_DAILY_CAP, resetNotificationKindCache } = await import(
-  "../src/notifications/messaging-compliance.service.ts"
-);
+const { MARKETING_RECIPIENT_DAILY_CAP, resetNotificationKindCache } =
+  await import("../src/notifications/messaging-compliance.service.ts");
 
 const summary = {};
 try {
@@ -105,7 +104,7 @@ try {
   for (let index = 0; index < MARKETING_RECIPIENT_DAILY_CAP; index += 1) {
     await enqueue(storeA, "cart.abandoned", victim, {
       status: "sent",
-      sentAt: new Date(now.valueOf() - 1000),
+      sentAt: now, // the day it is counted in, at midnight too
       lastOutcome: "fake_sent",
     });
   }

@@ -1,5 +1,7 @@
 /** «محتوى السوق» (the owner's market editor). */
 export const arMarketContent = {
+  "platformMarket.bare": "بلا صورة: {count}",
+  "platformMarket.twins": "بالاسم نفسه: {count}",
   "marketContent.order": "الترتيب (الأصغر أولاً)",
   "marketContent.shown": "ظاهرة للمتسوقين",
   "marketContent.hidden": "مخفية",

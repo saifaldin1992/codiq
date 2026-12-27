@@ -13,6 +13,7 @@ import { NotRead } from "@/components/ui/not-read";
 import { usePaged } from "@/messaging/usePaged";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { StoreProductFlags } from "./platform-market/store-product-flags";
 import type { Row, Status } from "./platform-market-types";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
@@ -171,9 +172,9 @@ export function PlatformMarketPanel() {
                   <p className="text-[11px] text-codiq-text-muted">
                     منذ {dateOf(row.statusAt)} · النتيجة{" "}
                     {row.score !== null ? num(Math.round(row.score)) : "—"} ·{" "}
-                    {num(row.completedOrders)} طلب
-                    مكتمل
+                    {num(row.completedOrders)} طلب مكتمل
                   </p>
+                  <StoreProductFlags {...row.productFlags} />
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -310,8 +311,6 @@ function FlagButton({
   testId: string;
 }) {
   return (
-    <Chip on={on} onClick={onClick} data-testid={testId}>
-      {children}
-    </Chip>
+    <Chip on={on} onClick={onClick} data-testid={testId}>{children}</Chip>
   );
 }

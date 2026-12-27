@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { priceLine, ProductFlags } from "@/components/market-catalog/product-flags";
 import { PreorderFields } from "@/components/market-catalog/preorder-fields";
 import type { Addon, Mapping, MarketNode, Row } from "@/components/market-catalog/types";
 import { useCatalogRows } from "@/components/market-catalog/use-rows";
@@ -18,7 +19,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { DeleteButton } from "@/components/ui/icon-button";
-import { iqd, num } from "@/lib/locale";
+import { num } from "@/lib/locale";
 import { TAG_LABELS } from "@/market/market-products";
 
 function CategorySelect({
@@ -164,17 +165,14 @@ export function MarketCatalogPanel({ storeSlug }: { storeSlug?: string }) {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-codiq-text">{row.name}</p>
                   <p className="text-xs text-codiq-text-muted">
-                    {iqd(row.priceIqd)}
-                    {row.compareAtPriceIqd
-                      ? ` · قبل الخصم ${num(row.compareAtPriceIqd)}`
-                      : ""}{" "}
-                    ·{" "}
+                    {priceLine(row)} ·{" "}
                     {nameOf(row.effectiveMarketCategoryId) ?? (
                       <span className="font-semibold text-codiq-warning">بلا فئة في السوق</span>
                     )}
                     {row.isPreorder ? " · طلب مسبق" : ""}
                     {row.addons.length ? ` · ${num(row.addons.length)} إضافة` : ""}
                   </p>
+                  <ProductFlags row={row} />
                 </div>
                 <Button
                   size="sm"

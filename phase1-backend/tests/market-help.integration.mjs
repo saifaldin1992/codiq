@@ -16,6 +16,7 @@
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
@@ -144,6 +145,7 @@ try {
     prisma.product.create({
       data: {
         storeId: store.id,
+        images: pictureIn(store.id),
         sku: `${testId}-${Math.random().toString(36).slice(2, 8)}`,
         name,
         priceIqd: 10000,
@@ -448,7 +450,9 @@ try {
   summary.help = true;
 
   // ── 4. contact ───────────────────────────────────────────────────────────
-  await prisma.storefrontRateLimit.deleteMany({ where: { scope: { startsWith: "market_contact" } } });
+  await prisma.storefrontRateLimit.deleteMany({
+    where: { scope: { startsWith: "market_contact" } },
+  });
   const visitor = client();
   assert.equal(
     (
@@ -524,7 +528,9 @@ try {
     429,
     "five an hour for one phone"
   );
-  await prisma.storefrontRateLimit.deleteMany({ where: { scope: { startsWith: "market_contact" } } });
+  await prisma.storefrontRateLimit.deleteMany({
+    where: { scope: { startsWith: "market_contact" } },
+  });
   summary.contact = true;
 
   // ── 5. feedback ──────────────────────────────────────────────────────────

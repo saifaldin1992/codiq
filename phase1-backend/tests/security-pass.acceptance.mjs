@@ -24,6 +24,7 @@ import { spawn } from "node:child_process";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { serverDatabaseEnv, startWebServer } from "./helpers/web-server.mjs";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 const port = 3291;
 const base = `http://127.0.0.1:${port}`;
@@ -385,7 +386,7 @@ try {
     });
     const product = await prisma.product.create({
       data: {
-        storeId: store.id,
+        ...{ storeId: store.id, images: pictureIn(store.id) },
         sku: `${runId}-p`,
         name: "منتج",
         priceIqd: 50000,

@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 import { HeadObjectCommand } from "@aws-sdk/client-s3";
 import { startMotoBucket } from "./helpers/moto-bucket.mjs";
 import { platformOwnerToken, supervisorToken, uploadPng } from "./helpers/platform-owner.mjs";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const testId = `agy${Date.now().toString(36)}`;
@@ -58,7 +59,15 @@ try {
     assert.equal(made.status, 201, JSON.stringify(made.payload));
     const brandId = made.payload.brand.id;
     const product = await prisma.product.create({
-      data: { storeId: store.id, sku: name, name, priceIqd: 9000, stockQuantity: 5, brandId },
+      data: {
+        storeId: store.id,
+        images: pictureIn(store.id),
+        sku: name,
+        name,
+        priceIqd: 9000,
+        stockQuantity: 5,
+        brandId,
+      },
     });
     return { id: brandId, product };
   };

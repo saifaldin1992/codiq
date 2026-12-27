@@ -14,6 +14,7 @@ import { chromium, devices } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer } from "./helpers/web-server.mjs";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 const port = 3273;
 const base = `http://127.0.0.1:${port}`;
@@ -94,11 +95,16 @@ try {
   await prisma.product.create({
     data: {
       storeId: store.id,
+      images: pictureIn(store.id),
       sku: `${runId}-1`,
       name: "سمّاعة لاسلكيّة",
       priceIqd: 25000,
       stockQuantity: 4,
     },
+  });
+
+  await prisma.product.create({
+    data: { storeId: store.id, sku: `${runId}-2`, name: "سمّاعة لاسلكيّة", priceIqd: 25000 },
   });
 
   browser = await chromium.launch(
@@ -158,6 +164,11 @@ try {
   await owner.waitForURL(/\/platform\/dashboard/);
   await owner.goto(`${base}/platform/dashboard/market`);
   await owner.getByTestId(`platform-market-row-${store.slug}`).waitFor();
+  assert.match(
+    await owner.getByTestId("platform-market-product-flags").first().innerText(),
+    /بلا صورة: (1|١) · بالاسم نفسه: (2|٢)/,
+    "ق-542: what to look at before he answers"
+  );
   await owner.getByTestId(`platform-market-list-${store.slug}`).click();
   await owner.getByTestId("platform-market-notice").waitFor();
   await owner.getByTestId("platform-market-tab-listed").click();

@@ -15,7 +15,7 @@
  * Run: pnpm preorder-cap:test
  */
 import assert from "node:assert/strict";
-import { PREORDER_FIELDS } from "./helpers/market-fields.mjs";
+import { PREORDER_FIELDS, pictureIn } from "./helpers/market-fields.mjs";
 import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
 import { startTestApi } from "./helpers/json-app.mjs";
 import { storefrontBuyer } from "./helpers/storefront-buyer.mjs";
@@ -44,7 +44,14 @@ try {
     data: { storeId, governorate: "Baghdad", amountIqd: 3000, isEnabled: true },
   });
   const product = await prisma.product.create({
-    data: { storeId, sku: `${testId}-P`, name: "ساعة قادمة", priceIqd: 7000, isActive: true },
+    data: {
+      storeId,
+      images: pictureIn(storeId),
+      sku: `${testId}-P`,
+      name: "ساعة قادمة",
+      priceIqd: 7000,
+      isActive: true,
+    },
   });
   const variant = await prisma.productVariant.findFirstOrThrow({
     where: { productId: product.id, isDefault: true },
@@ -65,7 +72,7 @@ try {
   });
   assert.equal(zero.status, 422, "a cap of zero is refused");
   const write = (body) => request(fieldsPath, { method: "PUT", token, body });
-  const { preorderCap: _cap, ...older } = PREORDER_FIELDS;
+  const older = { ...PREORDER_FIELDS, preorderCap: undefined }; // left out of what is sent
   const capless = [await write({ ...PREORDER_FIELDS, preorderCap: null }), await write(older)];
   // One from before the rule.
   await prisma.product.update({ where: { id: product.id }, data: { isPreorder: true } });
@@ -148,7 +155,13 @@ try {
   // 6. the last unit, asked for twice at once.
   const lastUnit = async (tag, options) => {
     const { id } = await prisma.product.create({
-      data: { storeId, sku: `${testId}-${tag}`, name: `حجز ${tag}`, priceIqd: 7000 },
+      data: {
+        storeId,
+        images: pictureIn(storeId),
+        sku: `${testId}-${tag}`,
+        name: `حجز ${tag}`,
+        priceIqd: 7000,
+      },
     });
     await prisma.product.update({ where: { id }, data: { isPreorder: true, preorderCap: 26 } });
     const { id: first } = await prisma.productVariant.findFirstOrThrow({

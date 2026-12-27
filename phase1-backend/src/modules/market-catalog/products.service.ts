@@ -32,7 +32,7 @@ import { listedStoreTenant } from "../market-stores/directory.service.js";
 import { categoryWithDescendants } from "./categories.service.js";
 import { recordSearch } from "./search.service.js";
 import type { MarketProductQuery, MarketProductSort } from "./schema.js";
-import { OPEN_STORE } from "../market-stores/closed-for-orders.js";
+import { IN_MARKET } from "./in-market.js";
 import { preorderRoomOf } from "../../services/preorder-bookings.js";
 import { BASE_FROM } from "./card-sql.js";
 
@@ -149,9 +149,6 @@ function cardOf(row: Row) {
   };
 }
 
-/** Visible in the market: listed store, active store and merchant, live product. */
-const VISIBLE = Prisma.sql`st.market_status = 'listed' AND st.is_active AND m_acc.is_active AND ${OPEN_STORE} AND p.is_active AND p.deleted_at IS NULL`;
-
 /** The «before» price: the store's compare-at, or during an hourly deal at least the list price. */
 const COMPARE = Prisma.sql`(CASE WHEN dl.deal_percent IS NOT NULL THEN GREATEST(COALESCE(p.compare_at_price_iqd, 0), v.list_min_price) ELSE p.compare_at_price_iqd END)`;
 const DISCOUNT = Prisma.sql`(CASE WHEN ${COMPARE} > v.min_price THEN round((${COMPARE} - v.min_price) * 100.0 / ${COMPARE})::int ELSE 0 END)`;
@@ -172,7 +169,7 @@ function offerAndRating({ discount, rating }: OfferAndRating): Prisma.Sql[] {
 
 /** Ideas study S-7: «this product is in the market and passes these floors», for reels. */
 export function productPassesSql(productId: Prisma.Sql, filter: OfferAndRating) {
-  const where = [VISIBLE, Prisma.sql`p.id = ${productId}`, ...offerAndRating(filter)];
+  const where = [IN_MARKET, Prisma.sql`p.id = ${productId}`, ...offerAndRating(filter)];
   return Prisma.sql`EXISTS (SELECT 1 ${BASE_FROM} WHERE ${Prisma.join(where, " AND ")})`;
 }
 
@@ -206,7 +203,7 @@ export async function listMarketProducts(query: MarketProductQuery) {
     throw new HttpError(400, "INVALID_CURSOR", "مؤشّر الصفحة غير صالح.");
 
   const key = sortKey(sort, query.period, match);
-  const where: Prisma.Sql[] = [VISIBLE];
+  const where: Prisma.Sql[] = [IN_MARKET];
   if (match) where.push(match.where);
   if (query.category) {
     const { ids } = await categoryWithDescendants(query.category);
@@ -282,7 +279,7 @@ export async function marketProductPage(productId: string, options: { countView:
   const [row] = await prisma.$queryRaw<Row[]>`
     ${selectCard(null, Prisma.sql`0::float8`)}
     ${BASE_FROM}
-    WHERE ${VISIBLE} AND p.id = ${productId}::uuid
+    WHERE ${IN_MARKET} AND p.id = ${productId}::uuid
     LIMIT 1`;
   if (!row)
     throw new HttpError(

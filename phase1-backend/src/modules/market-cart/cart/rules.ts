@@ -35,6 +35,7 @@ type VariantFacts = {
     maxPerOrder: number | null;
     isPreorder: boolean;
     name: string;
+    images: { id: string }[];
     store: { marketStatus: string; isActive: boolean; status: string };
   };
 };
@@ -56,6 +57,7 @@ export const VARIANT_FACTS = {
       maxPerOrder: true,
       isPreorder: true,
       name: true,
+      images: { select: { id: true }, take: 1 },
       store: { select: { marketStatus: true, isActive: true, status: true } },
     },
   },
@@ -80,6 +82,7 @@ export function assertSellable(variant: VariantFacts | null): asserts variant is
     !variant.isActive ||
     !variant.product.isActive ||
     variant.product.deletedAt ||
+    !variant.product.images.length || // ق-542
     variant.product.store.marketStatus !== "listed" ||
     !variant.product.store.isActive ||
     CLOSED_STORE_STATUSES.has(variant.product.store.status)

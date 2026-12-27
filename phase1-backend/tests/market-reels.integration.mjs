@@ -17,6 +17,7 @@ import { spawn } from "node:child_process";
 import { CreateBucketCommand, HeadObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const testId = `m10${Date.now().toString(36)}`;
@@ -162,6 +163,7 @@ try {
     const product = await prisma.product.create({
       data: {
         storeId: store.id,
+        images: pictureIn(store.id),
         sku: `${testId}-${label}`,
         name: `منتج ${label}`,
         priceIqd: 15000,

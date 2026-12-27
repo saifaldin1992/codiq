@@ -18,6 +18,7 @@
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
@@ -108,6 +109,7 @@ try {
   const p1 = await prisma.product.create({
     data: {
       storeId: listed.id,
+      images: pictureIn(listed.id),
       sku: `${testId}-1`,
       name: `هاتف ${testId}`,
       priceIqd: 100000,
@@ -118,6 +120,7 @@ try {
   const p2 = await prisma.product.create({
     data: {
       storeId: listed.id,
+      images: pictureIn(listed.id),
       sku: `${testId}-2`,
       name: `هاتف آخر ${testId}`,
       priceIqd: 200000,
@@ -128,6 +131,7 @@ try {
   const p3 = await prisma.product.create({
     data: {
       storeId: unlisted.id,
+      images: pictureIn(unlisted.id),
       sku: `${testId}-3`,
       name: `مخفي ${testId}`,
       priceIqd: 300000,

@@ -20,6 +20,7 @@
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
@@ -102,6 +103,7 @@ try {
     prisma.product.create({
       data: {
         storeId: A.id,
+        images: pictureIn(A.id),
         sku: `${testId}-${Math.random().toString(36).slice(2, 8)}`,
         stockQuantity: 50,
         ...data,
@@ -368,7 +370,10 @@ try {
     body: { code },
   });
   if (rateBefore)
-    await prisma.platformSetting.update({ where: { key: rateKey }, data: { value: rateBefore.value } });
+    await prisma.platformSetting.update({
+      where: { key: rateKey },
+      data: { value: rateBefore.value },
+    });
   else await prisma.platformSetting.delete({ where: { key: rateKey } });
   assert.equal(hit.status, 200, JSON.stringify(hit.payload));
   assert.equal(hit.payload.order.status, "completed");
@@ -556,7 +561,10 @@ try {
     where: { orderId: delivered },
     data: { tags: ["fast_delivery", "late_delivery"] },
   });
-  await prisma.orderRating.update({ where: { orderId: pickup }, data: { tags: ["fast_delivery"] } });
+  await prisma.orderRating.update({
+    where: { orderId: pickup },
+    data: { tags: ["fast_delivery"] },
+  });
   const { summarizeRatingTags } = await import("../src/modules/market-stores/rating-summary.ts");
   const counted = await prisma.$queryRaw`SELECT tag, count(DISTINCT r.id)::int AS ratings
     FROM order_ratings r, unnest(r.tags) AS tag WHERE r.store_id = ${A.id}::uuid GROUP BY tag`;

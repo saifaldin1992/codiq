@@ -6,7 +6,7 @@
   "fn": 60
  },
  "totals": {
-  "longLines": 240,
+  "longLines": 237,
   "oversizeFiles": 61,
   "longFunctions": 365
  },
@@ -212,7 +212,7 @@
    "longFunctions": 1
   },
   "phase1-backend/src/modules/market-catalog/products.service.ts": {
-   "longLines": 14,
+   "longLines": 13,
    "oversize": 0,
    "longFunctions": 2
   },
@@ -222,7 +222,7 @@
    "longFunctions": 1
   },
   "phase1-backend/src/modules/market-catalog/search.service.ts": {
-   "longLines": 5,
+   "longLines": 4,
    "oversize": 0,
    "longFunctions": 0
   },
@@ -357,7 +357,7 @@
    "longFunctions": 0
   },
   "phase1-backend/src/modules/market-visual/visual.service.ts": {
-   "longLines": 10,
+   "longLines": 9,
    "oversize": 0,
    "longFunctions": 0
   },
@@ -753,7 +753,7 @@
   },
   "client/src/components/MarketCatalogPanel.tsx": {
    "longLines": 0,
-   "oversize": 193,
+   "oversize": 191,
    "longFunctions": 2
   },
   "client/src/components/MarketDealsPanel.tsx": {
@@ -873,7 +873,7 @@
   },
   "client/src/components/PlatformMarketPanel.tsx": {
    "longLines": 1,
-   "oversize": 9,
+   "oversize": 8,
    "longFunctions": 2
   },
   "client/src/components/PlatformMarketPaymentsPanel.tsx": {

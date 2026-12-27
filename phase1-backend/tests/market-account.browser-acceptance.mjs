@@ -17,6 +17,7 @@ import { chromium, devices } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer } from "./helpers/web-server.mjs";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 const port = 3279;
 const base = `http://127.0.0.1:${port}`;
@@ -76,6 +77,7 @@ try {
   const product = await prisma.product.create({
     data: {
       storeId: store.id,
+      images: pictureIn(store.id),
       sku: `${runId}-1`,
       name: `منتج ${runId}`,
       priceIqd: 10000,
@@ -91,7 +93,9 @@ try {
   page.on("pageerror", (error) => errors.push(String(error)));
 
   // ── sign up, confirm ────────────────────────────────────────────────────────
-  await prisma.storefrontRateLimit.deleteMany({ where: { scope: { startsWith: "market_register" } } });
+  await prisma.storefrontRateLimit.deleteMany({
+    where: { scope: { startsWith: "market_register" } },
+  });
   await page.goto(`${base}/market/account`);
   await page.getByTestId("market-sign-in-to-register").click();
   await page.getByTestId("market-register-name").fill("زينب");

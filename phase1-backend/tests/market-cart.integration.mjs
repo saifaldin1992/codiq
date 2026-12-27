@@ -21,6 +21,7 @@
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
@@ -118,6 +119,7 @@ try {
     prisma.product.create({
       data: {
         storeId: store.id,
+        images: pictureIn(store.id),
         sku: `${testId}-${Math.random().toString(36).slice(2, 8)}`,
         ...data,
       },
@@ -220,6 +222,19 @@ try {
     [3, 12000, "تغليف هدية"],
     "adding again merges; the add-on is in the unit price"
   );
+  // ق-542: its picture taken away, it leaves the market, and the line in the cart says so.
+  const [{ id: pictureId, ...picture }] = await prisma.productImage.findMany({
+    where: { productId: a1.id },
+  });
+  await prisma.productImage.delete({ where: { id: pictureId } });
+  const gone = (await shopper.request("/market/cart")).payload.stores[0];
+  assert.deepEqual([gone.ready, gone.lines[0].problem], [false, "unavailable"]);
+  const bare = await shopper.request("/market/cart/items", {
+    method: "POST",
+    body: { productId: a1.id, quantity: 1 },
+  });
+  assert.equal(bare.payload.error.code, "PRODUCT_NOT_FOUND");
+  await prisma.productImage.create({ data: picture });
   const capped = await shopper.request("/market/cart/items", {
     method: "POST",
     body: { productId: a2.id, quantity: 3 },

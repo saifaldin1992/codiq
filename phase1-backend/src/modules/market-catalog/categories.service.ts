@@ -5,7 +5,7 @@
  */
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
-import { OPEN_STORE } from "../market-stores/closed-for-orders.js";
+import { IN_MARKET } from "./in-market.js";
 
 type MarketCategoryNode = {
   id: number;
@@ -94,8 +94,7 @@ export async function marketCategoryPage(slug: string) {
       JOIN merchants m_acc ON m_acc.id = st.merchant_id
       LEFT JOIN product_categories pc ON pc.id = p.category_id AND pc.store_id = p.store_id
       LEFT JOIN store_market_metrics m ON m.store_id = st.id
-     WHERE st.market_status = 'listed' AND st.is_active AND m_acc.is_active AND ${OPEN_STORE}
-       AND p.is_active AND p.deleted_at IS NULL
+     WHERE ${IN_MARKET}
        AND COALESCE(p.market_category_id, pc.market_category_id) = ANY(${ids}::int[])
      GROUP BY st.id, st.slug, st.name, st.logo_object_key, st.is_brand, m.score
      ORDER BY COALESCE(m.score, 0) DESC, count(*) DESC, st.id

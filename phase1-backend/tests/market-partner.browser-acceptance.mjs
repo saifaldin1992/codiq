@@ -13,6 +13,7 @@ import { chromium, devices } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer } from "./helpers/web-server.mjs";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 const port = 3296;
 const base = `http://127.0.0.1:${port}`;
@@ -89,7 +90,7 @@ try {
   });
   const product = await prisma.product.create({
     data: {
-      storeId: store.id,
+      ...{ storeId: store.id, images: pictureIn(store.id) },
       sku: `${runId}-1`,
       name: `رز ${runId}`,
       priceIqd: 12_000,

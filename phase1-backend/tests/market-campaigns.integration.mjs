@@ -22,6 +22,7 @@
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
@@ -128,6 +129,7 @@ try {
   const perfume = await prisma.product.create({
     data: {
       storeId: A.store.id,
+      images: pictureIn(A.store.id),
       sku: `${testId}-p`,
       name: `عطر ${testId}`,
       priceIqd: 10000,
@@ -137,6 +139,7 @@ try {
   const other = await prisma.product.create({
     data: {
       storeId: B.store.id,
+      images: pictureIn(B.store.id),
       sku: `${testId}-o`,
       name: `حقيبة ${testId}`,
       priceIqd: 20000,
@@ -254,6 +257,19 @@ try {
     ).status,
     404,
     "not his product"
+  );
+  // ق-542: a product without a picture is not in the market, so it has no hour there.
+  const bare = await prisma.product.create({
+    data: { storeId: A.store.id, sku: `${testId}-bare`, name: "بلا صورة", priceIqd: 9000 },
+  });
+  assert.equal(
+    (
+      await A.api.request(`/merchant/stores/${A.store.slug}/market-deals`, {
+        method: "POST",
+        body: { slotId: slotA.id, productId: bare.id, percentOff: 20 },
+      })
+    ).payload.error.code,
+    "PRODUCT_WITHOUT_PICTURE"
   );
   const proposed = await A.api.request(`/merchant/stores/${A.store.slug}/market-deals`, {
     method: "POST",

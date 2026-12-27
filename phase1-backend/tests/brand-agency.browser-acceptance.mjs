@@ -15,6 +15,7 @@ import { killTree } from "./helpers/child-process.mjs";
 import { startMotoBucket, TINY_PNG } from "./helpers/moto-bucket.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 const runId = `agcy${Date.now().toString(36)}`;
 const { dbUrl, prisma } = await testDatabase();
@@ -38,6 +39,7 @@ try {
     const brand = await prisma.storeBrand.create({ data: { storeId, name } });
     const product = await prisma.product.create({
       data: {
+        images: pictureIn(storeId),
         ...{ storeId, name: `هاتف ${name}`, sku: `${runId}-${name}`, brandId: brand.id },
         ...{ priceIqd: 90000, stockQuantity: 5, isActive: true, publishedAt: new Date() },
       },

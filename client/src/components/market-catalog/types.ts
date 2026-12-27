@@ -11,6 +11,10 @@ export type Row = {
   priceIqd: number;
   isActive: boolean;
   storeCategory: string | null;
+  /** The market shows no product without one. */
+  hasPicture: boolean;
+  /** Another product on sale in his store has the same name. */
+  sharesName: boolean;
   effectiveMarketCategoryId: number | null;
   marketCategoryId: number | null;
   compareAtPriceIqd: number | null;

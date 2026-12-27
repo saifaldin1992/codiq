@@ -19,6 +19,7 @@
 import assert from "node:assert/strict";
 import { Prisma } from "@prisma/client";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
@@ -55,6 +56,7 @@ async function threeOptions(label, sale) {
   const product = await prisma.product.create({
     data: {
       storeId: store.id,
+      images: pictureIn(store.id),
       sku: `${testId}-${label}`,
       name: `قلادة ${testId} ${label}`,
       // ق-350: 9,999 not 10,000 — the cheapest price must leave a fraction too, or rounding
@@ -120,6 +122,7 @@ await prisma.marketDeal.create({
 const dearest = await prisma.product.create({
   data: {
     storeId: store.id,
+    images: pictureIn(store.id),
     sku: `${testId}-dearest`,
     name: `قلادة ${testId} الأغلى`,
     priceIqd: 2_000_000_000,

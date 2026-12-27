@@ -16,6 +16,7 @@ import { chromium, devices } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer } from "./helpers/web-server.mjs";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 const port = 3275;
 const base = `http://127.0.0.1:${port}`;
@@ -72,12 +73,16 @@ try {
   const product = await prisma.product.create({
     data: {
       storeId: store.id,
+      images: pictureIn(store.id),
       sku: `${runId}-1`,
       name: productName,
       priceIqd: 1_500_000,
       stockQuantity: 9,
       description: "هاتف ذكي",
     },
+  });
+  const bare = await prisma.product.create({
+    data: { storeId: store.id, sku: `${runId}-2`, name: productName, priceIqd: 1_400_000 },
   });
 
   browser = await chromium.launch(
@@ -96,6 +101,14 @@ try {
     url.pathname.startsWith(`/merchant/stores/${store.slug}/dashboard`)
   );
   await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/products/market`);
+  // ق-542: the product he has yet to photograph says so, and the other says nothing.
+  await merchant.getByTestId(`market-catalog-bare-${bare.id}`).waitFor();
+  assert.match(
+    await merchant.getByTestId(`market-catalog-bare-${bare.id}`).innerText(),
+    /لا يظهر في السوق: أضف له صورة/
+  );
+  await merchant.getByTestId(`market-catalog-twin-${bare.id}`).waitFor();
+  assert.equal(await merchant.getByTestId(`market-catalog-bare-${product.id}`).count(), 0);
   await merchant.getByTestId(`market-catalog-edit-${product.id}`).click();
   const phones = await prisma.marketCategory.findUniqueOrThrow({ where: { slug: "phones" } });
   await merchant.getByTestId("market-editor-category").selectOption(String(phones.id));
@@ -197,6 +210,7 @@ try {
   const capped = await prisma.product.create({
     data: {
       storeId: store.id,
+      images: pictureIn(store.id),
       sku: `${runId}-PRE`,
       name: "ساعة بحجز محدود",
       priceIqd: 7000,

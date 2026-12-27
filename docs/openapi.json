@@ -892,6 +892,7 @@
                   "PRODUCT_NOT_ON_ORDER",
                   "PRODUCT_SALE_WINDOW",
                   "PRODUCT_UNAVAILABLE",
+                  "PRODUCT_WITHOUT_PICTURE",
                   "PUSH_BROADCAST_WEEKLY",
                   "PUSH_ENDPOINT_REFUSED",
                   "PUSH_NOT_CONFIGURED",
@@ -94957,7 +94958,7 @@
             ]
           },
           "422": {
-            "description": "`DEAL_PERCENT_TOO_LOW` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`DEAL_PERCENT_TOO_LOW` · `INVALID_INCIDENT` · `PRODUCT_WITHOUT_PICTURE` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -94968,6 +94969,7 @@
             "x-codiq-error-codes": [
               "DEAL_PERCENT_TOO_LOW",
               "INVALID_INCIDENT",
+              "PRODUCT_WITHOUT_PICTURE",
               "VALIDATION_FAILED"
             ]
           },
@@ -124304,6 +124306,14 @@
       ],
       "messages": [
         "منتج أو أكثر في سلتك لم يعد متوفراً. راجع السلة."
+      ]
+    },
+    "PRODUCT_WITHOUT_PICTURE": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "أضف صورة لهذا المنتج أولاً، فلا يظهر في السوق منتج بلا صورة."
       ]
     },
     "PUSH_BROADCAST_WEEKLY": {

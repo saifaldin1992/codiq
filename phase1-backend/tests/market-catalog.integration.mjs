@@ -18,9 +18,13 @@
  *      only after enough searches.
  *   7. The per-order cap: refused when adding to the cart, and refused at
  *      checkout when the cap was set after the shopper filled his cart.
+ *   8. ق-542: a product without a picture is not in the market (its list, page, suggestions and
+ *      category's stores), and the merchant reads why; its picture brings it in. Two of his with
+ *      one name are pointed at, and both stay.
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 process.env.CODIQ_VISIT_FLUSH_MS = "0";
@@ -129,6 +133,7 @@ try {
     prisma.product.create({
       data: {
         storeId: store.id,
+        images: pictureIn(store.id),
         sku: `${testId}-${Math.random().toString(36).slice(2, 8)}`,
         ...data,
       },
@@ -687,6 +692,71 @@ try {
   assert.equal(checkout.payload.error.lines[0].reason, "order_limit");
   assert.equal(checkout.payload.error.lines[0].available, 1);
   summary.orderLimit = true;
+
+  // ── 8. no picture, no market ─────────────────────────────────────────────
+  const drones = await prisma.marketCategory.findFirstOrThrow({
+    where: {
+      isActive: true,
+      products: { none: {} },
+      storeCategories: { none: {} },
+      children: { none: {} },
+    },
+  });
+  const bareName = `طائرة تصوير ${testId}`;
+  const bareData = {
+    name: bareName,
+    priceIqd: 90_000,
+    stockQuantity: 4,
+    marketCategoryId: drones.id,
+  };
+  const bare = await prisma.product.create({
+    data: { ...bareData, storeId: b.id, sku: `${testId}-bare` },
+  });
+  const shownAs = async () => {
+    const q = encodeURIComponent(bareName);
+    const [found, page, suggested, category] = await Promise.all([
+      list(`q=${q}`),
+      api.request(`/market/products/${bare.id}`),
+      api.request(`/market/search/suggest?q=${q}`),
+      api.request(`/market/categories/${drones.slug}`),
+    ]);
+    return {
+      listed: ids(found).includes(bare.id),
+      page: page.status,
+      suggested: suggested.payload.products.some((row) => row.id === bare.id),
+      stores: category.payload.stores.length,
+    };
+  };
+  const out = { listed: false, page: 404, suggested: false, stores: 0 };
+  const mineAt = async (store, id) => {
+    const answer = await api.request(
+      `/merchant/stores/${store.slug}/market-catalog/products?limit=100`,
+      {
+        token: store.token,
+      }
+    );
+    const row = answer.payload.products.find((one) => one.id === id);
+    return [row.hasPicture, row.sharesName];
+  };
+  assert.deepEqual(await shownAs(), out, "it has no picture");
+  assert.deepEqual(await mineAt(b, bare.id), [false, false], "…and its merchant is told");
+  await prisma.productImage.create({ data: { productId: bare.id, ...pictureIn(b.id).create } });
+  assert.deepEqual(await shownAs(), { listed: true, page: 200, suggested: true, stores: 1 });
+  assert.deepEqual(await mineAt(b, bare.id), [true, false]);
+  // The same name but for a letter's shape; another store's is no concern of his.
+  const twin = await product(a, { name: `سماعه ايربودز ${testId}`, priceIqd: 240_000 });
+  await product(b, { name: `ساعة ذكية ${testId}`, priceIqd: 400_000 });
+  assert.deepEqual(
+    [await mineAt(a, twin.id), await mineAt(a, airpods.id), await mineAt(a, watch.id)],
+    [
+      [true, true],
+      [true, true],
+      [true, false],
+    ],
+    "both of his are pointed at"
+  );
+  assert.equal((await api.request(`/market/products/${twin.id}`)).status, 200, "…and stay");
+  summary.pictures = true;
 
   console.log(JSON.stringify({ suite: "market-catalog", ok: true, summary }, null, 2));
 } finally {

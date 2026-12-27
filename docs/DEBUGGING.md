@@ -153,7 +153,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (622)
+## ٥. فهرس رموز الأخطاء (623)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -623,6 +623,7 @@ pnpm market:cart                               # اختبار واحد
 | `PRODUCT_NOT_ON_ORDER` | 422 | أحد المنتجات المُقيَّمة ليس في هذا الطلب. | modules/market-orders/after-sales/shopper.ts |
 | `PRODUCT_SALE_WINDOW` | 422 | — | services/product-sale-fields.ts |
 | `PRODUCT_UNAVAILABLE` | 422 | منتج أو أكثر في سلتك لم يعد متوفراً. راجع السلة. | services/storefront/checkout.ts |
+| `PRODUCT_WITHOUT_PICTURE` | 422 | أضف صورة لهذا المنتج أولاً، فلا يظهر في السوق منتج بلا صورة. | modules/market-campaigns/campaigns/deals.ts |
 | `PUSH_BROADCAST_WEEKLY` | 429 | إشعار واحد للمتابعين في الأسبوع. | modules/push-notifications/broadcast.ts |
 | `PUSH_ENDPOINT_REFUSED` | 422 | عنوان الإشعارات ليس من خدمة متصفّح معروفة. | modules/push-notifications/subscriptions.ts |
 | `PUSH_NOT_CONFIGURED` | 409 | الإشعارات غير مفعّلة على المنصّة بعد. | modules/push-notifications/broadcast.ts، modules/push-notifications/subscriptions.ts |

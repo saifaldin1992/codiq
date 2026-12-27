@@ -20,6 +20,7 @@ import {
 } from "./helpers/browser-session.mjs";
 import { killTree } from "./helpers/child-process.mjs";
 import { codesFrom, PHONE_CODES } from "./helpers/fake-codes.mjs";
+import { pictureIn } from "./helpers/market-fields.mjs";
 import { signInThroughUi } from "./helpers/market-shopper.mjs";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
@@ -53,7 +54,14 @@ try {
     data: { ...inStore, governorate: "Baghdad", amountIqd: 5000, isEnabled: true },
   });
   const lamp = await prisma.product.create({
-    data: { ...inStore, sku: "PC-1", name: "مصباح مكتب", priceIqd: 20000, stockQuantity: 50 },
+    data: {
+      ...inStore,
+      images: pictureIn(store.id),
+      sku: "PC-1",
+      name: "مصباح مكتب",
+      priceIqd: 20000,
+      stockQuantity: 50,
+    },
   });
   const opened = await phoneBrowser();
   browser = opened.browser;

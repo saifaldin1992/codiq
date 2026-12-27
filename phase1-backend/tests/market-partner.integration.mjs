@@ -18,6 +18,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHmac, randomBytes } from "node:crypto";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { pictureIn } from "./helpers/market-fields.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 delete process.env.CODIQ_PARTNER_APP_SECRET;
@@ -331,6 +332,7 @@ try {
   const rice = await prisma.product.create({
     data: {
       storeId: store.id,
+      images: pictureIn(store.id),
       sku: `${testId}-rice`,
       name: "رز",
       priceIqd: 12_000,
