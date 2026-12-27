@@ -11,6 +11,7 @@ import {
 import type { Prisma, StoreOrder } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
+import { retriedTransaction } from "../db/serializable-retry.js";
 import {
   encodeListCursor,
   keysetWhere,
@@ -587,12 +588,9 @@ export async function transitionOrderStatus(
       // point he had redeemed on it. He paid nothing, received nothing, and the
       // points were gone: the platform kept value it never delivered against.
       //
-      // The SAME function serves, because it was written «deliberately tolerant
-      // of missing halves». A cancelled order carries no `earned` row — the
-      // award only ever happens on `completed`, and the transition table above
-      // lets `completed` reach only `returned` — so here it writes the refund
-      // alone. Should that table ever admit `completed → cancelled`, the
-      // clawback this same call would then also write is already correct.
+      // The SAME function serves, because it was written «deliberately tolerant of missing
+      // halves». A cancelled order carries no `earned` row — the award only ever happens on
+      // `completed`, which reaches only `returned` — so here it writes the refund alone.
       //
       // No ledger call sits beside it on purpose: nothing was ever booked for an
       // order that did not complete, so there is nothing to reverse. The money
@@ -610,7 +608,8 @@ export async function transitionOrderStatus(
       throw new HttpError(500, "ORDER_TRANSITION_FAILED", "تعذّر تغيير حالة الطلب. حاول مرة أخرى.");
     return orderPayload(updated);
   };
-  const payload = within ? await work(within) : await prisma.$transaction(work);
+  // Two orders of the same products finished at the same moment: the one that lost is run again.
+  const payload = await (within ? work(within) : retriedTransaction(prisma, work));
   if (!within) announceOrderTransition(storeId, actor, payload, fromStatusForEvent);
   return payload;
 }

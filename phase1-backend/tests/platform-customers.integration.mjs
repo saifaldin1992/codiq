@@ -28,6 +28,7 @@ const { prisma, server, base, request } = await startTestApi(
 );
 const codeOf = (result) => [result.status, result.payload?.error?.code];
 const shopperIds = [];
+const startedAt = new Date();
 
 try {
   const owner = await platformOwnerToken(request, testId);
@@ -193,6 +194,14 @@ try {
     headers: { authorization: `Bearer ${owner}` },
   });
   assert.equal(badFile.status, 422);
+  // ق-546: the file taken is in the platform's record, once, without the number searched for.
+  const taken = await prisma.platformAuditEvent.findMany({
+    where: { action: "customers_exported", createdAt: { gte: startedAt } },
+  });
+  assert.deepEqual(
+    taken.map(({ actorKind, entityLabel, metadata }) => [actorKind, entityLabel, metadata]),
+    [["platform_owner", "زبائن المنصّة", { searched: true }]]
+  );
 
   console.log(JSON.stringify({ suite: "platform-customers", status: "passed" }));
 } finally {

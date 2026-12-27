@@ -4,7 +4,7 @@ import { fieldLabel } from "./field-labels.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
-import { copiedTexts, productTexts, textsPayload } from "./product-fields.js";
+import { productTexts, textsPayload } from "./product-fields.js";
 import { salePayload } from "./product-sale-fields.js";
 import {
   encodeListCursor,
@@ -15,7 +15,7 @@ import {
 } from "./list-page.js";
 import { inSearchOrder, mergeSearchPages, searchEngine } from "./search/index.js";
 import { nextCategoryPosition } from "./store-categories.js";
-import { matchingProductIds } from "./product-search.js";
+import { searchedProducts } from "./product-search.js";
 import type { AuditActor } from "./soft-delete/audit-log.service.js";
 import { LIVE } from "./soft-delete/constants.js";
 import {
@@ -84,7 +84,7 @@ export function normalizeName(name: string) {
 }
 
 // PG-2: `productInclude.variants` is LIVE-filtered: no variant deleted before a restore shows.
-async function scopedProduct(storeId: string, productId: string) {
+export async function scopedProduct(storeId: string, productId: string) {
   const product = await prisma.product.findFirst({
     where: { id: productId, storeId, ...LIVE },
     include: productInclude,
@@ -315,12 +315,12 @@ export async function listProducts(
   const cursor = await readListCursor(CATALOG_LIST_KIND, rawCursor, {
     legacy: async (id) => ({ value: (await scopedProduct(storeId, id)).createdAt }),
   });
-  const matchedIds = await matchingProductIds(storeId, rawQuery);
+  const found = await searchedProducts(storeId, rawQuery);
   const where: Prisma.ProductWhereInput = {
     storeId,
     ...LIVE,
     ...productListWhere(filter),
-    ...(matchedIds ? { id: { in: matchedIds } } : {}),
+    ...(found ? { id: { in: found.ids } } : {}),
     ...keysetWhere("createdAt", "desc", cursor),
   };
   // The id tiebreaker is load-bearing, not cosmetic: a CSV import writes many
@@ -336,7 +336,7 @@ export async function listProducts(
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(CATALOG_LIST_KIND, last.createdAt, last.id)
   );
-  return { products: page.map(productPayload), nextCursor };
+  return { products: page.map(productPayload), nextCursor, searchCapped: found?.capped ?? false };
 }
 
 /**
@@ -728,150 +728,4 @@ export async function deleteVariant(storeId: string, productId: string, variantI
       "هذا الخيار في سلال زبائن الآن — لا يمكن حذفه. أوقفه بدلاً من ذلك."
     );
   await prisma.$transaction((tx) => dropVariant(tx, storeId, variant.id));
-}
-
-// ---------- MD-1: «نسخ منتج بنقرة» (one-click product duplicate) ----------
-
-const SKU_MAX_LENGTH = 80;
-const COPY_SUFFIX = "-COPY";
-const COPY_SUFFIX_ATTEMPTS = 200;
-
-/** `BASE-COPY`, `BASE-COPY-2`, … truncated so the result never exceeds the 80-char SKU budget. */
-function copySkuCandidate(base: string, attempt: number) {
-  const suffix = attempt === 1 ? COPY_SUFFIX : `${COPY_SUFFIX}-${attempt}`;
-  const room = Math.max(1, SKU_MAX_LENGTH - suffix.length);
-  return `${base.slice(0, room)}${suffix}`;
-}
-
-/**
- * Allocates the first free `-COPY…` SKU inside the transaction. Both tables are
- * probed through the caller's `tx`, so SKUs minted earlier in the SAME duplicate
- * (the product's own SKU and each preceding variant) are already visible and
- * can never be handed out twice.
- */
-async function allocateCopySku(
-  tx: Prisma.TransactionClient,
-  storeId: string,
-  base: string,
-  table: "product" | "variant",
-  exceptVariantId?: string
-) {
-  for (let attempt = 1; attempt <= COPY_SUFFIX_ATTEMPTS; attempt += 1) {
-    const candidate = copySkuCandidate(base, attempt);
-    // PG-2 LIVE on BOTH probes: without it a `-COPY` suffix stays reserved by a
-    // duplicate the merchant already threw away.
-    const taken =
-      table === "product"
-        ? await tx.product.findFirst({
-            where: { storeId, sku: candidate, ...LIVE },
-            select: { id: true },
-          })
-        : // `exceptVariantId` is the copy's own trigger-created default variant: it
-          // already holds the product's `-COPY` SKU, so counting it as "taken" would
-          // needlessly push the default variant to `-COPY-2`.
-          await tx.productVariant.findFirst({
-            where: {
-              storeId,
-              sku: candidate,
-              ...LIVE,
-              ...(exceptVariantId ? { id: { not: exceptVariantId } } : {}),
-            },
-            select: { id: true },
-          });
-    if (!taken) return candidate;
-  }
-  throw new HttpError(
-    409,
-    "DUPLICATE_SKU_EXHAUSTED",
-    "تعذر وضع رمز جديد للنسخة — عدّل رمز المنتج الأصلي ثم أعِد المحاولة."
-  );
-}
-
-/**
- * Duplicates a product with its category link and ALL its variants.
- * v1 rules (surfaced verbatim in the UI):
- *   - every copied variant starts at stock 0 (a duplicate owns no inventory),
- *   - images are NOT copied,
- *   - the product and each variant get a unique `-COPY…` SKU suffix so the
- *     UNIQUE(store_id, sku) constraints on products and product_variants can
- *     never collide,
- *   - the plan's `max_products` budget is charged for the new product INSIDE the
- *     transaction, so a refusal leaves zero partial writes.
- */
-export async function duplicateProduct(storeId: string, productId: string) {
-  const source = await scopedProduct(storeId, productId);
-  return prisma.$transaction(async (tx) => {
-    const store = await tx.store.findUnique({
-      where: { id: storeId },
-      select: { merchantId: true },
-    });
-    if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
-    await assertWithinPlanLimit(tx, store.merchantId, "max_products", 1);
-    const sku = await allocateCopySku(tx, storeId, source.sku, "product");
-    const name = `${source.name} (نسخة)`.slice(0, 240);
-    // The products_create_default_variant trigger materializes the copy's
-    // default variant from these columns; stockQuantity 0 keeps it empty, and
-    // no inventory movement is recorded because nothing was stocked.
-    //
-    // The copy ALWAYS lands as a draft (`isActive: false`), never inheriting the
-    // source's published flag. Copying an active product used to publish
-    // «X (نسخة)» to the storefront instantly with zero stock — a shopper-visible,
-    // unbuyable duplicate produced by a single click. Publishing is a deliberate
-    // act, so it stays a second, explicit step.
-    const created = await tx.product.create({
-      data: {
-        storeId,
-        sku,
-        name,
-        description: source.description,
-        priceIqd: source.priceIqd,
-        stockQuantity: 0,
-        lowStockThreshold: source.lowStockThreshold,
-        categoryId: source.categoryId,
-        isActive: false,
-        requiresPrescription: source.requiresPrescription,
-        ...copiedTexts(source),
-      },
-      include: productInclude,
-    });
-    const createdDefault = created.variants.find((variant) => variant.isDefault);
-    if (!createdDefault)
-      throw new HttpError(500, "PRODUCT_DUPLICATE_FAILED", "تعذر إنشاء نسخة المنتج.");
-    // `source.variants` is ordered default-first, so the default variant claims
-    // its SKU before any sibling can take the same candidate.
-    for (const variant of source.variants) {
-      const variantSku = await allocateCopySku(
-        tx,
-        storeId,
-        variant.sku,
-        "variant",
-        variant.isDefault ? createdDefault.id : undefined
-      );
-      const shared = {
-        sku: variantSku,
-        name: variant.name,
-        priceIqd: variant.priceIqd,
-        stockQuantity: 0,
-        lowStockThreshold: variant.lowStockThreshold,
-        isActive: variant.isActive,
-        position: variant.position,
-        options: variant.options as Prisma.InputJsonValue,
-        swatch: variant.swatch,
-        quantityNote: variant.quantityNote,
-      };
-      if (variant.isDefault)
-        await tx.productVariant.update({ where: { id: createdDefault.id }, data: shared });
-      else
-        await tx.productVariant.create({
-          data: { storeId, productId: created.id, isDefault: false, ...shared },
-        });
-    }
-    const duplicated = await tx.product.findFirst({
-      where: { id: created.id, storeId, ...LIVE },
-      include: productInclude,
-    });
-    if (!duplicated)
-      throw new HttpError(500, "PRODUCT_DUPLICATE_FAILED", "تعذر إنشاء نسخة المنتج.");
-    return productPayload(duplicated);
-  });
 }

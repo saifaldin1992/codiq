@@ -4,6 +4,7 @@
  */
 import "@/i18n/for-store-desk";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { SearchCapped } from "@/components/SearchCapped";
 import { useCallback, useEffect, useState } from "react";
 import { Search, UsersRound } from "lucide-react";
 import { CustomersEmpty } from "@/components/customers/empty";
@@ -27,7 +28,11 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { TextField } from "@/components/ui/field";
 import { Chip } from "@/components/ui/chip";
 
-type CustomerPage = { customers: CustomerRow[]; nextCursor: string | null };
+type CustomerPage = {
+  customers: CustomerRow[];
+  nextCursor: string | null;
+  searchCapped: boolean;
+};
 
 const api = <T,>(url: string, init?: RequestInit) => dashboardApi<T>(url, init);
 
@@ -44,6 +49,7 @@ function initialSearchFromLocation(): string {
 export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
   const [customers, setCustomers] = useState<CustomerRow[] | null>(null);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [searchCapped, setSearchCapped] = useState(false);
   const [segment, setSegment] = useState<Segment>("");
   const [group, setGroup] = useState(""); // ت-2: narrow to one of the store's groups
   const { groups, reload: reloadGroups } = useCustomerGroups(storeSlug);
@@ -70,6 +76,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
           cursor ? [...(current ?? []), ...result.customers] : result.customers
         );
         setNextCursor(result.nextCursor);
+        setSearchCapped(result.searchCapped);
         setFailure(null);
       } catch (error) {
         setFailure(error instanceof Error ? error.message : "تعذر تحميل الزبائن.");
@@ -183,6 +190,7 @@ export function CustomersDirectory({ storeSlug }: { storeSlug?: string }) {
           />
         ))}
       </div>
+      <SearchCapped on={searchCapped} />
       <LoadMoreButton
         cursor={nextCursor}
         busy={loadingMore}

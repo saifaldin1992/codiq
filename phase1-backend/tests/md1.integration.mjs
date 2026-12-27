@@ -2052,8 +2052,10 @@ try {
   const thisMonthEnd = new Date("2026-07-31T23:59:59.999+03:00");
   const nextMonthStart = new Date("2026-08-01T00:00:00.000+03:00");
   let md7Counter = 0;
-  const md7Order = async (createdAt, totalIqd) => {
+  // An order's money is booked when it is completed (`doneAt`), and that is the day it counts on.
+  const md7Order = async (createdAt, totalIqd, doneAt = createdAt) => {
     md7Counter += 1;
+    const booked = { subtotalIqd: totalIqd, deliveryFeeIqd: 0, commissionIqd: 0, commissionBps: 0 };
     return prisma.storeOrder.create({
       data: {
         storeId: storeA.id,
@@ -2068,6 +2070,13 @@ try {
         subtotalIqd: totalIqd,
         deliveryFeeIqd: 0,
         totalIqd,
+        ledgerEntries: {
+          create: {
+            ...booked,
+            ...{ storeId: storeA.id, entryType: "order_completed", planCode: "free" },
+            createdAt: doneAt,
+          },
+        },
       },
     });
   };
@@ -2103,6 +2112,27 @@ try {
     "MD-7: the first and last instants of the month both belong to it"
   );
   assert.equal(julyDayTotals._sum.totalIqd, 50_000, "MD-7: …and August's order is not among them");
+  assert.equal(julyReport.headline.revenueIqd.value, 50_000);
+
+  // ق-546: the best day adds up with the month above it. Placed on the 5th and completed on the
+  // 9th, an order is the 9th's; completed in April and returned on the 9th, it comes off that day.
+  const after = (from, hours) => new Date(from.valueOf() + hours * 3_600_000);
+  const ninth = (hour) => after(thisMonthStart, 8 * 24 + hour);
+  await md7Order(after(thisMonthStart, 4 * 24 + 12), 45_000, ninth(12));
+  const back = await md7Order(after(lastMonth, -56 * 24), 4_000);
+  const [sold] = await prisma.ledgerEntry.findMany({ where: { orderId: back.id } });
+  const returned = { id: undefined, entryType: "order_returned" };
+  await prisma.ledgerEntry.create({
+    data: { ...sold, ...returned, createdAt: ninth(15) },
+  });
+  const { headline, bestDay } = (await request(reportPath("2026-07"), { token: tokenA })).payload
+    .report;
+  assert.equal(headline.revenueIqd.value, 91_000, "50,000 and 45,000, less the 4,000 returned");
+  assert.deepEqual(
+    [bestDay.revenueIqd, new Date(bestDay.date).toISOString().slice(0, 10)],
+    [41_000, ninth(12).toISOString().slice(0, 10)],
+    "the ninth: 45,000 less the 4,000"
+  );
 
   // A month with no predecessor states no ratio rather than inventing one.
   const june = (await request(reportPath("2026-06"), { token: tokenA })).payload.report;

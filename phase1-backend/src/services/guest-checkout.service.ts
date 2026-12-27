@@ -38,6 +38,7 @@ import { checkout } from "./storefront.service.js";
 import { guestCheckoutAllowed } from "./storefront-config.service.js";
 import type { PhoneResult } from "./phone-codes/check-row.js";
 import { inStoreLine } from "./storefront/checkout-queue.js";
+import { customerOrderView } from "./storefront/order-view.js";
 
 interface GuestIdentityInput {
   fullName?: unknown;
@@ -197,11 +198,12 @@ async function forgetGuest(storeId: string, customerId: string) {
  * What the guest door answers with. ق-232: a number that already has history here gets its order
  * and nothing the row holds — the email on the order is the row's own.
  */
-export function guestAnswer<Order extends { customerEmail: string | null }>(
-  { customer, created, result }: Placed<Order>,
+export function guestAnswer(
+  { customer, created, result }: Placed,
   accessToken: string | null
 ) {
-  const { order, replayed } = result;
+  const { replayed } = result;
+  const order = customerOrderView(result.order);
   return {
     order: created ? order : { ...order, customerEmail: null },
     replayed,
@@ -209,10 +211,10 @@ export function guestAnswer<Order extends { customerEmail: string | null }>(
     accessToken,
   };
 }
-type Placed<Order> = {
+type Placed = {
   customer: GuestCustomer;
   created: boolean;
-  result: { order: Order; replayed: boolean };
+  result: Awaited<ReturnType<typeof checkout>>;
 };
 
 interface GuestCheckoutInput {

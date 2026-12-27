@@ -3,6 +3,7 @@ export const arList = {
   "list.view": "العرض",
   "list.columns": "الأعمدة الظاهرة",
   "list.pageSize": "صفوف في كلّ صفحة",
+  "list.searchCapped": "البحث يعرض أقرب ٢٠٠ نتيجة. اكتب كلمة أدقّ لتصل إلى غيرها.",
   "list.applied": "{count} فلتر مطبَّق",
   "list.clearApplied": "إزالة كلّ الفلاتر",
   "list.selectOrder": "تحديد الطلب {number}",

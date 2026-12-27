@@ -1,7 +1,7 @@
 /**
  * D-41 (phase 24-أ) — WHAT MUST NEVER REACH A LOG LINE.
  * ---------------------------------------------------------------------------
- * A log line leaves the process. On Railway it is ingested, retained, and
+ * A log line leaves the process. At the host it is ingested, retained, and
  * readable by anyone with project access — including people who are not
  * permitted to read a single row of the database it describes. So the rule is
  * not «be careful what you pass»; the rule is that the LOGGER refuses to emit

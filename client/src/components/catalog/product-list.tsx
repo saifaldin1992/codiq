@@ -7,6 +7,8 @@ import type { ReactNode } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { SearchCapped } from "@/components/SearchCapped";
+import type { ListEnd } from "@/lib/paged-list";
 import { AppliedFiltersChip, ListViewMenu } from "@/components/ui/list-prefs";
 import type { ListPrefs } from "@/lib/list-prefs";
 import { t } from "@/i18n";
@@ -37,7 +39,7 @@ type ProductListProps = {
   setFilters: (filters: ProductFilters) => void;
   prefs: ListPrefs<ProductField>;
   onRefresh: () => void;
-  cursor: string | null;
+  more: ListEnd;
   loadingMore: boolean;
   onLoadMore: (after: string) => void;
   renderCard: (product: Product) => ReactNode;
@@ -166,8 +168,9 @@ export function ProductListSection(props: ProductListProps) {
         <>
           {products.map(props.renderCard)}
           {!products.length ? <ProductsEmpty filtered={narrowed} onClear={clearAll} /> : null}
+          <SearchCapped on={props.more.searchCapped} />
           <LoadMoreButton
-            cursor={props.cursor}
+            cursor={props.more.nextCursor}
             busy={props.loadingMore}
             onLoad={props.onLoadMore}
             testId="products-more"

@@ -4,7 +4,7 @@
  * ق-531: the saved lists are read by whoever sees products and kept by whoever changes them.
  */
 import type { Express } from "express";
-import { requireStoreActor } from "../../auth/staff-permissions.js";
+import { assertMayStock, requireStoreActor } from "../../auth/staff-permissions.js";
 import { asyncRoute, requireTrustedWriteOrigin } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
 import {
@@ -24,6 +24,9 @@ export function registerProductOptionRoutes(app: Express) {
       const { store, permissions } = await requireStoreActor(request, "catalog.products.update");
       const { productId } = parseOrThrow(productOptionsParamsSchema, request.params);
       const { combinations } = parseOrThrow(productOptionsSchema, request.body ?? {});
+      // Whoever may add a product writes its first stock; on one already there it is stock work.
+      if (!permissions.has("catalog.products.create"))
+        for (const row of combinations) assertMayStock(permissions, row.stockQuantity);
       const mayDelete = permissions.has("catalog.products.delete");
       response
         .status(200)

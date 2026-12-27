@@ -6,7 +6,7 @@
  *   {"level":"error","time":"2026-09-05T09:12:33.482Z","message":"request.failed",
  *    "requestId":"9f2c4a1b7d3e8056","ctx":{"route":"/api/orders/:orderId", … }}
  *
- * WHY stdout and no transport. Railway ingests the process's stdout and parses
+ * WHY stdout and no transport. The host ingests the process's stdout and parses
  * a JSON line, promoting `level` and `message` into its own viewer. A transport
  * — a file, a socket, a vendor SDK — would add a failure mode (a full disk, a
  * dead collector) to a path whose entire job is to survive the failure it is
@@ -234,7 +234,7 @@ function emit(level: LogLevel, message: string, fields?: LogFields): void {
  *
  * The platform is one container serving the API, every dashboard and every
  * storefront. An access line per request at a modest 50 req/s is 4.3 million
- * lines a day: a real Railway ingest cost, and — worse — a haystack that hides
+ * lines a day: a real ingest cost, and — worse — a haystack that hides
  * the twelve lines that matter. The proxy in front already has the access log;
  * what stdout must carry is the thing the proxy cannot see, which is the fault
  * and the context around it.

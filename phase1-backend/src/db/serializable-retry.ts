@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 
 /**
  * The ONE definition of "this transaction lost a race, run it again".
@@ -46,13 +46,16 @@ function backoffMs(attempt: number): number {
  * PostgreSQL broke the cycle by aborting one — which reached the shopper as a 500. A deadlock
  * victim's transaction is rolled back whole; running it again is exactly what PostgreSQL asks.
  */
-const RETRYABLE_SQLSTATES = new Set(["40001", "40P01"]);
+const RETRYABLE_SQLSTATES = ["40001", "40P01"];
 
 export function isRetryableTransactionError(error: unknown): boolean {
+  // ق-546: a deadlock met by a model query has no code of its own — the engine quotes the driver's.
+  if (error instanceof Prisma.PrismaClientUnknownRequestError)
+    return RETRYABLE_SQLSTATES.some((state) => error.message.includes(`code: "${state}"`));
   if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return false;
   if (["P2002", "P2034", "P2028"].includes(error.code)) return true;
   const sqlState = (error as { meta?: { code?: string } }).meta?.code;
-  return error.code === "P2010" && sqlState !== undefined && RETRYABLE_SQLSTATES.has(sqlState);
+  return error.code === "P2010" && sqlState !== undefined && RETRYABLE_SQLSTATES.includes(sqlState);
 }
 
 /**
@@ -79,3 +82,9 @@ export async function withSerializableRetry<T>(work: (attempt: number) => Promis
     }
   }
 }
+
+/** A transaction of its own, run again when it only lost a race: `work` writes through `tx`. */
+export const retriedTransaction = <T>(
+  db: PrismaClient,
+  work: (tx: Prisma.TransactionClient) => Promise<T>
+) => withSerializableRetry(() => db.$transaction(work));

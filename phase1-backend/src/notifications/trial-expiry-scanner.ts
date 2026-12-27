@@ -33,7 +33,6 @@
  */
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
-import { runJobPass } from "../logging/context.js";
 import { logger } from "../logging/logger.js";
 import { DEFAULT_PLAN_CODE, TRIAL_PLAN_CODE } from "../services/entitlement.service.js";
 
@@ -70,14 +69,21 @@ export async function expireLapsedTrials(now = new Date()): Promise<TrialExpiryR
     return result;
   }
 
+  let cursor: string | undefined;
   for (;;) {
     const lapsed = await prisma.merchantSubscription.findMany({
-      where: { status: "active", endsAt: { not: null, lte: now } },
+      where: {
+        status: "active",
+        endsAt: { not: null, lte: now },
+        // Past the last one read: a page of rows that would not move is not read again this pass.
+        ...(cursor ? { id: { gt: cursor } } : {}),
+      },
       orderBy: { id: "asc" },
       take: SCAN_PAGE_SIZE,
       select: { id: true, merchantId: true },
     });
     if (lapsed.length === 0) break;
+    cursor = lapsed[lapsed.length - 1]!.id;
     result.expired += lapsed.length;
 
     for (const subscription of lapsed) {

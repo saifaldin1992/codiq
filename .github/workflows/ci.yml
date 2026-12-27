@@ -1449,6 +1449,9 @@ jobs:
       - name: Integration — MD-3 daily digest and stock-out forecast
         run: pnpm md3:test
 
+      - name: "ق-546: the order's own fields, a copied product, a stuck row, a file too large"
+        run: pnpm everyday:fixes:test
+
       - name: Integration — PG-3 messaging compliance
         run: pnpm pg3:test
 

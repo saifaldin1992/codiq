@@ -52,7 +52,7 @@ export async function searchSuggestions(raw: string) {
     prisma.$queryRaw<Array<{ id: string; name: string }>>`
       SELECT p.id, p.name FROM products p
         JOIN stores st ON st.id = p.store_id JOIN merchants m_acc ON m_acc.id = st.merchant_id
-       WHERE ${IN_MARKET} AND ${match.where}
+       WHERE ${IN_MARKET} AND p.deleted_at IS NULL AND ${match.where}
        ORDER BY (CASE WHEN ${match.exact} THEN 1 ELSE 0 END + ${match.rank}) DESC, p.id DESC
        LIMIT 5`,
     prisma.$queryRaw<Array<{ slug: string; name: string }>>`

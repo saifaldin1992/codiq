@@ -20,6 +20,7 @@ import { RESERVATION_EXPIRY_RELEASE_REASON } from "../reservation-expiry-job.js"
 import { enqueueLowStockIfCrossed } from "../../notifications/notification-outbox.service.js";
 import { settleDigital } from "../digital-delivery.js";
 import { queueSwappedPieces } from "../returns/exchange.js";
+import { CUSTOMER_ORDER_SELECT } from "./order-view.js";
 
 const CUSTOMER_ORDERS_KIND = "storefront.account.orders";
 
@@ -67,24 +68,7 @@ export async function customerOrders(
 export async function customerOrder(storeId: string, customerId: string, orderId: string) {
   const order = await prisma.storeOrder.findFirst({
     where: { id: orderId, storeId, customerId },
-    include: {
-      items: {
-        select: {
-          id: true,
-          productName: true,
-          variantId: true,
-          variantName: true,
-          sku: true,
-          quantity: true,
-          unitPriceIqd: true,
-          lineTotalIqd: true,
-        },
-      },
-      statusEvents: {
-        select: { fromStatus: true, toStatus: true, createdAt: true },
-        orderBy: { createdAt: "asc" },
-      },
-    },
+    select: CUSTOMER_ORDER_SELECT,
   });
   if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود.");
   return order;

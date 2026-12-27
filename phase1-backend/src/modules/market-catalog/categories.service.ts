@@ -35,10 +35,11 @@ async function categoriesInUse(): Promise<Set<number>> {
       JOIN stores st ON st.id = p.store_id
       JOIN merchants m_acc ON m_acc.id = st.merchant_id
      WHERE ${IN_MARKET})`;
-  const marked = Prisma.sql`(SELECT * FROM products WHERE market_category_id = c.id) p`;
+  const marked = Prisma.sql`(
+    SELECT * FROM products WHERE market_category_id = c.id AND deleted_at IS NULL) p`;
   const byStore = Prisma.sql`product_categories pc JOIN products p
     ON pc.market_category_id = c.id AND p.category_id = pc.id AND p.store_id = pc.store_id
-   AND p.market_category_id IS NULL`;
+   AND p.market_category_id IS NULL AND p.deleted_at IS NULL`;
   const rows = await prisma.$queryRaw<{ id: number }[]>`
     SELECT c.id FROM market_categories c WHERE ${inMarket(marked)} OR ${inMarket(byStore)}`;
   return new Set(rows.map((row) => row.id));
@@ -134,7 +135,7 @@ export async function marketCategoryPage(slug: string) {
       JOIN merchants m_acc ON m_acc.id = st.merchant_id
       LEFT JOIN product_categories pc ON pc.id = p.category_id AND pc.store_id = p.store_id
       LEFT JOIN store_market_metrics m ON m.store_id = st.id
-     WHERE ${IN_MARKET}
+     WHERE ${IN_MARKET} AND p.deleted_at IS NULL
        AND COALESCE(p.market_category_id, pc.market_category_id) = ANY(${ids}::int[])
      GROUP BY st.id, st.slug, st.name, st.logo_object_key, st.is_brand, m.score
      ORDER BY COALESCE(m.score, 0) DESC, count(*) DESC, st.id

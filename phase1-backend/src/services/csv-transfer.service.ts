@@ -35,7 +35,12 @@ import type { RowWriter } from "./csv.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
 import { normalizeName } from "./product-catalog.service.js";
 import { orderExportFilter } from "./orders/export-filter.js";
-import { parseBooleanCell, parseIntegerCell, parseOptionsCell } from "./product-sheet/cells.js";
+import {
+  NUMBER_TOO_LARGE,
+  parseBooleanCell,
+  parseIntegerCell,
+  parseOptionsCell,
+} from "./product-sheet/cells.js";
 import { readProductSheet } from "./product-sheet/read.js";
 import { LIVE } from "./soft-delete/constants.js";
 import { keysetWhere } from "./list-page.js";
@@ -168,6 +173,14 @@ export async function validateProductsCsv(
   // ---------- per-row validation + grouping by product_sku ----------
   const groups = new Map<string, ImportGroup>();
   dataRows.forEach(({ at: row, cells: raw }) => {
+    const numberCell = (column: string, empty: number | null, wrong: string) => {
+      const read = parseIntegerCell(cell(raw, column), empty);
+      if (typeof read === "number") return read;
+      const tooLarge = "الرقم أكبر من المسموح (2,147,483,647). ربما لُصق في غير عموده.";
+      const said = read === NUMBER_TOO_LARGE ? tooLarge : wrong;
+      rowError(errors, row, column, "INVALID_NUMBER", said);
+      return null;
+    };
     const productSku = cell(raw, "product_sku").trim();
     if (!productSku || productSku.length > 80) {
       rowError(
@@ -220,39 +233,16 @@ export async function validateProductsCsv(
       );
       return;
     }
-    const priceIqd = parseIntegerCell(cell(raw, "price_iqd"), null);
-    if (priceIqd === null || priceIqd === undefined) {
-      rowError(
-        errors,
-        row,
-        "price_iqd",
-        "INVALID_NUMBER",
-        "السعر مطلوب، بالدينار وبلا كسور."
-      );
-      return;
-    }
-    const stockQuantity = parseIntegerCell(cell(raw, "stock_quantity"), 0);
-    if (stockQuantity === undefined || stockQuantity === null) {
-      rowError(
-        errors,
-        row,
-        "stock_quantity",
-        "INVALID_NUMBER",
-        "الكمية عدد صحيح، صفر أو أكثر."
-      );
-      return;
-    }
-    const lowStockThreshold = parseIntegerCell(cell(raw, "low_stock_threshold"), 0);
-    if (lowStockThreshold === undefined || lowStockThreshold === null) {
-      rowError(
-        errors,
-        row,
-        "low_stock_threshold",
-        "INVALID_NUMBER",
-        "حد التنبيه عدد صحيح، صفر أو أكثر."
-      );
-      return;
-    }
+    const priceIqd = numberCell("price_iqd", null, "السعر مطلوب، بالدينار وبلا كسور.");
+    if (priceIqd === null) return;
+    const stockQuantity = numberCell("stock_quantity", 0, "الكمية عدد صحيح، صفر أو أكثر.");
+    if (stockQuantity === null) return;
+    const lowStockThreshold = numberCell(
+      "low_stock_threshold",
+      0,
+      "حد التنبيه عدد صحيح، صفر أو أكثر."
+    );
+    if (lowStockThreshold === null) return;
     const requiresPrescription = parseBooleanCell(cell(raw, "requires_prescription"), false);
     if (requiresPrescription === null) {
       rowError(

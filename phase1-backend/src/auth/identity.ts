@@ -3,7 +3,7 @@
 // this one process served nobody. The native build hashes on libuv's
 // threadpool: same `$2b$` format, same cost, and the loop keeps turning. The
 // package ships prebuilt binaries (linux-x64 glibc/musl, win32, darwin) that
-// `node-gyp-build` picks at runtime, so nothing compiles on Railway and no
+// `node-gyp-build` picks at runtime, so nothing compiles on deploy and no
 // install script needs approving under pnpm 10. `password-hash.unit.mjs` pins a
 // hash minted by bcryptjs on the day of the swap: every stored password must
 // still open.

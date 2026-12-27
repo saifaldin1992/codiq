@@ -21,16 +21,20 @@ function latinDigits(text: string): string {
   return grouped ? groups.join("") : latin;
 }
 
+/** The most a price or a stock holds: the number the product's own screen refuses past. */
+const NUMBER_MAX = 2_147_483_647;
+export const NUMBER_TOO_LARGE = "too large";
+
 /** undefined for a cell that is not a whole number; `fallback` for an empty one. */
 export function parseIntegerCell(
   value: string,
   fallback: number | null
-): number | null | undefined {
+): number | null | undefined | typeof NUMBER_TOO_LARGE {
   const cell = latinDigits(value.trim());
   if (cell === "") return fallback; // null fallback = required
   if (!/^[0-9]+$/.test(cell)) return undefined;
   const parsed = Number(cell);
-  return Number.isSafeInteger(parsed) ? parsed : undefined;
+  return parsed > NUMBER_MAX ? NUMBER_TOO_LARGE : parsed;
 }
 
 const OPTIONS_MAX = 2000;

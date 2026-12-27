@@ -33,6 +33,9 @@ export const arProductForm = {
   "productPictures.tooMany": "للمنتج {max} صور كحد أقصى، وعليه الآن {held}.",
   "productPictures.badFile":
     "الصور المسموحة هي JPEG أو PNG أو WebP وبحجم لا يتجاوز {mb} ميغابايت للصورة.",
+  "productPictures.heic":
+    "هذه صورة بنوع خاصّ بكاميرا الآيفون، ولا تفتح على كل الأجهزة. حوّلها إلى JPEG ثم أرفقها. " +
+    "ولتُحفظ صورك الجديدة كذلك: الإعدادات، الكاميرا، التنسيقات، «الأكثر توافقاً».",
   "productPictures.count": "{count} من {max}",
   "productPictures.hint": "الصورة الأولى هي التي تظهر في المتجر. كل تغيير هنا يُحفظ فوراً.",
   "productPictures.none": "لا صور لهذا المنتج بعد.",

@@ -29,7 +29,6 @@ import {
 import { recordAuditEvent } from "./audit-log.service.js";
 import { TRASH_RETENTION_MS } from "./constants.js";
 import { isForeignKeyViolation, purgeBlockReason } from "./fk-violations.js";
-import { runJobPass } from "../../logging/context.js";
 import { logger } from "../../logging/logger.js";
 
 export const TRASH_PURGE_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -272,6 +271,38 @@ async function stampBlocked(candidate: Candidate, reason: string) {
   });
 }
 
+const failedRow = (event: string, { entityType, id }: Candidate, err: unknown) =>
+  logger.error(event, { job: "trash-purger", entityType, entityId: id, err });
+
+type RowAnswer = "purged" | "skipped" | "failed" | { blocked: string };
+
+/**
+ * One row, and its pictures as soon as it is gone: a pass that stops halfway leaves none behind.
+ * ح-4: a row that fails for an unforeseen reason is logged and costs nobody else his turn.
+ */
+async function purgeRow(candidate: Candidate, cutoff: Date): Promise<RowAnswer> {
+  try {
+    const keys = await purgeOne(candidate, cutoff);
+    if (keys === null) return "skipped";
+    if (keys.length) await deleteProductImageObjects(keys);
+    return "purged";
+  } catch (error) {
+    if (isForeignKeyViolation(error)) return { blocked: purgeBlockReason(error) };
+    failedRow("job.row_failed", candidate, error);
+    return "failed";
+  }
+}
+
+async function stampedBlocked(candidate: Candidate, reason: string) {
+  try {
+    await stampBlocked(candidate, reason);
+    return true;
+  } catch (error) {
+    failedRow("job.stamp_failed", candidate, error);
+    return false;
+  }
+}
+
 /**
  * One sweep. `now` is injected so tests drive the job directly (`now: +31d`)
  * exactly as they drive `scanAbandonedCarts`.
@@ -292,63 +323,22 @@ export async function purgeExpiredSoftDeletes(
   const pending = await candidates(cutoff, batchSize);
   if (!pending.length) return outcome;
 
-  const orphanedObjectKeys: string[] = [];
-  const blockedThisPass: Array<{ candidate: Candidate; reason: string }> = [];
-
+  const blockedThisPass: Candidate[] = [];
   for (const candidate of pending) {
-    try {
-      const keys = await purgeOne(candidate, cutoff);
-      if (keys === null) {
-        outcome.skipped += 1;
-        continue;
-      }
-      orphanedObjectKeys.push(...keys);
-      bump(candidate.entityType, "purged");
-    } catch (error) {
-      if (!isForeignKeyViolation(error)) throw error;
-      blockedThisPass.push({ candidate, reason: purgeBlockReason(error) });
-    }
+    const answer = await purgeRow(candidate, cutoff);
+    if (answer === "purged") bump(candidate.entityType, "purged");
+    else if (answer === "skipped") outcome.skipped += 1;
+    else if (answer !== "failed") blockedThisPass.push(candidate);
   }
 
   // The mandatory single retry: a category blocked only because its own product
-  // was still standing earlier in THIS pass now succeeds. ح-4: one row that fails
-  // for an unforeseen reason must not cost the sweep the whole rest of its tail,
-  // so the retry contains its own errors instead of unwinding the pass.
-  for (const { candidate, reason } of blockedThisPass) {
-    try {
-      const keys = await purgeOne(candidate, cutoff);
-      if (keys === null) {
-        outcome.skipped += 1;
-        continue;
-      }
-      orphanedObjectKeys.push(...keys);
-      bump(candidate.entityType, "purged");
-    } catch (error) {
-      if (!isForeignKeyViolation(error)) {
-        logger.error("job.row_failed", {
-          job: "trash-purger",
-          entityType: candidate.entityType,
-          entityId: candidate.id,
-          err: error,
-        });
-        continue;
-      }
-      try {
-        await stampBlocked(candidate, purgeBlockReason(error) || reason);
-        bump(candidate.entityType, "blocked");
-      } catch (stampError) {
-        logger.error("job.stamp_failed", {
-          job: "trash-purger",
-          entityType: candidate.entityType,
-          entityId: candidate.id,
-          err: stampError,
-        });
-      }
-    }
+  // was still standing earlier in THIS pass now succeeds.
+  for (const candidate of blockedThisPass) {
+    const answer = await purgeRow(candidate, cutoff);
+    if (answer === "purged") bump(candidate.entityType, "purged");
+    else if (answer === "skipped") outcome.skipped += 1;
+    else if (answer !== "failed" && (await stampedBlocked(candidate, answer.blocked)))
+      bump(candidate.entityType, "blocked");
   }
-
-  // After the commits: the bytes. A storage failure is logged, never fatal —
-  // the rows are already gone and re-running must stay safe.
-  if (orphanedObjectKeys.length) await deleteProductImageObjects(orphanedObjectKeys);
   return outcome;
 }

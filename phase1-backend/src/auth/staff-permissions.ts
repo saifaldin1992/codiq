@@ -308,6 +308,17 @@ export async function requireStoreActor(
   return resolveStoreActor(request, [permission], "every");
 }
 
+/** ق-546: a number written into the stock is stock work, whichever door it comes through. */
+export function assertMayStock(permissions: Set<PermissionCode>, quantity: number) {
+  if (quantity <= 0 || permissions.has("inventory.update")) return;
+  throw new HttpError(
+    403,
+    "STAFF_PERMISSION_DENIED",
+    "كتابة الكمية تحتاج صلاحيّة «تحديث المخزون». اترك الكمية صفراً، أو اطلبها من صاحب المتجر.",
+    { missing: ["inventory.update"] }
+  );
+}
+
 /**
  * The store's owner or any live member of its staff, whatever his permissions — for what every
  * member of a team may do (ر-ج: the team room). Every check of `requireStoreActor` still runs:

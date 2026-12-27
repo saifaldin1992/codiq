@@ -175,7 +175,10 @@ try {
     `${testId}-k3`
   );
   assert.equal(second.status, 201, JSON.stringify(second.payload));
-  assert.equal(second.payload.order.customerId, shadowId, "the same phone, the same customer");
+  const { customerId } = await prisma.storeOrder.findUniqueOrThrow({
+    where: { id: second.payload.order.id },
+  });
+  assert.equal(customerId, shadowId, "the same phone, the same customer");
   assert.deepEqual(
     second.payload.order.items.map((item) => [item.variantId, item.quantity]),
     [[advertised.variant.id, 1]],

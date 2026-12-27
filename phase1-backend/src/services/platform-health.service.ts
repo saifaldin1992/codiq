@@ -28,7 +28,7 @@
  *
  * If the worker crashes and `server/index.ts` fails to respawn it, no check
  * here runs and no mail goes out — silence looks exactly like health. Closing
- * that needs a prober OUTSIDE this process (a Railway cron, or an uptime
+ * that needs a prober OUTSIDE this process (a scheduled check, or an uptime
  * service hitting `/ready`), which is recorded as debt rather than pretended
  * away here. What this DOES close is the larger everyday gap: the queue that
  * quietly stops draining, and the messages that quietly give up.

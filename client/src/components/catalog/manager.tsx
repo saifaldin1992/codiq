@@ -10,7 +10,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { DeletionFlow, refusal, type Said, SaidLine, useDeletion } from "@/components/DeletionFlow";
 import { ShieldAlert } from "lucide-react";
 import { useListPrefs } from "@/lib/list-prefs";
-import { fetchPage, refetchPages } from "@/lib/paged-list";
+import { fetchPage, type ListEnd, refetchPages } from "@/lib/paged-list";
 import { CatalogProductCard } from "./product-card";
 import { ProductShareCard } from "@/components/ProductShareCard";
 import {
@@ -39,7 +39,7 @@ const COPY_DETAIL =
 
 export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string; mode: Mode }) {
   const [products, setProducts] = useState<Product[]>([]);
-  const [cursor, setCursor] = useState<string | null>(null);
+  const [more, setMore] = useState<ListEnd>({ nextCursor: null, searchCapped: false });
   const [loadingMore, setLoadingMore] = useState(false);
   const shownFor = useRef({ query: "", count: 0 });
   const [categories, setCategories] = useState<Category[]>([]);
@@ -101,7 +101,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
       if (!isCurrent()) return;
       shownFor.current = { query: listUrl, count: page.rows.length };
       setProducts(page.rows);
-      setCursor(page.nextCursor);
+      setMore(page);
       setCategories(categoryData.categories);
       // What an act just said stays; the reason of an earlier failed read goes.
       setMessage((said) => (typeof said === "string" ? said : null));
@@ -150,7 +150,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
       if (shownFor.current.query !== listUrl) return; // the filter moved on meanwhile
       setProducts((current) => [...current, ...page.rows]);
       shownFor.current = { query: listUrl, count: products.length + page.rows.length };
-      setCursor(page.nextCursor);
+      setMore(page);
     } catch (error) {
       setMessage(refusal(error, "تعذر تحميل بيانات المنتج."));
     } finally {
@@ -291,7 +291,7 @@ export function ProductCatalogManager({ storeSlug, mode }: { storeSlug?: string;
             setSearching(true);
             void refresh();
           }}
-          cursor={cursor}
+          more={more}
           loadingMore={loadingMore}
           onLoadMore={(after) => void loadMore(after)}
           renderCard={(product) => (

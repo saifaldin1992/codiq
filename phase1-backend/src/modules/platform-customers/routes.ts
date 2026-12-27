@@ -34,14 +34,14 @@ export function registerPlatformCustomersRoutes(app: Express) {
   app.get(
     "/platform/customers/export.csv",
     asyncRoute(async (request, response) => {
-      await requirePlatformOwner(request);
+      const actor = await requirePlatformOwnerActor(request);
       const { q } = parseOrThrow(customerExportSchema, request.query);
       const begin = () => {
         response.setHeader("Content-Type", "text/csv; charset=utf-8");
         response.setHeader("Content-Disposition", 'attachment; filename="codiq-customers.csv"');
         response.setHeader("Cache-Control", "no-store");
       };
-      await sendRows(response, (write) => exportCustomerDirectory(q, begin, write));
+      await sendRows(response, (write) => exportCustomerDirectory(actor, q, begin, write));
     })
   );
   app.post(

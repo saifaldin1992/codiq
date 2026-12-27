@@ -146,6 +146,22 @@ try {
     "the row Excel shows"
   );
   assert.ok(!/[a-z]/i.test(wrong.payload.errors[0].message), "and no code in the words");
+  const columns = "product_sku,product_name,variant_sku,price_iqd,stock_quantity,low_stock_threshold";
+  // ق-546: a phone number pasted under the price is that row's mistake, before anything is saved.
+  for (const [column, cells] of [
+    ["price_iqd", ["7801234567", "3", "2"]],
+    ["stock_quantity", ["9000", "7801234567", "2"]],
+    ["low_stock_threshold", ["9000", "3", "2147483648"]],
+  ]) {
+    const file = `${columns}\nBIG,شاي,BIG-1,${cells}\n`;
+    const { status, payload } = await send(a, Buffer.from(file), { dryRun: true, name: "big.csv" });
+    assert.equal(status, 200, JSON.stringify(payload));
+    assert.deepEqual(
+      payload.errors.map((error) => [error.row, error.column, error.code]),
+      [[2, column, "INVALID_NUMBER"]]
+    );
+    assert.match(payload.errors[0].message, /أكبر من المسموح/, "and says it is too large");
+  }
   const [, teaRow] = await readProductSheet(await workbook(tea, words), 10);
   assert.equal(teaRow.cells[1], "شاي", "a word in two pieces is one word");
 

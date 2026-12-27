@@ -561,11 +561,9 @@
                   "DUPLICATE_COMBINATION",
                   "DUPLICATE_COUPON_CODE",
                   "DUPLICATE_CUSTOMER_PHONE",
-                  "DUPLICATE_IDENTITY",
                   "DUPLICATE_MERCHANT_PHONE",
                   "DUPLICATE_OVERRIDE",
                   "DUPLICATE_PLAN_CODE",
-                  "DUPLICATE_PRODUCT_SKU",
                   "DUPLICATE_SKU_EXHAUSTED",
                   "DUPLICATE_SKU_IN_RESTORE",
                   "DUPLICATE_STORE_SLUG",
@@ -37589,7 +37587,8 @@
                           "type": "string",
                           "description": "المتجر الذي تخص هذه القائمة — صدىً مقصود يجعل الاستجابة واصفةً لنفسها."
                         },
-                        "products": {}
+                        "products": {},
+                        "searchCapped": {}
                       }
                     }
                   ]
@@ -60977,7 +60976,7 @@
             "$ref": "#/components/responses/MalformedBody"
           },
           "401": {
-            "description": "`INVALID_SESSION` · `MISSING_SESSION`",
+            "description": "`MISSING_SESSION`",
             "content": {
               "application/json": {
                 "schema": {
@@ -60986,21 +60985,7 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_SESSION",
               "MISSING_SESSION"
-            ]
-          },
-          "403": {
-            "description": "`IDENTITY_BOUNDARY_DENIED`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "IDENTITY_BOUNDARY_DENIED"
             ]
           },
           "409": {
@@ -121684,16 +121669,7 @@
         409
       ],
       "messages": [
-        "هذا الرقم مسجّل في المتجر — سجّل دخولك.",
         "هذا الرقم يطلب من هذا المتجر عبر السوق — سجّل الدخول من السوق برقمك لتجد طلباتك."
-      ]
-    },
-    "DUPLICATE_IDENTITY": {
-      "statuses": [
-        409
-      ],
-      "messages": [
-        "هذا العنصر موجود بالفعل."
       ]
     },
     "DUPLICATE_MERCHANT_PHONE": {
@@ -121719,14 +121695,6 @@
       ],
       "messages": [
         "رمز الباقة مستخدم بالفعل لباقة أخرى."
-      ]
-    },
-    "DUPLICATE_PRODUCT_SKU": {
-      "statuses": [
-        409
-      ],
-      "messages": [
-        "يوجد منتج بهذا الرمز في المتجر."
       ]
     },
     "DUPLICATE_SKU_EXHAUSTED": {
@@ -121756,8 +121724,7 @@
         409
       ],
       "messages": [
-        "لديك طلب ترقية قيد المراجعة بالفعل — يُحسم أولاً ثم يمكن إرسال طلب جديد.",
-        "لديك طلب ترقية معلق بالفعل — بانتظار مراجعة إدارة المنصة."
+        "لديك طلب ترقية قيد المراجعة بالفعل — يُحسم أولاً ثم يمكن إرسال طلب جديد."
       ]
     },
     "DUPLICATE_VARIANT": {
@@ -125117,6 +125084,7 @@
       "messages": [
         "النسخة الكاملة لصاحب المتجر وحده.",
         "غرفة الفريق لفريق هذا المتجر نفسه.",
+        "كتابة الكمية تحتاج صلاحيّة «تحديث المخزون». اترك الكمية صفراً، أو اطلبها من صاحب المتجر.",
         "هذا ليس ضمن صلاحيّات حسابك في المتجر. اطلبه من صاحب المتجر."
       ]
     },

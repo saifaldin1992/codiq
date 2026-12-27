@@ -51,9 +51,3 @@ export const textsPayload = (product: Texts) => ({
   seoTitle: product.seoTitle,
   seoDescription: product.seoDescription,
 });
-
-/** A copy says the same about itself; what a search engine shows is each product's own. */
-export const copiedTexts = (product: Texts) => ({
-  attributes: product.attributes as Prisma.InputJsonValue,
-  specs: product.specs as Prisma.InputJsonValue,
-});

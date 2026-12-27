@@ -81,7 +81,7 @@ const SEARCH_ID_CAP = 200;
  *     gate was written for — `AB-0001` surfacing the customer whose number
  *     merely contains `0001` (owner decision 2, on every surface).
  */
-async function customerSearchIds(storeId: string, q: string): Promise<string[]> {
+async function customerSearch(storeId: string, q: string) {
   const phone = phoneNeedle(q);
   const base = { storeId, needle: q, limit: SEARCH_ID_CAP };
   const pages = await Promise.all([
@@ -89,7 +89,8 @@ async function customerSearchIds(storeId: string, q: string): Promise<string[]> 
     searchEngine.search("customers.email", base),
     ...(phone ? [searchEngine.search("customers.phone", { ...base, needle: phone })] : []),
   ]);
-  return mergeSearchPages(pages, SEARCH_ID_CAP).hits.map((hit) => hit.id);
+  const { hits, hasMore } = mergeSearchPages(pages, SEARCH_ID_CAP);
+  return { ids: hits.map((hit) => hit.id), capped: hasMore };
 }
 
 /** The cursor's list kind. One per list, so a cursor cannot cross lists. */
@@ -111,14 +112,16 @@ async function directoryFilter(storeId: string, query: Record<string, unknown>) 
   const groupId = parseGroup(query.group);
   const q = typeof query.q === "string" && query.q.trim() ? query.q.trim() : undefined;
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-  return {
+  const found = q ? await customerSearch(storeId, q) : undefined;
+  const where = {
     storeId,
     erasedAt: null, // ق-420: his orders stay in the order list, under «زبون محذوف»
     ...(segment === "new" ? { createdAt: { gte: thirtyDaysAgo } } : {}),
     ...(segment && segment !== "new" ? activityWhere(segment) : {}),
-    ...(q ? { id: { in: await customerSearchIds(storeId, q) } } : {}),
+    ...(found ? { id: { in: found.ids } } : {}),
     ...(groupId ? { groupMemberships: { some: { groupId, storeId } } } : {}),
   };
+  return { where, searchCapped: found?.capped ?? false };
 }
 
 /**
@@ -142,10 +145,16 @@ const DIRECTORY_ROW = {
   },
 } satisfies Prisma.CustomerSelect;
 
+type CustomerPage = {
+  customers: CustomerDirectoryRow[];
+  nextCursor: string | null;
+  searchCapped: boolean;
+};
+
 export async function listStoreCustomers(
   storeId: string,
   query: Record<string, unknown>
-): Promise<{ customers: CustomerDirectoryRow[]; nextCursor: string | null }> {
+): Promise<CustomerPage> {
   const limit = parseListLimit(query.limit);
   // 20-2: the cursor is opaque and carries its own `(createdAt, id)`, so the
   // page is a KEYSET predicate and Prisma never resolves an anchor row by id
@@ -160,12 +169,9 @@ export async function listStoreCustomers(
       return row ? { value: row.createdAt } : null;
     },
   });
-  const where = {
-    ...(await directoryFilter(storeId, query)),
-    ...keysetWhere("createdAt", "desc", cursor),
-  };
+  const { where, searchCapped } = await directoryFilter(storeId, query);
   const rows = await prisma.customer.findMany({
-    where,
+    where: { ...where, ...keysetWhere("createdAt", "desc", cursor) },
     select: DIRECTORY_ROW,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit + 1,
@@ -190,6 +196,7 @@ export async function listStoreCustomers(
       };
     }),
     nextCursor,
+    searchCapped,
   };
 }
 

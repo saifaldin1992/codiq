@@ -100,6 +100,16 @@ for (const [meta, code] of [
   [{ target: ["phone_normalized"], modelName: "Merchant" }, "DUPLICATE_MERCHANT_PHONE"],
   [{ target: ["phone_normalized"], modelName: "Customer" }, "DUPLICATE_CUSTOMER_PHONE"],
   [{ target: ["plan_upgrade_requests_pending"] }, "DUPLICATE_UPGRADE_REQUEST"],
+  // what PostgreSQL answers through Prisma: the columns, and the model beside them (ق-546)
+  [{ modelName: "ProductCategory", target: ["store_id", "normalized_name"] }, "DUPLICATE_CATEGORY"],
+  [{ modelName: "Coupon", target: ["store_id", "code_normalized"] }, "DUPLICATE_COUPON_CODE"],
+  [{ modelName: "ProductVariant", target: ["store_id", "sku"] }, "DUPLICATE_VARIANT_SKU"],
+  [{ modelName: "Product", target: ["store_id", "sku"] }, "DUPLICATE_PRODUCT_SKU"],
+  [{ modelName: "Store", target: ["slug"] }, "DUPLICATE_STORE_SLUG"],
+  [{ modelName: "PlanUpgradeRequest", target: ["merchant_id"] }, "DUPLICATE_UPGRADE_REQUEST"],
+  [{ modelName: "OrderTag", target: ["order_id", "tag_normalized"] }, "ORDER_TAGS_CONFLICT"],
+  // another column of the same record is not its name or its code
+  [{ modelName: "Product", target: ["store_id", "pin_position"] }, "DUPLICATE_IDENTITY"],
   [{ target: ["something_else"] }, "DUPLICATE_IDENTITY"],
 ]) {
   const [status, got] = answer(known("P2002", meta));

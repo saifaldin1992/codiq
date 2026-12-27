@@ -8,9 +8,12 @@
  */
 import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
+import type { PlatformActor } from "../../auth/platform-permissions.js";
+import { prisma } from "../../db/prisma.js";
 import { dbForPlatformDesk } from "../../db/tenant-router.js";
 import { FREEABLE } from "../customer-erasure/unclaimed.js";
 import { reliabilityOf } from "../../services/orders/customer-reliability.js";
+import { recordPlatformAuditEvent } from "../../services/platform-audit.service.js";
 import { CSV_UTF8_BOM, csvGuardedLine, type RowWriter } from "../../services/csv.js";
 import {
   cursorDate,
@@ -112,13 +115,27 @@ export async function customerDirectory(query: string | undefined, rawCursor: un
   return { total: counted?.total ?? 0, customers: page.map(shaped), nextCursor };
 }
 
-/** The whole directory (or a search of it) as CSV, a keyset batch at a time, up to the cap. */
+/**
+ * The whole directory (or a search of it) as CSV, a keyset batch at a time, up to the cap.
+ * ق-546: written in the platform's record before the first row leaves, without what was searched.
+ */
 export async function exportCustomerDirectory(
+  actor: PlatformActor,
   query: string | undefined,
   begin: () => void,
   write: RowWriter
 ) {
   const filter = searchFilter(query); // a bad search is a 422, before the file begins
+  await prisma.$transaction((tx) =>
+    recordPlatformAuditEvent(tx, {
+      entityType: "shopper",
+      entityId: null,
+      entityLabel: "زبائن المنصّة",
+      action: "customers_exported",
+      actor,
+      metadata: { searched: Boolean(query?.trim()) },
+    })
+  );
   begin();
   await write(CSV_UTF8_BOM);
   await write(

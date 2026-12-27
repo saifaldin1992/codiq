@@ -16,7 +16,7 @@
  * Arabic error MESSAGES that phase 22 will translate travel through here as
  * DATA (`ctx.code` / the response body), untouched. An English event name is
  * also greppable in a viewer that does not shape Arabic — `request.failed` is
- * one token in Railway's search box.
+ * one token in a log search box.
  */
 
 import type { NextFunction, Request, RequestHandler, Response } from "express";
@@ -34,8 +34,8 @@ export const CORRELATION_HEADER = "x-request-id";
  * it would let anyone stamp one id on ten thousand requests (correlation becomes
  * meaningless exactly when it is needed), collide with a real id to poison
  * another tenant's trail, or plant a 4 KB string on every line of a request. No
- * trusted upstream sets it today: Railway does not, and the single proxy hop in
- * front is not ours to trust with identity.
+ * trusted upstream sets it today, and the proxy in front is not ours to trust
+ * with identity.
  *
  * The value is not thrown away either. When it is well shaped it is recorded as
  * `upstreamRequestId` — a plain context field, never the id — so that a future

@@ -111,29 +111,30 @@ export async function flushVisits(): Promise<void> {
   viewBuffer = new Map();
   flushing = (async () => {
     try {
-      if (visits.length) {
-        await prisma.$executeRaw(Prisma.sql`
+      // Both or neither: whatever is put back below was not written.
+      const writes: Prisma.PrismaPromise<number>[] = [];
+      if (visits.length)
+        writes.push(prisma.$executeRaw(Prisma.sql`
           INSERT INTO store_visits_daily (store_id, day, visits, visitors)
           SELECT v.store_id::uuid, v.day::date, v.visits, v.visitors
             FROM jsonb_to_recordset(${JSON.stringify(visits.map((b) => ({ store_id: b.storeId, day: b.day, visits: b.visits, visitors: b.visitors })))}::jsonb)
                  AS v(store_id text, day text, visits int, visitors int)
           ON CONFLICT (store_id, day) DO UPDATE
             SET visits = store_visits_daily.visits + EXCLUDED.visits,
-                visitors = store_visits_daily.visitors + EXCLUDED.visitors`);
-      }
-      if (views.length) {
+                visitors = store_visits_daily.visitors + EXCLUDED.visitors`));
+      if (views.length)
         // Only a live product of THIS store counts — the FK would refuse a foreign
         // id, but a trashed or switched-off product is a row the FK still accepts.
         // The join does that check for the whole batch in one statement.
-        await prisma.$executeRaw(Prisma.sql`
+        writes.push(prisma.$executeRaw(Prisma.sql`
           INSERT INTO product_views_daily (store_id, product_id, day, views)
           SELECT p.store_id, p.id, v.day::date, v.views
             FROM jsonb_to_recordset(${JSON.stringify(views.map((b) => ({ store_id: b.storeId, product_id: b.productId, day: b.day, views: b.views })))}::jsonb)
                  AS v(store_id text, product_id text, day text, views int)
             JOIN products p ON p.id = v.product_id::uuid AND p.store_id = v.store_id::uuid
                            AND p.is_active AND p.deleted_at IS NULL
-          ON CONFLICT (store_id, product_id, day) DO UPDATE SET views = product_views_daily.views + EXCLUDED.views`);
-      }
+          ON CONFLICT (store_id, product_id, day) DO UPDATE SET views = product_views_daily.views + EXCLUDED.views`));
+      await prisma.$transaction(writes);
     } catch (error) {
       for (const b of visits) {
         const key = `${b.storeId}|${b.day}`;

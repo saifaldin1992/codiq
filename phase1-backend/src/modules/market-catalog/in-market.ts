@@ -28,7 +28,8 @@ export async function productFlagsOf(storeIds: string[]) {
     SELECT store_id, sum(bare)::int AS bare, COALESCE(sum(n) FILTER (WHERE n > 1), 0)::int AS twins
       FROM (SELECT p.store_id, count(*) AS n, count(*) FILTER (WHERE NOT ${HAS_PICTURE}) AS bare
               FROM products p
-             WHERE p.store_id = ANY(${storeIds}::uuid[]) AND ${LIVE_PRODUCT}
+             WHERE p.store_id = ANY(${storeIds}::uuid[]) AND p.deleted_at IS NULL
+               AND ${LIVE_PRODUCT}
              GROUP BY p.store_id, p.search_name) named
      GROUP BY store_id`;
   const flags = new Map(rows.map(({ store_id, bare, twins }) => [store_id, { bare, twins }]));

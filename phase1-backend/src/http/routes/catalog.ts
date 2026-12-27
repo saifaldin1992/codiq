@@ -5,7 +5,7 @@ import type { Express as ExpressApp } from "express";
 import { assertCapabilityAvailable } from "../../services/availability.service.js";
 import multer from "multer";
 import { HttpError } from "../../auth/auth.errors.js";
-import { requireStoreActor } from "../../auth/staff-permissions.js";
+import { assertMayStock, requireStoreActor } from "../../auth/staff-permissions.js";
 import { prisma } from "../../db/prisma.js";
 import {
   commitProductsImport,
@@ -21,7 +21,6 @@ import {
   deleteCategory,
   deleteProduct,
   deleteVariant,
-  duplicateProduct,
   listProducts,
   listVariants,
   productInclude,
@@ -30,11 +29,13 @@ import {
   updateProduct,
   updateVariant,
 } from "../../services/product-catalog.service.js";
+import { duplicateProduct } from "../../services/product-copy.service.js";
 import { listCategories } from "../../services/store-categories.js";
 import { addProductImages, productImageForStore } from "../../services/product-images.service.js";
 import {
   getProductImageBytes,
   productImageConstraints,
+  refusedPicture,
 } from "../../services/product-image-storage.service.js";
 import {
   DEFAULT_SERVED_VARIANT,
@@ -66,8 +67,10 @@ import {
 const productImageUpload = largeUpload({
   fileSize: productImageConstraints.maxBytes,
   files: 8,
-  fileFilter: (_request, file, callback) =>
-    callback(null, productImageConstraints.allowedContentTypes.has(file.mimetype)),
+  fileFilter: (_request, file, callback) => {
+    if (productImageConstraints.allowedContentTypes.has(file.mimetype)) callback(null, true);
+    else callback(refusedPicture("INVALID_PRODUCT_IMAGE", file, "اختر صورة JPEG أو PNG أو WebP."));
+  },
 });
 
 // Phase 20B-3 (D-25): CSV import rides multer memory storage with a 2 MB cap —
@@ -150,13 +153,8 @@ export function registerCatalogRoutes(app: ExpressApp) {
       // `lowStock` keep their pre-existing clamping, which 20-2 unifies everywhere at once.
       const { q, ...narrow } = parseOrThrow(catalogProductSearchQuerySchema, request.query);
       const filter = { ...narrow, lowStockOnly: request.query.lowStock === "true" };
-      const page = await listProducts(
-        store.id,
-        request.query.limit,
-        request.query.cursor,
-        filter,
-        q
-      );
+      const { limit, cursor } = request.query;
+      const page = await listProducts(store.id, limit, cursor, filter, q);
       response.status(200).json({ storeSlug: store.slug, ...page });
     })
   );
@@ -258,14 +256,12 @@ export function registerCatalogRoutes(app: ExpressApp) {
     "/merchant/stores/:storeSlug/catalog/products/:productId/variants",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const { store } = await requireStoreActor(request, "catalog.products.update");
-      response.status(201).json({
-        variant: await createVariant(
-          store.id,
-          request.params.productId,
-          parseOrThrow(createVariantSchema, request.body ?? {})
-        ),
-      });
+      const { store, permissions } = await requireStoreActor(request, "catalog.products.update");
+      const body = parseOrThrow(createVariantSchema, request.body ?? {});
+      assertMayStock(permissions, body.stockQuantity);
+      response
+        .status(201)
+        .json({ variant: await createVariant(store.id, request.params.productId, body) });
     })
   );
   app.patch(

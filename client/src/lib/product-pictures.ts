@@ -21,6 +21,8 @@ export type ProductPicture = {
 export function refusePictures(files: File[], held = 0): string | null {
   if (held + files.length > PICTURES_MAX)
     return t("productPictures.tooMany", { max: PICTURES_MAX, held });
+  if (files.some((file) => /hei[cf]$/i.test(file.type) || /\.hei[cf]$/i.test(file.name)))
+    return t("productPictures.heic");
   const types = PICTURE_TYPES.split(",");
   const bad = files.some(
     (file) => !types.includes(file.type) || file.size > PICTURE_MB * 1024 * 1024

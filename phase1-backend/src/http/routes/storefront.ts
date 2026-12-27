@@ -40,6 +40,7 @@ import {
   updateAddress,
   updateCartItem,
 } from "../../services/storefront.service.js";
+import { customerOrderView } from "../../services/storefront/order-view.js";
 import {
   addCartItemSchema,
   checkoutSchema,
@@ -159,7 +160,7 @@ export function registerStorefrontRoutes(app: Express) {
    *
    * A catalog page asks for twenty-four of these. It used to run
    * `resolveStorefrontStore` → `publicProduct` → `productImage.findFirst` for
-   * EACH — seventy-two round trips to Neon to serve one grid of pictures — and
+   * EACH — seventy-two round trips to serve one grid of pictures — and
    * `publicProduct` is the fat read: category, every image row, every variant,
    * plus a reservation groupBy, all discarded. One statement now carries every
    * condition the three carried: the store is live and its merchant is live (via
@@ -485,10 +486,9 @@ export function registerStorefrontRoutes(app: Express) {
       // neighbourhood behind one address, so this must never be the ceiling an
       // ordinary evening meets — it is the wall a script hits.
       await limitOrders(request, "checkout", customer.id);
-      // ⚠ `address` reaches the service byte-identical: `checkoutFingerprint`
-      // hashes the object as it arrived, so stripping an unrecognised key inside
-      // it would turn a shopper's second tap on «تأكيد الطلب» into 409
-      // IDEMPOTENCY_KEY_REUSED instead of a replay. See storefront.schema.ts.
+      // ⚠ `address` reaches the service byte-identical: `checkoutFingerprint` hashes the object
+      // as it arrived, so stripping an unrecognised key inside it would turn a shopper's second tap
+      // on «تأكيد الطلب» into 409 IDEMPOTENCY_KEY_REUSED. See storefront.schema.ts.
       const body = parseOrThrow(checkoutSchema, request.body ?? {});
       const press = await orderingPress(request, store, customer, "session");
       const result = await checkout(store.id, customer.id, { ...body, ...press });
@@ -499,7 +499,7 @@ export function registerStorefrontRoutes(app: Express) {
         await refundStorefrontWriteWithAddressCeiling(request, "checkout", customer.id);
       response
         .status(result.replayed ? 200 : 201)
-        .json({ order: result.order, replayed: result.replayed });
+        .json({ order: customerOrderView(result.order), replayed: result.replayed });
     })
   );
   // ق-201 — buying without an account. The shopper's phone becomes a shadow customer row

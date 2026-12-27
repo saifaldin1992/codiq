@@ -116,24 +116,18 @@ export async function merchantMonthlyReport(
     // a month of orders into memory to group them would be the same answer at a
     // worse cost, and would drift as the month gets busier.
     //
-    // COMPLETED ONLY, to match the headline. `analyticsSummary` sums the
-    // append-only ledger, and the ledger is written on completion alone — so
-    // counting pending or out-for-delivery orders here would put a "best day"
-    // revenue on the page that the month's own total does not contain, and the
-    // merchant could not reconcile two figures printed side by side.
+    // THE HEADLINE'S OWN MONEY: the same ledger rows `analyticsSummary` sums, on the day each
+    // was written and with the same signs — so the days add up to the month printed above them.
     prisma.$queryRaw<{ day: Date; orders: bigint; revenue: bigint }[]>`
-      SELECT date_trunc('day', created_at AT TIME ZONE 'Asia/Baghdad') AS day,
-             count(*)::bigint AS orders,
-             coalesce(sum(total_iqd), 0)::bigint AS revenue
-        FROM store_orders
-       WHERE store_id = ${storeId}::uuid
-         AND created_at BETWEEN ${month.from} AND ${month.to}
-         AND status = 'completed'
-         -- ق-136: the headline revenue above this figure is ledger-derived and
-         -- cannot contain counter cash, so «أفضل يوم» must not either — the
-         -- comment above this query exists precisely so the two reconcile.
-         AND source <> 'pos'
-       GROUP BY 1
+      SELECT day, count(*) FILTER (WHERE sign = 1) AS orders, sum(sign * money)::bigint AS revenue
+        FROM (SELECT date_trunc('day', created_at AT TIME ZONE 'Asia/Baghdad') AS day,
+                     CASE WHEN entry_type = 'order_completed' THEN 1 ELSE -1 END AS sign,
+                     subtotal_iqd + delivery_fee_iqd - coalesce(loyalty_discount_iqd, 0) AS money
+                FROM ledger_entries
+               WHERE store_id = ${storeId}::uuid
+                 AND created_at BETWEEN ${month.from} AND ${month.to}) entries
+       GROUP BY day
+      HAVING count(*) FILTER (WHERE sign = 1) > 0
        ORDER BY orders DESC, revenue DESC
        LIMIT 1`,
     prisma.storeOrder.findFirst({

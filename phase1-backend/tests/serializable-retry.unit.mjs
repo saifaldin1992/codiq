@@ -71,6 +71,18 @@ assert.equal(
   "an unknown error is never retried blindly"
 );
 assert.equal(isRetryableTransactionError(null), false, "null is not retryable");
+// ق-546: a model query that met the deadlock itself — no code, only the driver's own words.
+const uncoded = (sqlState) =>
+  new Prisma.PrismaClientUnknownRequestError(
+    `Error occurred during query execution: PostgresError { code: "${sqlState}", message: "x" }`,
+    { clientVersion: "6.18.0" }
+  );
+for (const [state, again] of [
+  ["40P01", true],
+  ["40001", true],
+  ["23514", false],
+])
+  assert.equal(isRetryableTransactionError(uncoded(state)), again, `${state} in a model query`);
 summary.classification =
   "P2002/P2034/P2028/P2010-40001 retry; business refusals and unknown errors do not";
 

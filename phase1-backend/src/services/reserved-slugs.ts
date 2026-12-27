@@ -4,10 +4,10 @@
  * THE ATTACK THIS CLOSES. A visitor's hostname was resolved by taking its FIRST
  * LABEL and matching it against `stores.default_subdomain`, and
  * `createStoreFoundation` copies the merchant's chosen slug into that column
- * verbatim. Deployment wires a wildcard `*.codiq.iq` at the app, and the SPA
+ * verbatim. Deployment wires every subdomain of the platform at the app, and the SPA
  * redirects the root path of any non-app host to `/store/<slug>`. So a stranger
  * who posted `storeSlug: "www"` at the open registration endpoint owned
- * `www.codiq.iq`: every visitor who typed it was silently delivered to HIS
+ * the platform's own `www`: every visitor who typed it was silently delivered to HIS
  * storefront — his name, his products, in CODIQ's own chrome — ending at a
  * cash-on-delivery form that collects the visitor's real name, phone and home
  * address. `codiq` took the apex the same way, since its first label is `codiq`.

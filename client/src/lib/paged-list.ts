@@ -13,7 +13,9 @@
  */
 import { dashboardApi } from "@/lib/dashboard-api";
 
-type Page<T> = { rows: T[]; nextCursor: string | null };
+/** `searchCapped`: the search matched more than the list shows (ق-546). */
+export type ListEnd = { nextCursor: string | null; searchCapped: boolean };
+type Page<T> = ListEnd & { rows: T[] };
 
 const withCursor = (url: string, cursor?: string | null) =>
   cursor ? `${url}${url.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(cursor)}` : url;
@@ -23,6 +25,7 @@ export async function fetchPage<T>(url: string, key: string, cursor?: string | n
   return {
     rows: (body[key] as T[] | undefined) ?? [],
     nextCursor: (body.nextCursor as string | null | undefined) ?? null,
+    searchCapped: body.searchCapped === true,
     /** The answer itself, for what a page carries beside its rows. */
     body,
   };
@@ -31,13 +34,14 @@ export async function fetchPage<T>(url: string, key: string, cursor?: string | n
 /** Page after page until at least `atLeast` rows are back (or the list ends). */
 export async function refetchPages<T>(url: string, key: string, atLeast: number): Promise<Page<T>> {
   const rows: T[] = [];
+  let page: Page<T>;
   let cursor: string | null = null;
   do {
-    const page: Page<T> = await fetchPage<T>(url, key, cursor);
+    page = await fetchPage<T>(url, key, cursor);
     rows.push(...page.rows);
     cursor = page.nextCursor;
   } while (cursor && rows.length < atLeast);
-  return { rows, nextCursor: cursor };
+  return { rows, nextCursor: cursor, searchCapped: page.searchCapped };
 }
 
 /** Every page, for a picker. `maxPages` keeps a huge store from becoming a hundred requests. */

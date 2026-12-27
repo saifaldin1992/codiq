@@ -7,8 +7,8 @@
  },
  "totals": {
   "longLines": 237,
-  "oversizeFiles": 61,
-  "longFunctions": 365
+  "oversizeFiles": 60,
+  "longFunctions": 362
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -53,7 +53,7 @@
   },
   "phase1-backend/src/http/errors.ts": {
    "longLines": 2,
-   "oversize": 41,
+   "oversize": 0,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/account-security.ts": {
@@ -68,7 +68,7 @@
   },
   "phase1-backend/src/http/routes/catalog.ts": {
    "longLines": 0,
-   "oversize": 12,
+   "oversize": 8,
    "longFunctions": 1
   },
   "phase1-backend/src/http/routes/marketing.ts": {
@@ -453,7 +453,7 @@
   },
   "phase1-backend/src/services/csv-transfer.service.ts": {
    "longLines": 2,
-   "oversize": 402,
+   "oversize": 392,
    "longFunctions": 5
   },
   "phase1-backend/src/services/csv.ts": {
@@ -533,7 +533,7 @@
   },
   "phase1-backend/src/services/order-lifecycle.service.ts": {
    "longLines": 4,
-   "oversize": 249,
+   "oversize": 248,
    "longFunctions": 3
   },
   "phase1-backend/src/services/order-print.service.ts": {
@@ -578,8 +578,8 @@
   },
   "phase1-backend/src/services/product-catalog.service.ts": {
    "longLines": 2,
-   "oversize": 431,
-   "longFunctions": 2
+   "oversize": 290,
+   "longFunctions": 0
   },
   "phase1-backend/src/services/recommendation.service.ts": {
    "longLines": 0,
@@ -609,7 +609,7 @@
   "phase1-backend/src/services/soft-delete/purge-job.ts": {
    "longLines": 0,
    "oversize": 0,
-   "longFunctions": 2
+   "longFunctions": 1
   },
   "phase1-backend/src/services/soft-delete/soft-delete.service.ts": {
    "longLines": 0,

@@ -1,5 +1,4 @@
 import { SEPARATION_REFUSALS } from "./separation-refusals.js";
-import { Prisma } from "@prisma/client";
 import type { NextFunction, Request, Response } from "express";
 import multer from "multer";
 import {
@@ -26,6 +25,7 @@ import { isMomentaryDatabaseError } from "../db/time-limit.js";
 import { callerMistake } from "./caller-errors.js";
 import { checkRefusal } from "./check-refusals.js";
 import { clientIp } from "./client-ip.js";
+import { duplicateRefusal } from "./duplicate-refusals.js";
 import { malformedIdentifier } from "./malformed-identifier.js";
 
 /**
@@ -320,63 +320,8 @@ export function classifyError(error: unknown, request: Request): ErrorOutcome {
   // the floor under it: a malformed id is the CALLER'S mistake, a 400, never a 500.
   const malformed = malformedIdentifier(error);
   if (malformed) return malformed;
-  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-    const target = Array.isArray(error.meta?.target)
-      ? error.meta.target.join(",")
-      : String(error.meta?.target ?? "");
-    // 19-ب: `codiq_guard_owner_merchant_staff_email` raises its own 23505 and
-    // Prisma turns that into a P2002 with NO target and no message text —
-    // `includes("CODIQ_EMAIL_CONFLICT")` above never sees it. A target-less
-    // P2002 on an identity model IS that trigger, so it gets the same answer.
-    if (!target || target === "null" || target === "undefined") {
-      const model = (error.meta as { modelName?: unknown } | undefined)?.modelName;
-      if (
-        model === "PlatformOwner" ||
-        model === "Merchant" ||
-        model === "Staff" ||
-        model === "PlatformStaff"
-      ) {
-        return conflict("EMAIL_RESERVED_FOR_PLATFORM_OWNER", EMAIL_TAKEN_ON_PLATFORM);
-      }
-    }
-    // Review of batches 11-13: the one-reversal-per-order index (migration 20261129100000) is the
-    // floor under the ledger's own check; its refusal is that check's answer, not «an account».
-    if ((error.meta as { modelName?: unknown } | undefined)?.modelName === "LedgerEntry")
-      return conflict("ALREADY_REVERSED", "هذا الطلب معكوس مالياً بالفعل.");
-    if (target.includes("order_tags") || target.includes("tag_normalized")) {
-      return conflict(
-        "ORDER_TAGS_CONFLICT",
-        "عُدّلت وسوم هذا الطلب من جهاز آخر في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد."
-      );
-    }
-    if (target.includes("product_categories"))
-      return conflict("DUPLICATE_CATEGORY", "يوجد تصنيف بهذا الاسم في المتجر.");
-    if (target.includes("coupons"))
-      return conflict("DUPLICATE_COUPON_CODE", "يوجد كوبون بهذا الرمز في المتجر.");
-    if (target.includes("product_variants"))
-      return conflict("DUPLICATE_VARIANT_SKU", "يوجد خيار بهذا الرمز في المتجر.");
-    if (target.includes("products"))
-      return conflict("DUPLICATE_PRODUCT_SKU", "يوجد منتج بهذا الرمز في المتجر.");
-    if (
-      target.includes("stores") &&
-      (target.includes("slug") || target.includes("default_subdomain"))
-    )
-      return conflict("DUPLICATE_STORE_SLUG", "رابط المتجر مستخدم بالفعل.");
-    if (target.includes("phone_normalized")) {
-      // The MODEL decides, not the column name — the two share it. Relying on
-      // the index name here does not work: Prisma reports the column.
-      const model = (error.meta as { modelName?: unknown } | undefined)?.modelName;
-      if (model === "Merchant")
-        return conflict("DUPLICATE_MERCHANT_PHONE", "رقم الهاتف مسجَّل لحساب تاجر آخر على المنصة.");
-      return conflict("DUPLICATE_CUSTOMER_PHONE", "هذا الرقم مسجّل في المتجر — سجّل دخولك.");
-    }
-    if (target.includes("plan_upgrade_requests"))
-      return conflict(
-        "DUPLICATE_UPGRADE_REQUEST",
-        "لديك طلب ترقية معلق بالفعل — بانتظار مراجعة إدارة المنصة."
-      );
-    return conflict("DUPLICATE_IDENTITY", "هذا العنصر موجود بالفعل.");
-  }
+  const duplicate = duplicateRefusal(error);
+  if (duplicate) return conflict(duplicate.code, duplicate.message);
   const checked = isCheckViolation(error) ? checkRefusal(message) : null;
   if (checked) return checked;
   // PG-2: a restricting foreign key is a MERCHANT-FACING conflict, not a server

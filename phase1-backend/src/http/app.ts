@@ -80,7 +80,7 @@ export function createApp() {
   /**
    * D-66 — the probes answer WHETHER, never WHERE.
    *
-   * Both of these are unauthenticated by necessity: Railway's health check runs
+   * Both of these are unauthenticated by necessity: the host's health check runs
    * before any credential exists. `env` was being handed to every anonymous
    * caller, and it is the single most useful sentence you can give someone
    * mapping a platform — it separates the production host from the staging one

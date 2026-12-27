@@ -284,7 +284,7 @@ export function hstsValueFor(
  * HSTS goes out only on https. RFC 6797 §8.1 makes a UA ignore the header when
  * it arrives over plain http anyway, so sending it there is noise that makes the
  * header set harder to reason about — and the browser suites all run over http.
- * Railway terminates TLS at its proxy, so `request.secure` is only truthful once
+ * TLS ends at the proxy in front, so `request.secure` is only truthful once
  * `trust proxy` is set; both mounting points set it.
  */
 function isHttps(request: Request): boolean {

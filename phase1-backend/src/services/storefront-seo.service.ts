@@ -14,8 +14,8 @@
  * crawler has no business there and neither has the extra query.
  *
  * ق-10 governs the structured data: `Product` carries a price and availability
- * because those are real, and carries NO rating fields, because reviews do not
- * exist yet (they are CD-2). An empty `aggregateRating` is a fabricated one.
+ * because those are real, and carries NO rating fields: this head is
+ * written without reading the reviews, and an empty `aggregateRating` is a fabricated one.
  */
 import { PRODUCT_CATEGORY, shownCategory } from "./storefront/categories.js";
 import { storeSharePath } from "./store-pictures.js";
@@ -186,7 +186,7 @@ export async function storefrontSeoFor(
                   : "https://schema.org/OutOfStock",
               seller: { "@type": "Organization", name: row.name },
             },
-            // NO aggregateRating: reviews are CD-2 and do not exist. An empty one
+            // NO aggregateRating: the reviews are not read here, and an empty one
             // would be a fabricated signal, which is exactly what ق-10 forbids.
           },
           {

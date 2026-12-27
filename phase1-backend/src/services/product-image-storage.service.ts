@@ -5,6 +5,7 @@
 export { getProductImageBytes, getObjectRange } from "./storage/bucket.js";
 export {
   detectedImageType,
+  refusedPicture,
   productImageConstraints,
   prescriptionImageConstraints,
   storeImageConstraints,

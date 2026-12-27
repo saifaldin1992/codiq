@@ -7,7 +7,7 @@ import type { Request } from "express";
  * The prefix is not decoration. It is the ONLY cookie rule a browser enforces
  * against a SIBLING HOST: a cookie whose name begins with `__Host-` is stored
  * only when it is `Secure`, `Path=/` and carries NO `Domain` attribute — and
- * therefore can never have been written by `anything.codiq.iq` for the apex.
+ * therefore can never have been written by a subdomain of the platform for the apex.
  * Without it, any host that ends up under the same registrable domain — a
  * status page, a staging box, a merchant's custom host pointed at the apex by
  * mistake, a subdomain someone parks years from now — can set `codiq_session`

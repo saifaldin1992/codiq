@@ -1,7 +1,7 @@
 /**
  * ق-235 — المراقب الذي لا يعتمد على شيءٍ ممّا يراقبه.
  *
- * WHY THIS EXISTS, in one measured event. On 2026-09-09 the Neon compute quota
+ * WHY THIS EXISTS, in one measured event. On 2026-09-09 the database host's quota
  * ran out. Every route that touches the database answered 500 — the merchant
  * door, the storefront, `/api/public/plans` — and the platform said nothing for
  * TWO DAYS. Nothing was broken about the alerting; the alerting was structurally
@@ -89,7 +89,7 @@ export function initSentry(environment: NodeJS.ProcessEnv = process.env): boolea
   Sentry.init({
     dsn,
     environment: environment.NODE_ENV ?? "unknown",
-    // The commit is stamped by Railway; without it every incident has to be
+    // The commit is stamped at deploy; without it every incident has to be
     // matched to a deploy by hand from timestamps.
     release: environment.CODIQ_RELEASE ?? undefined,
     // RULE 2. Off is the default in recent SDKs, but it is written out because

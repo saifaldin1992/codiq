@@ -132,7 +132,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-webhooks` | `pnpm features-stopping:test`، `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/till` | — |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm brand-agency:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm features-stopping:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pickup:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm brand-agency:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm everyday:fixes:test`، `pnpm features-stopping:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pickup:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
@@ -148,12 +148,12 @@ pnpm market:cart                               # اختبار واحد
 | `services/returns` | — |
 | `services/reviews` | — |
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
-| `services/soft-delete` | `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
+| `services/soft-delete` | `pnpm everyday:fixes:test`، `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (623)
+## ٥. فهرس رموز الأخطاء (621)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -171,7 +171,7 @@ pnpm market:cart                               # اختبار واحد
 | `ALREADY_ESCALATED` | 409 | المحادثة مرفوعة إلى دعم كودك بالفعل. | modules/messaging/moderation.ts |
 | `ALREADY_RATED` | 409 | قيّمت هذه المحادثة من قبل. | modules/messaging/desk.ts |
 | `ALREADY_REPORTED` | 409 | أبلغت عن هذه الرسالة من قبل. | modules/messaging/moderation.ts |
-| `ALREADY_REVERSED` | 409 | هذا الطلب معكوس مالياً بالفعل. | http/errors.ts، services/finance/ledger.ts |
+| `ALREADY_REVERSED` | 409 | هذا الطلب معكوس مالياً بالفعل. | http/duplicate-refusals.ts، services/finance/ledger.ts |
 | `ALT_PHONE_SAME` | 422 | الرقم البديل هو نفس رقم الهاتف — أدخل رقماً آخر أو اتركه فارغاً. | modules/market-account/account.service.ts |
 | `ANNOUNCEMENT_TEXT_REQUIRED` | 422 | اكتب نص شريط الإعلان قبل تفعيله. | services/storefront-config.service.ts |
 | `API_KEY_LIMIT` | 409 | — | modules/api-keys/service.ts |
@@ -288,27 +288,25 @@ pnpm market:cart                               # اختبار واحد
 | `DOMAIN_NOT_FOUND` | 404 | لا دومين مربوطاً بمتجرك. | modules/store-domains/service.ts |
 | `DOMAIN_PROVIDER_UNAVAILABLE` | 502 | تعذّر فكّ الدومين لدى مزوّد الشهادات الآن — بقي الدومين مربوطاً. جرّب بعد قليل. | modules/store-domains/service.ts |
 | `DOMAINS_NOT_CONFIGURED` | 503 | ربط الدومينات غير مفعّل على المنصّة بعد. | modules/store-domains/service.ts |
-| `DUPLICATE_CATEGORY` | 409 | يوجد تصنيف بهذا الاسم في المتجر. | http/errors.ts، services/product-catalog.service.ts |
+| `DUPLICATE_CATEGORY` | 409 | يوجد تصنيف بهذا الاسم في المتجر. | http/duplicate-refusals.ts، services/product-catalog.service.ts |
 | `DUPLICATE_COMBINATION` | 422 | التركيبة نفسها مكتوبة أكثر من مرة. | modules/product-options/service.ts |
-| `DUPLICATE_COUPON_CODE` | 409 | يوجد كوبون بهذا الرمز في المتجر. | http/errors.ts، services/coupon-admin.service.ts |
-| `DUPLICATE_CUSTOMER_PHONE` | 409 | هذا الرقم مسجّل في المتجر — سجّل دخولك. | auth/customer-phone-holder.ts، http/errors.ts |
-| `DUPLICATE_IDENTITY` | 409 | هذا العنصر موجود بالفعل. | http/errors.ts |
-| `DUPLICATE_MERCHANT_PHONE` | 409 | رقم الهاتف مسجَّل لحساب تاجر آخر على المنصة. | auth/auth.service.ts، http/errors.ts |
+| `DUPLICATE_COUPON_CODE` | 409 | يوجد كوبون بهذا الرمز في المتجر. | http/duplicate-refusals.ts، services/coupon-admin.service.ts |
+| `DUPLICATE_CUSTOMER_PHONE` | 409 | هذا الرقم يطلب من هذا المتجر عبر السوق — سجّل الدخول من السوق برقمك لتجد طلباتك. | auth/customer-phone-holder.ts، http/duplicate-refusals.ts |
+| `DUPLICATE_MERCHANT_PHONE` | 409 | رقم الهاتف مسجَّل لحساب تاجر آخر على المنصة. | auth/auth.service.ts، http/duplicate-refusals.ts |
 | `DUPLICATE_OVERRIDE` | 422 | كل رمز صلاحية يظهر مرة واحدة على الأكثر. | services/platform-staff.service.ts، services/staff.service.ts |
 | `DUPLICATE_PLAN_CODE` | 409 | رمز الباقة مستخدم بالفعل لباقة أخرى. | services/entitlement/catalog.ts |
-| `DUPLICATE_PRODUCT_SKU` | 409 | يوجد منتج بهذا الرمز في المتجر. | http/errors.ts |
-| `DUPLICATE_SKU_EXHAUSTED` | 409 | تعذر وضع رمز جديد للنسخة — عدّل رمز المنتج الأصلي ثم أعِد المحاولة. | services/product-catalog.service.ts |
+| `DUPLICATE_SKU_EXHAUSTED` | 409 | تعذر وضع رمز جديد للنسخة — عدّل رمز المنتج الأصلي ثم أعِد المحاولة. | services/product-copy.service.ts |
 | `DUPLICATE_SKU_IN_RESTORE` | 422 | — | services/soft-delete/soft-delete.service.ts |
-| `DUPLICATE_STORE_SLUG` | 409 | رابط المتجر مستخدم بالفعل. | http/errors.ts، services/merchant-store.service.ts، services/registration.service.ts |
-| `DUPLICATE_UPGRADE_REQUEST` | 409 | لديك طلب ترقية قيد المراجعة بالفعل — يُحسم أولاً ثم يمكن إرسال طلب جديد. | http/errors.ts، services/entitlement/merchants.ts |
+| `DUPLICATE_STORE_SLUG` | 409 | رابط المتجر مستخدم بالفعل. | http/duplicate-refusals.ts، services/merchant-store.service.ts، services/registration.service.ts |
+| `DUPLICATE_UPGRADE_REQUEST` | 409 | لديك طلب ترقية قيد المراجعة بالفعل — يُحسم أولاً ثم يمكن إرسال طلب جديد. | http/duplicate-refusals.ts، services/entitlement/merchants.ts |
 | `DUPLICATE_VARIANT` | 422 | ذُكر الخيار نفسه أكثر من مرّة. | modules/price-table/service.ts، modules/product-costs/service.ts |
-| `DUPLICATE_VARIANT_SKU` | 409 | يوجد خيار بهذا الرمز في المتجر. | http/errors.ts، services/product-catalog.service.ts |
+| `DUPLICATE_VARIANT_SKU` | 409 | يوجد خيار بهذا الرمز في المتجر. | http/duplicate-refusals.ts، services/product-catalog.service.ts |
 | `EMAIL_CHANGE_LINK_INVALID` | 400 | الرابط غير صالح أو انتهى. اطلب تغيير البريد من جديد من صفحة حسابك. | services/email-change.service.ts |
 | `EMAIL_CHANGE_NEEDS_MAIL` | 409 | تغيير البريد يحتاج رسالتي تأكيد، وإرسال البريد غير مفعّل على المنصة الآن. | services/email-change.service.ts |
 | `EMAIL_CONFIRM_LINK_INVALID` | 400 | رابط التأكيد غير صالح أو انتهى — اطلب رابطاً جديداً من صفحة حسابك. | modules/market-account/password-auth.ts |
 | `EMAIL_NOT_CONFIRMED` | 403 | — | modules/customer-sign-in/service.ts |
 | `EMAIL_RESERVED_FOR_MERCHANT` | 409 | — | auth/auth.service.ts |
-| `EMAIL_RESERVED_FOR_PLATFORM_OWNER` | 409 | — | auth/auth.service.ts، http/errors.ts، services/manual-provisioning.service.ts و1 غيرها |
+| `EMAIL_RESERVED_FOR_PLATFORM_OWNER` | 409 | — | auth/auth.service.ts، http/duplicate-refusals.ts، http/errors.ts و2 غيرها |
 | `EMAIL_TAKEN` | 409 | هذا البريد مستخدم لحساب آخر في هذا المتجر — اتركه فارغاً أو سجّل الدخول. | services/guest-checkout.service.ts |
 | `EMAIL_UNCHANGED` | 422 | هذا هو بريدك الحالي. اكتب البريد الجديد الذي تريد الدخول به. | services/owner-account.service.ts |
 | `EMPTY_MEMBERSHIP_UPDATE` | 400 | roleCode أو isActive مطلوب. | services/platform-staff.service.ts، services/staff.service.ts |
@@ -539,7 +537,7 @@ pnpm market:cart                               # اختبار واحد
 | `ORDER_NOT_RETURNABLE` | 422 | الإرجاع متاح للطلبات المستلمة فقط. إن لم يصلك الطلب بعد، تواصل مع المتجر. | services/return-request.service.ts |
 | `ORDER_NOT_RETURNED` | 422 | التسوية اليدوية متاحة للطلبات المرتجعة فقط. | services/finance/ledger.ts |
 | `ORDER_PAYMENT_PENDING` | 422 | الزبون لم يُكمل الدفع الإلكترونيّ بعد — اقبل الطلب بعد وصول الدفع. | services/order-lifecycle.service.ts |
-| `ORDER_TAGS_CONFLICT` | 409 | عُدّلت وسوم هذا الطلب من جهاز آخر في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد. | http/errors.ts |
+| `ORDER_TAGS_CONFLICT` | 409 | عُدّلت وسوم هذا الطلب من جهاز آخر في اللحظة نفسها — أعِد فتح الطلب وحفظ الوسوم من جديد. | http/duplicate-refusals.ts، http/errors.ts |
 | `ORDER_TOTAL_CHANGED` | 409 | تغيّر مجموع الطلب قبل التأكيد. راجع المجموع الجديد ثم أكّد الطلب. | services/storefront/agreed-price.ts |
 | `ORDER_TOTAL_TOO_LARGE` | 422 | مبلغ الطلب أكبر من المسموح لطلبٍ واحد — قسّمه على أكثر من طلب. | modules/manual-orders/service.ts، services/storefront/checkout.ts |
 | `ORDER_TRANSITION_FAILED` | 500 | تعذّر تغيير حالة الطلب. حاول مرة أخرى. | services/order-lifecycle.service.ts |
@@ -613,7 +611,7 @@ pnpm market:cart                               # اختبار واحد
 | `PRIZE_NOT_FOUND` | 404 | الجائزة غير موجودة. | modules/market-wheel/wheel/owner.ts |
 | `PRIZE_STOCK_BELOW_WON` | 422 | — | modules/market-wheel/wheel/owner.ts |
 | `PRODUCT_ALREADY_PUBLISHED` | 409 | المنتج منشور ويراه الزبائن — شارك رابطه العاديّ بدل رابط المعاينة. | services/product-previews.service.ts |
-| `PRODUCT_DUPLICATE_FAILED` | 500 | تعذر إنشاء نسخة المنتج. | services/product-catalog.service.ts |
+| `PRODUCT_DUPLICATE_FAILED` | 500 | تعذر إنشاء نسخة المنتج. | services/product-copy.service.ts |
 | `PRODUCT_HAS_ACTIVE_RESERVATION` | 409 | هذا المنتج عليه حجز مخزون نشط لطلب قائم — لا يمكن إزالته الآن. | services/soft-delete/fk-violations.ts، services/soft-delete/soft-delete.service.ts |
 | `PRODUCT_HAS_OPEN_ORDERS` | 409 | لهذا المنتج طلبات لم تكتمل؛ أكملها أو ألغها ثمّ غيّر ما يسلّمه. | modules/digital-products/service.ts |
 | `PRODUCT_IMAGES_CHANGED` | 409 | تغيّرت صور المنتج منذ فتحتَ الصفحة. راجعها ثم رتّبها من جديد. | services/product-images.service.ts |
@@ -719,7 +717,7 @@ pnpm market:cart                               # اختبار واحد
 | `STORE_IDENTITY_REQUIRED` | 409 | وثّق هويّة المتجر قبل إعادته للسوق. | modules/market-stores/moderation.service.ts |
 | `STORE_IN_MAINTENANCE` | 423 | — | http/shared.ts، services/storefront/checkout.ts |
 | `STORE_NOT_ACCEPTING_ORDERS` | 409 | المتجر لا يستقبل طلبات جديدة حالياً — تواصل مع المتجر. | modules/manual-orders/service.ts، services/storefront/checkout.ts |
-| `STORE_NOT_FOUND` | 404، 422 | المتجر المطلوب غير موجود. | auth/auth.service.ts، auth/store-by-slug.ts، db/tenant-router.ts و20 غيرها |
+| `STORE_NOT_FOUND` | 404، 422 | المتجر المطلوب غير موجود. | auth/auth.service.ts، auth/store-by-slug.ts، db/tenant-router.ts و21 غيرها |
 | `STORE_NOT_LISTED` | 409 | متجرك ليس معروضاً في السوق بعد. | modules/market-campaigns/campaigns/deals.ts |
 | `STORE_NOT_SUSPENDED` | 409 | المتجر لم توقفه المنصّة — حالته قرار التاجر. | services/availability/store-status.ts |
 | `STORE_ON_VACATION` | 422 | المتجر في إجازة مؤقتة ولا يستقبل طلبات جديدة حالياً. | services/storefront/checkout.ts |

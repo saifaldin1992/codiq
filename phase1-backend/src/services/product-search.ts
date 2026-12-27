@@ -13,8 +13,8 @@ import { mergeSearchPages, searchEngine } from "./search/index.js";
  */
 const SEARCH_ID_CAP = 200;
 
-/** The products named by `q`, for every list that searches them; undefined: nothing was asked. */
-export async function matchingProductIds(storeId: string, q: unknown) {
+/** The products named by `q`; `capped` when more of them match than the list will show (ق-546). */
+export async function searchedProducts(storeId: string, q: unknown) {
   const needle = typeof q === "string" ? q.trim() : "";
   if (!needle) return undefined;
   // Two single-column statements, never one `name OR sku`: the planner refuses
@@ -24,5 +24,10 @@ export async function matchingProductIds(storeId: string, q: unknown) {
     searchEngine.search("products.name", { storeId, needle, limit: SEARCH_ID_CAP }),
     searchEngine.search("products.sku", { storeId, needle, limit: SEARCH_ID_CAP }),
   ]);
-  return mergeSearchPages(pages, SEARCH_ID_CAP).hits.map((hit) => hit.id);
+  const { hits, hasMore } = mergeSearchPages(pages, SEARCH_ID_CAP);
+  return { ids: hits.map((hit) => hit.id), capped: hasMore };
 }
+
+/** Their ids alone, for every list that searches them; undefined: nothing was asked. */
+export const matchingProductIds = async (storeId: string, q: unknown) =>
+  (await searchedProducts(storeId, q))?.ids;
