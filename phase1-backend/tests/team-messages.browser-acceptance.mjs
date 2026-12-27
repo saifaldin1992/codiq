@@ -19,7 +19,7 @@ const dbUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
 process.env.DATABASE_URL = dbUrl;
 process.env.CODIQ_POSTGRES_URL = dbUrl;
 const { prisma } = await import("../src/db/prisma.ts");
-const { web, base } = startWebServer({ port: 3301, dbUrl });
+const { web, base } = startWebServer({ port: 3405, dbUrl });
 
 let browser;
 const storeIds = [];

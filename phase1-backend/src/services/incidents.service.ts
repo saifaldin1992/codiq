@@ -285,7 +285,7 @@ export async function listIncidents(
   return { incidents: page.map(incidentView), nextCursor };
 }
 
-export interface OpenIncident {
+interface OpenIncident {
   id: string;
   title: string;
   publicMessage: string;

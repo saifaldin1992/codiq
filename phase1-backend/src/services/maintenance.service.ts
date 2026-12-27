@@ -521,7 +521,7 @@ export async function maintenanceNoticesFor(
 }
 
 // ─────────────────────────────────────────────────────────── what the resolver reads
-export interface LiveWindow {
+interface LiveWindow {
   id: string;
   scope: MaintenanceScope;
   serviceId: string | null;

@@ -132,7 +132,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-webhooks` | `pnpm features-stopping:test`، `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/till` | — |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm brand-agency:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm everyday:fixes:test`، `pnpm features-stopping:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pickup:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm brand-agency:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm everyday:fixes:test`، `pnpm features-stopping:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm light:reads:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pickup:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
@@ -153,7 +153,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (621)
+## ٥. فهرس رموز الأخطاء (622)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -644,6 +644,7 @@ pnpm market:cart                               # اختبار واحد
 | `REPORT_ALREADY_DECIDED` | 409 | بُتّ في هذا البلاغ من قبل. | modules/messaging/moderation.ts |
 | `REPORT_NOT_ALLOWED` | 422 | تُبلغ عن رسالة كتبها الطرف الآخر فقط. | modules/messaging/moderation.ts |
 | `REPORT_NOT_FOUND` | 404 | البلاغ غير موجود. | modules/messaging/moderation.ts |
+| `REPORT_RANGE_TOO_LONG` | 422 | أطول مدة للتقرير سنة واحدة. اختر مدة أقصر. | services/analytics.service.ts |
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |

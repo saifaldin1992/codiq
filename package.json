@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.107.0",
+  "version": "1.108.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -302,6 +302,7 @@
     "custom-roles:test": "tsx phase1-backend/tests/custom-roles.integration.mjs",
     "md3:test": "tsx phase1-backend/tests/md3.integration.mjs",
     "everyday:fixes:test": "tsx phase1-backend/tests/everyday-fixes.integration.mjs",
+    "light:reads:test": "tsx phase1-backend/tests/light-reads.integration.mjs",
     "md6:test": "tsx phase1-backend/tests/md6.integration.mjs",
     "phase20b:browser": "pnpm build && node --import tsx phase1-backend/tests/phase20b.browser-acceptance.mjs",
     "vitals:browser": "node --import tsx phase1-backend/tests/slow-network.browser-acceptance.mjs",

@@ -25,6 +25,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { encodeListCursor, pageOf, parseListLimit, readListCursor } from "./list-page.js";
+import { remembered } from "./short-memory.js";
 
 /** Orders that consumed nothing are not sales, here as everywhere else. */
 const NON_CONSUMING = ["cancelled", "rejected"];
@@ -54,8 +55,16 @@ const DEFINITIONS = {
   neverSold: "لم يبدأ = لم يبع قط. ليس متوقفاً — مشكلته مختلفة، وعلاجها أن نساعده على أوّل بيعة.",
 } as const;
 
-export async function platformPulse(rawDays: unknown, now = new Date()): Promise<PlatformPulse> {
-  const windowDays = Math.min(Math.max(Number(rawDays) || 7, 1), 90);
+/** ق-548: every order is read for these, so an answer is kept a minute (in a test, not at all). */
+export const platformPulse = remembered(
+  Number(process.env.CODIQ_PULSE_KEEP_MS ?? 60_000),
+  readPulse
+);
+export const pulseDays = (asked: unknown) =>
+  Math.trunc(Math.min(Math.max(Number(asked) || 7, 1), 90));
+
+async function readPulse(windowDays: number): Promise<PlatformPulse> {
+  const now = new Date();
   const from = new Date(now.valueOf() - windowDays * 24 * 60 * 60 * 1000);
   const previousFrom = new Date(from.valueOf() - windowDays * 24 * 60 * 60 * 1000);
 

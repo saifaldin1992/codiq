@@ -913,6 +913,7 @@
                   "REPORT_ALREADY_DECIDED",
                   "REPORT_NOT_ALLOWED",
                   "REPORT_NOT_FOUND",
+                  "REPORT_RANGE_TOO_LONG",
                   "REQUEST_BODY_TOO_LARGE",
                   "RESERVATION_NOT_INSPECTABLE",
                   "RESERVED_STORE_SLUG",
@@ -39952,17 +39953,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_DATE_FILTER"
-            ]
+            "$ref": "#/components/responses/MalformedBody"
           },
           "401": {
             "description": "`MISSING_SESSION`",
@@ -40084,17 +40075,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_DATE_FILTER"
-            ]
+            "$ref": "#/components/responses/MalformedBody"
           },
           "401": {
             "description": "`MISSING_SESSION`",
@@ -45634,17 +45615,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_DATE_FILTER"
-            ]
+            "$ref": "#/components/responses/MalformedBody"
           },
           "401": {
             "description": "`MISSING_SESSION`",
@@ -45779,17 +45750,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_DATE_FILTER"
-            ]
+            "$ref": "#/components/responses/MalformedBody"
           },
           "401": {
             "description": "`MISSING_SESSION`",
@@ -46070,17 +46031,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_DATE_FILTER"
-            ]
+            "$ref": "#/components/responses/MalformedBody"
           },
           "401": {
             "description": "`MISSING_SESSION`",
@@ -46215,17 +46166,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "INVALID_DATE_FILTER"
-            ]
+            "$ref": "#/components/responses/MalformedBody"
           },
           "401": {
             "description": "`MISSING_SESSION`",
@@ -124544,6 +124485,14 @@
       ],
       "messages": [
         "البلاغ غير موجود."
+      ]
+    },
+    "REPORT_RANGE_TOO_LONG": {
+      "statuses": [
+        422
+      ],
+      "messages": [
+        "أطول مدة للتقرير سنة واحدة. اختر مدة أقصر."
       ]
     },
     "REQUEST_BODY_TOO_LARGE": {

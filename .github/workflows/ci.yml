@@ -1455,6 +1455,9 @@ jobs:
       - name: "ق-546: the order's own fields, a copied product, a stuck row, a file too large"
         run: pnpm everyday:fixes:test
 
+      - name: "The heavy reads are asked once (ق-548)"
+        run: pnpm light:reads:test
+
       - name: Integration — PG-3 messaging compliance
         run: pnpm pg3:test
 

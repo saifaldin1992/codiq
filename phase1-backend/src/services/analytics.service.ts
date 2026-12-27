@@ -45,8 +45,18 @@ function parseDate(value: unknown, field: string): Date | undefined {
 export function parseRange(query: Record<string, unknown>) {
   const to = parseDate(query.to, "to") ?? new Date();
   const from = parseDate(query.from, "from") ?? new Date(to.valueOf() - 30 * 24 * 60 * 60 * 1000);
+  return assertReportRange(from, to);
+}
+
+/** A leap year and the day that is running: «this year» from any day of it. */
+const LONGEST_REPORT_MS = 367 * 24 * 60 * 60 * 1000;
+
+/** ق-548: a report reads a year of a store's orders at most, whichever screen asks for it. */
+export function assertReportRange(from: Date, to: Date) {
   if (to <= from)
     throw new HttpError(400, "INVALID_DATE_FILTER", "تاريخ النهاية بعد تاريخ البداية.");
+  if (to.valueOf() - from.valueOf() > LONGEST_REPORT_MS)
+    throw new HttpError(422, "REPORT_RANGE_TOO_LONG", "أطول مدة للتقرير سنة واحدة. اختر مدة أقصر.");
   return { from, to };
 }
 

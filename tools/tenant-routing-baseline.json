@@ -40,7 +40,7 @@
  "phase1-backend/src/modules/market-stores/profile.service.ts": 3,
  "phase1-backend/src/modules/market-support/tickets.service.ts": 12,
  "phase1-backend/src/notifications/abandoned-cart-scanner.ts": 3,
- "phase1-backend/src/notifications/merchant-digest-scanner.ts": 5,
+ "phase1-backend/src/notifications/merchant-digest-scanner.ts": 4,
  "phase1-backend/src/notifications/messaging-compliance.service.ts": 6,
  "phase1-backend/src/notifications/outbox/batch.ts": 5,
  "phase1-backend/src/notifications/resend-webhook.ts": 3,

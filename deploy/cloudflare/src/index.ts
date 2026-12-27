@@ -52,6 +52,7 @@ const PASSTHROUGH = [
   "CODIQ_NOTIFICATIONS_WORKER",
   "CODIQ_NOTIFICATIONS_INTERVAL_MS",
   "CODIQ_VISIT_FLUSH_MS",
+  "CODIQ_PULSE_KEEP_MS",
   "CODIQ_SHUTDOWN_GRACE_MS",
   "SENTRY_DSN",
   // ق-324: OpenTelemetry traces (off while the endpoint is unset).

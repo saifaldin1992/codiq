@@ -14,7 +14,7 @@
  *   8. Trials that will not end do not keep the job on the same page for ever.
  *   9. Visits written together with views that fail are counted once.
  *
- * Run: pnpm everyday-fixes:test
+ * Run: pnpm everyday:fixes:test
  */
 import assert from "node:assert/strict";
 import { firstDayStores } from "./helpers/first-day-store.mjs";

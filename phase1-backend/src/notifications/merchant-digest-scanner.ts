@@ -29,6 +29,7 @@
  */
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
+import { dbForStoreWrite } from "../db/tenant-router.js";
 import { runJobPass } from "../logging/context.js";
 import { logger } from "../logging/logger.js";
 
@@ -121,6 +122,16 @@ export async function scanMerchantDigests(
         result.skippedTooEarly += 1;
         continue;
       }
+      // ق-548: whoever has had today's is passed over before his orders are counted again.
+      const once = {
+        storeId: settings.storeId,
+        dedupeKey: `merchant_digest:${settings.storeId}:${clock.date}`,
+      };
+      const outbox = (await dbForStoreWrite(settings.storeId)).notificationOutbox;
+      if (await outbox.findUnique({ where: { storeId_dedupeKey: once }, select: { id: true } })) {
+        result.duplicates += 1;
+        continue;
+      }
 
       const range = { gte: clock.dayStartUtc, lte: clock.dayEndUtc };
       const [ordersToday, revenueToday, waiting] = await Promise.all([
@@ -147,14 +158,13 @@ export async function scanMerchantDigests(
       }
 
       try {
-        await prisma.notificationOutbox.create({
+        await outbox.create({
           data: {
-            storeId: settings.storeId,
+            ...once,
             eventType: "merchant.daily_digest",
             recipientKind: "merchant",
             channel: "email",
             recipient: settings.store.merchant.email,
-            dedupeKey: `merchant_digest:${settings.storeId}:${clock.date}`,
             payload: {
               storeName: settings.store.name,
               storeSlug: settings.store.slug,

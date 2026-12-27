@@ -8,7 +8,7 @@
  "totals": {
   "longLines": 237,
   "oversizeFiles": 60,
-  "longFunctions": 362
+  "longFunctions": 361
  },
  "files": {
   "phase1-backend/src/auth/auth.service.ts": {
@@ -435,11 +435,6 @@
    "longLines": 0,
    "oversize": 0,
    "longFunctions": 2
-  },
-  "phase1-backend/src/services/availability/resolve.ts": {
-   "longLines": 0,
-   "oversize": 0,
-   "longFunctions": 1
   },
   "phase1-backend/src/services/config.service.ts": {
    "longLines": 4,

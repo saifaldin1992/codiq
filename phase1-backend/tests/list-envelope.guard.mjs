@@ -176,6 +176,15 @@ for (const file of walk(path.join(BACKEND, "services")))
 for (const file of routeSourceFiles()) indexFunctions(readFileSync(file, "utf8"), bodies);
 for (const file of walk(path.join(BACKEND, "modules")))
   indexFunctions(readFileSync(file, "utf8"), bodies);
+// ق-548: an answer kept a short while is still the rows its reader reads.
+for (const file of [
+  ...walk(path.join(BACKEND, "services")),
+  ...walk(path.join(BACKEND, "modules")),
+])
+  for (const [, name, reader] of readFileSync(file, "utf8").matchAll(
+    /const (\w+) = remembered\([^;]*?(\w+)\s*\);/g
+  ))
+    bodies.set(name, bodies.get(reader) ?? "");
 // The soft-delete audit/trash lists and the notification log live beside the
 // services; nothing else outside `services/` produces a collection today.
 

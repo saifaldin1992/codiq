@@ -21,6 +21,7 @@ import {
   encodeListCursor,
   pageOf,
 } from "../../services/list-page.js";
+import { remembered } from "../../services/short-memory.js";
 
 const PAGE_SIZE = 50;
 const EXPORT_CAP = 50_000;
@@ -100,19 +101,26 @@ const shaped = (row: DirectoryRow) => ({
   lastOrderAt: row.last_order_at,
 });
 
+/** ق-548: how many in all, read from every row, is kept a minute. A search is counted anew. */
+const countPeople = async (filter: Prisma.Sql) => {
+  const [counted] = await dbForPlatformDesk().$queryRaw<{ total: number }[]>(Prisma.sql`
+    WITH people AS (${PEOPLE}) SELECT count(*)::int AS total FROM people WHERE ${filter}`);
+  return counted?.total ?? 0;
+};
+const countEveryone = remembered(60_000, (_all: "all") => countPeople(Prisma.sql`TRUE`));
+
 export async function customerDirectory(query: string | undefined, rawCursor: unknown) {
   const filter = searchFilter(query);
   const cursor = decodeListCursor(CURSOR_KIND, rawCursor);
   const after = cursor ? { at: cursorDate(cursor), key: cursor.id } : undefined;
-  const [rows, [counted]] = await Promise.all([
+  const [rows, total] = await Promise.all([
     directoryRows(filter, PAGE_SIZE + 1, after),
-    dbForPlatformDesk().$queryRaw<{ total: number }[]>(Prisma.sql`
-      WITH people AS (${PEOPLE}) SELECT count(*)::int AS total FROM people WHERE ${filter}`),
+    query?.trim() ? countPeople(filter) : countEveryone("all"),
   ]);
   const { page, nextCursor } = pageOf(rows, PAGE_SIZE, (last) =>
     encodeListCursor(CURSOR_KIND, last.first_seen, last.row_key)
   );
-  return { total: counted?.total ?? 0, customers: page.map(shaped), nextCursor };
+  return { total, customers: page.map(shaped), nextCursor };
 }
 
 /**

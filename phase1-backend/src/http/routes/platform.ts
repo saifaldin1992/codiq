@@ -41,7 +41,7 @@ import {
   readPlatformContact,
   updatePlatformContact,
 } from "../../services/platform-contact.service.js";
-import { platformPulse, pulseCohort } from "../../services/platform-pulse.service.js";
+import { platformPulse, pulseCohort, pulseDays } from "../../services/platform-pulse.service.js";
 import { parseOrThrow } from "../validate.js";
 import { directoryQuerySchema, paginationQuerySchema } from "../schemas/list.schema.js";
 import { registerPlatformAdjustmentRoutes } from "./platform-adjustments.js";
@@ -104,7 +104,7 @@ export function registerPlatformRoutes(app: Express) {
     "/platform/pulse",
     asyncRoute(async (request, response) => {
       await requirePlatformActor(request, "overview.view");
-      response.status(200).json({ pulse: await platformPulse(request.query.days) });
+      response.status(200).json({ pulse: await platformPulse(pulseDays(request.query.days)) });
     })
   );
   // «مَن هم هؤلاء التجار تحديداً» — the acceptance criterion for PG-7: a number

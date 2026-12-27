@@ -21,7 +21,7 @@ import { fieldLabel } from "./field-labels.js";
 import { prisma } from "../db/prisma.js";
 import { dbForStore } from "../db/tenant-router.js";
 import { HttpError } from "../auth/auth.errors.js";
-import { NON_CONSUMING_STATUSES, topProducts } from "./analytics.service.js";
+import { assertReportRange, NON_CONSUMING_STATUSES, topProducts } from "./analytics.service.js";
 import { accountNow, merchantWallet } from "./merchant-wallet.service.js";
 import {
   baghdadDay,
@@ -53,9 +53,7 @@ export function homeRange(query: Record<string, unknown>, now: Date) {
   const from =
     parseDate(query.from, "from") ??
     baghdadDayBounds(daysBefore(baghdadDay(to), DEFAULT_RANGE_DAYS - 1)).from;
-  if (to <= from)
-    throw new HttpError(400, "INVALID_DATE_FILTER", "تاريخ النهاية بعد تاريخ البداية.");
-  return { from, to };
+  return assertReportRange(from, to);
 }
 
 /** Prisma types a groupBy `_count` as `true | {...}`; only the object shape ever arrives. */

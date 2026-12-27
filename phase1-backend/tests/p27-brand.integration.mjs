@@ -125,6 +125,7 @@ async function main() {
     dbUrl: databaseUrl,
     env: {
       CODIQ_ALLOW_OWNER_REGISTRATION: "true",
+      CODIQ_PULSE_KEEP_MS: "0", // each sale below is counted at once
       PRODUCT_S3_ENDPOINT: s3Endpoint,
       PRODUCT_S3_BUCKET: bucket,
       PRODUCT_S3_ACCESS_KEY_ID: "test",

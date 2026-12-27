@@ -252,33 +252,24 @@ export function rolloutBucket(merchantId: string): number {
   return parseInt(createHash("sha256").update(merchantId).digest("hex").slice(0, 8), 16) % 100;
 }
 
-/**
- * `null` — no flag governs this code; `true`/`false` — the rollout decision for
- * this tenant. Reads the merchant's active plan only when a plan rule exists.
- */
-export async function flagDecisionFor(
-  code: string,
-  tenant: { merchantId: string; storeId: string | null },
-  client: DbClient = prisma
-): Promise<boolean | null> {
-  const flag = await client.featureFlag.findUnique({
-    where: { code },
+const decidingFlag = {
+  code: true,
+  enabledDefault: true,
+  rules: {
     select: {
-      enabledDefault: true,
-      rules: {
-        select: {
-          scope: true,
-          enabled: true,
-          percentage: true,
-          planId: true,
-          merchantId: true,
-          storeId: true,
-        },
-      },
+      scope: true,
+      enabled: true,
+      percentage: true,
+      planId: true,
+      merchantId: true,
+      storeId: true,
     },
-  });
-  if (!flag) return null;
-  const rules = flag.rules;
+  },
+} satisfies Prisma.FeatureFlagSelect;
+type DecidingFlag = Prisma.FeatureFlagGetPayload<{ select: typeof decidingFlag }>;
+type FlagTenant = { merchantId: string; storeId: string | null };
+
+function decide({ rules, enabledDefault }: DecidingFlag, tenant: FlagTenant, plan: string | null) {
   const storeRule = tenant.storeId
     ? rules.find((r) => r.scope === "store" && r.storeId === tenant.storeId)
     : undefined;
@@ -287,24 +278,39 @@ export async function flagDecisionFor(
     (r) => (r.scope === "merchant" || r.scope === "beta") && r.merchantId === tenant.merchantId
   );
   if (merchantRule) return merchantRule.enabled;
-  const planRules = rules.filter((r) => r.scope === "plan");
-  if (planRules.length) {
-    const subscription = await client.merchantSubscription.findFirst({
-      where: { merchantId: tenant.merchantId, status: "active" },
-      orderBy: { startedAt: "desc" },
-      select: { planId: true },
-    });
-    const planRule = subscription
-      ? planRules.find((r) => r.planId === subscription.planId)
-      : undefined;
-    if (planRule) return planRule.enabled;
-  }
+  const planRule = plan ? rules.find((r) => r.scope === "plan" && r.planId === plan) : undefined;
+  if (planRule) return planRule.enabled;
   const percentageRule = rules.find((r) => r.scope === "percentage");
   if (percentageRule)
     return percentageRule.enabled
       ? rolloutBucket(tenant.merchantId) < (percentageRule.percentage ?? 0)
       : false;
-  const globalRule = rules.find((r) => r.scope === "global");
-  if (globalRule) return globalRule.enabled;
-  return flag.enabledDefault;
+  return rules.find((r) => r.scope === "global")?.enabled ?? enabledDefault;
+}
+
+/**
+ * The rollout decision of each of these codes for this tenant; a code no flag governs is `null`.
+ * One read for all of them, and the merchant's active plan only when a plan rule exists.
+ */
+export async function flagDecisions(
+  codes: string[],
+  tenant: FlagTenant,
+  client: DbClient = prisma
+): Promise<(code: string) => boolean | null> {
+  const flags = await client.featureFlag.findMany({
+    where: { code: { in: codes } },
+    select: decidingFlag,
+  });
+  const byPlan = flags.some((flag) => flag.rules.some((rule) => rule.scope === "plan"));
+  const subscription = byPlan
+    ? await client.merchantSubscription.findFirst({
+        where: { merchantId: tenant.merchantId, status: "active" },
+        orderBy: { startedAt: "desc" },
+        select: { planId: true },
+      })
+    : null;
+  const decided = new Map(
+    flags.map((flag) => [flag.code, decide(flag, tenant, subscription?.planId ?? null)])
+  );
+  return (code) => decided.get(code) ?? null;
 }
