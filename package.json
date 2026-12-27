@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.113.0",
+  "version": "1.114.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -318,6 +318,8 @@
     "backup:guard": "tsx phase1-backend/tests/backup-recovery.guard.mjs",
     "backup:drill": "node --import tsx phase1-backend/tests/restore-drill.mjs",
     "demo:seed": "node --import tsx phase1-backend/scripts/seed-demo.ts",
+    "staging:seed": "node --import tsx phase1-backend/scripts/seed-staging.ts",
+    "staging:seed:test": "node --import tsx phase1-backend/tests/staging-seed.integration.mjs",
     "owner:create": "node --import tsx phase1-backend/scripts/create-first-owner.ts",
     "owner:email": "node --import tsx phase1-backend/scripts/set-owner-email.ts",
     "env:check": "node --import tsx phase1-backend/scripts/env-check.ts",
@@ -375,6 +377,7 @@
     "sr:labels": "tsx phase1-backend/tests/screen-reader-labels.unit.mjs",
     "cloudflare:passthrough": "node phase1-backend/tests/cloudflare-passthrough.guard.mjs",
     "cloudflare:forward": "tsx phase1-backend/tests/cloudflare-forward.unit.mjs",
+    "cloudflare:place": "tsx phase1-backend/tests/cloudflare-place.unit.mjs",
     "tenant:routing": "node phase1-backend/tests/tenant-routing.guard.mjs",
     "messaging:platform": "tsx phase1-backend/tests/messaging-platform.integration.mjs",
     "messaging:team": "tsx phase1-backend/tests/messaging-team.integration.mjs",

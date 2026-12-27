@@ -1508,7 +1508,7 @@
   },
   "phase1-backend/scripts/seed-demo.ts": {
    "longLines": 1,
-   "oversize": 630,
+   "oversize": 307,
    "longFunctions": 1
   },
   "phase1-backend/scripts/set-owner-email.ts": {

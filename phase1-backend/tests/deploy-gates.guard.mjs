@@ -19,10 +19,13 @@ const WORKFLOWS = ".github/workflows/";
 const read = (name) => readFileSync(WORKFLOWS + name, "utf8");
 const deploy = read("deploy.yml");
 const backup = read("backup.yml");
-const triggers = deploy.split("\non:\n")[1]?.split(/\n(?=\S)/)[0] ?? "";
-const names = [...triggers.matchAll(/^ {2}([a-z_]+):/gm)].map((match) => match[1]);
+/** What starts a workflow. */
+const startsBy = (file) => {
+  const triggers = file.split("\non:\n")[1]?.split(/\n(?=\S)/)[0] ?? "";
+  return [...triggers.matchAll(/^ {2}([a-z_]+):/gm)].map((match) => match[1]);
+};
 
-assert.deepEqual(names, ["workflow_dispatch"], "a deploy starts by the owner's press alone");
+assert.deepEqual(startsBy(deploy), ["workflow_dispatch"], "a deploy starts by the press alone");
 assert.doesNotMatch(deploy, /github\.event\.workflow_run/, "nothing is read from another run");
 for (const name of readdirSync(WORKFLOWS).filter((file) => file !== "deploy.yml"))
   assert.doesNotMatch(
@@ -64,5 +67,16 @@ assert.match(
   /\nconcurrency:\n\s+group: production-database\n/,
   "production deploys and backups share one queue"
 );
+
+// ق-554: the made-up merchants are written to staging, by a press, and to nothing else.
+const filling = read("staging-data.yml");
+assert.deepEqual(startsBy(filling), ["workflow_dispatch"], "staging is filled by the press alone");
+assert.deepEqual(
+  [...filling.matchAll(/^ +(?:environment|group): (.*)$/gm)].map((match) => match[1]).sort(),
+  ["staging", "staging-database"],
+  "the filling reads staging's secrets and waits in staging's queue"
+);
+for (const name of readdirSync(WORKFLOWS).filter((file) => file !== "staging-data.yml"))
+  assert.doesNotMatch(read(name), /run: pnpm staging:seed(?!:)/, `${name} fills no database`);
 
 console.log(JSON.stringify({ suite: "deploy-gates", status: "passed" }));

@@ -7,7 +7,7 @@
           Worker  (deploy/cloudflare/src/index.ts)
                  │  يوزّع الطلبات على INSTANCES نسخة
                  ▼
-          Cloudflare Container  ← صورة Dockerfile في جذر المستودع
+          Cloudflare Container  ← صورة Dockerfile في جذر المستودع (أوروبا الغربيّة، ق-554)
           (الخادم + عامل الإشعارات)
              │                │
              ▼                ▼
@@ -117,6 +117,8 @@ GitHub Actions:  ci  ──(نجح على release)──►  deploy: هجرات 
 | Secret | `CODIQ_BACKUP_ENCRYPTION_KEY` | مفتاح النسخ — **احفظ نسخة خارج GitHub**؛ بدونه لا استعادة |
 | Secret | `CODIQ_BACKUP_S3_ENDPOINT` · `…_BUCKET` · `…_ACCESS_KEY_ID` · `…_SECRET_ACCESS_KEY` | حاوية R2 للنسخ: القاعدة والصور |
 | Secret (التجريبيّة فقط) | `CODIQ_ALLOW_TEST_SWITCHES` | `true` فقط إن أردت على التجريبيّة مفتاح اختبار (`CODIQ_PAYMENTS_PROVIDER=fake` مثلاً): الخادم **يرفض الإقلاع** بمفتاح اختبار في الإنتاج بدونه. لا تضعه في `production` أبداً |
+| Secret (التجريبيّة فقط) | `CODIQ_STAGING_PASSWORD` · `CODIQ_STAGING_OWNER_EMAIL` · `CODIQ_STAGING_OWNER_PASSWORD` | لتعبئة الموقع التجريبي (ق-554): كلمة سرّ التجّار والزبائن التجريبيّين، وبريد المالك فيه وكلمة سرّه — ١٢ خانة فأكثر، والكلمتان مختلفتان |
+| Variable (التجريبيّة فقط) | `CODIQ_STAGING_DATABASE` | رمز مشروع Supabase التجريبي (الحروف بين `db.` و`.supabase.co` في رابطه) — لا تُكتب التعبئة إلا إليه. لا تضعه في `production` أبداً |
 | Variable | `CODIQ_PUBLIC_BASE_URL` | `https://example.com` — لفحص ما بعد النشر |
 | Variable | `PG_MAJOR` | إصدار Postgres في Supabase (افتراضيّ `17`) |
 
@@ -124,6 +126,22 @@ GitHub Actions:  ci  ──(نجح على release)──►  deploy: هجرات 
 - **حماية الفروع:** `main` و`release` — طلب دمج إلزاميّ، و`ci / integration` فحص حاجب، ولا دفع قسريّ.
 - **المسار:** دفع إلى `main` ← CI ← ضغطة المالك ← التجريبيّة · الموافقة: دمج `main` في `release` ← CI ← ضغطة المالك ← الرئيسيّة (هجرات ← بناء الصورة ← نشر ← فحص `/api/ready`).
 - **قالب:** Settings → General → ✓ *Template repository*.
+
+### تعبئة الموقع التجريبي (ق-554)
+
+بعد أوّل نشر للتجريبيّة: **Actions ← staging data ← Run workflow** على الفرع `main` (أو `pnpm staging:seed` من جهازك بالإعدادات نفسها).
+يكتب خمسة تجّار مختلفين بمنتجاتهم وصورهم وزبائنهم وطلباتهم، ويُنشئ حساب المالك إن لم يكن في القاعدة مالك، ويُظهر السوق.
+
+| المتجر | ما يُجرَّب به | دخول التاجر |
+|---|---|---|
+| `/store/demo-azya` | طلبات بكلّ حالاتها، موظّفة، مندوب، كوبون `WELCOME10`، موثّق وفي السوق | `07400000001` |
+| `/store/demo-tech` | أعلى باقة، البصرة، موثّق وفي السوق | `07400000002` |
+| `/store/demo-mouna` | استلام من المحلّ، وطلبه لدخول السوق ينتظر المالك | `07400000003` |
+| `/store/demo-hadaya` | متجر بيومه الأول، بالشهر المجّاني | `07400000004` |
+| `demo-kutub` | طلب تسجيل ينتظر قبول المالك | — |
+
+الزبونة `07400000101` والزبون `07400000102` يدخلان في المتجرين الأوّلين. كلمة السرّ واحدة للجميع: المكتوبة في الإعدادات.
+الضغط مرّة ثانية لا يكرّر شيئاً ولا يمسّ ما جُرّب باليد، ويضبط كلمات السرّ على ما في الإعدادات. وهو غير نسخة العرض (`demo:seed`): تلك تُغلق لوحة المالك وتفرّغ قاعدتها.
 
 > **لكلّ إصدار:** [`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) — ما يُتحقَّق منه قبل النشر، وكيف يُتراجع عنه.
 

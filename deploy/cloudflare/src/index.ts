@@ -12,8 +12,9 @@
  * container as environment variables at start. Only names on PASSTHROUGH cross
  * the boundary, so a binding added to the Worker never leaks into the app.
  */
-import { Container, getContainer, getRandom } from "@cloudflare/containers";
+import { Container } from "@cloudflare/containers";
 import { forContainer, WATCH_HEADER } from "./forward";
+import { anyInstance, instanceOf } from "./instances";
 import { nearVisitor } from "./near-visitor";
 import { readiness, resendMail, watchPlatform, type WatchState } from "./watch";
 
@@ -176,10 +177,8 @@ function instanceCount(env: Env): number {
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const fromServer = async () => {
-      const instance = await getRandom(env.PLATFORM, instanceCount(env));
-      return instance.fetch(forContainer(request));
-    };
+    const fromServer = () =>
+      anyInstance(env.PLATFORM, instanceCount(env)).fetch(forContainer(request));
     // ق-430: a picture already seen from here is answered here.
     return nearVisitor(request, caches.default, fromServer, (work) => ctx.waitUntil(work));
   },
@@ -195,7 +194,7 @@ export default {
     env: Env,
     ctx: ExecutionContext
   ): Promise<void> {
-    const primary = getContainer(env.PLATFORM, "instance-0");
+    const primary = instanceOf(env.PLATFORM);
     const ask = readiness((signal) =>
       primary.fetch(new Request(READY, { signal, headers: { [WATCH_HEADER]: "1" } }))
     );

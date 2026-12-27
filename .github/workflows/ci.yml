@@ -208,6 +208,9 @@ jobs:
       - name: "Unit — the Worker tells the container the scheme the visitor used (ق-252)"
         run: pnpm cloudflare:forward
 
+      - name: "Unit — the containers and what fronts them are in Western Europe (ق-554)"
+        run: pnpm cloudflare:place
+
       - name: "Unit — a picture goes through the server once, and nothing private is kept near (ق-430)"
         run: pnpm cloudflare:near
 
@@ -593,6 +596,9 @@ jobs:
 
       - name: "Integration — the messaging stopped for a store, and both sides sent to WhatsApp (ق-553)"
         run: pnpm messages:by-whatsapp
+
+      - name: "Integration — the staging site filled by one command, and production refused (ق-554)"
+        run: pnpm staging:seed:test
       - name: "Integration — heavy work takes turns, on the disk, with flat memory (ق-428)"
         run: pnpm heavy:work
       - name: "Integration — a deleted picture comes back from its second copy (ق-431)"
