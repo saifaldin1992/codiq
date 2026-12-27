@@ -584,6 +584,26 @@
     "expect": "guard-proof.ts"
   },
   {
+    "guard": "windows:guard",
+    "why": "a new table that only grows, with no window and no reason (ق-547)",
+    "edit": {
+      "file": "prisma/schema.prisma",
+      "find": "model ShopperMarketingPush {\n",
+      "replace": "model GuardProofSeen {\n  id     String   @id @db.Uuid\n  seenAt DateTime @map(\"seen_at\")\n}\n\nmodel ShopperMarketingPush {\n"
+    },
+    "expect": "GuardProofSeen: only grows"
+  },
+  {
+    "guard": "windows:guard",
+    "why": "a table loses its sweep",
+    "edit": {
+      "file": "phase1-backend/src/services/retention-counts.ts",
+      "find": "  olderThan(\"market_reel_views\", \"day\", RETENTION_DAYS.reelViews),\n",
+      "replace": ""
+    },
+    "expect": "market_reel_views: only grows"
+  },
+  {
     "guard": "keyset:guard",
     "why": "a new keyset list with no index row",
     "plant": {

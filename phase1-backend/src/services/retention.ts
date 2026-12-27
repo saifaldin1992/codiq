@@ -5,7 +5,7 @@
  * can find»: six background timers run in the worker and not one of them
  * purges an operational table, so `storefront_rate_limits`, five session
  * tables, `notification_outbox`, abandoned guest carts and `checkout_requests`
- * grow forever on Neon — unbounded storage, bloated indexes, a gradual
+ * grow forever — unbounded storage, bloated indexes, a gradual
  * slowdown nobody can point at a cause for.
  *
  * So the windows live here and NOWHERE else. `retention-job.ts` reads them;
@@ -89,6 +89,22 @@ export const RETENTION_DAYS = {
    * sign-ins to the dashboards.
    */
   platformWatch: 90,
+  /**
+   * `store_visits_daily` and `product_views_daily`, counted from their day. A report reaches back
+   * a year at most (ق-548); the month over it is so the same month last year is still whole.
+   */
+  dailyVisits: 400,
+  /** `market_reel_views`: who saw a reel today, so he counts once. The reel holds its total. */
+  reelViews: 30,
+  /** `market_search_terms`: «الأكثر بحثاً» reads a week. */
+  searchTerms: 90,
+  /** `shopper_marketing_pushes`: an offer is counted against his week. */
+  offerPushes: 30,
+  /**
+   * `checkout_tokens`, counted from `created_at`: the partner app's payment links. A link lives
+   * minutes; the payment itself is in `market_payments`, which stays.
+   */
+  paymentLinks: 365,
 } as const;
 
 /** The instant a row of `window` age becomes eligible, given the sweep's `now`. */

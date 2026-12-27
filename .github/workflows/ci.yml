@@ -363,6 +363,9 @@ jobs:
       # it prints may only fall. No database, no network.
       - name: "Guard — every keyset list rides a real composite index (ratchet: 20-3)"
         run: pnpm keyset:guard
+
+      - name: "Guard — a table that only grows has a window or a reason (ق-547)"
+        run: pnpm windows:guard
       - name: "Guard — every route of a registered service declares its capability (ratchet: ق-249)"
         run: pnpm capability:guard
       # ق-251. The settings are a closed registry: its codes, the merchant_settings CHECK and the plan

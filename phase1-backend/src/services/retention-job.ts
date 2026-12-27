@@ -33,6 +33,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { RETENTION_DAYS, retentionCutoff } from "./retention.js";
+import { COUNT_SWEEPS } from "./retention-counts.js";
 import { PERSONAL_SWEEPS, type Sweep } from "./retention-personal.js";
 import { runJobPass } from "../logging/context.js";
 import { logger } from "../logging/logger.js";
@@ -190,6 +191,7 @@ const SWEEPS: readonly Sweep[] = [
       )`,
   },
   ...PERSONAL_SWEEPS,
+  ...COUNT_SWEEPS,
   // ───────────────────────────────────────────────────────────────────────────
   // STOP. The next sweep you are about to add is probably one of the five
   // tables in `NEVER_AUTO_DELETED` (retention.ts) — ledger_entries,

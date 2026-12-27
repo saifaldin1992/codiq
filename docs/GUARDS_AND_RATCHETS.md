@@ -61,6 +61,7 @@
 | `surface.legacy.json` | مسارات بلا مستدعٍ، **كلٌّ منها بقرارٍ مسمّى** |
 | `validation-adoption.legacy.json` | مسارات كتابة لم تعتمد zod بعد |
 | `frozen-clock.legacy.json` | اختبارات تكتب تاريخاً حرفيّاً |
+| `table-windows.map.json` | الجداول الباقية، ولماذا |
 | `keyset-index.map.json` | كلّ قائمة keyset وفهرسها المُرحَّل |
 | `list-envelope.legacy.json` | قوائم بلا مؤشّر، بسببٍ مكتوب |
 
@@ -94,6 +95,7 @@
 |---|---|---|
 | `openapi` | `pnpm openapi:guard` | الوثيقة مولَّدةٌ من المسارات وتطابقها |
 | `list-envelope` | `pnpm list:guard` | كلّ قائمةٍ بالمغلّف الواحد ومؤشّرٍ للصفحة التالية |
+| `table-windows` | `pnpm windows:guard` | كلّ جدولٍ يكبر مع الأيّام له مدّة حفظٍ أو سببُ بقاءٍ مكتوب (ق-547) |
 | `keyset-index` | `pnpm keyset:guard` | كلّ قائمة keyset فوق فهرسٍ مُرحَّل ينتهي بـ`(col, id)` |
 | `config-registry` | `pnpm config:unit` | سجلّ الإعدادات مغلق: رموزه وقائمة CHECK `merchant_settings` وميزات الخطط تتطابق؛ وقواعد الحلّ الواحد (سقف يضيق، سماح يُغلق، تفضيل للأدنى) هي المواصفة (ق-251) |
 | `capability-registry` | `pnpm capability:guard` | كلّ مسارٍ تحت خدمةٍ مسجَّلة يعلن قدرته ويحرسها بـ`assertCapabilityAvailable`؛ القدرات المعلَنة موجودة في زرع الكتالوج؛ وقائمة المسارات غير المعلِنة لا تكبر (ق-249) |

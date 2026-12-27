@@ -39,6 +39,7 @@
  *     window — and their counts are identical before and after the sweep.
  */
 import assert from "node:assert/strict";
+import { randomBytes, randomUUID } from "node:crypto";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { Client } from "pg";
 import { ageRecords } from "./helpers/age-record.mjs";
@@ -987,6 +988,70 @@ try {
     scanAfterSweep: afterSweepScan.enqueued,
     stampSurvives: true,
   };
+
+  // ═══════════════ ق-547: what is counted by the day, each at both sides of its window ═══════════
+  const shopper = await prisma.shopper.create({
+    data: { phoneNormalized: `+96478${phone.slice(-8)}` },
+  });
+  const reel = await prisma.marketReel.create({
+    data: {
+      storeId: store.id,
+      videoObjectKey: `test/${testId}/one.mp4`,
+      videoContentType: "video/mp4",
+      videoByteSize: 1024,
+      viewCount: 2,
+    },
+  });
+  const hex = () => randomBytes(32).toString("hex");
+  const linkRow = (createdAt, status) => ({
+    ...{ shopperId: shopper.id, storeId: store.id, partner: "test", addressId: randomUUID() },
+    ...{ fulfilment: "delivery", cartFingerprint: "x", amountIqd: 1000, expiresAt: createdAt },
+    ...{ tokenHash: hex(), createdAt, status },
+  });
+  const counted = [
+    [
+      "storeVisitDaily",
+      "store_visits_daily",
+      400,
+      (day) => ({ storeId: store.id, day, visits: 1 }),
+    ],
+    [
+      "productViewDaily",
+      "product_views_daily",
+      400,
+      (day) => ({ storeId: store.id, productId, day }),
+    ],
+    [
+      "marketReelView",
+      "market_reel_views",
+      30,
+      (day) => ({ reelId: reel.id, viewerKey: hex(), day }),
+    ],
+    ["marketSearchTerm", "market_search_terms", 90, (day) => ({ term: testId, day })],
+    [
+      ...["shopperMarketingPush", "shopper_marketing_pushes", 30],
+      (sentAt) => ({ shopperId: shopper.id, source: "deal", sentAt }),
+    ],
+    ["checkoutToken", "checkout_tokens", 365, (createdAt) => linkRow(createdAt, "refused")],
+  ];
+  for (const [model, , days, row] of counted)
+    for (const age of [days + 1, days - 1])
+      await prisma[model].create({ data: row(ago(age * DAY)) });
+  const beingPaid = await prisma.checkoutToken.create({ data: linkRow(ago(400 * DAY), "using") });
+  const daily = await sweepOperationalRetention();
+  assert.deepEqual(daily.failed, []);
+  for (const [model, table] of counted) {
+    assert.equal(daily.byTable[table], 1, `${table}: the row past its window goes`);
+    const left = await prisma[model].count();
+    assert.equal(left, model === "checkoutToken" ? 2 : 1, `${table}: the one inside it stays`);
+  }
+  assert.ok(
+    await prisma.checkoutToken.findUnique({ where: { id: beingPaid.id } }),
+    "a link whose payment has not ended is never cleared"
+  );
+  const { viewCount } = await prisma.marketReel.findUniqueOrThrow({ where: { id: reel.id } });
+  assert.equal(viewCount, 2, "and a reel keeps its count");
+  summary.countedByTheDay = Object.fromEntries(counted.map(([, table, days]) => [table, days]));
 
   console.log(JSON.stringify({ suite: "retention.d39-d46", summary }, null, 2));
 } finally {

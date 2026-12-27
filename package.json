@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.106.1",
+  "version": "1.107.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -199,6 +199,7 @@
     "list:guard": "node phase1-backend/tests/list-envelope.guard.mjs",
     "list:unit": "tsx phase1-backend/tests/list-cursor.unit.mjs",
     "keyset:guard": "node phase1-backend/tests/keyset-index.guard.mjs",
+    "windows:guard": "node phase1-backend/tests/table-windows.guard.mjs",
     "perf:evidence": "tsx phase1-backend/tests/perf-index-evidence.mjs",
     "contract:test": "tsx phase1-backend/tests/contract.list-envelope.integration.mjs",
     "csrf:guard": "node phase1-backend/tests/csrf-origin.guard.mjs",
