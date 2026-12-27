@@ -9,7 +9,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
-import { marketCategoryTree } from "../market-catalog/categories.service.js";
+import { shownMarketCategories } from "../market-catalog/categories.service.js";
 import { OPEN_STORE } from "../market-stores/closed-for-orders.js";
 
 const live = (now: Date) => ({
@@ -149,7 +149,7 @@ export async function marketHome() {
     Promise.all(
       placements.map(async (placement) => [placement, await liveBanners(placement, now)] as const)
     ),
-    kinds.has("categories") ? marketCategoryTree() : null,
+    kinds.has("categories") ? shownMarketCategories() : null,
     kinds.has("collections") ? liveCollections(now) : null,
     kinds.has("malls") ? activeMalls() : null,
   ]);

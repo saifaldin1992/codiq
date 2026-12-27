@@ -181,19 +181,18 @@ try {
     .catch(() => undefined);
 
   // ── 1. categories ────────────────────────────────────────────────────────
-  const tree = await api.request("/market/categories");
-  assert.equal(tree.status, 200);
-  const electronicsNode = tree.payload.categories.find((node) => node.slug === "electronics");
-  assert.ok(
-    electronicsNode.children.some((child) => child.slug === "phones"),
-    "a two-level tree"
-  );
-
   const mapped = await api.request(
     `/merchant/stores/${a.slug}/market-catalog/categories/${storeCategory.id}`,
     { method: "PUT", token: a.token, body: { marketCategoryId: phones.id } }
   );
   assert.equal(mapped.status, 200, JSON.stringify(mapped.payload));
+  const tree = await api.request("/market/categories");
+  assert.equal(tree.status, 200);
+  const electronicsNode = tree.payload.categories.find((node) => node.slug === "electronics");
+  assert.ok(
+    electronicsNode.children.some((child) => child.slug === "phones"),
+    "a two-level tree, and a category his store's products are in is shown at once"
+  );
   assert.equal(
     (
       await api.request(

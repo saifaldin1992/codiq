@@ -19,7 +19,11 @@ import {
 } from "../../services/list-page.js";
 import { assertPreorderCapped } from "../../services/preorder-bookings.js";
 import { twinsAmong } from "./in-market.js";
-import { marketCategoryExists, marketCategoryTree } from "./categories.service.js";
+import {
+  forgetMarketCategories,
+  marketCategoryExists,
+  marketCategoryTree,
+} from "./categories.service.js";
 import type { ProductMarketFieldsInput } from "../../http/schemas/product-details.schema.js";
 
 export async function storeCategoryMappings(storeId: string) {
@@ -49,6 +53,7 @@ export async function mapStoreCategory(
   });
   if (moved.count === 0)
     throw new HttpError(404, "CATEGORY_NOT_FOUND", "التصنيف غير موجود في هذا المتجر.");
+  forgetMarketCategories(); // the first product of a category shows it (ق-545)
   return { categoryId, marketCategoryId };
 }
 
@@ -234,6 +239,7 @@ export async function updateProductMarketFields(
     select: { id: true },
   });
   await prisma.$transaction([...(addons ? addonWrites(storeId, current, addons) : []), fields]);
+  forgetMarketCategories();
   const twins = await twinsAmong(storeId, [current.id]);
   return { product: fieldsView(await loadOwn(storeId, productId), twins) };
 }

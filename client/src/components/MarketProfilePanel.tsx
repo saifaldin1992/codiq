@@ -11,7 +11,6 @@ import {
   CircleAlert,
   CircleCheck,
   Crosshair,
-  ExternalLink,
   LoaderCircle,
   Store,
 } from "lucide-react";
@@ -25,6 +24,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { PanelNotRead } from "@/components/ui/not-read";
 import { type Draft, profileBody } from "./market-profile-draft";
 import { useMarketProfile } from "./use-market-profile";
+import { MarketNotOpen, MarketPageLink } from "./market-listing-line";
 import type { Profile, Day } from "./market-profile-types";
 import { WEEKDAYS } from "@/market/market-types";
 import { SelectField, TextField } from "@/components/ui/field";
@@ -138,17 +138,9 @@ export function MarketProfilePanel({ storeSlug }: { storeSlug?: string }) {
               {status.label}
             </Badge>
           </div>
-          {data.listing.status === "listed" ? (
-            <a
-              href={data.listing.marketPath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-sm font-bold text-codiq-accent"
-            >
-              <ExternalLink className="h-4 w-4" /> صفحتك في السوق
-            </a>
-          ) : null}
+          <MarketPageLink {...data.listing} />
         </div>
+        <MarketNotOpen {...data.listing} />
         {data.listing.note ? (
           <p
             className="rounded-2xl bg-codiq-danger-soft px-3 py-2 text-sm text-codiq-danger"

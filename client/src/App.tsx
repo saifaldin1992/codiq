@@ -56,6 +56,8 @@ const SignupReadyPage = lazyPage(() => import("./pages/SignupReadyPage"));
 const StorefrontWrapper = lazyPage(() => import("./pages/StorefrontWrapper"));
 /* Marketplace (docs/MARKETPLACE_PLAN.md): the shopper app, its own chunk. */
 const MarketApp = lazyPage(() => import("./market/MarketApp"));
+// ق-545: the server marks its page while the market is hidden from this visitor.
+const marketHidden = document.documentElement.dataset.market === "hidden";
 
 /**
  * Phase 17: a store subdomain or custom domain lands directly in its storefront.
@@ -270,7 +272,7 @@ function Router() {
               </HiddenInDemo>
             )}
           </Route>
-          <Route path={"/market"} nest component={MarketApp} />
+          {marketHidden ? null : <Route path={"/market"} nest component={MarketApp} />}
           <Route path={"/404"} component={NotFound} />
           {/* Final fallback route */}
           <Route component={NotFound} />

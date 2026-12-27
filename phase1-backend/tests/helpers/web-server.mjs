@@ -30,9 +30,11 @@ export function startWebServer({ port, dbUrl, env = {}, stdio = ["ignore", "igno
   const base = `http://127.0.0.1:${port}`;
   const own = { PORT: String(port), ...serverDatabaseEnv(dbUrl), CODIQ_PUBLIC_BASE_URL: base };
   const quiet = { NODE_ENV: "production", CODIQ_NOTIFICATIONS_WORKER: "off" };
+  // ق-545: a suite of the market opens it without nine stores; `market-door` alone does not.
+  const market = { CODIQ_MARKET_OPEN: "true" };
   const web = spawn("node", ["dist/index.js"], {
     cwd: process.cwd(),
-    env: { ...process.env, ...quiet, ...own, ...env },
+    env: { ...process.env, ...quiet, ...market, ...own, ...env },
     stdio,
   });
   return { web, base };

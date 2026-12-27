@@ -514,16 +514,25 @@ try {
   });
   assert.equal(root.status, 201, JSON.stringify(root.payload));
   created.categories.push(root.payload.categoryId);
-  assert.ok(
-    (await request("/market/categories")).payload.categories.some(
-      (node) => node.slug === `${testId}-pets`
-    )
-  );
-  // ق-513: the new one goes first in one act, and the market shows it first.
-  const roots = async () => {
+  const shown = async () => {
     forgetMarketCategories();
     return (await request("/market/categories")).payload.categories.map((node) => node.id);
   };
+  // ق-545: a category is shown to shoppers with its first product.
+  assert.ok(!(await shown()).includes(root.payload.categoryId));
+  const { marketCategoryId: wasIn } = await prisma.product.findUniqueOrThrow({
+    where: { id: p1.id },
+  });
+  const putIn = (marketCategoryId) =>
+    prisma.product.update({ where: { id: p1.id }, data: { marketCategoryId } });
+  await putIn(root.payload.categoryId);
+  assert.ok((await shown()).includes(root.payload.categoryId));
+  // ق-513: the new one goes first in one act, and the market shows it first.
+  const roots = async () =>
+    (await request("/platform/market/categories", { token: ownerToken })).payload.categories
+      .filter((node) => node.parentId === null && node.isActive)
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id)
+      .map((node) => node.id);
   const was = await roots();
   const order = (ids) =>
     request("/platform/market/categories/order", {
@@ -534,6 +543,7 @@ try {
   const wanted = [root.payload.categoryId, ...was.filter((id) => id !== root.payload.categoryId)];
   assert.equal((await order(wanted)).status, 200);
   assert.deepEqual(await roots(), wanted);
+  assert.equal((await shown())[0], root.payload.categoryId);
   assert.equal((await order(was)).status, 200);
   assert.equal(
     (
@@ -552,6 +562,7 @@ try {
     ),
     "a hidden category leaves the public tree"
   );
+  await putIn(wasIn);
   summary.categories = true;
 
   // ── 6. new product filters ──────────────────────────────────────────────

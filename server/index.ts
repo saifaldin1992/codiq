@@ -1,10 +1,5 @@
 import { readFile } from "node:fs/promises";
 import {
-  applyPlatformShare,
-  applySeoToShell,
-  storefrontSeoFor,
-} from "../phase1-backend/src/services/storefront-seo.service.js";
-import {
   pagesSitemapXml,
   robotsTxt,
   sitemapXml,
@@ -24,6 +19,7 @@ import { correlationMiddleware } from "../phase1-backend/src/http/correlation.js
 import { securityHeaders } from "../phase1-backend/src/http/security-headers.js";
 import { storeAddressPages } from "../phase1-backend/src/http/store-address.js";
 import { logger } from "../phase1-backend/src/logging/logger.js";
+import { marketIsOpen } from "../phase1-backend/src/services/market-door.js";
 import { testSwitchBootRefusal } from "../phase1-backend/src/config/session-weakness.js";
 import { initSentry } from "../phase1-backend/src/observability/sentry.js";
 import { flushTracing, initTracing } from "../phase1-backend/src/observability/tracing.js";
@@ -32,11 +28,11 @@ import {
   setOutboxSignalSink,
 } from "../phase1-backend/src/jobs/outbox-signal.js";
 import {
-  dressShell,
   identityAsset,
   IDENTITY_ASSETS,
 } from "../phase1-backend/src/modules/platform-identity/index.js";
 import { installGracefulShutdown } from "./graceful-shutdown.js";
+import { originOf, sendPage } from "./page-shell.js";
 import { reportAppRole } from "../phase1-backend/src/db/app-role.js";
 import { prisma } from "../phase1-backend/src/db/prisma.js";
 import { flushVisits } from "../phase1-backend/src/services/store-traffic.service.js";
@@ -266,7 +262,6 @@ async function startServer() {
   // P27-16 (ق-104) — a crawler asking for these must get a FILE, not the app.
   // Serving the SPA shell at /robots.txt told every crawler the file was a web
   // page, which is worse than answering 404.
-  const originOf = (req: express.Request) => req.protocol + "://" + (req.get("host") ?? "");
   app.get("/robots.txt", (req, res) => {
     res.type("text/plain").send(robotsTxt(originOf(req)));
   });
@@ -275,8 +270,10 @@ async function startServer() {
       .then((xml) => res.type("application/xml").send(xml))
       .catch(next);
   });
-  app.get("/sitemap-pages.xml", (req, res) => {
-    res.type("application/xml").send(pagesSitemapXml(originOf(req)));
+  app.get("/sitemap-pages.xml", (req, res, next) => {
+    marketIsOpen()
+      .then((open) => res.type("application/xml").send(pagesSitemapXml(originOf(req), open)))
+      .catch(next);
   });
   app.get("/store/:slug/sitemap.xml", (req, res, next) => {
     storeSitemapXml(req.params.slug, originOf(req))
@@ -288,9 +285,7 @@ async function startServer() {
       .catch(next);
   });
 
-  // Handle client-side routing — the shell for every route, with its head
-  // rewritten from the database for the PUBLIC storefront pages. Without this
-  // every store on the platform shared one title: the platform's own.
+  // Handle client-side routing — the shell for every route (`page-shell.ts`).
   // ق-223 — A PATH SHAPED LIKE A FILE IS NOT A ROUTE. `express.static` falls
   // through for a file that is not there, and this catch-all used to answer it
   // with 200 text/html: a `/assets/*.js` chunk deleted by the last deploy
@@ -308,7 +303,7 @@ async function startServer() {
   // answer to «is there a .git here» is no. `/.well-known/` stays reachable for
   // the files that legitimately live there (security.txt, ACME challenges).
   const DOT_SEGMENT = /(^|\/)\.(?!well-known(\/|$))/;
-  app.get("*", (req, res, next) => {
+  app.get("*", (req, res) => {
     if (DOT_SEGMENT.test(req.path) || FILE_SHAPED.test(req.path)) {
       res.status(404).type("text/plain").send("Not found");
       return;
@@ -318,17 +313,7 @@ async function startServer() {
     // `sendFile` stamps its own `max-age=0` unless told not to — so the
     // no-cache rule is set here and sendFile is asked to leave it alone.
     res.setHeader("cache-control", "no-cache");
-    storefrontSeoFor(req.path, originOf(req))
-      .then((seo) => {
-        // Read per request rather than cached at boot: the shell changes on
-        // deploy, and a stale copy in memory would outlive it.
-        // ق-286: the header says it before the page does; crawlers honour either.
-        if (seo && !seo.indexable) res.setHeader("x-robots-tag", "noindex");
-        return builtFile("index.html").then(async (html) => {
-          const page = seo ? applySeoToShell(html, seo) : applyPlatformShare(html, originOf(req));
-          res.type("html").send(await dressShell(page, seo !== null));
-        });
-      })
+    sendPage(req, res, () => builtFile("index.html"))
       // A metadata failure must never cost the visitor his page.
       .catch(() => {
         res.sendFile(path.join(staticPath, "index.html"), { cacheControl: false });

@@ -1799,6 +1799,10 @@ jobs:
       - name: "Browser acceptance — the market's account by its number (ق-518)"
         run: pnpm market-number:browser
 
+      # ق-545. A visitor finds no market until nine verified stores are in it; then it opens.
+      - name: "Browser acceptance — the market is hidden until its ninth store (ق-545)"
+        run: pnpm market:door:browser
+
       # ق-519. «ادخل إلى طلباتك»: the code, the orders page, the password forgotten, and by email.
       - name: "Browser acceptance — a store's customer signs in by a code (ق-519)"
         run: pnpm customer-sign-in:browser

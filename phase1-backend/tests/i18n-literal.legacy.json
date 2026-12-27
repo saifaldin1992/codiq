@@ -21,7 +21,7 @@
  "client/src/components/ManualMerchantForm.tsx": 15,
  "client/src/components/MarketCatalogPanel.tsx": 40,
  "client/src/components/MarketDealsPanel.tsx": 18,
- "client/src/components/MarketProfilePanel.tsx": 48,
+ "client/src/components/MarketProfilePanel.tsx": 47,
  "client/src/components/MarketReelsPanel.tsx": 23,
  "client/src/components/MarketingIntegrationsPanel.tsx": 10,
  "client/src/components/MerchantAnalytics.tsx": 29,

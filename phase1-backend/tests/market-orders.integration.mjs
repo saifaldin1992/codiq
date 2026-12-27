@@ -113,6 +113,7 @@ try {
   const watch = await product({ name: "ساعة", priceIqd: 30000 });
   const other = await product({ name: "شيء آخر", priceIqd: 1000 });
 
+  const variantOf = (productId) => prisma.productVariant.findFirstOrThrow({ where: { productId } });
   const { shopper } = await signIn(phone);
   const home = await addHomeAddress(shopper.request, prisma, phone);
   let seq = 0;
@@ -657,6 +658,29 @@ try {
     ["returned", "approved", "سنستلمه غداً", false]
   );
   summary.returns = true;
+
+  // ── 8. ق-393: 30,000 bought in the market puts 900 on the merchant's account; in his own store, zero.
+  const fromMarket = await buy([[watch.id, 1]]);
+  const inStore = await merchant.request(`/merchant/stores/${A.slug}/manual-orders`, {
+    method: "POST",
+    body: {
+      idempotencyKey: `${testId}-own-store`,
+      customer: { fullName: "زبون المتجر", phone },
+      address: { governorate: "بغداد", city: "الكرادة", line1: "شارع ٦٢" },
+      items: [{ variantId: (await variantOf(watch.id)).id, quantity: 1 }],
+    },
+  });
+  assert.equal(inStore.status, 201, JSON.stringify(inStore.payload));
+  const commissionOn = async (orderId) => {
+    await moveTo(orderId, "processing", "preparation", "out_for_delivery", "completed");
+    const entry = await prisma.ledgerEntry.findFirstOrThrow({
+      where: { orderId, entryType: "order_completed" },
+    });
+    return [entry.subtotalIqd, entry.commissionIqd];
+  };
+  assert.deepEqual(await commissionOn(fromMarket), [30_000, 900]);
+  assert.deepEqual(await commissionOn(inStore.payload.order.id), [30_000, 0]);
+  summary.commission = true;
 
   console.log(JSON.stringify({ suite: "market-orders", ok: true, summary }, null, 2));
 } finally {

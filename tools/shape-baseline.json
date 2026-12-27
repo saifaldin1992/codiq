@@ -763,7 +763,7 @@
   },
   "client/src/components/MarketProfilePanel.tsx": {
    "longLines": 0,
-   "oversize": 116,
+   "oversize": 108,
    "longFunctions": 1
   },
   "client/src/components/MarketReelsPanel.tsx": {
@@ -873,7 +873,7 @@
   },
   "client/src/components/PlatformMarketPanel.tsx": {
    "longLines": 1,
-   "oversize": 8,
+   "oversize": 5,
    "longFunctions": 2
   },
   "client/src/components/PlatformMarketPaymentsPanel.tsx": {

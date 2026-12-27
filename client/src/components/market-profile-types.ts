@@ -22,7 +22,8 @@ export type Profile = {
     statusAt: string | null;
     note: string | null;
     listedAt: string | null;
-    marketPath: string;
+    /** Null while the market is hidden from visitors (ق-545). */
+    marketPath: string | null;
     ready: boolean;
     items: { code: string; title: string; done: boolean }[];
   };

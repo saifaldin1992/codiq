@@ -12,6 +12,7 @@ import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { governorateLabel, toGovernorateKey } from "../../services/governorates.js";
 import { storeCoverPath } from "../../services/store-pictures.js";
+import { marketIsOpen } from "../../services/market-door.js";
 import { freshMetricsFor } from "./metrics.service.js";
 import {
   badgeViews,
@@ -74,7 +75,11 @@ async function readinessOf(row: ProfileRow) {
 }
 
 async function profileView(row: ProfileRow) {
-  const [readiness, metrics] = await Promise.all([readinessOf(row), freshMetricsFor(row.id)]);
+  const [readiness, metrics, open] = await Promise.all([
+    readinessOf(row),
+    freshMetricsFor(row.id),
+    marketIsOpen(),
+  ]);
   const marks = grantedMarks(row);
   const badges = parseEarnedBadges(metrics?.badges);
   return {
@@ -97,7 +102,8 @@ async function profileView(row: ProfileRow) {
       statusAt: row.marketStatusAt,
       note: row.marketStatusNote,
       listedAt: row.marketListedAt,
-      marketPath: `/market/s/${encodeURIComponent(row.slug)}`,
+      // ق-545: null while the market is hidden; his page there has no visitors yet.
+      marketPath: open ? `/market/s/${encodeURIComponent(row.slug)}` : null,
       ...readiness,
     },
     reputation: {

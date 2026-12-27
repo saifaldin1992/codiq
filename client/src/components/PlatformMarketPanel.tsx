@@ -5,7 +5,7 @@
  * Verification («موثّق») stays on the stores screen, where it always was.
  */
 import { useState } from "react";
-import { LoaderCircle, RefreshCw, Store } from "lucide-react";
+import { RefreshCw, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askText } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
@@ -13,6 +13,7 @@ import { NotRead } from "@/components/ui/not-read";
 import { usePaged } from "@/messaging/usePaged";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { MarketDoor } from "./platform-market/market-door";
 import { StoreProductFlags } from "./platform-market/store-product-flags";
 import type { Row, Status } from "./platform-market-types";
 import { IconTile } from "@/components/ui/icon-tile";
@@ -29,8 +30,7 @@ const TABS: { status: Status; label: string }[] = [
 
 const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 const active = (until: string | null) => until !== null && new Date(until) > new Date();
-const dateOf = (value: string | null) =>
-  value ? day(value) : "—";
+const dateOf = (value: string | null) => (value ? day(value) : "—");
 
 export function PlatformMarketPanel() {
   const [status, setStatus] = useState<Status>("pending");
@@ -90,6 +90,7 @@ export function PlatformMarketPanel() {
 
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market">
+      <MarketDoor />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2">
           {TABS.map((tab) => (
@@ -118,11 +119,7 @@ export function PlatformMarketPanel() {
           }
           data-testid="platform-market-recompute"
         >
-          {busy === "recompute" ? (
-            <LoaderCircle className="h-4 w-4 animate-spin" />
-          ) : (
-            <RefreshCw className="h-4 w-4" />
-          )}{" "}
+          <RefreshCw className={`h-4 w-4 ${busy === "recompute" ? "animate-spin" : ""}`} />{" "}
           إعادة حساب السمعة الآن
         </Button>
       </div>

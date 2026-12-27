@@ -76,12 +76,14 @@ try {
   });
   const product = await prisma.product.create({
     data: {
-      storeId: store.id,
+      store: { connect: { id: store.id } },
       images: pictureIn(store.id),
       sku: `${runId}-1`,
       name: `منتج ${runId}`,
       priceIqd: 10000,
       stockQuantity: 5,
+      // The interests a shopper picks from are the categories that hold a product (ق-545).
+      marketCategory: { connect: { slug: "electronics" } },
     },
   });
 

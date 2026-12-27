@@ -3,6 +3,7 @@
  * market page, so it is held in memory for a minute — an owner's change shows
  * within that, and a thousand shoppers cost one query a minute.
  */
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { IN_MARKET } from "./in-market.js";
@@ -19,17 +20,46 @@ const TTL_MS = 60_000;
 let cached: {
   at: number;
   roots: MarketCategoryNode[];
+  /** The tree a shopper is shown: only what holds a product (ق-545). */
+  shown: MarketCategoryNode[];
   byId: Map<number, MarketCategoryNode>;
   bySlug: Map<string, MarketCategoryNode>;
+  shownIds: Set<number>;
 } | null = null;
+
+/** The categories a product of the market is in, by its own mark or its store's category's. */
+async function categoriesInUse(): Promise<Set<number>> {
+  // Asked of each category (tens of rows), so an index answers at the first product found.
+  const inMarket = (join: Prisma.Sql) => Prisma.sql`EXISTS (
+    SELECT 1 FROM ${join}
+      JOIN stores st ON st.id = p.store_id
+      JOIN merchants m_acc ON m_acc.id = st.merchant_id
+     WHERE ${IN_MARKET})`;
+  const marked = Prisma.sql`(SELECT * FROM products WHERE market_category_id = c.id) p`;
+  const byStore = Prisma.sql`product_categories pc JOIN products p
+    ON pc.market_category_id = c.id AND p.category_id = pc.id AND p.store_id = pc.store_id
+   AND p.market_category_id IS NULL`;
+  const rows = await prisma.$queryRaw<{ id: number }[]>`
+    SELECT c.id FROM market_categories c WHERE ${inMarket(marked)} OR ${inMarket(byStore)}`;
+  return new Set(rows.map((row) => row.id));
+}
+
+function onlyUsed(nodes: MarketCategoryNode[], used: Set<number>): MarketCategoryNode[] {
+  return nodes
+    .map((node) => ({ ...node, children: onlyUsed(node.children, used) }))
+    .filter((node) => used.has(node.id) || node.children.length > 0);
+}
 
 async function load() {
   if (cached && Date.now() - cached.at < TTL_MS) return cached;
-  const rows = await prisma.marketCategory.findMany({
-    where: { isActive: true },
-    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-    select: { id: true, slug: true, nameAr: true, parentId: true },
-  });
+  const [rows, used] = await Promise.all([
+    prisma.marketCategory.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+      select: { id: true, slug: true, nameAr: true, parentId: true },
+    }),
+    categoriesInUse(),
+  ]);
   const byId = new Map<number, MarketCategoryNode>(
     rows.map((row) => [
       row.id,
@@ -43,11 +73,14 @@ async function load() {
     if (node.parentId === null) roots.push(node);
     else if (parent) parent.children.push(node);
   }
+  const shown = onlyUsed(roots, used);
   cached = {
     at: Date.now(),
     roots,
+    shown,
     byId,
     bySlug: new Map(Array.from(byId.values()).map((node) => [node.slug, node])),
+    shownIds: new Set(shown.flatMap((node) => [node, ...node.children]).map(({ id }) => id)),
   };
   return cached;
 }
@@ -60,6 +93,13 @@ export function forgetMarketCategories() {
 export async function marketCategoryTree() {
   return { categories: (await load()).roots };
 }
+
+/** What the market shows: a category with nothing in it is not named to a shopper. */
+export async function shownMarketCategories() {
+  return { categories: (await load()).shown };
+}
+
+export const shownCategoryIds = async () => Array.from((await load()).shownIds);
 
 /** The category and every category under it — what «products in Electronics» means. */
 export async function categoryWithDescendants(
@@ -106,7 +146,9 @@ export async function marketCategoryPage(slug: string) {
   return {
     category: { id: node.id, slug: node.slug, name: node.name },
     parent: parent ? { slug: parent.slug, name: parent.name } : null,
-    children: node.children.map((child) => ({ id: child.id, slug: child.slug, name: child.name })),
+    children: node.children
+      .filter((child) => tree.shownIds.has(child.id))
+      .map((child) => ({ id: child.id, slug: child.slug, name: child.name })),
     stores: stores.map((row) => ({
       slug: row.slug,
       name: row.name,

@@ -8,7 +8,7 @@ import type { Express } from "express";
 import { asyncRoute, requireTrustedWriteOrigin } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
-import { marketCategoryPage, marketCategoryTree } from "./categories.service.js";
+import { marketCategoryPage, shownMarketCategories } from "./categories.service.js";
 import { listMarketProducts, marketProductPage } from "./products.service.js";
 import { popularSearches, searchSuggestions } from "./search.service.js";
 import {
@@ -31,7 +31,7 @@ export function registerMarketCatalogRoutes(app: Express) {
     "/market/categories",
     asyncRoute(async (_request, response) => {
       response.setHeader("cache-control", "public, max-age=300, stale-while-revalidate=3600");
-      response.status(200).json(await marketCategoryTree());
+      response.status(200).json(await shownMarketCategories());
     })
   );
 

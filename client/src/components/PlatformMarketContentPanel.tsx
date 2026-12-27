@@ -11,6 +11,7 @@ import { CategoriesTab } from "./market-content/CategoriesTab";
 import { CollectionsTab } from "./market-content/CollectionsTab";
 import { HomeTab } from "./market-content/HomeTab";
 import { MallsTab } from "./market-content/MallsTab";
+import { MarketDoor } from "./platform-market/market-door";
 
 // ت-١: Baghdad hours
 type Tab = "home" | "banners" | "collections" | "malls" | "categories";
@@ -44,6 +45,7 @@ export function PlatformMarketContentPanel() {
   };
   return (
     <div className="max-w-[1030px] space-y-4" data-testid="platform-market-content">
+      <MarketDoor />
       <div className="flex flex-wrap gap-2">
         <ChipTabs entries={TABS} chosen={tab} onChoose={choose} testId="market-content-tab" />
         <a

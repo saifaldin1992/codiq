@@ -118,8 +118,11 @@ try {
 
   // ق-513: one category goes down a place by its arrow, and comes back up.
   const order = async () => {
-    const answer = await (await fetch(`${base}/api/market/categories`)).json();
-    return answer.categories.map((node) => node.slug);
+    const roots = await prisma.marketCategory.findMany({
+      where: { parentId: null, isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    });
+    return roots.map((node) => node.slug);
   };
   const before = await order();
   const [first, second, ...rest] = before;

@@ -13,6 +13,7 @@ import { prisma } from "../../db/prisma.js";
 import { baghdadDay } from "../../services/store-traffic.service.js";
 import { marketProductMatch } from "../../services/search/index.js";
 import { LISTED_STORE } from "../market-stores/closed-for-orders.js";
+import { shownCategoryIds } from "./categories.service.js";
 import { IN_MARKET } from "./in-market.js";
 
 export const POPULAR_MIN_SEARCHES = 3;
@@ -46,6 +47,7 @@ export async function popularSearches() {
 export async function searchSuggestions(raw: string) {
   const match = await marketProductMatch(raw);
   if (!match) return { products: [], stores: [], categories: [] };
+  const shown = await shownCategoryIds();
   const [products, stores, categories] = await Promise.all([
     prisma.$queryRaw<Array<{ id: string; name: string }>>`
       SELECT p.id, p.name FROM products p
@@ -60,7 +62,7 @@ export async function searchSuggestions(raw: string) {
        ORDER BY word_similarity(${match.normalized}, codiq_ar_normalize_v2(st.name)) DESC, st.id LIMIT 3`,
     prisma.$queryRaw<Array<{ slug: string; name: string }>>`
       SELECT slug, name_ar AS name FROM market_categories
-       WHERE is_active AND (codiq_ar_normalize_v2(name_ar) LIKE '%' || ${match.like} || '%' OR ${match.normalized} <% codiq_ar_normalize_v2(name_ar))
+       WHERE id = ANY(${shown}::int[]) AND (codiq_ar_normalize_v2(name_ar) LIKE '%' || ${match.like} || '%' OR ${match.normalized} <% codiq_ar_normalize_v2(name_ar))
        ORDER BY word_similarity(${match.normalized}, codiq_ar_normalize_v2(name_ar)) DESC, sort_order, id LIMIT 5`,
   ]);
   return { products, stores, categories };

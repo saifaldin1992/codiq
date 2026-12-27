@@ -4,6 +4,7 @@
  *   shopper  GET  /market/stores · /market/stores/:storeSlug(/reviews|/cover) · /market/ranking
  *   merchant      /merchant/stores/:storeSlug/market-profile(/listing)   (settings.manage)
  *   owner         /platform/market/stores(/:storeId/decision|/flags) · /platform/market/metrics/recompute  (merchants.manage)
+ *   owner         /platform/market/door  (ق-545)
  *   owner only    /platform/market/commission  (ق-300)
  */
 import type { Express, Request } from "express";
@@ -16,7 +17,11 @@ import { parseOrThrow } from "../../http/validate.js";
 import { clientIp } from "../../http/client-ip.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront.service.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
-import { requirePlatformActor } from "../../auth/platform-permissions.js";
+import {
+  requirePlatformActor,
+  requirePlatformActorOfAny,
+} from "../../auth/platform-permissions.js";
+import { marketDoor } from "../../services/market-door.js";
 import {
   listedStoreTenant,
   listMarketStores,
@@ -215,6 +220,14 @@ export function registerMarketStoreRoutes(app: Express) {
   );
 
   // ── owner ─────────────────────────────────────────────────────────────────
+  app.get(
+    "/platform/market/door",
+    asyncRoute(async (request, response) => {
+      await requirePlatformActorOfAny(request, ["merchants.manage", "brand.manage"]);
+      response.status(200).json(await marketDoor());
+    })
+  );
+
   app.get(
     "/platform/market/stores",
     asyncRoute(async (request, response) => {

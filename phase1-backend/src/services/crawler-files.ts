@@ -58,13 +58,15 @@ export async function sitemapXml(origin: string): Promise<string> {
   ]);
 }
 
-/** The pages Codiq writes for everyone. */
-export const pagesSitemapXml = (origin: string): string =>
+const PLATFORM_PAGES = ["/", "/pricing", "/legal/terms", "/legal/privacy", "/legal/merchant-terms"];
+
+/** The pages Codiq writes for everyone; the market among them once it is open (ق-545). */
+export const pagesSitemapXml = (origin: string, marketOpen: boolean): string =>
   file(
     "urlset",
-    ["/", "/pricing", "/market", "/legal/terms", "/legal/privacy", "/legal/merchant-terms"].map(
-      (path) => ({ address: `${origin}${path}` })
-    )
+    [...PLATFORM_PAGES, ...(marketOpen ? ["/market"] : [])].map((path) => ({
+      address: `${origin}${path}`,
+    }))
   );
 
 /** A store's own products, so a catalogue is crawlable without a giant index. */
