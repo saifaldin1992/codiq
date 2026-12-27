@@ -1040,9 +1040,17 @@ async function main() {
     Array.isArray(stalledCohort.payload.merchants),
     "PG-7: the stalled figure opens into the merchants behind it"
   );
-  const neverSold = await request("/api/platform/pulse/never_sold?days=7", { token });
+  // Page by page: other suites may have left merchants of their own in the same database.
+  const neverSold = [];
+  for (let more = ""; more !== null;) {
+    const page = await request(`/api/platform/pulse/never_sold?days=7${more}`, { token });
+    assert.equal(page.status, 200, JSON.stringify(page.payload));
+    neverSold.push(...page.payload.merchants);
+    const { nextCursor } = page.payload;
+    more = nextCursor ? `&cursor=${encodeURIComponent(nextCursor)}` : null;
+  }
   assert.ok(
-    neverSold.payload.merchants.some((m) => m.email === idleEmail),
+    neverSold.some((m) => m.email === idleEmail),
     "PG-7: after his only order was cancelled he is «لم يبدأ», not «متوقف» — a different problem with a different fix"
   );
   assert.equal(

@@ -1037,12 +1037,21 @@ try {
   for (const [model, , days, row] of counted)
     for (const age of [days + 1, days - 1])
       await prisma[model].create({ data: row(ago(age * DAY)) });
+  /** This suite's own rows: others may have left theirs in the same database. */
+  const mine = {
+    storeVisitDaily: { storeId: store.id },
+    productViewDaily: { storeId: store.id },
+    marketReelView: { reelId: reel.id },
+    marketSearchTerm: { term: testId },
+    shopperMarketingPush: { shopperId: shopper.id },
+    checkoutToken: { shopperId: shopper.id },
+  };
   const beingPaid = await prisma.checkoutToken.create({ data: linkRow(ago(400 * DAY), "using") });
   const daily = await sweepOperationalRetention();
   assert.deepEqual(daily.failed, []);
   for (const [model, table] of counted) {
-    assert.equal(daily.byTable[table], 1, `${table}: the row past its window goes`);
-    const left = await prisma[model].count();
+    assert.ok(daily.byTable[table] >= 1, `${table}: the row past its window goes`);
+    const left = await prisma[model].count({ where: mine[model] });
     assert.equal(left, model === "checkoutToken" ? 2 : 1, `${table}: the one inside it stays`);
   }
   assert.ok(
