@@ -9,6 +9,7 @@ import { BUYER_ACCOUNT, hasAccount } from "../../services/orders/buyer-account.j
 import { listedStoreTenant } from "../market-stores/directory.service.js";
 import { conversationFor, type Author, type BuyerParty, type Party } from "./access.js";
 import { greeting } from "./assistant.js";
+import { assertWrittenHere } from "./by-whatsapp.js";
 import { thread } from "./inbox.js";
 import { append, assertOpen, limit } from "./thread.js";
 
@@ -73,6 +74,7 @@ async function buyerOpen(party: BuyerParty, storeId: string, buyer: Buyer, order
   }
   const found = await existing(storeId, buyer);
   if (found) return { status: 200, ...(await thread(party, found.id)) };
+  await assertWrittenHere({ from: "buyer", storeId, buyer, orderId });
   const key = "shopperId" in buyer ? buyer.shopperId : buyer.customerId;
   await limit("message_open", key, 20, 86_400_000);
   const row = await create(storeId, buyer, orderId ?? null, false);
@@ -107,7 +109,7 @@ export async function customerOpen(customerId: string, storeId: string, orderId?
 export async function storeStart(
   storeId: string,
   author: Author,
-  input: { orderId: string; body: string }
+  input: { orderId: string; body: string; seesOrders: boolean }
 ) {
   const party: Party = { side: "store", storeId };
   const order = await (
@@ -118,18 +120,19 @@ export async function storeStart(
   });
   if (!order?.customer) throw new HttpError(404, "ORDER_NOT_FOUND", "الطلب غير موجود.");
   const { customer } = order;
+  const buyer: Buyer = customer.shopperId
+    ? { shopperId: customer.shopperId }
+    : { customerId: customer.id };
+  const found = await existing(storeId, buyer);
+  if (found) assertOpen(await conversationFor(party, found.id));
+  await assertWrittenHere({ from: "store", storeId, buyer, ...input });
   if (!hasAccount(customer))
     throw new HttpError(
       409,
       "CUSTOMER_HAS_NO_ACCOUNT",
       "ليس لصاحب هذا الطلب حساب يقرأ به رسالة هنا. اتّصل به على رقمه."
     );
-  const buyer: Buyer = customer.shopperId
-    ? { shopperId: customer.shopperId }
-    : { customerId: customer.id };
-  const found = await existing(storeId, buyer);
   const row = found ?? (await create(storeId, buyer, order.id, true));
-  assertOpen(await conversationFor(party, row.id));
   await limit("message_store", storeId, 600, 3_600_000);
   await append(row, [{ author, draft: { kind: "text", body: input.body } }], {
     assistantActive: false,

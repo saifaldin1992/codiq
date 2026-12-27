@@ -154,7 +154,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/whatsapp` | — |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (623)
+## ٥. فهرس رموز الأخطاء (624)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -514,6 +514,7 @@ pnpm market:cart                               # اختبار واحد
 | `MERCHANT_STORE_CONTEXT_NOT_FOUND` | 404 | المتجر النشط غير متاح لهذا التاجر. | services/merchant-store.service.ts |
 | `MERCHANT_WIDE_SETTING_DENIED` | 403 | هذا الإعداد يسري على كلّ متاجر التاجر، فيغيّره التاجر نفسه أو مديره العام. | auth/permission-check.ts |
 | `MESSAGE_NOT_FOUND` | 404 | الرسالة غير موجودة. | modules/messaging/inbox.ts، modules/messaging/moderation.ts، modules/messaging/thread.ts |
+| `MESSAGING_BY_WHATSAPP` | 409 | — | modules/messaging/by-whatsapp.ts |
 | `MISSING_MERCHANT_STORE_CONTEXT` | 500 | — | auth/identity.ts |
 | `MISSING_SESSION` | 401 | سجّل الدخول لمتابعة هذه الخطوة. | auth/staff-permissions.ts، http/shared.ts |
 | `MISSING_STAFF_MEMBERSHIP_CONTEXT` | 500 | — | auth/identity.ts |

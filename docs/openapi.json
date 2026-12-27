@@ -782,6 +782,7 @@
                   "MERCHANT_STORE_CONTEXT_NOT_FOUND",
                   "MERCHANT_WIDE_SETTING_DENIED",
                   "MESSAGE_NOT_FOUND",
+                  "MESSAGING_BY_WHATSAPP",
                   "MISSING_MERCHANT_STORE_CONTEXT",
                   "MISSING_SESSION",
                   "MISSING_STAFF_MEMBERSHIP_CONTEXT",
@@ -123442,6 +123443,12 @@
       "messages": [
         "الرسالة غير موجودة."
       ]
+    },
+    "MESSAGING_BY_WHATSAPP": {
+      "statuses": [
+        409
+      ],
+      "messages": []
     },
     "MISSING_MERCHANT_STORE_CONTEXT": {
       "statuses": [

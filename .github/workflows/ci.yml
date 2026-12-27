@@ -590,6 +590,9 @@ jobs:
 
       - name: "Integration — ready WhatsApp messages of an order, to its customer, its store and its courier (ق-552)"
         run: pnpm whatsapp:ready
+
+      - name: "Integration — the messaging stopped for a store, and both sides sent to WhatsApp (ق-553)"
+        run: pnpm messages:by-whatsapp
       - name: "Integration — heavy work takes turns, on the disk, with flat memory (ق-428)"
         run: pnpm heavy:work
       - name: "Integration — a deleted picture comes back from its second copy (ق-431)"

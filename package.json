@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.112.0",
+  "version": "1.113.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -225,6 +225,7 @@
     "mail:second": "tsx phase1-backend/tests/mail-second-sender.integration.mjs",
     "outbox:whatsapp": "tsx phase1-backend/tests/outbox-whatsapp.integration.mjs",
     "whatsapp:ready": "tsx phase1-backend/tests/whatsapp-ready.integration.mjs",
+    "messages:by-whatsapp": "tsx phase1-backend/tests/messages-by-whatsapp.integration.mjs",
     "digital-codes:test": "tsx phase1-backend/tests/digital-codes.integration.mjs",
     "merchant-indicators:test": "tsx phase1-backend/tests/merchant-indicators.integration.mjs",
     "order-board:test": "tsx phase1-backend/tests/order-board.integration.mjs",

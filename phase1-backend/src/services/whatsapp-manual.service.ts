@@ -28,9 +28,9 @@ import type { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { toE164 } from "../auth/identity.js";
 import { prisma } from "../db/prisma.js";
-import { NUMBER_FIELDS, numberState, ownerLine } from "./phone-codes/number-owner.js";
+import { NUMBER_FIELDS, ownerLine } from "./phone-codes/number-owner.js";
 import { courierParcel } from "./whatsapp/courier.js";
-import { readyMessages, whatsappLink } from "./whatsapp/ready.js";
+import { reachable, readyMessages, whatsappLink } from "./whatsapp/ready.js";
 import {
   TEMPLATE_DB_KEYS,
   TEMPLATE_KEY_FROM_DB,
@@ -66,10 +66,6 @@ async function scopedOrder(storeId: string, orderId: string) {
   if (!order) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الطلب غير موجود في هذا المتجر.");
   return order;
 }
-
-/** ق-515: the owner of the number said the order is not his — he is written to no more about it. */
-const reachable = (order: Awaited<ReturnType<typeof scopedOrder>>) =>
-  numberState(order.phoneCheck) === "disputed" ? null : toE164(order.recipientPhone);
 
 async function storeContext(storeId: string) {
   const store = await prisma.store.findUnique({

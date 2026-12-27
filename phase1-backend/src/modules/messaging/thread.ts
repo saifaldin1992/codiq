@@ -22,6 +22,7 @@ import {
   type Party,
 } from "./access.js";
 import { ACTION_LABELS, assistantTurn, type Draft, type Scope } from "./assistant.js";
+import { assertWrittenHere } from "./by-whatsapp.js";
 import { replyLabel, typicalReplyMinutes } from "./desk-stats.js";
 import { newerThan } from "./newer.js";
 import type { AssistantAction } from "./schema.js";
@@ -149,6 +150,7 @@ export async function buyerSend(
 ) {
   const row = await conversationFor(party, conversationId);
   assertOpen(row);
+  await assertWrittenHere({ from: "buyer", ...assistantScope(party, row), body: input.body });
   const author = buyerAuthor(party);
   await limit(`message_${party.side}`, author.id, 60, 600_000);
   const said: Draft = { kind: "text", body: input.body ?? ACTION_LABELS[input.action!] };
@@ -183,11 +185,13 @@ export async function storeSend(
   storeId: string,
   author: Author,
   conversationId: string,
-  { body, after }: { body: string; after?: string }
+  { body, after, seesOrders }: { body: string; after?: string; seesOrders: boolean }
 ) {
   const party: Party = { side: "store", storeId };
   const row = await conversationFor(party, conversationId);
   assertOpen(row);
+  const buyer = row.shopperId ? { shopperId: row.shopperId } : { customerId: row.customerId! };
+  await assertWrittenHere({ from: "store", storeId, buyer, body, seesOrders });
   await limit("message_store", storeId, 600, 3_600_000);
   const written = await append(row, [{ author, draft: { kind: "text", body } }], {
     assistantActive: false,
