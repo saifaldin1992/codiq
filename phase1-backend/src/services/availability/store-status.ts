@@ -18,7 +18,9 @@ import {
 } from "./states.js";
 import { parseInstant } from "./overrides.js";
 import { billingHoldForStore, merchantBilling } from "../entitlement/billing.js";
-import { orderLimitNotice, planOf } from "../entitlement/order-limit.js";
+import { planOf } from "../entitlement/month-meter.js";
+import { orderLimitNotice } from "../entitlement/order-limit.js";
+import { tillMonth } from "../entitlement/till-month.js";
 import { planFitNotice } from "../plan-fit/notice.js";
 import { lowCreditNotice } from "../message-credit/view.js";
 import { stoppingNotice } from "../entitlement/features-stopping.js";
@@ -314,8 +316,9 @@ export async function merchantAvailabilityNotices(
     everyStore ? planOf(merchantId, now) : null,
     everyStore ? lowCreditNotice(merchantId, now) : null,
     everyStore ? planFitNotice(merchantId, now) : null,
+    everyStore ? tillMonth(merchantId, now) : null,
   ]);
-  const [orderLimit, plan, messageCredit, planFit] = his;
+  const [orderLimit, plan, messageCredit, planFit, tillSales] = his;
   return {
     // ق-504: null while the month has room for more orders.
     orderLimit,
@@ -325,6 +328,8 @@ export async function merchantAvailabilityNotices(
     featuresStopping: plan && stoppingNotice(plan.stopping, now),
     // ق-559: null while his plan has room for all he has.
     planFit,
+    // ق-560: null while the till has more than twenty sales left in the month, or no limit.
+    tillSales,
     // Phase 30: null while paid up; otherwise the banner says he is late or held (ق-269).
     billing: billing.state === "current" ? null : billing,
     maintenance: maintenance.map((window) => ({

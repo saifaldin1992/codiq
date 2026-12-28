@@ -118,7 +118,7 @@ try {
   assert.deepEqual(await levels(shop), []);
 
   await shop.orders(1);
-  const next = { code: "pro", name: "باقة 85", orders: UNLIMITED, monthlyPriceIqd: 85_000 };
+  const next = { code: "pro", name: "باقة 85", limit: UNLIMITED, monthlyPriceIqd: 85_000 };
   const near = { level: "near", used: 1280, limit: 1600, planName: "باقة 45", next };
   assert.deepEqual(await shop.notice(), near);
   await Promise.all([queueOrderLimitMails(), queueOrderLimitMails()]);

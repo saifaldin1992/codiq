@@ -2,8 +2,12 @@
  * ق-504 — the mail before a merchant's month is full, and the one when it is: how many orders came,
  * what happens at the limit, and the plan that takes more.
  */
-import type { OrderLimitNotice } from "../services/entitlement/order-limit.js";
-import { LIMIT_NEAR_PERCENT, usedPercent } from "../../../shared/plans/order-limit.js";
+import type { MonthNotice } from "../services/entitlement/month-meter.js";
+import {
+  LIMIT_NEAR_PERCENT,
+  type LimitLevel,
+  usedPercent,
+} from "../../../shared/plans/order-limit.js";
 import { isUnlimited } from "../../../shared/plans/limits.js";
 import { planTitle } from "../../../shared/plans/plan-name.js";
 import { countedNoun } from "../../../shared/text/counted-noun.js";
@@ -25,7 +29,7 @@ function orders(count: number) {
 
 const takes = (count: number) => (isUnlimited(count) ? "طلبات بلا حد" : orders(count));
 
-type Payload = Omit<OrderLimitNotice, "level"> & { storeName: string | null };
+type Payload = Omit<MonthNotice<LimitLevel>, "level"> & { storeName: string | null };
 
 /** One store is named; several are «متاجرك», since the plan counts them together. */
 function named(storeName: string | null) {
@@ -73,7 +77,7 @@ export function orderLimitMessage(eventType: string, payload: Record<string, unk
       {
         kind: "line",
         text:
-          `${planTitle(next.name)} تستقبل ${takes(next.orders)} في الشهر ` +
+          `${planTitle(next.name)} تستقبل ${takes(next.limit)} في الشهر ` +
           `بسعر ${num(next.monthlyPriceIqd)} د.ع.`,
       },
       { kind: "button", label: "ارفع باقتك", path: "/merchant/dashboard/settings/subscription" }

@@ -70,7 +70,7 @@ try {
   await at("desk-back").click();
 
   // ── 2. a sale that has not arrived ───────────────────────────────────────
-  const tickets = "**/pos/tickets";
+  const tickets = (url) => url.pathname.endsWith("/pos/tickets");
   await page.route(tickets, (route) => route.abort());
   await at(`till-add-${cup}`).waitFor();
   await sell(["CUP"], 6000);

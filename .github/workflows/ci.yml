@@ -1132,6 +1132,9 @@ jobs:
       - name: "Integration — ق-559: what stays on a smaller plan, and all of it back with a larger"
         run: pnpm plan-fit:test
 
+      - name: "Integration — ق-560: the till's sales of a month, and what goes on after them"
+        run: pnpm till-month:test
+
       - name: "Integration — ق-504: the month's orders nearly used, then used: a line and a mail each"
         run: pnpm order-limit:test
 
@@ -1761,6 +1764,9 @@ jobs:
 
       - name: "Browser — الماسح وسلة الكاشير (ق-520)"
         run: pnpm till-counter:browser
+
+      - name: "Browser — ق-560: the till's month nearly full, full, and a sale made out of reach"
+        run: pnpm till-month:browser
 
       - name: "Browser — وصل الكاشير بلا إنترنت أيضاً (ق-521)"
         run: pnpm till-receipt:browser

@@ -68,6 +68,9 @@ async function prices(session) {
       products < UNLIMITED ? `${digits.format(products)} منتج` : "منتجات بلا حد"
     );
     await says(card(plan), `${digits.format(plan.limits.max_monthly_codes)} رمز تأكيد في الشهر`);
+    const sales = plan.limits.max_monthly_sales; // ق-560
+    const till = `${digits.format(sales)} بيعة على الكاشير في الشهر`;
+    await says(card(plan), sales < UNLIMITED ? till : "كاشير بلا حد");
   }
   const agreed = page.getByTestId("landing-plan-custom");
   await says(agreed, `من ${digits.format(150_000)}`);

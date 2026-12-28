@@ -18,6 +18,7 @@ export const PLAN_FEATURE_CODES = [
   "max_categories",
   "max_staff",
   "max_monthly_orders",
+  "max_monthly_sales",
   "max_image_storage_mb",
 ] as const;
 
@@ -33,11 +34,14 @@ export const codesIn = (terms: Record<string, number>, planCode: string) =>
 
 export type PlanFeatureCode = (typeof PLAN_FEATURE_CODES)[number];
 
-/** The counted limits of stored terms. Categories are counted since ق-558: older terms say none. */
+/** Counted since ق-558 and ق-560: terms published before say nothing of them, and count none. */
+const COUNTED_LATER: readonly PlanFeatureCode[] = ["max_categories", "max_monthly_sales"];
+
+/** The counted limits of stored terms. */
 export function limitsFrom(stored: Record<string, number>): Record<PlanFeatureCode, number> {
   const said = (code: PlanFeatureCode) => {
     if (Number.isInteger(stored[code])) return stored[code];
-    return code === "max_categories" ? UNLIMITED : 0;
+    return COUNTED_LATER.includes(code) ? UNLIMITED : 0;
   };
   return Object.fromEntries(PLAN_FEATURE_CODES.map((code) => [code, said(code)])) as Record<
     PlanFeatureCode,
@@ -106,6 +110,7 @@ export const FEATURE_LABELS: Record<PlanFeatureCode, string> = {
   max_categories: "عدد التصنيفات",
   max_staff: "عدد الموظفين",
   max_monthly_orders: "طلبات الشهر",
+  max_monthly_sales: "بيعات الكاشير في الشهر",
   max_image_storage_mb: "مساحة الصور (ميغابايت)",
 };
 

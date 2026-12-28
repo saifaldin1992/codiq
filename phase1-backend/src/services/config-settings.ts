@@ -86,6 +86,18 @@ export const SETTINGS = [
     max: 10_000_000,
   },
   {
+    code: "till.sales_monthly_max",
+    label: "بيعات الكاشير في الشهر",
+    description: "سقف بيعات الكاشير في الشهر، في متاجر التاجر كلّها.",
+    type: "integer",
+    rule: "cap",
+    default: 1_000,
+    levels: ["platform", "plan"],
+    planFeature: "max_monthly_sales",
+    min: 0,
+    max: 10_000_000,
+  },
+  {
     code: "storage.image_mb_max",
     label: "مساحة الصور (ميغابايت)",
     description: "سقف ما يرفعه المتجر من صور.",

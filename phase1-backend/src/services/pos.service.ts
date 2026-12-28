@@ -71,87 +71,9 @@ import { domainEvents } from "../events/domain-events.js";
 import { posOrderNumber } from "./pos-order-number.js";
 import { recordPriceDeviations } from "./pos-review-queues.service.js";
 import { soldItem, soldVariants } from "./pos-sold-lines.js";
+import { newSaleRefusal } from "./entitlement/till-month.js";
 
 const hash = (value: string) => crypto.createHash("sha256").update(value).digest("hex");
-
-/**
- * Four characters that survive being read aloud over a shop's noise and typed
- * from a printed receipt. Same alphabet discipline as the recovery codes:
- * no I, L, O, U, 0, 1 — the ones people misread.
- */
-const DEVICE_SHORT_ALPHABET = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
-function newDeviceShort(): string {
-  return Array.from(
-    { length: 4 },
-    () => DEVICE_SHORT_ALPHABET[crypto.randomInt(DEVICE_SHORT_ALPHABET.length)]
-  ).join("");
-}
-
-// ---------------------------------------------------------------- devices
-
-export async function createPosDevice(storeId: string, input: { label: unknown }) {
-  const label = typeof input.label === "string" ? input.label.trim() : "";
-  if (label.length < 2 || label.length > 60) {
-    throw new HttpError(
-      422,
-      "INVALID_DEVICE_LABEL",
-      "اسم الجهاز يجب أن يتكون من حرفين إلى ستين حرفاً — مثل «كاشير ١»."
-    );
-  }
-  // deviceShort is unique per store; on the astronomically rare collision the
-  // constraint fires and one retry resolves it.
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      const device = await prisma.posDevice.create({
-        data: { storeId, label, deviceShort: newDeviceShort() },
-        select: { id: true, label: true, deviceShort: true, createdAt: true },
-      });
-      return { device };
-    } catch (error) {
-      if (attempt < SERIALIZABLE_ATTEMPTS - 1 && isRetryableTransactionError(error)) {
-        await sleepBeforeRetry(attempt);
-        continue;
-      }
-      throw error;
-    }
-  }
-}
-
-export async function listPosDevices(storeId: string) {
-  const devices = await prisma.posDevice.findMany({
-    where: { storeId },
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      label: true,
-      deviceShort: true,
-      revokedAt: true,
-      lastSeenAt: true,
-      createdAt: true,
-    },
-  });
-  return { devices };
-}
-
-/**
- * Revoked, never deleted. The till's past sales keep naming it, and «هذا
- * الجهاز أُلغي يوم كذا» stays a checkable fact. Idempotent: revoking twice
- * keeps the FIRST timestamp, because "when did this stop being trusted" is an
- * audit answer that must not move on a double-click.
- */
-export async function revokePosDevice(storeId: string, deviceId: string) {
-  const result = await prisma.posDevice.updateMany({
-    where: { id: deviceId, storeId, revokedAt: null },
-    data: { revokedAt: new Date() },
-  });
-  if (result.count === 0) {
-    const exists = await prisma.posDevice.findFirst({
-      where: { id: deviceId, storeId },
-      select: { id: true },
-    });
-    if (!exists) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الجهاز غير موجود.");
-  }
-}
 
 // ---------------------------------------------------------------- the sale
 
@@ -187,7 +109,9 @@ function ticketFingerprint(input: PosTicketInput): string {
 export async function ingestPosTicket(
   storeId: string,
   actor: { kind: "merchant" | "staff"; id: string },
-  input: PosTicketInput
+  input: PosTicketInput,
+  /** ق-560: the till kept the sale while it could not reach us: it has already happened. */
+  { kept }: { kept: boolean }
 ) {
   // ---- shape and arithmetic, before any transaction ----
   if (typeof input.deviceId !== "string" || typeof input.ticketId !== "string") {
@@ -285,6 +209,8 @@ export async function ingestPosTicket(
   const fingerprint = ticketFingerprint(input);
   const deviceId = input.deviceId;
   const ticketId = input.ticketId;
+  // Read before the transaction: what fills a day is the days before it, and no sale of today.
+  const refusal = kept ? null : await newSaleRefusal(storeId, ingestNow);
 
   // ---- the transaction, Serializable with the storefront's retry loop ----
   for (let attempt = 0; ; attempt += 1) {
@@ -351,6 +277,8 @@ export async function ingestPosTicket(
                 "DEVICE_REVOKED",
                 "هذا الجهاز أُلغي ربطه. اربط جهازاً جديداً من إعدادات المتجر."
               );
+
+            if (refusal) throw refusal;
 
             const ticket = await tx.posTicket.create({
               data: {

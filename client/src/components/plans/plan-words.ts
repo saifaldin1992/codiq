@@ -47,6 +47,14 @@ const countedCodes = (count: number) =>
     many: t("plans.code.many"),
   });
 
+export const countedSales = (count: number) =>
+  counted(count, {
+    one: t("plans.sale.one"),
+    two: t("plans.sale.two"),
+    few: t("plans.sale.few"),
+    many: t("plans.sale.many"),
+  });
+
 /** «٣ أشهر مجاناً» on the yearly choice (ق-288, ق-390). */
 export const freeMonths = (count: number) =>
   t("plans.freeMonths", {
@@ -66,6 +74,12 @@ export const storageText = (megabytes: number) =>
 
 export const ordersText = (plan: SoldPlan) => countedOrders(limitOf(plan, "max_monthly_orders"));
 export const productsText = (plan: SoldPlan) => countedProducts(limitOf(plan, "max_products"));
+/** ق-560: the till's sales of a month. */
+export function salesText(plan: SoldPlan) {
+  const count = limitOf(plan, "max_monthly_sales");
+  if (isUnlimited(count)) return t("plans.tillSales.unlimited");
+  return t("plans.tillSales", { sales: countedSales(count) });
+}
 export const staffText = (plan: SoldPlan) => countedStaff(limitOf(plan, "max_staff"));
 /** ق-558: the codes of a month, and what the orders after them have. */
 export const codesText = (plan: SoldPlan) =>

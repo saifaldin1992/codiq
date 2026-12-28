@@ -55,7 +55,7 @@ export function SubscriptionPanel() {
   const orders = view.entitlements.find((row) => row.feature === "max_monthly_orders");
   const next = nextPlan(plans, {
     monthlyPriceIqd: view.plan.monthlyPriceIqd,
-    orders: orders?.limit ?? 0,
+    limit: orders?.limit ?? 0,
     used: orders?.used ?? 0,
   });
   const others = plans.filter((plan) => plan.code !== view.plan.code && plan.code !== next?.code);

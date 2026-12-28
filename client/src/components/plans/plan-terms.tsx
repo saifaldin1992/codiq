@@ -19,6 +19,7 @@ export const LIMIT_LABELS: Record<string, () => string> = {
   max_categories: () => t("planTerms.max_categories"),
   max_staff: () => t("planTerms.max_staff"),
   max_monthly_orders: () => t("planTerms.max_monthly_orders"),
+  max_monthly_sales: () => t("planTerms.max_monthly_sales"),
   max_monthly_codes: () => t("planTerms.max_monthly_codes"),
   max_image_storage_mb: () => t("planTerms.max_image_storage_mb"),
 };

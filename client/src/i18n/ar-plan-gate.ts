@@ -23,6 +23,7 @@ export const arPlanGate = {
   "planTerms.max_categories": "التصنيفات",
   "planTerms.max_staff": "الموظفون",
   "planTerms.max_monthly_orders": "طلبات الشهر",
+  "planTerms.max_monthly_sales": "بيعات الكاشير في الشهر",
   "planTerms.max_monthly_codes": "رموز الشهر",
   "planTerms.max_image_storage_mb": "مساحة الصور والفيديو (ميغابايت)",
   "planTerms.unlimited": "بلا حد",

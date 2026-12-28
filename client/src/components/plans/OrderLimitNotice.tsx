@@ -3,15 +3,10 @@
  * the store takes no more. The mail that was sent says the same (order-limit-message.ts).
  */
 import "@/i18n/for-plans"; // first: its words
-import { CircleAlert, TriangleAlert } from "lucide-react";
-import { useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
-import { useStorePage } from "@/lib/may";
 import { countedOrders } from "@/lib/offer";
-import { cn } from "@/lib/utils";
 import { type LimitLevel, usedPercent } from "@shared/plans/order-limit";
-import { NEXT_PLAN } from "./NextPlan";
+import { MonthLine } from "./MonthLine";
 
 export type OrderLimit = {
   level: LimitLevel;
@@ -36,37 +31,14 @@ const words = {
 };
 
 export function OrderLimitNotice({ limit, storeSlug }: { limit: OrderLimit; storeSlug: string }) {
-  const [, navigate] = useLocation();
-  const plansPage = useStorePage(storeSlug)("settings/subscription");
-  const { title, text } = words[limit.level](limit);
-  const reached = limit.level === "reached";
-  const Mark = reached ? CircleAlert : TriangleAlert;
-  const toNextPlan = () => {
-    const card = document.getElementById(NEXT_PLAN);
-    if (card) card.scrollIntoView({ block: "center" });
-    else navigate(plansPage);
-  };
   return (
-    <div
-      role={reached ? "alert" : "status"}
-      data-testid={`order-limit-${limit.level}`}
-      className={cn(
-        "flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-sm",
-        reached
-          ? "bg-codiq-danger-soft text-codiq-danger"
-          : "bg-codiq-warning-soft text-codiq-warning"
-      )}
-    >
-      <Mark className="h-5 w-5 shrink-0" aria-hidden="true" />
-      <div className="min-w-0 flex-1 basis-60">
-        <p className="font-bold">{title}</p>
-        <p className="mt-0.5 leading-6">{text}</p>
-      </div>
-      {limit.next ? (
-        <Button size="sm" onClick={toNextPlan} data-testid="order-limit-raise">
-          {t("plans.limit.raise")}
-        </Button>
-      ) : null}
-    </div>
+    <MonthLine
+      name="order-limit"
+      level={limit.level}
+      full={limit.level === "reached"}
+      {...words[limit.level](limit)}
+      raise={limit.next && t("plans.limit.raise")}
+      storeSlug={storeSlug}
+    />
   );
 }

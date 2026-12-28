@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.116.0",
+  "version": "1.117.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -69,6 +69,7 @@
     "phase16:test": "node --import tsx phase1-backend/tests/phase16.plans-entitlements.integration.ts",
     "phase16:browser": "pnpm build && node --import tsx phase1-backend/tests/phase16.browser-acceptance.mjs",
     "pos:browser": "pnpm build && node --import tsx phase1-backend/tests/pos.browser-acceptance.mjs",
+    "till-month:browser": "pnpm build && node --import tsx phase1-backend/tests/till-month.browser-acceptance.mjs",
     "till-counter:browser": "pnpm build && node --import tsx phase1-backend/tests/till-counter.browser-acceptance.mjs",
     "till-receipt:browser": "pnpm build && node --import tsx phase1-backend/tests/till-receipt.browser-acceptance.mjs",
     "till-day:browser": "pnpm build && node --import tsx phase1-backend/tests/till-day.browser-acceptance.mjs",
@@ -129,6 +130,7 @@
     "renewal-terms:test": "tsx phase1-backend/tests/renewal-terms.integration.mjs",
     "four-plans:test": "tsx phase1-backend/tests/four-plans.integration.mjs",
     "plan-fit:test": "tsx phase1-backend/tests/plan-fit.integration.mjs",
+    "till-month:test": "tsx phase1-backend/tests/till-month.integration.mjs",
     "order-limit:test": "tsx phase1-backend/tests/order-limit.integration.mjs",
     "features-stopping:test": "tsx phase1-backend/tests/features-stopping.integration.mjs",
     "merchant-account:test": "tsx phase1-backend/tests/merchant-account.integration.mjs",

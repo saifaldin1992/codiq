@@ -13,6 +13,7 @@ export const MAY_BE_UNLIMITED: readonly string[] = [
   "max_categories",
   "max_staff",
   "max_monthly_orders",
+  "max_monthly_sales",
 ];
 
 /** Its price and numbers are agreed with each merchant: what is written is where it starts. */

@@ -26,7 +26,14 @@ export type PosDevice = {
 };
 
 /** GET …/pos/devices — the devices, and who this session is (`seller`). */
-export type DevicesReply = { devices: PosDevice[]; seller?: { kind: string; id: string } };
+export type DevicesReply = {
+  devices: PosDevice[];
+  seller?: { kind: string; id: string };
+  month?: FullMonth | null;
+};
+
+/** ق-560: the month's sales are all made: today still sells, or no new sale until the next one. */
+export type FullMonth = { closed: boolean; limit: number; next: string | null };
 
 export type CatalogVariant = {
   id: string;

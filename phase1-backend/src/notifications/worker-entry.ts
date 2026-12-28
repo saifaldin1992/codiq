@@ -50,6 +50,7 @@ import { RESTOCK_SCAN_INTERVAL_MS, scanRestocks } from "./restock-scanner.js";
 import { advanceBillingStates, BILLING_SCAN_INTERVAL_MS } from "../services/entitlement/billing.js";
 import { queueNaturalUseMails } from "../services/entitlement/natural-use.js";
 import { queueOrderLimitMails } from "../services/entitlement/order-limit.js";
+import { queueTillMonthMails } from "../services/entitlement/till-month.js";
 import { queueRenewalNotices } from "../services/entitlement/renewal-notice.js";
 import { fitDuePlans } from "../services/plan-fit/due.js";
 import { startOutboxWorker } from "./outbox-worker.js";
@@ -152,6 +153,7 @@ const JOBS: ScheduledJob[] = [
       ...(await advanceBillingStates()),
       renewalNotices: await queueRenewalNotices(),
       orderLimitMails: await queueOrderLimitMails(),
+      tillMonthMails: await queueTillMonthMails(),
       naturalUseMails: await queueNaturalUseMails(),
     }),
   },

@@ -17,15 +17,16 @@ export const usedPercent = (used: number, limit: number) =>
 
 type SoldPlan = { monthlyPriceIqd: number; limits: Record<string, number> };
 
-/** The cheapest plan above his that takes more orders than his limit and than he has had. */
+/** The cheapest plan above his that takes more of a month's count than his limit and his use. */
 export function nextPlan<T extends SoldPlan>(
   plans: T[],
-  now: { monthlyPriceIqd: number; orders: number; used: number }
+  now: { monthlyPriceIqd: number; limit: number; used: number },
+  counted = "max_monthly_orders"
 ): T | null {
   const above = plans.filter(
     (plan) =>
       plan.monthlyPriceIqd > now.monthlyPriceIqd &&
-      (plan.limits.max_monthly_orders ?? 0) > Math.max(now.orders, now.used)
+      (plan.limits[counted] ?? 0) > Math.max(now.limit, now.used)
   );
   return above.sort((a, b) => a.monthlyPriceIqd - b.monthlyPriceIqd)[0] ?? null;
 }

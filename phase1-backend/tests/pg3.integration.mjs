@@ -258,6 +258,8 @@ try {
       "subscription.renewal_terms": "operational",
       "subscription.orders_near": "operational",
       "subscription.orders_reached": "operational",
+      "subscription.sales_near": "operational", // ق-560
+      "subscription.sales_last": "operational",
       "subscription.features_stopping": "operational",
       "subscription.plan_fit": "operational",
       "account.registration_accepted": "operational",

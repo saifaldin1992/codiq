@@ -45,6 +45,7 @@ const limitRow = (key: string, name: string, feature: string, said = limitText):
 
 const limitRows = (): Row[] => [
   limitRow("orders", t("plans.table.orders"), "max_monthly_orders"),
+  limitRow("sales", t("plans.table.sales"), "max_monthly_sales"),
   limitRow("products", t("planTerms.max_products"), "max_products"),
   limitRow("categories", t("planTerms.max_categories"), "max_categories"),
   limitRow("staff", t("planTerms.max_staff"), "max_staff"),

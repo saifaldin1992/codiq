@@ -12,6 +12,7 @@ const PLATFORM_CAP_SETTING: Record<PlanFeatureCode, string> = {
   max_categories: "catalog.categories_max",
   max_staff: "team.staff_max",
   max_monthly_orders: "orders.monthly_max",
+  max_monthly_sales: "till.sales_monthly_max",
   max_image_storage_mb: "storage.image_mb_max",
 };
 

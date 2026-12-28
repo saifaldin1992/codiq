@@ -58,6 +58,29 @@ export async function monthlyOrderCount(
   });
 }
 
+/**
+ * ق-560: this month's sales at the till, across the merchant's stores: `before` a moment, or up to
+ * now. By the day the sale was made, as his takings are, so one that reached us late is counted in
+ * its own month. A sale that came back was a sale.
+ */
+export async function monthlySalesCount(
+  client: DbClient,
+  merchantId: string,
+  now = new Date(),
+  before?: Date
+): Promise<number> {
+  const stores = await client.store.findMany({ where: { merchantId }, select: { id: true } });
+  if (stores.length === 0) return 0;
+  const from = await countedFrom(client, merchantId, now);
+  return client.storeOrder.count({
+    where: {
+      storeId: { in: stores.map((store) => store.id) },
+      source: "pos",
+      soldAt: { gte: from, ...(before && { lt: before }) },
+    },
+  });
+}
+
 export async function merchantUsage(
   client: DbClient,
   merchantId: string
@@ -68,6 +91,7 @@ export async function merchantUsage(
     categories,
     staff,
     monthlyOrders,
+    monthlySales,
     storage,
     prescriptionStorage,
     bannerStorage,
@@ -113,6 +137,7 @@ export async function merchantUsage(
     // ق-135's definition of what the quota measures. The line is «did the
     // platform carry it», not «did the merchant keep the money».
     monthlyOrderCount(client, merchantId),
+    monthlySalesCount(client, merchantId),
     client.productImage.aggregate({ where: { store: { merchantId } }, _sum: { byteSize: true } }),
     // 19-د, ق-466: prescriptions ride the same bucket and the same 5 MB ceiling as product
     // images, so they are counted here — the merchant's own next upload meets the limit, never
@@ -150,6 +175,7 @@ export async function merchantUsage(
     max_categories: categories,
     max_staff: staff,
     max_monthly_orders: monthlyOrders,
+    max_monthly_sales: monthlySales,
     max_image_storage_mb: Math.ceil(
       ((storage._sum.byteSize ?? 0) +
         (prescriptionStorage._sum.byteSize ?? 0) +

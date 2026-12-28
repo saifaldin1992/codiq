@@ -11,6 +11,7 @@ export type Entitlement = { feature: string; label: string; limit: number; used:
 const ORDERS = "max_monthly_orders";
 const BARS = [
   ORDERS,
+  "max_monthly_sales",
   "max_products",
   "max_categories",
   "max_staff",

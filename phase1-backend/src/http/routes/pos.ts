@@ -29,16 +29,17 @@ import { assertCapabilityAvailable } from "../../services/availability.service.j
 import { asyncRoute, requireTrustedWriteOrigin } from "../shared.js";
 import { requireStoreActor } from "../../auth/staff-permissions.js";
 import { parseOrThrow } from "../validate.js";
-import { posDeviceSchema, posTicketSchema } from "../schemas/pos.schema.js";
+import { posDeviceSchema, posTicketQuerySchema, posTicketSchema } from "../schemas/pos.schema.js";
 import { posProductSearchQuerySchema } from "../schemas/search.schema.js";
 import { paginationQuerySchema } from "../schemas/list.schema.js";
 import { searchPosProducts } from "../../services/product-catalog.service.js";
+import { ingestPosTicket } from "../../services/pos.service.js";
 import {
   createPosDevice,
-  ingestPosTicket,
   listPosDevices,
   revokePosDevice,
-} from "../../services/pos.service.js";
+} from "../../services/pos-devices.service.js";
+import { monthAtTill } from "../../services/entitlement/till-month.js";
 import {
   listPosPriceDeviations,
   listPosShortfalls,
@@ -68,7 +69,8 @@ export function registerPosRoutes(app: Express) {
       // queues and sends a queued sale only under the session that rang it.
       const seller = { kind: actor.actor.kind, id: actor.actor.id };
       const devices = await listPosDevices(actor.store.id);
-      response.status(200).json({ storeSlug: actor.store.slug, seller, ...devices });
+      const month = await monthAtTill(actor.store.merchantId);
+      response.status(200).json({ storeSlug: actor.store.slug, seller, month, ...devices });
     })
   );
 
@@ -117,11 +119,13 @@ export function registerPosRoutes(app: Express) {
       requireTrustedWriteOrigin(request);
       const actor = await requireStoreActor(request, "pos.sell");
       await assertCapabilityAvailable("pos.sell", actor.store);
+      const { kept } = parseOrThrow(posTicketQuerySchema, request.query);
       const body = parseOrThrow(posTicketSchema, request.body ?? {});
       const result = await ingestPosTicket(
         actor.store.id,
         { kind: actor.actor.kind === "merchant" ? "merchant" : "staff", id: actor.actor.id },
-        body
+        body,
+        { kept: kept === "1" }
       );
       // 200 for a replay, 201 for a fresh sale: the till can tell «سُجّلت» from
       // «كانت مسجّلة أصلاً» without parsing anything.

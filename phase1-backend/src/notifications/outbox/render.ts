@@ -15,6 +15,7 @@ import { BILLING_NOTICE_EVENTS, billingMessage } from "../billing-message.js";
 import { featuresStoppingMessage } from "../features-stopping-message.js";
 import { planFitMessage } from "../plan-fit-message.js";
 import { ORDER_LIMIT_EVENTS, orderLimitMessage } from "../order-limit-message.js";
+import { TILL_MONTH_EVENTS, tillMonthMessage } from "../till-month-message.js";
 import { trialEndingMessage } from "../trial-ending-message.js";
 import { supportReplyTo, supportReplyToFromEnv } from "../notification-provider.js";
 import { storeSupportReplyTo } from "../../services/storefront-config.service.js";
@@ -214,6 +215,7 @@ export function renderMessage(row: {
   if ((MAINTENANCE_NOTICE_EVENTS as readonly string[]).includes(row.eventType))
     return maintenanceMessage(row.eventType, payload);
   if (ORDER_LIMIT_EVENTS.includes(row.eventType)) return orderLimitMessage(row.eventType, payload);
+  if (TILL_MONTH_EVENTS.includes(row.eventType)) return tillMonthMessage(payload);
   if (row.eventType === "subscription.features_stopping") return featuresStoppingMessage(payload);
   if (row.eventType === "subscription.plan_fit") return planFitMessage(payload);
   // ق-275: his subscription payment is due, or the grace is over.

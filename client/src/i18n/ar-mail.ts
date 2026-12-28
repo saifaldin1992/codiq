@@ -34,6 +34,8 @@ export const arMailEvents: Record<string, string> = {
   "subscription.renewal_terms": "سعر التجديد القادم",
   "subscription.orders_near": "طلبات الشهر قاربت الحد",
   "subscription.orders_reached": "طلبات الشهر وصلت الحد",
+  "subscription.sales_near": "بقيت للكاشير 20 بيعة هذا الشهر",
+  "subscription.sales_last": "بقيت للكاشير 5 بيعات هذا الشهر",
   "subscription.features_stopping": "ميزات تتوقف مع باقة أصغر",
   "subscription.plan_fit": "ما يبقى ظاهراً مع باقة أصغر",
   "brand.agency_answered": "جواب ورقة وكالة",

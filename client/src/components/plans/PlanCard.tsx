@@ -7,7 +7,15 @@ import { t } from "@/i18n";
 import { iqd, num } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import { planTitle } from "@shared/plans/plan-name";
-import { codesText, opens, ordersText, productsText, type SoldPlan, staffText } from "./plan-words";
+import {
+  codesText,
+  opens,
+  ordersText,
+  productsText,
+  salesText,
+  type SoldPlan,
+  staffText,
+} from "./plan-words";
 
 export type BillingCycle = "monthly" | "annual";
 
@@ -74,6 +82,7 @@ function Gives({ plan, like }: { plan: SoldPlan; like?: string }) {
       <Line>
         <strong className="font-bold">{t("plans.orders", { orders: ordersText(plan) })}</strong>
       </Line>
+      <Line>{salesText(plan)}</Line>
       <Line>{productsText(plan)}</Line>
       <Line>{staffText(plan)}</Line>
       <Line>{codesText(plan)}</Line>

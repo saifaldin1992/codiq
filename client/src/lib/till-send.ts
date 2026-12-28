@@ -43,12 +43,17 @@ function readReply(response: Response, reply: Reply): AttemptOutcome {
   };
 }
 
-export async function sendSale(slug: string, record: QueueRecord): Promise<AttemptOutcome> {
+/** ق-560: `kept`, a sale that waited on this till, is written whatever the month has left. */
+export async function sendSale(
+  slug: string,
+  record: QueueRecord,
+  kept: boolean
+): Promise<AttemptOutcome> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
     const url = `/api/merchant/stores/${encodeURIComponent(slug)}/pos/tickets`;
-    const response = await fetch(url, {
+    const response = await fetch(kept ? `${url}?kept=1` : url, {
       method: "POST",
       credentials: "same-origin",
       headers: { "content-type": "application/json" },

@@ -39,14 +39,15 @@ const COUNTS = [
   "max_categories",
   "max_monthly_orders",
   "max_monthly_codes",
+  "max_monthly_sales",
   "max_image_storage_mb",
 ];
 const ALL = UNLIMITED;
 const NUMBERS = {
-  free: [1, 1, 30, 3, 30, 10, 600],
-  growth: [3, 3, 600, 30, 1600, 300, 5 * 1024],
-  pro: [6, ALL, ALL, ALL, ALL, 900, 19 * 1024],
-  custom: [6, ALL, ALL, ALL, ALL, 900, 19 * 1024],
+  free: [1, 1, 30, 3, 30, 10, 90, 600],
+  growth: [3, 3, 600, 30, 1600, 300, ALL, 5 * 1024],
+  pro: [6, ALL, ALL, ALL, ALL, 900, ALL, 19 * 1024],
+  custom: [6, ALL, ALL, ALL, ALL, 900, ALL, 19 * 1024],
 };
 const NAMES = { free: "المجانية", growth: "باقة 45", pro: "باقة 85", custom: "المخصصة" };
 const PRICES = { free: 0, growth: 45_000, pro: 85_000, custom: 150_000 };

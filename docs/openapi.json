@@ -1018,6 +1018,7 @@
                   "TICKET_RESOLVED",
                   "TICKET_REUSED",
                   "TICKET_TOTALS_MISMATCH",
+                  "TILL_MONTH_FULL",
                   "TOO_MANY_ADDRESSES",
                   "TOO_MANY_MAINTENANCE_WINDOWS",
                   "TOTP_ALREADY_ENABLED",
@@ -8162,6 +8163,7 @@
                 "max_categories",
                 "max_staff",
                 "max_monthly_orders",
+                "max_monthly_sales",
                 "max_image_storage_mb",
                 "max_monthly_codes",
                 "custom_domain",
@@ -8514,6 +8516,7 @@
                 "max_categories",
                 "max_staff",
                 "max_monthly_orders",
+                "max_monthly_sales",
                 "max_image_storage_mb",
                 "max_monthly_codes",
                 "custom_domain",
@@ -8580,6 +8583,15 @@
         "required": [
           "label"
         ]
+      },
+      "pos.posTicketQuerySchema": {
+        "type": "object",
+        "properties": {
+          "kept": {
+            "type": "string",
+            "const": "1"
+          }
+        }
       },
       "pos.posTicketSchema": {
         "type": "object",
@@ -98125,6 +98137,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "kept",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
           }
         ],
         "responses": {
@@ -98198,7 +98219,7 @@
             ]
           },
           "409": {
-            "description": "`TICKET_REUSED`",
+            "description": "`TICKET_REUSED` · `TILL_MONTH_FULL`",
             "content": {
               "application/json": {
                 "schema": {
@@ -98207,7 +98228,8 @@
               }
             },
             "x-codiq-error-codes": [
-              "TICKET_REUSED"
+              "TICKET_REUSED",
+              "TILL_MONTH_FULL"
             ]
           },
           "413": {
@@ -125387,6 +125409,12 @@
       "messages": [
         "إجمالي التذكرة لا يساوي مجموع أسطرها بعد الخصم — أعد المحاولة من الكاشير."
       ]
+    },
+    "TILL_MONTH_FULL": {
+      "statuses": [
+        409
+      ],
+      "messages": []
     },
     "TOO_MANY_ADDRESSES": {
       "statuses": [
