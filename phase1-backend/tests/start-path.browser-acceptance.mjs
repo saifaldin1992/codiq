@@ -179,7 +179,12 @@ async function numberShown(page) {
   assert.ok(link.includes("«كلّ الطلبات»"), link);
 }
 
+/** The platform's numbers are one row each for every suite on this database: none at the start. */
+const forgetNumbers = () =>
+  prisma.platformSetting.deleteMany({ where: { key: { startsWith: "platform.contact." } } });
+
 try {
+  await forgetNumbers();
   await waitUntilUp(`${base}/api/health`);
   const openStore = (data) => createStoreFoundation(data); // as signing up does
   const opened = await merchantOnPhone(prisma, registerMerchantDirect, base, { runId, openStore });
@@ -218,5 +223,6 @@ try {
   await browser?.close();
   await killTree(web);
   bucket.stop();
+  await forgetNumbers();
   await prisma.$disconnect();
 }
