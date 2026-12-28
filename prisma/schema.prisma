@@ -77,6 +77,7 @@ model Merchant {
   maintenanceWindows         MaintenanceWindow[]
   subscriptionPayments       SubscriptionPayment[]
   messageCredit              MessageCreditEntry[]
+  planChoice                 PlanChoice?
   ledgerEntries              LedgerEntry[]
   accountPayments            MerchantPayment[]
   subscriptionEvents         SubscriptionEvent[]
@@ -178,6 +179,10 @@ model MerchantSubscription {
   billingAnchorDay Int?                  @map("billing_anchor_day") @db.SmallInt
   /// ق-511: the day each feature this smaller plan lacks stops, by switch code; null: none does.
   featuresStopping Json?                 @map("features_stopping")
+  /// ق-559: the month's counts begin here after a move to a smaller plan; null: the month's first.
+  countsFrom       DateTime?             @map("counts_from") @db.Timestamptz(3)
+  /// ق-559: the day what the plan has no room for is put away; null: nothing waits.
+  fitsOn           DateTime?             @map("fits_on") @db.Timestamptz(3)
   createdAt        DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
   merchant         Merchant              @relation(fields: [merchantId], references: [id], onDelete: Restrict)
@@ -330,6 +335,8 @@ model Store {
   /// ق-249: the ONE named store state; `is_active`/`vacation_mode` are a mirror kept by the
   /// `stores_status_sync` trigger. active | paused | maintenance | suspended | closed.
   status                    String                    @default("active") @db.Text
+  /// ق-559: put away by a plan with no room for it. Not active while set, whatever `status` says.
+  planHiddenAt              DateTime?                 @map("plan_hidden_at") @db.Timestamptz(3)
   statusMessage             String?                   @map("status_message") @db.Text
   maintenanceUntil          DateTime?                 @map("maintenance_until") @db.Timestamptz(3)
   /// ق-416: what a suspended store was, kept by the same trigger; and whether it was stopped with
@@ -946,6 +953,9 @@ model Product {
   deletedWasActive      Boolean?                 @map("deleted_was_active")
   purgeBlockedAt        DateTime?                @map("purge_blocked_at") @db.Timestamptz(6)
   purgeBlockReason      String?                  @map("purge_block_reason") @db.Text
+  /// ق-559: put away by a plan with no room for it, and what it was before. Off while set (CHECK).
+  planHiddenAt          DateTime?                @map("plan_hidden_at") @db.Timestamptz(3)
+  planHiddenWasActive   Boolean?                 @map("plan_hidden_was_active")
   store                 Store                    @relation(fields: [storeId], references: [id], onDelete: Cascade)
   category              ProductCategory?         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   brand                 StoreBrand?              @relation(fields: [brandId, storeId], references: [id, storeId], onDelete: Restrict, map: "products_brand_fk")
@@ -1037,34 +1047,37 @@ model ProductVariant {
 }
 
 model ProductCategory {
-  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId          String            @map("store_id") @db.Uuid
-  parentCategoryId String?           @map("parent_category_id") @db.Uuid
-  name             String            @db.Text
-  normalizedName   String            @map("normalized_name") @db.Text
+  id                  String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId             String            @map("store_id") @db.Uuid
+  parentCategoryId    String?           @map("parent_category_id") @db.Uuid
+  name                String            @db.Text
+  normalizedName      String            @map("normalized_name") @db.Text
   /// Marketplace M2: which market category this store category maps to.
-  marketCategoryId Int?              @map("market_category_id")
-  marketCategory   MarketCategory?   @relation(fields: [marketCategoryId], references: [id], onDelete: SetNull)
-  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  marketCategoryId    Int?              @map("market_category_id")
+  marketCategory      MarketCategory?   @relation(fields: [marketCategoryId], references: [id], onDelete: SetNull)
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
   /// ق-535: its place among the store's categories; all zero until he arranges them once.
-  position         Int               @default(0)
+  position            Int               @default(0)
   /// ق-535: not in the store's menu, nor are its branches; its products stay in the search.
-  hidden           Boolean           @default(false)
-  imageObjectKey   String?           @map("image_object_key") @db.Text
-  imageContentType String?           @map("image_content_type") @db.Text
-  imageByteSize    Int?              @map("image_byte_size")
+  hidden              Boolean           @default(false)
+  imageObjectKey      String?           @map("image_object_key") @db.Text
+  imageContentType    String?           @map("image_content_type") @db.Text
+  imageByteSize       Int?              @map("image_byte_size")
+  /// ق-559: put away by a plan with no room for it, and whether the merchant had hidden it.
+  planHiddenAt        DateTime?         @map("plan_hidden_at") @db.Timestamptz(3)
+  planHiddenWasHidden Boolean?          @map("plan_hidden_was_hidden")
   // PG-2 soft delete. No deletedWasActive: the model has no is_active column.
-  deletedAt        DateTime?         @map("deleted_at") @db.Timestamptz(6)
-  deletedEventId   String?           @map("deleted_event_id") @db.Uuid
-  purgeBlockedAt   DateTime?         @map("purge_blocked_at") @db.Timestamptz(6)
-  purgeBlockReason String?           @map("purge_block_reason") @db.Text
-  store            Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  parent           ProductCategory?  @relation("CategoryHierarchy", fields: [parentCategoryId, storeId], references: [id, storeId], onDelete: Restrict, map: "product_categories_parent_store_fk")
-  deletedEvent     StoreAuditEvent?  @relation("CategoryDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
-  children         ProductCategory[] @relation("CategoryHierarchy")
-  products         Product[]
-  stockCounts      StockCount[]
+  deletedAt           DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  deletedEventId      String?           @map("deleted_event_id") @db.Uuid
+  purgeBlockedAt      DateTime?         @map("purge_blocked_at") @db.Timestamptz(6)
+  purgeBlockReason    String?           @map("purge_block_reason") @db.Text
+  store               Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  parent              ProductCategory?  @relation("CategoryHierarchy", fields: [parentCategoryId, storeId], references: [id, storeId], onDelete: Restrict, map: "product_categories_parent_store_fk")
+  deletedEvent        StoreAuditEvent?  @relation("CategoryDeletedEvent", fields: [deletedEventId], references: [id], onDelete: Restrict)
+  children            ProductCategory[] @relation("CategoryHierarchy")
+  products            Product[]
+  stockCounts         StockCount[]
 
   // PG-2: @@unique([storeId, normalizedName]) removed — replaced by the partial
   // unique index product_categories_store_name_live_key (migration 20260828090200).
@@ -1559,6 +1572,8 @@ model StoreStaffMembership {
   /// Set while the membership is an INVITATION the employee has not accepted:
   /// inactive by CHECK, turned on only by his own sign-in to this store.
   invitedAt           DateTime?                           @map("invited_at") @db.Timestamptz(6)
+  /// ق-559: a seat the plan has no room for; off while set (CHECK).
+  planHiddenAt        DateTime?                           @map("plan_hidden_at") @db.Timestamptz(3)
   createdAt           DateTime                            @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt           DateTime                            @updatedAt @map("updated_at") @db.Timestamptz(6)
   // PG-2 soft delete. What is deleted is the MEMBERSHIP, never the Staff identity
@@ -1642,20 +1657,22 @@ model StaffSession {
 /// permissions) or accountant (finance only). The owner is the merchant account itself.
 /// Unique (merchant_id, staff_id) among the live lives in the migration as a partial index.
 model MerchantMembership {
-  id         String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  merchantId String              @map("merchant_id") @db.Uuid
-  staffId    String              @map("staff_id") @db.Uuid
-  roleCode   String              @map("role_code") @db.Text
-  isActive   Boolean             @default(true) @map("is_active")
+  id           String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  merchantId   String              @map("merchant_id") @db.Uuid
+  staffId      String              @map("staff_id") @db.Uuid
+  roleCode     String              @map("role_code") @db.Text
+  isActive     Boolean             @default(true) @map("is_active")
   /// ق-282: set while the person has not answered the owner's invitation; never with isActive (CHECK).
-  invitedAt  DateTime?           @map("invited_at") @db.Timestamptz(6)
-  createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt  DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt  DateTime?           @map("deleted_at") @db.Timestamptz(6)
-  merchant   Merchant            @relation(fields: [merchantId], references: [id], onDelete: Restrict)
-  staff      Staff               @relation(fields: [staffId], references: [id], onDelete: Restrict)
-  sessions   StaffSession[]
-  events     MerchantTeamEvent[]
+  invitedAt    DateTime?           @map("invited_at") @db.Timestamptz(6)
+  /// ق-559: a seat the plan has no room for; off while set (CHECK).
+  planHiddenAt DateTime?           @map("plan_hidden_at") @db.Timestamptz(3)
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime?           @map("deleted_at") @db.Timestamptz(6)
+  merchant     Merchant            @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  staff        Staff               @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  sessions     StaffSession[]
+  events       MerchantTeamEvent[]
 
   @@index([staffId], map: "merchant_memberships_staff_idx")
   @@map("merchant_memberships")
@@ -4936,4 +4953,17 @@ model PlatformAnnouncement {
   incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
 
   @@map("platform_announcements")
+}
+
+/// ق-559: what a merchant chose to keep on a smaller plan, by id; an empty kind is chosen for him.
+model PlanChoice {
+  merchantId  String   @id @map("merchant_id") @db.Uuid
+  storeIds    String[] @default([]) @map("store_ids") @db.Uuid
+  categoryIds String[] @default([]) @map("category_ids") @db.Uuid
+  productIds  String[] @default([]) @map("product_ids") @db.Uuid
+  seatIds     String[] @default([]) @map("seat_ids") @db.Uuid
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  merchant    Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@map("plan_choices")
 }

@@ -12,6 +12,7 @@ import { CircleAlert, Clock3, Wrench } from "lucide-react";
 import { FromTo } from "@/components/FromTo";
 import type { OrderLimit } from "@/components/plans/OrderLimitNotice";
 import type { FeaturesStopping } from "@/components/plans/FeaturesStoppingNotice";
+import type { PlanFit } from "@/components/plans/PlanFitNotice";
 import { lazyScreen } from "@/lib/lazy-page";
 import { dayFormat } from "@/lib/locale";
 import { optional } from "@/lib/net";
@@ -49,6 +50,8 @@ type Notices = {
   orderLimit?: OrderLimit | null;
   /** ق-511: null unless a smaller plan leaves some features a day to stop on. */
   featuresStopping?: FeaturesStopping[] | null;
+  /** ق-559: null while his plan has room for all he has. */
+  planFit?: PlanFit | null;
   /** ق-516: null while he has message codes enough. */
   messageCredit?: { left: number } | null;
 };
@@ -60,6 +63,10 @@ const OrderLimitNotice = lazyScreen(
 const FeaturesStoppingNotice = lazyScreen(
   () => import("@/components/plans/FeaturesStoppingNotice"),
   "FeaturesStoppingNotice"
+);
+const PlanFitNotice = lazyScreen(
+  () => import("@/components/plans/PlanFitNotice"),
+  "PlanFitNotice"
 );
 const LowCreditNotice = lazyScreen(
   () => import("@/components/message-credit/LowCreditNotice"),
@@ -128,8 +135,9 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
   }, [storeSlug]);
 
   if (!notices) return null;
-  const { maintenance, incidents, billing, orderLimit, featuresStopping, messageCredit } = notices;
-  const plan = billing || orderLimit || featuresStopping || messageCredit;
+  const { maintenance, incidents, billing, orderLimit, featuresStopping } = notices;
+  const { messageCredit, planFit } = notices;
+  const plan = billing || orderLimit || featuresStopping || planFit || messageCredit;
   if (!maintenance.length && !incidents.length && !plan) return null;
 
   return (
@@ -141,6 +149,7 @@ export function MerchantAvailabilityBanner({ storeSlug }: { storeSlug?: string }
           {featuresStopping ? (
             <FeaturesStoppingNotice rows={featuresStopping} storeSlug={storeSlug} />
           ) : null}
+          {planFit ? <PlanFitNotice fit={planFit} storeSlug={storeSlug} /> : null}
           {messageCredit ? (
             <LowCreditNotice left={messageCredit.left} storeSlug={storeSlug} />
           ) : null}

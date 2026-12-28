@@ -15,12 +15,10 @@
 import assert from "node:assert/strict";
 import { startTestApi } from "./helpers/json-app.mjs";
 import { platformOwnerToken } from "./helpers/platform-owner.mjs";
-import { planChange } from "./helpers/plan-change.ts";
-import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
+import { planMerchants } from "./helpers/plan-merchants.mjs";
 import { hireOrderStaff } from "./helpers/order-staff.mjs";
 
 const testId = `order-limit-${Date.now()}`;
-const digits = String(Date.now()).slice(-7);
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION = "true";
 process.env.CODIQ_PUBLIC_BASE_URL = "https://codiq.example";
 const { server, base, request, prisma } = await startTestApi(
@@ -61,23 +59,11 @@ try {
 
   // ── the merchants ──────────────────────────────────────────────────────────
   const owner = await platformOwnerToken(request, testId);
-  let n = 0;
+  const register = planMerchants(request, prisma, { testId, owner });
   const merchant = async (planCode) => {
-    n += 1;
-    const store = await merchantWithOneStore(request, prisma, {
-      testId,
-      tag: `m${n}`,
-      phone: `+96477${digits}${n}`,
-      password: "OrderLimit!2026",
-    });
-    const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
-    const moveTo = async (code) => {
-      const body = await planChange(prisma, merchantId, { planCode: code, paymentReceived: true });
-      const at = `/platform/merchants/${merchantId}/subscription`;
-      const moved = await request(at, { method: "PUT", token: owner, body });
-      assert.equal(moved.status, 200, JSON.stringify(moved.payload));
-    };
-    await moveTo(planCode);
+    const store = await register();
+    const { merchantId } = store;
+    await store.moveTo(planCode);
     let seq = 0;
     const orders = (count, fields = {}) =>
       prisma.storeOrder.createMany({
@@ -106,7 +92,7 @@ try {
         },
         orderBy: { createdAt: "asc" },
       });
-    return { ...store, merchantId, moveTo, orders, notice, mails };
+    return { ...store, orders, notice, mails };
   };
   const levels = async (who) => (await who.mails()).map((row) => row.eventType.split("_").pop());
 

@@ -330,7 +330,8 @@ export async function updateStoreMembership(
         // ع-3: a store role sits on store_staff only, so changing the built-in role drops it.
         ...(nextRole !== undefined ? { roleCode: nextRole } : {}),
         ...(roleChanged ? { customRoleId: null } : {}),
-        ...(nextActive !== undefined ? { isActive: nextActive } : {}),
+        // ق-559: a seat the plan had put away is his to give to whom he wants, within its room.
+        ...(nextActive !== undefined ? { isActive: nextActive, planHiddenAt: null } : {}),
         ...(roleChanged || activeChanged ? { permissionVersion: { increment: 1 } } : {}),
       },
       select: membershipSelect,

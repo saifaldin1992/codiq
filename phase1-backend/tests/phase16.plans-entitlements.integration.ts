@@ -473,11 +473,12 @@ try {
   assert.equal(usageByFeature.max_stores.used, 2);
   assert.equal(usageByFeature.max_products.used, 2);
   assert.equal(usageByFeature.max_staff.used, 2);
-  assert.equal(usageByFeature.max_monthly_orders.used, 2);
+  // ق-559: he moved to a smaller plan after those two orders, and its month began with the move.
+  assert.equal(usageByFeature.max_monthly_orders.used, 0);
   assert.equal(usageByFeature.max_stores.limit, 6, "the owner's earlier limit edit must be live");
   summary.merchantView = {
     plan: merchantView.body.plan.code,
-    usage: { stores: 2, products: 2, staff: 2, monthlyOrders: 2 },
+    usage: { stores: 2, products: 2, staff: 2, monthlyOrders: 0 },
   };
 
   // ---------- no active subscription is refused outright ----------

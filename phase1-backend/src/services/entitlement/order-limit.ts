@@ -13,7 +13,8 @@ import { type LimitLevel, limitLevel, nextPlan } from "../../../../shared/plans/
 import { activePlanForMerchant, QUOTA_EXEMPT_SOURCES, QUOTA_EXEMPT_STATUSES } from "./plans.js";
 import { platformCapFor } from "./platform-cap.js";
 import { termsOf } from "./terms.js";
-import { monthlyOrderCount, monthStartBaghdad } from "./usage.js";
+import { countedFromOf } from "./counted-from.js";
+import { monthlyOrderCount } from "./usage.js";
 import { baghdadDay } from "../store-traffic.service.js";
 
 const BATCH = 500;
@@ -98,7 +99,8 @@ const monthsOrders = (now: Date, after: string) => prisma.$queryRaw<
   WITH used AS (
     SELECT st.merchant_id, count(*)::int AS used
       FROM store_orders o JOIN stores st ON st.id = o.store_id
-     WHERE o.created_at >= ${monthStartBaghdad(now)} AND o.created_at <= ${now}
+      LEFT JOIN merchant_subscriptions s ON s.merchant_id = st.merchant_id AND s.status = 'active'
+     WHERE o.created_at >= ${countedFromOf(now)} AND o.created_at <= ${now}
        AND o.source <> ALL(${[...QUOTA_EXEMPT_SOURCES]}::text[])
        AND o.status <> ALL(${[...QUOTA_EXEMPT_STATUSES]}::text[])
        AND st.merchant_id > ${after}::uuid

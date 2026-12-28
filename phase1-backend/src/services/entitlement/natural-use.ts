@@ -13,14 +13,15 @@ import {
 import { baghdadDay } from "../store-traffic.service.js";
 import { QUOTA_EXEMPT_SOURCES, QUOTA_EXEMPT_STATUSES } from "./plans.js";
 import { versionInForce } from "./terms.js";
-import { monthStartBaghdad } from "./usage.js";
+import { countedFromOf } from "./counted-from.js";
 
 /** Overlapping passes queue each mail once: the store-less dedupe index (ق-185) keeps the first. */
 export const queueNaturalUseMails = (now: Date = new Date()) => prisma.$executeRaw`
   WITH heavy AS (
     SELECT st.merchant_id, count(*)::int AS used
       FROM store_orders o JOIN stores st ON st.id = o.store_id
-     WHERE o.created_at >= ${monthStartBaghdad(now)} AND o.created_at <= ${now}
+      LEFT JOIN merchant_subscriptions s ON s.merchant_id = st.merchant_id AND s.status = 'active'
+     WHERE o.created_at >= ${countedFromOf(now)} AND o.created_at <= ${now}
        AND o.source <> ALL(${[...QUOTA_EXEMPT_SOURCES]}::text[])
        AND o.status <> ALL(${[...QUOTA_EXEMPT_STATUSES]}::text[])
      GROUP BY st.merchant_id HAVING count(*) >= ${NATURAL_USE_ORDERS}

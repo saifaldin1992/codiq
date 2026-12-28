@@ -29,6 +29,7 @@ export const UNITS = {
   "phase1-backend/src/services/delivery":
     "التوصيل والتحصيل عند الباب: الحقول، والتسليم، وكشف المندوب، والتسوية",
   "phase1-backend/src/services/entitlement": "الخطط وحدودها ونسخها، والاشتراكات",
+  "phase1-backend/src/services/plan-fit": "ق-559: ما يبقى على باقة أصغر، وعودته كما كان",
   "phase1-backend/src/services/export":
     "النسخة الكاملة من بيانات المتجر (ح-6): أوراق CSV وملف ZIP",
   "phase1-backend/src/services/whatsapp":

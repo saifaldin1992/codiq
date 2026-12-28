@@ -20,7 +20,7 @@
  * free-plan row is created, in one transaction. No merchant is ever without an
  * active subscription for even an instant. ق-558: the free month's week of grace
  * is inside the row's `endsAt`, so what the free plan does not open stops with
- * the move itself.
+ * the move itself, and what it has no room for is put away with it (ق-559).
  *
  * NEVER SUSPENSION. Suspension's only lever is `Store.isActive`, which turns
  * every storefront route into a 404 for shoppers who may have undelivered cash
@@ -39,6 +39,9 @@ import { logger } from "../logging/logger.js";
 import { trialMonthEnds, TRIAL_GRACE_DAYS } from "../../../shared/plans/trial.js";
 import { DEFAULT_PLAN_CODE, TRIAL_PLAN_CODE } from "../services/entitlement.service.js";
 import { featuresToStop } from "../services/entitlement/features-stopping.js";
+import { ENOUGH_FOR_ALL_HE_HAS } from "../services/plan-fit/apply.js";
+import { landOnFree } from "../services/plan-fit/move.js";
+import { whatLeaves } from "../services/plan-fit/view.js";
 import { settleStoreDomains } from "../services/store-domain-pause.js";
 
 /**
@@ -62,7 +65,7 @@ type Lapsed = { id: string; merchantId: string };
 /** One merchant's move, in one transaction; an earlier pass, or the owner's hand, wins over it. */
 async function moveToFree({ id, merchantId }: Lapsed, freePlanId: string, now: Date) {
   await prisma.$transaction(async (tx) => {
-    const stopping = await featuresToStop(tx, { id }, freePlanId, now, 0);
+    const stopping = await featuresToStop(tx, { id }, freePlanId, now, now);
     // Conditioned on still being active, so two overlapping passes cannot
     // both move the same merchant and leave him with two free rows.
     const closed = await tx.merchantSubscription.updateMany({
@@ -80,11 +83,12 @@ async function moveToFree({ id, merchantId }: Lapsed, freePlanId: string, now: D
     if (stillUncovered) return;
     await tx.merchantSubscription.create({
       data: {
-        ...{ merchantId, planId: freePlanId, status: "active" },
+        ...{ merchantId, planId: freePlanId, status: "active", countsFrom: now },
         ...(Object.keys(stopping.days).length ? { featuresStopping: stopping.days } : {}),
       },
     });
-  });
+    await landOnFree(tx, merchantId, freePlanId, now);
+  }, ENOUGH_FOR_ALL_HE_HAS);
   await settleStoreDomains(merchantId, now);
 }
 
@@ -197,7 +201,10 @@ export async function remindEndingTrials(now = new Date()): Promise<TrialReminde
       merchant: { isActive: true },
     },
     orderBy: { id: "asc" },
-    select: { id: true, endsAt: true, merchant: { select: { email: true, businessName: true } } },
+    select: {
+      ...{ id: true, merchantId: true, endsAt: true },
+      merchant: { select: { email: true, businessName: true } },
+    },
   });
   result.due = ending.length;
 
@@ -223,6 +230,8 @@ export async function remindEndingTrials(now = new Date()): Promise<TrialReminde
             movesAt: subscription.endsAt.toISOString(),
             daysLeft,
             afterPlanCode: DEFAULT_PLAN_CODE,
+            // ق-559: what the free plan has no room for, when there is any.
+            leaving: await whatLeaves(subscription.merchantId, now),
           },
         },
       });

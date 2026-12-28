@@ -8,7 +8,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { dbForPlatformDesk } from "../../db/tenant-router.js";
 import type { DbClient } from "../entitlement/plans.js";
-import { monthStartBaghdad } from "../entitlement/usage.js";
+import { countedFromOf } from "../entitlement/counted-from.js";
 import type { PhoneChannel } from "../phone-codes/provider.js";
 import { monthlyCodes } from "./allowance.js";
 import { creditSettings } from "./settings.js";
@@ -26,18 +26,19 @@ export async function balancesOf(client: DbClient, merchantIds: string[], now = 
   const his = { merchantId: { in: merchantIds } };
   const [allowances, months, extras] = await Promise.all([
     monthlyCodes(client, merchantIds, now),
-    client.messageCreditEntry.groupBy({
-      by: ["merchantId"],
-      where: { ...his, createdAt: { gte: monthStartBaghdad(now) } },
-      _sum: { monthlyDelta: true },
-    }),
+    client.$queryRaw<{ merchantId: string; moved: number }[]>`
+      SELECT e.merchant_id AS "merchantId", sum(e.monthly_delta)::int AS moved
+        FROM message_credit_entries e
+        LEFT JOIN merchant_subscriptions s ON s.merchant_id = e.merchant_id AND s.status = 'active'
+       WHERE e.merchant_id = ANY(${merchantIds}::uuid[]) AND e.created_at >= ${countedFromOf(now)}
+       GROUP BY e.merchant_id`,
     client.messageCreditEntry.groupBy({
       by: ["merchantId"],
       where: { ...his, extraDelta: { not: 0 } },
       _sum: { extraDelta: true },
     }),
   ]);
-  const moved = new Map(months.map((row) => [row.merchantId, row._sum.monthlyDelta ?? 0]));
+  const moved = new Map(months.map((row) => [row.merchantId, row.moved]));
   const bought = new Map(extras.map((row) => [row.merchantId, row._sum.extraDelta ?? 0]));
   const balance = (id: string): Balance => {
     const allowance = allowances.get(id) ?? 0;

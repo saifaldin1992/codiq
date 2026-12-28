@@ -163,7 +163,7 @@ export async function updateMerchantMember(
       where: { id },
       data: {
         ...(roleChanged ? { roleCode: input.roleCode } : {}),
-        ...(activeChanged ? { isActive: input.isActive } : {}),
+        ...(activeChanged ? { isActive: input.isActive, planHiddenAt: null } : {}), // ق-559
       },
       select: memberSelect,
     });

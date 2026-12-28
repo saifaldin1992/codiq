@@ -132,18 +132,19 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-webhooks` | `pnpm features-stopping:test`، `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/till` | — |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm brand-agency:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm everyday:fixes:test`، `pnpm features-stopping:test`، `pnpm four-plans:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm light:reads:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm mail:second`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm outbox:whatsapp`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pickup:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm brand-agency:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm everyday:fixes:test`، `pnpm features-stopping:test`، `pnpm four-plans:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm light:reads:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm mail:second`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm outbox:whatsapp`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pickup:test`، `pnpm plan-fit:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
-| `services/entitlement` | `pnpm backend:review`، `pnpm billing:test`، `pnpm config:test`، `pnpm features-stopping:test`، `pnpm four-plans:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm order-limit:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm renewal-terms:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
+| `services/entitlement` | `pnpm backend:review`، `pnpm billing:test`، `pnpm config:test`، `pnpm features-stopping:test`، `pnpm four-plans:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm order-limit:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm plan-fit:test`، `pnpm pos:test`، `pnpm renewal-terms:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
 | `services/export` | `pnpm category-look:test`، `pnpm product-sheet:test`، `pnpm store-export:test`، `pnpm till:test` |
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
 | `services/landing` | `pnpm landing-orders:test` |
-| `services/message-credit` | `pnpm customer-sign-in:test`، `pnpm message-credit:test` |
+| `services/message-credit` | `pnpm customer-sign-in:test`، `pnpm message-credit:test`، `pnpm plan-fit:test` |
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test`، `pnpm phone-codes:test` |
 | `services/password-reset` | `pnpm domains:test`، `pnpm pr1:test` |
 | `services/phone-codes` | `pnpm customer-sign-in:test`، `pnpm mail:second`، `pnpm market-number:test`، `pnpm message-credit:test`، `pnpm phone-codes:test` |
+| `services/plan-fit` | `pnpm plan-fit:test` |
 | `services/product-sheet` | `pnpm product-sheet:test`، `pnpm stock-count:test`، `pnpm stock-table:test` |
 | `services/returns` | — |
 | `services/reviews` | — |
@@ -154,7 +155,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/whatsapp` | — |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (626)
+## ٥. فهرس رموز الأخطاء (627)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -582,6 +583,7 @@ pnpm market:cart                               # اختبار واحد
 | `PICKUP_NOT_AVAILABLE` | 422 | هذا المتجر لا يتيح الاستلام من المتجر. | services/storefront/checkout.ts |
 | `PINNED_PRODUCT_NOT_FOUND` | 422 | أحد المنتجات المختارة ليس من منتجات متجرك أو حُذف. حدّث الصفحة واختر من جديد. | services/pinned-products.ts |
 | `PLAN_FEATURE_LOCKED` | 403 | — | services/entitlement/switches.ts |
+| `PLAN_FIT_NOTHING` | 409 | باقتك تتسع لكل ما عندك، فلا شيء تختاره. | services/plan-fit/choose.ts |
 | `PLAN_LIMIT_EXCEEDED` | 403 | — | services/entitlement/usage.ts، services/storefront/checkout.ts |
 | `PLAN_NOT_AVAILABLE` | 409 | الباقة المطلوبة لم تعد متاحة — أُرشفت بعد إرسال الطلب. | services/entitlement/merchants.ts |
 | `PLAN_NOT_BILLED` | 409 | الباقة المجانية لا تُدفع. انقله إلى غيرها. | services/entitlement/subscription-payments.ts |

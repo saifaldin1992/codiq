@@ -850,6 +850,7 @@
                   "PICKUP_NOT_AVAILABLE",
                   "PINNED_PRODUCT_NOT_FOUND",
                   "PLAN_FEATURE_LOCKED",
+                  "PLAN_FIT_NOTHING",
                   "PLAN_LIMIT_EXCEEDED",
                   "PLAN_NOT_AVAILABLE",
                   "PLAN_NOT_BILLED",
@@ -124002,6 +124003,14 @@
         403
       ],
       "messages": []
+    },
+    "PLAN_FIT_NOTHING": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "باقتك تتسع لكل ما عندك، فلا شيء تختاره."
+      ]
     },
     "PLAN_LIMIT_EXCEEDED": {
       "statuses": [

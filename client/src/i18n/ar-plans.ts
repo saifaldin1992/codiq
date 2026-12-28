@@ -85,4 +85,9 @@ export const arPlans = {
   "plans.stopping": "ليست في باقتك الجديدة، وتبقى تعمل حتى {day}: {features}.",
   "plans.stoppingKept": "إعداداتها محفوظة، وتعود كما كانت مع باقة تشملها.",
   "plans.stoppingCompare": "قارن الباقات",
+  "plans.fitGoes": "{plan} لا تتسع لكل ما عندك. يوم {day} يُخفى الزائد: {what}.",
+  "plans.fitArrange":
+    "لا يُحذف شيء. يبقى الأقدم من متاجرك وموظفيك، وأول أقسامك ومنتجاتها، فرتّب أقسامك وثبّت منتجاتك قبل ذلك اليوم.",
+  "plans.fitHidden": "مخفي الآن لأن {plan} لا تتسع له: {what}.",
+  "plans.fitKept": "لم يُحذف شيء، ويعود كله كما كان مع باقة تتسع له.",
 } as const;

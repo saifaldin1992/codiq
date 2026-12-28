@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**213 جدولاً**، منها **110** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**214 جدولاً**، منها **110** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -80,13 +80,13 @@
 | `market_search_terms` | `MarketSearchTerm` | 3 |  |  | Marketplace M2: searches per normalized term per day — words and counts only, nothing about who searched. |
 | `market_settings` | `MarketSetting` | 3 |  |  | Marketplace M7: small owner-set values, e.g. the support contacts. |
 | `market_wheels` | `MarketWheel` | 14 |  |  | Marketplace M9: the prize wheel. |
-| `merchant_memberships` | `MerchantMembership` | 9 |  | `Merchant`، `Staff` | Phase 32 (ق-270, ق-276): a merchant-level member — manager (every store, full store permissions) or accountant (finance only). The owner is the merchant acco… |
+| `merchant_memberships` | `MerchantMembership` | 10 |  | `Merchant`، `Staff` | Phase 32 (ق-270, ق-276): a merchant-level member — manager (every store, full store permissions) or accountant (finance only). The owner is the merchant acco… |
 | `merchant_payments` | `MerchantPayment` | 14 |  | `Merchant`، `MerchantPayment`، `PlatformOwner`، `PlatformStaff` | ق-409: one payment between Codiq and a merchant on his account. Append-only; a mistake is returned by a row the other way (`correctsId`). |
 | `merchant_placements` | `MerchantPlacement` | 3 |  | `DataCell`، `Merchant` | ق-255 / ADR-007: a SEPARATED merchant's home cell — every store he has or creates lives there (`store_placements_guard`, `codiq_place_new_store`). No row: th… |
 | `merchant_recovery_codes` | `MerchantRecoveryCode` | 5 |  | `Merchant` | Phase 19: single-use ways past the second factor.  Mandatory, not a nicety: this platform has ONE owner and no support desk above him. A lost phone without t… |
 | `merchant_sessions` | `MerchantSession` | 9 | ✓ | `Merchant`، `Store` |  |
 | `merchant_settings` | `MerchantSetting` | 7 |  | `Merchant` | ق-251: the merchant level of the configuration hierarchy — registry codes only (CHECK merchant_settings_code). |
-| `merchant_subscriptions` | `MerchantSubscription` | 14 |  | `Merchant`، `Plan`، `PlanVersion` |  |
+| `merchant_subscriptions` | `MerchantSubscription` | 16 |  | `Merchant`، `Plan`، `PlanVersion` |  |
 | `merchant_team_events` | `MerchantTeamEvent` | 6 |  | `Merchant`، `MerchantMembership` |  |
 | `merchants` | `Merchant` | 17 |  |  |  |
 | `message_credit_entries` | `MessageCreditEntry` | 13 | ✓ | `Merchant`، `MessageCreditEntry` | ق-516 — one line for all that adds to a merchant's message credit or takes from it. Written once. Partial indexes on the extra credit and on the top-ups live… |
@@ -109,6 +109,7 @@
 | `password_reset_tokens` | `PasswordResetToken` | 11 | ✓ | `Store` | PR-1 (19-أ) — «استعادة كلمة السر». A single-use, short-lived account recovery token, stored as a HASH: the platform never keeps a copy of the link it mailed.… |
 | `payment_methods` | `PaymentMethod` | 8 | ✓ | `Store` |  |
 | `phone_codes` | `PhoneCode` | 11 | ✓ | `Store` | ق-515 — a one-time code sent to a phone; `storeId` is null for the market's own. Only its keyed hash is kept. `failedAt`: the message could not be handed over. |
+| `plan_choices` | `PlanChoice` | 6 |  | `Merchant` | ق-559: what a merchant chose to keep on a smaller plan, by id; an empty kind is chosen for him. |
 | `plan_features` | `PlanFeature` | 6 |  | `Plan` |  |
 | `plan_upgrade_requests` | `PlanUpgradeRequest` | 10 |  | `Merchant`، `Plan`، `PlatformOwner`، `PlatformStaff` |  |
 | `plan_versions` | `PlanVersion` | 7 |  | `Plan` | Phase 30: one published set of a plan's terms. Never updated — a term change publishes the next version. `limits` is {feature_code: limit}. |
@@ -151,7 +152,7 @@
 | `product_addons` | `ProductAddon` | 8 | ✓ | `Product` | Marketplace M2: an optional extra sold with a product. |
 | `product_bundle_items` | `ProductBundleItem` | 5 | ✓ | `ProductBundle`، `ProductVariant` |  |
 | `product_bundles` | `ProductBundle` | 8 | ✓ | `Store` | Ideas study م-4 — several products sold together for one price (services/bundles). |
-| `product_categories` | `ProductCategory` | 17 | ✓ | `MarketCategory`، `ProductCategory`، `Store`، `StoreAuditEvent` |  |
+| `product_categories` | `ProductCategory` | 19 | ✓ | `MarketCategory`، `ProductCategory`، `Store`، `StoreAuditEvent` |  |
 | `product_image_embeddings` | `ProductImageEmbedding` | 6 | ✓ | `Product`، `ProductImage`، `Store` | Marketplace M12 — «البحث بالصورة»: one fingerprint per product, of its main picture (vector(256), read and written with raw SQL — Prisma cannot type it). |
 | `product_images` | `ProductImage` | 11 | ✓ | `Product`، `Store` |  |
 | `product_market_stats` | `ProductMarketStats` | 11 | ✓ | `Product` | Marketplace M2: per-product numbers the market lists sort by. Written only by the market-metrics job. |
@@ -160,7 +161,7 @@
 | `product_reviews` | `ProductReview` | 12 | ✓ | `Customer`، `Product`، `Store`، `StoreOrder` | CD-2: a product review. The verified-buyer badge is `orderId`, not a flag — every row names the completed order that entitles it, matched by (id, storeId, cu… |
 | `product_variants` | `ProductVariant` | 20 | ✓ | `Product`، `StoreAuditEvent` |  |
 | `product_views_daily` | `ProductViewDaily` | 4 | ✓ | `Product` | ق-202: product views per day, feeding «الأكثر زيارة» on the merchant's home. |
-| `products` | `Product` | 46 | ✓ | `MarketCategory`، `ProductCategory`، `Store`، `StoreAuditEvent`، `StoreBrand` |  |
+| `products` | `Product` | 48 | ✓ | `MarketCategory`، `ProductCategory`، `Store`، `StoreAuditEvent`، `StoreBrand` |  |
 | `push_subscriptions` | `PushSubscription` | 12 | ✓ | `Customer`، `Shopper`، `Store` | ق-322: one browser that agreed to push notifications — a market shopper's (market app) or one store's customer's (that store's app), never both (CHECK push_s… |
 | `reserved_store_slugs` | `ReservedStoreSlug` | 3 |  |  | 19-د: the labels a merchant may not claim as a store slug or subdomain, because the platform answers on them. Mirrored by `services/reserved-slugs.ts` (the a… |
 | `return_requests` | `ReturnRequest` | 15 | ✓ | `Customer`، `Store`، `StoreOrder` | CD-3: a shopper's return request and the merchant's answer.  This model NEVER touches money. Approving a request calls `transitionOrderStatus(..., "returned"… |
@@ -205,12 +206,12 @@
 | `store_push_broadcasts` | `StorePushBroadcast` | 9 | ✓ | `Store` | ق-322: a store's message to its followers' phones — body only; title and link are fixed. |
 | `store_roles` | `StoreRole` | 6 | ✓ | `Store` | Ideas study ع-3: a role the store names itself — a set of permission codes, never team.manage. |
 | `store_saved_replies` | `StoreSavedReply` | 6 | ✓ | `Store` | The store's ready answers to the questions it is asked every day. |
-| `store_staff_memberships` | `StoreStaffMembership` | 15 | ✓ | `Staff`، `Store`، `StoreAuditEvent`، `StoreRole` |  |
+| `store_staff_memberships` | `StoreStaffMembership` | 16 | ✓ | `Staff`، `Store`، `StoreAuditEvent`، `StoreRole` |  |
 | `store_visits_daily` | `StoreVisitDaily` | 4 | ✓ | `Store` | ق-202: daily visit totals per store — no identity, no IP, no path; Baghdad calendar days. isitors is deduplicated by a first-party cookie holding only the d… |
 | `store_webhook_deliveries` | `StoreWebhookDelivery` | 12 |  | `StoreWebhook` | ق-331: one event sent to one endpoint, with its attempts. |
 | `store_webhooks` | `StoreWebhook` | 9 | ✓ | `Store` | ق-331 (24-د): a store's webhook endpoint — https only, signed, at most five per store. |
 | `storefront_rate_limits` | `StorefrontRateLimit` | 5 |  |  |  |
-| `stores` | `Store` | 93 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
+| `stores` | `Store` | 94 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
 | `subscription_events` | `SubscriptionEvent` | 7 |  | `Merchant`، `MerchantSubscription` | Phase 30 (ق-269): one change of billing state and why. Append-only. |
 | `subscription_payment_corrections` | `SubscriptionPaymentCorrection` | 5 |  | `SubscriptionPayment` | ق-410: a payment recorded by mistake, and why. Append-only; one per payment. |
 | `subscription_payments` | `SubscriptionPayment` | 16 |  | `Merchant`، `MerchantSubscription`، `PlanVersion` | Phase 30 (ق-272): one payment the owner recorded. Append-only. |

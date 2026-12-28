@@ -17,6 +17,9 @@ export const LIVE = { deletedAt: null } as const;
 
 export const TRASHED = { deletedAt: { not: null } } as const;
 
+/** Nothing has kept the row from the purge yet: written with every delete and every restore. */
+export const UNBLOCKED = { purgeBlockedAt: null, purgeBlockReason: null } as const;
+
 /**
  * Retention window before the purge sweep hard-deletes a trashed row.
  * A code constant, not a per-store setting (plan §6.8) — the first merchant who

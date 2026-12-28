@@ -259,6 +259,7 @@ try {
       "subscription.orders_near": "operational",
       "subscription.orders_reached": "operational",
       "subscription.features_stopping": "operational",
+      "subscription.plan_fit": "operational",
       "account.registration_accepted": "operational",
       "account.registration_refused": "operational",
       "identity.waiting": "operational",

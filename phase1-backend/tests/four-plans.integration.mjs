@@ -17,9 +17,9 @@
  * Run: pnpm four-plans:test
  */
 import assert from "node:assert/strict";
-import { noDaysLeft, planChange } from "./helpers/plan-change.js";
+import { noDaysLeft } from "./helpers/plan-change.js";
 import { platformOwnerToken } from "./helpers/platform-owner.mjs";
-import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
+import { planMerchants } from "./helpers/plan-merchants.mjs";
 import { startTestApi } from "./helpers/json-app.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
@@ -60,29 +60,16 @@ const FROM_45 = [
 const openIn = { free: [], growth: FROM_45, pro: [...FROM_45, ...FROM_85] };
 openIn.custom = openIn.pro;
 
-const digits = String(Date.now()).slice(-7);
 const planCodes = [];
-let people = 0;
 try {
   const owner = await platformOwnerToken(request, testId);
+  const next = planMerchants(request, prisma, { testId, owner });
   const merchant = async () => {
-    people += 1;
-    const store = await merchantWithOneStore(request, prisma, {
-      ...{ testId, tag: `m${people}`, phone: `+96477${digits}${people}` },
-      password: "FourPlans!2026",
-    });
-    const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
+    const store = await next();
     const moveTo = async (planCode) => {
-      const body = await planChange(prisma, merchantId, {
-        ...{ planCode, paymentReceived: true, acceptLostDays: true },
-      });
-      const at = `/platform/merchants/${merchantId}/subscription`;
-      const moved = await request(at, { method: "PUT", token: owner, body });
-      assert.equal(moved.status, 200, JSON.stringify(moved.payload));
-      await noDaysLeft(prisma, merchantId);
+      await store.moveTo(planCode);
+      await noDaysLeft(prisma, store.merchantId);
     };
-    const on = (path, method = "GET", body = undefined) =>
-      request(`/merchant/stores/${store.slug}${path}`, { method, token: store.token, body });
     const look = async (fields) => {
       const form = new FormData();
       for (const [name, value] of Object.entries(fields)) form.set(name, value);
@@ -92,7 +79,7 @@ try {
       });
       return { status: answer.status, payload: await answer.json() };
     };
-    return { ...store, merchantId, moveTo, on, look };
+    return { ...store, moveTo, look };
   };
   const refusedByPlan = (answer, name) => {
     assert.equal(answer.status, 403, `${name}: ${JSON.stringify(answer.payload)}`);

@@ -202,6 +202,8 @@ try {
   await merchantPage.getByTestId("product-sale-state").waitFor({ state: "detached" });
   const cleared = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });
   assert.equal(cleared.salePercent, null, "and cleared it");
+  // The question's own «إلغاء» goes with it; the one pressed here is the card's.
+  await merchantPage.getByTestId("confirm-accept").waitFor({ state: "detached" });
   await merchantPage.getByRole("button", { name: "إلغاء", exact: true }).click();
   await merchantPage.getByTestId(`product-variants-toggle-${baseSku}`).click();
   // The implicit default variant is listed with its protection badge and a disabled delete.

@@ -17,6 +17,7 @@ import {
 import { effectiveLimit } from "./platform-cap.js";
 import { planTitle } from "../../../../shared/plans/plan-name.js";
 import { BAGHDAD_OFFSET_MS } from "../store-traffic.service.js";
+import { countedFrom } from "./counted-from.js";
 
 export function monthStartBaghdad(now = new Date()): Date {
   // Review 3, ٤٧: Baghdad's month, as on every merchant screen — a UTC month began at 03:00
@@ -27,6 +28,7 @@ export function monthStartBaghdad(now = new Date()): Date {
 
 /**
  * This month's platform-carried orders across the merchant's stores — the monthly-order quota.
+ * After a move to a smaller plan the month begins on that day (ق-559).
  *
  * ق-135: a COUNTER sale does not spend it (a POS sale never passes through the platform's money
  * path). ق-243: neither does an order that carried no money (`cancelled`, `rejected`); a
@@ -49,7 +51,7 @@ export async function monthlyOrderCount(
   return client.storeOrder.count({
     where: {
       storeId: { in: stores.map((store) => store.id) },
-      createdAt: { gte: monthStartBaghdad(now) },
+      createdAt: { gte: await countedFrom(client, merchantId, now) },
       source: { notIn: [...QUOTA_EXEMPT_SOURCES] },
       status: { notIn: [...QUOTA_EXEMPT_STATUSES] },
     },
@@ -73,13 +75,16 @@ export async function merchantUsage(
     categoryStorage,
     reelStorage,
   ] = await Promise.all([
-    client.store.count({ where: { merchantId } }),
+    // ق-559: what the plan has put away takes no place in it.
+    client.store.count({ where: { merchantId, planHiddenAt: null } }),
     // PG-2: a product in the trash bin does NOT spend the plan quota — otherwise a
     // merchant at his limit could not replace a product for thirty days. Staff is
     // already isActive-filtered, and the image aggregate below deliberately stays
     // unfiltered: those bytes really are still stored until the purge (plan §6.6).
-    client.product.count({ where: { store: { merchantId }, ...LIVE } }),
-    client.productCategory.count({ where: { store: { merchantId }, ...LIVE } }), // ق-558
+    client.product.count({ where: { store: { merchantId }, planHiddenAt: null, ...LIVE } }),
+    client.productCategory.count({
+      where: { store: { merchantId }, planHiddenAt: null, ...LIVE }, // ق-558
+    }),
     // Phase 32: a manager or accountant on the merchant's own team takes a seat too.
     Promise.all([
       client.storeStaffMembership.count({

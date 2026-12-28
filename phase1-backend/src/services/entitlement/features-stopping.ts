@@ -30,7 +30,7 @@ export async function featuresToStop(
   current: { id: string } | null,
   planId: string,
   now: Date,
-  graceDays = FEATURES_STOP_DAYS
+  lastDay = new Date(now.valueOf() + FEATURES_STOP_DAYS * DAY_MS)
 ) {
   const days: StoppingDays = {};
   const fresh: PlanSwitchCode[] = [];
@@ -45,7 +45,7 @@ export async function featuresToStop(
   for (const code of PLAN_SWITCH_CODES) {
     if (opens[code]) continue;
     if (had[code]) {
-      days[code] = new Date(now.valueOf() + graceDays * DAY_MS);
+      days[code] = lastDay;
       fresh.push(code);
     } else if (already[code]) days[code] = already[code];
   }

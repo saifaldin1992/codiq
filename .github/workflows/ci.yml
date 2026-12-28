@@ -1129,6 +1129,9 @@ jobs:
       - name: "Integration — ق-558: the four plans, one set of numbers, and shut means shut"
         run: pnpm four-plans:test
 
+      - name: "Integration — ق-559: what stays on a smaller plan, and all of it back with a larger"
+        run: pnpm plan-fit:test
+
       - name: "Integration — ق-504: the month's orders nearly used, then used: a line and a mail each"
         run: pnpm order-limit:test
 

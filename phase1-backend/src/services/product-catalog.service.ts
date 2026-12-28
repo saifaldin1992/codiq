@@ -4,6 +4,7 @@ import { fieldLabel } from "./field-labels.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
+import { makeRoomFor } from "./plan-fit/by-hand.js";
 import { productTexts, textsPayload } from "./product-fields.js";
 import { withPriceCuts } from "./price-cuts.js";
 import { salePayload } from "./product-sale-fields.js";
@@ -519,17 +520,13 @@ export async function updateProduct(
     data.category = categoryId === null ? { disconnect: true } : { connect: { id: categoryId } };
   // ق-243: stock is not accepted here (the schema names the door): `existing` was read outside
   // this transaction, so its stock is stale; the inventory endpoints lock and read their own.
+  const where = { id: existing.id };
   return prisma.$transaction(async (tx) => {
+    if (existing.planHiddenAt && data.isActive) await makeRoomFor(tx, existing);
     // Both prices move together: the old «قبل» goes first, or it would refuse the new price.
-    if (before !== undefined)
-      await tx.product.update({ where: { id: existing.id }, data: { compareAtPriceIqd: null } });
+    if (before !== undefined) await tx.product.update({ where, data: { compareAtPriceIqd: null } });
     await moveOptionFacts(tx, existing, { sku, name, priceIqd, lowStockThreshold });
-    const product = await tx.product.update({
-      where: { id: existing.id },
-      data,
-      include: productInclude,
-    });
-    return productPayload(product);
+    return productPayload(await tx.product.update({ where, data, include: productInclude }));
   });
 }
 

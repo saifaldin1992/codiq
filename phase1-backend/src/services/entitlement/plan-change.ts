@@ -19,6 +19,7 @@ import { UUID_PATTERN } from "../keyset-cursor.js";
 import { addMonths, billingStateAt, setPaidThrough } from "./billing.js";
 import { trialMonthEnds } from "../../../../shared/plans/trial.js";
 import { featuresToStop, mailFeaturesStopping } from "./features-stopping.js";
+import { daysAfterMove, settleAfterMove, trialWeekEnds } from "../plan-fit/move.js";
 import { subscriptionTerms } from "./terms.js";
 
 const DAY_MS = 86_400_000;
@@ -195,7 +196,7 @@ export async function replaceActiveSubscription(
   const now = new Date();
   const next = await tx.plan.findUniqueOrThrow({
     where: { id: planId },
-    select: { monthlyPriceIqd: true, name: true },
+    select: { id: true, code: true, monthlyPriceIqd: true, name: true },
   });
   const outcome = planChangeOutcome(current, next, change.paymentReceived, now);
   if (outcome.lostDays > 0 && !change.acceptLostDays)
@@ -204,7 +205,11 @@ export async function replaceActiveSubscription(
       "PAID_DAYS_LEFT",
       `للتاجر ${outcome.lostDays} يوماً مدفوعاً، والباقة المجانية لا تحملها. أكّد ذلك أولاً.`
     );
-  const stopping = await featuresToStop(tx, current, planId, now);
+  // ق-559: a free month's own week is the whole of his seven days.
+  const lastDay = trialWeekEnds(current?.endsAt ?? null, now);
+  const stopping = await featuresToStop(tx, current, planId, now, lastDay ?? undefined);
+  const days = await daysAfterMove(tx, current, next, now);
+  const { countsFrom, fitsOn } = days;
   await tx.merchantSubscription.updateMany({
     where: { merchantId, status: "active" },
     data: { status: "cancelled", endsAt: now },
@@ -213,12 +218,13 @@ export async function replaceActiveSubscription(
     data: {
       merchantId,
       planId,
-      status: "active",
+      ...{ status: "active", countsFrom, fitsOn },
       ...(Object.keys(stopping.days).length ? { featuresStopping: stopping.days } : {}),
     },
     select: { id: true, merchantId: true, billingState: true, planVersionId: true },
   });
   await mailFeaturesStopping(tx, merchantId, next.name, stopping);
+  await settleAfterMove(tx, merchantId, next, days, now);
   if (!outcome.billing) return created;
   const { due, dueDay, base, anchorDay, paidThrough } = outcome.billing;
   await setPaidThrough(tx, created, { paidThrough, anchorDay, now });
