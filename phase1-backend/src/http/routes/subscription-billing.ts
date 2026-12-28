@@ -8,6 +8,8 @@ import {
   requirePlatformOwnerActor,
 } from "../../auth/platform-permissions.js";
 import { assignMerchantSubscription } from "../../services/entitlement.service.js";
+import { prisma } from "../../db/prisma.js";
+import { firstOffer } from "../../services/entitlement/first-offer.js";
 import { previewPlanChange } from "../../services/entitlement/plan-change.js";
 import { correctSubscriptionPayment } from "../../services/entitlement/payment-correction.js";
 import { recordSubscriptionPayment } from "../../services/entitlement/subscription-payments.js";
@@ -21,6 +23,14 @@ import {
 import { asyncRoute, requireTrustedWriteOrigin } from "../shared.js";
 
 export function registerSubscriptionBillingRoutes(app: Express) {
+  // ق-561: the first merchants' offer: its price and how many seats of it are left.
+  app.get(
+    "/platform/first-offer",
+    asyncRoute(async (request, response) => {
+      await requirePlatformActor(request, "plans.manage");
+      response.status(200).json({ offer: await firstOffer(prisma) });
+    })
+  );
   app.get(
     "/platform/merchants/:merchantId/subscription/change-preview",
     asyncRoute(async (request, response) => {
@@ -30,6 +40,7 @@ export function registerSubscriptionBillingRoutes(app: Express) {
         preview: await previewPlanChange(request.params.merchantId, {
           planCode: query.planCode,
           paymentReceived: query.paymentReceived === "true",
+          paidAt: query.paidAt,
         }),
       });
     })

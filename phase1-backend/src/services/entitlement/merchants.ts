@@ -20,6 +20,7 @@ import {
   platformActorLabelFor,
   recordPlatformAuditEvent,
 } from "../platform-audit.service.js";
+import { nextMonthPrices, offerViews } from "./first-offer.js";
 import { subscriptionSummary, merchantEntitlementsView } from "./subscribe.js";
 import { activePlanForMerchant } from "./plans.js";
 import { billingSummary } from "./billing.js";
@@ -86,6 +87,11 @@ export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unk
     prisma,
     page.flatMap((merchant) => merchant.subscriptions.map((row) => row.id))
   );
+  const prices = await nextMonthPrices(prisma, terms.values());
+  const offers = await offerViews(
+    prisma,
+    page.map(({ id, subscriptions: [held] }) => ({ id, planCode: held?.plan.code }))
+  );
   const merchants = page.map((merchant) => ({
     // ق-181, ق-558: who is on a free month, and its last day.
     ...trialOf(merchant.subscriptions[0]),
@@ -104,7 +110,9 @@ export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unk
     billingState: billingSummary(merchant.subscriptions[0] ?? null).state,
     paidThrough: merchant.subscriptions[0]?.paidThrough ?? null,
     // ق-415: what a month costs in his next payment.
-    renewalPriceIqd: terms.get(merchant.subscriptions[0]?.id)?.renewal.monthlyPriceIqd ?? null,
+    renewalPriceIqd: prices.get(merchant.subscriptions[0]?.id) ?? null,
+    // ق-561: the first merchants' offer, while it is his to take or his price.
+    offer: offers.get(merchant.id) ?? null,
   }));
   return { merchants, nextCursor };
 }
@@ -112,14 +120,16 @@ export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unk
 /** What the person who changes a plan confirmed (ق-410) — see plan-change.ts. */
 type PlanChangeAnswer = Pick<
   PlanChange,
-  "expectedSubscriptionId" | "acceptLostDays" | "paymentMethod"
+  "expectedSubscriptionId" | "acceptLostDays" | "paymentMethod" | "paidAt"
 >;
 const changeAnswer = ({
   expectedSubscriptionId,
   acceptLostDays,
   paymentMethod,
+  paidAt,
 }: PlanChangeAnswer) => ({
   paymentMethod,
+  paidAt,
   expectedSubscriptionId,
   acceptLostDays,
 });

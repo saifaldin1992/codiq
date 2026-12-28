@@ -124,6 +124,13 @@ export const arAccount = {
     "والمشترك الحالي يصله بريد به وينتقل إليه عند تجديده، إن كان بعد {days} أيام أو أكثر.",
   olderVersions: "{count} مشترك على إصدار أقدم، ينتقلون إلى الحالي عند التجديد.",
 
+  // عرض أول التجار
+  offerSeats: "عرض أول {count} تاجر: أخذه {taken}، وبقي {left}",
+  offerRule:
+    "{plan} بـ{price} في الشهر لأول شهرين بعد الشهر المجاني، ثم {after}. للدفع الشهري، ولمن وصل مبلغه في سبعة أيام من نهاية شهره المجاني.",
+  offerOpen: "له العرض حتى {date}",
+  offerHeld: "سعره {price} حتى {date}",
+
   // تغيير الباقة
   subscriptions: "اشتراكات التجار",
   upgradeRequests: "طلبات الترقية",
@@ -137,6 +144,7 @@ export const arAccount = {
   changeLost: "له {remaining} يوماً مدفوعاً على «{from}»، والباقة المجانية لا تحملها فتنتهي الآن.",
   changeTrial: "تنتهي تجربته المجانية الآن بدل {date}.",
   changePaid: "تُسجَّل دفعة شهر: {amount} د.ع.",
+  changePaidOffer: "تُسجَّل دفعة شهر بسعر عرض أول {count} تاجر: {amount} د.ع.",
   changeUntil: "يصبح مدفوعاً حتى {date}.",
   changeDue: "الدفعة مستحقّة الآن، والمتجر يعمل أيام الإمهال السبعة.",
   changeStillLate: "يبقى متأخّراً من {date} حتى تُسجَّل دفعة.",

@@ -279,8 +279,8 @@
     "id": "renewal-paid-value",
     "why": "paid days are worth today's price, whatever they were paid under",
     "file": "phase1-backend/src/services/entitlement/plan-change.ts",
-    "find": "if (!periodFrom || !planVersion) continue;",
-    "replace": "continue;",
+    "find": "if (!periodFrom || !planVersion) return [];",
+    "replace": "return [];",
     "suites": [
       "renewal-terms:test"
     ]

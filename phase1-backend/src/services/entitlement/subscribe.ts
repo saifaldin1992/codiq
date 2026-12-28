@@ -3,7 +3,7 @@
  * entitlement.service.ts (review batch 4, ت-٢);
  * entitlement.service.ts re-exports what it always exported.
  */
-import { trialEnds, trialMonthEnds } from "../../../../shared/plans/trial.js";
+import { TRIAL_PLAN_CODE, trialEnds, trialMonthEnds } from "../../../../shared/plans/trial.js";
 import { billingSummary } from "./billing.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { prisma } from "../../db/prisma.js";
@@ -15,6 +15,7 @@ import {
 } from "./plans.js";
 import { merchantUsage } from "./usage.js";
 import { effectiveLimit } from "./platform-cap.js";
+import { nextMonthPrices, offerViews } from "./first-offer.js";
 import { termsChanges } from "./renewal-notice.js";
 import { comingTerms, subscriptionTerms } from "./terms.js";
 
@@ -23,13 +24,7 @@ import { comingTerms, subscriptionTerms } from "./terms.js";
  */
 export const DEFAULT_PLAN_CODE = "free";
 
-/**
- * ق-128 — the plan the free month grants.
- *
- * ق-558: `growth` is «باقة 45», the plan the platform recommends, with the free month's own
- * number of message codes.
- */
-export const TRIAL_PLAN_CODE = "growth";
+export { TRIAL_PLAN_CODE };
 
 /**
  * Every new merchant starts on the FREE MONTH (ق-128); idempotent inside the
@@ -118,7 +113,7 @@ async function renewalView(row: { id: string; paidThrough: Date | null } | null)
   const coming = comingTerms(terms);
   return {
     dueAt: row.paidThrough,
-    monthlyPriceIqd: terms.renewal.monthlyPriceIqd,
+    monthlyPriceIqd: (await nextMonthPrices(prisma, [terms])).get(row.id)!,
     coming: coming && {
       from: coming.from,
       /** Already paid for: it begins on its day with nothing more to pay. */
@@ -150,6 +145,9 @@ export async function merchantEntitlementsView(merchantId: string) {
     // Phase 30: paid until when, and whether he is late (ق-269).
     billing: billingSummary(row),
     renewal: await renewalView(row),
+    // ق-561: the first merchants' offer: its price, its last day and the seats left.
+    offer:
+      (await offerViews(prisma, [{ id: merchantId, planCode: plan.code }])).get(merchantId) ?? null,
     entitlements: await Promise.all(
       PLAN_FEATURE_CODES.map(async (code) => ({
         feature: code,

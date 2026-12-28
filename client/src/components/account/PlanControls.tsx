@@ -10,7 +10,7 @@ import { PaymentReceivedToggle } from "@/components/SubscriptionBilling";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/field";
 import { t } from "@/i18n";
-import { accountText, type PaymentMethod } from "@/lib/account";
+import { accountText, type FirstPayment } from "@/lib/account";
 
 export type PlanRow = {
   id: string;
@@ -25,12 +25,12 @@ export function PlanControls(props: {
   plans: PlanRow[];
   busy: boolean;
   /** Resolves true once the plan has changed. */
-  onMove: (planCode: string, paid: PaymentMethod | null) => Promise<boolean>;
+  onMove: (planCode: string, paid: FirstPayment | null) => Promise<boolean>;
 }) {
   const { merchant, plans, busy } = props;
   const bought = merchant.isTrial ? undefined : merchant.plan?.code;
   const [chosen, setChosen] = useState<PlanRow | null>(null);
-  const [paid, setPaid] = useState<PaymentMethod | null>(null);
+  const [paid, setPaid] = useState<FirstPayment | null>(null);
   function choose(code: string | null) {
     const other = code !== bought;
     setChosen((other && plans.find((plan) => plan.code === code)) || null);

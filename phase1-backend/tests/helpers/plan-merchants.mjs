@@ -5,12 +5,12 @@ import { planChange } from "./plan-change.js";
 
 /** `merchant()` registers the next one: his store, his token, `moveTo(code)` and `on(path)`. */
 export function planMerchants(request, prisma, { testId, owner }) {
-  const digits = String(Date.now()).slice(-7);
+  const digits = String(Date.now()).slice(-6);
   let people = 0;
   return async () => {
     people += 1;
     const store = await merchantWithOneStore(request, prisma, {
-      ...{ testId, tag: `m${people}`, phone: `+96477${digits}${people}` },
+      ...{ testId, tag: `m${people}`, phone: `+96477${digits}${String(people).padStart(2, "0")}` },
       password: "PlanMerchants!2026",
     });
     const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });

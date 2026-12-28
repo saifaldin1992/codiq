@@ -14,7 +14,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startJsonApp } from "./helpers/json-app.mjs";
-import { planChange } from "./helpers/plan-change.js";
+import { pastTheOffer, planChange } from "./helpers/plan-change.js";
 
 const testId = `billing-${Date.now()}`;
 const suffix = String(Date.now()).slice(-8);
@@ -78,6 +78,7 @@ try {
     });
     assert.equal(registered.status, 201, JSON.stringify(registered.payload));
     const merchantId = registered.payload.account.id;
+    await pastTheOffer(prisma, merchantId);
     const store = await prisma.store.create({
       data: {
         merchantId,

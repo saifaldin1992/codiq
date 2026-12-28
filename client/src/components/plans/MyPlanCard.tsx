@@ -4,6 +4,7 @@ import { RenewalTerms, type Renewal } from "@/components/account/RenewalTerms";
 import { Card } from "@/components/ui/card";
 import { t } from "@/i18n";
 import { day, iqd } from "@/lib/locale";
+import type { FirstOfferView } from "@shared/plans/first-offer";
 import { planTitle } from "@shared/plans/plan-name";
 import { type Entitlement, UsageBars } from "./UsageBars";
 
@@ -11,6 +12,8 @@ export type MyPlan = {
   plan: { code: string; name: string; monthlyPriceIqd: number };
   subscription: { endsAt: string | null; trialEndsAt: string | null; isTrial: boolean };
   renewal: Renewal | null;
+  /** ق-561: the first merchants' offer, while it is his to take or his price. */
+  offer: FirstOfferView | null;
   entitlements: Entitlement[];
 };
 
@@ -24,7 +27,8 @@ function whenText({ subscription: { endsAt, trialEndsAt }, renewal }: MyPlan) {
 }
 
 export function MyPlanCard({ mine, onRefresh }: { mine: MyPlan; onRefresh: () => void }) {
-  const { plan, subscription, renewal } = mine;
+  const { plan, subscription, renewal, offer } = mine;
+  const price = offer?.state === "held" ? offer.monthlyPriceIqd : plan.monthlyPriceIqd;
   const free = subscription.isTrial || plan.monthlyPriceIqd === 0;
   const when = whenText(mine);
   return (
@@ -46,7 +50,7 @@ export function MyPlanCard({ mine, onRefresh }: { mine: MyPlan; onRefresh: () =>
         <div className="flex shrink-0 items-center gap-1">
           <p className="text-end">
             <strong className="font-display text-lg font-bold text-codiq-text">
-              {free ? t("plans.free") : iqd(plan.monthlyPriceIqd)}
+              {free ? t("plans.free") : iqd(price)}
             </strong>
             {free ? null : (
               <span className="block text-xs text-codiq-text-muted">{t("plans.mine.monthly")}</span>

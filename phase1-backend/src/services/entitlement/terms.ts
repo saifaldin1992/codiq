@@ -24,8 +24,10 @@ export interface PlanTerms {
   limits: Record<string, number>;
 }
 
-interface SubscriptionTerms {
+export interface SubscriptionTerms {
   subscriptionId: string;
+  merchantId: string;
+  planCode: string;
   paidThrough: Date | null;
   /** The period running now. */
   current: PlanTerms;
@@ -67,7 +69,7 @@ export async function termsOf(client: DbClient, subscriptionIds: string[], now =
   if (subscriptionIds.length === 0) return new Map<string, SubscriptionTerms>();
   const rows = await client.$queryRaw<SubscriptionTerms[]>`
     WITH held AS (
-      SELECT s.id, s.plan_id, s.paid_through, ${renewalFrom(now)} AS renewal_from,
+      SELECT s.id, s.merchant_id, s.plan_id, s.paid_through, ${renewalFrom(now)} AS renewal_from,
              ${versionInForce(now)} AS current_id,
              COALESCE((SELECT p.plan_version_id FROM ${paidPeriods(Prisma.sql`s.id`)}
                        ${LAST_FIRST}), s.plan_version_id) AS last_id
@@ -82,7 +84,8 @@ export async function termsOf(client: DbClient, subscriptionIds: string[], now =
                 ORDER BY v.version DESC LIMIT 1), h.last_id) AS renewal_id
         FROM held h
     )
-    SELECT r.id AS "subscriptionId", r.paid_through AS "paidThrough",
+    SELECT r.id AS "subscriptionId", r.merchant_id AS "merchantId", r.paid_through AS "paidThrough",
+           (SELECT code FROM plans WHERE id = r.plan_id) AS "planCode",
            ${termsJson(Prisma.sql`r.current_id`)} AS "current",
            ${termsJson(Prisma.sql`r.last_id`)} AS "last",
            ${termsJson(Prisma.sql`r.renewal_id`)} AS "renewal", r.renewal_from AS "renewalFrom",

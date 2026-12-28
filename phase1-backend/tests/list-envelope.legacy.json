@@ -202,6 +202,10 @@
       {
         "route": "GET /platform/settings/contact",
         "reason": "NOT A LIST — the platform's three contact fields. Detected through a helper that happens to read rows elsewhere in its module."
+      },
+      {
+        "route": "GET /platform/merchants/:merchantId/subscription",
+        "reason": "NOT A LIST — one merchant's subscription: his plan, its limits (a fixed set of names) and where he stands to the first merchants' offer (ق-561)."
       }
     ]
   },
@@ -972,6 +976,15 @@
       {
         "route": "GET /merchant/stores/:storeSlug/plan-switches",
         "reason": "AGGREGATE — the features his plan opens, one line each, and the smallest plan on sale that opens a shut one (ق-558). It reads the published plans and returns none of them as a list."
+      }
+    ],
+    "missingStoreSlug": []
+  },
+  "subscription-billing.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /platform/first-offer",
+        "reason": "AGGREGATE — the first merchants' offer (ق-561): its price and how many of its hundred seats are taken. A single object."
       }
     ],
     "missingStoreSlug": []

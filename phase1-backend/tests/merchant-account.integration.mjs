@@ -18,7 +18,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { startTestApi } from "./helpers/json-app.mjs";
 import { platformOwnerToken } from "./helpers/platform-owner.mjs";
-import { planChange } from "./helpers/plan-change.js";
+import { pastTheOffer, planChange } from "./helpers/plan-change.js";
 import { merchantWithOneStore, storeOrderMaker } from "./helpers/merchant-sign-in.mjs";
 
 const testId = `account-${Date.now()}`;
@@ -50,6 +50,7 @@ try {
       password: "MerchantAccount!2026",
     });
     const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
+    await pastTheOffer(prisma, merchantId);
     const makeOrder = storeOrderMaker(prisma, store.id, `${testId}-${tag}`);
     /** A finished order straight in the ledger: `held` of it is with Codiq, the rest is his. */
     const book = async (subtotalIqd, commissionIqd, held = 0) => {

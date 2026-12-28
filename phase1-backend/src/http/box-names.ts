@@ -124,6 +124,7 @@ const BOXES: Readonly<Record<string, string>> = {
   monthlyPriceIqd: "السعر الشهري",
   months: "عدد الأشهر",
   name: "الاسم",
+  paidAt: "تاريخ الدفع",
   newPassword: "كلمة المرور الجديدة",
   note: "الملاحظة",
   number: "رقم الوصل",

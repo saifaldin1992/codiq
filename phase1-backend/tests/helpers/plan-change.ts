@@ -26,6 +26,13 @@ export const noDaysLeft = (prisma: PrismaClient, merchantId: string) =>
     data: { featuresStopping: Prisma.DbNull },
   });
 
+/** ق-561: a merchant whose free month is long over pays the plan's own price from the first. */
+export const pastTheOffer = (prisma: PrismaClient, merchantId: string) =>
+  prisma.merchantSubscription.updateMany({
+    where: { merchantId, status: "active" },
+    data: { startedAt: new Date(Date.now() - 60 * 86_400_000) },
+  });
+
 /** A store's merchant on the terms a plan sells today, for a suite that is not about the change. */
 export async function putOnPlan(prisma: PrismaClient, storeId: string, code: string) {
   const store = { id: storeId };

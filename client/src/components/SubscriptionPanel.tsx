@@ -4,6 +4,7 @@
  */
 import "@/i18n/for-plans"; // first: its words
 import { useEffect, useState } from "react";
+import { FirstOffer } from "@/components/plans/FirstOffer";
 import { MyPlanCard, type MyPlan } from "@/components/plans/MyPlanCard";
 import { NextPlan } from "@/components/plans/NextPlan";
 import { PlanMove } from "@/components/plans/PlanMove";
@@ -16,6 +17,7 @@ import { usePanelRead } from "@/hooks/usePanelRead";
 import { t } from "@/i18n";
 import { optional } from "@/lib/net";
 import type { PublicPlan } from "@/lib/offer";
+import { FIRST_OFFER } from "@shared/plans/first-offer";
 import { nextPlan } from "@shared/plans/order-limit";
 
 /** The plans on sale; without them the page still says what he has. */
@@ -58,9 +60,11 @@ export function SubscriptionPanel() {
     limit: orders?.limit ?? 0,
     used: orders?.used ?? 0,
   });
+  const offered = plans.find((plan) => plan.code === FIRST_OFFER.planCode);
   const others = plans.filter((plan) => plan.code !== view.plan.code && plan.code !== next?.code);
   return (
     <div className="max-w-5xl space-y-5">
+      {offered ? <FirstOffer offer={view.offer} plan={offered.name} /> : null}
       <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
         <MyPlanCard mine={view} onRefresh={() => void reload()} />
         {next ? <NextPlan plan={next} mine={view.plan} ask={ask} /> : null}

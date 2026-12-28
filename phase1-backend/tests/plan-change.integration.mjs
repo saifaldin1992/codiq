@@ -19,6 +19,7 @@ import { randomUUID } from "node:crypto";
 import { startTestApi } from "./helpers/json-app.mjs";
 import { platformOwnerToken, supervisorToken } from "./helpers/platform-owner.mjs";
 import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
+import { pastTheOffer } from "./helpers/plan-change.js";
 
 const DAY = 86_400_000;
 const testId = `planchange-${Date.now()}`;
@@ -45,7 +46,9 @@ try {
       phone: `+96477${digits}${n}`,
       password: "PlanChange!2026",
     });
-    return (await prisma.store.findUniqueOrThrow({ where: { id: store.id } })).merchantId;
+    const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
+    await pastTheOffer(prisma, merchantId);
+    return merchantId;
   };
   const active = (merchantId) =>
     prisma.merchantSubscription.findFirstOrThrow({ where: { merchantId, status: "active" } });

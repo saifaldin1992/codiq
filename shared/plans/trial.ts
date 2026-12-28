@@ -1,3 +1,8 @@
+/**
+ * ق-128 — the plan the free month grants. ق-558: `growth` is «باقة 45», the plan the platform
+ * recommends, with the free month's own number of message codes.
+ */
+export const TRIAL_PLAN_CODE = "growth";
 /** ق-128, ق-558: the free month, and the week after it that keeps its features. */
 export const TRIAL_DAYS = 30;
 export const TRIAL_GRACE_DAYS = 7;

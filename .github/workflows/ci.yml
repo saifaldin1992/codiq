@@ -1132,6 +1132,9 @@ jobs:
       - name: "Integration — ق-559: what stays on a smaller plan, and all of it back with a larger"
         run: pnpm plan-fit:test
 
+      - name: "Integration — ق-561: the first hundred who pay, two months at half the price"
+        run: pnpm first-offer:test
+
       - name: "Integration — ق-560: the till's sales of a month, and what goes on after them"
         run: pnpm till-month:test
 
@@ -1764,6 +1767,9 @@ jobs:
 
       - name: "Browser — الماسح وسلة الكاشير (ق-520)"
         run: pnpm till-counter:browser
+
+      - name: "Browser — ق-561: the offer to a merchant, and a payment of the day its money came"
+        run: pnpm first-offer:browser
 
       - name: "Browser — ق-560: the till's month nearly full, full, and a sale made out of reach"
         run: pnpm till-month:browser

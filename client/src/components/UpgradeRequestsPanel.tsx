@@ -12,9 +12,8 @@ import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { dashboardApi as api, failureText } from "@/lib/dashboard-api";
-import type { PaymentMethod } from "@/lib/account";
 import { confirmPlanChange } from "@/lib/plan-change";
-import { accountText } from "@/lib/account";
+import { accountText, type FirstPayment } from "@/lib/account";
 import { PaymentReceivedToggle } from "@/components/SubscriptionBilling";
 import { dayTime, iqd, num } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -54,13 +53,13 @@ function RequestCard({
   onDecide: (
     request: RequestRow,
     action: "approve" | "reject",
-    paid: PaymentMethod | null
+    paid: FirstPayment | null
   ) => Promise<void>;
   busy: boolean;
 }) {
   const badge = STATUS_BADGES[request.status];
   // ق-272: approving a paid plan asks whether the first month's money is in hand.
-  const [paid, setPaid] = useState<PaymentMethod | null>(null);
+  const [paid, setPaid] = useState<FirstPayment | null>(null);
   return (
     <Card
       look="sm"
@@ -172,7 +171,7 @@ export function UpgradeRequestsPanel() {
   async function decide(
     { id, merchant, requestedPlan }: RequestRow,
     action: "approve" | "reject",
-    paid: PaymentMethod | null
+    paid: FirstPayment | null
   ) {
     setBusy(true);
     setNotice(null);

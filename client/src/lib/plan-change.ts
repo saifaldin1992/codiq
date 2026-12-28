@@ -3,9 +3,10 @@
  * merchant paid for; the owner confirms exactly that, for exactly that subscription.
  */
 import { askConfirm } from "@/components/ui/confirm-dialog";
-import { accountText as say, type PaymentMethod } from "@/lib/account";
+import { accountText as say, type FirstPayment, paidAtOf } from "@/lib/account";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { dayFormat, numberFormat } from "@/lib/locale";
+import { FIRST_OFFER } from "@shared/plans/first-offer";
 import { planTitle } from "@shared/plans/plan-name";
 
 type Preview = {
@@ -35,7 +36,12 @@ function outcomeLines(preview: Preview) {
       })
     );
   if (preview.amountIqd > 0)
-    lines.push(say("changePaid", { amount: numberFormat.format(preview.amountIqd) }));
+    lines.push(
+      say(preview.amountIqd < to.monthlyPriceIqd ? "changePaidOffer" : "changePaid", {
+        amount: numberFormat.format(preview.amountIqd),
+        count: numberFormat.format(FIRST_OFFER.seats),
+      })
+    );
   const date = paidThrough ? day(paidThrough) : "";
   if (!paidThrough) lines.push(say("changeFree"));
   else if (state === "current") lines.push(say("changeUntil", { date }));
@@ -52,12 +58,14 @@ export async function confirmPlanChange(input: {
   merchantId: string;
   merchantName: string;
   planCode: string;
-  /** How the first month was paid; null when it was not. */
-  paid: PaymentMethod | null;
+  /** How the first month was paid, and when; null when it was not. */
+  paid: FirstPayment | null;
 }) {
+  const paidAt = input.paid ? paidAtOf(input.paid.day) : undefined;
   const query = new URLSearchParams({
     planCode: input.planCode,
     paymentReceived: String(input.paid !== null),
+    ...(paidAt ? { paidAt } : {}),
   });
   const { preview } = await dashboardApi<{ preview: Preview }>(
     `/api/platform/merchants/${input.merchantId}/subscription/change-preview?${query}`
@@ -70,7 +78,7 @@ export async function confirmPlanChange(input: {
   if (!agreed) return null;
   return {
     paymentReceived: input.paid !== null,
-    ...(input.paid ? { paymentMethod: input.paid } : {}),
+    ...(input.paid ? { paymentMethod: input.paid.method, paidAt } : {}),
     expectedSubscriptionId: preview.subscriptionId,
     ...(lost ? { acceptLostDays: true } : {}),
   };

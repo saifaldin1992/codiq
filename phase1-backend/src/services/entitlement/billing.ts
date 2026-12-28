@@ -20,6 +20,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../db/prisma.js";
 import { BILLING_GRACE_DAYS } from "../../../../shared/plans/renewal.js";
 import type { DbClient } from "../availability/states.js";
+import { nextMonthPrices } from "./first-offer.js";
 import { termsOf } from "./terms.js";
 
 const DAY_MS = 86_400_000;
@@ -34,23 +35,6 @@ export function billingStateAt(paidThrough: Date | null, now: Date = new Date())
   if (!paidThrough || now.valueOf() <= paidThrough.valueOf()) return "current";
   if (now.valueOf() <= paidThrough.valueOf() + GRACE_MS) return "past_due";
   return "suspended";
-}
-
-/**
- * Calendar months, clamped: 31 January + 1 month is 28/29 February, not 3 March. `anchorDay` is the
- * day the subscription is due on (ق-347): 28 February + 1 month is 31 March for a subscription due
- * on the 31st, not 28 March — the clamp is one month's, not every month's after it.
- */
-export function addMonths(from: Date, months: number, anchorDay = from.getUTCDate()): Date {
-  const result = new Date(from);
-  const day = anchorDay;
-  result.setUTCDate(1);
-  result.setUTCMonth(result.getUTCMonth() + months);
-  const lastDay = new Date(
-    Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0)
-  ).getUTCDate();
-  result.setUTCDate(Math.min(day, lastDay));
-  return result;
 }
 
 /** What the merchant and the owner are shown. `state` is the clock's, never a stale column. */
@@ -92,11 +76,9 @@ async function queueBillingMail(
   now: Date
 ) {
   if (subscriptionIds.length === 0) return;
-  const terms = Array.from((await termsOf(tx, subscriptionIds, now)).values());
-  // The price his payment is recorded at (ق-415).
-  const prices = Object.fromEntries(
-    terms.map((row) => [row.subscriptionId, row.renewal.monthlyPriceIqd])
-  );
+  // The price his payment is recorded at (ق-415, ق-561).
+  const terms = await termsOf(tx, subscriptionIds, now);
+  const prices = Object.fromEntries(await nextMonthPrices(tx, terms.values(), now));
   await tx.$executeRaw`
     INSERT INTO notification_outbox
       (store_id, event_type, recipient_kind, channel, recipient, payload, dedupe_key, updated_at)

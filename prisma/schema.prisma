@@ -219,6 +219,9 @@ model SubscriptionPayment {
   /// ق-415: the published terms this payment bought, and the day they begin. Both or neither.
   planVersionId     String?                        @map("plan_version_id") @db.Uuid
   periodFrom        DateTime?                      @map("period_from") @db.Timestamptz(3)
+  /// ق-561: how many of its first months are at the offer's price, and that price.
+  offerMonths       Int                            @default(0) @map("offer_months") @db.SmallInt
+  offerPriceIqd     Int?                           @map("offer_price_iqd")
   createdAt         DateTime                       @default(now()) @map("created_at") @db.Timestamptz(3)
   /// ق-460: with its merchant, so a payment is never written on another merchant's subscription.
   subscription      MerchantSubscription           @relation(fields: [subscriptionId, merchantId], references: [id, merchantId], onDelete: Restrict, map: "subscription_payments_subscription_fkey")

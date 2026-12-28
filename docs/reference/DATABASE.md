@@ -214,7 +214,7 @@
 | `stores` | `Store` | 94 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
 | `subscription_events` | `SubscriptionEvent` | 7 |  | `Merchant`، `MerchantSubscription` | Phase 30 (ق-269): one change of billing state and why. Append-only. |
 | `subscription_payment_corrections` | `SubscriptionPaymentCorrection` | 5 |  | `SubscriptionPayment` | ق-410: a payment recorded by mistake, and why. Append-only; one per payment. |
-| `subscription_payments` | `SubscriptionPayment` | 16 |  | `Merchant`، `MerchantSubscription`، `PlanVersion` | Phase 30 (ق-272): one payment the owner recorded. Append-only. |
+| `subscription_payments` | `SubscriptionPayment` | 18 |  | `Merchant`، `MerchantSubscription`، `PlanVersion` | Phase 30 (ق-272): one payment the owner recorded. Append-only. |
 | `support_ticket_attachments` | `SupportTicketAttachment` | 7 |  | `SupportTicket` |  |
 | `support_ticket_comments` | `SupportTicketComment` | 6 |  | `SupportTicket` |  |
 | `support_tickets` | `SupportTicket` | 16 | ✓ | `Shopper`، `Store`، `StoreOrder` | Marketplace M7b: a support ticket, opened from a delivered order. |
