@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { t } from "@/i18n";
 import { dashboardApi, failureText } from "@/lib/dashboard-api";
+import { optionName } from "@shared/orders/option-name";
 import { SelectField, TextField } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 
@@ -67,7 +68,7 @@ function PickedProduct({
   onVariant: (variantId: string) => void;
   onClear: () => void;
 }) {
-  const variants = product.variants.filter((variant) => !variant.isDefault);
+  const variants = product.variants.filter((variant) => optionName(variant, product));
   return (
     <div className="space-y-1 sm:col-span-2">
       <span className="text-[11px] font-bold text-codiq-text-muted">

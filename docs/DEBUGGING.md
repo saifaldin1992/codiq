@@ -150,7 +150,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
 | `services/soft-delete` | `pnpm everyday:fixes:test`، `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
-| `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
+| `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test`، `pnpm product-options:test` |
 | `services/whatsapp` | — |
 | `services/work` | `pnpm heavy:work` |
 
@@ -628,7 +628,7 @@ pnpm market:cart                               # اختبار واحد
 | `PUSH_ENDPOINT_REFUSED` | 422 | عنوان الإشعارات ليس من خدمة متصفّح معروفة. | modules/push-notifications/subscriptions.ts |
 | `PUSH_NOT_CONFIGURED` | 409 | الإشعارات غير مفعّلة على المنصّة بعد. | modules/push-notifications/broadcast.ts، modules/push-notifications/subscriptions.ts |
 | `PUSH_QUIET_HOURS` | 422 | — | modules/push-notifications/broadcast.ts |
-| `RATE_LIMITED` | 429 | محاولات كثيرة. حاول مرة أخرى بعد قليل. | http/routes/store-traffic.ts، modules/store-export/routes.ts، services/storefront/rate-limit.ts |
+| `RATE_LIMITED` | 429 | محاولات كثيرة. حاول مرة أخرى بعد قليل. | http/routes/store-traffic.ts، modules/store-export/routes.ts، services/phone-codes/order-check.ts و1 غيرها |
 | `RATING_WINDOW_CLOSED` | 422 | — | modules/market-orders/after-sales/shopper.ts |
 | `REASON_REQUIRED` | 422 | اكتب سبب الفرق ثم أغلق اليوم. | modules/till/days.ts |
 | `RECEIVED_EXCEEDS_TOTAL` | 422 | المبلغ المستلَم أكبر من مبلغ الطلب — راجع المبلغ أو الخصم. | modules/manual-orders/service.ts |

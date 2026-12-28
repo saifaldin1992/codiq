@@ -8899,6 +8899,10 @@
                   "minimum": 0,
                   "maximum": 2147483647
                 },
+                "keepPrice": {
+                  "default": false,
+                  "type": "boolean"
+                },
                 "stockQuantity": {
                   "default": 0,
                   "type": "integer",

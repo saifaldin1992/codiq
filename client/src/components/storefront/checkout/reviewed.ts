@@ -2,6 +2,7 @@
 import type { Reviewed } from "@/components/storefront/order-review";
 import { t } from "@/i18n";
 import { displayPhone } from "@/lib/contact-links";
+import { lineName } from "@/lib/line-name";
 import type { OrderView } from "./sums";
 
 /** Whom it goes to: the address he typed, or the saved one he chose. */
@@ -25,7 +26,7 @@ export function reviewed(order: OrderView): Reviewed {
   return {
     lines: cart.items.map((item) => ({
       key: item.id,
-      name: item.product?.name ?? "",
+      name: lineName(item.product?.name ?? "", item.variant?.name),
       quantity: item.quantity,
       totalIqd: item.priceSnapshotIqd * item.quantity,
     })),

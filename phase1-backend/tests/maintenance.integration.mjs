@@ -171,8 +171,9 @@ try {
   }
   // …and the availability suite leaves the manifest flag OFF with its rules deleted (its last section tests
   // rule removal). A flag that defaults to off holds everyone back; «flag on» resolves like «no flag».
-  for (const flag of (await request("/platform/feature-flags", { token: ownerToken })).payload
-    .flags ?? []) {
+  // Only that service's switches: the others are born off and stay as they are.
+  const flagsNow = (await request("/platform/feature-flags", { token: ownerToken })).payload.flags;
+  for (const flag of (flagsNow ?? []).filter((one) => one.code.startsWith("delivery."))) {
     for (const rule of flag.rules ?? [])
       assert.ok(
         [200, 204].includes(

@@ -523,7 +523,7 @@
       "find": "on:\n  workflow_dispatch:",
       "replace": "on:\n  push:\n  workflow_dispatch:"
     },
-    "expect": "a deploy starts by the owner's press alone"
+    "expect": "a deploy starts by the press alone"
   },
   {
     "guard": "perf:guard",

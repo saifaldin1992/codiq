@@ -528,9 +528,9 @@
   {
     "id": "mail-same-key",
     "why": "a retried message arrives twice when the provider's answer was lost",
-    "file": "phase1-backend/src/notifications/outbox/batch.ts",
-    "find": "key: row.id,",
-    "replace": "key: crypto.randomUUID(),",
+    "file": "phase1-backend/src/notifications/outbox/carry.ts",
+    "find": "const { id: key, recipient: to } = row;",
+    "replace": "const { recipient: to } = row;\n  const key = crypto.randomUUID();",
     "suites": [
       "mail:retry"
     ]

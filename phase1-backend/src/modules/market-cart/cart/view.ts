@@ -3,6 +3,7 @@
  * cart.service.ts re-exports what it always exported.
  */
 import { hasFreeDelivery } from "../../../../../shared/storefront/free-delivery.js";
+import { optionName } from "../../../../../shared/orders/option-name.js";
 import { prisma } from "../../../db/prisma.js";
 import { livePrices } from "../../../services/live-price.js";
 import { withAmountsLeft } from "./free-delivery.js";
@@ -28,7 +29,6 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
         select: {
           id: true,
           name: true,
-          isDefault: true,
           priceIqd: true,
           stockQuantity: true,
           isActive: true,
@@ -158,7 +158,7 @@ export async function marketCartView(shopperId: string, onlyStoreId?: string) {
         freeDelivery: hasFreeDelivery(product.tags),
         digital: product.digitalKind !== null,
       },
-      variant: { id: line.variant.id, name: line.variant.isDefault ? null : line.variant.name },
+      variant: { id: line.variant.id, name: optionName(line.variant, product) },
       addons,
       quantity: line.quantity,
       unitPriceIqd,

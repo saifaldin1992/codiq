@@ -74,6 +74,19 @@ export async function clearStorefrontRateLimit(
      WHERE scope = ${input.scope} AND key_hash = ${hash(input.rawKey)}`;
 }
 
+/** How many attempts its open window holds; reading spends nothing (ق-555). */
+export async function storefrontAttempts(input: {
+  scope: string;
+  rawKey: string;
+  windowMs: number;
+}): Promise<number> {
+  const rows = await prisma.$queryRaw<Array<{ attempt_count: number }>>`
+    SELECT attempt_count FROM storefront_rate_limits
+     WHERE scope = ${input.scope} AND key_hash = ${hash(input.rawKey)}
+       AND window_started_at > NOW() - (${input.windowMs} * INTERVAL '1 millisecond')`;
+  return rows[0]?.attempt_count ?? 0;
+}
+
 /** Counts one attempt and answers which one of its window it is. */
 export async function countStorefrontAttempt(input: {
   scope: string;

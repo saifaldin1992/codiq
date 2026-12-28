@@ -4,6 +4,7 @@ import { LoyaltyRedeem } from "@/components/LoyaltyRedeem";
 import { BelowMinimum } from "@/components/storefront/order-terms";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
+import { lineName } from "@/lib/line-name";
 import { iqd } from "@/lib/locale";
 import { CouponBox } from "./CouponBox";
 import { Sums } from "./OrderSums";
@@ -108,7 +109,7 @@ function Lines({ items }: { items: OrderView["cart"]["items"] }) {
       {items.map((item) => (
         <li key={item.id} className="flex justify-between gap-4">
           <span className="line-clamp-1">
-            {item.product?.name ?? "منتج"} × {item.quantity}
+            {lineName(item.product?.name ?? "منتج", item.variant?.name)} × {item.quantity}
           </span>
           <span className="shrink-0 font-bold tabular-nums">
             {iqd(item.priceSnapshotIqd * item.quantity)}

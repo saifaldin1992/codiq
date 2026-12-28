@@ -1,5 +1,5 @@
 /** ق-534 — the first step: finding a product, by its name or with the camera, and its count. */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,14 +11,14 @@ import { num } from "@/lib/locale";
 import type { StockCountView } from "@shared/merchant/stock-count";
 import { CameraScan } from "./CameraScan";
 import type { CountUrls } from "./urls";
-import { CountLines } from "./CountLines";
+import { CountLines, type Saving } from "./CountLines";
 
 const SHOWS = ["all", "left"] as const;
 type Props = {
   urls: CountUrls;
   count: StockCountView;
   onCounted: (count: StockCountView) => void;
-  onSee: () => void;
+  onSee: () => Promise<unknown>;
   onCancel: () => void;
 };
 
@@ -79,8 +79,31 @@ function Lookup({ typed, search, scanning, setScanning, ...look }: ReturnType<ty
   );
 }
 
+/**
+ * ق-555 — the difference is opened once every number he wrote has reached the server, so the list
+ * he agrees to is the whole of it. One that was refused keeps him here, beside its box.
+ */
+function useSaves(onSee: Props["onSee"]) {
+  const going = useRef(new Set<Promise<boolean>>());
+  const [opening, setOpening] = useState(false);
+  const onSaving: Saving = (save) => {
+    going.current.add(save);
+    void save.finally(() => going.current.delete(save));
+  };
+  async function see() {
+    // A tap on some phones leaves the box open: what is in it is kept first.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    setOpening(true);
+    const kept = await Promise.all(going.current);
+    if (kept.every(Boolean)) await onSee();
+    setOpening(false);
+  }
+  return { onSaving, see, opening };
+}
+
 export function Counting({ urls, count, onCounted, onSee, onCancel }: Props) {
   const look = useLookup();
+  const { onSaving, see, opening } = useSaves(onSee);
   const { show, query, scanned } = look;
   return (
     <Card as="section" className="space-y-3">
@@ -93,10 +116,10 @@ export function Counting({ urls, count, onCounted, onSee, onCancel }: Props) {
       <Lookup {...look} />
       <CountLines
         key={`${show} ${query}`}
-        {...{ urls, query, left: show === "left", scanned, onCounted }}
+        {...{ urls, query, left: show === "left", scanned, onCounted, onSaving }}
       />
       <div className="flex flex-wrap gap-2">
-        <Button type="button" disabled={!count.counted} onClick={onSee}>
+        <Button type="button" disabled={!count.counted || opening} onClick={() => void see()}>
           {t("shelf.see")}
         </Button>
         <Button type="button" variant="ghost" onClick={onCancel}>

@@ -20,6 +20,8 @@ const combination = z
     colour: word.optional(),
     swatch,
     priceIqd: whole,
+    /** ق-555: the price was not written now; one the product has keeps the price it has. */
+    keepPrice: z.boolean().default(false),
     /** Written for a combination the product does not have yet; stock then has its own door. */
     stockQuantity: whole.default(0),
     isActive: z.boolean().default(true),

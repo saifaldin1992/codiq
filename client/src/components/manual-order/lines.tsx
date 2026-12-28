@@ -8,10 +8,11 @@ import { t } from "@/i18n";
 import { numberFormat as money } from "@/lib/locale";
 import { Notice } from "@/components/ui/notice";
 import { useProductSearch, type Product, type Variant } from "../order-workspace/product-filter";
+import { lineName } from "@/lib/line-name";
+import { optionName } from "@shared/orders/option-name";
 import type { Line } from "./model";
 import { TextField } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
-
 
 const PICK =
   "flex w-full flex-wrap items-center justify-between gap-x-3 px-3 py-2 text-start text-sm " +
@@ -19,7 +20,7 @@ const PICK =
 
 function choices(product: Product): Variant[] {
   const usable = product.variants.filter((variant) => variant.isActive !== false);
-  const named = usable.filter((variant) => !variant.isDefault);
+  const named = usable.filter((variant) => optionName(variant, product));
   return named.length ? named : usable;
 }
 
@@ -60,8 +61,7 @@ export function LinePicker({
                   className={PICK}
                 >
                   <span className="font-semibold text-codiq-text">
-                    {product.name}
-                    {variant.isDefault ? "" : ` — ${variant.name}`}
+                    {lineName(product.name, variant.name)}
                   </span>
                   <span className="shrink-0 text-xs text-codiq-text-muted tabular-nums">
                     {t("manualOrder.priceStock", {
@@ -136,7 +136,9 @@ function LineRow({
             total: money.format(lineTotal - line.discountIqd),
           })}
         </p>
-        <Notice tone="danger" size="sm">{refused}</Notice>
+        <Notice tone="danger" size="sm">
+          {refused}
+        </Notice>
       </div>
       <LineNumber
         label={t("manualOrder.quantity")}

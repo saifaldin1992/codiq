@@ -6,7 +6,8 @@
 import { HttpError } from "../../auth/auth.errors.js";
 import { prisma } from "../../db/prisma.js";
 import type { PhoneResult } from "../../services/phone-codes/check-row.js";
-import { couldNotReach, readCode, sendCode } from "../../services/phone-codes/codes.js";
+import { readCode } from "../../services/phone-codes/codes.js";
+import { noCodeComes, sendOrderCode } from "../../services/phone-codes/order-check.js";
 import { codeSender, type PhoneChannel } from "../../services/phone-codes/provider.js";
 
 const asked = (phone: string) => ({
@@ -18,10 +19,9 @@ const asked = (phone: string) => ({
 export async function sendShopperCode(
   shopper: { phoneNormalized: string; phoneVerifiedAt: Date | null },
   channel: PhoneChannel
-): Promise<"code" | "channel" | "none"> {
+) {
   if (!codeSender() || shopper.phoneVerifiedAt) return "none";
-  if (await sendCode(asked(shopper.phoneNormalized), channel)) return "code";
-  return channel === "whatsapp" ? "channel" : "none";
+  return sendOrderCode(asked(shopper.phoneNormalized), channel);
 }
 
 export async function confirmShopperPhone(
@@ -50,7 +50,7 @@ export async function assertShopperMayBuy(shopperId: string): Promise<PhoneResul
   const byPartner = shopper._count.partnerLinks > 0;
   if (codeSender()) {
     if (shopper.phoneVerifiedAt || byPartner) return "confirmed";
-    if (shopper.phoneNormalized && (await couldNotReach(asked(shopper.phoneNormalized))))
+    if (shopper.phoneNormalized && (await noCodeComes(asked(shopper.phoneNormalized))))
       return "unconfirmed";
     throw new HttpError(428, "PHONE_CODE_REQUIRED", "أكّد رقمك برمز يصلك، ثم يُرسل طلبك.");
   }

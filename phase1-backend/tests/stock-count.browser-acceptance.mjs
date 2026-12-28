@@ -10,6 +10,8 @@
  *   5. He agrees: the stock is corrected and the movements say why. A line held by open orders is
  *      left and named. The report is offered.
  *   6. A cancelled count asks first. An employee who changes the stock counts too.
+ *   7. ق-555: on a slow line the last number he wrote is in the list he agrees to; one the server
+ *      did not take keeps him on the page.
  *
  * Run: pnpm stock-count:browser
  */
@@ -196,6 +198,30 @@ try {
   await his.getByRole("link", { name: "ابدأ جرداً" }).click();
   await his.getByRole("button", { name: "ابدأ الجرد" }).click();
   await count("SCENT-4", "7", his);
+
+  // ── 7. ───────────────────────────────────────────────────────────────────
+  await page.reload();
+  await count("JEANS-3", "4");
+  const toLine = "**/inventory/counts/*/lines/*";
+  const slow = async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await route.continue();
+  };
+  await page.route(toLine, slow);
+  await box("SHIRT-1").fill("3");
+  await press("شاهد الفرق");
+  await page.getByRole("heading", { name: /الأصناف المختلفة/ }).waitFor();
+  await gap("JEANS-3").waitFor();
+  await gap("SHIRT-1").waitFor({ timeout: 3000 });
+  assert.match(await page.getByRole("heading", { name: /الأصناف المختلفة/ }).innerText(), /٢/);
+  await press("ارجع إلى العد");
+  await page.unroute(toLine, slow);
+  await page.route(toLine, (route) => route.abort());
+  await box("SHIRT-1").fill("1");
+  await press("شاهد الفرق");
+  await line("SHIRT-1").getByRole("alert").waitFor();
+  assert.equal(await box("SHIRT-1").inputValue(), "1", "he is still beside it");
+  opened.errors.splice(0); // the request cut off above is told to the console
   assert.deepEqual(opened.errors, []);
   console.log(JSON.stringify({ suite: "stock-count-browser", ok: true }));
 } finally {

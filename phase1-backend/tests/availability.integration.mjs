@@ -149,8 +149,9 @@ try {
   // behind (the global rule on the manifest flag, a platform override that a
   // crash skipped revoking) and that state would open what section 5 expects
   // closed. CI's database is fresh; the local one is not. Sweep first.
-  for (const flag of (await request("/platform/feature-flags", { token: ownerToken })).payload
-    .flags ?? []) {
+  // Only the switches of the services swept here: the others are born off and stay as they are.
+  const flagsNow = (await request("/platform/feature-flags", { token: ownerToken })).payload.flags;
+  for (const flag of (flagsNow ?? []).filter((one) => one.code.startsWith("delivery."))) {
     for (const rule of flag.rules ?? []) {
       const gone = await request(`/platform/feature-flags/${flag.code}/rules/${rule.id}`, {
         method: "DELETE",

@@ -7,6 +7,7 @@
  * price must be below its products' at the time it is written — a «bundle» that saves nothing
  * is refused by name rather than shown as an offer it is not.
  */
+import { optionName } from "../../../../shared/orders/option-name.js";
 import { storeFeatureStopped } from "../../services/entitlement/switches.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
@@ -35,7 +36,6 @@ const BUNDLE_SELECT = {
         select: {
           id: true,
           name: true,
-          isDefault: true,
           isActive: true,
           priceIqd: true,
           stockQuantity: true,
@@ -69,7 +69,7 @@ async function priced(db: Db, row: BundleRow) {
   );
   const items = row.items.map(({ quantity, variant }) => ({
     variantId: variant.id,
-    variantName: variant.isDefault ? null : variant.name,
+    variantName: optionName(variant, variant.product),
     productId: variant.product.id,
     productName: variant.product.name,
     imageId: variant.product.images[0]?.id ?? null,

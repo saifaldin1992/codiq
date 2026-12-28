@@ -8,6 +8,8 @@
  *      receipt is closed and takes no more.
  *   4. The order's own page tells both returns.
  *   5. Without a connection the cashier is told why, and what to do.
+ *   6. ق-555: «خروج» after a return, or after the day's closing page, is the page he opened the till
+ *      from, by one press.
  *
  * Run: pnpm till-return:browser
  */
@@ -115,6 +117,21 @@ try {
   await at("till-return-offline").getByText("الإرجاع يحتاج نت").waitFor();
   await page.keyboard.press("Escape");
   await at("till-return-offline").waitFor({ state: "detached" });
+  await context.setOffline(false);
+
+  // ── 6. ───────────────────────────────────────────────────────────────────
+  const dashboard = till.replace("/till", "/dashboard");
+  for (const desk of ["till-return", "till-close-day"]) {
+    await page.goto(dashboard);
+    await page.goto(till);
+    await at(`till-add-${cup}`).waitFor();
+    if (await at("till-clear-cart").count()) await at("till-clear-cart").click();
+    await at(desk).click();
+    await at("desk-back").click();
+    await at(desk).waitFor();
+    await at("till-exit").click();
+    await page.waitForURL(dashboard, { timeout: 5000 });
+  }
 
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ suite: "till-return-browser", status: "passed" }));

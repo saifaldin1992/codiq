@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 
+/** ق-555: a page opened from the till goes back to it, so «خروج» never leads to that page. */
+export const FROM_TILL = { fromTill: true };
 type DeskPage = "return" | "close";
 type Panel = "leave" | DeskPage;
 
@@ -27,7 +29,7 @@ type Needs = {
 export function useTillPanels({ slug, isEmployee, offline, cart, focusScan }: Needs) {
   const [here, navigate] = useLocation();
   const [panel, openPanel] = useState<Panel | null>(null);
-  const goTo = (page: DeskPage) => navigate(`${here}/${page}`);
+  const goTo = (page: DeskPage) => navigate(`${here}/${page}`, { state: FROM_TILL });
   const leave = () => leaveTill(slug, isEmployee);
   return {
     panel,

@@ -14,6 +14,10 @@
  *   8. The price after a discount, written on the product, is what every size is sold at to the
  *      dinar, with the price before it crossed out; one size with a price of its own keeps it, and
  *      a renamed product does not rename its sizes. A price not under the one before is refused.
+ *   9. ق-555: the first size, which is also the default, is named like the others: in a bundle, in a
+ *      cart line that is refused, and in the stock forecast. A product of one kind has no name to
+ *      add.
+ *  10. ق-555: a price the merchant did not write in this list is not sent back over a newer one.
  *
  * Run: pnpm product-options:test
  */
@@ -168,6 +172,66 @@ try {
   assert.deepEqual(
     [made.payload.product.priceIqd, made.payload.product.compareAtPriceIqd],
     [11111, 13000]
+  );
+
+  // 9.
+  const dress = await add("فستان");
+  const sizes = (await ok(dress.id, all.slice(0, 2))).variants;
+  const [firstName, secondName] = sizes.map((row) => row.name);
+  assert.ok(sizes[0].isDefault);
+  const pair = await request(`/merchant/stores/${a.slug}/bundles`, {
+    method: "POST",
+    token: a.token,
+    body: {
+      ...{ name: "فستان وحزام", priceIqd: 30000 },
+      items: [
+        { variantId: sizes[0].id, quantity: 1 },
+        { variantId: made.payload.product.variants[0].id, quantity: 1 },
+      ],
+    },
+  });
+  assert.equal(pair.status, 201, JSON.stringify(pair.payload));
+  assert.deepEqual(
+    pair.payload.bundle.items.map((item) => item.variantName),
+    [firstName, null]
+  );
+  const { refusedLine } = await import("../src/services/storefront/refused-line.ts");
+  const refusedName = (name, productName) =>
+    refusedLine(
+      { id: "1", variantId: "1", quantity: 1 },
+      { name, productName, isDefault: true },
+      "",
+      0
+    ).variantName;
+  assert.equal(refusedName(firstName, "فستان"), firstName);
+  assert.equal(refusedName("فستان", "فستان"), null);
+  const { stockForecasts, stockForecastFor } =
+    await import("../src/services/stock-forecast.service.ts");
+  const buyer = await prisma.storeOrder.findFirstOrThrow({ where: { storeId: a.id } });
+  await prisma.orderItem.createMany({
+    data: sizes.map((row) => ({
+      ...{ orderId: buyer.id, productId: dress.id, variantId: row.id, sku: row.sku },
+      ...{ productName: "فستان", variantName: row.name, quantity: 9 },
+      ...{ unitPriceIqd: 25000, lineTotalIqd: 225000 },
+    })),
+  });
+  const told = (await stockForecasts(a.id)).filter((row) => row.productId === dress.id);
+  const inFull = [`فستان — ${firstName}`, `فستان — ${secondName}`];
+  assert.deepEqual(told.map((row) => row.name).sort(), [...inFull].sort());
+  assert.equal((await stockForecastFor(a.id, sizes[0].id)).name, inFull[0]);
+
+  // 10.
+  const dearer = await send(a, "PATCH", `/${dress.id}`, { priceIqd: 40000 });
+  assert.equal(dearer.status, 200, JSON.stringify(dearer.payload));
+  const resent = await ok(dress.id, [
+    { ...all[0], keepPrice: true },
+    { ...all[1], priceIqd: 26000 },
+    { ...all[2], keepPrice: true },
+  ]);
+  assert.deepEqual(
+    resent.variants.map((row) => row.priceIqd),
+    [40000, 26000, 25000],
+    "the newer price, the one he wrote, and the first price of a new one"
   );
 
   // Two presses at the same moment are one product with one of each.

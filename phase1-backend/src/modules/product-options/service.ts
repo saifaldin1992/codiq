@@ -139,8 +139,11 @@ async function writeCombinations(
     const row = rows[position]!;
     const known = byKey.get(keyOf(optionsOf(row)));
     let id = known?.id;
-    if (known) await tx.productVariant.update({ where: { id }, data: fieldsOf(row, position) });
-    else if (spare && row.isActive && !first) {
+    if (known) {
+      const { priceIqd, ...fields } = fieldsOf(row, position);
+      const data = row.keepPrice ? fields : { ...fields, priceIqd };
+      await tx.productVariant.update({ where: { id }, data });
+    } else if (spare && row.isActive && !first) {
       await turnPlain(tx, product, spare, row);
       id = spare.id;
       spare = null;
