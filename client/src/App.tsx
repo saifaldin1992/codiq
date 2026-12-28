@@ -54,7 +54,7 @@ const PricesPage = lazyPage(() => import("./pages/PricesPage"));
 const SignupPage = lazyPage(() => import("./pages/SignupPage"));
 const SignupReadyPage = lazyPage(() => import("./pages/SignupReadyPage"));
 const StorefrontWrapper = lazyPage(() => import("./pages/StorefrontWrapper"));
-/* Marketplace (docs/MARKETPLACE_PLAN.md): the shopper app, its own chunk. */
+/* Marketplace (docs/history/MARKETPLACE_PLAN.md): the shopper app, its own chunk. */
 const MarketApp = lazyPage(() => import("./market/MarketApp"));
 // ق-545: the server marks its page while the market is hidden from this visitor.
 const marketHidden = document.documentElement.dataset.market === "hidden";

@@ -20,11 +20,11 @@
 | `docs/master/00_TECH_DECISIONS.md` | التقنية الملزمة وإجراء بدء المرحلة | 00 |
 | `docs/master/01_MASTER_PROJECT_CONTEXT.md` | هذه | 01 |
 | `docs/master/02_MASTER_TECHNICAL_ARCHITECTURE.md` | البنية كما هي والمستهدفة | 02 |
-| `docs/master/03_MASTER_IMPLEMENTATION_ROADMAP.md` | خارطة الطريق المدمجة (1→33) — **السلطة في الترتيب** | 03 |
+| `docs/master/03_MASTER_IMPLEMENTATION_ROADMAP.md` | خارطة الطريق المدمجة (1→33): المراحل ونطاقاتها. الترتيب من ملف المالك | 03 |
 | `docs/master/06_PROMPT_CHANGELOG.md` | سجلّ البرومتات الواردة وما اعتُمد منها | 06 |
 | `docs/PROJECT_STATE.md` | الحالة التشغيليّة المقيسة (يحرسها `docs:fresh`) | — |
 | `docs/ARCHITECTURE.md` · `docs/DEPLOYMENT.md` · `docs/OPERATING_GUIDE.md` · `docs/GUARDS_AND_RATCHETS.md` | التفصيل الحيّ الذي تحيل إليه `02` | — |
-| `docs/CODIQ_FULL_PLAN_26_PHASES.md` | نطاقات المراحل 1→28 التاريخيّة؛ ترتيبها يحكمه `03` من اليوم | — |
+| `docs/history/CODIQ_FULL_PLAN_26_PHASES.md` | نطاقات المراحل 1→28 التاريخيّة | — |
 
 لا تُستحدث وثيقة رئيسيّة أخرى بلا صفٍّ في السجلّ.
 

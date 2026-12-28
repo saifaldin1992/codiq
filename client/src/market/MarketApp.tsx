@@ -1,5 +1,5 @@
 /**
- * The shopper's marketplace app (docs/MARKETPLACE_PLAN.md). Mounted under
+ * The shopper's marketplace app (docs/history/MARKETPLACE_PLAN.md). Mounted under
  * `/market` with wouter's `nest`, so every path inside is written relative to
  * it ("/stores", not "/market/stores") and the whole app can later move to the
  * root of its own host by changing one line in App.tsx.

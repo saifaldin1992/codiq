@@ -1,7 +1,7 @@
 # خطة المرحلة 13 — Store Switcher وإنشاء المتاجر
 
 **الحالة:** تخطيط فقط؛ لا توجد موافقة تنفيذية بعد.  
-**المرجع الرسمي:** المرحلة 13 من `docs/CODIQ_FULL_PLAN_26_PHASES.md`.  
+**المرجع الرسمي:** المرحلة 13 من `docs/history/CODIQ_FULL_PLAN_26_PHASES.md`.  
 **القرار المطلوب قبل التنفيذ:** الحد المؤقت لعدد المتاجر لكل تاجر. الاقتراح: **3 متاجر إجمالاً لكل تاجر، شاملة المتجر الأول**. [1]
 
 ## 1. الهدف والنتيجة التجارية
@@ -136,6 +136,6 @@
 
 ## المراجع
 
-[1]: ../docs/CODIQ_FULL_PLAN_26_PHASES.md "المرحلة 13 — Store Switcher وإنشاء المتاجر"
+[1]: ../CODIQ_FULL_PLAN_26_PHASES.md "المرحلة 13 — Store Switcher وإنشاء المتاجر"
 [2]: ../prisma/schema.prisma "Merchant، Store، MerchantSession والعلاقات الحالية"
 [3]: ../phase1-backend/src/services/store-bootstrap.service.ts "دالة تهيئة أساس المتجر الحالية"

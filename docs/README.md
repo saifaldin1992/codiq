@@ -29,9 +29,9 @@
 ## القرارات والتاريخ
 
 - [`DECISIONS_LEDGER.md`](DECISIONS_LEDGER.md) — كلّ قرار بمعرّف ثابت (ق-NN). القرار يُغيَّر بسطرٍ جديد لا بتعديل القديم.
-- [`CODIQ_FULL_PLAN_26_PHASES.md`](CODIQ_FULL_PLAN_26_PHASES.md) · [`PHASES.md`](PHASES.md) — الخطّة ومراحلها.
+- [`CODIQ_FULL_PLAN_26_PHASES.md`](history/CODIQ_FULL_PLAN_26_PHASES.md) · [`PHASES.md`](PHASES.md) — الخطّة الأولى ومراحلها، تاريخ لا ترتيب عمل.
 - [`BACKLOG.md`](BACKLOG.md) — ما ينتظر. تقارير المراجعة والتدقيق في `AUDIT_*` و`SECURITY_REVIEW_*` و[`review/`](review/).
-- [`history/`](history/) — وثائق انتهى دورها، محفوظة لا مرجِع.
+- [`history/`](history/) — وثائق انتهى دورها، محفوظة لا مرجِع. ومنها الخطط القديمة الخمس: المراحل الـ26، والمرحلة 27، وقوائم اللوحة، وإعادة بناء المتجر واللوحة، والسوق (ق-556). السجل وملفات الهجرات تذكرها بأسمائها.
 
 ## المولَّد وكيف يبقى صحيحاً
 

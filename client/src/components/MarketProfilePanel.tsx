@@ -1,5 +1,5 @@
 /**
- * «السوق» — the merchant's side of the marketplace (docs/MARKETPLACE_PLAN.md M1):
+ * «السوق» — the merchant's side of the marketplace (docs/history/MARKETPLACE_PLAN.md M1):
  * whether his store is in the market, what is missing before he can ask, the
  * facts the directory shows (type, place, map point, pick-up, hours, cover),
  * and his reputation exactly as shoppers see it.

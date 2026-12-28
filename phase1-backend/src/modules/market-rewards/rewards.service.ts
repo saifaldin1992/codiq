@@ -10,7 +10,7 @@
  *     handed out twice;
  *   · buying with points locks the SHOPPER's row first, then reads the balance:
  *     two purchases at once run one after the other, so points cannot be spent
- *     twice (docs/MARKETPLACE_PLAN.md M8 acceptance).
+ *     twice (docs/history/MARKETPLACE_PLAN.md M8 acceptance).
  */
 /**
  * Market rewards — split by job into ./rewards/*.ts (review batch 2, ت-١٣).

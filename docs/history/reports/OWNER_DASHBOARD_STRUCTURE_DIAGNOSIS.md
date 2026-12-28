@@ -82,4 +82,4 @@
 [^app-routes]: `client/src/App.tsx`، تعريف المسارات `/` و`/platform/dashboard` و`/merchant/dashboard` و`/store/:storeSlug`.
 [^owner-dashboard]: `client/src/pages/OwnerDashboard.tsx`، التعليق الافتتاحي والأسطر التي تعرض محتوى Placeholder والفروع التشغيلية `ManualMerchantForm` و`OrderWorkspace`.
 [^phase10]: `docs/history/reports/PHASE10_REPORT.md`، بوابة الاختبارات وحالة المرحلة 10.
-[^plan]: `docs/CODIQ_FULL_PLAN_26_PHASES.md`، تسلسل المراحل الرسمي بعد المرحلة 10.
+[^plan]: `docs/history/CODIQ_FULL_PLAN_26_PHASES.md`، تسلسل المراحل الرسمي بعد المرحلة 10.

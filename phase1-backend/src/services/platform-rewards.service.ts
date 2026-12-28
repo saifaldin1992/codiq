@@ -7,7 +7,7 @@
  * WHO PAYS. A platform coupon lowers what the shopper pays and nothing the
  * store is owed: it is `store_orders.platform_discount_iqd`, NOT `discount_iqd`,
  * so it never shrinks the commission base nor the payout. The platform carries
- * it (owner default, docs/MARKETPLACE_PLAN.md §4). Platform points are earned on
+ * it (owner default, docs/history/MARKETPLACE_PLAN.md §4). Platform points are earned on
  * what the shopper paid in money for goods, and are the platform's to give.
  */
 import type { Prisma } from "@prisma/client";
