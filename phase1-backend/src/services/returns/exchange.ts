@@ -135,6 +135,7 @@ export async function sendExchange(
   ctx: { storeId: string; actor: Actor; request: { id: string; orderId: string } }
 ) {
   const { storeId, actor, request } = ctx;
+  await lockDelivered(tx, storeId, request.orderId);
   const exchange = await createExchangeOrder(tx, { storeId, actor, orderId: request.orderId });
   await tx.returnRequest.update({
     where: { id: request.id },
@@ -156,6 +157,39 @@ async function replacementsOf(tx: Tx, storeId: string, orderId: string) {
     found.push(...asked);
   }
   return found;
+}
+
+/** Sent, and not with the customer yet. */
+const ON_ITS_WAY = ["new", "processing", "preparation", "out_for_delivery"];
+
+/** ق-557 — while a replacement is on its way, the money of its order does not go back. */
+export async function refuseWhileReplacementTravels(tx: Tx, storeId: string, orderId: string) {
+  const sent = await replacementsOf(tx, storeId, orderId);
+  if (!sent.length) return;
+  const going = await tx.storeOrder.findFirst({
+    where: { storeId, id: { in: sent }, status: { in: ON_ITS_WAY } },
+    select: { orderNumber: true },
+  });
+  if (going)
+    throw new HttpError(
+      409,
+      "REPLACEMENT_ON_ITS_WAY",
+      `بديل هذا الطلب (${going.orderNumber}) لم يصل إلى الزبون بعد. ` +
+        "ألغِ البديل أو سجّل رجوعه أولاً، ثم أعد المحاولة."
+    );
+}
+
+/** ق-557 — an exchange stands on a delivered order; its lock keeps a return at that moment out. */
+async function lockDelivered(tx: Tx, storeId: string, orderId: string) {
+  const [order] = await tx.$queryRaw<{ status: string }[]>(Prisma.sql`
+    SELECT status FROM store_orders
+     WHERE id = ${orderId}::uuid AND store_id = ${storeId}::uuid FOR UPDATE`);
+  if (order?.status !== "completed")
+    throw new HttpError(
+      409,
+      "ORDER_NOT_EXCHANGEABLE",
+      "الاستبدال لطلب مستلَم لم يُرجَع. حالة هذا الطلب تغيّرت."
+    );
 }
 
 /**

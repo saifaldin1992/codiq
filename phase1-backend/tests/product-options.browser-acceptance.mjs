@@ -10,8 +10,9 @@
  *   4. From the product's card the sizes are picked again: one taken out is named and agreed to
  *      first, one added is made, and the quantities already there stay.
  *   5. ق-555: two sizes of one shirt are told apart wherever a shopper or the merchant sees them:
- *      the cart, the checkout, «راجع طلبك» from both forms, the order written by hand and the
- *      filter of the orders. The first size is there like the others.
+ *      the cart, the checkout, «راجع طلبك» from both forms, the order written by hand, a bundle
+ *      and the filter of the orders. The first size is there like the others.
+ *   6. ق-557: on a scheduled sale the order written by hand and the bundle say the shop's price.
  *
  * Run: pnpm product-options:browser
  */
@@ -139,6 +140,37 @@ try {
   await page.getByTestId("manual-order-pick").first().waitFor();
   const picks = (await page.getByTestId("manual-order-pick").allInnerTexts()).join("\n");
   for (const name of inFull) assert.ok(picks.includes(name), `${name} is offered`);
+  await page.goto(`${base}/merchant/stores/${runId}/dashboard/orders`);
+  await page.getByTestId("orders-filters").click();
+  await page.getByTestId("orders-board-product-search").fill("قميص");
+  await page.getByTestId(`orders-board-product-${shirt.sku}`).click();
+  const sizes = await page.getByTestId("orders-board-variantId").locator("option").allInnerTexts();
+  assert.deepEqual(
+    sizes.slice(1),
+    shirt.variants.map((row) => row.name)
+  );
+
+  // ── 6. ───────────────────────────────────────────────────────────────────
+  const hour = 3_600_000;
+  const window = {
+    saleStartsAt: new Date(Date.now() - hour),
+    saleEndsAt: new Date(Date.now() + hour),
+  };
+  const onSale = (data) => prisma.product.update({ where: { id: shirt.id }, data });
+  await onSale({ salePercent: 20, ...window }); // 20,750 less a fifth: 16,600
+  for (const [path, box] of [
+    ["orders/manual", "manual-order"],
+    ["products/bundles", "bundle"],
+  ]) {
+    await page.goto(`${base}/merchant/stores/${runId}/dashboard/${path}`);
+    if (box === "bundle") await page.getByTestId("bundle-new").click();
+    await page.getByTestId(`${box}-search`).fill("قميص");
+    const first = page.getByTestId(`${box}-pick`).filter({ hasText: inFull[0] });
+    await first.getByText("١٦٬٦٠٠").waitFor();
+    await first.click();
+    await page.getByTestId(`${box}-line`).getByText("١٦٬٦٠٠").first().waitFor();
+  }
+  await onSale({ salePercent: null, saleStartsAt: null, saleEndsAt: null });
 
   // ── 4. ───────────────────────────────────────────────────────────────────
   await page.goto(`${base}/merchant/stores/${runId}/dashboard/products`);

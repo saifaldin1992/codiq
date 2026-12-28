@@ -34,6 +34,7 @@ import { restockPosReturn } from "./pos-returns.service.js";
 import { announceOrderTransition } from "./order-transition-events.js";
 import { legacyOrderCursor } from "./orders/legacy-order-cursor.js";
 import { returnReasonFor } from "./orders/return-reason.js";
+import { refuseWhileReplacementTravels } from "./returns/exchange.js";
 import { orderStatusFilter } from "./orders/status-filter.js";
 export { announceOrderTransition };
 
@@ -423,10 +424,8 @@ export async function transitionOrderStatus(
         "INVALID_ORDER_TRANSITION",
         `لا يمكن نقل الطلب من «${orderStatusLabel(fromStatus)}» إلى «${orderStatusLabel(toStatus)}».`
       );
-    // Phase 20B-1: prescription gate — sits EXACTLY after edge validation. Only
-    // the new→processing edge is blocked until the prescription is approved;
-    // cancel/reject from `new` stay open, and orders without a prescription
-    // (prescriptionStatus NULL) are untouched.
+    // Phase 20B-1: the prescription gate. Only new→processing waits for the approval; cancel
+    // and reject stay open, and an order without a prescription (NULL) is untouched.
     if (
       fromStatus === "new" &&
       toStatus === "processing" &&
@@ -469,6 +468,7 @@ export async function transitionOrderStatus(
         "ORDER_VERSION_CONFLICT",
         "تغيّر الطلب من نافذة أخرى. حدّث الصفحة ثم أعد المحاولة."
       );
+    if (toStatus === "returned") await refuseWhileReplacementTravels(tx, storeId, orderId);
     await tx.orderStatusEvent.create({
       data: {
         storeId,

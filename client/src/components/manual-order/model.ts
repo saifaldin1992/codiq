@@ -4,6 +4,7 @@
  * under its own lock; these are what he sees while typing.
  */
 import type { Product, Variant } from "../order-workspace/product-filter";
+import { livePriceIqd, type PriceCut } from "@shared/merchant/live-price";
 import { optionName } from "@shared/orders/option-name";
 
 export const RECEIVED_METHODS = [
@@ -20,11 +21,16 @@ export type Line = {
   variantId: string;
   productName: string;
   variantName: string | null;
-  priceIqd: number;
+  /** The list price and what runs off it: `linePrice` is what the server will read now. */
+  listIqd: number;
+  cuts?: PriceCut[];
   stock: number;
   quantity: number;
   discountIqd: number;
 };
+
+/** ق-557 — the price of one, a sale that starts or ends while the form is open included. */
+export const linePrice = (line: Line) => livePriceIqd(line.listIqd, line.cuts);
 
 export type Draft = {
   fullName: string;
@@ -69,7 +75,8 @@ export function withVariant(lines: Line[], product: Product, variant: Variant): 
     variantId: variant.id,
     productName: product.name,
     variantName: optionName(variant, product),
-    priceIqd: variant.priceIqd ?? 0,
+    listIqd: variant.priceIqd ?? 0,
+    cuts: product.cuts,
     stock: variant.stockQuantity ?? 0,
     quantity: 1,
     discountIqd: 0,
@@ -84,7 +91,7 @@ const whole = (text: string) => {
 
 /** The figures under the form: the table's fee stands in until the merchant types one. */
 export function totalsOf(draft: Draft, tableFee: number | null) {
-  const subtotal = draft.lines.reduce((sum, line) => sum + line.priceIqd * line.quantity, 0);
+  const subtotal = draft.lines.reduce((sum, line) => sum + linePrice(line) * line.quantity, 0);
   const discount = draft.lines.reduce((sum, line) => sum + line.discountIqd, 0);
   const fee =
     draft.fulfilment === "pickup" ? 0 : draft.fee.trim() ? whole(draft.fee) : (tableFee ?? 0);

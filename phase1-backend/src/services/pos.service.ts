@@ -507,7 +507,7 @@ export async function ingestPosTicket(
             }
 
             // ---- price deviations: the till's prices beside the catalog's ----
-            await recordPriceDeviations(tx, { storeId, ticket, input, variantById, discountIqd });
+            await recordPriceDeviations(tx, { storeId, ticket, input, variantById, order });
 
             // NO LEDGER ENTRY — deliberate, load-bearing, ق-135. See the header.
 

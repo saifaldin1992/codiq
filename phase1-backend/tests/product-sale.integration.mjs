@@ -9,12 +9,16 @@
  *   same instant the larger percentage wins, never both; the window is refused when it ends
  *   before it starts, has already ended, or is longer than 90 days, and a percent outside 1–90;
  *   another store's product is a 404; clearing the sale brings the list price back.
+ *   ق-557: the till's list, its search and its scan, and the search of a manual order, carry the
+ *   cuts that run or are still to come, a deal's included, and `livePriceIqd` reads them to the
+ *   same dinar as the database at every moment.
  *
  * Run: pnpm product-sale:test
  */
 import assert from "node:assert/strict";
 import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
 import { startTestApi } from "./helpers/json-app.mjs";
+import { livePriceIqd } from "../../shared/merchant/live-price.ts";
 
 const testId = `sale-${Date.now()}`;
 const { prisma, server, request } = await startTestApi(
@@ -113,6 +117,62 @@ try {
     [20, 30],
     "the larger percentage wins — 20% sale with a 10% deal stays 20%, never 30%"
   );
+
+  // ── ق-557: one price at the shop, the till and the manual order, now and later ──
+  const campaign = await prisma.marketCampaign.create({
+    data: {
+      ...{ slug: `${testId}-c`, title: "أسبوع", isPublished: true },
+      ...{ startsAt: new Date(at(-5 * HOUR)), endsAt: new Date(at(9 * HOUR)) },
+    },
+  });
+  const dealIn = async (from, to, percentOff, status = "approved") => {
+    const window = { startsAt: new Date(at(from * HOUR)), endsAt: new Date(at(to * HOUR)) };
+    const slot = await prisma.marketDealSlot.create({
+      data: { campaignId: campaign.id, ...window },
+    });
+    const { id: storeId } = await prisma.store.findUniqueOrThrow({ where: { slug: a.slug } });
+    await prisma.marketDeal.create({
+      data: { slotId: slot.id, storeId, productId: product.id, percentOff, status },
+    });
+  };
+  await dealIn(-4, -3, 60); // over
+  await dealIn(-0.5, 0.5, 10); // smaller than the sale beside it
+  await dealIn(2, 4, 35); // to come, after the sale's end
+  await dealIn(2, 4, 80, "pending"); // nobody said yes
+  const fromTill = async () => {
+    const q = encodeURIComponent("عطر");
+    const paths = [
+      "/catalog/products?limit=50",
+      `/pos/products?q=${q}`,
+      `/pos/scan?code=${stamp}-sale`,
+    ];
+    const answers = await Promise.all(paths.map((path) => call(a, path)));
+    return answers.map(({ status, payload }) => {
+      assert.equal(status, 200, JSON.stringify(payload));
+      return payload.products.find((row) => row.id === product.id);
+    });
+  };
+  const held = await fromTill();
+  assert.equal((await quoted()).cart, 20_000);
+  for (const row of held) assert.equal(livePriceIqd(row.variants[0].priceIqd, row.cuts), 20_000);
+  for (const hours of [-3.5, 0, 0.75, 1.5, 3, 5]) {
+    const moment = new Date(Date.now() + hours * HOUR);
+    for (const list of [25_000, 333, 1, 999_999_999]) {
+      const [row] =
+        await prisma.$queryRaw`SELECT codiq_live_price(${product.id}::uuid, ${list}::int, ${moment}) AS price`;
+      for (const { cuts } of hours < 0 ? [] : held)
+        assert.equal(
+          livePriceIqd(list, cuts, moment.getTime()),
+          Number(row.price),
+          `${hours}h ${list}`
+        );
+    }
+  }
+  assert.ok(
+    held.every(({ cuts }) => cuts.length === 3),
+    "what is over is not carried"
+  );
+  await prisma.marketDeal.deleteMany({ where: { productId: product.id } });
 
   // ── refused windows and percentages ──
   const refused = [

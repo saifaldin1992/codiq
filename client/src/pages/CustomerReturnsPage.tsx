@@ -9,6 +9,7 @@
  * read is a rejection he will phone about, and the merchant was required to
  * write one precisely so this line could exist.
  */
+import "@/i18n/for-customer-orders"; // first: its words
 import { useOwnList } from "@/components/storefront/use-own-list";
 import { SignInFirst } from "@/components/storefront/sign-in-first";
 import { useCallback } from "react";
@@ -21,6 +22,7 @@ import { useStorefront } from "@/components/StorefrontProvider";
 import { storefrontApi } from "@/lib/storefront-api";
 import type { ReturnRequest } from "@/lib/storefront-rows";
 import { iqd, LOCALE } from "@/lib/locale";
+import { t } from "@/i18n";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Badge } from "@/components/ui/badge";
 
@@ -29,7 +31,10 @@ const day = (value: string) =>
     new Date(value)
   );
 
-/** Each state says what it MEANS for him, not what it is called in the database. */
+/**
+ * Each state says what it MEANS for him, not what it is called in the database. A yes means
+ * what he asked for (ق-557), so its sentence is `meaningOf`'s.
+ */
 const STATE: Record<ReturnRequest["status"], { label: string; meaning: string; tint: string }> = {
   requested: {
     label: "بانتظار رد التاجر",
@@ -38,7 +43,7 @@ const STATE: Record<ReturnRequest["status"], { label: string; meaning: string; t
   },
   approved: {
     label: "تمت الموافقة",
-    meaning: "وافق التاجر وأُرجع الطلب.",
+    meaning: "",
     tint: "bg-codiq-success-soft text-codiq-success",
   },
   rejected: {
@@ -52,6 +57,11 @@ const STATE: Record<ReturnRequest["status"], { label: string; meaning: string; t
     tint: "bg-codiq-neutral-soft text-codiq-text-secondary",
   },
 };
+
+const meaningOf = (item: ReturnRequest) =>
+  item.status === "approved"
+    ? t(item.kind === "exchange" ? "returns.meansExchange" : "returns.meansRefund")
+    : STATE[item.status].meaning;
 
 export default function CustomerReturnsPage() {
   const { slug, customer, loading } = useStorefront();
@@ -110,7 +120,7 @@ export default function CustomerReturnsPage() {
                 </Link>
                 <Badge className={state.tint}>{state.label}</Badge>
               </div>
-              <p className="mt-1 text-[13px] text-[var(--storefront-muted)]">{state.meaning}</p>
+              <p className="mt-1 text-[13px] text-[var(--storefront-muted)]">{meaningOf(item)}</p>
               <p className="mt-1.5 text-[13px] leading-6 text-[var(--storefront-text)]">
                 سببك: {item.reason}
               </p>

@@ -5,6 +5,7 @@ import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
 import { productTexts, textsPayload } from "./product-fields.js";
+import { withPriceCuts } from "./price-cuts.js";
 import { salePayload } from "./product-sale-fields.js";
 import {
   encodeListCursor,
@@ -323,10 +324,7 @@ export async function listProducts(
     ...(found ? { id: { in: found.ids } } : {}),
     ...keysetWhere("createdAt", "desc", cursor),
   };
-  // The id tiebreaker is load-bearing, not cosmetic: a CSV import writes many
-  // products in the same transaction, so createdAt alone leaves their relative
-  // order undefined and the keyset cursor can then skip or repeat rows across
-  // pages. Every other paginated list in the platform already sorts this way.
+  // The id breaks the tie: a CSV import writes many products at one createdAt.
   const rows = await prisma.product.findMany({
     where,
     include: productInclude,
@@ -336,7 +334,8 @@ export async function listProducts(
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(CATALOG_LIST_KIND, last.createdAt, last.id)
   );
-  return { products: page.map(productPayload), nextCursor, searchCapped: found?.capped ?? false };
+  const products = await withPriceCuts(prisma, page.map(productPayload));
+  return { products, nextCursor, searchCapped: found?.capped ?? false };
 }
 
 /**
@@ -386,7 +385,8 @@ export async function searchPosProducts(storeId: string, needle: string, limit: 
       },
     },
   });
-  return { products: inSearchOrder(page.hits, rows), hasMore: page.hasMore };
+  const products = await withPriceCuts(prisma, inSearchOrder(page.hits, rows));
+  return { products, hasMore: page.hasMore };
 }
 
 /** What the merchant wrote for a new product, read and checked before the transaction opens. */

@@ -1,6 +1,12 @@
 /** ق-135, ق-520 — the cart. Any edit discards the ticket: an edited sale is a different sale. */
 import { useCallback, useState } from "react";
-import { type CartLine, type CatalogProduct, type CatalogVariant, parseIqd } from "./shared";
+import {
+  type CartLine,
+  type CatalogProduct,
+  type CatalogVariant,
+  parseIqd,
+  priceNow,
+} from "./shared";
 
 export function useTillCart(freshTicket: () => void, focusScan: () => void) {
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -25,7 +31,7 @@ export function useTillCart(freshTicket: () => void, focusScan: () => void) {
             productName: product.name,
             variantName: variant.name,
             sku: variant.sku,
-            unitPriceIqd: variant.priceIqd,
+            unitPriceIqd: priceNow(product, variant),
             quantity: 1,
           },
         ];

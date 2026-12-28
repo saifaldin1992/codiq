@@ -7,6 +7,8 @@
  *   4. The cart is still there after a reload; one emptied by mistake comes back.
  *   5. A cart whose sale was already recorded does not come back.
  *   6. Two tabs of one till send one sale at a time, and only one of them keeps the cart.
+ *   7. ق-557: a product on a scheduled sale is shown and rung at the shop's price, from the grid
+ *      and from a code the device does not hold; when the sale ends its own price is back.
  *
  * Run: pnpm till-counter:browser
  */
@@ -219,6 +221,26 @@ try {
   await at("till-order-number", second).waitFor();
   assert.equal(await prisma.storeOrder.count({ where: { storeId: store.id } }), 3);
   assert.equal(await page.evaluate(() => navigator.storage.persist !== undefined), true);
+
+  // ── 7. a scheduled sale ──────────────────────────────────────────────────
+  await second.close();
+  const ends = Date.now() + 3_600_000;
+  const window = { saleStartsAt: new Date(ends - 7_200_000), saleEndsAt: new Date(ends) };
+  await prisma.product.updateMany({
+    where: { id: { in: [near.id, far.id] } },
+    data: { salePercent: 15, ...window },
+  });
+  await page.clock.install();
+  await page.reload();
+  const card = at(`till-add-${cup.id}`);
+  await card.getByText("٤٬٢٥٠").waitFor();
+  await card.click();
+  await total.filter({ hasText: "٤٬٢٥٠" }).waitFor();
+  await scan(farOption.sku);
+  await total.filter({ hasText: "١٠٬٢٠٠" }).waitFor(); // 4,250 + 7,000 less 15%
+  await at("till-clear-cart").click();
+  await page.clock.fastForward("01:01:00");
+  await card.getByText("٥٬٠٠٠").waitFor();
 
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ suite: "till-counter-browser", status: "passed" }));

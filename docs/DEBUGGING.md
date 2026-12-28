@@ -154,7 +154,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/whatsapp` | — |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (624)
+## ٥. فهرس رموز الأخطاء (626)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -533,6 +533,7 @@ pnpm market:cart                               # اختبار واحد
 | `ORDER_CONTACT_CLOSED` | 409 | يُسجَّل التأكيد لطلب أرسله الزبون ولم يبدأ تجهيزه بعد. | services/orders/contact-marks.ts |
 | `ORDER_LIMIT_EXCEEDED` | 422 | منتج أو أكثر يتجاوز الحد المسموح في الطلب الواحد. | modules/market-cart/cart/rules.ts، services/storefront/cart.ts، services/storefront/checkout.ts |
 | `ORDER_NOT_CANCELLABLE` | 409 | بدأ المتجر بتجهيز طلبك، فلم يعد إلغاؤه من هنا ممكناً. تواصل مع المتجر. | modules/market-orders/after-sales/shopper.ts، services/order-self-cancel.service.ts |
+| `ORDER_NOT_EXCHANGEABLE` | 409 | الاستبدال لطلب مستلَم لم يُرجَع. حالة هذا الطلب تغيّرت. | services/returns/exchange.ts |
 | `ORDER_NOT_FOUND` | 404 | الطلب غير موجود. | modules/digital-products/routes.ts، modules/market-cart/checkout/orders.ts، modules/market-orders/after-sales/shopper.ts و2 غيرها |
 | `ORDER_NOT_INVOICED` | 409 | لا فاتورة لطلب أُلغي أو رُفض. | modules/customer-invoice/service.ts |
 | `ORDER_NOT_RATABLE` | 422 | التقييم متاح بعد استلام الطلب. | modules/market-orders/after-sales/shopper.ts |
@@ -643,6 +644,7 @@ pnpm market:cart                               # اختبار واحد
 | `REFUSAL_REASON_REQUIRED` | 422 | اكتب سبب الرفض بين 3 و300 حرف: يصل إلى التاجر كما هو. | services/registration.service.ts |
 | `REGISTRATION_NOT_DECIDED` | 409 | هذا التاجر لم يُعتمد بعد — قرار طلبه يُتّخذ من «طلبات التسجيل». | services/merchant-suspension.service.ts |
 | `RELIABILITY_DAILY_LIMIT` | 429 | — | modules/customer-reliability/service.ts |
+| `REPLACEMENT_ON_ITS_WAY` | 409 | — | services/returns/exchange.ts |
 | `REPORT_ALREADY_DECIDED` | 409 | بُتّ في هذا البلاغ من قبل. | modules/messaging/moderation.ts |
 | `REPORT_NOT_ALLOWED` | 422 | تُبلغ عن رسالة كتبها الطرف الآخر فقط. | modules/messaging/moderation.ts |
 | `REPORT_NOT_FOUND` | 404 | البلاغ غير موجود. | modules/messaging/moderation.ts |

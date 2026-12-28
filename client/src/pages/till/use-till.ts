@@ -39,14 +39,13 @@ function useQueueStart(queue: TillQueue) {
   }, [queue]);
 }
 
-/** While the offline pill is up, its «منذ …» moves with the clock. */
-function useAgeTick(shown: boolean) {
-  const [, setAgeTick] = useState(0);
+/** The offline pill's «منذ …» and the prices of a sale (ق-557) move with the clock. */
+function useMinutes() {
+  const [, setMinutes] = useState(0);
   useEffect(() => {
-    if (!shown) return;
-    const timer = window.setInterval(() => setAgeTick((n) => n + 1), 60_000);
+    const timer = window.setInterval(() => setMinutes((n) => n + 1), 60_000);
     return () => window.clearInterval(timer);
-  }, [shown]);
+  }, []);
 }
 
 /** The scan box, which takes the focus back whenever no panel owns it. */
@@ -137,7 +136,7 @@ export function useTill(slug: string) {
     if (queueState.halt === "revoked") setRevoked(true);
   }, [queueState.halt, setRevoked]);
   const showOfflinePill = queueState.offline || parts.catalogFromSnapshot;
-  useAgeTick(showOfflinePill);
+  useMinutes();
   useEffect(() => {
     if (device) focusScan();
   }, [device, focusScan]);

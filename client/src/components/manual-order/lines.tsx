@@ -9,8 +9,9 @@ import { numberFormat as money } from "@/lib/locale";
 import { Notice } from "@/components/ui/notice";
 import { useProductSearch, type Product, type Variant } from "../order-workspace/product-filter";
 import { lineName } from "@/lib/line-name";
+import { livePriceIqd } from "@shared/merchant/live-price";
 import { optionName } from "@shared/orders/option-name";
-import type { Line } from "./model";
+import { type Line, linePrice } from "./model";
 import { TextField } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 
@@ -65,7 +66,7 @@ export function LinePicker({
                   </span>
                   <span className="shrink-0 text-xs text-codiq-text-muted tabular-nums">
                     {t("manualOrder.priceStock", {
-                      price: money.format(variant.priceIqd ?? 0),
+                      price: money.format(livePriceIqd(variant.priceIqd ?? 0, product.cuts)),
                       stock: money.format(variant.stockQuantity ?? 0),
                     })}
                   </span>
@@ -119,7 +120,7 @@ function LineRow({
   onChange: (line: Line) => void;
   onRemove: () => void;
 }) {
-  const lineTotal = line.priceIqd * line.quantity;
+  const lineTotal = linePrice(line) * line.quantity;
   return (
     <li
       data-testid="manual-order-line"
@@ -132,7 +133,7 @@ function LineRow({
         </p>
         <p className="text-xs text-codiq-text-muted tabular-nums">
           {t("manualOrder.linePrice", {
-            price: money.format(line.priceIqd),
+            price: money.format(linePrice(line)),
             total: money.format(lineTotal - line.discountIqd),
           })}
         </p>

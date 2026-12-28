@@ -10,6 +10,7 @@ import { t } from "@/i18n";
 import { lineName } from "@/lib/line-name";
 import { numberFormat as money } from "@/lib/locale";
 import type { BundleDraft, StoreBundle } from "@/lib/bundles";
+import { livePriceIqd } from "@shared/merchant/live-price";
 import { LinePicker } from "../manual-order/lines";
 import { TextAreaField, TextField } from "@/components/ui/field";
 
@@ -190,8 +191,8 @@ export function BundleEditor({
           onPick={(product, variant) => {
             if (lines.some((line) => line.variantId === variant.id)) return;
             const label = lineName(product.name, variant.name);
-            const line = { variantId: variant.id, label, priceIqd: variant.priceIqd ?? 0 };
-            setLines([...lines, { ...line, quantity: 1 }]);
+            const priceIqd = livePriceIqd(variant.priceIqd ?? 0, product.cuts);
+            setLines([...lines, { variantId: variant.id, label, priceIqd, quantity: 1 }]);
           }}
         />
       ) : null}

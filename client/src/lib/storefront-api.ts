@@ -428,13 +428,13 @@ export const storefrontApi = {
       method: "POST",
       body: JSON.stringify(body),
     }),
-  // CD-3 — the returns portal. Asking is not returning: these only create and
-  // read requests; the merchant's approval is what moves the order.
+  // CD-3 — the returns: these only create and read requests; the merchant decides.
   returns: (slug: string, cursor?: string | null) =>
     storefrontRequest<{
       requests: {
         id: string;
         status: "requested" | "approved" | "rejected" | "withdrawn";
+        kind: "refund" | "exchange";
         reason: string;
         decisionNote: string | null;
         decidedAt: string | null;

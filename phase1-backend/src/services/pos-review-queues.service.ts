@@ -15,6 +15,7 @@ import {
   readListCursor,
 } from "./list-page.js";
 import { dbForStore, dbForStoreWrite } from "../db/tenant-router.js";
+import { livePrices } from "./live-price.js";
 
 // ---------------------------------------------------------------- price deviations
 
@@ -27,9 +28,10 @@ import { dbForStore, dbForStoreWrite } from "../db/tenant-router.js";
  * line at 0, or discount a ticket to nothing, and keep the cash, and the order
  * recorded it faithfully where no screen ever compared it to anything.
  *
- * So every line whose unit price differs from the variant's CURRENT catalog
- * price is written down, in either direction, and so is every ticket-level
- * discount. Recorded, never refused — the shortfall queue's rule, applied to
+ * So every line whose unit price differs from the variant's catalog price is
+ * written down, in either direction, and so is every ticket-level discount. The
+ * catalog price is the one of the sale's own hour, a scheduled sale included
+ * (ق-557). Recorded, never refused — the shortfall queue's rule, applied to
  * money. A deviation is a question for the owner, not an accusation: the
  * catalog may have changed after an offline sale was rung, and the screen says
  * so.
@@ -50,13 +52,13 @@ type DeviationRow = {
 
 function priceDeviationsFor(
   lines: { variantId: string; quantity: number; unitPriceIqd: number }[],
-  variantById: Map<string, { priceIqd: number }>,
+  catalogPrices: Map<string, number>,
   discountIqd: number,
   subtotalIqd: number
 ): DeviationRow[] {
   const rows: DeviationRow[] = [];
   for (const line of lines) {
-    const catalog = variantById.get(line.variantId)?.priceIqd;
+    const catalog = catalogPrices.get(line.variantId);
     if (catalog === undefined || catalog === line.unitPriceIqd) continue;
     rows.push({
       variantId: line.variantId,
@@ -206,12 +208,17 @@ export async function recordPriceDeviations(
     ticket: { id: string };
     input: { lines: { variantId: string; quantity: number; unitPriceIqd: number }[] };
     variantById: Map<string, { priceIqd: number }>;
-    discountIqd: number;
+    order: { discountIqd: number; soldAt: Date | null };
   }
 ) {
-  const { storeId, ticket, input, variantById, discountIqd } = sale;
+  const { storeId, ticket, input, variantById, order } = sale;
+  const ids = Array.from(variantById.keys());
+  const live = await livePrices(tx, ids, order.soldAt ?? undefined);
+  const catalogPrices = new Map(
+    ids.map((id) => [id, live.get(id) ?? variantById.get(id)!.priceIqd] as const)
+  );
   const subtotalIqd = input.lines.reduce((sum, line) => sum + line.unitPriceIqd * line.quantity, 0);
-  const rows = priceDeviationsFor(input.lines, variantById, discountIqd, subtotalIqd);
+  const rows = priceDeviationsFor(input.lines, catalogPrices, order.discountIqd, subtotalIqd);
   await tx.posPriceDeviation.createMany({
     data: rows.map((row) => ({ ...row, storeId, posTicketId: ticket.id })),
   });

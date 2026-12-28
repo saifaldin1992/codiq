@@ -801,6 +801,7 @@
                   "ORDER_CONTACT_CLOSED",
                   "ORDER_LIMIT_EXCEEDED",
                   "ORDER_NOT_CANCELLABLE",
+                  "ORDER_NOT_EXCHANGEABLE",
                   "ORDER_NOT_FOUND",
                   "ORDER_NOT_INVOICED",
                   "ORDER_NOT_RATABLE",
@@ -911,6 +912,7 @@
                   "REFUSAL_REASON_REQUIRED",
                   "REGISTRATION_NOT_DECIDED",
                   "RELIABILITY_DAILY_LIMIT",
+                  "REPLACEMENT_ON_ITS_WAY",
                   "REPORT_ALREADY_DECIDED",
                   "REPORT_NOT_ALLOWED",
                   "REPORT_NOT_FOUND",
@@ -37596,7 +37598,6 @@
                           "type": "string",
                           "description": "المتجر الذي تخص هذه القائمة — صدىً مقصود يجعل الاستجابة واصفةً لنفسها."
                         },
-                        "products": {},
                         "searchCapped": {}
                       }
                     }
@@ -96789,7 +96790,7 @@
             ]
           },
           "409": {
-            "description": "`ORDER_VERSION_CONFLICT`",
+            "description": "`ORDER_VERSION_CONFLICT` · `REPLACEMENT_ON_ITS_WAY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -96798,7 +96799,8 @@
               }
             },
             "x-codiq-error-codes": [
-              "ORDER_VERSION_CONFLICT"
+              "ORDER_VERSION_CONFLICT",
+              "REPLACEMENT_ON_ITS_WAY"
             ]
           },
           "413": {
@@ -123591,6 +123593,14 @@
         "قبل المتجر هذا الطلب، فلم يعد إلغاؤه من هنا ممكناً. تواصل مع المتجر."
       ]
     },
+    "ORDER_NOT_EXCHANGEABLE": {
+      "statuses": [
+        409
+      ],
+      "messages": [
+        "الاستبدال لطلب مستلَم لم يُرجَع. حالة هذا الطلب تغيّرت."
+      ]
+    },
     "ORDER_NOT_FOUND": {
       "statuses": [
         404
@@ -124457,6 +124467,12 @@
     "RELIABILITY_DAILY_LIMIT": {
       "statuses": [
         429
+      ],
+      "messages": []
+    },
+    "REPLACEMENT_ON_ITS_WAY": {
+      "statuses": [
+        409
       ],
       "messages": []
     },

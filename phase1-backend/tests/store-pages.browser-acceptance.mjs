@@ -238,6 +238,24 @@ try {
   await shot("cancelled");
   assert.equal(await stateMark(), 0, "a cancelled order has the tick of a finished one");
 
+  // ── his returns: a yes says what he asked for (ق-557) ──────────────────────
+  for (const [order, kind] of [
+    [orders[2], "exchange"],
+    [orders[3], "refund"],
+  ])
+    await prisma.returnRequest.create({
+      data: {
+        ...{ storeId: store.id, orderId: order.id, customerId: me.id, kind, status: "approved" },
+        ...{ reason: "المقاس صغير", reversalDeadline: new Date() },
+        ...{ decidedAt: new Date(), decidedByKind: "merchant", decidedById: store.merchantId },
+      },
+    });
+  await go("/account/returns");
+  const answerOf = (number) => page.locator("main li").filter({ hasText: number });
+  await answerOf("MINE-4").getByText("أُرجع الطلب").waitFor();
+  await answerOf("MINE-3").getByText("وافق التاجر على الاستبدال").waitFor();
+  assert.equal(await answerOf("MINE-3").getByText("أُرجع الطلب").count(), 0);
+
   // ── his word on the store's offers ─────────────────────────────────────────
   await prisma.customer.update({ where: { id: me.id }, data: { email: `${runId}.s@codiq.test` } });
   await go("/account/preferences");
