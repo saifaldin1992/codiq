@@ -10,8 +10,8 @@
  *      leave every feature open: a merchant keeps what he subscribed with until he renews. The
  *      one exception is opt-in (ق-365, «موثوقيّة الزبون»): only terms that say 1 open it.
  *
- *   5. ق-539: «بكسل ميتا وتيك توك» is a switch of its own. The 20,000 plan sells it and not Snap
- *      and Google; an id is refused by name where its half is shut; and terms published before
+ *   5. ق-539: «بكسل ميتا وتيك توك» is a switch of its own. A plan may sell it and not Snap and
+ *      Google; an id is refused by name where its half is shut; and terms published before
  *      it say of it what they said of the pixels as one.
  *
  * Run: pnpm plan-switches:test
@@ -44,6 +44,11 @@ const SWITCHES = [
   "api_keys",
   "webhooks",
   "customer_reliability", // ق-365: opt-in
+  "themes", // ق-558
+  "abandoned_cart",
+  "card_payment",
+  "auto_whatsapp",
+  "smart_assistant",
 ];
 const planCodes = [];
 
@@ -174,14 +179,14 @@ try {
     return [social, integrations];
   };
   assert.deepEqual(await sells("free"), [0, 0]);
-  assert.deepEqual(await sells("starter"), [1, 0], "«الأساسية» opens Meta and TikTok alone");
   assert.deepEqual(await sells("growth"), [1, 1]);
   assert.deepEqual(await sells("pro"), [1, 1]);
 
-  await assign("starter");
+  const half = await makePlan("half", { ...LIMITS, social_pixels: 1, integrations: 0 });
+  await assign(half);
   await noDaysLeft(prisma, merchantId);
-  const onStarter = await switchesNow();
-  assert.deepEqual([onStarter.social_pixels, onStarter.integrations], [true, false]);
+  const onHalf = await switchesNow();
+  assert.deepEqual([onHalf.social_pixels, onHalf.integrations], [true, false]);
   const turnedOn = await pixels({ ...meta, isEnabled: true });
   assert.equal(turnedOn.status, 200, JSON.stringify(turnedOn.payload));
   assert.deepEqual(await shownPixels(), meta);
@@ -204,7 +209,7 @@ try {
 
   // A plan that keeps one half stops the other half alone, on its day (ق-511).
   assert.equal((await pixels({ ...meta, ...snap })).status, 200);
-  await assign("starter");
+  await assign(half);
   assert.deepEqual(await shownPixels(), { ...meta, ...snap }, "seven days yet");
   await prisma.merchantSubscription.updateMany({
     where: { merchantId, status: "active" },

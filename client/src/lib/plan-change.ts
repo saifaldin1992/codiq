@@ -6,6 +6,7 @@ import { askConfirm } from "@/components/ui/confirm-dialog";
 import { accountText as say, type PaymentMethod } from "@/lib/account";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { dayFormat, numberFormat } from "@/lib/locale";
+import { planTitle } from "@shared/plans/plan-name";
 
 type Preview = {
   subscriptionId: string | null;
@@ -63,7 +64,7 @@ export async function confirmPlanChange(input: {
   );
   const lost = preview.lostDays > 0;
   const agreed = await askConfirm(
-    say("changeAsk", { merchant: input.merchantName, plan: preview.to.name }),
+    say("changeAsk", { merchant: input.merchantName, plan: planTitle(preview.to.name) }),
     { detail: outcomeLines(preview), confirmLabel: say("changeButton"), destructive: lost }
   );
   if (!agreed) return null;

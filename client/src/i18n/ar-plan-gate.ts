@@ -1,6 +1,7 @@
 /** Ideas study ل-13 — the features a plan opens, and the line over the ones it does not. */
 export const arPlanGate = {
-  "planGate.locked": "«{feature}» ليست في باقتك «{plan}».",
+  "planGate.locked": "«{feature}» ليست في {plan}.",
+  "planGate.openedBy": "{plan} تفتح «{feature}».",
   "planGate.upgrade": "ترقية",
   "planGate.feature.custom_domain": "الدومين",
   "planGate.feature.custom_roles": "الأدوار المخصّصة للفريق",
@@ -10,12 +11,22 @@ export const arPlanGate = {
   "planGate.feature.api_keys": "مفاتيح الربط",
   "planGate.feature.webhooks": "روابط الإشعار",
   "planGate.feature.customer_reliability": "موثوقيّة الزبون",
+  "planGate.feature.themes": "خط المتجر",
+  "planGate.feature.abandoned_cart": "تذكير السلة المتروكة",
+  "planGate.feature.card_payment": "الدفع بالبطاقة",
+  "planGate.feature.auto_whatsapp": "رسائل واتساب التلقائية",
+  "planGate.feature.smart_assistant": "المساعد الذكي",
   "planGate.editorTitle": "ميزات الباقة",
   "planTerms.commissionInvalid": "اكتب عمولة المنصة نسبة بين 0 و100، مثل 3 أو 2.5.",
   "planTerms.max_stores": "المتاجر",
   "planTerms.max_products": "المنتجات",
+  "planTerms.max_categories": "التصنيفات",
   "planTerms.max_staff": "الموظفون",
   "planTerms.max_monthly_orders": "طلبات الشهر",
   "planTerms.max_monthly_codes": "رموز الشهر",
-  "planTerms.max_image_storage_mb": "مساحة الصور (ميغابايت)",
+  "planTerms.max_image_storage_mb": "مساحة الصور والفيديو (ميغابايت)",
+  "planTerms.unlimited": "بلا حد",
+  "planTerms.listed": "تظهر في صفحة الأسعار",
+  "planTerms.listedHint":
+    "أطفئها لباقة اتفقت عليها مع تاجر واحد: تسندها إليه من لوحتك، ولا يراها غيره.",
 } as const;

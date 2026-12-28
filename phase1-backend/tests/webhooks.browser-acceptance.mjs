@@ -8,8 +8,8 @@
  */
 import assert from "node:assert/strict";
 import { killTree } from "./helpers/child-process.mjs";
-import { merchantDesk, openFromMenu } from "./helpers/browser-session.mjs";
-import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { openFromMenu } from "./helpers/browser-session.mjs";
+import { topPlanDesk } from "./helpers/top-plan-desk.mjs";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
 
 const runId = `whkui${Date.now().toString(36)}`;
@@ -21,7 +21,7 @@ let browser;
 const summary = {};
 try {
   await waitUntilUp(`${base}/api/health`);
-  const desk = await merchantDesk(prisma, registerMerchantDirect, base, runId);
+  const desk = await topPlanDesk(prisma, base, runId);
   ({ browser } = desk);
   const { page, store } = desk;
 

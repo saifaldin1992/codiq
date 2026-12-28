@@ -59,7 +59,7 @@ async function promised() {
   const { plans, trial } = await (await fetch(`${base}/api/public/plans`)).json();
   const free = plans.find((plan) => plan.isDefault);
   return {
-    month: `أول شهر مجاني على باقة ${trial.planName}`,
+    month: `أول شهر مجاني على ${trial.planName}`,
     products: arabic(free.limits.max_products),
     orders: arabic(free.limits.max_monthly_orders),
     another: plans.find((plan) => !plan.isDefault && plan.code !== trial.planCode),
@@ -77,7 +77,7 @@ async function homePage(page, offer) {
   const facts = oneLine(await page.getByTestId("offer-facts-card").innerText());
   const question = page.locator("#faq, section").filter({ hasText: "هل أحتاج بطاقة" }).last();
   const answers = oneLine(await question.evaluate((node) => node.textContent));
-  for (const said of [offer.month, `${offer.products} منتجات`, `${offer.orders} طلبات`]) {
+  for (const said of [offer.month, `${offer.products} منتجاً`, `${offer.orders} طلباً`]) {
     assert.ok(facts.includes(said), `«${said}» in «${facts}»`);
     assert.ok(answers.includes(said), `the same in the questions: «${said}»`);
   }
@@ -180,7 +180,7 @@ try {
   await wrongThenRight(page, taken);
   await straightIn(page, `${taken}-shop`);
   await page.goto(`${base}/merchant/stores/${taken}-shop/dashboard/settings/subscription`);
-  await page.getByText(offer.month.replace("أول شهر مجاني على باقة ", "")).first().waitFor();
+  await page.getByText(offer.month.replace("أول شهر مجاني على ", "")).first().waitFor();
 
   // ── 4. the plan he chose, asked for in his name ──────────────────────────
   const chooser = await opened.phone("chooser");

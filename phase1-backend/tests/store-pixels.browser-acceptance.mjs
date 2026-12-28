@@ -1,7 +1,7 @@
 /**
  * ق-539 — the ad pixels, in the browser.
  *
- *   1. A merchant on the 20,000 plan turns Meta and TikTok on. Snap and Google are on the same
+ *   1. A merchant on a plan that opens one half turns Meta and TikTok on. Snap and Google are on the same
  *      screen, greyed under the line that names them, and saving says nothing about them.
  *   2. A shopper goes from that store to another without a page load of his own: the second page
  *      holds the second store's pixel alone, and nothing of his visit there is told to the first.
@@ -30,13 +30,17 @@ try {
 
   // ── 1. the plan that opens one half ────────────────────────────────────────
   const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
-  const starter = await prisma.plan.findUniqueOrThrow({
-    where: { code: "starter" },
-    include: { versions: { orderBy: { version: "desc" }, take: 1 } },
+  const limits = { max_stores: 5, social_pixels: 1, integrations: 0 };
+  const half = await prisma.plan.create({
+    data: {
+      ...{ code: runId, name: "نصف البكسل", isListed: false },
+      versions: { create: { version: 1, monthlyPriceIqd: 0, commissionBps: 0, limits } },
+    },
+    include: { versions: true },
   });
   await prisma.merchantSubscription.updateMany({
     where: { merchantId, status: "active" },
-    data: { planId: starter.id, planVersionId: starter.versions[0].id },
+    data: { planId: half.id, planVersionId: half.versions[0].id },
   });
   await noDaysLeft(prisma, merchantId);
   await page.goto(`${base}/merchant/stores/${runId}/dashboard/settings/integrations`);
@@ -46,7 +50,7 @@ try {
   assert.equal(await page.getByTestId("pixel-ga4-input").isDisabled(), true);
   await page.getByTestId("pixel-meta-input").fill(FIRST);
   await page.getByTestId("pixels-enabled-toggle").check();
-  await handsOn(page).shot("pixels-starter");
+  await handsOn(page).shot("pixels-half");
   await page.getByTestId("pixels-save").click();
   await page.getByTestId("integrations-notice").waitFor();
   const kept = await prisma.storeMarketingSettings.findUniqueOrThrow({

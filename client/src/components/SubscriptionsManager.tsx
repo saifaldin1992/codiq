@@ -41,7 +41,8 @@ type MerchantRow = {
   isActive: boolean;
   storeCount: number;
   plan: { code: string; name: string } | null;
-  subscriptionEndsAt?: string | null;
+  /** ق-181: a free month, and its last day. */
+  trialEndsAt?: string | null;
   isTrial?: boolean;
   billingState?: BillingState;
   paidThrough?: string | null;
@@ -84,9 +85,9 @@ function MerchantSubscriptionRow({
       <div className="flex flex-wrap items-center gap-3">
         <Badge tone="neutral">{t("directory.storeCount", { n: merchant.storeCount })}</Badge>
         <Badge tone="accent">{merchant.plan?.name ?? t("directory.noPlan")}</Badge>
-        {merchant.isTrial && merchant.subscriptionEndsAt ? (
+        {merchant.isTrial && merchant.trialEndsAt ? (
           <Badge data-testid="subscription-trial-badge" tone="warning">
-            تجربة حتى {day(merchant.subscriptionEndsAt)}
+            تجربة حتى {day(merchant.trialEndsAt)}
           </Badge>
         ) : null}
         <BillingChip state={merchant.billingState} paidThrough={merchant.paidThrough} />

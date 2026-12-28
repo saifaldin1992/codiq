@@ -1,7 +1,8 @@
 /** ق-503 — a plan's numbers in words: one saying for its card, the table and «باقتي واشتراكي». */
 import { t } from "@/i18n";
 import { num } from "@/lib/locale";
-import { PLAN_SWITCH_CODES, type PlanSwitchCode } from "@shared/plans/switches";
+import { isUnlimited } from "@shared/plans/limits";
+import { NOT_SOLD_YET, PLAN_SWITCH_CODES } from "@shared/plans/switches";
 import { counted, countedOrders, countedProducts, type PublicPlan } from "@/lib/offer";
 
 export type SoldPlan = Pick<
@@ -13,11 +14,10 @@ export type SoldPlan = Pick<
   | "commissionPercent"
   | "isRecommended"
   | "limits"
+  | "byAgreement"
   | "switches"
 >;
 
-/** What works for nobody yet is not written on the prices: ق-365 waits for the lawyer. */
-const NOT_SOLD_YET: readonly PlanSwitchCode[] = ["customer_reliability"];
 /** What a merchant is told a plan opens. */
 export const TOLD_SWITCHES = PLAN_SWITCH_CODES.filter((code) => !NOT_SOLD_YET.includes(code));
 
@@ -25,12 +25,26 @@ export const limitOf = (plan: SoldPlan, key: string) => plan.limits[key] ?? 0;
 /** A plan from before the switches says nothing of them: open. */
 export const opens = (plan: SoldPlan, code: string) => plan.switches?.[code] !== false;
 
+/** «٦٠٠», «بلا حد». */
+export const limitText = (count: number) =>
+  isUnlimited(count) ? t("plans.unlimited") : num(count);
+
 const countedStaff = (count: number) =>
+  isUnlimited(count)
+    ? t("plans.staff.unlimited")
+    : counted(count, {
+        one: t("plans.staff.one"),
+        two: t("plans.staff.two"),
+        few: t("plans.staff.few"),
+        many: t("plans.staff.many"),
+      });
+
+const countedCodes = (count: number) =>
   counted(count, {
-    one: t("plans.staff.one"),
-    two: t("plans.staff.two"),
-    few: t("plans.staff.few"),
-    many: t("plans.staff.many"),
+    one: t("plans.code.one"),
+    two: t("plans.code.two"),
+    few: t("plans.code.few"),
+    many: t("plans.code.many"),
   });
 
 /** «٣ أشهر مجاناً» on the yearly choice (ق-288, ق-390). */
@@ -53,3 +67,10 @@ export const storageText = (megabytes: number) =>
 export const ordersText = (plan: SoldPlan) => countedOrders(limitOf(plan, "max_monthly_orders"));
 export const productsText = (plan: SoldPlan) => countedProducts(limitOf(plan, "max_products"));
 export const staffText = (plan: SoldPlan) => countedStaff(limitOf(plan, "max_staff"));
+/** ق-558: the codes of a month, and what the orders after them have. */
+export const codesText = (plan: SoldPlan) =>
+  t("plans.codes", { codes: countedCodes(limitOf(plan, "max_monthly_codes")) });
+/** «باقة 85», for the plan agreed with a merchant: it has everything the largest one sold has. */
+export const largestSold = (plans: SoldPlan[]) =>
+  plans.filter((plan) => !plan.byAgreement).sort((a, b) => b.monthlyPriceIqd - a.monthlyPriceIqd)[0]
+    ?.name;

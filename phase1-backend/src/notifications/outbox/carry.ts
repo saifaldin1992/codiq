@@ -7,6 +7,7 @@
  */
 import type { NotificationOutbox } from "@prisma/client";
 import { dbForPlatformDesk } from "../../db/tenant-router.js";
+import { planOpens } from "../../services/entitlement/switches.js";
 import { flagDecisions } from "../../services/feature-flags.service.js";
 import { notificationKind } from "../messaging-compliance.service.js";
 import type { NotificationProvider, ProviderResult } from "../notification-provider.js";
@@ -17,7 +18,10 @@ import { type renderMessage, replyToFor } from "./render.js";
 const SWITCH = "whatsapp_messages";
 type Refusal = { outcome: string } | null;
 
-/** Is the platform's WhatsApp open for this store? What belongs to no store stays on mail. */
+/**
+ * Is WhatsApp open for this store, by the platform and in its plan (ق-558)? What belongs to no
+ * store stays on mail.
+ */
 async function whatsappOpen(storeId: string | null): Promise<boolean> {
   if (!storeId) return false;
   const client = dbForPlatformDesk();
@@ -25,7 +29,9 @@ async function whatsappOpen(storeId: string | null): Promise<boolean> {
     where: { id: storeId },
     select: { merchantId: true },
   });
-  return (await flagDecisions([SWITCH], { merchantId, storeId }, client))(SWITCH) === true;
+  if ((await flagDecisions([SWITCH], { merchantId, storeId }, client))(SWITCH) !== true)
+    return false;
+  return planOpens(client, merchantId, "auto_whatsapp");
 }
 
 async function whatsappRefusal(row: NotificationOutbox): Promise<Refusal> {

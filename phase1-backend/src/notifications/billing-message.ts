@@ -4,6 +4,7 @@
  * and never vague about the date, because the date is the whole message. ق-415: before a renewal on
  * new terms, the price and the limits it begins with.
  */
+import { planTitle } from "../../../shared/plans/plan-name.js";
 import type { TermsChange } from "../services/entitlement/renewal-notice.js";
 import { baghdadDay } from "../services/store-traffic.service.js";
 
@@ -42,7 +43,7 @@ function renewalTermsMessage(payload: Record<string, unknown>) {
   return {
     subject: `تجديد اشتراكك في كودك يوم ${from}`,
     body:
-      `يتجدّد اشتراكك في باقة «${String(payload.planName ?? "")}» يوم ${from}.` +
+      `يتجدّد اشتراكك في ${planTitle(String(payload.planName ?? ""))} يوم ${from}.` +
       `\n\nمن ذلك اليوم ${price}` +
       (rows.length ? `\n\nويتغيّر معه:${rows.join("")}` : "") +
       `\n\nحتى ذلك اليوم يبقى سعرك وحدودك كما هي، وإن دفعت قبله.`,

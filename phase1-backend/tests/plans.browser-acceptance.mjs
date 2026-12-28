@@ -7,6 +7,7 @@
  *      to «باقتي واشتراكي», where the bar says the count and the plan after his is asked for;
  *   3. a refusal stays under its button; at the limit the notice says the store has stopped, and a
  *      merchant far from his limit sees nothing.
+ *   4. what the free plan shuts cannot be pressed on its screen; the rest of the screen works.
  */
 import assert from "node:assert/strict";
 import { killTree } from "./helpers/child-process.mjs";
@@ -15,7 +16,9 @@ import {
   phoneBrowser,
   signInMerchantOnPage,
 } from "./helpers/browser-session.mjs";
+import { putOnPlan } from "./helpers/plan-change.js";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { UNLIMITED } from "../../shared/plans/limits.ts";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
 
 const runId = `plans${Date.now().toString(36)}`;
@@ -50,7 +53,7 @@ const addOrders = (storeId, count) =>
 
 async function prices(session) {
   const { plans } = await (await fetch(`${base}/api/public/plans`)).json();
-  const paid = plans.filter((plan) => ["starter", "growth", "pro"].includes(plan.code));
+  const paid = plans.filter((plan) => ["growth", "pro"].includes(plan.code));
   const page = await session.phone("visitor");
   await page.goto(`${base}/pricing`);
   await page.getByRole("heading", { level: 1, name: "أسعار الباقات" }).waitFor();
@@ -58,40 +61,36 @@ async function prices(session) {
   for (const plan of paid) {
     await card(plan).waitFor();
     await says(card(plan), `${digits.format(plan.monthlyPriceIqd)} د.ع في الشهر`);
-    await says(card(plan), `${digits.format(plan.limits.max_monthly_orders)} طلب في الشهر`);
-    await says(card(plan), `${digits.format(plan.limits.max_products)} منتج`);
+    const { max_monthly_orders: orders, max_products: products } = plan.limits;
+    await says(card(plan), orders < UNLIMITED ? `${digits.format(orders)} طلب` : "طلبات بلا حد");
+    await says(
+      card(plan),
+      products < UNLIMITED ? `${digits.format(products)} منتج` : "منتجات بلا حد"
+    );
+    await says(card(plan), `${digits.format(plan.limits.max_monthly_codes)} رمز تأكيد في الشهر`);
   }
+  const agreed = page.getByTestId("landing-plan-custom");
+  await says(agreed, `من ${digits.format(150_000)}`);
+  await says(agreed, "كل ميزات باقة 85");
+  await says(page.locator("main"), "رموز الباقة أقل من طلباتها");
   assert.equal(await page.locator("[data-recommended=true]").count(), 1, "one plan is recommended");
   assert.equal(await page.getByTestId("plan-comparison").isVisible(), false, "no table on a phone");
   await onePhoneWide(page, "«أسعار الباقات»");
 
   await page.getByRole("button", { name: /سنوي/ }).click();
   for (const plan of paid) {
-    assert.equal(plan.annualPriceIqd, plan.monthlyPriceIqd * 9, "three months of the year free");
+    assert.equal(plan.annualPriceIqd, plan.monthlyPriceIqd * 8, "four months of the year free");
     await says(card(plan), `${digits.format(plan.annualPriceIqd)} د.ع في السنة`);
     await says(card(plan), `بدل ${digits.format(plan.monthlyPriceIqd * 12)} د.ع`);
   }
-  await page.getByTestId("plan-cta-starter").click();
-  await page.waitForURL("**/signup?plan=starter");
+  await page.getByTestId("plan-cta-growth").click();
+  await page.waitForURL("**/signup?plan=growth");
 
   const wide = await session.browser.newPage({ viewport: { width: 1280, height: 900 } });
   await wide.goto(`${base}/pricing`);
-  await says(wide.getByTestId("plan-row-orders"), digits.format(1500));
+  await says(wide.getByTestId("plan-row-orders"), digits.format(1600));
   await says(wide.getByTestId("plan-row-commission"), "بلا عمولة");
   await wide.close();
-}
-
-async function onStarter(storeId) {
-  const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: storeId } });
-  const plan = await prisma.plan.findUniqueOrThrow({
-    where: { code: "starter" },
-    include: { versions: { orderBy: { version: "desc" }, take: 1 } },
-  });
-  await prisma.merchantSubscription.updateMany({
-    where: { merchantId, status: "active" },
-    data: { planId: plan.id, planVersionId: plan.versions[0].id, endsAt: null },
-  });
-  return plan.versions[0].limits.max_monthly_orders;
 }
 
 let browser;
@@ -109,7 +108,7 @@ try {
   });
   const page = await session.phone("merchant");
   await signInMerchantOnPage(page, base, email, password);
-  const limit = await onStarter(store.id);
+  const { max_monthly_orders: limit } = await putOnPlan(prisma, store.id, "growth");
   const near = limit * 0.8;
   await addOrders(store.id, near - 1);
   const home = `${base}/merchant/stores/${store.slug}/dashboard`;
@@ -137,12 +136,12 @@ try {
 
   // ── the plan after his, asked for once ─────────────────────────────────────
   await page.getByTestId("next-plan-open").click();
-  const raise = page.getByTestId("plan-cta-growth");
-  await says(raise, "ارفع إلى النمو");
+  const raise = page.getByTestId("plan-cta-pro");
+  await says(raise, "ارفع إلى باقة 85");
   await raise.click();
   await page.locator("[data-sonner-toast]").filter({ hasText: "أُرسل طلبك" }).waitFor();
   await raise.click();
-  await page.getByTestId("landing-plan-growth").getByRole("alert").waitFor();
+  await page.getByTestId("landing-plan-pro").getByRole("alert").waitFor();
   const asked = await prisma.planUpgradeRequest.count({
     where: { merchantId: (await prisma.store.findUnique({ where: { id: store.id } })).merchantId },
   });
@@ -155,6 +154,13 @@ try {
   await stopped.waitFor();
   await says(stopped, "وصلت إلى حد طلبات هذا الشهر، ومتجرك لا يستقبل طلبات جديدة");
   await stopped.getByRole("button", { name: "ارفع باقتك" }).waitFor();
+
+  // ── 4. shut on the free plan is shut on the screen, and what is not shut stays ──
+  await putOnPlan(prisma, store.id, "free");
+  await page.goto(`${home}/customers/abandoned-carts`);
+  await page.getByTestId("plan-gate-abandoned_cart").waitFor();
+  assert.equal(await page.getByTestId("abandoned-enable").isDisabled(), true, "the reminder");
+  assert.equal(await page.getByTestId("abandoned-refresh").isEnabled(), true, "his own carts");
 
   assert.deepEqual(session.errors, [], "no script errors");
   console.log(JSON.stringify({ suite: "plans-browser", ok: true }));

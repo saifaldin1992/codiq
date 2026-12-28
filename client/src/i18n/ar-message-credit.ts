@@ -34,7 +34,7 @@ export const arMessageCredit = {
   "credit.add.done": "أُضيف {count} إلى {name}، ويراه الآن في لوحته.",
   "credit.merchants": "التجار",
   "credit.merchants.none": "لا تاجر بهذا الاسم.",
-  "credit.merchants.plan": "الباقة {plan}",
+  "credit.merchants.plan": "{plan}",
   "credit.merchants.trial": "شهر التجربة",
   "credit.merchants.noPlan": "بلا باقة",
   "credit.merchants.spent": "نفد رصيده",

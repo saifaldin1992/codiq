@@ -7,7 +7,7 @@
  * - hard cap of 2000 data rows (CSV_TOO_LARGE);
  * - mandatory preview: ?dryRun=true validates every row and writes NOTHING;
  * - commit is ONE transaction — all-or-nothing, a single bad row rejects the file;
- * - plan limit charges the NEW-PRODUCTS count (assertWithinPlanLimit once,
+ * - plan limit charges the NEW-PRODUCTS count (assertRoomForImport once,
  *   before any insert, inside the same transaction);
  * - an Excel workbook or a CSV in UTF-8 for import (ق-495: product-sheet/read.ts),
  *   its columns named in Arabic or by their codes, and a UTF-8 BOM opens every
@@ -32,7 +32,6 @@ import {
 } from "../../../shared/merchant/product-sheet.js";
 import { CSV_UTF8_BOM, csvGuardedLine, csvLine } from "./csv.js";
 import type { RowWriter } from "./csv.js";
-import { assertWithinPlanLimit } from "./entitlement.service.js";
 import { normalizeName } from "./product-catalog.service.js";
 import { orderExportFilter } from "./orders/export-filter.js";
 import {
@@ -44,6 +43,7 @@ import {
 import { readProductSheet } from "./product-sheet/read.js";
 import { LIVE } from "./soft-delete/constants.js";
 import { keysetWhere } from "./list-page.js";
+import { assertRoomForImport } from "./entitlement/category-room.js";
 
 const CSV_MAX_ROWS = 2000;
 const CATEGORY_MAX_DEPTH = 3;
@@ -468,12 +468,10 @@ export async function commitProductsImport(
 ) {
   return prisma.$transaction(
     async (tx) => {
-      const store = await tx.store.findUnique({
-        where: { id: storeId },
-        select: { merchantId: true },
+      await assertRoomForImport(tx, storeId, {
+        products: validation.newProducts,
+        categories: validation.categoryPlan.length,
       });
-      if (!store) throw new HttpError(404, "STORE_NOT_FOUND", "المتجر غير موجود.");
-      await assertWithinPlanLimit(tx, store.merchantId, "max_products", validation.newProducts);
       const categoryIds = new Map(validation.existingCategoryIds);
       for (const node of validation.categoryPlan) {
         const created = await tx.productCategory.create({

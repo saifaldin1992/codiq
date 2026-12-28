@@ -53,8 +53,12 @@ export async function balanceOf(client: DbClient, merchantId: string, now = new 
   return (await balancesOf(client, [merchantId], now)).get(merchantId) as Balance;
 }
 
-/** Few enough to say so: a tenth of the month's codes, and never fewer than ten. */
-export const isLow = ({ allowance, left }: Balance) => left <= Math.max(10, allowance / 10);
+/**
+ * Few enough to say so: a tenth of the month's codes and never fewer than ten; three, where the
+ * month brings no more than ten (ق-558).
+ */
+export const isLow = ({ allowance, left }: Pick<Balance, "allowance" | "left">) =>
+  left <= (allowance > 10 ? Math.max(10, allowance / 10) : 3);
 
 /** What one merchant's credit gains and loses is written one line after another. */
 export const creditInTurn = (tx: Prisma.TransactionClient, merchantId: string) =>

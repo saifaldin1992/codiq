@@ -1200,7 +1200,7 @@ try {
   // ---------- public plans are complete and secret-free ----------
   const openPlans = await request("/public/plans");
   assert.equal(openPlans.status, 200);
-  // ق-300: free, starter, growth, pro.
+  // ق-558: free, growth, pro, custom.
   assert.equal(openPlans.body.plans.length, 4);
   assert.ok(
     openPlans.body.plans.every(

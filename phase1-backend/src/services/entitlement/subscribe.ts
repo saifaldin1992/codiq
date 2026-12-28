@@ -3,6 +3,7 @@
  * entitlement.service.ts (review batch 4, ت-٢);
  * entitlement.service.ts re-exports what it always exported.
  */
+import { trialEnds, trialMonthEnds } from "../../../../shared/plans/trial.js";
 import { billingSummary } from "./billing.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { prisma } from "../../db/prisma.js";
@@ -25,24 +26,17 @@ export const DEFAULT_PLAN_CODE = "free";
 /**
  * ق-128 — the plan the free month grants.
  *
- * GROWTH, NOT PRO, and the reason is revenue rather than generosity. Commission
- * is the only money this platform earns today, and the pro plan halves it during
- * exactly the month a new merchant is most active. Growth also caps image
- * storage at a level a later plan can still hold, so nothing a merchant uploads
- * during the trial can strand him afterwards — a pro-sized upload could.
+ * ق-558: `growth` is «باقة 45», the plan the platform recommends, with the free month's own
+ * number of message codes.
  */
 export const TRIAL_PLAN_CODE = "growth";
-
-/** Thirty days. «شهر مجاني» — the owner's words, and what a merchant will expect. */
-export const TRIAL_DAYS = 30;
 
 /**
  * Every new merchant starts on the FREE MONTH (ق-128); idempotent inside the
  * creation transaction.
  *
- * The trial is a normal subscription row with an `endsAt` — no new column and no
- * new table, because `merchant_subscriptions.ends_at` already existed and was
- * unused on active rows.
+ * The trial is a normal subscription row with an `endsAt`: the day its features stop, a week
+ * after the free month's own last day (shared/plans/trial.ts).
  *
  * IT FALLS BACK TO FREE if growth is missing or archived, rather than throwing.
  * A merchant must never fail to register because a PLAN was archived; landing on
@@ -73,7 +67,7 @@ export async function subscribeMerchantToDefaultPlan(
         merchantId,
         planId: trialPlan.id,
         status: "active",
-        endsAt: new Date(now.valueOf() + TRIAL_DAYS * 24 * 60 * 60 * 1000),
+        endsAt: trialEnds(now),
       },
     });
     return;
@@ -93,10 +87,11 @@ export async function subscribeMerchantToDefaultPlan(
  * ق-181 — the trial is named, and its end is a date the merchant can read.
  *
  * A trial row is a normal subscription with `endsAt` (ق-128), so before this
- * the merchant saw «خطة النمو» and its monthly price, and was never told the
- * month was free, or when it ended, or that on the thirty-first day he would
- * be moved to the free plan in silence. `isTrial` is the trial plan WITH an
- * end date — an owner-assigned growth subscription has none.
+ * the merchant saw the plan's name and its monthly price, and was never told the
+ * month was free, or when it ended, or that he would be moved to the free plan
+ * in silence. `isTrial` is the trial plan WITH an end date: an owner-assigned
+ * subscription has none. `trialEndsAt` is the month's last day and `endsAt` the
+ * end of the week after it, when he is moved (ق-558).
  */
 export function subscriptionSummary(
   row: { endsAt: Date | null; plan: { code: string } } | null,
@@ -104,10 +99,12 @@ export function subscriptionSummary(
 ) {
   const endsAt = row?.endsAt ?? null;
   const isTrial = row?.plan.code === TRIAL_PLAN_CODE && endsAt !== null;
-  const daysLeft = endsAt
-    ? Math.max(0, Math.ceil((endsAt.valueOf() - now.valueOf()) / 86_400_000))
+  const trialEndsAt = isTrial ? trialMonthEnds(endsAt) : null;
+  const until = trialEndsAt ?? endsAt;
+  const daysLeft = until
+    ? Math.max(0, Math.ceil((until.valueOf() - now.valueOf()) / 86_400_000))
     : null;
-  return { endsAt, isTrial, daysLeft, afterTrialPlanCode: DEFAULT_PLAN_CODE };
+  return { endsAt, trialEndsAt, isTrial, daysLeft, afterTrialPlanCode: DEFAULT_PLAN_CODE };
 }
 
 /**

@@ -18,6 +18,7 @@ import {
   currentTerms,
   publishPlanVersion,
 } from "./plans.js";
+import { MAY_BE_UNLIMITED, UNLIMITED } from "../../../../shared/plans/limits.js";
 import { DEFAULT_PLAN_CODE } from "./subscribe.js";
 import { versionInForce } from "./terms.js";
 
@@ -34,6 +35,17 @@ const plansCodes = (plan: {
   );
 
 const planInclude = { features: { select: { featureCode: true, limitValue: true } } } as const;
+/** A price is written on the merchant's account in whole dinars; a column holds two billion. */
+const MAX_PRICE = 1_000_000_000;
+
+/** A plan as the owner's desk lists it. */
+const ownersPlan = (plan: Prisma.PlanGetPayload<{ include: typeof planInclude }>) => ({
+  ...planSummary(plan),
+  isActive: plan.isActive,
+  isListed: plan.isListed,
+  isRecommended: plan.isRecommended,
+  sortOrder: plan.sortOrder,
+});
 
 export async function listPlans() {
   const plans = await prisma.plan.findMany({ include: planInclude, orderBy: { sortOrder: "asc" } });
@@ -54,7 +66,7 @@ export async function listPlans() {
   return plans.map((plan) => {
     const count = byPlan.get(plan.id);
     return {
-      ...planSummary(plan),
+      ...ownersPlan(plan),
       // ق-516: a term beside the limits, and not one the store stops at.
       monthlyCodes: plansCodes(plan),
       version: count?.current_version ?? null,
@@ -62,10 +74,7 @@ export async function listPlans() {
         onCurrentVersion: Number(count?.on_current ?? 0),
         onOlderVersions: Number(count?.on_older ?? 0),
       },
-      isActive: plan.isActive,
       annualMonthsFree: plan.annualMonthsFree,
-      isRecommended: plan.isRecommended,
-      sortOrder: plan.sortOrder,
     };
   });
 }
@@ -100,28 +109,63 @@ async function applyRecommendation(
   await tx.plan.update({ where: { id: planId }, data: { isRecommended: true } });
 }
 
+const invalid = (message: string) => new HttpError(422, "INVALID_INPUT", message);
+const wholeUpTo = (value: unknown, max: number) =>
+  Number.isInteger(value) && (value as number) >= 0 && (value as number) <= max;
+
 /** Shared field validation for create/update; entries are [featureCode, limitValue]. */
 function validatedLimitEntries(limits: unknown): [string, number][] {
   if (typeof limits !== "object" || limits === null || Array.isArray(limits))
-    throw new HttpError(422, "INVALID_INPUT", "limits يجب أن يكون كائناً.");
-  const entries: [string, number][] = [];
-  for (const [featureCode, limitValue] of Object.entries(limits as Record<string, unknown>)) {
+    throw invalid("limits يجب أن يكون كائناً.");
+  const counted: readonly string[] = [...PLAN_FEATURE_CODES, MONTHLY_CODES];
+  return Object.entries(limits as Record<string, unknown>).map(([featureCode, limitValue]) => {
     const isSwitch = (PLAN_SWITCH_CODES as readonly string[]).includes(featureCode);
-    const counted: readonly string[] = [...PLAN_FEATURE_CODES, MONTHLY_CODES];
     if (!isSwitch && !counted.includes(featureCode))
-      throw new HttpError(422, "INVALID_INPUT", `ميزة غير معروفة: ${featureCode}`);
+      throw invalid(`ميزة غير معروفة: ${featureCode}`);
     // ل-13: a switch opens (1) or locks (0) — never a count.
     if (isSwitch && limitValue !== 0 && limitValue !== 1)
-      throw new HttpError(422, "INVALID_INPUT", `${featureCode} تُفتح (1) أو تُقفل (0).`);
-    if (!Number.isInteger(limitValue) || (limitValue as number) < 0)
-      throw new HttpError(
-        422,
-        "INVALID_INPUT",
-        `حد ${featureCode} يجب أن يكون عدداً صحيحاً غير سالب.`
-      );
-    entries.push([featureCode, limitValue as number]);
+      throw invalid(`${featureCode} تُفتح (1) أو تُقفل (0).`);
+    if (!wholeUpTo(limitValue, UNLIMITED))
+      throw invalid(`حد ${featureCode} يجب أن يكون عدداً صحيحاً غير سالب.`);
+    if (limitValue === UNLIMITED && !MAY_BE_UNLIMITED.includes(featureCode))
+      throw invalid("مساحة الصور ورموز الشهر لا تكون بلا حد.");
+    return [featureCode, limitValue as number];
+  });
+}
+
+/** The plan's own fields, as sent: what is not there is left as it is. */
+function validatedFields(body: Record<string, unknown>) {
+  const { name, monthlyPriceIqd, commissionBps, annualMonthsFree, isListed } = body;
+  const data: Partial<Record<"monthlyPriceIqd" | "commissionBps" | "annualMonthsFree", number>> & {
+    name?: string;
+    isListed?: boolean;
+  } = {};
+  if (name !== undefined) {
+    if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 120)
+      throw invalid("اسم الباقة غير صالح.");
+    data.name = name.trim();
   }
-  return entries;
+  if (monthlyPriceIqd !== undefined) {
+    if (!wholeUpTo(monthlyPriceIqd, MAX_PRICE))
+      throw invalid("سعر الباقة يجب أن يكون عدداً صحيحاً غير سالب.");
+    data.monthlyPriceIqd = monthlyPriceIqd as number;
+  }
+  if (commissionBps !== undefined) {
+    if (!wholeUpTo(commissionBps, 10_000))
+      throw invalid("عمولة الباقة يجب أن تكون بين 0 و10000 (كلّ 100 = 1%).");
+    data.commissionBps = commissionBps as number;
+  }
+  // ق-288: the year's free months are how the plan is sold, not its terms — no new version.
+  if (annualMonthsFree !== undefined) {
+    if (!wholeUpTo(annualMonthsFree, 11)) throw invalid("الأشهر المجّانيّة في السنويّ بين 0 و11.");
+    data.annualMonthsFree = annualMonthsFree as number;
+  }
+  // ق-558: a plan made for one merchant is assigned to him and is not among the prices.
+  if (isListed !== undefined) {
+    if (typeof isListed !== "boolean") throw invalid("isListed يجب أن يكون true أو false.");
+    data.isListed = isListed;
+  }
+  return data;
 }
 
 export async function updatePlan(
@@ -134,44 +178,9 @@ export async function updatePlan(
     select: { id: true, code: true, name: true },
   });
   if (!plan) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الباقة غير موجودة.");
-  const data: Prisma.PlanUpdateInput = {};
-  if (body.name !== undefined) {
-    if (
-      typeof body.name !== "string" ||
-      body.name.trim().length < 2 ||
-      body.name.trim().length > 120
-    )
-      throw new HttpError(422, "INVALID_INPUT", "اسم الباقة غير صالح.");
-    data.name = body.name.trim();
-  }
-  if (body.monthlyPriceIqd !== undefined) {
-    if (!Number.isInteger(body.monthlyPriceIqd) || (body.monthlyPriceIqd as number) < 0)
-      throw new HttpError(422, "INVALID_INPUT", "سعر الباقة يجب أن يكون عدداً صحيحاً غير سالب.");
-    data.monthlyPriceIqd = body.monthlyPriceIqd as number;
-  }
-  if (body.commissionBps !== undefined) {
-    if (
-      !Number.isInteger(body.commissionBps) ||
-      (body.commissionBps as number) < 0 ||
-      (body.commissionBps as number) > 10000
-    )
-      throw new HttpError(
-        422,
-        "INVALID_INPUT",
-        "عمولة الباقة يجب أن تكون بين 0 و10000 (كلّ 100 = 1%)."
-      );
-    data.commissionBps = body.commissionBps as number;
-  }
-  // ق-288: the year's free months are how the plan is sold, not its terms — no new version.
-  if (body.annualMonthsFree !== undefined) {
-    const months = body.annualMonthsFree;
-    if (!Number.isInteger(months) || (months as number) < 0 || (months as number) > 11)
-      throw new HttpError(422, "INVALID_INPUT", "الأشهر المجّانيّة في السنويّ بين 0 و11.");
-    data.annualMonthsFree = months as number;
-  }
+  const data: Prisma.PlanUpdateInput = validatedFields(body);
   if (body.isActive !== undefined) {
-    if (typeof body.isActive !== "boolean")
-      throw new HttpError(422, "INVALID_INPUT", "isActive يجب أن يكون true أو false.");
+    if (typeof body.isActive !== "boolean") throw invalid("isActive يجب أن يكون true أو false.");
     if (body.isActive === false && plan.code === DEFAULT_PLAN_CODE)
       throw new HttpError(
         409,
@@ -180,9 +189,8 @@ export async function updatePlan(
       );
     data.isActive = body.isActive;
   }
-  if (body.isRecommended !== undefined && typeof body.isRecommended !== "boolean") {
-    throw new HttpError(422, "INVALID_INPUT", "isRecommended يجب أن يكون true أو false.");
-  }
+  if (body.isRecommended !== undefined && typeof body.isRecommended !== "boolean")
+    throw invalid("isRecommended يجب أن يكون true أو false.");
   const limitEntries = body.limits === undefined ? undefined : validatedLimitEntries(body.limits);
   let publishedVersion: number | null = null;
   await prisma.$transaction(async (tx) => {
@@ -226,7 +234,7 @@ export async function updatePlan(
     await recordPlatformAuditEvent(tx, {
       entityType: "plan",
       entityId: planId,
-      entityLabel: typeof body.name === "string" && body.name.trim() ? body.name.trim() : plan.name,
+      entityLabel: (data.name as string | undefined) ?? plan.name,
       action: "plan_updated",
       actor,
       metadata: { changed: Object.keys(body), ...(publishedVersion ? { publishedVersion } : {}) },
@@ -236,10 +244,7 @@ export async function updatePlan(
     domainEvents.emit("plan.version_published", { planId, version: publishedVersion });
   const updated = await prisma.plan.findUnique({ where: { id: planId }, include: planInclude });
   return {
-    ...planSummary(updated!),
-    isActive: updated!.isActive,
-    isRecommended: updated!.isRecommended,
-    sortOrder: updated!.sortOrder,
+    ...ownersPlan(updated!),
     ...(publishedVersion ? { publishedVersion } : {}),
   };
 }
@@ -250,38 +255,12 @@ export const PLAN_CODE_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 /** Owner-created plan (approved addition 2026-08-26); same validation rules as updatePlan. */
 export async function createPlan(actor: PlatformActor, body: Record<string, unknown>) {
   if (typeof body.code !== "string" || !PLAN_CODE_PATTERN.test(body.code)) {
-    throw new HttpError(
-      422,
-      "INVALID_INPUT",
-      "رمز الباقة يجب أن يكون بأحرف إنجليزية صغيرة وأرقام وشرطات فقط (حتى 40 حرفاً)."
-    );
+    throw invalid("رمز الباقة يجب أن يكون بأحرف إنجليزية صغيرة وأرقام وشرطات فقط (حتى 40 حرفاً).");
   }
-  if (typeof body.name !== "string" || body.name.trim().length < 2 || body.name.trim().length > 120)
-    throw new HttpError(422, "INVALID_INPUT", "اسم الباقة غير صالح.");
-  if (
-    body.monthlyPriceIqd !== undefined &&
-    (!Number.isInteger(body.monthlyPriceIqd) || (body.monthlyPriceIqd as number) < 0)
-  ) {
-    throw new HttpError(422, "INVALID_INPUT", "سعر الباقة يجب أن يكون عدداً صحيحاً غير سالب.");
-  }
-  if (
-    body.commissionBps !== undefined &&
-    (!Number.isInteger(body.commissionBps) ||
-      (body.commissionBps as number) < 0 ||
-      (body.commissionBps as number) > 10000)
-  ) {
-    throw new HttpError(
-      422,
-      "INVALID_INPUT",
-      "عمولة الباقة يجب أن تكون بين 0 و10000 (كلّ 100 = 1%)."
-    );
-  }
-  if (
-    body.sortOrder !== undefined &&
-    (!Number.isInteger(body.sortOrder) || (body.sortOrder as number) < 0)
-  ) {
-    throw new HttpError(422, "INVALID_INPUT", "ترتيب الباقة يجب أن يكون عدداً صحيحاً غير سالب.");
-  }
+  const { name, ...fields } = validatedFields(body);
+  if (!name) throw invalid("اسم الباقة غير صالح.");
+  if (body.sortOrder !== undefined && !wholeUpTo(body.sortOrder, 10_000))
+    throw invalid("ترتيب الباقة يجب أن يكون عدداً صحيحاً غير سالب.");
   const limitEntries = body.limits === undefined ? [] : validatedLimitEntries(body.limits);
   const occupied = await prisma.plan.findUnique({
     where: { code: body.code },
@@ -289,15 +268,13 @@ export async function createPlan(actor: PlatformActor, body: Record<string, unkn
   });
   if (occupied)
     throw new HttpError(409, "DUPLICATE_PLAN_CODE", "رمز الباقة مستخدم بالفعل لباقة أخرى.");
-  const name = body.name.trim();
   // 19-ب: creation and its audit record commit together.
   const created = await prisma.$transaction(async (tx) => {
     const plan = await tx.plan.create({
       data: {
         code: body.code as string,
         name,
-        monthlyPriceIqd: (body.monthlyPriceIqd as number | undefined) ?? 0,
-        commissionBps: (body.commissionBps as number | undefined) ?? 0,
+        ...fields,
         sortOrder: (body.sortOrder as number | undefined) ?? 0,
         features: {
           createMany: {
@@ -319,12 +296,7 @@ export async function createPlan(actor: PlatformActor, body: Record<string, unkn
     });
     return plan;
   });
-  return {
-    ...planSummary(created),
-    isActive: created.isActive,
-    isRecommended: created.isRecommended,
-    sortOrder: created.sortOrder,
-  };
+  return ownersPlan(created);
 }
 
 /**
@@ -365,10 +337,5 @@ export async function setPlanArchived(planId: string, actor: PlatformActor, arch
     });
     return row;
   });
-  return {
-    ...planSummary(updated),
-    isActive: updated.isActive,
-    isRecommended: updated.isRecommended,
-    sortOrder: updated.sortOrder,
-  };
+  return ownersPlan(updated);
 }

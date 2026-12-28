@@ -109,13 +109,13 @@ try {
 
   // A trial has days nobody paid for: the outcome names the day it would have ended.
   const trying = await merchant();
-  const ends = new Date(Date.now() + 10 * DAY);
+  const ends = new Date(Date.now() + 10 * DAY); // ق-558: the month ends seven days before it
   await prisma.merchantSubscription.update({
     where: { id: (await active(trying)).id },
     data: { endsAt: ends },
   });
   const early = await move(trying, "growth", true, { paymentMethod: "fib" });
-  assert.equal(new Date(early.read.trialEndsAt).valueOf(), ends.valueOf());
+  assert.equal(new Date(early.read.trialEndsAt).valueOf(), ends.valueOf() - 7 * DAY);
   assert.equal(dearer.read.trialEndsAt, null);
   const firstMonth = { merchantId: trying };
   const { method } = await prisma.subscriptionPayment.findFirstOrThrow({ where: firstMonth });

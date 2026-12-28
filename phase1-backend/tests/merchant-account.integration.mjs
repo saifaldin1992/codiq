@@ -267,7 +267,7 @@ try {
   assert.deepEqual(
     listed.payload.payments.map((row) => [row.kind, row.direction, row.amountIqd]),
     [
-      ["subscription", "from_merchant", 40_000],
+      ["subscription", "from_merchant", 45_000],
       ["account", "to_merchant", 77_100],
       ["account", "from_merchant", 4_000],
     ],
@@ -363,15 +363,15 @@ try {
   });
   assert.deepEqual(
     await parts(),
-    { ...oneOrder, plan: 40_000, heOwes: 35_900, owedToHim: 0 },
-    "the plan is due: 40,000 and 900, less 5,000"
+    { ...oneOrder, plan: 45_000, heOwes: 40_900, owedToHim: 0 },
+    "the plan is due: 45,000 and 900, less 5,000"
   );
   const home = await request(`/merchant/stores/${c.slug}/dashboard/home`, { token: c.token });
   const desk = await request(paymentsAt(c.merchantId), { token: accountantToken });
   const now = {
-    dueToCodiqIqd: 35_900,
+    dueToCodiqIqd: 40_900,
     dueToMerchantIqd: 0,
-    subscriptionDueIqd: 40_000,
+    subscriptionDueIqd: 45_000,
     balanceIqd: 4_100,
   };
   assert.deepEqual(home.payload.home.wallet, now, "his home reads it");
@@ -380,7 +380,7 @@ try {
   assert.deepEqual(closed.balances, [0, 4_100, 4_100]);
   assert.deepEqual(
     await parts(),
-    { ...even, account: 4_100, plan: 40_000, heOwes: 35_900 },
+    { ...even, account: 4_100, plan: 45_000, heOwes: 40_900 },
     "the period is closed, and what was his opens the next"
   );
 

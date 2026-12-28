@@ -103,6 +103,7 @@ export const updatePlanSchema = z.object({
   isRecommended: z.boolean("isRecommended يجب أن يكون true أو false.").optional(),
   limits: planLimitsSchema.optional(),
   annualMonthsFree: z.number().int().optional(),
+  isListed: z.boolean("isListed يجب أن يكون true أو false.").optional(),
 });
 
 /** Creating a plan — OWNER-ONLY at the route, for the reason stated there. */
@@ -121,6 +122,8 @@ export const createPlanSchema = z.object({
     .int("ترتيب الباقة يجب أن يكون عدداً صحيحاً غير سالب.")
     .min(0, "ترتيب الباقة يجب أن يكون عدداً صحيحاً غير سالب.")
     .optional(),
+  annualMonthsFree: z.number().int().optional(),
+  isListed: z.boolean("isListed يجب أن يكون true أو false.").optional(),
   limits: planLimitsSchema.optional(),
 });
 

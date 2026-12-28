@@ -17,6 +17,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { messagingWorld } from "./helpers/messaging-world.mjs";
+import { putOnPlan } from "./helpers/plan-change.js";
 import { startSelfSignedServer } from "./helpers/self-signed-https.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
@@ -64,6 +65,7 @@ let world;
 try {
   world = await messagingWorld({ prisma, base, testId, digits });
   const { A, A2, staffA, shopper } = world;
+  await putOnPlan(prisma, A.store.id, "pro"); // the first plan that sells this
   const hooks = `/merchant/stores/${A.store.slug}/webhooks`;
   const add = (path, events) =>
     A.api.request(hooks, {

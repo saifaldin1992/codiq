@@ -2,12 +2,14 @@
  * ق-417 — the mails about an account's own protection: the two links of a change of address, and
  * the news of its second factor. Each says what happened, and what to do if it was not him.
  * ق-510: what was decided on his registration.
- * ق-434, ق-477: and what waits for the owner himself — documents to decide, a store that wrote.
+ * ق-434, ق-477, ق-558: and what waits for the owner himself — documents to decide, a store that
+ * wrote, a merchant past ordinary use.
  */
 import { openSecret } from "../auth/secret-box.js";
 import { ACCOUNT_NOTICE_EVENT, type SecondFactorNotice } from "../services/account-notice.js";
 import { REGISTRATION_EVENTS } from "../services/registration-mail.js";
 import { baghdadDay } from "../services/store-traffic.service.js";
+import { planTitle } from "../../../shared/plans/plan-name.js";
 import { publicUrl } from "./messaging-compliance.service.js";
 import { newDeviceMessage } from "./new-device-message.js";
 
@@ -16,6 +18,7 @@ export const ACCOUNT_EVENTS: readonly string[] = [
   "account.email_change",
   "identity.waiting",
   "platform_message.received",
+  "platform.natural_use_passed",
   ...REGISTRATION_EVENTS,
 ];
 
@@ -66,6 +69,23 @@ function storeWrote(payload: Record<string, unknown>) {
   };
 }
 
+const count = new Intl.NumberFormat("ar-IQ");
+
+function naturalUsePassed(payload: Record<string, unknown>) {
+  const link = publicUrl(String(payload.path ?? ""));
+  const merchant = String(payload.merchant ?? "");
+  const plan = planTitle(String(payload.planName ?? ""));
+  const used = count.format(Number(payload.used ?? 0));
+  return {
+    subject: `${merchant}: ${used} طلب في هذا الشهر`,
+    body:
+      `وصلت طلبات «${merchant}» إلى ${used} في هذا الشهر على ${plan}،` +
+      " وهي بلا حد للاستعمال الطبيعي." +
+      "\n\nلا يتوقف شيء عند التاجر ولا تصله رسالة. إن أردت، فاتفق معه على الباقة المخصصة." +
+      (link ? `\n\nافتح قائمة التجار من هنا: ${link}` : ""),
+  };
+}
+
 function registrationDecided(eventType: string, payload: Record<string, unknown>) {
   const name = String(payload.name ?? "");
   const link = publicUrl("/merchant/login");
@@ -90,6 +110,7 @@ export function accountMessage(eventType: string, payload: Record<string, unknow
     return NOTICES[payload.notice as SecondFactorNotice] ?? newDeviceMessage(payload);
   if (eventType === "identity.waiting") return identityWaiting(payload);
   if (eventType === "platform_message.received") return storeWrote(payload);
+  if (eventType === "platform.natural_use_passed") return naturalUsePassed(payload);
   if (REGISTRATION_EVENTS.includes(eventType)) return registrationDecided(eventType, payload);
   const link = openSecret("email-change-link", String(payload.linkSealed ?? ""));
   const newEmail = String(payload.newEmail ?? "");

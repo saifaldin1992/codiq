@@ -35,6 +35,7 @@ import { normalizeAbandonedCartSettings } from "../services/abandoned-cart.servi
 import { LIVE } from "../services/soft-delete/constants.js";
 import { runJobPass } from "../logging/context.js";
 import { logger } from "../logging/logger.js";
+import { merchantsOpening } from "../services/entitlement/switches.js";
 
 export const ABANDONED_CART_SCAN_INTERVAL_MS = 15 * 60 * 1000;
 const SCAN_BATCH_SIZE = 200;
@@ -79,18 +80,23 @@ export async function scanAbandonedCarts(
           name: true,
           slug: true,
           isActive: true,
-          merchant: { select: { isActive: true } },
+          merchant: { select: { id: true, isActive: true } },
         },
       },
     },
   });
-  const eligibleStores = settingsRows
+  const asked = settingsRows
     .map((row) => ({
       storeId: row.storeId,
       store: row.store,
       settings: normalizeAbandonedCartSettings(row.configuration),
     }))
     .filter((row) => row.settings.enabled && row.store.isActive && row.store.merchant.isActive);
+  const open = await merchantsOpening(
+    asked.map((row) => row.store.merchant.id),
+    "abandoned_cart"
+  );
+  const eligibleStores = asked.filter((row) => open.has(row.store.merchant.id));
   result.eligibleStores = eligibleStores.length;
   if (!eligibleStores.length) return result;
 

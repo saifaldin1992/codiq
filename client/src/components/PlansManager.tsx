@@ -4,23 +4,23 @@
  */
 import { requireWhole } from "@/lib/whole-number";
 import {
-  EMPTY_PLAN_DRAFT,
-  LIMIT_FIELD,
-  LIMIT_LABELS,
   PlanSwitchFields,
   type PlanTerms,
   commissionBps,
   termsAsText,
   wholeLimits,
 } from "./plans/plan-terms";
+import { CreatePlanForm } from "./plans/CreatePlanForm";
+import { usePlanActs } from "./plans/use-plan-acts";
+import { PlanLimitFields, PlanListedField } from "./plans/PlanLimitFields";
+import { planTitle } from "@shared/plans/plan-name";
 import { useState } from "react";
-import { Archive, ArchiveRestore, Layers3, Plus, Sparkles } from "lucide-react";
+import { Archive, ArchiveRestore, Layers3, Sparkles } from "lucide-react";
 import { RefreshButton } from "@/components/RefreshButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
-import { useAct } from "@/hooks/useAct";
 import { usePanelRead } from "@/hooks/usePanelRead";
 import { askFirst } from "@/components/ui/confirm-dialog";
 import { accountText, versionPublished } from "@/lib/account";
@@ -40,6 +40,8 @@ type PlanRow = PlanTerms & {
   monthlyPriceIqd: number;
   commissionBps: number;
   isActive: boolean;
+  /** ق-558: false for a plan made for one merchant. */
+  isListed: boolean;
   /** The owner's «توصية المنصة» pick — server-enforced to at most one plan. */
   isRecommended: boolean;
   /** Phase 30: the latest published version, and who is still on an older one. */
@@ -49,24 +51,10 @@ type PlanRow = PlanTerms & {
 
 const api = dashboardApi;
 
-/** One act at a time on a card, and what came of it said on that card. */
-function usePlanActs() {
-  const [failure, setFailure] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const { busy, act } = useAct(setFailure);
-  const run = (work: () => Promise<string | false>) =>
-    act(async () => {
-      setFailure(null);
-      setNotice(null);
-      const done = await work();
-      if (done) setNotice(done);
-      return Boolean(done);
-    });
-  return { busy, failure, notice, run };
-}
-
 function PlanCard({ plan, onSaved }: { plan: PlanRow; onSaved: () => Promise<void> }) {
+  const [name, setName] = useState(plan.name);
   const [price, setPrice] = useState(String(plan.monthlyPriceIqd));
+  const [listed, setListed] = useState(plan.isListed);
   const [commission, setCommission] = useState(bpsAsPercent(plan.commissionBps));
   const [limits, setLimits] = useState(() => termsAsText(plan));
   const isOwner = usePlatformMay()("owner");
@@ -79,8 +67,9 @@ function PlanCard({ plan, onSaved }: { plan: PlanRow; onSaved: () => Promise<voi
         {
           method: "PATCH",
           body: JSON.stringify({
+            name,
             monthlyPriceIqd: requireWhole(price, "السعر الشهري"),
-            ...(isOwner ? { commissionBps: commissionBps(commission) } : {}),
+            ...(isOwner ? { commissionBps: commissionBps(commission), isListed: listed } : {}),
             limits: wholeLimits(limits),
           }),
         }
@@ -108,7 +97,7 @@ function PlanCard({ plan, onSaved }: { plan: PlanRow; onSaved: () => Promise<voi
 
   const toggleArchive = () =>
     run(async () => {
-      if (plan.isActive && !(await askFirst("planArchive", plan.name))) return false;
+      if (plan.isActive && !(await askFirst("planArchive", planTitle(plan.name)))) return false;
       await api(`/api/platform/plans/${plan.id}/${plan.isActive ? "archive" : "unarchive"}`, {
         method: "POST",
       });
@@ -139,6 +128,14 @@ function PlanCard({ plan, onSaved }: { plan: PlanRow; onSaved: () => Promise<voi
         </div>
       </div>
       <label className="mb-3 block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
+        <span>اسم الباقة</span>
+        <Input
+          data-testid={`plan-name-${plan.code}`}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </label>
+      <label className="mb-3 block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
         <span>السعر الشهري (دينار عراقي)</span>
         <Input
           data-testid={`plan-price-${plan.code}`}
@@ -160,26 +157,23 @@ function PlanCard({ plan, onSaved }: { plan: PlanRow; onSaved: () => Promise<voi
           />
         </label>
       ) : null}
-      <div className="grid grid-cols-2 gap-2">
-        {Object.entries(LIMIT_LABELS).map(([key, label]) => (
-          <label key={key} className={LIMIT_FIELD}>
-            <span>{label()}</span>
-            <Input
-              data-testid={`plan-limit-${plan.code}-${key}`}
-              value={limits[key] ?? "0"}
-              onChange={(event) => setLimits({ ...limits, [key]: event.target.value })}
-              inputMode="numeric"
-              dir="ltr"
-              className="h-8 text-sm"
-            />
-          </label>
-        ))}
-      </div>
+      <PlanLimitFields
+        limits={limits}
+        onChange={setLimits}
+        testPrefix={`plan-limit-${plan.code}`}
+      />
       <PlanSwitchFields
         limits={limits}
         onChange={setLimits}
         testPrefix={`plan-switch-${plan.code}`}
       />
+      {isOwner ? (
+        <PlanListedField
+          listed={listed}
+          onChange={setListed}
+          testId={`plan-listed-${plan.code}`}
+        />
+      ) : null}
       <Notice tone="danger" size="sm" className="mt-3">
           {failure}
         </Notice>
@@ -258,129 +252,6 @@ function PlanCard({ plan, onSaved }: { plan: PlanRow; onSaved: () => Promise<voi
         </p>
       ) : null}
     </Card>
-  );
-}
-
-function CreatePlanForm({ onCreated }: { onCreated: () => Promise<void> }) {
-  const isOwner = usePlatformMay()("owner");
-  const [draft, setDraft] = useState(EMPTY_PLAN_DRAFT);
-  const { busy, failure, notice, run } = usePlanActs();
-  const create = () =>
-    run(async () => {
-      await api("/api/platform/plans", {
-        method: "POST",
-        body: JSON.stringify({
-          code: draft.code.trim(),
-          name: draft.name.trim(),
-          monthlyPriceIqd: requireWhole(draft.price, "السعر الشهري"),
-          ...(isOwner ? { commissionBps: commissionBps(draft.commission) } : {}),
-          sortOrder: requireWhole(draft.sortOrder, "الترتيب"),
-          limits: wholeLimits(draft.limits),
-        }),
-      });
-      setDraft(EMPTY_PLAN_DRAFT);
-      await onCreated();
-      return "أُنشئت الباقة الجديدة وظهرت فوراً في قائمة الأسعار.";
-    });
-
-  return (
-    <div
-      data-testid="plan-create-card"
-      className="rounded-[24px] border border-dashed border-codiq-border-strong bg-codiq-surface-sunken p-5"
-    >
-      <p className="mb-4 flex items-center gap-2 text-sm font-bold text-codiq-text">
-        <Plus className="h-4 w-4 text-codiq-accent" /> إنشاء باقة جديدة
-      </p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
-          <span>رمز الباقة (إنجليزي)</span>
-          <Input
-            data-testid="plan-create-code"
-            value={draft.code}
-            onChange={(event) => setDraft({ ...draft, code: event.target.value })}
-            placeholder="starter"
-            dir="ltr"
-          />
-        </label>
-        <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
-          <span>اسم الباقة</span>
-          <Input
-            data-testid="plan-create-name"
-            value={draft.name}
-            onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-          />
-        </label>
-        <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
-          <span>السعر الشهري (دينار عراقي)</span>
-          <Input
-            data-testid="plan-create-price"
-            value={draft.price}
-            onChange={(event) => setDraft({ ...draft, price: event.target.value })}
-            inputMode="numeric"
-            dir="ltr"
-          />
-        </label>
-        {isOwner ? (
-          <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
-            <span>عمولة المنصة (٪)</span>
-            <Input
-              data-testid="plan-create-commission"
-              value={draft.commission}
-              onChange={(event) => setDraft({ ...draft, commission: event.target.value })}
-              inputMode="decimal"
-              dir="ltr"
-            />
-          </label>
-        ) : null}
-        <label className="block space-y-1.5 text-xs font-semibold text-codiq-text-secondary">
-          <span>ترتيب العرض</span>
-          <Input
-            data-testid="plan-create-sort"
-            value={draft.sortOrder}
-            onChange={(event) => setDraft({ ...draft, sortOrder: event.target.value })}
-            inputMode="numeric"
-            dir="ltr"
-          />
-        </label>
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {Object.entries(LIMIT_LABELS).map(([key, label]) => (
-          <label key={key} className={LIMIT_FIELD}>
-            <span>{label()}</span>
-            <Input
-              data-testid={`plan-create-limit-${key}`}
-              value={draft.limits[key] ?? "0"}
-              onChange={(event) =>
-                setDraft({ ...draft, limits: { ...draft.limits, [key]: event.target.value } })
-              }
-              inputMode="numeric"
-              dir="ltr"
-              className="h-8 text-sm"
-            />
-          </label>
-        ))}
-      </div>
-      <PlanSwitchFields
-        limits={draft.limits}
-        onChange={(limits) => setDraft({ ...draft, limits })}
-        testPrefix="plan-create-switch"
-      />
-      <Notice tone="danger" size="sm" className="mt-3" testId="plan-create-error">
-          {failure}
-        </Notice>
-      <Notice tone="success" size="sm" className="mt-3" testId="plan-create-success">
-          {notice}
-        </Notice>
-      <Button
-        data-testid="plan-create-submit"
-        disabled={busy}
-        onClick={() => void create()}
-        size="sm"
-        className="mt-4 w-full bg-codiq-accent text-codiq-on-fill hover:bg-codiq-accent-hover"
-      >
-        <Plus className="ml-1 h-4 w-4" /> إنشاء الباقة
-      </Button>
-    </div>
   );
 }
 

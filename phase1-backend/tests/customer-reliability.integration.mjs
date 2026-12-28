@@ -2,7 +2,7 @@
  * ق-365 — «موثوقيّة الزبون»: a phone's delivery record across the WHOLE platform, for the top plan.
  *
  *   1. A store whose plan does not open it reads `open: false`, and its lookup is refused by name
- *      (403 PLAN_FEATURE_LOCKED). The top plan («الاحتراف») opens it.
+ *      (403 PLAN_FEATURE_LOCKED). A paid plan opens it (ق-558).
  *   2. The record counts every store's delivery orders for the phone — as the merchant types it,
  *      07… or +964… — and only what is the CUSTOMER's doing: a refusal for a late courier, a
  *      counter sale, and anything a doubted store says (more than half of 20+ refused) are left
@@ -17,7 +17,7 @@
  *
  * Run: pnpm customer-reliability:test
  */
-import { planChange } from "./helpers/plan-change.js";
+import { noDaysLeft, planChange } from "./helpers/plan-change.js";
 import assert from "node:assert/strict";
 import { platformOwnerToken } from "./helpers/platform-owner.mjs";
 
@@ -52,6 +52,13 @@ try {
     body: await planChange(prisma, merchantId, { planCode: "pro", paymentReceived: true }),
   });
   assert.equal(moved.status, 200, JSON.stringify(moved.payload));
+  const { merchantId: onFree } = await prisma.store.findUniqueOrThrow({ where: { id: other.id } });
+  const down = await request(`/platform/merchants/${onFree}/subscription`, {
+    ...{ method: "PUT", token: owner },
+    body: await planChange(prisma, onFree, { planCode: "free" }),
+  });
+  assert.equal(down.status, 200, JSON.stringify(down.payload));
+  await noDaysLeft(prisma, onFree);
 
   const phoneX = `+96477${digits}1`;
   const phoneY = `+96477${digits}2`;

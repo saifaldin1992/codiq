@@ -17,6 +17,7 @@ import { prisma } from "../../db/prisma.js";
 import type { AccountPaymentMethod } from "../finance/payment-methods.js";
 import { UUID_PATTERN } from "../keyset-cursor.js";
 import { addMonths, billingStateAt, setPaidThrough } from "./billing.js";
+import { trialMonthEnds } from "../../../../shared/plans/trial.js";
 import { featuresToStop, mailFeaturesStopping } from "./features-stopping.js";
 import { subscriptionTerms } from "./terms.js";
 
@@ -122,6 +123,11 @@ async function planFor(tx: Prisma.TransactionClient | typeof prisma, planCode: s
   return plan;
 }
 
+const monthLeft = (endsAt: Date | null, now: Date) => {
+  const last = endsAt && trialMonthEnds(endsAt);
+  return last && last > now ? last : null;
+};
+
 /** Read only: what the owner confirms. `subscriptionId` goes back with the confirmation. */
 export async function previewPlanChange(
   merchantId: string,
@@ -142,8 +148,8 @@ export async function previewPlanChange(
       : null,
     to: { code: plan.code, name: plan.name, monthlyPriceIqd: plan.monthlyPriceIqd },
     ...days,
-    /** A trial still running ends with the move. */
-    trialEndsAt: current?.endsAt && current.endsAt > now ? current.endsAt : null,
+    /** A free month still running ends with the move. */
+    trialEndsAt: monthLeft(current?.endsAt ?? null, now),
     paidThrough: billing?.paidThrough ?? null,
     state: billingStateAt(billing?.paidThrough ?? null, now),
     amountIqd: input.paymentReceived ? plan.monthlyPriceIqd : 0,

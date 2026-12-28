@@ -112,7 +112,7 @@
 | `plan_features` | `PlanFeature` | 6 |  | `Plan` |  |
 | `plan_upgrade_requests` | `PlanUpgradeRequest` | 10 |  | `Merchant`، `Plan`، `PlatformOwner`، `PlatformStaff` |  |
 | `plan_versions` | `PlanVersion` | 7 |  | `Plan` | Phase 30: one published set of a plan's terms. Never updated — a term change publishes the next version. `limits` is {feature_code: limit}. |
-| `plans` | `Plan` | 11 |  |  |  |
+| `plans` | `Plan` | 12 |  |  |  |
 | `platform_alert_log` | `PlatformAlertLog` | 5 |  |  | ق-529 — what the owner was told, and when it was over. A sign-in has no end. |
 | `platform_alerts_off` | `PlatformAlertOff` | 2 |  | `PlatformOwner` | ق-529 — a mail one owner turned off. No row: it is sent. |
 | `platform_announcements` | `PlatformAnnouncement` | 2 |  | `Incident` | ق-529 — the incident that told the merchants of a fault. `subject` is «fault:<id>», or the kind of an open alert. |

@@ -31,7 +31,7 @@ import {
 import { prisma } from "../../db/prisma.js";
 import { encodeListCursor, keysetWhere, parseListLimit, readListCursor } from "../list-page.js";
 import { assertDemoWritable } from "../../demo/demo-mode.js";
-import { assertWithinPlanLimit } from "../entitlement.service.js";
+import { assertRoomToRestoreCategory, assertWithinPlanLimit } from "../entitlement.service.js";
 import { recordAuditEvent, type AuditActor } from "./audit-log.service.js";
 import {
   LIVE,
@@ -567,9 +567,9 @@ async function reviveCategoryChain(
           }
         );
       }
-      // Same lock as the entry point: an ancestor revived here is an expired
-      // purge candidate in its own right.
+      // Same lock as the entry point: an ancestor revived here may be an expired purge candidate.
       if (!(await lockTrashedRow(tx, "product_categories", category.id, storeId))) break;
+      await assertRoomToRestoreCategory(tx, storeId);
       await tx.productCategory.update({ where: { id: category.id }, data: CLEAR_DELETE_STAMP });
       await recordAuditEvent(tx, {
         storeId,

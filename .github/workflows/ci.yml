@@ -1126,6 +1126,9 @@ jobs:
       - name: "Integration — ق-415: a renewal's price and limits are one version, said beforehand"
         run: pnpm renewal-terms:test
 
+      - name: "Integration — ق-558: the four plans, one set of numbers, and shut means shut"
+        run: pnpm four-plans:test
+
       - name: "Integration — ق-504: the month's orders nearly used, then used: a line and a mail each"
         run: pnpm order-limit:test
 

@@ -28,6 +28,7 @@ const { prisma, server, base, request } = await startTestApi(
 );
 const { fakeSent } = await import("../src/services/phone-codes/provider.ts");
 const { balanceOf } = await import("../src/services/message-credit/balance.ts");
+const { isLow } = await import("../src/services/message-credit/balance.ts");
 const { lowCreditNotice } = await import("../src/services/message-credit/view.ts");
 const stamp = String(Date.now()).slice(-6);
 let people = 0;
@@ -109,7 +110,7 @@ try {
   assert.deepEqual(await left(store), [100, 0], "the free month");
   const plans = (await request("/platform/plans", { token: owner })).payload.plans;
   const sold = Object.fromEntries(plans.map((plan) => [plan.code, plan.monthlyCodes]));
-  assert.deepEqual([sold.free, sold.starter, sold.growth, sold.pro], [20, 200, 400, 800]);
+  assert.deepEqual([sold.free, sold.growth, sold.pro, sold.custom], [10, 300, 900, 900]);
   const onPlan = async (planCode, endsAt = null) => {
     const plan = await prisma.plan.findUnique({ where: { code: planCode } });
     await prisma.merchantSubscription.updateMany({
@@ -123,7 +124,7 @@ try {
       },
     });
   };
-  for (const planCode of ["free", "starter", "growth", "pro"]) {
+  for (const planCode of ["free", "growth", "pro", "custom"]) {
     await onPlan(planCode);
     assert.deepEqual(await left(other), [sold[planCode], 0], planCode);
   }
@@ -136,7 +137,12 @@ try {
   });
   assert.deepEqual(await left(other), [800, 0], "terms from before the codes were named");
   await onPlan("growth", new Date(Date.now() - 1000));
-  assert.deepEqual(await left(other), [20, 0], "a free month that has ended");
+  assert.deepEqual(await left(other), [10, 0], "a free month that has ended");
+
+  // ق-558: ten codes are a whole month of the free plan, so «nearly used up» is three.
+  const low = (allowance, left) => isLow({ allowance, left });
+  assert.deepEqual([low(10, 10), low(10, 4), low(10, 3)], [false, false, true]);
+  assert.deepEqual([low(100, 11), low(100, 10), low(900, 90)], [false, true, true]);
 
   // ── what a message takes ─────────────────────────────────────────────────
   const zainab = person(store);
@@ -152,7 +158,7 @@ try {
   const unreachable = person(store, number("99"));
   assert.deepEqual([await unreachable.ask(), await unreachable.ask("sms")], ["channel", "none"]);
   assert.deepEqual(await left(store), [93, 0], "what was not handed over came back");
-  assert.deepEqual(await left(other), [20, 0], "another merchant's is his own");
+  assert.deepEqual(await left(other), [10, 0], "another merchant's is his own");
 
   // ── the owner's sale ─────────────────────────────────────────────────────
   const sell = (body) =>

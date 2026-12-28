@@ -8143,6 +8143,14 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "annualMonthsFree": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "isListed": {
+            "type": "boolean"
+          },
           "limits": {
             "type": "object",
             "propertyNames": {
@@ -8150,6 +8158,7 @@
               "enum": [
                 "max_stores",
                 "max_products",
+                "max_categories",
                 "max_staff",
                 "max_monthly_orders",
                 "max_image_storage_mb",
@@ -8161,7 +8170,12 @@
                 "integrations",
                 "api_keys",
                 "webhooks",
-                "customer_reliability"
+                "customer_reliability",
+                "themes",
+                "abandoned_cart",
+                "card_payment",
+                "auto_whatsapp",
+                "smart_assistant"
               ]
             },
             "additionalProperties": {
@@ -8496,6 +8510,7 @@
               "enum": [
                 "max_stores",
                 "max_products",
+                "max_categories",
                 "max_staff",
                 "max_monthly_orders",
                 "max_image_storage_mb",
@@ -8507,7 +8522,12 @@
                 "integrations",
                 "api_keys",
                 "webhooks",
-                "customer_reliability"
+                "customer_reliability",
+                "themes",
+                "abandoned_cart",
+                "card_payment",
+                "auto_whatsapp",
+                "smart_assistant"
               ]
             },
             "additionalProperties": {
@@ -8520,6 +8540,9 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "isListed": {
+            "type": "boolean"
           }
         }
       },
@@ -71665,7 +71688,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `INVALID_INPUT` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `INVALID_INPUT` · `INVALID_ORDER_FILTER` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -71676,6 +71699,7 @@
             "x-codiq-error-codes": [
               "INVALID_INCIDENT",
               "INVALID_INPUT",
+              "INVALID_ORDER_FILTER",
               "VALIDATION_FAILED"
             ]
           },
@@ -84277,7 +84301,7 @@
             ]
           },
           "422": {
-            "description": "`DUPLICATE_OVERRIDE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `INVALID_OVERRIDE_EFFECT` · `VALIDATION_FAILED`",
+            "description": "`DUPLICATE_OVERRIDE` · `INVALID_INCIDENT` · `INVALID_INPUT` · `INVALID_ORDER_FILTER` · `INVALID_OVERRIDE_EFFECT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -84289,6 +84313,7 @@
               "DUPLICATE_OVERRIDE",
               "INVALID_INCIDENT",
               "INVALID_INPUT",
+              "INVALID_ORDER_FILTER",
               "INVALID_OVERRIDE_EFFECT",
               "VALIDATION_FAILED"
             ]
@@ -85253,7 +85278,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_INCIDENT` · `INVALID_ORDER_FILTER` · `INVALID_RESET_TOKEN` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `INVALID_INPUT` · `INVALID_ORDER_FILTER` · `INVALID_RESET_TOKEN` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -85263,6 +85288,7 @@
             },
             "x-codiq-error-codes": [
               "INVALID_INCIDENT",
+              "INVALID_INPUT",
               "INVALID_ORDER_FILTER",
               "INVALID_RESET_TOKEN",
               "VALIDATION_FAILED"
@@ -91858,7 +91884,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `PLAN_LIMIT_EXCEEDED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `MERCHANT_DISABLED` · `STAFF_PERMISSION_DENIED` · `STORE_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -91901,7 +91927,6 @@
               "CSRF_ORIGIN_DENIED",
               "IDENTITY_BOUNDARY_DENIED",
               "MERCHANT_DISABLED",
-              "PLAN_LIMIT_EXCEEDED",
               "STAFF_PERMISSION_DENIED",
               "STORE_BOUNDARY_DENIED"
             ]
@@ -122437,10 +122462,7 @@
         "approve يجب أن يكون true أو false.",
         "enabled يجب أن يكون true أو false.",
         "hidden يجب أن يكون true أو false.",
-        "isActive يجب أن يكون true أو false.",
         "isEnabled يجب أن يكون true أو false.",
-        "isRecommended يجب أن يكون true أو false.",
-        "limits يجب أن يكون كائناً.",
         "merchantId مطلوب.",
         "mode يجب أن يكون auto أو manual.",
         "notifyOnRestock يجب أن يكون true أو false.",
@@ -122450,8 +122472,6 @@
         "أرسل رسم التوصيل أو حالة التفعيل على الأقل.",
         "إعدادات إشعار المندوب غير صالحة.",
         "إعدادات الملخص اليومي غير صالحة.",
-        "اسم الباقة غير صالح.",
-        "الأشهر المجّانيّة في السنويّ بين 0 و11.",
         "التصنيف غير صالح.",
         "التفضيلات غير صالحة.",
         "التفعيل نعم أو لا.",
@@ -122466,14 +122486,10 @@
         "المحافظة مطلوبة.",
         "الملاحظة يجب أن تكون نصاً لا يتجاوز 500 حرف.",
         "تاريخ النهاية بعد تاريخ البداية.",
-        "ترتيب الباقة يجب أن يكون عدداً صحيحاً غير سالب.",
         "خصائص الخيار حتى 2000 حرف.",
         "خصائص الخيار غير صالحة.",
         "رسم التوصيل عدد صحيح غير سالب.",
-        "رمز الباقة يجب أن يكون بأحرف إنجليزية صغيرة وأرقام وشرطات فقط (حتى 40 حرفاً).",
         "رموز الخيارات غير صالحة.",
-        "سعر الباقة يجب أن يكون عدداً صحيحاً غير سالب.",
-        "عمولة الباقة يجب أن تكون بين 0 و10000 (كلّ 100 = 1%).",
         "قوالب واتساب غير صالحة.",
         "قيمة النقطة: رقم صحيح بين 1 و10000 دينار.",
         "لون الخيار يُكتب بصيغة #rrggbb.",

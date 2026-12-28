@@ -6,7 +6,8 @@ import { Card } from "@/components/ui/card";
 import { t } from "@/i18n";
 import { iqd, num } from "@/lib/locale";
 import { cn } from "@/lib/utils";
-import { opens, ordersText, productsText, type SoldPlan, staffText } from "./plan-words";
+import { planTitle } from "@shared/plans/plan-name";
+import { codesText, opens, ordersText, productsText, type SoldPlan, staffText } from "./plan-words";
 
 export type BillingCycle = "monthly" | "annual";
 
@@ -28,13 +29,17 @@ function Line({ on = true, children }: { on?: boolean; children: ReactNode }) {
 }
 
 function Price({ plan, cycle }: { plan: SoldPlan; cycle: BillingCycle }) {
-  const yearly = cycle === "annual" && plan.annualPriceIqd > 0;
+  const yearly = cycle === "annual" && plan.annualPriceIqd > 0 && !plan.byAgreement;
   const amount = yearly ? plan.annualPriceIqd : plan.monthlyPriceIqd;
   return (
     <div className="cq-price" key={cycle}>
       <p className="flex flex-wrap items-baseline gap-x-2">
         <span className="font-display text-3xl font-bold text-codiq-text">
-          {amount === 0 ? t("plans.free") : num(amount)}
+          {amount === 0
+            ? t("plans.free")
+            : plan.byAgreement
+              ? t("plans.from", { price: num(amount) })
+              : num(amount)}
         </span>
         {amount === 0 ? null : (
           <span className="text-sm text-codiq-text-muted">
@@ -53,7 +58,37 @@ function Price({ plan, cycle }: { plan: SoldPlan; cycle: BillingCycle }) {
   );
 }
 
-export function PlanCard(props: { plan: SoldPlan; cycle: BillingCycle; children: ReactNode }) {
+/** What it gives; one agreed with the merchant names the plan whose features it has. */
+function Gives({ plan, like }: { plan: SoldPlan; like?: string }) {
+  if (plan.byAgreement)
+    return (
+      <>
+        <Line>
+          <strong className="font-bold">{t("plans.agreed.limits")}</strong>
+        </Line>
+        {like ? <Line>{t("plans.agreed.features", { plan: planTitle(like) })}</Line> : null}
+      </>
+    );
+  return (
+    <>
+      <Line>
+        <strong className="font-bold">{t("plans.orders", { orders: ordersText(plan) })}</strong>
+      </Line>
+      <Line>{productsText(plan)}</Line>
+      <Line>{staffText(plan)}</Line>
+      <Line>{codesText(plan)}</Line>
+      <Line on={opens(plan, "custom_domain")}>{t("plans.domain")}</Line>
+    </>
+  );
+}
+
+export function PlanCard(props: {
+  plan: SoldPlan;
+  cycle: BillingCycle;
+  /** The largest plan sold, for the one agreed with a merchant. */
+  like?: string;
+  children: ReactNode;
+}) {
   const { plan, cycle } = props;
   return (
     <Card
@@ -74,12 +109,7 @@ export function PlanCard(props: { plan: SoldPlan; cycle: BillingCycle; children:
       </div>
       <Price plan={plan} cycle={cycle} />
       <ul className="space-y-2 text-sm text-codiq-text">
-        <Line>
-          <strong className="font-bold">{t("plans.orders", { orders: ordersText(plan) })}</strong>
-        </Line>
-        <Line>{productsText(plan)}</Line>
-        <Line>{staffText(plan)}</Line>
-        <Line on={opens(plan, "custom_domain")}>{t("plans.domain")}</Line>
+        <Gives plan={plan} like={props.like} />
       </ul>
       <div className="mt-auto pt-2">{props.children}</div>
     </Card>

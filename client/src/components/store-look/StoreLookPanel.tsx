@@ -9,6 +9,7 @@ import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { arStoreLook as words } from "@/i18n/ar-store-look";
+import { PlanGate } from "@/components/plans/PlanGate";
 import { ColourCard, FontCard } from "./ColourAndFont";
 import { type LookEditor, useStoreLook } from "./look-draft";
 import { CoverCard, IconCard, LogoCard } from "./LookPictures";
@@ -30,7 +31,9 @@ function Editor({ storeSlug }: { storeSlug: string }) {
         <div className="space-y-4">
           <LogoCard look={look} setPicture={setPicture} />
           <ColourCard look={look} change={change} />
-          <FontCard look={look} change={change} />
+          <PlanGate storeSlug={storeSlug} feature="themes">
+            <FontCard look={look} change={change} />
+          </PlanGate>
           <IconCard look={look} setPicture={setPicture} />
           <CoverCard look={look} setPicture={setPicture} />
         </div>

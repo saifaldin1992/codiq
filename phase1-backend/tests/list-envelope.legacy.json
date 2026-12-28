@@ -966,5 +966,14 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/plan-switches/routes.ts": {
+    "unpaginated": [
+      {
+        "route": "GET /merchant/stores/:storeSlug/plan-switches",
+        "reason": "AGGREGATE — the features his plan opens, one line each, and the smallest plan on sale that opens a shut one (ق-558). It reads the published plans and returns none of them as a list."
+      }
+    ],
+    "missingStoreSlug": []
   }
 }

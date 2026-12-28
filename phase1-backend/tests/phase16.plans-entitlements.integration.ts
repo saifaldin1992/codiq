@@ -157,7 +157,7 @@ try {
   assert.equal(plansList.status, 200);
   assert.deepEqual(
     plansList.body.plans.map((plan: any) => plan.code),
-    ["free", "starter", "growth", "pro"] // ق-300 added «الأساسية» at 20,000
+    ["free", "growth", "pro", "custom", "starter"] // ق-558: four on sale, and the archived one
   );
   const growth = plansList.body.plans.find((plan: any) => plan.code === "growth");
   const priceUpdate = await request(`/platform/plans/${growth.id}`, {

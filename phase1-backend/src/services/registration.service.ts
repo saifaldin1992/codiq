@@ -32,7 +32,8 @@ import {
   TRIAL_PLAN_CODE,
 } from "./entitlement.service.js";
 import { priceForMonths } from "./entitlement/subscription-payments.js";
-import { switchesFrom } from "./entitlement/plans.js";
+import { limitsFrom, switchesFrom } from "./entitlement/plans.js";
+import { BY_AGREEMENT_PLAN } from "../../../shared/plans/limits.js";
 import { assertStoreSlugNotReserved } from "./reserved-slugs.js";
 import { createStoreFoundation } from "./store-bootstrap.service.js";
 import { signalOutboxWork } from "../jobs/outbox-signal.js";
@@ -371,7 +372,7 @@ export async function decideMerchantApproval(
  */
 export async function publicPlans() {
   const plans = await prisma.plan.findMany({
-    where: { isActive: true },
+    where: { isActive: true, isListed: true },
     orderBy: { sortOrder: "asc" },
     select: {
       code: true,
@@ -383,7 +384,11 @@ export async function publicPlans() {
       features: { select: { featureCode: true, limitValue: true } },
     },
   });
-  const offered = plans.map((plan) => ({
+  const said = plans.map(({ features, ...plan }) => {
+    const limits = Object.fromEntries(features.map((row) => [row.featureCode, row.limitValue]));
+    return { ...plan, limits: { ...limits, ...limitsFrom(limits) } };
+  });
+  const offered = said.map((plan) => ({
     code: plan.code,
     name: plan.name,
     monthlyPriceIqd: plan.monthlyPriceIqd,
@@ -394,12 +399,10 @@ export async function publicPlans() {
     isRecommended: plan.isRecommended,
     isDefault: plan.code === DEFAULT_PLAN_CODE,
     // ل-13: what each plan opens — the comparison greys the rest.
-    switches: switchesFrom(
-      Object.fromEntries(plan.features.map((feature) => [feature.featureCode, feature.limitValue]))
-    ),
-    limits: Object.fromEntries(
-      plan.features.map((feature) => [feature.featureCode, feature.limitValue])
-    ),
+    switches: switchesFrom(plan.limits),
+    limits: plan.limits,
+    // ق-558: its price and its numbers are agreed with the merchant; what is written is the least.
+    byAgreement: plan.code === BY_AGREEMENT_PLAN,
   }));
   // ق-501: the plan of the free month `subscribeMerchantToDefaultPlan` starts him with; null while
   // it is not offered, when he starts on the default one.

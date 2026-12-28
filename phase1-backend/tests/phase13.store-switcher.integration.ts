@@ -80,15 +80,15 @@ try {
       businessName: "تاجر المرحلة 13 B",
     },
   });
-  // Phase 16: store creation is plan-gated; directly-created test merchants need the free plan (3 stores).
-  const freePlan = await prisma.plan.findUniqueOrThrow({
-    where: { code: "free" },
+  // Phase 16: store creation is plan-gated; directly-created test merchants need a plan of three stores.
+  const plan = await prisma.plan.findUniqueOrThrow({
+    where: { code: "growth" },
     select: { id: true },
   });
   await prisma.merchantSubscription.createMany({
     data: [merchantA, merchantB].map((merchant) => ({
       merchantId: merchant.id,
-      planId: freePlan.id,
+      planId: plan.id,
       status: "active",
     })),
   });
@@ -221,7 +221,7 @@ try {
     body: JSON.stringify({ name: "متجر ألف رابع", slug: "phase13-a-four" }),
   });
   assert.equal(overLimit.status, 403);
-  // Phase 16 replaced the temporary fixed cap with plan entitlements (free plan keeps 3 stores).
+  // Phase 16 replaced the temporary fixed cap with plan entitlements (three stores on this plan).
   assert.equal(overLimit.body.error.code, "PLAN_LIMIT_EXCEEDED");
   assert.equal(await prisma.store.count({ where: { merchantId: merchantA.id } }), 3);
 

@@ -3,12 +3,20 @@ import { t } from "@/i18n";
 import { num } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import { limitLevel, usedPercent } from "@shared/plans/order-limit";
+import { isUnlimited } from "@shared/plans/limits";
 import { storageText } from "./plan-words";
 
 export type Entitlement = { feature: string; label: string; limit: number; used: number };
 
 const ORDERS = "max_monthly_orders";
-const BARS = [ORDERS, "max_products", "max_staff", "max_stores", "max_image_storage_mb"];
+const BARS = [
+  ORDERS,
+  "max_products",
+  "max_categories",
+  "max_staff",
+  "max_stores",
+  "max_image_storage_mb",
+];
 const LOOK = {
   near: { bar: "bg-codiq-warning", words: "text-codiq-warning" },
   reached: { bar: "bg-codiq-danger", words: "text-codiq-danger" },
@@ -29,7 +37,9 @@ function UsageBar({ row }: { row: Entitlement }) {
           {isStorage ? t("plans.mine.images") : name}
         </span>
         <span className={cn("font-bold", look.words)}>
-          {t("plans.mine.of", { used: said(row.used), limit: said(row.limit) })}
+          {isUnlimited(row.limit)
+            ? t("plans.mine.ofNone", { used: said(row.used) })
+            : t("plans.mine.of", { used: said(row.used), limit: said(row.limit) })}
         </span>
       </p>
       <div className="h-2.5 overflow-hidden rounded-full bg-codiq-neutral-soft">

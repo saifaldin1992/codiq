@@ -25,6 +25,7 @@ export const arMailEvents: Record<string, string> = {
   "account.security_notice": "تنبيه حماية الحساب",
   "account.registration_accepted": "قُبل تسجيل تاجر",
   "account.registration_refused": "لم يُقبل تسجيل تاجر",
+  "platform.natural_use_passed": "تاجر تجاوز الاستعمال الطبيعي",
   "identity.waiting": "وثائق متاجر تنتظر المالك",
   "shopper.email_confirm": "تأكيد بريد متسوّق",
   "trial.ending": "التجربة تنتهي",

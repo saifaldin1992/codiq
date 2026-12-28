@@ -16,6 +16,7 @@ const isOpen = (code: PlanSwitchCode, value: string | undefined) =>
 export const LIMIT_LABELS: Record<string, () => string> = {
   max_stores: () => t("planTerms.max_stores"),
   max_products: () => t("planTerms.max_products"),
+  max_categories: () => t("planTerms.max_categories"),
   max_staff: () => t("planTerms.max_staff"),
   max_monthly_orders: () => t("planTerms.max_monthly_orders"),
   max_monthly_codes: () => t("planTerms.max_monthly_codes"),
@@ -56,15 +57,13 @@ export const EMPTY_PLAN_DRAFT = {
   price: "0",
   commission: "0",
   sortOrder: "10",
+  isListed: true,
   limits: {
     ...limitsAsText(Object.fromEntries(Object.keys(LIMIT_LABELS).map((key) => [key, 0]))),
     // Each switch is said as its box shows it, so none is read from another (ق-539).
     ...Object.fromEntries(PLAN_SWITCHES.map((code) => [code, isOpen(code, undefined) ? "1" : "0"])),
   },
 };
-/** One limit's label and box, in both the edit and the create form. */
-export const LIMIT_FIELD = "block space-y-1 text-[11px] font-semibold text-codiq-text-secondary";
-
 export const wholeLimits = (limits: Record<string, string>) =>
   Object.fromEntries(Object.entries(limits).map(([k, v]) => [k, requireWhole(v, label(k))]));
 

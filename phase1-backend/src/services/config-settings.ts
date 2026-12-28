@@ -50,6 +50,18 @@ export const SETTINGS = [
     max: 1_000_000,
   },
   {
+    code: "catalog.categories_max",
+    label: "عدد التصنيفات",
+    description: "سقف التصنيفات في متاجر التاجر كلّها.",
+    type: "integer",
+    rule: "cap",
+    default: 30,
+    levels: ["platform", "plan"],
+    planFeature: "max_categories",
+    min: 0,
+    max: 1_000_000,
+  },
+  {
     code: "team.staff_max",
     label: "عدد الموظّفين",
     description: "سقف حسابات الموظّفين للتاجر.",

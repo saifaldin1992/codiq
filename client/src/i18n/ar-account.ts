@@ -131,7 +131,7 @@ export const arAccount = {
   assigned: "أُسند الاشتراك الجديد وأصبح نافذاً فوراً.",
   choosePlan: "اختر باقة",
   changePlan: "غيّر الباقة",
-  changeAsk: "تنقل «{merchant}» إلى باقة «{plan}»؟",
+  changeAsk: "تنقل «{merchant}» إلى {plan}؟",
   changeButton: "انقل الآن",
   changeConverted: "له {remaining} يوماً مدفوعاً على «{from}»، تساوي {converted} يوماً على «{plan}».",
   changeLost: "له {remaining} يوماً مدفوعاً على «{from}»، والباقة المجانية لا تحملها فتنتهي الآن.",

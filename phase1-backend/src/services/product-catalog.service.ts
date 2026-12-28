@@ -30,6 +30,7 @@ import { AT_TILL, refuseOptionOnDigital } from "./digital-codes.js";
 import { applyVariantInventory, type StockActor } from "./variant-inventory.js";
 import { nextOptionCode, nextProductCode, productIdFor, takeCodeTurn } from "./product-codes.js";
 import { dropVariant, variantHold } from "./variant-removal.js";
+import { inCategoryRoom } from "./entitlement/category-room.js";
 
 export { inventoryWriteHooks } from "./variant-inventory.js";
 
@@ -249,20 +250,19 @@ export async function createCategory(storeId: string, body: Record<string, unkno
   const name = requiredText(body.name, "name", 120);
   const normalizedName = normalizeName(name);
   const parentCategoryId = await resolveParentCategoryId(storeId, body.parentCategoryId);
-  // PG-2 LIVE: a name held by a trashed category is free to reuse, exactly as
-  // the partial unique index product_categories_store_name_live_key allows.
+  // PG-2 LIVE: a trashed category's name is free to reuse, as its partial unique index allows.
   const existing = await prisma.productCategory.findFirst({
     where: { storeId, normalizedName, ...LIVE },
     select: { id: true },
   });
   if (existing) throw new HttpError(409, "DUPLICATE_CATEGORY", "يوجد تصنيف بهذا الاسم في المتجر.");
-  return prisma.productCategory.create({
-    data: {
-      ...{ storeId, name, normalizedName, parentCategoryId: parentCategoryId ?? null },
-      position: await nextCategoryPosition(storeId),
-    },
-    select: { id: true, name: true, parentCategoryId: true, createdAt: true },
-  });
+  const position = await nextCategoryPosition(storeId);
+  return inCategoryRoom(storeId, (tx) =>
+    tx.productCategory.create({
+      data: { storeId, name, normalizedName, parentCategoryId, position },
+      select: { id: true, name: true, parentCategoryId: true, createdAt: true },
+    })
+  );
 }
 
 export async function updateCategory(

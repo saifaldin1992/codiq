@@ -21,7 +21,7 @@ import { prisma } from "../db/prisma.js";
 import { cashToCollectIqd } from "./delivery/fields.js";
 import { readInvoiceSettings } from "./invoice-settings.service.js";
 import { storeLogoPath } from "./store-pictures.js";
-import { publicTheme, THEME_SELECT } from "./storefront-theme.js";
+import { storeTheme, THEME_SELECT } from "./storefront-theme.js";
 import { firstPictures, withPicture } from "./orders/line-pictures.js";
 
 /** A print run is a physical act; this bounds it before the browser does. */
@@ -166,7 +166,7 @@ export async function orderPrintSheet(storeId: string, ids: string[]) {
       contactPhone: store.merchant.phoneNormalized,
       // ق-509: the paper wears the store's own look.
       logoUrl: storeLogoPath(store.slug, store.logoObjectKey),
-      theme: publicTheme(store) ?? {},
+      theme: (await storeTheme(storeId, store)) ?? {},
     },
     // Review batch 4, م-٤: the label's «المبلغ المطلوب تحصيله» is the one number the courier
     // reads at the door — the cash still owed (م-٢), not the order total.

@@ -4,6 +4,8 @@
  */
 import type { OrderLimitNotice } from "../services/entitlement/order-limit.js";
 import { LIMIT_NEAR_PERCENT, usedPercent } from "../../../shared/plans/order-limit.js";
+import { isUnlimited } from "../../../shared/plans/limits.js";
+import { planTitle } from "../../../shared/plans/plan-name.js";
 import { countedNoun } from "../../../shared/text/counted-noun.js";
 import { mailLayout, type MailPart } from "./mail-layout.js";
 
@@ -20,6 +22,8 @@ function orders(count: number) {
   const { number, noun } = countedNoun(count, ORDERS, num);
   return number ? `${number} ${noun}` : noun;
 }
+
+const takes = (count: number) => (isUnlimited(count) ? "طلبات بلا حد" : orders(count));
 
 type Payload = Omit<OrderLimitNotice, "level"> & { storeName: string | null };
 
@@ -52,8 +56,8 @@ export function orderLimitMessage(eventType: string, payload: Record<string, unk
     {
       kind: "line",
       text: full
-        ? `${say.took} ${came} في هذا الشهر، وحد باقة ${planName} ${num(limit)}.`
-        : `${say.took} ${came} في هذا الشهر على باقة ${planName}.`,
+        ? `${say.took} ${came} في هذا الشهر، وحد ${planTitle(planName)} ${num(limit)}.`
+        : `${say.took} ${came} في هذا الشهر على ${planTitle(planName)}.`,
       strong: came,
     },
     { kind: "bar", percent, full },
@@ -69,7 +73,7 @@ export function orderLimitMessage(eventType: string, payload: Record<string, unk
       {
         kind: "line",
         text:
-          `باقة ${next.name} تستقبل ${orders(next.orders)} في الشهر ` +
+          `${planTitle(next.name)} تستقبل ${takes(next.orders)} في الشهر ` +
           `بسعر ${num(next.monthlyPriceIqd)} د.ع.`,
       },
       { kind: "button", label: "ارفع باقتك", path: "/merchant/dashboard/settings/subscription" }

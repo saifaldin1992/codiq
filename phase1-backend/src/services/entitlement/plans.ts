@@ -15,6 +15,7 @@ export type DbClient = Prisma.TransactionClient | typeof prisma;
 export const PLAN_FEATURE_CODES = [
   "max_stores",
   "max_products",
+  "max_categories",
   "max_staff",
   "max_monthly_orders",
   "max_image_storage_mb",
@@ -32,6 +33,18 @@ export const codesIn = (terms: Record<string, number>, planCode: string) =>
 
 export type PlanFeatureCode = (typeof PLAN_FEATURE_CODES)[number];
 
+/** The counted limits of stored terms. Categories are counted since ق-558: older terms say none. */
+export function limitsFrom(stored: Record<string, number>): Record<PlanFeatureCode, number> {
+  const said = (code: PlanFeatureCode) => {
+    if (Number.isInteger(stored[code])) return stored[code];
+    return code === "max_categories" ? UNLIMITED : 0;
+  };
+  return Object.fromEntries(PLAN_FEATURE_CODES.map((code) => [code, said(code)])) as Record<
+    PlanFeatureCode,
+    number
+  >;
+}
+
 /**
  * Ideas study ل-13 — what a plan OPENS rather than counts: stored beside the limits (plan_features
  * and each version's `limits`) as 1 or 0. A plan locks a feature only by saying 0; terms that do
@@ -44,6 +57,7 @@ import {
   PLAN_SWITCH_CODES,
   type PlanSwitchCode,
 } from "../../../../shared/plans/switches.js";
+import { UNLIMITED } from "../../../../shared/plans/limits.js";
 export { PLAN_SWITCH_CODES, type PlanSwitchCode };
 
 export const SWITCH_LABELS: Record<PlanSwitchCode, string> = {
@@ -55,6 +69,11 @@ export const SWITCH_LABELS: Record<PlanSwitchCode, string> = {
   api_keys: "مفاتيح الربط",
   webhooks: "روابط الإشعار",
   customer_reliability: "موثوقيّة الزبون",
+  themes: "خط المتجر",
+  abandoned_cart: "تذكير السلة المتروكة",
+  card_payment: "الدفع بالبطاقة",
+  auto_whatsapp: "رسائل واتساب التلقائية",
+  smart_assistant: "المساعد الذكي",
 };
 
 /** Open unless the terms say 0 — or, for an opt-in switch (ق-365), shut unless they say 1. */
@@ -84,6 +103,7 @@ function openUntilTheirDay(
 export const FEATURE_LABELS: Record<PlanFeatureCode, string> = {
   max_stores: "عدد المتاجر",
   max_products: "عدد المنتجات",
+  max_categories: "عدد التصنيفات",
   max_staff: "عدد الموظفين",
   max_monthly_orders: "طلبات الشهر",
   max_image_storage_mb: "مساحة الصور (ميغابايت)",
@@ -127,20 +147,13 @@ function versionSummary(
   stopping: StoppingDays,
   now: Date
 ): PlanSummary {
-  const limits = Object.fromEntries(PLAN_FEATURE_CODES.map((code) => [code, 0])) as Record<
-    PlanFeatureCode,
-    number
-  >;
-  for (const code of PLAN_FEATURE_CODES) {
-    if (Number.isInteger(version.limits[code])) limits[code] = version.limits[code];
-  }
   return {
     id: plan.id,
     code: plan.code,
     name: plan.name,
     monthlyPriceIqd: version.monthlyPriceIqd,
     commissionBps: version.commissionBps,
-    limits,
+    limits: limitsFrom(version.limits),
     switches: openUntilTheirDay(switchesFrom(version.limits), stopping, now),
     stopping,
     version: version.version,
@@ -193,24 +206,17 @@ export function planSummary(plan: {
   commissionBps: number;
   features: { featureCode: string; limitValue: number }[];
 }): PlanSummary {
-  const limits = Object.fromEntries(PLAN_FEATURE_CODES.map((code) => [code, 0])) as Record<
-    PlanFeatureCode,
-    number
-  >;
-  for (const feature of plan.features) {
-    if ((PLAN_FEATURE_CODES as readonly string[]).includes(feature.featureCode))
-      limits[feature.featureCode as PlanFeatureCode] = feature.limitValue;
-  }
+  const stored = Object.fromEntries(
+    plan.features.map((feature) => [feature.featureCode, feature.limitValue])
+  );
   return {
     id: plan.id,
     code: plan.code,
     name: plan.name,
     monthlyPriceIqd: plan.monthlyPriceIqd,
     commissionBps: plan.commissionBps,
-    limits,
-    switches: switchesFrom(
-      Object.fromEntries(plan.features.map((feature) => [feature.featureCode, feature.limitValue]))
-    ),
+    limits: limitsFrom(stored),
+    switches: switchesFrom(stored),
     stopping: {},
     version: null,
   };

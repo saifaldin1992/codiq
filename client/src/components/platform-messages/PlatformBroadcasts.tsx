@@ -17,6 +17,7 @@ import { Notice } from "@/components/ui/notice";
 import { t } from "@/i18n";
 import { PlanSelect, planName, usePlanNames } from "@/components/platform-services/plan-select";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
+import { planTitle } from "@shared/plans/plan-name";
 
 type Broadcast = {
   id: string;
@@ -37,7 +38,7 @@ type Audience = Pick<Broadcast, "audienceGovernorate" | "audiencePlan">;
 function audienceOf(to: Audience, plans: Plans) {
   const parts = [
     to.audienceGovernorate ? `محافظة ${governorateName(to.audienceGovernorate)}` : null,
-    to.audiencePlan ? `باقة ${planName(plans, to.audiencePlan)}` : null,
+    to.audiencePlan ? planTitle(planName(plans, to.audiencePlan)) : null,
   ].filter(Boolean);
   return parts.length ? parts.join(" و") : "كلّ التجّار";
 }

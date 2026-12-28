@@ -105,6 +105,7 @@ import { arProductSheet } from "./ar-product-sheet";
 import { arPush } from "./ar-push";
 import { arPushBroadcast } from "./ar-push-broadcast";
 import { arReelFilters } from "./ar-reel-filters";
+import { arRecovery } from "./ar-recovery";
 import { arRegistrations } from "./ar-registrations";
 import { arReliability } from "./ar-reliability";
 import { arReturnQueue } from "./ar-return-queue";
@@ -236,6 +237,7 @@ export const ar = {
   ...arPush,
   ...arPushBroadcast,
   ...arReelFilters,
+  ...arRecovery,
   ...arRegistrations,
   ...arReliability,
   ...arReturnQueue,

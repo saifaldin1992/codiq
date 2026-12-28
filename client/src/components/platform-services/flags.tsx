@@ -19,6 +19,7 @@ import { askReach } from "@/lib/ask-reach";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { LoadingLine } from "@/components/ui/loading-line";
+import { planTitle } from "@shared/plans/plan-name";
 
 const shownAs = (flag: { enabledDefault: boolean }) =>
   stateTone(flag.enabledDefault ? "available" : "coming_soon");
@@ -49,7 +50,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
     }
     if (rule.scope !== "plan") return null;
     const name = planName(plans, rule.target);
-    return { who: t("reach.rulePlan", { name }), audience: { plan: rule.target } };
+    return { who: planTitle(name), audience: { plan: rule.target } };
   };
   const agreed = () => {
     const reach = wide();
@@ -255,7 +256,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
                         : r.scope === "percentage"
                           ? t("reach.ruleShare", { n: r.percentage ?? 0 })
                           : r.scope === "plan"
-                            ? `باقة ${r.plan?.name ?? ""}`
+                            ? planTitle(r.plan?.name ?? "")
                             : r.scope === "store"
                               ? `متجر ${r.store?.slug ?? ""}`
                               : `تاجر ${r.merchant?.email ?? ""}`}{" "}

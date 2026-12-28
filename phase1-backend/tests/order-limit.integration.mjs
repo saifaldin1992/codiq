@@ -31,23 +31,25 @@ const { queueOrderLimitMails } = await import("../src/services/entitlement/order
 const { renderMessage } = await import("../src/notifications/outbox/render.ts");
 const { processOutboxBatch } = await import("../src/notifications/outbox/batch.ts");
 
+const { UNLIMITED } = await import("../../shared/plans/limits.ts");
+
 const CAP = "config.orders.monthly_max";
 try {
   // ── 1. the ladder ──────────────────────────────────────────────────────────
   const { plans } = (await request("/public/plans")).payload;
   const sold = (code) => plans.find((plan) => plan.code === code);
-  const ladder = ["free", "starter", "growth", "pro"].map(sold);
+  const ladder = ["free", "growth", "pro", "custom"].map(sold);
   assert.deepEqual(
     ladder.map((plan) => plan.limits.max_monthly_orders),
-    [9, 300, 1500, 3000]
+    [30, 1600, UNLIMITED, UNLIMITED]
   );
   assert.deepEqual(
     ladder.map((plan) => plan.annualPriceIqd),
-    [0, 180_000, 360_000, 720_000]
+    [0, 360_000, 680_000, 1_200_000]
   );
   assert.deepEqual(
     ladder.map((plan) => plan.isRecommended),
-    [false, false, true, false]
+    [false, true, false, false]
   );
   const include = { features: true, versions: true };
   // What is on sale: `renewal-terms` leaves its own plans behind, off the prices.
@@ -109,7 +111,7 @@ try {
   const levels = async (who) => (await who.mails()).map((row) => row.eventType.split("_").pop());
 
   // ── 2, 3. eighty in the hundred, and the limit ─────────────────────────────
-  const shop = await merchant("starter");
+  const shop = await merchant("growth");
   const second = await prisma.store.create({
     data: {
       merchantId: shop.merchantId,
@@ -118,7 +120,7 @@ try {
       defaultSubdomain: `${testId}-second`,
     },
   });
-  await shop.orders(200);
+  await shop.orders(1240);
   await shop.orders(39, { storeId: second.id });
   await shop.orders(20, { source: "pos" });
   await shop.orders(20, { source: "exchange" });
@@ -126,20 +128,20 @@ try {
   await shop.orders(20, { status: "rejected" });
   await shop.orders(20, { createdAt: new Date(Date.now() - 40 * 86_400_000) });
   await queueOrderLimitMails();
-  assert.equal(await shop.notice(), null, "239 of 300 is not 80%");
+  assert.equal(await shop.notice(), null, "1279 of 1600 is not 80%");
   assert.deepEqual(await levels(shop), []);
 
   await shop.orders(1);
-  const next = { code: "growth", name: "النمو", orders: 1500, monthlyPriceIqd: 40_000 };
-  const near = { level: "near", used: 240, limit: 300, planName: "الأساسية", next };
+  const next = { code: "pro", name: "باقة 85", orders: UNLIMITED, monthlyPriceIqd: 85_000 };
+  const near = { level: "near", used: 1280, limit: 1600, planName: "باقة 45", next };
   assert.deepEqual(await shop.notice(), near);
   await Promise.all([queueOrderLimitMails(), queueOrderLimitMails()]);
   await shop.orders(30);
   await queueOrderLimitMails();
   assert.deepEqual(await levels(shop), ["near"], "one mail at 80%, however often it is looked at");
 
-  await shop.orders(30);
-  assert.deepEqual(await shop.notice(), { ...near, level: "reached", used: 300 });
+  await shop.orders(290);
+  assert.deepEqual(await shop.notice(), { ...near, level: "reached", used: 1600 });
   await queueOrderLimitMails();
   await queueOrderLimitMails();
   assert.deepEqual(await levels(shop), ["near", "reached"]);
@@ -149,22 +151,22 @@ try {
   assert.equal(await shop.notice(staff), null);
 
   // ── 4. a larger plan, the platform's ceiling, the month after ──────────────
-  await shop.moveTo("growth");
+  await shop.moveTo("pro");
   assert.equal(await shop.notice(), null, "a larger plan opens the store at once");
-  await prisma.platformSetting.create({ data: { key: CAP, value: "350" } });
+  await prisma.platformSetting.create({ data: { key: CAP, value: "1700" } });
   assert.deepEqual(await shop.notice(), {
-    ...{ level: "near", used: 300, limit: 350, planName: "النمو", next: null },
+    ...{ level: "near", used: 1600, limit: 1700, planName: "باقة 85", next: null },
   });
   await queueOrderLimitMails();
   assert.deepEqual(await levels(shop), ["near", "reached", "near"], "another limit, its own mails");
   await prisma.platformSetting.delete({ where: { key: CAP } });
 
-  const single = await merchant("starter");
+  const single = await merchant("growth");
   await prisma.store.update({
     where: { id: single.id },
     data: { name: `نسمة <b>"&` },
   });
-  await single.orders(240);
+  await single.orders(1280);
   await queueOrderLimitMails(new Date(Date.now() + 32 * 86_400_000));
   assert.deepEqual(await levels(single), [], "the next month starts empty");
 
@@ -176,10 +178,10 @@ try {
   assert.equal(mail.subject, `وصل متجر نسمة <b>"& إلى ٨٠٪ من طلبات الشهر`);
   const page = "https://codiq.example/merchant/dashboard/settings/subscription";
   const lines = [
-    "استقبل متجرك ٢٤٠ طلباً من ٣٠٠ في هذا الشهر على باقة الأساسية.",
-    "عند ٣٠٠ طلب يتوقف المتجر عن استقبال طلبات جديدة حتى أول الشهر القادم. " +
+    "استقبل متجرك ١٬٢٨٠ طلباً من ١٬٦٠٠ في هذا الشهر على باقة 45.",
+    "عند ١٬٦٠٠ طلب يتوقف المتجر عن استقبال طلبات جديدة حتى أول الشهر القادم. " +
       "وطلباتك التي وصلت تبقى كما هي.",
-    "باقة النمو تستقبل ١٬٥٠٠ طلب في الشهر بسعر ٤٠٬٠٠٠ د.ع.",
+    "باقة 85 تستقبل طلبات بلا حد في الشهر بسعر ٨٥٬٠٠٠ د.ع.",
     "تصلك هذه الرسالة مرة عند ٨٠٪ ومرة عند الوصول إلى الحد.",
   ];
   assert.deepEqual(mail.body.split("\n\n"), [
@@ -189,13 +191,15 @@ try {
   ]);
   const words = mail.html.replace(/<[^>]+>/g, "");
   for (const line of lines) assert.ok(words.includes(line), line);
-  assert.ok(mail.html.includes(`href="${page}"`) && mail.html.includes("<b>٢٤٠ طلباً من ٣٠٠</b>"));
+  assert.ok(
+    mail.html.includes(`href="${page}"`) && mail.html.includes("<b>١٬٢٨٠ طلباً من ١٬٦٠٠</b>")
+  );
   assert.ok(mail.html.includes("https://codiq.example/codiq-mail-logo.png"));
 
   const [, reached] = await shop.mails();
   const full = renderMessage(reached);
   assert.equal(full.subject, "وصلت متاجرك إلى حد طلبات الشهر");
-  assert.match(full.body, /^استقبلت متاجرك ٣٠٠ طلب في هذا الشهر، وحد باقة الأساسية ٣٠٠\./);
+  assert.match(full.body, /^استقبلت متاجرك ١٬٦٠٠ طلب في هذا الشهر، وحد باقة 45 ١٬٦٠٠\./);
   assert.match(full.body, /لا تستقبل طلبات جديدة الآن\. تعود وحدها أول الشهر القادم، أو حال/);
   const quoted = renderMessage({ ...row, payload: { ...row.payload, planName: "<i>x</i>" } });
   assert.ok(!quoted.html.includes("<i>x</i>"), "a name is words, not the page");

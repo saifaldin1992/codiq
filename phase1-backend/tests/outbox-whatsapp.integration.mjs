@@ -4,6 +4,7 @@
  *   1. off for the platform: the message is put aside, and the sender hears nothing;
  *   2. on for one store: his message goes out once — two workers at one time, and the same event
  *      written twice — while another store's stays where it is;
+ *   2ب. a plan that has no automatic WhatsApp sends none, though the platform is on (ق-558);
  *   3. a sender that does not answer is tried again; a number that is on no WhatsApp is not;
  *   4. no offer goes out by WhatsApp: nobody has agreed to one there;
  *   5. mail and WhatsApp are two carriers: one that is missing does not hold the other;
@@ -96,6 +97,19 @@ try {
   assert.match(body, /ORD-7 في متجر أ/, "2: the words of the message itself");
   assert.deepEqual([event, key], ["order.status_changed", sent.id]);
   assert.deepEqual(await says(other), ["skipped", "whatsapp_off"], "2: the other store is not on");
+
+  // 2ب ─ a plan without it (ق-558)
+  const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: first.id } });
+  const active = { merchantId, status: "active" };
+  const { planId } = await prisma.merchantSubscription.findFirstOrThrow({ where: active });
+  const free = await prisma.plan.findUniqueOrThrow({ where: { code: "free" } });
+  const onPlan = (id) =>
+    prisma.merchantSubscription.updateMany({ where: active, data: { planId: id } });
+  await onPlan(free.id);
+  const unpaid = await write(first, "2209");
+  await pass(20);
+  await onPlan(planId);
+  assert.deepEqual(await says(unpaid), ["skipped", "whatsapp_off"], "2ب: the free plan's stays");
 
   // 3 ─ what the sender answers
   const silent = await write(first, "0001");

@@ -8,6 +8,7 @@ import type { MessageKey } from "@/i18n/ar";
 import { arMailEvents } from "@/i18n/ar-mail";
 import { ROLE_LABELS } from "@/config/platform-permission-labels";
 import { iqd, num } from "@/lib/locale";
+import { planTitle } from "@shared/plans/plan-name";
 import type { PlatformAuditAction } from "@shared/platform/audit-actions";
 
 type Facts = Record<string, unknown>;
@@ -136,12 +137,12 @@ function planDecided(facts: Facts): string | null {
   const name = text(facts.planName);
   const yes = facts.decision === "approve";
   if (!name) return t(yes ? "audit.approved" : "audit.rejected");
-  return t(yes ? "audit.planApproved" : "audit.planRejected", { name });
+  return t(yes ? "audit.planApproved" : "audit.planRejected", { name: planTitle(name) });
 }
 
 const planNamed = (facts: Facts) => {
   const name = text(facts.planName);
-  return name ? t("audit.plan", { name }) : null;
+  return name ? planTitle(name) : null;
 };
 
 const DETAIL: Partial<Record<PlatformAuditAction, (facts: Facts) => string | null>> = {

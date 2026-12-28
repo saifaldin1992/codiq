@@ -14,6 +14,7 @@ import { useAct } from "@/hooks/useAct";
 import { t } from "@/i18n";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { useOffer } from "@/lib/offer";
+import { planTitle } from "@shared/plans/plan-name";
 
 /** What became of the plan he chose on the home page. */
 function PlanAsked() {
@@ -24,7 +25,7 @@ function PlanAsked() {
   const arrived = asked.get("asked") === "true";
   return (
     <Notice tone={arrived ? "success" : "warning"} testId="signup-plan-asked">
-      {t(arrived ? "signup.ready.planAsked" : "signup.ready.planFailed", { plan })}
+      {t(arrived ? "signup.ready.planAsked" : "signup.ready.planFailed", { plan: planTitle(plan) })}
     </Notice>
   );
 }

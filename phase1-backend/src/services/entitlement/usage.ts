@@ -15,6 +15,7 @@ import {
   FEATURE_LABELS,
 } from "./plans.js";
 import { effectiveLimit } from "./platform-cap.js";
+import { planTitle } from "../../../../shared/plans/plan-name.js";
 import { BAGHDAD_OFFSET_MS } from "../store-traffic.service.js";
 
 export function monthStartBaghdad(now = new Date()): Date {
@@ -62,6 +63,7 @@ export async function merchantUsage(
   const [
     stores,
     products,
+    categories,
     staff,
     monthlyOrders,
     storage,
@@ -77,6 +79,7 @@ export async function merchantUsage(
     // already isActive-filtered, and the image aggregate below deliberately stays
     // unfiltered: those bytes really are still stored until the purge (plan §6.6).
     client.product.count({ where: { store: { merchantId }, ...LIVE } }),
+    client.productCategory.count({ where: { store: { merchantId }, ...LIVE } }), // ق-558
     // Phase 32: a manager or accountant on the merchant's own team takes a seat too.
     Promise.all([
       client.storeStaffMembership.count({
@@ -139,6 +142,7 @@ export async function merchantUsage(
   return {
     max_stores: stores,
     max_products: products,
+    max_categories: categories,
     max_staff: staff,
     max_monthly_orders: monthlyOrders,
     max_image_storage_mb: Math.ceil(
@@ -185,7 +189,7 @@ export async function assertWithinPlanLimit(
     throw new HttpError(
       403,
       "PLAN_LIMIT_EXCEEDED",
-      `وصلت إلى حد «${FEATURE_LABELS[feature]}» في باقة «${plan.name}» (${limit}). قم بالترقية ${action}.`
+      `وصلت إلى حد «${FEATURE_LABELS[feature]}» في ${planTitle(plan.name)} (${limit}). قم بالترقية ${action}.`
     );
   }
 }

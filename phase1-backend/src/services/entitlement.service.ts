@@ -21,10 +21,10 @@ export {
   assertWithinPlanLimit,
   assertImageReplacementAllowed,
 } from "./entitlement/usage.js";
+export { assertRoomToRestoreCategory } from "./entitlement/category-room.js";
 export {
   DEFAULT_PLAN_CODE,
   TRIAL_PLAN_CODE,
-  TRIAL_DAYS,
   subscribeMerchantToDefaultPlan,
   merchantEntitlementsView,
 } from "./entitlement/subscribe.js";

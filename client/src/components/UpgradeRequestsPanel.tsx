@@ -21,6 +21,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { planTitle } from "@shared/plans/plan-name";
 
 type RequestRow = {
   id: string;
@@ -77,7 +78,7 @@ function RequestCard({
         </div>
         <div className="text-left">
           <p className="text-sm font-bold text-codiq-accent">
-            إلى باقة «{request.requestedPlan.name}»
+            إلى {planTitle(request.requestedPlan.name)}
           </p>
           <p className="text-xs text-codiq-text-muted">
             {request.requestedPlan.monthlyPriceIqd === 0

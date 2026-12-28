@@ -6,10 +6,10 @@ import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { t } from "@/i18n";
-import { iqd, num } from "@/lib/locale";
+import { iqd } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import type { PlanSwitchCode } from "@shared/plans/switches";
-import { limitOf, opens, type SoldPlan, storageText, TOLD_SWITCHES } from "./plan-words";
+import { limitOf, limitText, opens, type SoldPlan, storageText, TOLD_SWITCHES } from "./plan-words";
 
 type Row = { key: string; name: string; of: (plan: SoldPlan) => ReactNode };
 
@@ -21,34 +21,36 @@ const Yes = () => (
 );
 const No = () => <span className="text-codiq-text-muted">{t("plans.no")}</span>;
 
-const priceRows = (): Row[] => [
-  { key: "price", name: t("plans.table.price"), of: (plan) => priceText(plan.monthlyPriceIqd) },
-  { key: "year", name: t("plans.table.year"), of: (plan) => priceText(plan.annualPriceIqd) },
-];
+/** A number of a plan; one agreed with the merchant has none written. */
+const agreed = (plan: SoldPlan, text: string) => (plan.byAgreement ? t("plans.agreed") : text);
 const priceText = (amount: number) => (amount > 0 ? iqd(amount) : t("plans.free"));
+const least = (plan: SoldPlan) =>
+  plan.byAgreement
+    ? t("plans.from", { price: iqd(plan.monthlyPriceIqd) })
+    : priceText(plan.monthlyPriceIqd);
+
+const priceRows = (): Row[] => [
+  { key: "price", name: t("plans.table.price"), of: least },
+  {
+    key: "year",
+    name: t("plans.table.year"),
+    of: (plan) => agreed(plan, priceText(plan.annualPriceIqd)),
+  },
+];
+
+const limitRow = (key: string, name: string, feature: string, said = limitText): Row => ({
+  ...{ key, name },
+  of: (plan) => agreed(plan, said(limitOf(plan, feature))),
+});
 
 const limitRows = (): Row[] => [
-  {
-    key: "orders",
-    name: t("plans.table.orders"),
-    of: (plan) => num(limitOf(plan, "max_monthly_orders")),
-  },
-  {
-    key: "products",
-    name: t("planTerms.max_products"),
-    of: (plan) => num(limitOf(plan, "max_products")),
-  },
-  { key: "staff", name: t("planTerms.max_staff"), of: (plan) => num(limitOf(plan, "max_staff")) },
-  {
-    key: "stores",
-    name: t("planTerms.max_stores"),
-    of: (plan) => num(limitOf(plan, "max_stores")),
-  },
-  {
-    key: "images",
-    name: t("plans.mine.images"),
-    of: (plan) => storageText(limitOf(plan, "max_image_storage_mb")),
-  },
+  limitRow("orders", t("plans.table.orders"), "max_monthly_orders"),
+  limitRow("products", t("planTerms.max_products"), "max_products"),
+  limitRow("categories", t("planTerms.max_categories"), "max_categories"),
+  limitRow("staff", t("planTerms.max_staff"), "max_staff"),
+  limitRow("stores", t("planTerms.max_stores"), "max_stores"),
+  limitRow("codes", t("plans.table.codes"), "max_monthly_codes"),
+  limitRow("images", t("plans.mine.images"), "max_image_storage_mb", storageText),
 ];
 
 const switchRow = (code: PlanSwitchCode): Row => ({

@@ -44,6 +44,6 @@ export const arSignup = {
   "signup.ready.enter": "ادخل إلى لوحتي",
   "signup.ready.skip": "تخطَّ الأسئلة",
   "signup.ready.failed": "تعذّر حفظ إجاباتك. أعد المحاولة أو تخطَّ الأسئلة.",
-  "signup.ready.planAsked": "وصلنا طلبك لباقة «{plan}»، وتراجعه إدارة المنصة.",
-  "signup.ready.planFailed": "لم يُرسل طلبك لباقة «{plan}». اطلبها من «باقتي واشتراكي» في لوحتك.",
+  "signup.ready.planAsked": "وصلنا طلبك: {plan}، وتراجعه إدارة المنصة.",
+  "signup.ready.planFailed": "لم يُرسل طلبك: {plan}. اطلبها من «باقتي واشتراكي» في لوحتك.",
 } as const;

@@ -32,7 +32,7 @@ async function ladder() {
   const [cap, plans] = await Promise.all([
     platformCapFor(prisma, "max_monthly_orders"),
     prisma.plan.findMany({
-      where: { isActive: true },
+      where: { isActive: true, isListed: true },
       select: {
         code: true,
         name: true,
