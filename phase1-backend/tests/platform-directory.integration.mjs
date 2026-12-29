@@ -250,17 +250,17 @@ try {
 
   // 7. The log keeps the plan by its name.
   const { plans } = await get("/platform/plans");
-  const paid = plans.find((plan) => plan.isActive);
+  const given = plans.find((plan) => plan.code === "free");
   const assigned = await request(`/platform/merchants/${far.id}/subscription`, {
     method: "PUT",
     token,
-    body: { planCode: paid.code, expectedSubscriptionId: null },
+    body: { planCode: given.code, expectedSubscriptionId: null },
   });
   assert.equal(assigned.status, 200, JSON.stringify(assigned.payload));
   const kept = await prisma.platformAuditEvent.findFirstOrThrow({
     where: { entityId: far.id, action: "subscription_assigned" },
   });
-  assert.equal(kept.metadata.planName, paid.name);
+  assert.equal(kept.metadata.planName, given.name);
   console.log(JSON.stringify({ suite: "platform-directory", passed: true }));
 } finally {
   const ours = { merchant: { email: { startsWith: `${testId}.` } } };

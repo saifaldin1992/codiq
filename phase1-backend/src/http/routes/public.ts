@@ -1,6 +1,6 @@
 import { publicContactView, readPlatformContact } from "../../services/platform-contact.service.js";
 import type { Express } from "express";
-import { loginDemoMerchantGuest } from "../../auth/auth.service.js";
+import { loginDemoMerchantGuest } from "../../auth/demo-guest.js";
 import { config } from "../../config.js";
 import { prisma } from "../../db/prisma.js";
 import {

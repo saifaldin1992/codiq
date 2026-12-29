@@ -11,6 +11,7 @@ import type { Prisma } from "@prisma/client";
 import { trialMonthEnds } from "../../../../shared/plans/trial.js";
 import { codesIn, currentTerms, limitsFrom, PLAN_FEATURE_CODES } from "../entitlement/plans.js";
 import { subscriptionTerms } from "../entitlement/terms.js";
+import { backWithPlan } from "../idle-stores/entered.js";
 import { fitToRoom, giveBackWhatFits } from "./apply.js";
 import { choiceOf, forgetChoice } from "./choice.js";
 import { mailPlanFit } from "./mail.js";
@@ -71,6 +72,7 @@ export async function settleAfterMove(
   const room = await roomIn(tx, (await currentTerms(tx, plan.id)).limits);
   if (days.larger) await forgetChoice(tx, merchantId);
   await giveBackWhatFits(tx, merchantId, room, now);
+  await backWithPlan(tx, merchantId); // ق-562
   if (days.smaller && days.fitsOn)
     await mailPlanFit(tx, merchantId, { planName: plan.name, room, day: days.fitsOn });
 }

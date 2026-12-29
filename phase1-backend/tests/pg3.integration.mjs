@@ -262,6 +262,7 @@ try {
       "subscription.sales_last": "operational",
       "subscription.features_stopping": "operational",
       "subscription.plan_fit": "operational",
+      "subscription.store_idle": "operational", // ق-562
       "account.registration_accepted": "operational",
       "account.registration_refused": "operational",
       "identity.waiting": "operational",

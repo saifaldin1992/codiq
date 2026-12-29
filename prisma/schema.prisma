@@ -340,6 +340,11 @@ model Store {
   status                    String                    @default("active") @db.Text
   /// ق-559: put away by a plan with no room for it. Not active while set, whatever `status` says.
   planHiddenAt              DateTime?                 @map("plan_hidden_at") @db.Timestamptz(3)
+  /// ق-562: the last sign-in of its merchant or his people; the day it goes, as he was told; and
+  /// when it went. Not active while `idleHiddenAt` is set, whatever `status` says.
+  lastEnteredAt             DateTime                  @default(now()) @map("last_entered_at") @db.Timestamptz(3)
+  idleHidesOn               DateTime?                 @map("idle_hides_on") @db.Date
+  idleHiddenAt              DateTime?                 @map("idle_hidden_at") @db.Timestamptz(3)
   statusMessage             String?                   @map("status_message") @db.Text
   maintenanceUntil          DateTime?                 @map("maintenance_until") @db.Timestamptz(3)
   /// ق-416: what a suspended store was, kept by the same trigger; and whether it was stopped with

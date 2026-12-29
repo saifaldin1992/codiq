@@ -53,6 +53,7 @@ import { queueOrderLimitMails } from "../services/entitlement/order-limit.js";
 import { queueTillMonthMails } from "../services/entitlement/till-month.js";
 import { queueRenewalNotices } from "../services/entitlement/renewal-notice.js";
 import { fitDuePlans } from "../services/plan-fit/due.js";
+import { sweepIdleStores } from "../services/idle-stores/sweep.js";
 import { startOutboxWorker } from "./outbox-worker.js";
 import { logger } from "../logging/logger.js";
 import { HEALTH_WATCH_INTERVAL_MS, runHealthWatch } from "../services/platform-health.service.js";
@@ -142,6 +143,7 @@ const JOBS: ScheduledJob[] = [
       reminded: await remindEndingTrials(),
       expired: await expireLapsedTrials(),
       fitted: await fitDuePlans(), // ق-559
+      idle: await sweepIdleStores(), // ق-562
     }),
   },
   // Phase 30 (ق-269): records late and held subscriptions. The hold itself is read from the clock,

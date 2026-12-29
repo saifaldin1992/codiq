@@ -38,6 +38,7 @@ export const arMailEvents: Record<string, string> = {
   "subscription.sales_last": "بقيت للكاشير 5 بيعات هذا الشهر",
   "subscription.features_stopping": "ميزات تتوقف مع باقة أصغر",
   "subscription.plan_fit": "ما يبقى ظاهراً مع باقة أصغر",
+  "subscription.store_idle": "متجر مجاني لا يدخله أحد، يختفي بعد أسبوع",
   "brand.agency_answered": "جواب ورقة وكالة",
   "store.domain_failing": "سجلّ دومين ناقص",
   "store.domain_released": "انفصل دومين متجر",

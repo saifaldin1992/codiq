@@ -14,6 +14,7 @@ import { DOMAIN_EVENTS, domainMessage } from "../domain-message.js";
 import { BILLING_NOTICE_EVENTS, billingMessage } from "../billing-message.js";
 import { featuresStoppingMessage } from "../features-stopping-message.js";
 import { planFitMessage } from "../plan-fit-message.js";
+import { idleStoreMessage } from "../idle-store-message.js";
 import { ORDER_LIMIT_EVENTS, orderLimitMessage } from "../order-limit-message.js";
 import { TILL_MONTH_EVENTS, tillMonthMessage } from "../till-month-message.js";
 import { trialEndingMessage } from "../trial-ending-message.js";
@@ -218,6 +219,7 @@ export function renderMessage(row: {
   if (TILL_MONTH_EVENTS.includes(row.eventType)) return tillMonthMessage(payload);
   if (row.eventType === "subscription.features_stopping") return featuresStoppingMessage(payload);
   if (row.eventType === "subscription.plan_fit") return planFitMessage(payload);
+  if (row.eventType === "subscription.store_idle") return idleStoreMessage(payload);
   // ق-275: his subscription payment is due, or the grace is over.
   if ((BILLING_NOTICE_EVENTS as readonly string[]).includes(row.eventType))
     return billingMessage(row.eventType, payload, supportReplyToFromEnv() !== null);
