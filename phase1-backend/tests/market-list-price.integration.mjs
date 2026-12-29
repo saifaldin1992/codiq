@@ -155,7 +155,7 @@ async function caught(query) {
   };
   const { products } = await listMarketProducts(query);
   prisma.$queryRaw = queryRaw;
-  const list = statements.find((sql) => /JOIN products p|FROM products p/.test(sql.text));
+  const list = statements.find((sql) => /FROM products\b/.test(sql.text));
   assert.ok(list, "the market list statement was caught");
   return { products, list };
 }

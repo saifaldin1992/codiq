@@ -78,7 +78,10 @@ const CARD = Prisma.sql`${OWNERS}${OF_EACH}${LIVE_PRICE}
      ORDER BY pi.sort_order, pi.id LIMIT 1
   ) img ON true`;
 
-export const BASE_FROM = Prisma.sql`FROM products p ${CARD}`;
+/** Every read of the list starts here: what is in the bin has no card. */
+const LIVE_PRODUCTS = Prisma.sql`(SELECT * FROM products WHERE deleted_at IS NULL) p`;
+
+export const BASE_FROM = Prisma.sql`FROM ${LIVE_PRODUCTS} ${CARD}`;
 
 /**
  * ق-568 — a page of the list in two steps of one statement: its products are chosen and ordered
@@ -86,6 +89,6 @@ export const BASE_FROM = Prisma.sql`FROM products p ${CARD}`;
  * slower than another. Measured on 20,000 products: 200 ms an order before, 35 after.
  */
 export const pickFrom = (wholeMarket: boolean) =>
-  Prisma.sql`FROM products p ${OWNERS}${wholeMarket ? OF_ALL : OF_EACH}${LIVE_PRICE}`;
+  Prisma.sql`FROM ${LIVE_PRODUCTS} ${OWNERS}${wholeMarket ? OF_ALL : OF_EACH}${LIVE_PRICE}`;
 /** The cards of the products a CTE named `picked` chose. */
-export const PICKED_CARDS = Prisma.sql`FROM picked JOIN products p ON p.id = picked.id ${CARD}`;
+export const PICKED_CARDS = Prisma.sql`FROM picked JOIN ${LIVE_PRODUCTS} ON p.id = picked.id ${CARD}`;

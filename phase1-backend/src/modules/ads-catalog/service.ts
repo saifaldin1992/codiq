@@ -26,7 +26,7 @@ export async function adsCatalogView(store: Store, origin: string) {
       where: { storeId: store.id },
       select: { adsCatalogKey: true },
     }),
-    db.product.count({ where: { ...IN_FILE, storeId: store.id } }),
+    db.product.count({ where: { ...LIVE, ...IN_FILE, storeId: store.id } }),
     db.product.count({
       where: { ...selling, requiresPrescription: false, images: { none: {} } },
     }),
