@@ -73013,7 +73013,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER`",
+            "description": "`INVALID_CURSOR` · `INVALID_DATE_FILTER`",
             "content": {
               "application/json": {
                 "schema": {
@@ -73022,6 +73022,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "INVALID_CURSOR",
               "INVALID_DATE_FILTER"
             ]
           },
@@ -75370,7 +75371,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER`",
+            "description": "`INVALID_CURSOR` · `INVALID_DATE_FILTER`",
             "content": {
               "application/json": {
                 "schema": {
@@ -75379,6 +75380,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "INVALID_CURSOR",
               "INVALID_DATE_FILTER"
             ]
           },
@@ -76446,7 +76448,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER`",
+            "description": "`INVALID_CURSOR` · `INVALID_DATE_FILTER`",
             "content": {
               "application/json": {
                 "schema": {
@@ -76455,6 +76457,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "INVALID_CURSOR",
               "INVALID_DATE_FILTER"
             ]
           },
@@ -83512,7 +83515,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER`",
+            "description": "`INVALID_CURSOR` · `INVALID_DATE_FILTER`",
             "content": {
               "application/json": {
                 "schema": {
@@ -83521,6 +83524,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "INVALID_CURSOR",
               "INVALID_DATE_FILTER"
             ]
           },
@@ -89975,7 +89979,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_DATE_FILTER` · `INVALID_JSON_BODY`",
+            "description": "`INVALID_CURSOR` · `INVALID_DATE_FILTER` · `INVALID_JSON_BODY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -89984,6 +89988,7 @@
               }
             },
             "x-codiq-error-codes": [
+              "INVALID_CURSOR",
               "INVALID_DATE_FILTER",
               "INVALID_JSON_BODY"
             ]

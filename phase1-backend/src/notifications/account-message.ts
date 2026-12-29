@@ -61,10 +61,11 @@ function identityWaiting(payload: Record<string, unknown>) {
 function storeWrote(payload: Record<string, unknown>) {
   const link = publicUrl(String(payload.path ?? ""));
   const store = String(payload.storeName ?? "");
+  const plan = payload.planName ? ` (${planTitle(String(payload.planName))})` : "";
   return {
     subject: `رسالة من متجر ${store} إلى كودك`,
     body:
-      `كتب متجر ${store} رسالة إلى المنصة وتنتظر ردّك.` +
+      `كتب متجر ${store}${plan} رسالة إلى المنصة وتنتظر ردّك.` +
       (link ? `\n\nاقرأها وردّ عليها من هنا: ${link}` : ""),
   };
 }

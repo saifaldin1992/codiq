@@ -141,7 +141,7 @@
 | `platform_staff_sessions` | `PlatformStaffSession` | 8 |  | `PlatformStaff` | The FIFTH session table — the four-way separation in session.service.ts is deliberate, and the fifth identity follows it rather than borrowing a table. |
 | `platform_testimonials` | `PlatformTestimonial` | 7 |  |  | Ideas study ع-13: a merchant's words for the landing page; only the published ones show. |
 | `platform_thread_messages` | `PlatformThreadMessage` | 7 | ✓ | `PlatformThread` |  |
-| `platform_threads` | `PlatformThread` | 11 | ✓ | `Store` | ر-ب: the one conversation between a store and the platform (its owner on the store's side). |
+| `platform_threads` | `PlatformThread` | 12 | ✓ | `Store` | ر-ب: the one conversation between a store and the platform (its owner on the store's side). |
 | `pos_day_closes` | `PosDayClose` | 19 | ✓ | `PosDevice`، `Store` | ق-523 — a till's day, closed: the report as it was signed. Nothing changes it afterwards. |
 | `pos_devices` | `PosDevice` | 9 | ✓ | `Store` | ق-132 — a till the merchant paired. Revocable, never deleted: past sales keep their provenance, and «this device was revoked on X» stays a fact. |
 | `pos_price_deviations` | `PosPriceDeviation` | 11 | ✓ | `PosTicket`، `ProductVariant`، `Store` | A till price that differed from the catalog at sync time, or a ticket-level discount — written beside the sale, never refusing it, reviewed by the owner. |
