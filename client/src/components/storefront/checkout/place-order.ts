@@ -13,10 +13,10 @@ import type { OrderView } from "./sums";
 type Placed = { id: string; orderNumber: string; totalIqd: number };
 
 /** 20B-3 (D-26): Purchase fires ONLY for a fresh order; a replay must never double-count. */
-function tellPixels({ cart }: OrderView, { totalIqd, orderNumber }: Placed, replayed: boolean) {
+function tellPixels({ cart }: OrderView, placed: Placed, replayed: boolean) {
   if (replayed) return;
   const bought = new Set(cart.items.map((line) => line.productId)); // the cart it was made from
-  trackPurchase(totalIqd, orderNumber, Array.from(bought));
+  trackPurchase(placed, Array.from(bought));
 }
 
 function afterOrder(order: OrderView, placed: Placed, replayed: boolean) {

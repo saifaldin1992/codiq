@@ -150,7 +150,8 @@ export type StorefrontConfig = StoreOrderTerms & {
   trustBadges?: TrustBadge[]; // م-5
   productNumbers?: true; // ق-537
   theme?: { accent?: string; font?: StoreFont }; // م-2: absent on the platform's own look
-  pixels?: StorefrontPixelIds;
+  /** `ordersToMeta` (ق-570): the server tells Meta of the orders of whoever agrees. */
+  pixels?: StorefrontPixelIds & { ordersToMeta?: true };
   vacation?: { message: string };
   availability: {
     // ق-249: always present — the shell never guesses whether the store is open.

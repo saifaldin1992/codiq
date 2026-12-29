@@ -21,6 +21,7 @@ async function forgetOrders(tx: Tx, orders: string[]) {
            recipient_phone = NULL, shipping_address_line1 = NULL, shipping_address_line2 = NULL,
            shipping_landmark = NULL, customer_note = NULL, second_phone = NULL
      WHERE id = ANY(${orders}::uuid[])`;
+  await tx.$executeRaw`DELETE FROM meta_purchases WHERE order_id = ANY(${orders}::uuid[])`;
   await tx.$executeRaw`DELETE FROM order_tags WHERE order_id = ANY(${orders}::uuid[])`;
   await tx.$executeRaw`DELETE FROM order_notes WHERE order_id = ANY(${orders}::uuid[])`;
   await tx.$executeRaw`

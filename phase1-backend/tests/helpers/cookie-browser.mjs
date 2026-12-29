@@ -8,9 +8,12 @@ function bodyOf(text) {
   }
 }
 
-/** One browser against `base`: a cookie jar that absorbs Set-Cookie and sends what it holds. */
-export function cookieBrowser(base) {
-  const jar = new Map();
+/**
+ * One browser against `base`: a cookie jar that absorbs Set-Cookie and sends what it holds.
+ * `cookies`: what other scripts of the page wrote there before, by name.
+ */
+export function cookieBrowser(base, cookies = {}) {
+  const jar = new Map(Object.entries(cookies));
   const absorb = (response) => {
     for (const line of response.headers.getSetCookie?.() ?? []) {
       const [pair, ...attrs] = line.split(";");

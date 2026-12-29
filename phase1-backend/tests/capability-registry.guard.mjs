@@ -66,7 +66,9 @@ const DOMAINS = [
   },
   {
     service: "marketing",
-    test: (p) => /\/marketing\/(integrations|pixels|abandoned|ads-catalog)/.test(p) || /\/share-card/.test(p),
+    test: (p) =>
+      /\/marketing\/(integrations|pixels|abandoned|ads-catalog|meta-purchases)/.test(p) ||
+      /\/share-card/.test(p),
   },
   {
     service: "data",

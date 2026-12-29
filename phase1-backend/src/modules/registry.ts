@@ -38,6 +38,7 @@ import { storeCollectionsModule } from "./store-collections/index.js";
 import { productPreviewsModule } from "./product-previews/index.js";
 import { linkSharingModule } from "./link-sharing/index.js";
 import { adsCatalogModule } from "./ads-catalog/index.js";
+import { metaPurchasesModule } from "./meta-purchases/index.js";
 import { deliveryRatesModule } from "./delivery-rates/index.js";
 import { customerReliabilityModule } from "./customer-reliability/index.js";
 import { platformCustomersModule } from "./platform-customers/index.js";
@@ -121,6 +122,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   productPreviewsModule,
   linkSharingModule,
   adsCatalogModule,
+  metaPurchasesModule,
   deliveryRatesModule,
   customerReliabilityModule,
   platformCustomersModule,

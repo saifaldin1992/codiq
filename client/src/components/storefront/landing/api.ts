@@ -2,6 +2,7 @@
  * Ideas study م-1 — the guest's order from an ad landing page. The answer has the guest
  * checkout's shape (ق-201, ق-232): `account` only for a customer row this order created.
  */
+import { adConsentHeader } from "@/lib/pixel-consent";
 import {
   storefrontRequest,
   type Customer,
@@ -33,7 +34,7 @@ export function placeLandingOrder(
     account: Customer | null;
   }>(`/api/store/${encodeURIComponent(slug)}/checkout/landing`, {
     method: "POST",
-    headers: { "Idempotency-Key": idempotencyKey },
+    headers: { "Idempotency-Key": idempotencyKey, ...adConsentHeader(slug) },
     body: JSON.stringify({
       ...body,
       note: body.note.trim() || undefined,

@@ -96,6 +96,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/merchant-team` | — |
 | `modules/message-credit` | — |
 | `modules/messaging` | `pnpm messaging:desk`، `pnpm messaging:platform` |
+| `modules/meta-purchases` | `pnpm meta-purchases:test` |
 | `modules/order-board` | — |
 | `modules/order-contact` | — |
 | `modules/phone-codes` | — |
@@ -157,7 +158,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/whatsapp` | — |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (629)
+## ٥. فهرس رموز الأخطاء (631)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -407,6 +408,8 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_MERCHANT_CREDENTIALS` | 401 | بيانات الدخول غير صحيحة. تحقق من البريد أو رقم الهاتف وكلمة المرور. | auth/auth.service.ts |
 | `INVALID_MERCHANT_IDENTIFIER` | 400 | أدخل بريداً إلكترونياً صحيحاً أو رقم هاتف عراقي يبدأ بـ 07. | auth/auth.service.ts |
 | `INVALID_MERCHANT_PHONE` | 422 | رقم الهاتف يجب أن يكون رقم موبايل عراقياً بصيغة 07XXXXXXXXX أو ‎+9647XXXXXXXXX. | auth/contact-normalize.ts |
+| `INVALID_META_KEY` | 422 | هذا ليس مفتاحاً من Meta. انسخه كاملاً من هناك. | modules/meta-purchases/service.ts |
+| `INVALID_META_TEST_CODE` | 422 | رمز التجربة أحرف إنجليزية وأرقام فقط، بلا مسافات. | modules/meta-purchases/service.ts |
 | `INVALID_MONTH` | 400 | اكتب الشهر بصيغة YYYY-MM. | services/merchant-monthly-report.service.ts |
 | `INVALID_ORDER_FILTER` | 422 | — | services/orders/list-filters.ts |
 | `INVALID_ORDER_NOTE` | 400، 422 | الملاحظة حتى 1000 حرف. | services/order-lifecycle.service.ts، services/order-notes.service.ts، services/storefront/checkout.ts |

@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**214 جدولاً**، منها **110** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**215 جدولاً**، منها **111** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -90,6 +90,7 @@
 | `merchant_team_events` | `MerchantTeamEvent` | 6 |  | `Merchant`، `MerchantMembership` |  |
 | `merchants` | `Merchant` | 17 |  |  |  |
 | `message_credit_entries` | `MessageCreditEntry` | 13 | ✓ | `Merchant`، `MessageCreditEntry` | ق-516 — one line for all that adds to a merchant's message credit or takes from it. Written once. Partial indexes on the extra credit and on the top-ups live… |
+| `meta_purchases` | `MetaPurchase` | 9 | ✓ | `StoreOrder` | ق-570: an order Meta is told of, because its customer agreed: once now, and when he has it. |
 | `notification_complaints` | `NotificationComplaint` | 7 | ✓ | `NotificationOutbox`، `Store` |  |
 | `notification_event_kinds` | `NotificationEventKind` | 4 |  |  | PG-3: whether a notification is marketing (needs consent and an unsubscribe path) or operational (about something the recipient already did themselves). |
 | `notification_outbox` | `NotificationOutbox` | 22 | ✓ | `NotificationEventKind`، `Product`، `ShoppingCart`، `Store`، `StoreOrder` |  |
@@ -197,7 +198,7 @@
 | `store_domains` | `StoreDomain` | 13 | ✓ | `Store` | ق-334 (24-ب): the merchant's own domain, from TXT proof to an active certificate. |
 | `store_identity_requests` | `StoreIdentityRequest` | 12 | ✓ | `PlatformOwner`، `Store` | Ideas study ل-6 (ق-289): a merchant's identity document, held only while it waits. The owner's decision deletes the image and the number; the kind, who decid… |
 | `store_market_metrics` | `StoreMarketMetrics` | 15 | ✓ | `Store` | Marketplace M1: the computed reputation the directory sorts by. Written only by the market-metrics job; see modules/market-stores/market-score.ts. |
-| `store_marketing_settings` | `StoreMarketingSettings` | 10 | ✓ | `Store` |  |
+| `store_marketing_settings` | `StoreMarketingSettings` | 14 | ✓ | `Store` |  |
 | `store_opening_hours` | `StoreOpeningHour` | 4 | ✓ | `Store` | Marketplace M0: one row per open weekday (0 = Sunday). No row = closed that day. `closesAt` earlier than `opensAt` means the shift crosses midnight. |
 | `store_option_lists` | `StoreOptionList` | 6 | ✓ | `Store` | ق-531: sizes and colours a merchant keeps for his next products. No product points at a list. |
 | `store_order_counters` | `StoreOrderCounter` | 2 | ✓ | `Store` | ق-469: the last short number a store gave an order. `services/order-number.ts` alone moves it. |

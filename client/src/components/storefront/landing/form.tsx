@@ -69,7 +69,7 @@ function useLandingSubmit({ storeSlug, productId, variantId, quantity, onMoved }
 
   async function placed(answer: Awaited<ReturnType<typeof placeLandingOrder>>) {
     const { account, order, replayed } = answer;
-    if (!replayed) trackPurchase(order.totalIqd, order.orderNumber, [productId]);
+    if (!replayed) trackPurchase(order, [productId]);
     if (!account) {
       setNotice(t("landing.placed", { number: order.orderNumber }));
       return track(order.orderNumber);

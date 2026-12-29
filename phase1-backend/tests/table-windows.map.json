@@ -115,6 +115,7 @@
     ]
   },
   "cleanedWhereWritten": {
+    "meta_purchases": "modules/meta-purchases/tell.ts",
     "partner_handoff_nonces": "modules/market-partner/partner/sign-in.ts",
     "product_preview_links": "services/product-previews.service.ts",
     "store_webhook_deliveries": "modules/store-webhooks/dispatch.ts"

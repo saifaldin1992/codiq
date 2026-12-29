@@ -19,6 +19,7 @@ import { usePlanSwitches } from "@/lib/plan-switches";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
 import { AdsCatalogCard } from "@/components/pixels/ads-catalog-card";
+import { MetaPurchasesCard } from "@/components/pixels/meta-purchases-card";
 import {
   anyPixelOpen,
   NO_PIXELS,
@@ -154,6 +155,11 @@ export function MarketingIntegrationsPanel({ storeSlug }: { storeSlug?: string }
           نتأكّد من شكل كل رقم قبل حفظه، فلا يدخل متجرك شيء غير البكسل نفسه.
         </p>
       </Card>
+      <MetaPurchasesCard
+        storeSlug={storeSlug}
+        plan={plan}
+        pixelOn={settings.isEnabled && Boolean(settings.metaPixelId)}
+      />
       <AdsCatalogCard storeSlug={storeSlug} plan={plan} />
     </div>
   );

@@ -65,6 +65,7 @@ import {
 import { scanUnreadMessages, UNREAD_MAIL_INTERVAL_MS } from "../modules/messaging/unread-mail.js";
 import { dealStartJob } from "../modules/push-notifications/deal-start.js";
 import { broadcastSweepJob } from "../modules/push-notifications/broadcast.js";
+import { metaPurchasesSweepJob } from "../modules/meta-purchases/tell.js";
 import { webhookSweepJob } from "../modules/store-webhooks/dispatch.js";
 import { domainSweepJob } from "../modules/store-domains/service.js";
 import { settleStoreDomains } from "../services/store-domain-pause.js";
@@ -233,6 +234,8 @@ const JOBS: ScheduledJob[] = [
   { name: "push-broadcast-sweep", everyMs: 0, run: () => broadcastSweepJob() },
   // ق-331: webhook retries that are due, and the 30-day delivery log trimmed.
   { name: "webhook-delivery", everyMs: 0, run: () => webhookSweepJob() },
+  // ق-570: what Meta has not taken yet of a store's orders, and rows past their thirty days.
+  { name: "meta-purchases", everyMs: 0, run: () => metaPurchasesSweepJob() },
   // ق-334: connected domains still waiting for their records or their certificate.
   { name: "domain-check", everyMs: 0, run: () => domainSweepJob() },
   // ق-511: a domain whose plan no longer opens it, and one whose plan opens it again.

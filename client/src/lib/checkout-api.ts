@@ -2,6 +2,7 @@
  * ق-201, ق-464 — placing a store's order, as a guest or signed in. What was not chosen is left out
  * of the body (JSON drops `undefined`), so the same order sent twice reads the same to the server.
  */
+import { adConsentHeader } from "./pixel-consent";
 import {
   StorefrontApiError,
   storefrontRequest,
@@ -32,10 +33,10 @@ type Contact = { recipientName: string; phoneContact: string };
 type Placed = { order: CustomerOrder; replayed: boolean };
 
 /** The body goes as it came, whole: a field added to its type is sent (ق-163). */
-function place<Answer>(url: string, { idempotencyKey, ...body }: Terms) {
+function place<Answer>(slug: string, url: string, { idempotencyKey, ...body }: Terms) {
   return storefrontRequest<Answer>(url, {
     method: "POST",
-    headers: { "Idempotency-Key": idempotencyKey },
+    headers: { "Idempotency-Key": idempotencyKey, ...adConsentHeader(slug) },
     body: JSON.stringify(body),
   });
 }
@@ -44,7 +45,7 @@ function place<Answer>(url: string, { idempotencyKey, ...body }: Terms) {
 export const placeOrder = (
   slug: string,
   body: Terms & { addressId?: string; contact?: Contact; loyaltyPoints?: number }
-) => place<Placed>(`/api/store/${encodeURIComponent(slug)}/checkout`, body);
+) => place<Placed>(slug, `/api/store/${encodeURIComponent(slug)}/checkout`, body);
 
 /**
  * ق-232: a session — and `account` — come back ONLY for a row this order created. A phone with
@@ -54,7 +55,7 @@ export const placeGuestOrder = (
   slug: string,
   body: Terms & { fullName: string; phone: string; email?: string }
 ): Promise<Placed & { account: Customer | null }> =>
-  place(`/api/store/${encodeURIComponent(slug)}/checkout/guest`, body);
+  place(slug, `/api/store/${encodeURIComponent(slug)}/checkout/guest`, body);
 
 /** ق-464: the order an earlier press placed, when a refusal names it (its answer was lost). */
 export type EarlierOrder = { id: string; orderNumber: string; totalIqd: number };

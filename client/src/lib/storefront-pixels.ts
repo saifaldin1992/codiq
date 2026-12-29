@@ -22,7 +22,8 @@
  * The policy must ALSO include worker-src 'self' (and a script-src 'self' that
  * covers /sw.js) or shipped POS-offline dies silently — the till's service
  * worker simply fails to register, with no error surfaced anywhere.
- * Conversions API (server-side events) is explicitly deferred to phases 24/25.
+ * The server tells Meta of the same orders (ق-570, modules/meta-purchases): the Purchase here says
+ * the order's id with it, and Meta counts the two once.
  *
  * Ideas study ت-3 adds the Snap Pixel (sc-static.net, events to tr.snapchat.com). ح-5: nothing
  * here runs before the shopper accepts the consent bar — StorefrontProvider calls init only
@@ -264,21 +265,23 @@ export function trackAddToCart(valueIqd: number, productId: string) {
   });
 }
 
-export function trackPurchase(valueIqd: number, orderNumber: string, productIds: string[]) {
+type Placed = { id: string; orderNumber: string; totalIqd: number };
+
+export function trackPurchase({ id, orderNumber, totalIqd }: Placed, productIds: string[]) {
   dispatch(() => {
     const w = window as unknown as PixelWindow;
-    const said = { value: valueIqd, currency: "IQD", ...aboutProducts(productIds) };
-    if (active.meta && w.fbq) w.fbq("track", "Purchase", said);
+    const said = { value: totalIqd, currency: "IQD", ...aboutProducts(productIds) };
+    if (active.meta && w.fbq) w.fbq("track", "Purchase", said, { eventID: id });
     if (active.tiktok && w.ttq?.track) w.ttq.track("CompletePayment", said);
     if (active.ga4 && w.gtag)
       w.gtag("event", "purchase", {
-        value: valueIqd,
+        value: totalIqd,
         currency: "IQD",
         transaction_id: orderNumber,
       });
     if (active.snap && w.snaptr)
       w.snaptr("track", "PURCHASE", {
-        price: valueIqd,
+        price: totalIqd,
         currency: "IQD",
         transaction_id: orderNumber,
       });

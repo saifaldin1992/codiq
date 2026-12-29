@@ -89,6 +89,7 @@ export const UNITS = {
   "phase1-backend/src/modules/product-previews": "رابط معاينة المنتج غير المنشور ٢٤ ساعة",
   "phase1-backend/src/modules/link-sharing": "صورة الرابط حين يُشارَك في واتساب وفيسبوك",
   "phase1-backend/src/modules/ads-catalog": "ملف منتجات المتجر الذي تقرؤه ميتا وتيك توك",
+  "phase1-backend/src/modules/meta-purchases": "ما تُخبَر به ميتا عن طلب وافق زبونه",
   "phase1-backend/src/modules/delivery-rates": "سعر توصيل واحد لكلّ المحافظات بخطوة واحدة",
   "phase1-backend/src/modules/product-costs": "كلفة كلّ متغيّر (خاصّة بالتاجر) وربح البضاعة",
   "phase1-backend/src/modules/product-insights": "أداء المنتج: مبيعه وربحه وتقييمه وآخر طلباته",

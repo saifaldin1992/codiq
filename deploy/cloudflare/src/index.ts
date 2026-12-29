@@ -72,6 +72,8 @@ const PASSTHROUGH = [
   "CODIQ_PUSH_TEST_HOST",
   // Tests only: ignored when NODE_ENV is production (store-webhooks/address.ts).
   "CODIQ_WEBHOOK_TEST_HOST",
+  // Tests only: ignored when NODE_ENV is production (meta-purchases/send.ts).
+  "CODIQ_META_TEST_URL",
   // ق-334: merchants' own domains through Cloudflare for SaaS (off while any is unset).
   "CODIQ_CUSTOM_DOMAIN_TARGET",
   "CODIQ_CF_SAAS_ZONE_ID",

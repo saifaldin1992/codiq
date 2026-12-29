@@ -1515,6 +1515,9 @@ jobs:
       - name: Integration — ق-569 a store's products as one file for Meta and TikTok
         run: pnpm ads-catalog:test
 
+      - name: Integration — ق-570 Meta told of an order whose customer agreed
+        run: pnpm meta-purchases:test
+
       - name: Integration — P27-20 platform logo
         run: pnpm brand:test
 
