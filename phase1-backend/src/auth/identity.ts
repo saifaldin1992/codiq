@@ -79,8 +79,9 @@ export {
  * letters used to open the same account (measured 2026-11-20).
  *
  * A password of more than 72 bytes is therefore hashed as bcrypt(base64(
- * SHA-256(password))) — 44 bytes, every byte of the password counts, no NUL
- * byte for bcrypt to stop at — and stored with the `v2$` prefix. A password of
+ * scrypt(password))) — 44 bytes, every byte of the password counts, no NUL
+ * byte for bcrypt to stop at — and stored with the `v2$` prefix. scrypt only
+ * shortens: each account's own salt, and the cost, are bcrypt's. A password of
  * 72 bytes or fewer, which bcrypt never truncates, keeps the plain bcrypt format
  * byte for byte: the previous build reads it, so rolling a deploy back locks
  * nobody out (`password:hash` holds that), and the change touches only the
@@ -95,20 +96,29 @@ export {
 const PASSWORD_HASH_V2 = "v2$";
 const BCRYPT_MAX_BYTES = 72;
 
-function passwordDigest(password: string): string {
-  return crypto.createHash("sha256").update(password, "utf8").digest("base64");
+const SHORTENED = { salt: "codiq.password.v2", bytes: 32, cost: { N: 2 ** 12, r: 8, p: 1 } };
+
+function shortened(password: string): Promise<string> {
+  const { salt, bytes, cost } = SHORTENED;
+  return new Promise((resolve, reject) =>
+    crypto.scrypt(password, salt, bytes, cost, (error, key) =>
+      error ? reject(error) : resolve(key.toString("base64"))
+    )
+  );
 }
 
 export async function createPasswordHash(password: unknown): Promise<string> {
   const accepted = assertPasswordAcceptable(password);
   if (Buffer.byteLength(accepted, "utf8") <= BCRYPT_MAX_BYTES) return bcrypt.hash(accepted, 12);
-  return PASSWORD_HASH_V2 + (await bcrypt.hash(passwordDigest(accepted), 12));
+  return PASSWORD_HASH_V2 + (await bcrypt.hash(await shortened(accepted), 12));
 }
 
 export async function verifyPassword(password: unknown, passwordHash: string): Promise<boolean> {
   if (typeof password !== "string") return false;
-  if (passwordHash.startsWith(PASSWORD_HASH_V2))
-    return bcrypt.compare(passwordDigest(password), passwordHash.slice(PASSWORD_HASH_V2.length));
+  if (passwordHash.startsWith(PASSWORD_HASH_V2)) {
+    const short = await shortened(password);
+    return bcrypt.compare(short, passwordHash.slice(PASSWORD_HASH_V2.length));
+  }
   return bcrypt.compare(password, passwordHash);
 }
 

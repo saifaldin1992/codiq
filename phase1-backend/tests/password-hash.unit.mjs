@@ -28,10 +28,14 @@
  *      running. Under bcryptjs it cannot — the loop is busy — and this fails.
  *   5. an e-mail address is at most 254 characters (RFC 5321), and a longer one is refused by its
  *      length alone
+ *   6. a password over 72 bytes is shortened with scrypt before bcrypt reads it, so a plain digest
+ *      of it opens nothing
  *
  * Run: pnpm password:hash
  */
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import bcrypt from "bcrypt";
 import { performance } from "node:perf_hooks";
 
 process.env.SESSION_JWT_SECRET ??= "password-hash-unit-secret-not-for-production";
@@ -164,6 +168,12 @@ assert.equal(
   await verifyPassword(prefix72, longHash),
   false,
   "…and so is the 72-byte prefix alone"
+);
+const plainDigest = createHash("sha256").update(longPassword, "utf8").digest("base64");
+assert.equal(
+  await bcrypt.compare(plainDigest, longHash.slice("v2$".length)),
+  false,
+  "a plain digest of a long password is not what is stored"
 );
 const shortHash = await createPasswordHash("Codiq-Short-2026!");
 assert.ok(
