@@ -1,6 +1,6 @@
 /**
- * Ideas study م-1, ق-465 — the order form on the product page, for a guest: five fields, a
- * landmark, and the boxes the merchant switched on (ق-526). The order holds this product alone
+ * Ideas study م-1, ق-465 — the order form on the product page, for a guest: five fields (ق-565),
+ * and the boxes the merchant switched on (ق-526). The order holds this product alone
  * (the owner's rule): whatever is in his cart stays there. Cash on delivery.
  */
 import "@/i18n/for-order-form"; // first: its words
@@ -35,7 +35,6 @@ const EMPTY: LandingForm = {
   phone: "",
   governorate: "",
   city: "",
-  fullAddress: "",
   landmark: "",
   note: "",
   secondPhone: "",
@@ -157,7 +156,7 @@ function reviewed(shown: Shown, form: LandingForm, { area, fee, total }: Sum): R
   return {
     lines: [{ key, name, quantity, totalIqd: goods }],
     who: [form.fullName.trim(), form.phone.trim(), form.secondPhone.trim()],
-    address: [area, form.city, form.fullAddress, form.landmark].map((part) => part.trim()),
+    address: [area, form.city, form.landmark].map((part) => part.trim()),
     payment: t("landing.form.cash"),
     discountIqd: goods + fee - total,
     feeIqd: fee,

@@ -74,7 +74,7 @@ try {
         phone,
         address: {
           recipientName: "زبون السجلّ",
-          fullAddress: "الكرادة، شارع ٦٢",
+          landmark: "الكرادة، شارع ٦٢",
           city: "بغداد",
           governorate: "Baghdad",
           phoneContact: phone,

@@ -244,7 +244,7 @@ try {
     headers: { origin: base },
     data: {
       recipientName: "زبون",
-      fullAddress: "شارع الاختبار ٣",
+      landmark: "شارع الاختبار ٣",
       city: "Baghdad",
       governorate: "Baghdad",
       phoneContact: phone,

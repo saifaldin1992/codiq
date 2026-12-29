@@ -113,7 +113,7 @@ try {
   await buyer.getByTestId("guest-phone").fill(`0771${String(Date.now()).slice(-7)}`);
   await buyer.getByTestId("checkout-governorate").selectOption("Baghdad");
   await buyer.getByLabel("المدينة").fill("بغداد");
-  await buyer.getByLabel("العنوان التفصيلي").fill("شارع ٦٢");
+  await buyer.getByLabel("أقرب نقطة دالة").fill("شارع ٦٢");
   await buyer.getByText("٢٤٬٠٠٠").first().waitFor();
   await left.scrollIntoViewIfNeeded();
   if (SHOTS) await buyer.screenshot({ path: `${SHOTS}/free-checkout-left.png` });
@@ -125,7 +125,7 @@ try {
   await buyer.getByTestId("guest-phone").fill(`0771${String(Date.now()).slice(-7)}`);
   await buyer.getByTestId("checkout-governorate").selectOption("Baghdad");
   await buyer.getByLabel("المدينة").fill("بغداد");
-  await buyer.getByLabel("العنوان التفصيلي").fill("شارع ٦٢");
+  await buyer.getByLabel("أقرب نقطة دالة").fill("شارع ٦٢");
   await buyer.getByTestId("checkout-submit").click();
   await buyer.getByTestId("order-review").getByText("٣٠٬٠٠٠").first().waitFor();
   if (SHOTS) await buyer.screenshot({ path: `${SHOTS}/free-review.png` });

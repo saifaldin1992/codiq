@@ -64,7 +64,7 @@ function person(store, phone, address = "203.0.113.1") {
     return browser.request(`/store/${store.slug}${path}`, { method: "POST", body, headers });
   };
   const home = {
-    ...{ recipientName: "زينب كاظم", fullAddress: "حي الجامعة", city: "بغداد" },
+    ...{ recipientName: "زينب كاظم", landmark: "حي الجامعة", city: "بغداد" },
     ...{ governorate: "Baghdad", phoneContact: phone },
   };
   const order = async (key = `${testId}-${phone}-${(presses += 1)}`) => {
@@ -168,7 +168,7 @@ try {
         "/checkout/landing",
         {
           ...{ fullName: "أختها", phone: sister.phone, variantId: store.product.variants[0].id },
-          ...{ quantity: 1, governorate: "Baghdad", city: "بغداد", fullAddress: "حي الجامعة" },
+          ...{ quantity: 1, governorate: "Baghdad", city: "بغداد", landmark: "حي الجامعة" },
         },
         { "idempotency-key": `${testId}-landing` }
       )

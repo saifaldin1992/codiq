@@ -66,7 +66,7 @@ async function registerCustomer(slug, fullName) {
     token: registered.payload.accessToken,
     body: {
       recipientName: fullName,
-      fullAddress: "شارع الإلغاء 1",
+      landmark: "شارع الإلغاء 1",
       city: "Baghdad",
       governorate: "Baghdad",
       phoneContact: phone,

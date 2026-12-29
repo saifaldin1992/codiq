@@ -57,6 +57,8 @@ export type OrderDetail = {
   recipientPhone: string | null;
   governorateName: string | null;
   shippingAddressLine1: string | null;
+  shippingAddressLine2: string | null;
+  shippingLandmark: string | null;
   customerNote: string | null;
   /** «واتساب المتجر» with his order's number written in it; null when the store has none. */
   whatsappUrl: string | null;

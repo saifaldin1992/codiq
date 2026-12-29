@@ -258,7 +258,7 @@ const placed = await call("shopper places the order", `/store/${SLUG}/checkout`,
     paymentMethodCode: "cod",
     address: {
       recipientName: "زبون البروفة",
-      fullAddress: "شارع البروفة، بناية ١",
+      landmark: "شارع البروفة، بناية ١",
       city: "الكرادة",
       governorate: "بغداد",
       phoneContact: CUSTOMER_PHONE,
@@ -284,7 +284,7 @@ const replay = await call("shopper taps confirm twice", `/store/${SLUG}/checkout
     paymentMethodCode: "cod",
     address: {
       recipientName: "زبون البروفة",
-      fullAddress: "شارع البروفة، بناية ١",
+      landmark: "شارع البروفة، بناية ١",
       city: "الكرادة",
       governorate: "بغداد",
       phoneContact: CUSTOMER_PHONE,

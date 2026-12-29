@@ -53,7 +53,7 @@ export async function courierParcel(store: { id: string; name: string }, orderId
     where: {
       ...{ id: orderId, storeId: store.id, fulfilment: "delivery" },
       status: { in: OPEN_STATUSES },
-      shippingAddressLine1: { not: null },
+      OR: [{ shippingLandmark: { not: null } }, { shippingAddressLine1: { not: null } }],
     },
     select: PARCEL,
   });

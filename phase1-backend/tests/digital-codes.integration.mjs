@@ -230,7 +230,7 @@ try {
     call("/manual-orders", "POST", {
       idempotencyKey: `${testId}-${key}-by-hand`,
       customer: { fullName: "زبون بالهاتف", phone: `0770${String(Date.now()).slice(-7)}` },
-      address: { governorate: "بغداد", city: "الكرادة", line1: "شارع ٦٢" },
+      address: { governorate: "بغداد", city: "الكرادة", landmark: "شارع ٦٢" },
       items: [{ variantId: written.variant.id, quantity }],
     });
   await writeStock(5);
@@ -338,7 +338,7 @@ try {
   const byHand = await call("/manual-orders", "POST", {
     idempotencyKey: `${testId}-hand`,
     customer: { fullName: "زبون بالهاتف", phone: `0770${String(Date.now()).slice(-7)}` },
-    address: { governorate: "بغداد", city: "الكرادة", line1: "شارع ٦٢" },
+    address: { governorate: "بغداد", city: "الكرادة", landmark: "شارع ٦٢" },
     items: [{ variantId: card.variant.id, quantity: 1 }],
   });
   refused(byHand, 409, "DIGITAL_CODES_CLOSED", "an order by hand while closed");

@@ -3,6 +3,7 @@
  * the rule lives.
  */
 import { z } from "zod";
+import { LANDMARK_MAX, LANDMARK_MIN } from "../../../../shared/storefront/landmark.js";
 import { readCodeSchema, sendCodeSchema } from "../phone-codes/schema.js";
 
 const phone = z.string().trim().min(8).max(20);
@@ -42,7 +43,7 @@ export const addressSchema = z
     altPhone: phone.nullable(),
     governorateKey: z.string().trim().min(1).max(40),
     districtId: z.number().int().positive(),
-    addressLine: z.string().trim().min(5).max(300),
+    addressLine: z.string().trim().min(LANDMARK_MIN).max(LANDMARK_MAX), // «أقرب نقطة دالة»
     latitude: z.number().min(-90).max(90).nullable(),
     longitude: z.number().min(-180).max(180).nullable(),
     isDefault: z.boolean().optional(),

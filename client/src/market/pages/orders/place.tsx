@@ -6,6 +6,7 @@ import type { OrderDetail } from "./detail";
 
 export function OrderPlace({ order }: { order: OrderDetail }) {
   const pickup = order.fulfilment === "pickup";
+  const area = order.shippingAddressLine1 ?? order.shippingAddressLine2;
   return (
     <Card as="section" look="md" className="space-y-1 text-xs text-codiq-text-secondary">
       <p className="text-sm font-black text-codiq-text">
@@ -15,7 +16,12 @@ export function OrderPlace({ order }: { order: OrderDetail }) {
         <CollectAt store={order.store} />
       ) : (
         <p>
-          {order.customerName} · {order.governorateName} — {order.shippingAddressLine1}
+          {order.customerName} · {order.governorateName} — {area}
+          {order.shippingLandmark ? (
+            <span className="block">
+              {t("marketCheckout.landmark", { place: order.shippingLandmark })}
+            </span>
+          ) : null}
         </p>
       )}
     </Card>

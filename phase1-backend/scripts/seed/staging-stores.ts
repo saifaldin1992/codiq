@@ -77,23 +77,21 @@ const zainab = {
   phone: "+9647400000101",
   governorate: "Baghdad",
   city: "بغداد",
-  address: "الكرادة، شارع 62، دار 14",
-  landmark: "مقابل مدرسة الزهور",
+  landmark: "الكرادة، شارع 62، مقابل مدرسة الزهور",
 };
 const ahmed = {
   fullName: "أحمد سالم",
   phone: "+9647400000102",
   governorate: "Basra",
   city: "البصرة",
-  address: "العشار، شارع الكويت، بناية 3",
+  landmark: "العشار، شارع الكويت، قرب الجسر",
 };
 const huda = {
   fullName: "هدى جاسم",
   phone: "+9647400000103",
   governorate: "Najaf",
   city: "النجف",
-  address: "حي السلام، زقاق 8، دار 21",
-  landmark: "خلف الصيدلية",
+  landmark: "حي السلام، خلف الصيدلية",
 };
 
 const CLOTHES: StagingStore = {

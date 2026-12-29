@@ -390,7 +390,7 @@ try {
   await shopperPage.waitForURL(new RegExp(`/store/${storeSlug}/checkout$`));
   await shopperPage.getByLabel("اسم المستلم").fill("عميل المتغيرات");
   await shopperPage.getByLabel("هاتف المستلم").fill("+9647711112222");
-  await shopperPage.getByLabel("العنوان التفصيلي").fill("شارع المتغيرات 20A");
+  await shopperPage.getByLabel("أقرب نقطة دالة").fill("شارع المتغيرات 20A");
   await shopperPage.getByLabel("المدينة").fill("Baghdad");
   // ق-162: المحافظة صارت قائمة اختيار — الزبون يرى «بغداد» ويُخزَّن `Baghdad`.
   await shopperPage.getByLabel("المحافظة").selectOption("Baghdad");

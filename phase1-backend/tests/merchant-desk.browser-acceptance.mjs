@@ -291,7 +291,7 @@ async function checkManualOrder(page, desk) {
   await page.getByTestId("manual-order-phone").fill("07712345678");
   await page.getByTestId("manual-order-search").fill(`${LONG} 7`);
   await page.getByTestId("manual-order-pick").first().click();
-  await page.getByTestId("manual-order-line1").fill("قرب الجسر");
+  await page.getByTestId("manual-order-landmark").fill("قرب الجسر");
   const sent = [];
   page.on("request", (request) => request.method() === "POST" && sent.push(request.url()));
   await page.getByTestId("manual-order-submit").click();

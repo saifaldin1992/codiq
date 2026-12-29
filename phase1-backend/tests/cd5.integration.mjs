@@ -175,7 +175,7 @@ try {
     token: shopper,
     body: {
       recipientName: "زبون الولاء",
-      fullAddress: "شارع الولاء 1",
+      landmark: "شارع الولاء 1",
       city: "Baghdad",
       governorate: "Baghdad",
       phoneContact: `+9647${String(Date.now() + 3).slice(-9)}`,
@@ -814,7 +814,7 @@ try {
     token: loyShopper,
     body: {
       recipientName: "زبون القيمة المحفوظة",
-      fullAddress: "شارع الولاء 2",
+      landmark: "شارع الولاء 2",
       city: "Baghdad",
       governorate: "Baghdad",
       phoneContact: `+9647${String(Date.now() + 12).slice(-9)}`,

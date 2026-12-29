@@ -57,7 +57,7 @@ async function addAddress(storeSlug, token, governorate = "Baghdad") {
     headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
     body: JSON.stringify({
       recipientName: "عنوان الاختبار",
-      fullAddress: "شارع الاختبار",
+      landmark: "شارع الاختبار",
       city: governorate,
       governorate,
       phoneContact: "+9647700000101",
@@ -213,7 +213,7 @@ try {
   await pageA.waitForURL(new RegExp(`/store/${storeA.slug}/checkout$`));
   await pageA.getByLabel("اسم المستلم").fill("عميل واجهة ألف");
   await pageA.getByLabel("هاتف المستلم").fill("+9647700000101");
-  await pageA.getByLabel("العنوان التفصيلي").fill("شارع واجهة ألف");
+  await pageA.getByLabel("أقرب نقطة دالة").fill("شارع واجهة ألف");
   await pageA.getByLabel("المدينة").fill("Baghdad");
   // ق-162: المحافظة صارت قائمة اختيار — الزبون يرى «بغداد» ويُخزَّن `Baghdad`.
   await pageA.getByLabel("المحافظة").selectOption("Baghdad");
@@ -245,7 +245,7 @@ try {
   await pageA.getByTestId("address-add").click();
   await pageA.getByLabel("اسم المستلم").fill("عنوان مؤقت");
   await pageA.getByLabel("هاتف المستلم").fill("+9647700000101");
-  await pageA.getByLabel("العنوان التفصيلي").fill("شارع سيُحذف");
+  await pageA.getByLabel("أقرب نقطة دالة").fill("شارع سيُحذف");
   await pageA.getByLabel("المدينة").fill("Baghdad");
   await pageA.getByLabel("المحافظة").selectOption("Baghdad");
   await pageA.getByTestId("address-save").click();

@@ -36,7 +36,7 @@ export const arInvoice = {
   "invoice.sample.store": "متجرك",
   "invoice.sample.customer": "زبون تجريبيّ",
   "invoice.sample.governorate": "بغداد",
-  "invoice.sample.address": "شارع فلسطين، قرب الجامعة",
+  "invoice.sample.address": "شارع فلسطين، مقابل الجامعة",
   "invoice.sample.product": "قميص قطنيّ",
   "invoice.sample.variant": "أزرق / L",
   "invoice.sample.note": "الرجاء الاتصال قبل الوصول",

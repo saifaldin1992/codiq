@@ -33,7 +33,6 @@ const FIELD_LABELS: Record<string, string> = {
   position: "الترتيب",
   expectedStockQuantity: "المخزون المتوقع",
   recipientName: "اسم المستلم",
-  fullAddress: "العنوان",
   city: "المدينة",
   landmark: "أقرب نقطة دالة",
   governorate: "المحافظة",

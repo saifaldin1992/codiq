@@ -126,9 +126,8 @@ async function placedBefore(
     line.quantity === input.quantity &&
     order.customerName === typed(input.fullName) &&
     order.shippingGovernorate === typed(input.governorate) &&
-    order.shippingAddressLine1 === typed(input.fullAddress) &&
     order.shippingAddressLine2 === typed(input.city) &&
-    (order.shippingLandmark ?? "") === typed(input.landmark) &&
+    order.shippingLandmark === typed(input.landmark) &&
     order.secondPhone === secondPhoneOf(input.secondPhone, order.recipientPhone) &&
     (order.customerNote ?? "") === typed(input.note);
   if (!same) throw alreadyPlaced(order);
@@ -154,7 +153,6 @@ export async function placeLandingOrder(
         phoneContact: input.phone,
         governorate: input.governorate,
         city: input.city,
-        fullAddress: input.fullAddress,
         landmark: input.landmark,
       },
       paymentMethodCode: "cod",

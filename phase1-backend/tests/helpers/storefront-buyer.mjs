@@ -19,7 +19,7 @@ export function storefrontBuyer({ request, prisma, base, slug, testId, password 
       token,
       body: {
         recipientName: `زبون ${n}`,
-        fullAddress: "شارع 1",
+        landmark: "شارع 1",
         city: "Baghdad",
         governorate: "Baghdad",
         phoneContact: phone,

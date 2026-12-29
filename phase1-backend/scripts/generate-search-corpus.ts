@@ -310,7 +310,7 @@ export async function generateSearchCorpus(
       customerName,
       recipientPhone: `+9647${String(710_000_000 + index).slice(0, 9)}`,
       shippingGovernorate: pick(GOVERNORATES, random),
-      shippingAddressLine1: `شارع ${pick(PRODUCT_QUALIFIERS, random)} ${index % 400}`,
+      shippingLandmark: `شارع ${pick(PRODUCT_QUALIFIERS, random)} ${index % 400}`,
       subtotalIqd: total,
       deliveryFeeIqd: 0,
       discountIqd: 0,

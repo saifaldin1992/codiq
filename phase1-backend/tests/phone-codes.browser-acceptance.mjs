@@ -92,7 +92,7 @@ try {
   await zainab.getByTestId("guest-phone").fill(number(71));
   await zainab.getByTestId("checkout-governorate").selectOption("Baghdad");
   await zainab.getByLabel("المدينة").fill("بغداد");
-  await zainab.getByLabel("العنوان التفصيلي").fill("حي الجامعة، دار ١٢");
+  await zainab.getByLabel("أقرب نقطة دالة").fill("حي الجامعة، دار ١٢");
   await press(zainab);
   await step(zainab, "phone").waitFor();
   await shot(zainab, "code-ask");
@@ -140,7 +140,7 @@ try {
     await page.getByTestId("landing-phone").fill(phone);
     await page.getByTestId("landing-governorate").selectOption("Baghdad");
     await page.getByTestId("landing-city").fill("بغداد");
-    await page.getByTestId("landing-fullAddress").fill("حي الجامعة");
+    await page.getByTestId("landing-landmark").fill("حي الجامعة");
     await page.getByTestId("landing-submit").click();
     await page.getByTestId("order-review-confirm").click();
     await step(page, "send-whatsapp").click();

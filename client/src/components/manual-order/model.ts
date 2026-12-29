@@ -39,7 +39,7 @@ export type Draft = {
   /** Empty until he chooses: no governorate is guessed for him. */
   governorate: string;
   city: string;
-  line1: string;
+  landmark: string;
   /** Empty: the governorate table decides (decision 4). */
   fee: string;
   receivedIqd: string;
@@ -55,7 +55,7 @@ export function emptyDraft(): Draft {
     fulfilment: "delivery",
     governorate: "",
     city: "",
-    line1: "",
+    landmark: "",
     fee: "",
     receivedIqd: "",
     receivedMethod: "cash",
@@ -112,7 +112,7 @@ export function bodyOf(draft: Draft, idempotencyKey: string) {
       ? {
           address: {
             governorate: draft.governorate,
-            line1: draft.line1.trim(),
+            landmark: draft.landmark.trim(),
             ...(draft.city.trim() ? { city: draft.city.trim() } : {}),
           },
         }

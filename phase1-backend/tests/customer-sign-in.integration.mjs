@@ -95,7 +95,7 @@ function person(store) {
       .payload;
     const signedIn = browser.has(`codiq_customer_session_${store.slug}`);
     const address = {
-      ...{ recipientName: "زينب كاظم", fullAddress: "حي الجامعة", city: "بغداد" },
+      ...{ recipientName: "زينب كاظم", landmark: "حي الجامعة", city: "بغداد" },
       ...{ governorate: "Baghdad", phoneContact: phone },
     };
     const body = { cartVersion: cart.version, fullName: "زينب كاظم", phone, address, ...extra };

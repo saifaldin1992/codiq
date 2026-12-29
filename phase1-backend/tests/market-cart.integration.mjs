@@ -387,6 +387,11 @@ try {
     "the add-on is priced into the line and named on it"
   );
   assert.match(order.customerNote, /رقم بديل/, "the alternate number reaches the store");
+  assert.deepEqual(
+    [order.shippingAddressLine1, order.shippingAddressLine2, order.shippingLandmark],
+    [null, kadhimiya.nameAr, "شارع ٢٠ قرب الجامع"],
+    "ق-565: the district, and the landmark he gave"
+  );
   const reservations = await prisma.inventoryReservation.findMany({ where: { orderId: order.id } });
   assert.equal(
     reservations.reduce((sum, row) => sum + row.quantity, 0),

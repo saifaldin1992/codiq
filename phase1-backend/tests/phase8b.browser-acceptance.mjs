@@ -811,7 +811,7 @@ try {
   await merchantPage.getByTestId("manual-order-quantity").fill("2");
   await merchantPage.getByTestId("manual-order-discount").fill("1000");
   await merchantPage.getByTestId("manual-order-governorate").selectOption("Baghdad");
-  await merchantPage.getByTestId("manual-order-line1").fill("الكرادة، شارع ٦٢");
+  await merchantPage.getByTestId("manual-order-landmark").fill("الكرادة، شارع ٦٢");
   await merchantPage.getByTestId("manual-order-fee").fill("3000");
   await merchantPage.getByTestId("manual-order-received").fill("10000");
   await merchantPage.getByTestId("manual-order-method").selectOption("zaincash");
@@ -846,7 +846,7 @@ try {
   await merchantPage.getByTestId("manual-order-pick").first().click();
   await merchantPage.getByTestId("manual-order-quantity").fill("2");
   await merchantPage.getByTestId("manual-order-governorate").selectOption("Baghdad");
-  await merchantPage.getByTestId("manual-order-line1").fill("الكرادة، شارع ٦٢");
+  await merchantPage.getByTestId("manual-order-landmark").fill("الكرادة، شارع ٦٢");
   await merchantPage.getByTestId("manual-order-fee").fill("3000");
   await merchantPage.getByTestId("manual-order-submit").click();
   await merchantPage.getByText(/بقي من الحجز المسبق/).waitFor();
@@ -899,7 +899,7 @@ try {
   await guestPage.getByTestId("landing-phone").fill("07801234567");
   await guestPage.getByTestId("landing-governorate").selectOption("Baghdad");
   await guestPage.getByTestId("landing-city").fill("بغداد");
-  await guestPage.getByTestId("landing-fullAddress").fill("المنصور، شارع ١٤ رمضان");
+  await guestPage.getByTestId("landing-landmark").fill("المنصور، شارع ١٤ رمضان");
   await guestPage.getByTestId("landing-total").getByText(iqd(24000)).waitFor();
   await guestPage.getByTestId("landing-trust").getByText("الدفع عند الاستلام").waitFor();
   await guestPage.screenshot({
@@ -935,7 +935,7 @@ try {
   await freePage.getByTestId("landing-phone").fill("07801234568");
   await freePage.getByTestId("landing-governorate").selectOption("Baghdad");
   await freePage.getByTestId("landing-city").fill("بغداد");
-  await freePage.getByTestId("landing-fullAddress").fill("المنصور، شارع ١٤ رمضان");
+  await freePage.getByTestId("landing-landmark").fill("المنصور، شارع ١٤ رمضان");
   await freePage.getByTestId("landing-total").getByText(iqd(20000)).waitFor();
   await freePage.getByTestId("landing-fee").getByText("توصيل مجاني").waitFor();
   await freePage.screenshot({

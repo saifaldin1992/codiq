@@ -79,7 +79,7 @@ try {
 
   // ---------- 2. under it, at it ----------
   const phone = `07714${digits}`;
-  const where = { fullAddress: "الكرادة، شارع ٦٢", city: "بغداد", governorate: "Baghdad" };
+  const where = { landmark: "الكرادة، شارع ٦٢", city: "بغداد", governorate: "Baghdad" };
   const order = async (key, quantity, extra = {}) => {
     const shopper = cookieBrowser(base);
     await clearLimits();

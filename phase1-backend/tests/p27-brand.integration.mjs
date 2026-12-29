@@ -981,7 +981,7 @@ async function main() {
     token: pulseCustomer.payload.accessToken,
     body: {
       recipientName: "زبون النبض",
-      fullAddress: "شارع النبض",
+      landmark: "شارع النبض",
       city: "Baghdad",
       governorate: "Baghdad",
       phoneContact: `+9647${String(400000000 + (runSeed % 500000000)).slice(0, 9)}`,

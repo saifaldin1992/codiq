@@ -633,7 +633,6 @@ export async function checkout(storeId: string, customerId: string, input: Check
                 recipientPhone: address.phoneContactNormalized,
                 secondPhone: secondPhoneOf(input.secondPhone, address.phoneContactNormalized),
                 shippingGovernorate: address.governorate,
-                shippingAddressLine1: address.fullAddress,
                 shippingAddressLine2: address.city,
                 shippingLandmark: address.landmark,
                 subtotalIqd,

@@ -1429,11 +1429,12 @@ model CustomerAddress {
   storeId                String   @map("store_id") @db.Uuid
   customerId             String   @map("customer_id") @db.Uuid
   recipientName          String   @map("recipient_name") @db.Text
-  fullAddress            String   @map("full_address") @db.Text
+  /// The street an address was saved with before ق-565; `placeOf` reads it before the landmark.
+  fullAddress            String   @default("") @map("full_address") @db.Text
   city                   String   @db.Text
   governorate            String   @db.Text
   phoneContactNormalized String   @map("phone_contact_normalized") @db.Text
-  /// ق-470: «أقرب نقطة دالة», for whoever delivers. Never required.
+  /// «أقرب نقطة دالة» (ق-470), which every address written since ق-565 has.
   landmark               String?  @db.Text
   isDefault              Boolean  @default(false) @map("is_default")
   createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)

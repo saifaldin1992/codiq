@@ -19,7 +19,6 @@ type Terms = {
   /** ق-318: none for a cart that is all digital. */
   address?: {
     recipientName: string;
-    fullAddress: string;
     city: string;
     governorate: string;
     phoneContact: string;

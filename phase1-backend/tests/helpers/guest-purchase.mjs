@@ -27,7 +27,7 @@ export async function guestPurchase({ base, prefix = "", ip, slug, productId, n,
       phone,
       address: {
         recipientName: `متسوّق ${n}`,
-        fullAddress: "حي المنصور، شارع ١٤",
+        landmark: "حي المنصور، شارع ١٤",
         city: "بغداد",
         governorate: "Baghdad",
         phoneContact: phone,

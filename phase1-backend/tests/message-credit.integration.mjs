@@ -74,7 +74,7 @@ function person(store, phone = number()) {
       {
         ...{ cartVersion: payload.cart.version, fullName: "زينب كاظم", phone },
         address: {
-          ...{ recipientName: "زينب كاظم", fullAddress: "حي الجامعة", city: "بغداد" },
+          ...{ recipientName: "زينب كاظم", landmark: "حي الجامعة", city: "بغداد" },
           ...{ governorate: "Baghdad", phoneContact: phone },
         },
         paymentMethodCode: "cod",

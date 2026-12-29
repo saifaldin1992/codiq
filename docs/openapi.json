@@ -2684,7 +2684,6 @@
           "phone": {},
           "governorate": {},
           "city": {},
-          "fullAddress": {},
           "landmark": {},
           "note": {},
           "secondPhone": {},
@@ -2747,7 +2746,7 @@
                 "type": "string",
                 "maxLength": 80
               },
-              "line1": {
+              "landmark": {
                 "type": "string",
                 "minLength": 3,
                 "maxLength": 300
@@ -2755,7 +2754,7 @@
             },
             "required": [
               "governorate",
-              "line1"
+              "landmark"
             ],
             "additionalProperties": false
           },
@@ -2879,7 +2878,7 @@
           },
           "addressLine": {
             "type": "string",
-            "minLength": 5,
+            "minLength": 3,
             "maxLength": 300
           },
           "latitude": {
@@ -9946,7 +9945,6 @@
         "type": "object",
         "properties": {
           "recipientName": {},
-          "fullAddress": {},
           "city": {},
           "governorate": {},
           "phoneContact": {},
@@ -10006,7 +10004,6 @@
         "type": "object",
         "properties": {
           "recipientName": {},
-          "fullAddress": {},
           "city": {},
           "governorate": {},
           "phoneContact": {},
@@ -28403,7 +28400,17 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/MalformedBody"
+            "description": "`INVALID_CURSOR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_CURSOR"
+            ]
           },
           "401": {
             "description": "`INVALID_SESSION` · `MISSING_SESSION`",
@@ -37786,7 +37793,7 @@
             }
           },
           "400": {
-            "description": "`INVALID_ADDRESS` · `INVALID_JSON_BODY`",
+            "description": "`INVALID_JSON_BODY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -37795,7 +37802,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_ADDRESS",
               "INVALID_JSON_BODY"
             ]
           },
@@ -76721,7 +76727,17 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/MalformedBody"
+            "description": "`INVALID_CURSOR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "x-codiq-error-codes": [
+              "INVALID_CURSOR"
+            ]
           },
           "401": {
             "description": "`CUSTOMER_SESSION_REQUIRED` · `INVALID_SESSION`",

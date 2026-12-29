@@ -75,7 +75,7 @@ try {
       phone: `0776${digits}`,
       governorate: "Baghdad",
       city: "بغداد",
-      fullAddress: "الكرادة",
+      landmark: "الكرادة",
       quantity: 1,
       variantId: (await prisma.productVariant.findFirstOrThrow({ where: { productId } })).id,
     },

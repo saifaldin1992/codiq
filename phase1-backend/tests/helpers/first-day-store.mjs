@@ -65,7 +65,7 @@ export function firstDayStores({ prisma, base, request, testId }) {
           phoneContact: phone,
           governorate,
           city: "المركز",
-          fullAddress: "شارع ٦٢، دار ٤",
+          landmark: "شارع ٦٢، دار ٤",
         },
         paymentMethodCode: "cod",
       },

@@ -58,7 +58,7 @@ try {
     phone,
     governorate: "Baghdad",
     city: "بغداد",
-    fullAddress: "حي الجامعة، زقاق ٤، دار ١٢",
+    landmark: "حي الجامعة، زقاق ٤، دار ١٢",
     ...extra,
   });
   const order = (shopper, body, key) =>

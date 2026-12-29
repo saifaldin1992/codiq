@@ -224,7 +224,7 @@ try {
       token: account.payload.accessToken,
       body: {
         recipientName: fullName,
-        fullAddress: "شارع السلة 2",
+        landmark: "شارع السلة 2",
         city: "Baghdad",
         governorate: "Baghdad",
         phoneContact: phone,

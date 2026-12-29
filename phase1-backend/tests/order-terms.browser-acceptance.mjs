@@ -84,7 +84,7 @@ try {
   await buyer.getByTestId("guest-phone").fill(`0771${String(Date.now()).slice(-7)}`);
   await buyer.getByTestId("checkout-governorate").selectOption("Baghdad");
   await buyer.getByLabel("المدينة").fill("بغداد");
-  await buyer.getByLabel("العنوان التفصيلي").fill("الكرادة، شارع ٦٢");
+  await buyer.getByLabel("أقرب نقطة دالة").fill("الكرادة، شارع ٦٢");
   await buyer.getByTestId("second-phone").fill("07801234567");
   await buyer.getByTestId("checkout-note").fill(NOTE);
   assert.equal(await buyer.getByTestId("below-minimum").count(), 0);

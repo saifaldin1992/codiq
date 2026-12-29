@@ -189,11 +189,10 @@ export type RailProduct = Pick<
 export type Address = {
   id: string;
   recipientName: string;
-  fullAddress: string;
   city: string;
   governorate: string;
   phoneContactNormalized: string;
-  landmark: string | null;
+  landmark: string;
   isDefault: boolean;
   createdAt: string;
 };
@@ -506,7 +505,7 @@ export const storefrontApi = {
   updateAddress: (
     slug: string,
     addressId: string,
-    address: Omit<Address, "id" | "createdAt" | "phoneContactNormalized"> & { phoneContact: string }
+    address: Partial<Omit<Address, "id" | "createdAt"> & { phoneContact: string }>
   ) =>
     storefrontRequest<{ address: Address }>(path(slug, "account", "addresses", addressId), {
       method: "PATCH",

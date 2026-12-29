@@ -117,7 +117,7 @@ try {
   await shop.getByTestId("guest-phone").fill(`0771${String(Date.now()).slice(-7)}`);
   await shop.getByTestId("checkout-governorate").selectOption("Baghdad");
   await shop.getByLabel("المدينة").fill("بغداد");
-  await shop.getByLabel("العنوان التفصيلي").fill("الكرادة، شارع ٦٢");
+  await shop.getByLabel("أقرب نقطة دالة").fill("الكرادة، شارع ٦٢");
   for (const name of inFull) await shop.locator("aside").getByText(name).waitFor();
   await shop.getByTestId("checkout-submit").click();
   const review = shop.getByTestId("order-review");
@@ -130,7 +130,7 @@ try {
   await own.getByTestId("landing-phone").fill(`0771${String(Date.now()).slice(-7)}`);
   await own.getByTestId("landing-governorate").selectOption("Baghdad");
   await own.getByTestId("landing-city").fill("بغداد");
-  await own.getByTestId("landing-fullAddress").fill("الكرادة، شارع ٦٢");
+  await own.getByTestId("landing-landmark").fill("الكرادة، شارع ٦٢");
   await own.getByTestId("landing-submit").click();
   await own.getByTestId("order-review").getByText(inFull[0]).waitFor();
   await own.close();

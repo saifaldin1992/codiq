@@ -332,7 +332,7 @@ try {
       headers: bearer(token),
       body: JSON.stringify({
         recipientName: `زبون ${tag}`,
-        fullAddress: "شارع 16",
+        landmark: "شارع 16",
         city: "Baghdad",
         governorate: "Baghdad",
         phoneContact: `+96477016${tag}`,

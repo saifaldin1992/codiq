@@ -186,7 +186,7 @@ try {
     headers: bearer(customerToken),
     body: JSON.stringify({
       recipientName: "زبون المرحلة 15",
-      fullAddress: "شارع الاختبار 15",
+      landmark: "شارع الاختبار 15",
       city: "Baghdad",
       governorate: "Baghdad",
       phoneContact: "+9647701500001",

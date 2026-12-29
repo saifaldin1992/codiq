@@ -17,7 +17,6 @@ export type LandingForm = {
   phone: string;
   governorate: string;
   city: string;
-  fullAddress: string;
   landmark: string;
   note: string;
   secondPhone: string;

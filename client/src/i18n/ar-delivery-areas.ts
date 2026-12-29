@@ -4,5 +4,6 @@ export const arDeliveryAreas = {
   "areas.none": "هذا المتجر لم يفتح التوصيل إلى أيّ محافظة بعد. تواصل معه.",
   "areas.loading": "جارٍ تحميل المحافظات…",
   "areas.choose": "اختر المحافظة",
-  "areas.landmark": "أقرب نقطة دالة (اختياري)",
+  "areas.landmark": "أقرب نقطة دالة",
+  "areas.landmark.hint": "مثلاً: مقابل جامع الرحمن، خلف الصيدلية",
 } as const;

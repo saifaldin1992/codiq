@@ -64,8 +64,9 @@ const PLAIN: InvoiceChoice = {
 const ORDER: PrintOrder = {
   ...{ id: "preview", orderNumber: "1024", status: "new", createdAt: new Date().toISOString() },
   ...{ customerName: words["sample.customer"], recipientPhone: "07701234567" },
-  ...{ shippingGovernorate: "Baghdad", shippingAddressLine1: words["sample.address"] },
-  ...{ shippingAddressLine2: null, couponCode: null, customerNote: null, paymentStatus: "unpaid" },
+  ...{ shippingGovernorate: "Baghdad", shippingLandmark: words["sample.address"] },
+  ...{ shippingAddressLine1: null, shippingAddressLine2: null },
+  ...{ couponCode: null, customerNote: null, paymentStatus: "unpaid" },
   ...{ subtotalIqd: 50000, deliveryFeeIqd: 5000, totalIqd: 55000, codIqd: 55000 },
   ...{ discountIqd: 0, loyaltyPointsSpent: 0, loyaltyDiscountIqd: 0 },
   items: [
