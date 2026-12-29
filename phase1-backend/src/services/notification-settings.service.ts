@@ -64,6 +64,7 @@ export async function notificationSettingsView(storeId: string) {
     where: { storeId },
     select: {
       isEnabled: true,
+      orderMailEnabled: true,
       configuration: true,
       senderId: true,
       dailyDigestEnabled: true,
@@ -75,8 +76,10 @@ export async function notificationSettingsView(storeId: string) {
   });
   return {
     isEnabled: settings?.isEnabled === true,
+    // ق-566: read here, written by the platform owner alone (messaging-caps.service.ts).
+    orderMail: settings?.orderMailEnabled !== false,
     preferences: normalizePreferences(settings?.configuration),
-    // CD-1b: a SIBLING of `preferences`, never a fourth key inside it — phase 15
+    // CD-1b: a SIBLING of `preferences`, never a key inside it — phase 15
     // asserts that object with a strict deepEqual.
     courierDispatch: normalizeCourierDispatchSettings(settings?.configuration),
     // MD-3: real COLUMNS, not a block inside `configuration`, because the
@@ -94,8 +97,8 @@ export async function notificationSettingsView(storeId: string) {
     // written only by the platform owner — the update schema below does not
     // admit them, on purpose: two of the three are anti-abuse walls.
     caps: capsFromRow(settings),
-    // WA-1 (ق-131/ق-139): a SIBLING block like courierDispatch — never a fourth
-    // key inside `preferences` (phase 15 and CD-1 pin that trio by deepEqual).
+    // WA-1 (ق-131/ق-139): a SIBLING block like courierDispatch — never a
+    // key inside `preferences` (phase 15 and CD-1 pin that pair by deepEqual).
     whatsappTemplates: normalizeWhatsappTemplates(settings?.configuration),
     // The honesty flag beside the provider flags: WhatsApp today is prefilled
     // wa.me links the merchant taps — manual, never claimed as automation.
@@ -126,11 +129,7 @@ export async function updateNotificationPreferences(
   ) {
     throw new HttpError(422, "INVALID_INPUT", "التفضيلات غير صالحة.");
   }
-  const allowedKeys: (keyof NotificationPreferences)[] = [
-    "orderCreated",
-    "orderStatusChanged",
-    "lowStock",
-  ];
+  const allowedKeys: (keyof NotificationPreferences)[] = ["orderStatusChanged", "lowStock"];
   const requested = rawPreferences as Record<string, unknown>;
   for (const key of Object.keys(requested)) {
     if (!allowedKeys.includes(key as keyof NotificationPreferences))

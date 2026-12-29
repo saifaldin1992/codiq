@@ -529,10 +529,13 @@ try {
     await cartAdd(storeA.slug, masterOff.token, { productId: staple.id, quantity: 1 })
   );
   await driveToOutForDelivery(tokenA, storeA.slug, masterOffOrder.id);
-  assert.equal(
-    await prisma.notificationOutbox.count({ where: { orderId: masterOffOrder.id } }),
-    0,
-    "master switch off silences every channel"
+  assert.deepEqual(
+    await prisma.notificationOutbox.findMany({
+      where: { orderId: masterOffOrder.id },
+      select: { eventType: true, recipientKind: true },
+    }),
+    [{ eventType: "order.created", recipientKind: "merchant" }],
+    "master switch off silences all but the merchant's mail of the order itself (ق-566)"
   );
   await prisma.notificationSettings.update({
     where: { storeId: storeA.id },
@@ -604,8 +607,8 @@ try {
   assert.equal(settingsView.status, 200);
   assert.deepEqual(
     settingsView.payload.settings.preferences,
-    { orderCreated: true, orderStatusChanged: true, lowStock: true },
-    "the phase-15 preferences shape must stay EXACTLY three keys"
+    { orderStatusChanged: true, lowStock: true },
+    "the phase-15 preferences shape must stay EXACTLY these two keys"
   );
   assert.deepEqual(settingsView.payload.settings.courierDispatch, { enabled: true });
   // A preferences write must not clobber courierDispatch, and vice versa.

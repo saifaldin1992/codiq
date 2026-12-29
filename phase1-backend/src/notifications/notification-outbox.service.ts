@@ -2,7 +2,8 @@
  * codiq phase 15 — transactional notification outbox.
  * Every enqueue helper takes the SAME Prisma transaction client as the business
  * event, so a committed order always has its notification row and a rolled-back
- * operation never leaves one behind. Merchant-directed events honor the store's
+ * operation never leaves one behind. The merchant's mail of a new order is always
+ * sent (ق-566): the platform owner alone may stop it. His other mails honor the store's
  * notification preferences; customer-directed events require the master switch
  * plus a known address. Payloads carry display-safe snapshots only.
  */
@@ -15,7 +16,6 @@ import { LIVE } from "../services/soft-delete/constants.js";
 type OutboxWriter = Prisma.TransactionClient | typeof prisma;
 
 export interface NotificationPreferences {
-  orderCreated: boolean;
   orderStatusChanged: boolean;
   lowStock: boolean;
 }
@@ -24,7 +24,6 @@ export function normalizePreferences(configuration: unknown): NotificationPrefer
   const raw = (configuration ?? {}) as Record<string, unknown>;
   const stored = (raw.preferences ?? {}) as Record<string, unknown>;
   return {
-    orderCreated: stored.orderCreated !== false,
     orderStatusChanged: stored.orderStatusChanged !== false,
     lowStock: stored.lowStock !== false,
   };
@@ -33,10 +32,10 @@ export function normalizePreferences(configuration: unknown): NotificationPrefer
 /**
  * CD-1b — the «مندوبك في الطريق» toggle.
  *
- * It lives in configuration.courierDispatch, NOT inside the `preferences` trio:
- * the phase-15 contract pins that object to exactly {orderCreated,
- * orderStatusChanged, lowStock} and asserts it with a strict deepEqual, so
- * adding a fourth key there would break an existing suite. This follows the
+ * It lives in configuration.courierDispatch, NOT inside `preferences`:
+ * the phase-15 contract pins that object to exactly {orderStatusChanged,
+ * lowStock} and asserts it with a strict deepEqual, so adding a key there
+ * would break an existing suite. This follows the
  * same precedent 20B-2 set for configuration.abandonedCart.
  *
  * Unlike the 20B-2 marketing opt-in, this one defaults ON: it is a transactional
@@ -57,6 +56,8 @@ export function normalizeCourierDispatchSettings(configuration: unknown): Courie
 
 interface StoreNotificationPolicy {
   enabled: boolean;
+  /** ق-566: the platform owner's switch for the merchant's mail of a new order. */
+  orderMail: boolean;
   preferences: NotificationPreferences;
   courierDispatch: CourierDispatchSettings;
   merchantEmail: string;
@@ -74,12 +75,15 @@ async function storeNotificationPolicy(
       name: true,
       slug: true,
       merchant: { select: { email: true } },
-      notificationSettings: { select: { isEnabled: true, configuration: true } },
+      notificationSettings: {
+        select: { isEnabled: true, orderMailEnabled: true, configuration: true },
+      },
     },
   });
   if (!store) return null;
   return {
     enabled: store.notificationSettings?.isEnabled === true,
+    orderMail: store.notificationSettings?.orderMailEnabled !== false,
     preferences: normalizePreferences(store.notificationSettings?.configuration),
     courierDispatch: normalizeCourierDispatchSettings(store.notificationSettings?.configuration),
     merchantEmail: store.merchant.email,
@@ -101,7 +105,7 @@ export async function enqueueOrderCreated(
   }
 ) {
   const policy = await storeNotificationPolicy(tx, input.storeId);
-  if (!policy || !policy.enabled) return;
+  if (!policy) return;
   const payload = {
     orderNumber: input.orderNumber,
     totalIqd: input.totalIqd,
@@ -109,7 +113,7 @@ export async function enqueueOrderCreated(
     storeName: policy.storeName,
     pickup: input.pickup === true,
   };
-  if (policy.preferences.orderCreated) {
+  if (policy.orderMail) {
     await tx.notificationOutbox.create({
       data: {
         storeId: input.storeId,
@@ -123,7 +127,7 @@ export async function enqueueOrderCreated(
     });
     signalOutboxWork();
   }
-  if (input.customerEmail) {
+  if (policy.enabled && input.customerEmail) {
     await tx.notificationOutbox.create({
       data: {
         storeId: input.storeId,

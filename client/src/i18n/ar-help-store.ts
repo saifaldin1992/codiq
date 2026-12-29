@@ -62,14 +62,15 @@ export const arHelpStore = {
   "guide.account-team.2": "أضفه ببريده وكلمة مرور مؤقتة يغيّرها عند أول دخول.",
   "guide.account-team.q1": "ما الفرق بين هذا وفريق المتجر؟",
   "guide.account-team.a1": "فريق المتجر لمتجر واحد. وهذا الفريق لكل متاجرك.",
-  "guide.settings-notifications.1": "اختر ما يصلك: طلب جديد، أو تغيّر حالة، أو انخفاض مخزون.",
+  "guide.settings-notifications.1":
+    "بريد الطلب الجديد يصلك دائماً. واختر غيره: تغيّر حالة، أو انخفاض مخزون.",
   "guide.settings-notifications.2": "شغّل الملخص اليومي إن أردته على بريدك.",
   "guide.settings-notifications.q1": "لا يصلني بريد الطلبات، لماذا؟",
   "guide.settings-notifications.a1":
     "تأكد من البريد المكتوب هنا، وابحث في «الرسائل غير المرغوبة»، ثم انظر سجل الإرسال أسفل الصفحة.",
   "guide.settings-notifications.q2": "كيف أعرف بالطلب وأنا خارج اللوحة؟",
   "guide.settings-notifications.a2":
-    "بالبريد. شغّل إشعارات تطبيق البريد في هاتفك، فيصلك خبر كل طلب.",
+    "بالبريد دائماً، وبإشعار على هاتفك إن فعّلته من هذه الصفحة. والضغط عليه يفتح الطلب.",
   "guide.settings-activity.1": "من فعل ماذا في متجرك، ومتى.",
   "guide.settings-activity.2": "ابحث أو اختر نوعاً لتصل إلى ما تريد.",
   "guide.settings-activity.q1": "هل أستطيع حذف سطر من السجل؟",

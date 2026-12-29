@@ -10,8 +10,8 @@
  * The opt-in flag and its configuration live as ONE coherent block under
  * notification_settings.configuration.abandonedCart = { enabled, windowHours,
  * recoveryCouponId }. It is deliberately NOT inside the legacy `preferences`
- * trio: the phase-15 contract (and its strict deepEqual assertions) pins that
- * object to exactly {orderCreated, orderStatusChanged, lowStock}, and this is a
+ * pair: the phase-15 contract (and its strict deepEqual assertions) pins that
+ * object to exactly {orderStatusChanged, lowStock}, and this is a
  * marketing preference with its own validated payload, not another boolean.
  * Default is OFF (approved decision §8.7 — marketing messages are opt-in).
  */

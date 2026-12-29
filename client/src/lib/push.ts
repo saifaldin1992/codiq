@@ -1,8 +1,9 @@
 /**
- * ق-322 — this browser's phone notifications, for the market or one store's app.
+ * ق-322 — this browser's phone notifications, for the market, one store's app or the merchant.
  *
- * A place is where the person is signed in: its worker scope ("/market/" or "/store/<slug>/")
- * and its API path. /push-sw.js is registered with that scope only, never "/" (the till's).
+ * A place is where the person is signed in: its worker scope ("/market/", "/store/<slug>/" or
+ * "/merchant/push/") and its API path. /push-sw.js is registered with that scope only, never "/"
+ * (the till's).
  * Nothing here runs until the person presses the switch: no worker, no permission prompt.
  */
 import { optional } from "@/lib/net";
@@ -14,7 +15,7 @@ type PushKey = { enabled: boolean; publicKey: string | null };
 
 const OFF: PushState = { subscribed: false, marketing: false };
 
-function pushSupported() {
+export function pushSupported() {
   return (
     typeof window !== "undefined" &&
     "serviceWorker" in navigator &&
@@ -25,7 +26,11 @@ function pushSupported() {
 
 /** The server's switch: null when push is off there, or this browser cannot take it. */
 export async function pushKey(): Promise<string | null> {
-  if (!pushSupported()) return null;
+  return pushSupported() ? serverPushKey() : null;
+}
+
+/** The same, whatever this browser can do: null when push is off on the server. */
+export async function serverPushKey(): Promise<string | null> {
   const key = await optional<PushKey>("/api/public/push/key");
   return key?.enabled ? key.publicKey : null;
 }
@@ -77,11 +82,23 @@ export async function turnPushOn(place: PushPlace, publicKey: string, marketing:
       userVisibleOnly: true,
       applicationServerKey: keyBytes(publicKey),
     }));
+  return save(place, subscription, marketing);
+}
+
+function save(place: PushPlace, subscription: PushSubscription, marketing: boolean) {
   const { endpoint, keys } = subscription.toJSON();
   return place.call<PushState>(place.api, {
     method: "PUT",
     body: JSON.stringify({ endpoint, keys, marketing }),
   });
+}
+
+/** He said yes on this browser and the server no longer holds it: it is saved again. */
+export async function keepPush(place: PushPlace) {
+  if (!pushSupported()) return;
+  const subscription = await currentSubscription(place);
+  if (!subscription || (await readPush(place)).subscribed) return;
+  await save(place, subscription, false);
 }
 
 /** Forgets this browser on the server first, then in the browser. */

@@ -20,16 +20,18 @@
  */
 import { z } from "zod";
 
-/** The three events phase 15 can notify about; `normalizePreferences` owns the defaults. */
+/**
+ * The events a merchant may turn off; `normalizePreferences` owns the defaults. A new order is not
+ * one of them (ق-566): its mail is always sent, and the platform owner alone may stop it.
+ */
 const notificationPreferencesSchema = z.strictObject({
-  orderCreated: z.boolean().optional(),
   orderStatusChanged: z.boolean().optional(),
   lowStock: z.boolean().optional(),
 });
 
 /**
- * CD-1b — a TOP-LEVEL block, never a fourth key inside `preferences` (phase 15
- * and CD-1 pin that trio by deepEqual). `enabled` is optional here because an
+ * CD-1b — a TOP-LEVEL block, never a key inside `preferences` (phase 15
+ * and CD-1 pin that pair by deepEqual). `enabled` is optional here because an
  * empty `{}` was accepted before and merges to «change nothing»; refusing it now
  * would break a client that sends the block unconditionally.
  */

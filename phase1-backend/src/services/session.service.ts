@@ -24,6 +24,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import type { SessionClaims } from "../auth/identity.js";
 import type { IdentityKind } from "../auth/redirects.js";
+import { silencePhones } from "./account-taken-back.js";
 
 /** A header is client-controlled; the column caps at 300 and so does this. */
 function userAgentOf(request: Request): string | null {
@@ -171,6 +172,7 @@ export async function revokeSession(
   // 404 rather than 403 for a session belonging to someone else: this endpoint
   // must not confirm that a given session id exists.
   if (result.count === 0) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الجلسة غير موجودة.");
+  await silencePhones(claims.identityKind, claims.subjectId);
 }
 
 /**
@@ -189,6 +191,7 @@ export async function revokeOtherSessions(
     where: { [owner]: claims.subjectId, revokedAt: null, id: { not: claims.sessionId } },
     data: { revokedAt: now },
   });
+  await silencePhones(claims.identityKind, claims.subjectId);
   return { revoked: result.count };
 }
 

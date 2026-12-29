@@ -93,7 +93,7 @@
 | `notification_complaints` | `NotificationComplaint` | 7 | ✓ | `NotificationOutbox`، `Store` |  |
 | `notification_event_kinds` | `NotificationEventKind` | 4 |  |  | PG-3: whether a notification is marketing (needs consent and an unsubscribe path) or operational (about something the recipient already did themselves). |
 | `notification_outbox` | `NotificationOutbox` | 22 | ✓ | `NotificationEventKind`، `Product`، `ShoppingCart`، `Store`، `StoreOrder` |  |
-| `notification_settings` | `NotificationSettings` | 14 | ✓ | `Store` |  |
+| `notification_settings` | `NotificationSettings` | 15 | ✓ | `Store` |  |
 | `notification_unsubscribes` | `NotificationUnsubscribe` | 5 | ✓ | `Store` | PG-3: suppression list for MARKETING mail only, scoped to one store. A shopper who mutes one store's reminders has said nothing about another store, and noth… |
 | `order_contact_marks` | `OrderContactMark` | 8 | ✓ | `Store`، `StoreOrder` | ق-473 — «أكّد ويه الزبون»: what came of each time the store asked the customer about an order. None is rewritten; `isCurrent` stands on the newest (a partial… |
 | `order_handover_codes` | `OrderHandoverCode` | 6 | ✓ | `StoreOrder` | Marketplace M6: four digits the shopper hands over; the store types them to mark the order delivered. |
@@ -162,7 +162,7 @@
 | `product_variants` | `ProductVariant` | 20 | ✓ | `Product`، `StoreAuditEvent` |  |
 | `product_views_daily` | `ProductViewDaily` | 4 | ✓ | `Product` | ق-202: product views per day, feeding «الأكثر زيارة» on the merchant's home. |
 | `products` | `Product` | 48 | ✓ | `MarketCategory`، `ProductCategory`، `Store`، `StoreAuditEvent`، `StoreBrand` |  |
-| `push_subscriptions` | `PushSubscription` | 12 | ✓ | `Customer`، `Shopper`، `Store` | ق-322: one browser that agreed to push notifications — a market shopper's (market app) or one store's customer's (that store's app), never both (CHECK push_s… |
+| `push_subscriptions` | `PushSubscription` | 13 | ✓ | `Customer`، `Merchant`، `Shopper`، `Store` | ق-322: one browser that agreed to push notifications — a market shopper's (market app) or one store's customer's (that store's app), never both (CHECK push_s… |
 | `reserved_store_slugs` | `ReservedStoreSlug` | 3 |  |  | 19-د: the labels a merchant may not claim as a store slug or subdomain, because the platform answers on them. Mirrored by `services/reserved-slugs.ts` (the a… |
 | `return_requests` | `ReturnRequest` | 15 | ✓ | `Customer`، `Store`، `StoreOrder` | CD-3: a shopper's return request and the merchant's answer.  This model NEVER touches money. Approving a request calls `transitionOrderStatus(..., "returned"… |
 | `service_dependencies` | `ServiceDependency` | 6 |  | `Service` | kind = service (target: another service code) \| external (target: a key the server checks — mail_provider …). |

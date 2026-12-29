@@ -102,6 +102,7 @@ import { arProductForm } from "./ar-product-form";
 import { arProductOptions } from "./ar-product-options";
 import { arProductInsights } from "./ar-product-insights";
 import { arProductSheet } from "./ar-product-sheet";
+import { arMerchantPush } from "./ar-merchant-push";
 import { arPush } from "./ar-push";
 import { arPushBroadcast } from "./ar-push-broadcast";
 import { arReelFilters } from "./ar-reel-filters";
@@ -234,6 +235,7 @@ export const ar = {
   ...arProductOptions,
   ...arProductInsights,
   ...arProductSheet,
+  ...arMerchantPush,
   ...arPush,
   ...arPushBroadcast,
   ...arReelFilters,

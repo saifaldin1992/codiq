@@ -321,6 +321,14 @@ async function theWheel({ page, id, open, holds }, prizeId) {
 async function theCaps({ page, id, open, refused, holds }) {
   await open("/stores");
   await page.locator("main").getByRole("button", { name: "التوثيق" }).first().click();
+  const mail = id("store-order-mail"); // ق-566: the owner's own switch, saved as he presses it
+  for (const on of [false, true]) {
+    await mail.click();
+    await page.waitForFunction((want) => {
+      const box = document.querySelector('[data-testid="store-order-mail"]');
+      return box.checked === want && !box.disabled;
+    }, on);
+  }
   const cap = id("caps-marketingDailyCap");
   await cap.fill("");
   assert.ok(await id("caps-save").isDisabled(), "an emptied cap does not stop the messages");

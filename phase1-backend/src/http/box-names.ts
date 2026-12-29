@@ -105,6 +105,7 @@ const BOXES: Readonly<Record<string, string>> = {
   lowStockThreshold: "حدّ التنبيه",
   marketCategoryId: "فئة السوق",
   marketingDailyCap: "الرسائل التسويقيّة في اليوم",
+  orderMail: "بريد الطلب الجديد للتاجر",
   max: "أكثر عدد أيّام",
   maxDiscountIqd: "أقصى خصم",
   maxExtraSpinsPerOrder: "أكثر لفّات إضافيّة للطلب",

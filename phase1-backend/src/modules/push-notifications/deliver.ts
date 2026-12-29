@@ -25,13 +25,20 @@ const RETIRE_AFTER_FAILURES = 5;
 
 type Outcome = "sent" | "gone" | "failed";
 
-async function sendOne(target: PushTarget, message: PushMessage): Promise<Outcome> {
+/** «high» wakes a sleeping phone at once; «normal» waits until it is next awake. */
+type Urgency = "normal" | "high";
+
+async function sendOne(
+  target: PushTarget,
+  message: PushMessage,
+  urgency: Urgency
+): Promise<Outcome> {
   const keys = vapidKeys();
   if (!keys || !isPushServiceEndpoint(target.endpoint)) return "gone";
   const details = generateRequestDetails(
     { endpoint: target.endpoint, keys: { p256dh: target.p256dh, auth: target.authKey } },
     JSON.stringify(message),
-    { vapidDetails: keys, TTL: TTL_SECONDS, urgency: "normal" }
+    { vapidDetails: keys, TTL: TTL_SECONDS, urgency }
   );
   const headers = Object.fromEntries(
     Object.entries(details.headers).map(([name, value]) => [name, String(value)])
@@ -51,10 +58,15 @@ async function sendOne(target: PushTarget, message: PushMessage): Promise<Outcom
   }
 }
 
-export async function deliver(db: PrismaClient, targets: PushTarget[], message: PushMessage) {
+export async function deliver(
+  db: PrismaClient,
+  targets: PushTarget[],
+  message: PushMessage,
+  urgency: Urgency = "normal"
+) {
   const tally = { sent: [] as string[], gone: [] as string[], failed: [] as string[] };
   if (!vapidKeys()) return { sent: 0, gone: 0, failed: 0 };
-  for (const target of targets) tally[await sendOne(target, message)].push(target.id);
+  for (const target of targets) tally[await sendOne(target, message, urgency)].push(target.id);
   if (tally.gone.length)
     await db.pushSubscription.deleteMany({ where: { id: { in: tally.gone } } });
   if (tally.sent.length)

@@ -54,6 +54,7 @@ export const arAuditFacts = {
   "audit.capMarketing": "الرسائل التسويقية",
   "audit.capOrders": "رسائل الطلبات",
   "audit.capRecipient": "رسائل الطلبات للزبون الواحد",
+  "audit.orderMail": "بريد الطلب الجديد للتاجر",
   "audit.state.available": "متاحة",
   "audit.state.coming_soon": "قريباً",
   "audit.state.disabled": "معطّلة",

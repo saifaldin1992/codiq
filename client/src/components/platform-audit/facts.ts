@@ -54,6 +54,7 @@ const PARTS: Record<string, MessageKey> = {
   marketingDailyCap: "audit.capMarketing",
   operationalDailyCap: "audit.capOrders",
   operationalRecipientDailyCap: "audit.capRecipient",
+  orderMail: "audit.orderMail",
 };
 
 /** Each part of a group that changed, and from what to what. */

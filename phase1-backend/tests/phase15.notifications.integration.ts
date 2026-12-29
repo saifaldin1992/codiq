@@ -134,7 +134,6 @@ try {
   assert.equal(defaults.status, 200);
   assert.equal(defaults.body.settings.isEnabled, true); // ق-477
   assert.deepEqual(defaults.body.settings.preferences, {
-    orderCreated: true,
     orderStatusChanged: true,
     lowStock: true,
   });

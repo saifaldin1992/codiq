@@ -83,6 +83,7 @@ model Merchant {
   subscriptionEvents         SubscriptionEvent[]
   settings                   MerchantSetting[]
   broadcasts                 PlatformBroadcastRecipient[]
+  pushSubscriptions          PushSubscription[]
   placement                  MerchantPlacement?
 
   // 20-3: the two platform lists over this table paged (createdAt, id) desc and
@@ -807,6 +808,8 @@ model NotificationSettings {
   /// Baghdad hour (0-23) after which that day's digest may go out. Iraq is
   /// UTC+3 with no daylight saving, so this is a constant offset.
   dailyDigestHour              Int      @default(20) @map("daily_digest_hour")
+  /// ق-566: the merchant's mail of a new order. The platform owner's switch, not the merchant's.
+  orderMailEnabled             Boolean  @default(true) @map("order_mail_enabled")
   configuration                Json     @default("{}") @db.JsonB
   createdAt                    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -4620,6 +4623,8 @@ model PushSubscription {
   p256dh     String    @db.Text
   authKey    String    @map("auth_key") @db.Text
   shopperId  String?   @map("shopper_id") @db.Uuid
+  /// ق-566: the merchant's own phone, for every store of his.
+  merchantId String?   @map("merchant_id") @db.Uuid
   /// The FK is (customer_id, store_id) → customers: never another store's customer.
   customerId String?   @map("customer_id") @db.Uuid
   storeId    String?   @map("store_id") @db.Uuid
@@ -4629,10 +4634,12 @@ model PushSubscription {
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   shopper    Shopper?  @relation(fields: [shopperId], references: [id], onDelete: Cascade)
+  merchant   Merchant? @relation(fields: [merchantId], references: [id], onDelete: Cascade)
   store      Store?    @relation(fields: [storeId], references: [id], onDelete: Cascade)
   customer   Customer? @relation(fields: [customerId, storeId], references: [id, storeId], onDelete: Cascade, map: "push_subscriptions_customer_fkey")
 
   @@index([shopperId], map: "push_subscriptions_shopper_idx")
+  @@index([merchantId], map: "push_subscriptions_merchant_idx")
   @@index([storeId, customerId], map: "push_subscriptions_customer_idx")
   @@map("push_subscriptions")
 }
