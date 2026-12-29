@@ -34,10 +34,10 @@ const { web, base } = startWebServer({ port: 3363, dbUrl });
 const shop = `${base}/store/${runId}`;
 const api = `${base}/api/store/${runId}`;
 const NAME = "عبد الرحمن محمد جاسم العبيدي";
-const STREET = "حي الجامعة، زقاق ٤، دار ١٢";
+const STREET = "حي الجامعة، زقاق 4، دار 12";
 const LANDMARK = "مقابل جامع الرحمن";
 
-const iqd = (amount) => new Intl.NumberFormat("ar-IQ").format(amount);
+const iqd = (amount) => new Intl.NumberFormat("ar-IQ-u-nu-latn").format(amount);
 const required = (form) =>
   form.locator("input[required], select[required], textarea[required]").count();
 const inView = (locator) =>

@@ -227,7 +227,10 @@ try {
   for (const name of NAMES) assert.ok(body.includes(name) && html.includes(name), name);
   assert.match(subject, /تتوقف|يتوقف/);
   assert.match(body, /باقة small/);
-  const said = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "long", timeZone: "Asia/Baghdad" });
+  const said = new Intl.DateTimeFormat("ar-IQ-u-nu-latn", {
+    dateStyle: "long",
+    timeZone: "Asia/Baghdad",
+  });
   assert.ok(body.includes(said.format(new Date(told.stopsAt))), "the day itself");
   assert.match(body, /محفوظ/, "what he set up is kept");
 

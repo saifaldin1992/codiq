@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { TextField } from "@/components/ui/field";
 import { t } from "@/i18n";
 import { iqd, num } from "@/lib/locale";
-import { toAsciiDigits, wholeNumber } from "@/lib/whole-number";
+import { toAsciiDigits } from "@shared/text/digits";
+import { wholeNumber } from "@/lib/whole-number";
 import { type CloseView, NOTES } from "./use-close";
 
 const digits = (typed: string) => toAsciiDigits(typed).replace(/\D/g, "");

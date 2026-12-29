@@ -13,6 +13,7 @@
 import type { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { RETURN_REVERSAL_WINDOW_DAYS } from "./finance/ledger.js";
+import { LOCALE } from "../../../shared/text/locale.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -134,7 +135,7 @@ export function platformCouponRefusal(
   if (now >= coupon.endsAt) return "انتهت صلاحية هذا الكوبون.";
   if (!storeAllowed) return "هذا الكوبون لا يعمل في هذا المتجر.";
   if (baseIqd < coupon.minSubtotalIqd)
-    return `هذا الكوبون لطلبات بقيمة ${coupon.minSubtotalIqd.toLocaleString("en-US")} د.ع فأكثر.`;
+    return `هذا الكوبون لطلبات بقيمة ${coupon.minSubtotalIqd.toLocaleString(LOCALE)} د.ع فأكثر.`;
   return null;
 }
 

@@ -116,7 +116,7 @@ try {
   const row = await prisma.platformHealthAlert.findUniqueOrThrow({
     where: { kind: "outbox_dead_letters" },
   });
-  assert.ok(row.detail.includes("١") || /\d/.test(row.detail));
+  assert.ok(/\d/.test(row.detail));
   summary.opened = { kind: "outbox_dead_letters", mails: 1 };
 
   // ── 3. THE POINT: it does not repeat while the condition persists ────────

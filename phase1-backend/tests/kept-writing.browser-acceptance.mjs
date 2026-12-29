@@ -240,7 +240,7 @@ async function theHelp({ page, id, open, refused, saved, holds, shot }) {
   await open("/market-support");
   await id("market-support-tab-help").click();
   const panel = id("platform-market-support");
-  await id("market-support-hours").fill("٩ صباحاً إلى ٥ مساءً");
+  await id("market-support-hours").fill("9 صباحاً إلى 5 مساءً");
   await id(`market-support-add-${runId}`).click();
   await id("market-support-question").fill("متى يصل طلبي؟");
   await id("market-support-answer").fill("خلال يومين في بغداد.");
@@ -250,7 +250,7 @@ async function theHelp({ page, id, open, refused, saved, holds, shot }) {
   await saved(/\/help\/articles$/, id("market-support-article-save"));
   await id("market-support-article-form").waitFor({ state: "detached" });
   await page.getByText("متى يصل طلبي؟").waitFor();
-  await holds(id("market-support-hours"), "٩ صباحاً إلى ٥ مساءً", "the contacts still being written");
+  await holds(id("market-support-hours"), "9 صباحاً إلى 5 مساءً", "the contacts still being written");
   const section = page.getByPlaceholder("العنوان");
   await section.fill("الدفع");
   await page.getByPlaceholder("الرابط بالإنجليزية، مثل: delivery").fill(`${runId}-pay`);

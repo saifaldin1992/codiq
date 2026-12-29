@@ -24,7 +24,7 @@ const { dbUrl, prisma } = await testDatabase();
 const { web, base } = startWebServer({ port: 3379, dbUrl });
 const { createStoreFoundation } = await import("../src/services/store-bootstrap.service.ts");
 const PASSWORD = "SignupPass!2026Strong";
-const arabic = (n) => new Intl.NumberFormat("ar-IQ-u-nu-arab").format(n);
+const arabic = (n) => new Intl.NumberFormat("ar-IQ-u-nu-latn").format(n);
 const oneLine = (text) => text.replace(/\s+/g, " ").trim();
 let browser;
 
@@ -92,7 +92,7 @@ async function homePage(page, offer) {
 async function wrongThenRight(page, taken) {
   // Nothing written: every box says what it needs, and none is lost.
   await box(page, "submit").click();
-  await page.getByText("٦ خانات تحتاج تصحيحاً. ما كتبته محفوظ في مكانه.").waitFor();
+  await page.getByText("6 خانات تحتاج تصحيحاً. ما كتبته محفوظ في مكانه.").waitFor();
   assert.equal(
     await page.evaluate(() => document.activeElement?.getAttribute("name")),
     "storeName"

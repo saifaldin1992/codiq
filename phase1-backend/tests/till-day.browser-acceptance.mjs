@@ -57,7 +57,7 @@ try {
   await at("till-close-offline").getByText("إغلاق اليوم يحتاج نت").waitFor();
   await page.keyboard.press("Escape");
   await context.setOffline(false);
-  await at("till-queue-counters").getByText("٢").waitFor();
+  await at("till-queue-counters").getByText("2").waitFor();
   assert.equal(await stock(plate), 8, "the sale made without a connection arrived");
   await at("till-return").click();
   await at("return-number").fill(number);
@@ -66,7 +66,7 @@ try {
   await at("return-why-changed_mind").click();
   await at("return-do").click();
   await at("return-done").waitFor();
-  assert.match(await at("return-given").innerText(), /٥٬٧٥٠/);
+  assert.match(await at("return-given").innerText(), /5,750/);
   await at("desk-back").click();
 
   // ── 2. a sale that has not arrived ───────────────────────────────────────
@@ -86,10 +86,10 @@ try {
   await at("day-note-50000").fill("1");
   await at("day-note-10000").fill("٢");
   await at("day-note-250").fill("1");
-  await at("day-sum").getByText("٧٠٬٢٥٠").waitFor();
+  await at("day-sum").getByText("70,250").waitFor();
   assert.equal(await at("day-money").count(), 0, "nothing expected is shown before the count");
   await at("day-compare").click();
-  await at("day-money").getByText("٥٩٬٢٥٠").waitFor();
+  await at("day-money").getByText("59,250").waitFor();
   assert.equal(await at("day-close").isDisabled(), true, "a sale is still on its way");
 
   // ── 3. it arrives; the drawer is compared again ──────────────────────────
@@ -98,11 +98,11 @@ try {
   await at("day-waiting").waitFor({ state: "detached" });
   await at("day-compare").click();
   // 50,000 + 20,000 + 15,000 + 6,000 − 5,750 − 20,000
-  await at("day-money").getByText("٦٥٬٢٥٠").waitFor();
-  await at("day-result").getByText("زائد ٥٬٠٠٠").waitFor();
+  await at("day-money").getByText("65,250").waitFor();
+  await at("day-result").getByText("زائد 5,000").waitFor();
   await at("day-note-10000").fill("1");
   await at("day-note-1000").fill("4");
-  await at("day-result").getByText("ناقص ١٬٠٠٠").waitFor();
+  await at("day-result").getByText("ناقص 1,000").waitFor();
   assert.equal(await at("day-close").isDisabled(), true, "a difference asks for its reason");
   await at("day-reason").fill("خطأ في الباقي");
   await at("day-close").click();
@@ -114,10 +114,10 @@ try {
   const close = await prisma.posDayClose.findFirstOrThrow({ where: { storeId: store.id } });
   assert.equal(close.piecesSold - close.piecesShort - close.piecesBack, lost);
   assert.deepEqual([close.salesCount, close.salesIqd, close.refundsIqd], [3, 41_000n, 5750n]);
-  assert.match(await at("day-goods").innerText(), /نقص من المخزون\s*٣/);
+  assert.match(await at("day-goods").innerText(), /نقص من المخزون\s*3/);
   await at("day-print").click();
   const report = await printed(2);
-  for (const words of ["تقرير اليوم", "ناقص ١٬٠٠٠", "خطأ في الباقي", "٦٤٬٢٥٠", "كاشير الواجهة"])
+  for (const words of ["تقرير اليوم", "ناقص 1,000", "خطأ في الباقي", "64,250", "كاشير الواجهة"])
     assert.ok(report.includes(words), `${words}\n${report}`);
 
   // ── 5. the next day ──────────────────────────────────────────────────────
@@ -144,10 +144,10 @@ try {
   await days.first().waitFor();
   assert.equal(await at("day-open").count(), 0);
   assert.match(await days.nth(0).innerText(), /مطابق/);
-  assert.match(await days.nth(1).innerText(), /ناقص ١٬٠٠٠/);
+  assert.match(await days.nth(1).innerText(), /ناقص 1,000/);
   await days.nth(1).locator("summary").click();
   await days.nth(1).getByText("السبب: خطأ في الباقي").waitFor();
-  await days.nth(1).getByText("٦٥٬٢٥٠").waitFor();
+  await days.nth(1).getByText("65,250").waitFor();
 
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ suite: "till-day-browser", status: "passed" }));

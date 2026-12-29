@@ -276,7 +276,7 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
   const upload = async (file: File | undefined) => {
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      setFailure("حجم الصورة كبير، الحدّ الأقصى ٥ ميغابايت");
+      setFailure("حجم الصورة كبير، الحدّ الأقصى 5 ميغابايت");
       return;
     }
     const form = new FormData();

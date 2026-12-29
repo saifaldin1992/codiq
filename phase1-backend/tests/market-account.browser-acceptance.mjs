@@ -188,7 +188,7 @@ try {
   );
   await page.getByTestId("market-address-governorate").selectOption("Baghdad");
   await page.getByTestId("market-address-district").selectOption({ label: "الكرادة" });
-  await page.getByTestId("market-address-line").fill("شارع ٦٢، بناية ١٤، الطابق ٣");
+  await page.getByTestId("market-address-line").fill("شارع 62، بناية 14، الطابق 3");
   await page.getByTestId("market-address-save").click();
   const rows = page.getByTestId("market-addresses").locator("li");
   await rows.filter({ hasText: "البيت" }).waitFor();
@@ -208,7 +208,7 @@ try {
   await page.getByTestId("market-address-phone").fill(otherPhone);
   await page.getByTestId("market-address-governorate").selectOption("Baghdad");
   await page.getByTestId("market-address-district").selectOption({ label: "المنصور" });
-  await page.getByTestId("market-address-line").fill("مجمع تجاري، مكتب ٢٠٧");
+  await page.getByTestId("market-address-line").fill("مجمع تجاري، مكتب 207");
   await page.getByTestId("market-address-save").click();
   await rows.filter({ hasText: "العمل" }).waitFor();
   assert.equal(await rows.count(), 2);
@@ -216,10 +216,7 @@ try {
   // ── delivery price on a product ─────────────────────────────────────────────
   await page.goto(`${base}/market/p/${product.id}`);
   await page.getByTestId("market-delivery-to-me").waitFor();
-  assert.match(
-    await page.getByTestId("market-delivery-to-me").innerText(),
-    /البيت.*٤٬٠٠٠|البيت.*4,000/
-  );
+  assert.match(await page.getByTestId("market-delivery-to-me").innerText(), /البيت.*4,000/);
 
   // ── sign out ────────────────────────────────────────────────────────────────
   await page.goto(`${base}/market/account`);

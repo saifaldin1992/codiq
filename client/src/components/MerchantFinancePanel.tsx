@@ -14,7 +14,8 @@ import type { Entry, Totals } from "@/lib/merchant-finance-types";
 import { PaymentsList } from "@/components/account/PaymentsList";
 import { SettlementRow } from "@/components/account/SettlementRow";
 import { accountText, type SettledPeriod } from "@/lib/account";
-import { iqd, LOCALE, numberFormat as money } from "@/lib/locale";
+import { t } from "@/i18n";
+import { iqd, numberFormat as money } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +25,6 @@ import { dashboardApi } from "@/lib/dashboard-api";
 type Report = { totals: Totals; entries: Entry[]; nextCursor?: string | null };
 type SettlementsPage = { settlements: SettledPeriod[]; nextCursor?: string | null };
 const NO_PAGE = "تعذر تحميل التسويات.";
-const percent = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 2 });
 const ENTRY_LABELS: Record<string, { label: string; className: string }> = {
   order_completed: {
     label: accountText("entryCompleted"),
@@ -180,7 +180,7 @@ export function MerchantFinancePanel({ storeSlug }: { storeSlug?: string }) {
                     <span className="text-codiq-text-muted">{entry.store.name}</span>
                     <span className="text-codiq-text-secondary">
                       مبيعات {money.format(entry.subtotalIqd)} · عمولة {iqd(entry.commissionIqd)} (
-                      {percent.format(entry.commissionBps / 10000)})
+                      {t("count.percent", { n: money.format(entry.commissionBps / 100) })})
                     </span>
                     <Badge size="sm" className={kind.className}>
                       {kind.label}

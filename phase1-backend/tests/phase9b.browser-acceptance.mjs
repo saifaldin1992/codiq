@@ -218,7 +218,7 @@ try {
   // ق-162: المحافظة صارت قائمة اختيار — الزبون يرى «بغداد» ويُخزَّن `Baghdad`.
   await pageA.getByLabel("المحافظة").selectOption("Baghdad");
   await pageA.getByText("التوصيل — بغداد").waitFor();
-  await pageA.getByText("٣٬٠٠٠ د.ع", { exact: true }).waitFor();
+  await pageA.getByText("3,000 د.ع", { exact: true }).waitFor();
   await pageA.getByRole("button", { name: "تأكيد الطلب — الدفع عند الاستلام" }).click();
   await pageA.getByTestId("order-review-confirm").click();
   await pageA.waitForURL(new RegExp(`/store/${storeA.slug}/account/orders/`));

@@ -13,6 +13,7 @@ import type { BundleDraft, StoreBundle } from "@/lib/bundles";
 import { livePriceIqd } from "@shared/merchant/live-price";
 import { LinePicker } from "../manual-order/lines";
 import { TextAreaField, TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 
 type DraftLine = {
   variantId: string;
@@ -65,8 +66,7 @@ function DraftLines({ lines, onLines }: { lines: DraftLine[]; onLines: (l: Draft
               {t("bundles.unitPrice", { price: money.format(line.priceIqd) })}
             </p>
           </div>
-          <TextField
-            type="number"
+          <NumberField
             min={1}
             max={99}
             aria-label={t("bundles.quantity")}
@@ -105,8 +105,7 @@ function FormFields({ form, onForm }: { form: Form; onForm: (form: Form) => void
         value={form.name}
         onChange={(event) => onForm({ ...form, name: event.target.value })}
       />
-      <TextField
-        type="number"
+      <NumberField
         min={1}
         data-testid="bundle-price"
         aria-label={t("bundles.price")}

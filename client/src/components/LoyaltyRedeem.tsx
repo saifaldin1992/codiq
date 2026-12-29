@@ -24,6 +24,7 @@ import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { storefrontApi } from "@/lib/storefront-api";
 import { LOCALE, numberFormat as money } from "@/lib/locale";
+import { NumberField } from "@/components/ui/number-field";
 
 
 type Lot = { points: number; pointValueIqd: number };
@@ -152,8 +153,7 @@ export function LoyaltyRedeem({
         <>
           <label className="mt-2 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[var(--storefront-text)]">
             <span>اصرف</span>
-            <input
-              type="number"
+            <NumberField as="input"
               min={0}
               max={state.balance}
               step={1}

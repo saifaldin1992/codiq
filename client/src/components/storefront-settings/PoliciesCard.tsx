@@ -50,7 +50,7 @@ export function PoliciesCard({
             }
             maxLength={5000}
             className="min-h-28 resize-y leading-6"
-            placeholder="مثال: الإرجاع خلال ٧ أيام بحالة المنتج الأصلية…"
+            placeholder="مثال: الإرجاع خلال 7 أيام بحالة المنتج الأصلية…"
           />
         </label>
         <label className={label}>
@@ -62,7 +62,7 @@ export function PoliciesCard({
             }
             maxLength={5000}
             className="min-h-28 resize-y leading-6"
-            placeholder="مثال: التوصيل خلال ٢–٤ أيام عمل داخل بغداد…"
+            placeholder="مثال: التوصيل خلال 2–4 أيام عمل داخل بغداد…"
           />
         </label>
         <label className={label}>

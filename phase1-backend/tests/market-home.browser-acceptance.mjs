@@ -198,7 +198,7 @@ try {
   await shopper.getByTestId("market-collection-page").waitFor();
   assert.match(
     await shopper.getByTestId("market-collection-page").innerText(),
-    /خصومات حتى ٤٠٪|خصومات حتى ٤٠%/
+    /خصومات حتى 40٪|خصومات حتى 40%/
   );
   await shopper.getByTestId("market-collection-countdown").waitFor();
   await shopper.getByTestId(`market-product-card-${product.id}`).click();

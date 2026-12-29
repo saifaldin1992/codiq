@@ -182,7 +182,7 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
       (env.CODIQ_PARTNER_APP_SECRET?.trim().length ?? 0) < 32
         ? {
             names: ["CODIQ_PARTNER_APP_SECRET"],
-            consequence: "مفتاح التطبيق الشريك أقصر من ٣٢ حرفاً — يمكن تزوير دخول أو دفع.",
+            consequence: "مفتاح التطبيق الشريك أقصر من 32 حرفاً — يمكن تزوير دخول أو دفع.",
           }
         : null,
     requiredInDeployment: false,
@@ -197,7 +197,7 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
       (env.CODIQ_PAYMENTS_WEBHOOK_SECRET?.trim().length ?? 0) < 32
         ? {
             names: ["CODIQ_PAYMENTS_WEBHOOK_SECRET"],
-            consequence: "مفتاح توقيع إشعارات الدفع أقصر من ٣٢ حرفاً — يمكن تزوير إشعار «تمّ الدفع».",
+            consequence: "مفتاح توقيع إشعارات الدفع أقصر من 32 حرفاً — يمكن تزوير إشعار «تمّ الدفع».",
           }
         : null,
     requiredInDeployment: false,

@@ -423,7 +423,7 @@ try {
     );
   });
   const sheetText = await page.getByTestId("delete-sheet-consequences").textContent();
-  const arabicMovements = new Intl.NumberFormat("ar-IQ").format(movements);
+  const arabicMovements = new Intl.NumberFormat("ar-IQ-u-nu-latn").format(movements);
   assert.ok(
     sheetText.includes(arabicMovements),
     `the sheet must quote the server's movement count (${movements} → ${arabicMovements}) — got: ${sheetText}`
@@ -583,8 +583,8 @@ try {
   await page.getByTestId("product-share-SKU-100").click();
   // The buttons enable only once toBlob has resolved, so this waits on the real
   // completion of the draw rather than on a timer.
-  const shareButton = page.getByRole("button", { name: /مشاركة/ }).last();
-  await shareButton.waitFor();
+  const shareButton = page.getByTestId("share-card").getByRole("button", { name: "مشاركة" });
+  await shareButton.click({ trial: true });
   await page.waitForFunction(
     () => {
       const canvas = document.querySelector('canvas[role="img"]');

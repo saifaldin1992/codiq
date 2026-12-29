@@ -53,7 +53,7 @@ try {
   const cup = near.variants[0];
   await prisma.productVariant.update({ where: { id: cup.id }, data: { stockQuantity: 100 } });
   await prisma.posDevice.create({
-    data: { storeId: store.id, label: "كاشير ١", deviceShort: "K7M2" },
+    data: { storeId: store.id, label: "كاشير 1", deviceShort: "K7M2" },
   });
 
   const context = page.context();
@@ -107,11 +107,11 @@ try {
   await at(`till-line-qty-${cup.id}`).fill("41");
   await page.keyboard.press("F2");
   await at("till-received").waitFor();
-  await total.filter({ hasText: "٢١٢٬٠٠٠" }).waitFor();
+  await total.filter({ hasText: "212,000" }).waitFor();
   await page.keyboard.press("Escape");
   await at(`till-line-qty-${cup.id}`).fill("40");
   await page.keyboard.press("Enter");
-  await total.filter({ hasText: "٢٠٧٬٠٠٠" }).waitFor(); // 40 × 5,000 + 7,000
+  await total.filter({ hasText: "207,000" }).waitFor(); // 40 × 5,000 + 7,000
 
   // A slow device: the scan box takes the keyboard back at the next frame, and by then he is
   // already in another box. What he types stays there.
@@ -132,14 +132,14 @@ try {
   await at("till-discount").fill("2000");
   await page.waitForTimeout(400);
   await page.reload();
-  await total.filter({ hasText: "٢٠٥٬٠٠٠" }).waitFor();
+  await total.filter({ hasText: "205,000" }).waitFor();
   assert.equal(await at(`till-line-qty-${cup.id}`).inputValue(), "40");
   await at("till-exit").click();
   await at("till-stay").click();
   await at("till-clear-cart").click();
   assert.equal(await at(`till-line-qty-${cup.id}`).count(), 0);
   await at("till-cart-undo").click();
-  await total.filter({ hasText: "٢٠٥٬٠٠٠" }).waitFor();
+  await total.filter({ hasText: "205,000" }).waitFor();
 
   // Yesterday's cart is nobody's.
   await page.waitForTimeout(400);
@@ -233,14 +233,14 @@ try {
   await page.clock.install();
   await page.reload();
   const card = at(`till-add-${cup.id}`);
-  await card.getByText("٤٬٢٥٠").waitFor();
+  await card.getByText("4,250").waitFor();
   await card.click();
-  await total.filter({ hasText: "٤٬٢٥٠" }).waitFor();
+  await total.filter({ hasText: "4,250" }).waitFor();
   await scan(farOption.sku);
-  await total.filter({ hasText: "١٠٬٢٠٠" }).waitFor(); // 4,250 + 7,000 less 15%
+  await total.filter({ hasText: "10,200" }).waitFor(); // 4,250 + 7,000 less 15%
   await at("till-clear-cart").click();
   await page.clock.fastForward("01:01:00");
-  await card.getByText("٥٬٠٠٠").waitFor();
+  await card.getByText("5,000").waitFor();
 
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ suite: "till-counter-browser", status: "passed" }));

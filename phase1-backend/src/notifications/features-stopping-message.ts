@@ -4,8 +4,9 @@
  */
 import { planTitle } from "../../../shared/plans/plan-name.js";
 import { mailLayout } from "./mail-layout.js";
+import { LOCALE } from "../../../shared/text/locale.js";
 
-const day = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "long", timeZone: "Asia/Baghdad" });
+const day = new Intl.DateTimeFormat(LOCALE, { dateStyle: "long", timeZone: "Asia/Baghdad" });
 const together = new Intl.ListFormat("ar", { type: "conjunction" });
 
 type Payload = { planName: string; features: string[]; stopsAt: string };

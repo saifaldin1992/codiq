@@ -70,7 +70,7 @@ try {
   await put("market-recover-digits", String((Number(code) + 1) % 1_000_000).padStart(6, "0"));
   await put("market-recover-password", SECOND);
   await press("market-recover-save");
-  await page.getByTestId("market-account-error").filter({ hasText: "بقيت لك ٤" }).waitFor();
+  await page.getByTestId("market-account-error").filter({ hasText: "بقيت لك 4" }).waitFor();
   await shot(page, "code");
   await put("market-recover-digits", code);
   await press("market-recover-save");

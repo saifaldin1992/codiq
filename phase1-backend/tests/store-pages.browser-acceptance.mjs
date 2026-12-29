@@ -136,10 +136,7 @@ try {
   // One price: 25,000 less 20% on the rail as at the checkout, with the old price crossed out.
   const onRail = page.getByTestId("related-products").locator(`a[href$="${sale.id}"]`);
   await onRail.waitFor();
-  const latin = (text) => text.replace(/[٠-٩]/g, (digit) => "٠١٢٣٤٥٦٧٨٩".indexOf(digit));
-  const said = latin(await onRail.innerText())
-    .replace(/\D+/g, " ")
-    .trim();
+  const said = (await onRail.innerText()).replace(/\D+/g, " ").trim();
   assert.match(said, /20 000 25 000$/, "the price now, then the one it was");
 
   // ── the reviews, and a guest's ♥ ───────────────────────────────────────────

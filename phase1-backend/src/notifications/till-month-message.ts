@@ -9,13 +9,14 @@ import { planTitle } from "../../../shared/plans/plan-name.js";
 import { SALES_LEFT, type TillLevel } from "../../../shared/plans/till-month.js";
 import { countedNoun } from "../../../shared/text/counted-noun.js";
 import { mailLayout, type MailPart } from "./mail-layout.js";
+import { LOCALE } from "../../../shared/text/locale.js";
 
 export const TILL_MONTH_EVENTS: readonly string[] = [
   "subscription.sales_near",
   "subscription.sales_last",
 ];
 
-const num = (value: number) => value.toLocaleString("en-US");
+const num = (value: number) => value.toLocaleString(LOCALE);
 const SALES = { one: "بيعة", two: "بيعتان", few: "بيعات", many: "بيعة" };
 
 function sales(count: number) {

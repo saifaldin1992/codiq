@@ -23,6 +23,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Badge } from "@/components/ui/badge";
 import { TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Card } from "@/components/ui/card";
 
 type PendingReturn = {
@@ -208,9 +209,8 @@ export function ReturnInspectionCard({ storeSlug }: { storeSlug: string }) {
                     <span className="mb-1 block text-[11px] font-bold text-codiq-text-secondary">
                       التالف منها
                     </span>
-                    <TextField
+                    <NumberField
                       data-testid={`inventory-return-writeoff-input-${row.id}`}
-                      type="number"
                       min={0}
                       max={row.quantity}
                       value={damaged[row.id] ?? "0"}

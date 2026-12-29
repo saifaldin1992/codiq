@@ -13,6 +13,7 @@ import { livePriceIqd } from "@shared/merchant/live-price";
 import { optionName } from "@shared/orders/option-name";
 import { type Line, linePrice } from "./model";
 import { TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Button } from "@/components/ui/button";
 
 const PICK =
@@ -96,8 +97,7 @@ function LineNumber(props: {
   return (
     <label className="grid gap-1 text-[11px] font-bold text-codiq-text-muted">
       {props.label}
-      <TextField
-        type="number"
+      <NumberField
         min={min}
         max={max}
         data-testid={props.testId}

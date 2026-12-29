@@ -201,14 +201,14 @@ try {
   await page.getByTestId(`market-product-deal-${perfume.id}`).waitFor();
   assert.match(
     await page.getByTestId(`market-product-card-${perfume.id}`).innerText(),
-    /٤٠٬٠٠٠|40,000/,
+    /40,000/,
     "the deal price on the card"
   );
   await page.getByTestId(`market-product-card-${perfume.id}`).click();
   await page.getByTestId("market-product-deal").waitFor();
   const price = await page.getByTestId("market-product-price").innerText();
-  assert.match(price, /٤٠٬٠٠٠|40,000/);
-  assert.match(price, /٥٠٬٠٠٠|50,000/, "the list price struck through");
+  assert.match(price, /40,000/);
+  assert.match(price, /50,000/, "the list price struck through");
   summary.shopperSees = true;
 
   assert.deepEqual(errors, [], "no script errors");

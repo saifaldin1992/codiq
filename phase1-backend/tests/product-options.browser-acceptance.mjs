@@ -41,22 +41,22 @@ try {
   await page.getByLabel("السعر بعد الخصم، اختياري").fill("25000");
   await page.getByText("السعر بعد الخصم يجب أن يكون أقل من السعر.").waitFor();
   await page.getByLabel("السعر بعد الخصم، اختياري").fill("20750");
-  assert.match(await page.getByTestId("price-seen").innerText(), /٢٠٬٧٥٠.*٢٥٬٠٠٠.*١٧/);
+  assert.match(await page.getByTestId("price-seen").innerText(), /20,750.*25,000.*17/);
   await page.getByLabel("الكلفة، لا يراها الزبون").fill("14000");
-  assert.match(await page.getByTestId("price-profit").innerText(), /٦٬٧٥٠/);
+  assert.match(await page.getByTestId("price-profit").innerText(), /6,750/);
   for (const size of ["S", "M", "L"]) await press(size);
   await page.getByTestId("option-other-size").fill("٤٤");
   await page.getByTestId("option-other-size").press("Enter");
   for (const colour of ["أسود", "أبيض", "كحلي"]) await press(colour);
   const count = page.getByTestId("option-count");
-  await count.getByText("١٢ تركيبة").waitFor();
+  await count.getByText("12 تركيبة").waitFor();
   assert.equal(await page.getByTestId("option-row").count(), 12);
   await page.getByTestId("option-same-stock").fill("5");
   await press("طبّق");
   await page.getByLabel("السعر M، أبيض").fill("22000");
   await page.getByTestId("option-row").nth(3).getByRole("button", { name: "أخفها" }).click();
-  await count.getByText("١١ تركيبة").waitFor();
-  await page.getByTestId("product-form-preview").getByText("في المخزون: ٥٥ قطعة").waitFor();
+  await count.getByText("11 تركيبة").waitFor();
+  await page.getByTestId("product-form-preview").getByText("في المخزون: 55 قطعة").waitFor();
   await shot("options-add-phone");
   await page.setViewportSize({ width: 1280, height: 900 });
   await shot("options-add-desktop");
@@ -92,8 +92,8 @@ try {
   });
   const shop = await browser.newPage();
   await shop.goto(`${base}/store/${runId}/products/${shirt.id}`);
-  await shop.getByText("٢٠٬٧٥٠").first().waitFor();
-  await shop.getByText("٢٥٬٠٠٠").first().waitFor();
+  await shop.getByText("20,750").first().waitFor();
+  await shop.getByText("25,000").first().waitFor();
   assert.equal(await shop.getByTestId("variant-picker").getByRole("button").count(), 11);
 
   // ── 5. ───────────────────────────────────────────────────────────────────
@@ -117,7 +117,7 @@ try {
   await shop.getByTestId("guest-phone").fill(`0771${String(Date.now()).slice(-7)}`);
   await shop.getByTestId("checkout-governorate").selectOption("Baghdad");
   await shop.getByLabel("المدينة").fill("بغداد");
-  await shop.getByLabel("أقرب نقطة دالة").fill("الكرادة، شارع ٦٢");
+  await shop.getByLabel("أقرب نقطة دالة").fill("الكرادة، شارع 62");
   for (const name of inFull) await shop.locator("aside").getByText(name).waitFor();
   await shop.getByTestId("checkout-submit").click();
   const review = shop.getByTestId("order-review");
@@ -130,7 +130,7 @@ try {
   await own.getByTestId("landing-phone").fill(`0771${String(Date.now()).slice(-7)}`);
   await own.getByTestId("landing-governorate").selectOption("Baghdad");
   await own.getByTestId("landing-city").fill("بغداد");
-  await own.getByTestId("landing-landmark").fill("الكرادة، شارع ٦٢");
+  await own.getByTestId("landing-landmark").fill("الكرادة، شارع 62");
   await own.getByTestId("landing-submit").click();
   await own.getByTestId("order-review").getByText(inFull[0]).waitFor();
   await own.close();
@@ -166,9 +166,9 @@ try {
     if (box === "bundle") await page.getByTestId("bundle-new").click();
     await page.getByTestId(`${box}-search`).fill("قميص");
     const first = page.getByTestId(`${box}-pick`).filter({ hasText: inFull[0] });
-    await first.getByText("١٦٬٦٠٠").waitFor();
+    await first.getByText("16,600").waitFor();
     await first.click();
-    await page.getByTestId(`${box}-line`).getByText("١٦٬٦٠٠").first().waitFor();
+    await page.getByTestId(`${box}-line`).getByText("16,600").first().waitFor();
   }
   await onSale({ salePercent: null, saleStartsAt: null, saleEndsAt: null });
 
@@ -176,7 +176,7 @@ try {
   await page.goto(`${base}/merchant/stores/${runId}/dashboard/products`);
   await page.getByTestId(`product-variants-toggle-${shirt.sku}`).click();
   await page.getByTestId(`options-open-${shirt.sku}`).click();
-  await count.getByText("١١ تركيبة").waitFor();
+  await count.getByText("11 تركيبة").waitFor();
   // Meanwhile the price of all moves from the table (ق-532): this list does not put it back.
   await prisma.productVariant.updateMany({
     where: { productId: shirt.id, priceIqd: 20750 },
@@ -184,7 +184,7 @@ try {
   });
   await press("كحلي"); // out
   await press("XL"); // in
-  await count.getByText("٩ تركيبات").waitFor();
+  await count.getByText("9 تركيبات").waitFor();
   await shot("options-again-phone");
   await page.getByTestId("options-save").click();
   await page.getByText("تُزال من المنتج", { exact: false }).waitFor();

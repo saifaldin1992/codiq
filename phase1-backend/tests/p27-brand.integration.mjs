@@ -719,7 +719,7 @@ async function main() {
   const dollarName = "Widget $& $` $' $1 $2 END";
   const dollarNameEscaped = "Widget $&amp; $` $&#39; $1 $2 END";
   const dollarDescription = "Price $100 and $& and $2 TAIL";
-  const dollarDescriptionEscaped = "٣١٬٠٠٠ د.ع — Price $100 and $&amp; and $2 TAIL";
+  const dollarDescriptionEscaped = "31,000 د.ع — Price $100 and $&amp; and $2 TAIL";
   const seoStoreName = (
     await prisma.store.findFirst({ where: { slug: seoSlug }, select: { name: true } })
   ).name;

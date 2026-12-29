@@ -17,6 +17,7 @@
  * hash nobody can enrol with is weaker than a standard one he can.
  */
 import crypto from "node:crypto";
+import { toAsciiDigits } from "../../../shared/text/digits.js";
 
 /** RFC 6238 default. Both are fixed rather than configurable: an authenticator
  *  app assumes them, and a setting nobody can change is not a setting. */
@@ -123,7 +124,7 @@ export function verifyTotp(
   options: { now?: Date; lastUsedStep?: number | null } = {}
 ): TotpCheck {
   if (typeof code !== "string") return { ok: false, step: null };
-  const digits = code.replace(/\s+/g, "");
+  const digits = toAsciiDigits(code).replace(/\s+/g, "");
   if (!/^\d{6}$/.test(digits)) return { ok: false, step: null };
 
   const secret = base32Decode(secretBase32);

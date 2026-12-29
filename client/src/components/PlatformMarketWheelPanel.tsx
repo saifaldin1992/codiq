@@ -15,6 +15,7 @@ import { usePanelRead } from "@/hooks/usePanelRead";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { PrizeWeightField } from "@/components/prize-weight-field";
 import { Card } from "@/components/ui/card";
 import { dayTime, iqd, num } from "@/lib/locale";
@@ -284,8 +285,7 @@ export function PlatformMarketWheelPanel() {
                   <option key={value} value={value}>{label}</option>
                 ))}
               </SelectField>
-              <TextField
-                type="number"
+              <NumberField
                 min={0}
                 value={prize.weight}
                 onChange={(event) => setPrize({ ...prize, weight: event.target.value })}
@@ -295,8 +295,7 @@ export function PlatformMarketWheelPanel() {
               {prize.kind === "nothing" ? (
                 <span />
               ) : (
-                <TextField
-                  type="number"
+                <NumberField
                   min={0}
                   value={prize.stock}
                   onChange={(event) => setPrize({ ...prize, stock: event.target.value })}
@@ -305,8 +304,7 @@ export function PlatformMarketWheelPanel() {
                 />
               )}
               {prize.kind === "points" ? (
-                <TextField
-                  type="number"
+                <NumberField
                   min={1}
                   value={prize.points}
                   onChange={(event) => setPrize({ ...prize, points: event.target.value })}

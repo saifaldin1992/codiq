@@ -170,7 +170,7 @@ try {
       phoneVerifiedAt: new Date(),
       governorateKey: "Baghdad",
       districtId: karrada.id,
-      addressLine: "شارع ٦٢",
+      addressLine: "شارع 62",
       isDefault: true,
     },
   });
@@ -317,7 +317,7 @@ try {
     data: { identityDueAt: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000 - 60_000) },
   });
   await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/settings/market`);
-  await merchant.getByTestId("identity-standing").getByText("بقي ١٠ يوماً").waitFor();
+  await merchant.getByTestId("identity-standing").getByText("بقي 10 يوماً").waitFor();
   await merchant.getByTestId("identity-kind").selectOption("national_id");
   await merchant.getByTestId("identity-number").fill("199012345678");
   await merchant.getByTestId("identity-image").setInputFiles(picture);

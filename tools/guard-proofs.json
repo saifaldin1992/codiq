@@ -54,6 +54,15 @@
     "expect": "guard-proof.tsx"
   },
   {
+    "guard": "locale:guard",
+    "why": "a mail writes a price in the machine's own digits (ق-567)",
+    "plant": {
+      "file": "phase1-backend/src/guard-proof.ts",
+      "text": "export const said = (n: number) => n.toLocaleString();\n"
+    },
+    "expect": "guard-proof.ts"
+  },
+  {
     "guard": "i18n:guard",
     "why": "a new screen writes its Arabic in the code",
     "plant": {
@@ -214,6 +223,15 @@
       "text": "export const A = () => <input type=\"file\" className=\"block\" />;\n"
     },
     "expect": "guard-proof.tsx:1 — <input type=\"file\">"
+  },
+  {
+    "guard": "ui:guard",
+    "why": "a number is typed in a box that refuses the digits ١٢٣ (ق-567)",
+    "plant": {
+      "file": "client/src/guard-proof.tsx",
+      "text": "export const A = () => <input type=\"number\" />;\n"
+    },
+    "expect": "guard-proof.tsx:1 — <input> for a number"
   },
   {
     "guard": "deps:guard",
@@ -838,6 +856,15 @@
       "text": "export const title = \"اربط نطاقك\";\n"
     },
     "expect": "guard-proof.ts"
+  },
+  {
+    "guard": "plain-words:guard",
+    "why": "the server says a number in the digits ١٢٣ (ق-567)",
+    "plant": {
+      "file": "phase1-backend/src/guard-proof.ts",
+      "text": "export const refusal = \"اختر ٣ منتجات.\";\n"
+    },
+    "expect": "write it 123"
   },
   {
     "guard": "plain-words:guard",

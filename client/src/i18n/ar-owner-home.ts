@@ -1,8 +1,8 @@
 /** ق-498 — the platform's home and its pulse: what waits on the owner, and the periods he picks. */
 export const arOwnerHome = {
-  "owner.last.7": "آخر ٧ أيام",
-  "owner.last.30": "آخر ٣٠ يوماً",
-  "owner.last.90": "آخر ٩٠ يوماً",
+  "owner.last.7": "آخر 7 أيام",
+  "owner.last.30": "آخر 30 يوماً",
+  "owner.last.90": "آخر 90 يوماً",
   "owner.noPeriodBefore": "لا توجد مدة سابقة للمقارنة",
   "owner.againstBefore": "{n}٪ عن المدة السابقة",
   "owner.cohortShown": "{n} تاجراً معروضاً",

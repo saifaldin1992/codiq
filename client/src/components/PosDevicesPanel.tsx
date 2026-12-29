@@ -208,7 +208,7 @@ function DevicesCard({ storeSlug }: { storeSlug: string }) {
             data-testid="pos-device-label"
             value={label}
             onChange={(event) => setLabel(event.target.value)}
-            placeholder="مثل: كاشير ١"
+            placeholder="مثل: كاشير 1"
             maxLength={60}
             required
           />

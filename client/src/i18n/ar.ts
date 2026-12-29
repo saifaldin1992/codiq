@@ -130,6 +130,7 @@ import { arTillPaper } from "./ar-till-paper";
 import { arReceiptSettings } from "./ar-receipt-settings";
 import { arTitles } from "./ar-titles";
 import { arTrust } from "./ar-trust";
+import { arVariantForm } from "./ar-variant-form";
 import { arVariants } from "./ar-variants";
 import { arVitals } from "./ar-vitals";
 import { arWebhooks } from "./ar-webhooks";
@@ -263,6 +264,7 @@ export const ar = {
   ...arReceiptSettings,
   ...arTitles,
   ...arTrust,
+  ...arVariantForm,
   ...arVariants,
   ...arVitals,
   ...arWebhooks,

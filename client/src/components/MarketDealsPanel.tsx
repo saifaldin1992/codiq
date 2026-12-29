@@ -15,7 +15,8 @@ import { dashboardApi as call, failureText } from "@/lib/dashboard-api";
 import { iqd, LOCALE, num } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { PanelNotRead } from "@/components/ui/not-read";
-import { SelectField, TextField } from "@/components/ui/field";
+import { SelectField, } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Card } from "@/components/ui/card";
 
 type Deal = {
@@ -228,8 +229,7 @@ export function MarketDealsPanel({ storeSlug }: { storeSlug?: string }) {
                     </SelectField>
                     <label className="flex items-center gap-1 text-sm">
                       خصم{" "}
-                      <TextField
-                        type="number"
+                      <NumberField
                         min={campaign.minPercent}
                         max={90}
                         value={draft[slot.id]?.percentOff ?? campaign.minPercent}

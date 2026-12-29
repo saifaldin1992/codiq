@@ -161,14 +161,14 @@ try {
   const [row] = await single.mails();
   assert.equal(row.recipient, `${testId}.m2@codiq.test`);
   const mail = renderMessage(row);
-  assert.equal(mail.subject, `وصل متجر نسمة <b>"& إلى ٨٠٪ من طلبات الشهر`);
+  assert.equal(mail.subject, `وصل متجر نسمة <b>"& إلى 80٪ من طلبات الشهر`);
   const page = "https://codiq.example/merchant/dashboard/settings/subscription";
   const lines = [
-    "استقبل متجرك ١٬٢٨٠ طلباً من ١٬٦٠٠ في هذا الشهر على باقة 45.",
-    "عند ١٬٦٠٠ طلب يتوقف المتجر عن استقبال طلبات جديدة حتى أول الشهر القادم. " +
+    "استقبل متجرك 1,280 طلباً من 1,600 في هذا الشهر على باقة 45.",
+    "عند 1,600 طلب يتوقف المتجر عن استقبال طلبات جديدة حتى أول الشهر القادم. " +
       "وطلباتك التي وصلت تبقى كما هي.",
-    "باقة 85 تستقبل طلبات بلا حد في الشهر بسعر ٨٥٬٠٠٠ د.ع.",
-    "تصلك هذه الرسالة مرة عند ٨٠٪ ومرة عند الوصول إلى الحد.",
+    "باقة 85 تستقبل طلبات بلا حد في الشهر بسعر 85,000 د.ع.",
+    "تصلك هذه الرسالة مرة عند 80٪ ومرة عند الوصول إلى الحد.",
   ];
   assert.deepEqual(mail.body.split("\n\n"), [
     ...lines.slice(0, 3),
@@ -178,14 +178,14 @@ try {
   const words = mail.html.replace(/<[^>]+>/g, "");
   for (const line of lines) assert.ok(words.includes(line), line);
   assert.ok(
-    mail.html.includes(`href="${page}"`) && mail.html.includes("<b>١٬٢٨٠ طلباً من ١٬٦٠٠</b>")
+    mail.html.includes(`href="${page}"`) && mail.html.includes("<b>1,280 طلباً من 1,600</b>")
   );
   assert.ok(mail.html.includes("https://codiq.example/codiq-mail-logo.png"));
 
   const [, reached] = await shop.mails();
   const full = renderMessage(reached);
   assert.equal(full.subject, "وصلت متاجرك إلى حد طلبات الشهر");
-  assert.match(full.body, /^استقبلت متاجرك ١٬٦٠٠ طلب في هذا الشهر، وحد باقة 45 ١٬٦٠٠\./);
+  assert.match(full.body, /^استقبلت متاجرك 1,600 طلب في هذا الشهر، وحد باقة 45 1,600\./);
   assert.match(full.body, /لا تستقبل طلبات جديدة الآن\. تعود وحدها أول الشهر القادم، أو حال/);
   const quoted = renderMessage({ ...row, payload: { ...row.payload, planName: "<i>x</i>" } });
   assert.ok(!quoted.html.includes("<i>x</i>"), "a name is words, not the page");

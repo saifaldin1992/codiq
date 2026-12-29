@@ -12,6 +12,7 @@ import { baghdadDay } from "../services/store-traffic.service.js";
 import { planTitle } from "../../../shared/plans/plan-name.js";
 import { publicUrl } from "./messaging-compliance.service.js";
 import { newDeviceMessage } from "./new-device-message.js";
+import { LOCALE } from "../../../shared/text/locale.js";
 
 export const ACCOUNT_EVENTS: readonly string[] = [
   ACCOUNT_NOTICE_EVENT,
@@ -71,7 +72,7 @@ function storeWrote(payload: Record<string, unknown>) {
   };
 }
 
-const count = new Intl.NumberFormat("ar-IQ");
+const count = new Intl.NumberFormat(LOCALE);
 
 function marketReady(payload: Record<string, unknown>) {
   const link = publicUrl(String(payload.path ?? ""));

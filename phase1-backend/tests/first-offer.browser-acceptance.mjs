@@ -30,7 +30,7 @@ const { web, base } = startWebServer({
 });
 const { expireLapsedTrials } = await import("../src/notifications/trial-expiry-scanner.ts");
 const { baghdadDay } = await import("../src/services/store-traffic.service.ts");
-const digits = new Intl.NumberFormat("ar-IQ");
+const digits = new Intl.NumberFormat("ar-IQ-u-nu-latn");
 const [OFFER, FULL] = [22_500, 45_000].map((price) => `${digits.format(price)} د.ع`);
 const daysAgo = (days) => new Date(Date.now() - days * 86_400_000);
 const says = async (place, ...words) => {
@@ -63,7 +63,7 @@ try {
   await page.goto(plans);
   const open = page.getByTestId("first-offer-open");
   await says(open, `باقة 45 بـ${OFFER} في الشهر لأول شهرين، ثم ${FULL}`, "بقي", "آخر يوم للدفع");
-  assert.match(await open.innerText(), /بقي [٠-٩]+ مقعد\p{L}*\.|بقي [٠-٩]+ مقاعد\./u);
+  assert.match(await open.innerText(), /بقي \d+ مقعد\p{L}*\.|بقي \d+ مقاعد\./u);
   await onePhoneWide(page);
   await picture(page, "open-phone");
   await prisma.merchantSubscription.updateMany({

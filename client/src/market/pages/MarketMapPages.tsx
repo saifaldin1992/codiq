@@ -181,7 +181,7 @@ export function MarketMapPage() {
           </p>
         ) : truncated ? (
           <p className="absolute inset-x-3 top-3 z-[500] rounded-2xl bg-codiq-surface px-3 py-2 text-center text-xs text-codiq-text-secondary shadow">
-            نعرض أفضل ٣٠٠ متجر هنا — قرّب لترى البقيّة
+            نعرض أفضل 300 متجر هنا — قرّب لترى البقيّة
           </p>
         ) : null}
         {!config.tiles ? (
@@ -491,12 +491,12 @@ export function MarketRoutePage() {
           ))}
           {!result.stores.length ? (
             <Button type="button" variant="outline" size="xs" onClick={() => setCorridor(5)}>
-              وسّع البحث إلى ٥ كم
+              وسّع البحث إلى 5 كم
             </Button>
           ) : null}
           {result.truncated ? (
             <p className="text-xs text-codiq-text-muted">
-              نعرض أوّل ٥٠ متجراً على الطريق.
+              نعرض أوّل 50 متجراً على الطريق.
             </p>
           ) : null}
         </section>

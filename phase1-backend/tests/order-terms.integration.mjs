@@ -79,7 +79,7 @@ try {
 
   // ---------- 2. under it, at it ----------
   const phone = `07714${digits}`;
-  const where = { landmark: "الكرادة، شارع ٦٢", city: "بغداد", governorate: "Baghdad" };
+  const where = { landmark: "الكرادة، شارع 62", city: "بغداد", governorate: "Baghdad" };
   const order = async (key, quantity, extra = {}) => {
     const shopper = cookieBrowser(base);
     await clearLimits();
@@ -102,7 +102,7 @@ try {
   const left = (answer) => {
     assert.equal(answer.status, 422, JSON.stringify(answer.payload));
     assert.equal(answer.payload.error.code, "ORDER_BELOW_MINIMUM");
-    assert.match(answer.payload.error.message, /أقل مبلغ للطلب.*٣٠٬٠٠٠.*بقي/);
+    assert.match(answer.payload.error.message, /أقل مبلغ للطلب.*30,000.*بقي/);
     return answer.payload.error.leftIqd;
   };
   assert.equal(left(await order("under", 2)), 10000);

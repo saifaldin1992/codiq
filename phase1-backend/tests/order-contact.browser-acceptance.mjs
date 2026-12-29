@@ -37,7 +37,7 @@ try {
         customerName: `زبون ${number}`,
         recipientPhone: `+964771${digits}`,
         shippingGovernorate: "Baghdad",
-        shippingAddressLine1: "الكرادة، شارع ٦٢",
+        shippingAddressLine1: "الكرادة، شارع 62",
         subtotalIqd: 25000,
         totalIqd: 25000,
         createdAt: new Date(Date.now() - minutesAgo * 60_000),
@@ -54,13 +54,13 @@ try {
   // ── 1. the alert, and where it leads ─────────────────────────────────────
   const bell = page.getByTestId("top-attention");
   await bell.waitFor();
-  assert.match(await bell.innerText(), /3|٣/, "each order is counted once");
+  assert.match(await bell.innerText(), /3/, "each order is counted once");
   await bell.click();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/contact-bell.png` });
-  await page.getByRole("menuitem", { name: /طلبات لم تُؤكَّد مع الزبون\s*[2٢]/ }).click();
+  await page.getByRole("menuitem", { name: /طلبات لم تُؤكَّد مع الزبون\s*2/ }).click();
   const rows = page.getByTestId("order-row");
   const count = page.getByTestId("orders-count");
-  await count.filter({ hasText: "عدد الطلبات: ٢" }).waitFor();
+  await count.filter({ hasText: "عدد الطلبات: 2" }).waitFor();
   await rows.nth(1).waitFor();
   assert.match(await rows.nth(0).innerText(), /1004[\s\S]*لم يُؤكَّد/);
   assert.match(await rows.nth(1).innerText(), /1002[\s\S]*لم يُؤكَّد/);
@@ -78,10 +78,10 @@ try {
   await written.nth(0).waitFor();
   await press("no_answer").click();
   await written.nth(1).waitFor();
-  await card.getByText("عدد المرات: ٢").waitFor();
+  await card.getByText("عدد المرات: 2").waitFor();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/contact-card.png` });
   await page.reload();
-  await card.getByText("عدد المرات: ٢").waitFor();
+  await card.getByText("عدد المرات: 2").waitFor();
   assert.equal(await press("no_answer").getAttribute("aria-pressed"), "true");
   await press("confirmed").click();
   await written.nth(2).waitFor();
@@ -92,11 +92,11 @@ try {
 
   // ── 3. back in the list ──────────────────────────────────────────────────
   await page.goto(`${base}/merchant/stores/${runId}/dashboard/orders/unconfirmed`);
-  await count.filter({ hasText: "عدد الطلبات: ١" }).waitFor();
+  await count.filter({ hasText: "عدد الطلبات: 1" }).waitFor();
   await rows.first().waitFor();
   assert.match(await rows.first().innerText(), /1002/);
-  await page.getByRole("button", { name: "غير مؤكَّدة ١" }).waitFor();
-  await page.getByRole("button", { name: "الكل ٤" }).click();
+  await page.getByRole("button", { name: "غير مؤكَّدة 1" }).waitFor();
+  await page.getByRole("button", { name: "الكل 4" }).click();
   await rows.nth(3).waitFor();
   assert.match(await rows.nth(0).innerText(), /1004[\s\S]*أكّد الزبون/);
   assert.doesNotMatch(await rows.nth(1).innerText(), /أكّد|يُؤكَّد/, "the store wrote it itself");
@@ -104,7 +104,7 @@ try {
   await page.getByTestId("orders-board-contact").selectOption("no_answer");
   await page.getByTestId("orders-empty").waitFor();
   await page.getByTestId("orders-board-contact").selectOption("confirmed");
-  await count.filter({ hasText: "عدد الطلبات: ١" }).waitFor();
+  await count.filter({ hasText: "عدد الطلبات: 1" }).waitFor();
   await rows.first().waitFor();
   assert.match(await rows.first().innerText(), /1004/);
 

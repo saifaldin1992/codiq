@@ -88,7 +88,7 @@ try {
   assert.ok(places.length > 40, `the sheet lists the whole menu (${places.length})`);
   assert.ok(!places.includes("الكاشير"), "no till before a device is paired");
   await prisma.posDevice.create({
-    data: { storeId: store.id, label: "كاشير ١", deviceShort: "NAME1" },
+    data: { storeId: store.id, label: "كاشير 1", deviceShort: "NAME1" },
   });
   await page.goto(`${base}/merchant/stores/${store.slug}/dashboard`);
   await page.setViewportSize({ width: 1280, height: 900 });

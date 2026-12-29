@@ -12,13 +12,14 @@ import { isUnlimited } from "../../../shared/plans/limits.js";
 import { planTitle } from "../../../shared/plans/plan-name.js";
 import { countedNoun } from "../../../shared/text/counted-noun.js";
 import { mailLayout, type MailPart } from "./mail-layout.js";
+import { LOCALE } from "../../../shared/text/locale.js";
 
 export const ORDER_LIMIT_EVENTS: readonly string[] = [
   "subscription.orders_near",
   "subscription.orders_reached",
 ];
 
-const digits = new Intl.NumberFormat("ar-IQ");
+const digits = new Intl.NumberFormat(LOCALE);
 const num = (value: number) => digits.format(value);
 const ORDERS = { one: "طلب", two: "طلبين", few: "طلبات", many: "طلباً" };
 

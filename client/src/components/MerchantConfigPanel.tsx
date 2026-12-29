@@ -14,7 +14,8 @@ import { Button } from "@/components/ui/button";
 import { dashboardApi as api, failureText } from "@/lib/dashboard-api";
 import { say } from "@/lib/protection";
 import { Notice } from "@/components/ui/notice";
-import { SelectField, TextField } from "@/components/ui/field";
+import { SelectField, } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { LoadingLine } from "@/components/ui/loading-line";
@@ -195,9 +196,8 @@ function MerchantConfigCard({ storeSlug }: { storeSlug: string }) {
                         <option value="false">غير مسموح</option>
                       </SelectField>
                     ) : (
-                      <TextField
+                      <NumberField
                         aria-label={t("fieldName.myValue", { name: setting.label })}
-                        type="number"
                         min={setting.min}
                         max={setting.max}
                         value={drafts[setting.code] ?? ""}

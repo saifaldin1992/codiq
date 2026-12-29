@@ -80,7 +80,7 @@ export async function createBroadcast(
     throw new HttpError(409, "PUSH_NOT_CONFIGURED", "الإشعارات غير مفعّلة على المنصّة بعد.");
   }
   if (!inHours(now)) {
-    const hours = "يُرسَل الإشعار بين ٩ صباحاً و١٠ مساءً بتوقيت بغداد.";
+    const hours = "يُرسَل الإشعار بين 9 صباحاً و10 مساءً بتوقيت بغداد.";
     throw new HttpError(422, "PUSH_QUIET_HOURS", hours);
   }
   const db = dbForMarket();

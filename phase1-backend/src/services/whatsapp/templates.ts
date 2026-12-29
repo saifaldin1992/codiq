@@ -6,6 +6,7 @@ import { HttpError } from "../../auth/auth.errors.js";
 import { publicUrl } from "../../notifications/messaging-compliance.service.js";
 import { cashToCollectIqd } from "../delivery/fields.js";
 import { orderStatusAr } from "../order-status-labels.js";
+import { LOCALE } from "../../../../shared/text/locale.js";
 
 export const WHATSAPP_TEMPLATE_KEYS = [
   "orderCreated",
@@ -68,7 +69,7 @@ const TEMPLATE_VARIABLES = [
 
 const WHATSAPP_TEMPLATE_MAX_LENGTH = 1000;
 
-const money = new Intl.NumberFormat("ar-IQ", { maximumFractionDigits: 0 });
+const money = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 
 /** Tolerant read with code defaults — the courierDispatch idiom. */
 export function normalizeWhatsappTemplates(

@@ -128,8 +128,8 @@ try {
   const change = (id, data) => prisma.storeOrder.update({ where: { id }, data });
   await change(own.id, {
     ...{ customerName: "زينب كاظم", secondPhone: "+9647809998877", courierName: "شركة البرق" },
-    ...{ shippingGovernorate: "Baghdad", shippingAddressLine1: "الكرادة، شارع ٦٢" },
-    ...{ shippingAddressLine2: "دار ٤", shippingLandmark: "قرب جامع الرحمن" },
+    ...{ shippingGovernorate: "Baghdad", shippingAddressLine1: "الكرادة، شارع 62" },
+    ...{ shippingAddressLine2: "دار 4", shippingLandmark: "قرب جامع الرحمن" },
     ...{ subtotalIqd: 40000, deliveryFeeIqd: 5000, totalIqd: 45000 },
   });
   const unlisted = (await panel(A, own.id)).courier;
@@ -144,7 +144,7 @@ try {
   assert.equal(parcel.to, "9647701112233", "4: to the number the store wrote for him");
   for (const part of [
     ...[own.orderNumber, A.store.name, "زينب كاظم", recipientPhone, "+9647809998877"],
-    ...["بغداد", "الكرادة، شارع ٦٢", "دار ٤", "قرب جامع الرحمن", "٤٥٬٠٠٠ د.ع"],
+    ...["بغداد", "الكرادة، شارع 62", "دار 4", "قرب جامع الرحمن", "45,000 د.ع"],
   ])
     assert.ok(parcel.text.includes(part), `4: «${part}» in ${parcel.text}`);
   await change(own.id, { paymentStatus: "paid" });

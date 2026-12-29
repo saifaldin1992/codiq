@@ -79,15 +79,15 @@ try {
   await bulk.waitFor({ state: "detached" });
 
   // ── 2. the view's own number ─────────────────────────────────────────────
-  assert.equal(await count.innerText(), "عدد الطلبات: ٣٠ · ظهر ٢٥ من ٣٠");
-  await page.getByRole("button", { name: "بحاجة لإجراء ٧" }).click();
-  await count.filter({ hasText: "عدد الطلبات: ٧" }).waitFor();
+  assert.equal(await count.innerText(), "عدد الطلبات: 30 · ظهر 25 من 30");
+  await page.getByRole("button", { name: "بحاجة لإجراء 7" }).click();
+  await count.filter({ hasText: "عدد الطلبات: 7" }).waitFor();
   // The number changes before the rows do: first the old page of rows goes, then the seven come.
   await rows.nth(7).waitFor({ state: "detached" });
   await rows.nth(6).waitFor();
   assert.equal(await rows.count(), 7);
-  await page.getByRole("button", { name: "الكل ٣٠" }).click();
-  await count.filter({ hasText: "عدد الطلبات: ٣٠" }).waitFor();
+  await page.getByRole("button", { name: "الكل 30" }).click();
+  await count.filter({ hasText: "عدد الطلبات: 30" }).waitFor();
 
   // ── 3. a new order comes by itself ───────────────────────────────────────
   const notice = page.getByTestId("orders-arrived");
@@ -96,8 +96,8 @@ try {
   await rows.filter({ hasText: "1031" }).waitFor({ timeout: 40_000 });
   await notice.getByText("وصل طلب جديد").waitFor();
   assert.match(await rows.first().innerText(), /1031[\s\S]*وصل الآن/);
-  await count.filter({ hasText: "عدد الطلبات: ٣١" }).waitFor();
-  await page.getByRole("button", { name: "جديدة ٤" }).waitFor();
+  await count.filter({ hasText: "عدد الطلبات: 31" }).waitFor();
+  await page.getByRole("button", { name: "جديدة 4" }).waitFor();
   assert.equal(await rows.count(), 26, "the rows that were on screen stay");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/arrived.png` });
   await notice.getByRole("button").click();
@@ -124,13 +124,13 @@ try {
 
   // ── 5. from a view without new orders ────────────────────────────────────
   await page.getByRole("button", { name: /^مكتملة/ }).click();
-  await count.filter({ hasText: "عدد الطلبات: ٢٣" }).waitFor();
+  await count.filter({ hasText: "عدد الطلبات: 23" }).waitFor();
   await arrives(1034);
   await comesBack();
   await notice.getByText("وصل طلب جديد").waitFor();
   await notice.getByRole("button").click();
   await rows.filter({ hasText: "1034" }).waitFor();
-  await count.filter({ hasText: "عدد الطلبات: ٧" }).waitFor();
+  await count.filter({ hasText: "عدد الطلبات: 7" }).waitFor();
 
   assert.deepEqual(opened.errors, []);
   console.log(JSON.stringify({ suite: "orders-list browser", status: "passed" }));

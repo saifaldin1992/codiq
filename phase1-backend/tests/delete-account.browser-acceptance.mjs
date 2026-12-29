@@ -107,7 +107,7 @@ try {
   const phoneContact = `0790${String(Date.now()).slice(-7)}`;
   const address = {
     recipientName: "ضيف",
-    landmark: "شارع ١٤",
+    landmark: "شارع 14",
     city: "بغداد",
     governorate: "Baghdad",
     phoneContact,

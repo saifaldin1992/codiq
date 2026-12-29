@@ -4,8 +4,9 @@
  */
 import { IDLE_STORE } from "../../../shared/plans/idle-store.js";
 import { mailLayout } from "./mail-layout.js";
+import { LOCALE } from "../../../shared/text/locale.js";
 
-const day = new Intl.DateTimeFormat("ar-IQ-u-nu-latn", { dateStyle: "long", timeZone: "UTC" });
+const day = new Intl.DateTimeFormat(LOCALE, { dateStyle: "long", timeZone: "UTC" });
 
 export function idleStoreMessage(payload: Record<string, unknown>) {
   const { storeName, since, on } = payload as { storeName: string; since: string; on: string };

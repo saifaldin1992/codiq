@@ -4,7 +4,7 @@ export const arMarketRecover = {
   "recover.phone": "رقم الهاتف",
   "recover.sent": "إن كان لهذا الرقم حساب في السوق، فسيصله رمز خلال لحظات:",
   "recover.change": "غيّر الرقم",
-  "recover.digits": "الرمز من ٦ أرقام",
+  "recover.digits": "الرمز من 6 أرقام",
   "recover.password": "كلمة المرور الجديدة",
   "recover.save": "احفظ وادخل",
   "recover.back": "العودة إلى الدخول",

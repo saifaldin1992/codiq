@@ -19,6 +19,8 @@ import {
   encodeListCursor,
 } from "../../../services/list-page.js";
 import { offered, COUPON_VIEW, present } from "./view.js";
+import { LOCALE } from "../../../../../shared/text/locale.js";
+import { toAsciiDigits } from "../../../../../shared/text/digits.js";
 
 // ── the coupons page ───────────────────────────────────────────────────────
 
@@ -50,7 +52,7 @@ export async function couponsPage(shopperId: string | null, now = new Date()) {
 
 export async function couponPage(code: string, shopperId: string | null, now = new Date()) {
   const coupon = await prisma.platformCoupon.findUnique({
-    where: { code: code.toUpperCase() },
+    where: { code: toAsciiDigits(code).toUpperCase() },
     select: COUPON_VIEW,
   });
   if (!coupon || !coupon.isActive)
@@ -99,7 +101,7 @@ export async function issueCoupon(tx: Prisma.TransactionClient, couponId: string
 
 export async function claimCoupon(shopperId: string, code: string, now = new Date()) {
   const found = await prisma.platformCoupon.findUnique({
-    where: { code: code.toUpperCase() },
+    where: { code: toAsciiDigits(code).toUpperCase() },
     select: { id: true, pointsCost: true },
   });
   if (!found) throw new HttpError(404, "COUPON_NOT_FOUND", "هذا الكوبون غير موجود.");
@@ -141,11 +143,11 @@ export async function redeemPoints(shopperId: string, couponId: string, now = ne
     // Only the points no return can still take back: an order's points wait out its return window.
     const { spendable, pending } = await spendablePoints(tx, shopperId, now);
     if (spendable < coupon.pointsCost) {
-      const held = pending > 0 ? ` (و${pending.toLocaleString("en-US")} نقطة قيد التأكيد)` : "";
+      const held = pending > 0 ? ` (و${pending.toLocaleString(LOCALE)} نقطة قيد التأكيد)` : "";
       throw new HttpError(
         409,
         "POINTS_NOT_ENOUGH",
-        `تحتاج ${coupon.pointsCost.toLocaleString("en-US")} نقطة، والمتاح لك ${spendable.toLocaleString("en-US")}${held}.`
+        `تحتاج ${coupon.pointsCost.toLocaleString(LOCALE)} نقطة، والمتاح لك ${spendable.toLocaleString(LOCALE)}${held}.`
       );
     }
     await issueCoupon(tx, coupon.id, now);

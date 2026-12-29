@@ -255,7 +255,7 @@ try {
   const letters = await told();
   assert.equal(letters.length, owners, "each owner once in the month");
   const letter = renderMessage(letters[0]);
-  assert.match(letter.body, /٥٬٠٠٠/);
+  assert.match(letter.body, /5,000/);
   assert.match(letter.body, /باقة 85/);
   const agreed = { startsWith: `natural_use:${shop.merchantId}:` };
   const none = await prisma.notificationOutbox.count({ where: { dedupeKey: agreed } });

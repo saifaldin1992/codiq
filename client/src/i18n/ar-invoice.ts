@@ -21,7 +21,7 @@ export const arInvoice = {
   "invoice.settings.headerNote": "سطر تحت اسم المتجر",
   "invoice.settings.headerHint": "مثل: شكراً لتسوّقك معنا",
   "invoice.settings.footerNote": "سطر في أسفل الفاتورة",
-  "invoice.settings.footerHint": "مثل: الاستبدال خلال ٣ أيام من الاستلام",
+  "invoice.settings.footerHint": "مثل: الاستبدال خلال 3 أيام من الاستلام",
   "invoice.settings.supportPhone": "هاتف الدعم (بدل هاتف الحساب)",
   "invoice.settings.showIssueDate": "تاريخ إصدار الفاتورة",
   "invoice.settings.showSku": "رمز المنتج",

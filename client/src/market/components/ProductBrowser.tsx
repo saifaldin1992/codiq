@@ -66,7 +66,7 @@ const PERIODS: { value: Filters["period"]; label: string }[] = [
   { value: "day", label: "اليوم" },
   { value: "week", label: "هذا الأسبوع" },
   { value: "month", label: "هذا الشهر" },
-  { value: "quarter", label: "آخر ٣ أشهر" },
+  { value: "quarter", label: "آخر 3 أشهر" },
 ];
 
 export function ProductBrowser({
@@ -271,7 +271,7 @@ function FilterSheet({
             value={draft.rating}
             options={[
               { value: "", label: "كل التقييمات" },
-              { value: "3", label: "٣ نجوم فأكثر" },
+              { value: "3", label: "3 نجوم فأكثر" },
               { value: "excellent", label: "تقييم ممتاز" },
             ]}
             onPick={(rating) => set({ rating })}

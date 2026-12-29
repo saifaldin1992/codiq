@@ -209,7 +209,7 @@ try {
   // ع-14: the owner reads the applicant's survey answers beside the application.
   assert.equal(
     await ownerPage.getByTestId(`registration-survey-${pendingEmail}`).textContent(),
-    "عطور · واتساب · الطلبات شهرياً: ٥١–٣٠٠"
+    "عطور · واتساب · الطلبات شهرياً: 51–300"
   );
   const approvePromise = ownerPage.waitForResponse(
     (response) => response.url().includes("/approval") && response.request().method() === "POST"
@@ -282,7 +282,7 @@ try {
   const merchantCard = ownerPage.getByTestId(`finance-merchant-${merchantEmail}`);
   const owed = await merchantCard.getByTestId("finance-balance").innerText();
   assert.match(owed, /^على التاجر/, owed);
-  await merchantCard.getByRole("spinbutton", { name: "المبلغ" }).fill(String(commissionIqd));
+  await merchantCard.getByRole("textbox", { name: "المبلغ" }).fill(String(commissionIqd));
   await merchantCard.getByTestId("account-payment-save").dblclick();
   await merchantCard.getByTestId("account-payment").waitFor();
   await merchantCard.getByTestId("finance-balance").waitFor({ state: "detached" });
@@ -361,7 +361,7 @@ try {
   await holdings.getByText("ناقل قبول 17").waitFor();
   assert.match(
     await holdings.innerText(),
-    /٢٤٬٠٠٠/,
+    /24,000/,
     "the company holds the whole cash at the door"
   );
   await merchantPage.getByRole("heading", { name: "نقد التوصيل", level: 1 }).waitFor();
@@ -393,13 +393,13 @@ try {
   await merchantPage.reload();
   await holdings.getByText("بلا اسم شركة").waitFor();
   const heldTotal = holdings.getByTestId("held-total");
-  assert.match(await heldTotal.innerText(), /٣٤٬٠٠٠/, "the old order and the returned one, both");
+  assert.match(await heldTotal.innerText(), /34,000/, "the old order and the returned one, both");
   const cash = merchantPage.getByTestId("outstanding-cash");
   await cash.getByRole("checkbox", { name: /P17-UI-0001/ }).check();
   await cash.getByTestId("mark-refunded").click();
   await merchantPage.screenshot({ path: `${artifactsDir}/phase17-cash-refunded.png` });
   await merchantPage.getByTestId("confirm-dialog").getByTestId("confirm-accept").click();
-  await heldTotal.filter({ hasText: "١٠٬٠٠٠" }).waitFor();
+  await heldTotal.filter({ hasText: "10,000" }).waitFor();
   await merchantPage.screenshot({
     path: `${artifactsDir}/phase17-delivery-cash.png`,
     fullPage: true,
@@ -436,10 +436,10 @@ try {
     isActive: false,
   });
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/settings/subscription`);
-  assert.match(await merchantPage.getByTestId("subscription-plan").innerText(), /٤٠٬٠٠٠/);
+  assert.match(await merchantPage.getByTestId("subscription-plan").innerText(), /40,000/);
   const coming = await merchantPage.getByTestId("subscription-coming-terms").innerText();
-  assert.match(coming, /٦٠٬٠٠٠/, coming);
-  assert.match(coming, /عدد المنتجات: ٩٠٠، وهو الآن ٥٠٠/, coming);
+  assert.match(coming, /60,000/, coming);
+  assert.match(coming, /عدد المنتجات: 900، وهو الآن 500/, coming);
   await merchantPage.getByTestId("subscription-renewal").scrollIntoViewIfNeeded();
   await merchantPage.screenshot({ path: `${artifactsDir}/phase17-renewal-terms.png` });
 

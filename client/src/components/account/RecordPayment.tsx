@@ -7,6 +7,7 @@ import { useState, type ReactNode } from "react";
 import { DateField } from "@/components/ui/date-field";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Notice } from "@/components/ui/notice";
 import {
   accountText as say,
@@ -113,9 +114,8 @@ function AccountPaymentFields({ busy, balanceIqd }: { busy: boolean; balanceIqd:
         <option value="from_merchant">{say("fromMerchant")}</option>
         <option value="to_merchant">{say("toMerchant")}</option>
       </SelectField>
-      <TextField
+      <NumberField
         name="amount"
-        type="number"
         inputMode="numeric"
         min={1}
         step={1}

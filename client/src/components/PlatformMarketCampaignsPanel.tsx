@@ -17,6 +17,7 @@ import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { NotRead } from "@/components/ui/not-read";
 import { Notice } from "@/components/ui/notice";
 import { TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { LOCALE, num } from "@/lib/locale";
@@ -143,8 +144,7 @@ export function PlatformMarketCampaignsPanel() {
               />
               <label className="flex items-center gap-2 text-sm">
                 أقلّ خصم{" "}
-                <TextField
-                  type="number"
+                <NumberField
                   min={1}
                   max={90}
                   value={draft.minPercent}

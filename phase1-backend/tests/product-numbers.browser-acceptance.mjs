@@ -64,7 +64,7 @@ try {
   // ── 1. ───────────────────────────────────────────────────────────────────
   await page.goto(`${base}/merchant/stores/${runId}/dashboard/settings/storefront`);
   const card = page.getByTestId("storefront-numbers");
-  const left = card.getByRole("switch", { name: "إظهار «باقي ٣ قطع»" });
+  const left = card.getByRole("switch", { name: "إظهار «باقي 3 قطع»" });
   const sold = card.getByRole("switch", { name: "إظهار كم بيع منه" });
   assert.equal(await left.getAttribute("aria-checked"), "false", "off until he says so");
   const saves = () => page.waitForResponse((one) => one.request().method() === "PUT" && one.ok());
@@ -89,8 +89,8 @@ try {
   const cardOf = (name) => list.shop.getByTestId("product-card").filter({ hasText: name });
   const told = (scope) => scope.getByTestId("product-numbers");
   await told(cardOf("شاحن")).waitFor();
-  assert.equal(await told(cardOf("شاحن")).innerText(), "باقي ٣ قطع · بيع منه ٢٥ قطعة");
-  assert.equal(await told(cardOf("قميص")).innerText(), "باقي ٣ قطع");
+  assert.equal(await told(cardOf("شاحن")).innerText(), "باقي 3 قطع · بيع منه 25 قطعة");
+  assert.equal(await told(cardOf("قميص")).innerText(), "باقي 3 قطع");
   assert.equal(await told(cardOf("حزام")).count(), 0, "a full shelf is not told");
   assert.equal(list.asked.length, 1, "one request for the whole list");
   await handsOn(list.shop).shot("numbers-list");
@@ -105,7 +105,7 @@ try {
     data: { stockQuantity: 3 },
   });
   await product.shop.reload();
-  await told(product.shop).getByText("باقي ٣ قطع").waitFor();
+  await told(product.shop).getByText("باقي 3 قطع").waitFor();
 
   // ── 3. ───────────────────────────────────────────────────────────────────
   for (const one of [left, sold]) await Promise.all([saves(), one.click()]);

@@ -14,8 +14,9 @@ import { keepChoice } from "./choice.js";
 import type { Room } from "./room.js";
 import type { Choice } from "./stays.js";
 import { any, outcomeOf, planFitView } from "./view.js";
+import { LOCALE } from "../../../../shared/text/locale.js";
 
-const digits = (count: number) => count.toLocaleString("en-US");
+const digits = (count: number) => count.toLocaleString(LOCALE);
 const refusal = (code: string, message: string) => new HttpError(422, code, message);
 
 function assertRoom(choice: Choice, room: Room, planName: string) {

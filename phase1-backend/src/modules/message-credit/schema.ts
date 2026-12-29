@@ -10,7 +10,7 @@ export const topupsQuerySchema = paginationQuerySchema;
 export const settingsSchema = creditSettingsSchema;
 export const topupSchema = z.object({
   merchantId: z.uuid("اختر التاجر."),
-  units: z.union([z.literal(PACK), z.literal(2 * PACK)], "يُضاف ٥٠٠ رمز أو ١٬٠٠٠."),
+  units: z.union([z.literal(PACK), z.literal(2 * PACK)], "يُضاف 500 رمز أو 1,000."),
   /** The price on the screen of whoever took the money. */
   priceIqd: z.number().int().min(0),
   paymentReceived: z.literal(true, "أكّد أنك استلمت المبلغ."),

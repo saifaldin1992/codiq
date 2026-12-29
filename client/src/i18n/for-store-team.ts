@@ -14,6 +14,7 @@ import { arProductInsights } from "./ar-product-insights";
 import { arSale } from "./ar-sale";
 import { arTeam } from "./ar-team";
 import { arTeamPresence } from "./ar-team-presence";
+import { arVariantForm } from "./ar-variant-form";
 import { arVariants } from "./ar-variants";
 
 addWords(
@@ -30,5 +31,6 @@ addWords(
   arSale,
   arTeam,
   arTeamPresence,
+  arVariantForm,
   arVariants
 );

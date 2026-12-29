@@ -50,7 +50,7 @@ const matches = (row: { id: string; codeHash: string }, code: string) =>
   );
 
 const words = (name: string, code: string) =>
-  `${name}: رمزك هو ${code}. صالح لمدة ١٠ دقائق. لا تعطه لأحد.`;
+  `${name}: رمزك هو ${code}. صالح لمدة 10 دقائق. لا تعطه لأحد.`;
 
 /** One number's codes in one place are made one after another. */
 const inTurn = (tx: Prisma.TransactionClient, { place, to }: Asked) =>
@@ -170,8 +170,8 @@ const TRIES_LEFT = [
   "",
   "بقيت لك محاولة واحدة.",
   "بقيت لك محاولتان.",
-  "بقيت لك ٣ محاولات.",
-  "بقيت لك ٤ محاولات.",
+  "بقيت لك 3 محاولات.",
+  "بقيت لك 4 محاولات.",
 ];
 const expired = () => new HttpError(410, "CODE_EXPIRED", "انتهت صلاحية الرمز. اطلب رمزاً جديداً.");
 const wrong = (left: number) =>

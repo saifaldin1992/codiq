@@ -47,7 +47,7 @@ export const contactSchema = z.object({
   kind: z.enum(codes(CONTACT_KINDS)),
   name: z.string().trim().min(1, "اكتب اسمك").max(80),
   phone: z.string().trim().min(8).max(20),
-  body: z.string().trim().min(10, "اكتب ١٠ أحرف على الأقلّ").max(2000),
+  body: z.string().trim().min(10, "اكتب 10 أحرف على الأقلّ").max(2000),
 });
 export const feedbackSchema = z.object({
   stars: z.number().int().min(1).max(5),

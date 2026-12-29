@@ -164,7 +164,7 @@ try {
   await shopper.getByTestId("market-search-input").press("Enter");
   const card = shopper.getByTestId(`market-product-card-${product.id}`);
   await card.waitFor();
-  assert.match(await card.innerText(), /خصم ١٧٪|خصم ١٧%/, "the discount badge");
+  assert.match(await card.innerText(), /خصم 17٪|خصم 17%/, "the discount badge");
   assert.match(await card.innerText(), /مطابقة/, "the match percentage on a search result");
 
   await shopper.getByTestId("market-filters-open").click();
@@ -186,8 +186,8 @@ try {
   await shopper.getByTestId("market-product-page").waitFor();
   assert.equal(new URL(shopper.url()).pathname, `/market/p/${product.id}`);
   const price = await shopper.getByTestId("market-product-price").innerText();
-  assert.match(price, /١٬٥٠٠٬٠٠٠|1,500,000/);
-  assert.match(price, /١٬٨٠٠٬٠٠٠|1,800,000/);
+  assert.match(price, /1,500,000/);
+  assert.match(price, /1,800,000/);
   // The buy box sits in the page like any section; while it is off screen a slim
   // one-row bar carries the price and the button (the usual store-theme pattern).
   // It once stuck over the content at full height, hiding the name and the price.
@@ -205,7 +205,7 @@ try {
   assert.match(await shopper.getByTestId("market-product-page").innerText(), /مضمون/);
   assert.match(await shopper.getByTestId("market-product-specs").innerText(), /256GB/);
   assert.match(await shopper.getByTestId("market-product-addons").innerText(), /تغليف هدية/);
-  assert.match(await shopper.getByTestId("market-product-limit").innerText(), /٢|2/);
+  assert.match(await shopper.getByTestId("market-product-limit").innerText(), /2/);
   // س-5: a capped pre-order says how many are booked and how many are left.
   const capped = await prisma.product.create({
     data: {
@@ -223,7 +223,7 @@ try {
   await shopper.goto(`${base}/market/p/${capped.id}`);
   assert.match(
     await shopper.getByTestId("market-product-preorder-room").innerText(),
-    /حجزه (0|٠) · بقي (5|٥)/
+    /حجزه 0 · بقي 5/
   );
   await shopper.goBack();
   assert.equal(

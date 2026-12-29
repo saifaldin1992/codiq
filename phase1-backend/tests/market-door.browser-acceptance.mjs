@@ -102,7 +102,7 @@ try {
   });
   await owner.goto(`${base}/platform/dashboard/market`);
   const line = owner.getByTestId("platform-market-hidden");
-  assert.match(await line.innerText(), /٨ من ٩/);
+  assert.match(await line.innerText(), /8 من 9/);
   assert.equal(await owner.getByTestId("platform-market-open").count(), 0, "nothing to press");
   const press = (page) =>
     page.request.post(`${base}/api/platform/market/door/open`, { headers: { origin: base } });

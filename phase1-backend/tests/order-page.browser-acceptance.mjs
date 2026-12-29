@@ -79,7 +79,7 @@ try {
       customerName: "زينب كاظم حسين",
       recipientPhone: `+964771${digits}`,
       shippingGovernorate: "Baghdad",
-      shippingAddressLine1: "الكرادة، شارع ٦٢",
+      shippingAddressLine1: "الكرادة، شارع 62",
       subtotalIqd: 65000,
       deliveryFeeIqd: 5000,
       totalIqd: 70000,
@@ -166,8 +166,8 @@ try {
   const label = page.getByTestId("label-items");
   await label.waitFor();
   assert.deepEqual(await label.locator("li").allInnerTexts(), [
-    `٢ × ${SHIRT} — أحمر / L`,
-    `١ × ${LAMP}`,
+    `2 × ${SHIRT} — أحمر / L`,
+    `1 × ${LAMP}`,
   ]);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/label.png` });
   await page.getByRole("dialog").getByRole("button", { name: "إغلاق" }).click();
@@ -243,7 +243,7 @@ try {
   const waits = page.getByTestId("confirm-cancel");
   assert.ok(await waits.evaluate((no) => no === document.activeElement), "it waits on «إلغاء»");
   const asked = await asks.innerText();
-  assert.ok(asked.includes("1028") && asked.includes("١٥٬٠٠٠"), asked);
+  assert.ok(asked.includes("1028") && asked.includes("15,000"), asked);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/complete.png` });
   await page.getByTestId("confirm-cancel").click();
   await asks.waitFor({ state: "detached" });

@@ -17,6 +17,7 @@ import { useAct } from "@/hooks/useAct";
 import { usePanelRead } from "@/hooks/usePanelRead";
 import { askReach } from "@/lib/ask-reach";
 import { SelectField, TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Badge } from "@/components/ui/badge";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { planTitle } from "@shared/plans/plan-name";
@@ -167,8 +168,7 @@ export function FlagsTab({ notify }: { notify: (message: string, failed?: boolea
         {rule.scope === "percentage" ? (
           <label className="block">
             <span className={label}>النسبة %</span>
-            <TextField
-              type="number"
+            <NumberField
               min={0}
               max={100}
               value={rule.percentage}

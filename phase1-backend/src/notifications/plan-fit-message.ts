@@ -6,11 +6,12 @@
 import { fitWords, type FitCounts, type FitKind } from "../../../shared/plans/fit.js";
 import { planTitle } from "../../../shared/plans/plan-name.js";
 import { mailLayout } from "./mail-layout.js";
+import { LOCALE } from "../../../shared/text/locale.js";
 
-const day = new Intl.DateTimeFormat("ar-IQ-u-nu-latn", {
+const day = new Intl.DateTimeFormat(LOCALE, {
   ...{ dateStyle: "long", timeZone: "Asia/Baghdad" },
 });
-const digits = (count: number) => count.toLocaleString("en-US");
+const digits = (count: number) => count.toLocaleString(LOCALE);
 const together = new Intl.ListFormat("ar", { type: "conjunction" });
 
 const STAYS: Record<FitKind, string> = {

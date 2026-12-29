@@ -11,6 +11,7 @@ import { dashboardApi as call } from "@/lib/dashboard-api";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/ui/notice";
 import { SelectField, TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Card } from "@/components/ui/card";
 import { iqd, num } from "@/lib/locale";
 import { CouponRow, type PlatformCoupon as Coupon } from "@/components/market-coupons/coupon-row";
@@ -155,8 +156,7 @@ export function PlatformMarketCouponsPanel() {
           </SelectField>
           <label className="text-xs text-codiq-text-secondary">
             {draft.kind === "percent" ? "النسبة %" : "المبلغ (د.ع)"}
-            <TextField
-              type="number"
+            <NumberField
               min={1}
               value={draft.value}
               onChange={(event) => setDraft({ ...draft, value: Number(event.target.value) })}
@@ -165,8 +165,7 @@ export function PlatformMarketCouponsPanel() {
           </label>
           <label className="text-xs text-codiq-text-secondary">
             أقصى خصم (اختياريّ)
-            <TextField
-              type="number"
+            <NumberField
               min={1}
               value={draft.maxDiscountIqd}
               onChange={(event) => setDraft({ ...draft, maxDiscountIqd: event.target.value })}
@@ -174,8 +173,7 @@ export function PlatformMarketCouponsPanel() {
           </label>
           <label className="text-xs text-codiq-text-secondary">
             أقلّ طلب
-            <TextField
-              type="number"
+            <NumberField
               min={0}
               value={draft.minSubtotalIqd}
               onChange={(event) => setDraft({ ...draft, minSubtotalIqd: event.target.value })}
@@ -183,8 +181,7 @@ export function PlatformMarketCouponsPanel() {
           </label>
           <label className="text-xs text-codiq-text-secondary">
             صالح لمدّة (يوم)
-            <TextField
-              type="number"
+            <NumberField
               min={1}
               max={365}
               value={draft.days}
@@ -193,17 +190,15 @@ export function PlatformMarketCouponsPanel() {
           </label>
           <label className="text-xs text-codiq-text-secondary">
             الكمّيّة (اختياريّ)
-            <TextField
-              type="number"
+            <NumberField
               min={1}
               value={draft.totalLimit}
               onChange={(event) => setDraft({ ...draft, totalLimit: event.target.value })}
             />
           </label>
           <label className="text-xs text-codiq-text-secondary">
-            سعره بالنقاط (٠ = مجّانيّ)
-            <TextField
-              type="number"
+            سعره بالنقاط (0 = مجّانيّ)
+            <NumberField
               min={0}
               value={draft.pointsCost}
               onChange={(event) => setDraft({ ...draft, pointsCost: event.target.value })}

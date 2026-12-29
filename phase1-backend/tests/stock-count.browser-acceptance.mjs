@@ -121,10 +121,10 @@ try {
     document.activeElement?.getAttribute("aria-label")?.includes("جينز")
   );
   assert.equal(await page.getByTestId("camera-scan").count(), 0, "the camera is closed");
-  await count("JEANS-3", "٦");
+  await count("JEANS-3", "6");
   await page.getByLabel("ابحث بالاسم أو الرمز").fill("");
   await count("SHIRT-1", "9");
-  await page.getByTestId("count-progress").getByText("٢ من ٣").waitFor();
+  await page.getByTestId("count-progress").getByText("2 من 3").waitFor();
   await box("DRESS-2").fill("خمسة");
   await box("DRESS-2").press("Enter");
   await line("DRESS-2").getByText("اكتب عدداً صحيحاً").waitFor();
@@ -148,10 +148,10 @@ try {
   // ── 4. ───────────────────────────────────────────────────────────────────
   await page.reload();
   await press("شاهد الفرق");
-  await page.getByRole("heading", { name: "الأصناف المختلفة: ٢" }).waitFor();
+  await page.getByRole("heading", { name: "الأصناف المختلفة: 2" }).waitFor();
   const gap = (sku) => page.getByTestId(`count-gap-${sku}`);
-  await gap("JEANS-3").getByText("في كودك ٨، وعددت ٦").waitFor();
-  await gap("JEANS-3").getByText("ناقص ٢").waitFor();
+  await gap("JEANS-3").getByText("في كودك 8، وعددت 6").waitFor();
+  await gap("JEANS-3").getByText("ناقص 2").waitFor();
   const saved = page.waitForResponse((answer) => answer.url().endsWith("/reason"));
   await gap("JEANS-3").getByLabel("السبب").selectOption({ label: "تالف" });
   assert.equal((await saved).status(), 204);
@@ -170,7 +170,7 @@ try {
   await left.getByText("فستان صيفي").waitFor();
   assert.equal(await left.getByText("بنطلون جينز").count(), 0);
   const report = await page.getByTestId("count-report").innerText();
-  assert.match(report, /عُدّ\s*٣ أصناف\s*طابق\s*١\s*ناقص\s*٥ قطع\s*زائد\s*لا شيء/);
+  assert.match(report, /عُدّ\s*3 أصناف\s*طابق\s*1\s*ناقص\s*5 قطع\s*زائد\s*لا شيء/);
   await shot("count-done-phone");
   const file = page.getByRole("link", { name: "نزّل التقرير" });
   const answer = await page.request.get(new URL(await file.getAttribute("href"), base).href);
@@ -181,7 +181,7 @@ try {
   // ── 6. ───────────────────────────────────────────────────────────────────
   await press("جرد جديد");
   await press("ابدأ الجرد");
-  await page.getByTestId("count-progress").getByText("٠ من ٤").waitFor();
+  await page.getByTestId("count-progress").getByText("0 من 4").waitFor();
   await press("ألغِ الجرد");
   await page.getByTestId("confirm-cancel").click();
   await line("SCENT-4").waitFor();
@@ -213,7 +213,7 @@ try {
   await page.getByRole("heading", { name: /الأصناف المختلفة/ }).waitFor();
   await gap("JEANS-3").waitFor();
   await gap("SHIRT-1").waitFor({ timeout: 3000 });
-  assert.match(await page.getByRole("heading", { name: /الأصناف المختلفة/ }).innerText(), /٢/);
+  assert.match(await page.getByRole("heading", { name: /الأصناف المختلفة/ }).innerText(), /2/);
   await press("ارجع إلى العد");
   await page.unroute(toLine, slow);
   await page.route(toLine, (route) => route.abort());

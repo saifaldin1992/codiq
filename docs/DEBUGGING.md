@@ -52,7 +52,7 @@ pnpm market:cart                               # اختبار واحد
 
 | الجزء | الاختبارات |
 |---|---|
-| `auth` | `pnpm account-protection:test`، `pnpm banners:test`، `pnpm domains:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-account:test`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm money-screens:browser`، `pnpm password:hash`، `pnpm password:policy`، `pnpm password:unit`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm platform-monitoring:browser`، `pnpm platform-monitoring:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
+| `auth` | `pnpm account-protection:test`، `pnpm banners:test`، `pnpm domains:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-account:test`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm money-screens:browser`، `pnpm password:hash`، `pnpm password:policy`، `pnpm password:unit`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm platform-monitoring:browser`، `pnpm platform-monitoring:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc`، `pnpm typed:digits` |
 | `modules/api-keys` | — |
 | `modules/brand-agency` | `pnpm brand-agency:test` |
 | `modules/category-look` | — |
@@ -375,12 +375,12 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_CURSOR` | 400 | مؤشر الصفحة غير صالح — أعِد فتح القائمة من بدايتها. | modules/market-catalog/products.service.ts، modules/market-stores/directory.service.ts، modules/messaging/desk-order.ts و2 غيرها |
 | `INVALID_CUSTOMER_CREDENTIALS` | 401 | البريد أو كلمة المرور غير صحيحة. | auth/auth.service.ts، modules/customer-sign-in/service.ts |
 | `INVALID_CUSTOMER_GROUP` | 422 | المجموعة المطلوبة غير صالحة. | services/customer-directory.service.ts |
-| `INVALID_CUSTOMER_SEARCH` | 422 | اكتب ٣ أرقام على الأقلّ أو الرقم الداخليّ. | modules/platform-customers/service.ts |
+| `INVALID_CUSTOMER_SEARCH` | 422 | اكتب 3 أرقام على الأقلّ أو الرقم الداخليّ. | modules/platform-customers/service.ts |
 | `INVALID_CUSTOMER_SEGMENT` | 422 | segment يجب أن يكون new أو active أو at_risk أو inactive أو prospect. | services/customer-directory.service.ts |
 | `INVALID_DATE_FILTER` | 400 | التاريخان بصيغة صحيحة (ISO). | services/analytics.service.ts، services/finance/reports.ts، services/finance/settlements.ts و3 غيرها |
 | `INVALID_DELIVERY_FIELD` | 422 | لا شيء لتحديثه: أرسل اسم المندوب أو رقم الشحنة. | services/delivery/fields.ts، services/delivery/handover.ts |
 | `INVALID_DELIVERY_WINDOW` | 422 | تاريخ البداية قبل تاريخ النهاية. | services/delivery/fields.ts |
-| `INVALID_DEVICE_LABEL` | 422 | اسم الجهاز يجب أن يتكون من حرفين إلى ستين حرفاً — مثل «كاشير ١». | services/pos-devices.service.ts |
+| `INVALID_DEVICE_LABEL` | 422 | اسم الجهاز يجب أن يتكون من حرفين إلى ستين حرفاً — مثل «كاشير 1». | services/pos-devices.service.ts |
 | `INVALID_DISPLAY_NAME` | 400 | اسم العرض حرفان على الأقل. | auth/auth.service.ts، services/merchant-team.service.ts، services/platform-staff.service.ts و1 غيرها |
 | `INVALID_EMAIL` | 400 | البريد مطلوب. | auth/identity.ts |
 | `INVALID_ENTITY_ID` | 400 | رقم العنصر غير صحيح. | services/soft-delete/audit-log.service.ts |
@@ -439,7 +439,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_PRODUCT` | 400 | اختر المنتج. | services/storefront/cart.ts |
 | `INVALID_PRODUCT_ATTRIBUTES` | 422 | خصائص المنتج غير صالحة: كل مجموعة تحتاج اسماً وصفاً واحداً على الأقل (مفتاح وقيمة). | services/product-fields.ts |
 | `INVALID_PRODUCT_FILTER` | 400 | قائمة المنتجات المطلوبة غير صالحة. | modules/product-numbers/service.ts، services/storefront/catalog.ts |
-| `INVALID_PRODUCT_IMAGE` | 422 | أبعاد الصورة أكبر من المسموح (١٠٠ ميغابكسل). صغّرها ثم أعد رفعها. | http/errors.ts، http/routes/catalog.ts، services/image-variants.service.ts و1 غيرها |
+| `INVALID_PRODUCT_IMAGE` | 422 | أبعاد الصورة أكبر من المسموح (100 ميغابكسل). صغّرها ثم أعد رفعها. | http/errors.ts، http/routes/catalog.ts، services/image-variants.service.ts و1 غيرها |
 | `INVALID_PRODUCT_SORT` | 422 | الترتيب: الأحدث أو الأكثر مبيعاً أو الأعلى تقييماً. | services/storefront/rails.ts |
 | `INVALID_RECOVERY_COUPON` | 422 | كوبون الاسترجاع غير صالح. | services/abandoned-cart.service.ts |
 | `INVALID_RESET_TOKEN` | 422 | هذا الرابط لم يعد صالحاً. اطلب رابطاً جديداً لاستعادة كلمة المرور. | services/password-reset/consume.ts |
@@ -609,7 +609,7 @@ pnpm market:cart                               # اختبار واحد
 | `PRESCRIPTION_NOT_APPROVED` | 422 | هذا الطلب يحتاج وصفة مقبولة قبل تجهيزه. | services/order-lifecycle.service.ts |
 | `PRESCRIPTION_NOT_REQUIRED` | 422 | هذا الطلب لا يحتاج وصفة. | services/prescription.service.ts |
 | `PRESCRIPTION_NOT_REVIEWABLE` | 422 | تُقبل الوصفة أو تُرفض وهي قيد المراجعة فقط. | services/prescription.service.ts |
-| `PREVIEW_LINK_EXPIRED` | 410 | انتهت صلاحيّة رابط المعاينة (٢٤ ساعة). اطلب من المتجر رابطاً جديداً. | services/product-previews.service.ts |
+| `PREVIEW_LINK_EXPIRED` | 410 | انتهت صلاحيّة رابط المعاينة (24 ساعة). اطلب من المتجر رابطاً جديداً. | services/product-previews.service.ts |
 | `PREVIEW_LINK_NOT_FOUND` | 404 | رابط المعاينة غير صحيح. | services/product-previews.service.ts |
 | `PRICE_CHANGED` | 409 | تغيّر سعر الرموز. راجع السعر ثم أضف الرصيد. | services/message-credit/topups.ts |
 | `PRICE_CHANGED_SINCE` | 409 | — | modules/price-table/service.ts |
@@ -641,7 +641,7 @@ pnpm market:cart                               # اختبار واحد
 | `REEL_NOT_FOUND` | 404 | المقطع غير موجود. | modules/market-reels/reels.service.ts |
 | `REEL_QUEUE_FULL` | 409 | — | modules/market-reels/reel-quota.ts |
 | `REEL_REJECTION_NOTE_REQUIRED` | 422 | اكتب سبب الرفض — يراه المتجر. | modules/market-reels/reels.service.ts |
-| `REEL_TOO_LARGE` | 413 | المقطع أكبر من ٣٠ ميغابايت. | services/storage/reels.ts |
+| `REEL_TOO_LARGE` | 413 | المقطع أكبر من 30 ميغابايت. | services/storage/reels.ts |
 | `REEL_TYPE_NOT_ALLOWED` | 422 | المقطع يجب أن يكون فيديو MP4 أو MOV أو WebM. | services/storage/reels.ts |
 | `REEL_VIDEO_REQUIRED` | 422 | اختر المقطع. | modules/market-reels/reels.service.ts |
 | `REFUND_NOT_ASKED` | 409 | لم يُطلب إرجاع هذا المبلغ. | modules/market-payments/payments/after-order.ts |

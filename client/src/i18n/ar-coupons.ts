@@ -10,7 +10,7 @@ export const arCoupons = {
   "coupon.form.code": "رمز الكوبون",
   "coupon.form.codePlaceholder": "مثال: SAVE10",
   "coupon.form.kind": "نوع الكوبون",
-  "coupon.form.percentOff": "نسبة الخصم (من ١ إلى ١٠٠)",
+  "coupon.form.percentOff": "نسبة الخصم (من 1 إلى 100)",
   "coupon.form.amountOff": "مبلغ الخصم بالدينار",
   "coupon.form.minSubtotal": "الحد الأدنى للطلب (د.ع)",
   "coupon.form.maxUsesTotal": "حد الاستخدام الكلي (اختياري)",

@@ -10,7 +10,8 @@ import { useState } from "react";
 import { LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dashboardApi as api } from "@/lib/dashboard-api";
-import { SelectField, TextField } from "@/components/ui/field";
+import { SelectField, } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { NotRead } from "@/components/ui/not-read";
 import { usePanelRead } from "@/hooks/usePanelRead";
@@ -129,9 +130,8 @@ export function ConfigTab({ notify }: { notify: (message: string, failed?: boole
                     <option value="false">غير مسموح</option>
                   </SelectField>
                 ) : (
-                  <TextField
+                  <NumberField
                     aria-label={t("fieldName.platformValue", { name: setting.label })}
-                    type="number"
                     min={setting.min}
                     max={setting.max}
                     value={drafts[setting.code] ?? ""}

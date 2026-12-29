@@ -76,9 +76,9 @@ try {
   await card.getByText("بيت الخزف").waitFor();
   await at("receipt-paper-58").click();
   await at("receipt-auto").click();
-  await at("receipt-foot").fill("الإرجاع خلال ٧ أيام مع هذا الوصل");
+  await at("receipt-foot").fill("الإرجاع خلال 7 أيام مع هذا الوصل");
   await card.locator(".cq-paper[data-paper='58']").waitFor();
-  await card.getByText("الإرجاع خلال ٧ أيام مع هذا الوصل").waitFor();
+  await card.getByText("الإرجاع خلال 7 أيام مع هذا الوصل").waitFor();
   await at("receipt-save").click();
   await card.getByRole("status").waitFor();
   await page.route("**/pos/setup", async (route) => {
@@ -112,8 +112,8 @@ try {
   assert.equal(first.alone, "true", "nothing of the screen is printed with it");
   assert.match(first.page, /^@page \{ size: 58mm \d+mm; margin: 0 \}$/);
   const written = [
-    ...["بيت الخزف", "الكرادة، بغداد", "07705550142", "كوب خزف أزرق", "٦٬٠٠٠ د.ع", "١٠٬٠٠٠"],
-    ...["٤٬٠٠٠", "كاشير الواجهة", "الإرجاع خلال ٧ أيام مع هذا الوصل", "POS-K7M2-1001"],
+    ...["بيت الخزف", "الكرادة، بغداد", "07705550142", "كوب خزف أزرق", "6,000 د.ع", "10,000"],
+    ...["4,000", "كاشير الواجهة", "الإرجاع خلال 7 أيام مع هذا الوصل", "POS-K7M2-1001"],
   ];
   for (const words of written) assert.ok(first.text.includes(words), `${words}\n${first.text}`);
   // As the printer lays it: the paper fills the page, and nothing falls outside the roll.

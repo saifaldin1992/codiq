@@ -29,7 +29,7 @@ export async function createPosDevice(storeId: string, input: { label: unknown }
     throw new HttpError(
       422,
       "INVALID_DEVICE_LABEL",
-      "اسم الجهاز يجب أن يتكون من حرفين إلى ستين حرفاً — مثل «كاشير ١»."
+      "اسم الجهاز يجب أن يتكون من حرفين إلى ستين حرفاً — مثل «كاشير 1»."
     );
   }
   // deviceShort is unique per store; on the astronomically rare collision the

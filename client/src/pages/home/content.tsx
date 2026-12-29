@@ -8,10 +8,8 @@ import { LOCALE } from "@/lib/locale";
 import { t } from "@/i18n";
 
 /**
- * ONE numeral system for the whole page. Every figure — prices, plan limits,
- * statistics and commission percentages alike — goes through an `ar-IQ`
- * formatter, so Arabic-Indic digits and the Arabic decimal mark «٫» never sit
- * beside a raw Latin "2.5" inside the same card.
+ * Every figure of the page — prices, plan limits, statistics and commission
+ * percentages alike — goes through one formatter: the digits 123 (ق-567).
  */
 export const money = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 
@@ -61,7 +59,7 @@ export const STEPS = [
 ];
 
 /** Arabic-Indic ghost numerals for the how rail — `dir="ltr"` runs, like every figure. */
-export const STEP_NUMERALS = ["٠١", "٠٢", "٠٣", "٠٤"];
+export const STEP_NUMERALS = ["01", "02", "03", "04"];
 
 export const STOREFRONT_CAPABILITIES = [
   "صفحة المنتجات",
@@ -101,17 +99,17 @@ export const liveDashboardMenus = () =>
 /** The three product-story beats. */
 export const STORY_BEATS = [
   {
-    eyebrow: "٠١ · متجرك",
+    eyebrow: "01 · متجرك",
     title: "رابط جاهز للبيع منذ لحظة التسجيل",
     text: "منتجاتك بصورها وأسعارها وقياساتها وألوانها، وسلة، وطلب بالدفع عند الاستلام. تضع الرابط في صفحتك وإعلانك ويطلب الزبون منه.",
   },
   {
-    eyebrow: "٠٢ · الطلب",
+    eyebrow: "02 · الطلب",
     title: "تعرف أين وصل كل طلب",
     text: "يبدأ الطلب «جديداً» وتنقله خطوة خطوة حتى يكتمل. الكمية تنقص من مخزونك وحدها، وزبونك يتابع طلبه من متجرك.",
   },
   {
-    eyebrow: "٠٣ · لوحة التحكم",
+    eyebrow: "03 · لوحة التحكم",
     title: "فريقك يعمل، وأنت تقرر ما يراه",
     text: "تضيف موظفيك وتختار لكل واحد ما يراه وما يغيّره: الطلبات أو المنتجات أو الأرقام. وما لم تسمح به لا يُفتح له.",
   },

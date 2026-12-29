@@ -79,7 +79,7 @@ async function walkTheSteps(page, storeId) {
   const example = page.getByTestId("onboarding-preview");
   await example.getByText("عطر الورد").waitFor();
   await example.getByText("بغداد").waitFor();
-  assert.match(await example.innerText(), /٣٠[,٬]٠٠٠/, "his price and his delivery, added up");
+  assert.match(await example.innerText(), /30,000/, "his price and his delivery, added up");
   await page
     .waitForResponse((response) => response.url().endsWith("/preview-seen"))
     .catch(() => {});

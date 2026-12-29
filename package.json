@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.123.0",
+  "version": "1.124.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -352,6 +352,7 @@
     "theme:collapse": "node phase1-backend/scripts/theme-collapse.mjs",
     "theme:literals": "node phase1-backend/scripts/theme-literals.mjs",
     "rehearsal": "node phase1-backend/tests/rehearsal.e2e.mjs",
+    "typed:digits": "node --import tsx phase1-backend/tests/typed-digits.unit.mjs",
     "phone:test": "node --import tsx phase1-backend/tests/phone-normalisation.unit.mjs",
     "brand:guard": "node phase1-backend/tests/brand-name.guard.mjs",
     "governorates:test": "node --import tsx phase1-backend/tests/governorates.unit.mjs",

@@ -2,6 +2,7 @@ import { useDialogComposition } from "@/components/ui/dialog-composition";
 import { useComposition } from "@/hooks/useComposition";
 import { cn } from "@/lib/utils";
 import * as React from "react";
+import { Box } from "./box";
 
 function Input({
   className,
@@ -51,7 +52,7 @@ function Input({
   });
 
   return (
-    <input
+    <Box
       type={type}
       data-slot="input"
       className={cn(

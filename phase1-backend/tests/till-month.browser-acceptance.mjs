@@ -17,7 +17,7 @@ import { shopCounter } from "./helpers/shop-counter.mjs";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
 
 const runId = `month${Date.now().toString(36)}`;
-const digits = new Intl.NumberFormat("ar-IQ-u-nu-arab");
+const digits = new Intl.NumberFormat("ar-IQ-u-nu-latn");
 const { dbUrl, prisma } = await testDatabase();
 const clock = new URL("./helpers/mid-month.mjs", import.meta.url).href;
 const env = { NODE_OPTIONS: `--import=${clock}` };

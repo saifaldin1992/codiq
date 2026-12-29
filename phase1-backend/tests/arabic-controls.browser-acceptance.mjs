@@ -6,7 +6,8 @@
  *   • the moving announcement leaves no empty side at any moment, however short the sentence;
  *   • the phone menu's close button stands clear of the store's name;
  *   • a question before an act that cannot be taken back waits on «إلغاء», so Enter does nothing;
- *   • a day and a file are written in Arabic in their fields, and a field shows that it is active.
+ *   • a day and a file are written in Arabic in their fields, and a field shows that it is active;
+ *   • a number typed ١٢٣ is taken and shows 123, held to its limits in Arabic (ق-567).
  */
 import assert from "node:assert/strict";
 import { killTree } from "./helpers/child-process.mjs";
@@ -200,7 +201,7 @@ async function checkFields(page, slug) {
   const shown = () => day.evaluate((input) => input.parentElement.textContent.trim());
   assert.match(await shown(), /^[؀-ۿ ]+$/, "an empty day field asks in Arabic");
   await day.fill("2031-03-09");
-  assert.match(await shown(), /٩.*آذار.*٢٠٣١/, "the chosen day is written in Arabic");
+  assert.match(await shown(), /9.*آذار.*2031/, "the chosen day is written in Arabic");
   assert.equal(await day.evaluate((input) => getComputedStyle(input).color), "rgba(0, 0, 0, 0)");
 
   await page.goto(`${base}/merchant/stores/${slug}/dashboard/products/import-export`);
@@ -211,6 +212,32 @@ async function checkFields(page, slug) {
   assert.equal(await file.evaluate((input) => getComputedStyle(input).opacity), "0");
   await file.setInputFiles({ name: "منتجات.csv", mimeType: "text/csv", buffer: Buffer.from("a") });
   assert.match(await said(), /منتجات\.csv/, "the chosen file is named");
+}
+
+/** What a keyboard of ١٢٣ writes in a box for numbers, and what the store keeps of it. */
+async function checkNumbers(page, store) {
+  await page.goto(`${base}/merchant/stores/${store.slug}/dashboard/marketing/coupons`);
+  const percent = page.getByLabel("نسبة الخصم (من 1 إلى 100)");
+  await percent.fill("");
+  await percent.pressSequentially("١٥");
+  assert.equal(await percent.inputValue(), "15");
+  await percent.evaluate((box) => box.setSelectionRange(1, 1));
+  await page.keyboard.type("٠");
+  const place = percent.evaluate((box) => [box.value, box.selectionStart]);
+  assert.deepEqual(await place, ["105", 2], "he goes on writing where he was");
+  const told = () => percent.evaluate((box) => box.validationMessage);
+  assert.equal(await told(), "أكبر رقم هنا 100.");
+  await page.keyboard.press("ArrowDown");
+  assert.deepEqual([await percent.inputValue(), await told()], ["100", ""], "the down key");
+  await percent.fill("٢.٥");
+  assert.equal(await told(), "اكتب رقماً صحيحاً بلا كسور.");
+  await percent.fill("۲۵");
+  await page.getByLabel("الحد الأدنى للطلب (د.ع)").fill("٢٥٬٠٠٠");
+  await page.getByTestId("coupon-code-input").fill("NUMBERS");
+  await page.getByTestId("coupon-submit").click();
+  await page.getByText("NUMBERS").first().waitFor();
+  const kept = await prisma.coupon.findFirstOrThrow({ where: { storeId: store.id } });
+  assert.deepEqual([kept.percentOff, kept.minSubtotalIqd], [25, 25_000]);
 }
 
 /** The market's search box looks different while it is being written in. */
@@ -273,6 +300,7 @@ try {
     await step(section, () => checkSwitches(page, inStore(section)));
   await step("question", () => checkQuestion(page, slug));
   await step("fields", () => checkFields(page, slug));
+  await step("numbers", () => checkNumbers(page, merchant.store));
 
   assert.deepEqual(failures, []);
   console.log(JSON.stringify({ suite: "arabic-controls", status: "passed" }));

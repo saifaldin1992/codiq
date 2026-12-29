@@ -31,7 +31,7 @@ const combination = z
 export const productOptionsParamsSchema = z.object({ productId: z.string().uuid() }).passthrough();
 
 export const productOptionsSchema = z.object({
-  combinations: z.array(combination).min(1).max(100, "المنتج الواحد يحمل ١٠٠ تركيبة على الأكثر."),
+  combinations: z.array(combination).min(1).max(100, "المنتج الواحد يحمل 100 تركيبة على الأكثر."),
 });
 
 /** ق-531: a list the merchant keeps; written again under the same name, it is that list changed. */

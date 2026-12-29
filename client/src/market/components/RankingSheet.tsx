@@ -40,7 +40,7 @@ export function RankingSheet({ onClose }: { onClose: () => void }) {
           </Button>
         </div>
         <p className="mb-4 text-sm leading-6 text-codiq-text-secondary">
-          نحسب لكل متجر نتيجة من ١٠٠ من أدائه الفعلي مع الزبائن، ونرتّب بها. لا تُحسب النتيجة قبل أن
+          نحسب لكل متجر نتيجة من 100 من أدائه الفعلي مع الزبائن، ونرتّب بها. لا تُحسب النتيجة قبل أن
           يكمل المتجر {ranking?.minimumOrders ?? 5} طلبات على الأقل.
         </p>
         <ul className="space-y-2">
@@ -57,7 +57,7 @@ export function RankingSheet({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
         <p className="mt-4 text-xs leading-5 text-codiq-text-muted">
-          المستويات: برونزي من ٤٠، فضّي من ٥٥، ذهبي من ٧٠، بلاتيني من ٨٥.
+          المستويات: برونزي من 40، فضّي من 55، ذهبي من 70، بلاتيني من 85.
         </p>
       </div>
     </ModalOverlay>

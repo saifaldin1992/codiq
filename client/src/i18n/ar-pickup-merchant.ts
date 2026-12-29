@@ -5,7 +5,7 @@ export const arPickupMerchant = {
     "إن كان عندك محل يزوره الزبون، فعّل هذا: يختار الزبون عند الطلب أن يستلم بنفسه، بلا عنوان وبلا أجرة توصيل، ويرى موقع محلك.",
   "pickupSet.on": "الزبون يستطيع استلام طلبه من المتجر",
   "pickupSet.address": "عنوان المحل كما يقرؤه الزبون",
-  "pickupSet.addressHint": "مثل: الكرادة، شارع ٦٢، قرب جامع الرحمن",
+  "pickupSet.addressHint": "مثل: الكرادة، شارع 62، قرب جامع الرحمن",
   "pickupSet.place": "موقع المحل على الخريطة",
   "pickupSet.latitude": "خطّ العرض",
   "pickupSet.longitude": "خطّ الطول",

@@ -10,9 +10,10 @@ import { type CouponKind, type Draft, COUPON_KINDS, Field, kindLabels } from "./
 import { CouponGroupField } from "./group-field";
 import { IconTile } from "@/components/ui/icon-tile";
 import { SelectField, TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Card } from "@/components/ui/card";
 
-type NumberField = "percentOff" | "amountOffIqd" | "minSubtotalIqd";
+type NumberKey = "percentOff" | "amountOffIqd" | "minSubtotalIqd";
 type CapField = "maxUsesTotal" | "maxUsesPerCustomer";
 
 type DraftProps = { draft: Draft; setDraft: (draft: Draft) => void };
@@ -82,16 +83,15 @@ export function CouponForm({
   );
 }
 
-type Numeric = NumberField | CapField;
+type Numeric = NumberKey | CapField;
 
 function CouponFields({ draft, setDraft }: DraftProps) {
   const set = (field: keyof Draft) => (event: { target: { value: string } }) =>
     setDraft({ ...draft, [field]: event.target.value });
   const numberField = (label: string, field: Numeric, min: string, required = false) => (
     <Field label={label}>
-      <TextField
+      <NumberField
         required={required}
-        type="number"
         min={min}
         max={field === "percentOff" ? "100" : undefined}
         value={draft[field]}
@@ -123,12 +123,12 @@ function CouponFields({ draft, setDraft }: DraftProps) {
           ))}
         </SelectField>
       </Field>
-      {draft.kind === "percent" ? (
-        numberField(t("coupon.form.percentOff"), "percentOff", "1", true)
-      ) : null}
-      {draft.kind === "fixed" ? (
-        numberField(t("coupon.form.amountOff"), "amountOffIqd", "1", true)
-      ) : null}
+      {draft.kind === "percent"
+        ? numberField(t("coupon.form.percentOff"), "percentOff", "1", true)
+        : null}
+      {draft.kind === "fixed"
+        ? numberField(t("coupon.form.amountOff"), "amountOffIqd", "1", true)
+        : null}
       {numberField(t("coupon.form.minSubtotal"), "minSubtotalIqd", "0")}
       {numberField(t("coupon.form.maxUsesTotal"), "maxUsesTotal", "1")}
       {numberField(t("coupon.form.maxUsesPerCustomer"), "maxUsesPerCustomer", "1")}

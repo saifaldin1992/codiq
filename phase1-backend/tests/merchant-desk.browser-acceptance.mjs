@@ -94,7 +94,7 @@ const inView = (locator) =>
 
 async function checkReport(page, desk) {
   await page.goto(`${desk}/orders/reports`);
-  await page.getByRole("button", { name: "٩٠ يوماً" }).click();
+  await page.getByRole("button", { name: "90 يوماً" }).click();
   await page.waitForLoadState("networkidle");
   const names = await boxesOf(page.locator("svg[role=img] text"));
   assert.ok(names.length > 3, "the chart names some of its bars");
@@ -273,7 +273,10 @@ async function checkStopping(page, desk, storeId) {
   await page.goto(desk);
   const line = page.getByTestId("features-stopping");
   const words = await line.innerText();
-  const said = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeZone: "Asia/Baghdad" });
+  const said = new Intl.DateTimeFormat("ar-IQ-u-nu-latn", {
+    dateStyle: "medium",
+    timeZone: "Asia/Baghdad",
+  });
   assert.match(words, /دومين خاصّ والحزم/);
   assert.ok(words.includes(said.format(day)), words);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/stopping.png` });
@@ -324,7 +327,7 @@ async function checkProductsFile(page, desk, storeId) {
   );
   const mistakes = page.getByTestId("csv-errors-table");
   await mistakes.waitFor();
-  assert.match(await mistakes.textContent(), /السطر ٢.*«السعر/, await mistakes.textContent());
+  assert.match(await mistakes.textContent(), /السطر 2.*«السعر/, await mistakes.textContent());
   await check("منتجاتي.xlsx", ready);
   await page.getByTestId("csv-dryrun-summary").getByText("لا أخطاء").waitFor();
   await page.getByTestId("csv-commit").click();

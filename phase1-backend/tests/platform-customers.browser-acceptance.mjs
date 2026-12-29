@@ -92,7 +92,7 @@ try {
   const cells = await row.locator("td").allInnerTexts();
   assert.equal(cells[0], phone);
   assert.equal(cells[1], internalId.slice(0, 8));
-  assert.deepEqual(cells.slice(2, 5), ["١", "١", "نعم"]);
+  assert.deepEqual(cells.slice(2, 5), ["1", "1", "نعم"]);
   summary.search = cells.slice(0, 5);
 
   // ---------- 4. the export carries the search ----------

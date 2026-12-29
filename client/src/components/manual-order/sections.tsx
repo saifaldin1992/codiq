@@ -8,6 +8,7 @@ import { GOVERNORATES } from "@shared/geo/governorates";
 import { numberFormat as money } from "@/lib/locale";
 import { RECEIVED_METHODS, type Draft, type ReceivedMethod, type totalsOf } from "./model";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 
 type Edit = (patch: Partial<Draft>) => void;
 
@@ -91,8 +92,7 @@ function AddressFields({
         />
       </Field>
       <Field label={t("manualOrder.fee")}>
-        <TextField
-          type="number"
+        <NumberField
           min={0}
           data-testid="manual-order-fee"
           placeholder={
@@ -139,8 +139,7 @@ export function PaymentSection({ draft, edit }: { draft: Draft; edit: Edit }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label={t("manualOrder.received")}>
-        <TextField
-          type="number"
+        <NumberField
           min={0}
           placeholder="0"
           data-testid="manual-order-received"

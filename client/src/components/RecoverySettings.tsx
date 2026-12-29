@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Save, TicketPercent } from "lucide-react";
 import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
-import { SelectField, TextField } from "@/components/ui/field";
+import { SelectField, } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import type { CouponOption, Settings } from "./abandoned-carts-types";
 
 type Change = { enabled?: boolean; windowHours?: number; recoveryCouponId?: string | null };
@@ -37,9 +38,8 @@ function RecoveryWindow({ settings, busy, save }: Props) {
     <label className="block text-right">
       <span className={LABEL}>{t("recovery.window")}</span>
       <div className="flex gap-2">
-        <TextField
+        <NumberField
           data-testid="abandoned-window"
-          type="number"
           min={1}
           max={72}
           value={hours}

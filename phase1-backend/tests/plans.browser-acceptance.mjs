@@ -24,7 +24,7 @@ import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.
 const runId = `plans${Date.now().toString(36)}`;
 const { dbUrl, prisma } = await testDatabase();
 const { web, base } = startWebServer({ port: 3383, dbUrl });
-const digits = new Intl.NumberFormat("ar-IQ");
+const digits = new Intl.NumberFormat("ar-IQ-u-nu-latn");
 const says = async (place, words) => {
   const text = (await place.innerText()).replace(/\s+/g, " ");
   assert.ok(text.includes(words), `«${words}» in: ${text}`);

@@ -136,11 +136,11 @@ try {
   await page.goto(`${base}/store/${store.slug}/products?q=lamp`);
   const lampCard = page.getByTestId("product-card").filter({ hasText: "Alpha Lamp" });
   assert.equal(await lampCard.getByTestId("product-discount-badge").innerText(), "-20%");
-  assert.match(await lampCard.getByTestId("product-before-price").innerText(), /١٬٠٠٠/);
+  assert.match(await lampCard.getByTestId("product-before-price").innerText(), /1,000/);
   await page.goto(`${base}/store/${store.slug}/products/${lamp.id}`);
-  assert.match(await page.getByTestId("product-price").innerText(), /٨٠٠/);
+  assert.match(await page.getByTestId("product-price").innerText(), /800/);
   const countdown = await page.getByTestId("product-sale-countdown").innerText();
-  assert.match(countdown, /ينتهي العرض خلال ٢ يوم ٣ ساعة/, countdown);
+  assert.match(countdown, /ينتهي العرض خلال 2 يوم 3 ساعة/, countdown);
   summary.scheduledSale = { cardBadge: "-20%", countdown };
 
   // 4. Ideas study م-6 — on a phone the shop has a tab bar; it marks where the shopper is,

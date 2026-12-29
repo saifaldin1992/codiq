@@ -227,7 +227,7 @@ try {
   // Gini reference: the reel card names the product and its price.
   const card = page.getByTestId("market-reels-shelf-item").filter({ hasText: dress.name });
   await card.waitFor();
-  assert.match(await card.innerText(), /45,000|٤٥٬٠٠٠/, "the card carries the price");
+  assert.match(await card.innerText(), /45,000/, "the card carries the price");
   // «الأكثر رواجاً الآن» and search on the reels page.
   await page.goto(`${base}/market/reels`);
   await page.getByTestId("market-reels-trending").waitFor();

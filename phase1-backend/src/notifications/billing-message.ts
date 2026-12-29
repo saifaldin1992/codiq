@@ -7,6 +7,7 @@
 import { planTitle } from "../../../shared/plans/plan-name.js";
 import type { TermsChange } from "../services/entitlement/renewal-notice.js";
 import { baghdadDay } from "../services/store-traffic.service.js";
+import { LOCALE } from "../../../shared/text/locale.js";
 
 export const BILLING_NOTICE_EVENTS = [
   "subscription.past_due",
@@ -20,10 +21,10 @@ function day(value: unknown): string {
   return date && !Number.isNaN(date.valueOf()) ? baghdadDay(date) : "";
 }
 
-const iqd = (value: unknown) => `${Number(value).toLocaleString("en-US")} د.ع`;
+const iqd = (value: unknown) => `${Number(value).toLocaleString(LOCALE)} د.ع`;
 
 const VALUE: Record<TermsChange["unit"], (value: number) => string> = {
-  count: (value) => value.toLocaleString("en-US"),
+  count: (value) => value.toLocaleString(LOCALE),
   bps: (value) => `${value / 100}%`,
   switch: (value) => (value ? "متاح" : "غير متاح"),
 };

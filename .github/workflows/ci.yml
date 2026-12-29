@@ -856,6 +856,9 @@ jobs:
       - name: "Unit — an Iraqi shopper's phone, in the shape the form asks for (ق-160)"
         run: pnpm phone:test
 
+      - name: "Unit — a number typed ١٢٣ is read as 123 (ق-567)"
+        run: pnpm typed:digits
+
       # ق-162. The rehearsal placed a real order on staging and was refused:
       # the seed wrote ENGLISH governorate keys, the merchant screen held a
       # private Arabic label map, and the SHOPPER typed «بغداد» into a free-text

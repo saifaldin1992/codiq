@@ -130,7 +130,7 @@ try {
   assert.deepEqual(sent.payload, { step: "code", minutes: 10, resendAfterSeconds: 45 });
   const message = lastCode(zainab.phone);
   assert.match(message.code, /^\d{6}$/);
-  assert.equal(message.body, `متجر a: رمزك هو ${message.code}. صالح لمدة ١٠ دقائق. لا تعطه لأحد.`);
+  assert.equal(message.body, `متجر a: رمزك هو ${message.code}. صالح لمدة 10 دقائق. لا تعطه لأحد.`);
   const kept = await prisma.phoneCode.findFirst({ where: { destination: e164(zainab.phone) } });
   assert.ok(!JSON.stringify(kept).includes(message.code), "the table does not hold the code");
   const again = await ask(zainab);

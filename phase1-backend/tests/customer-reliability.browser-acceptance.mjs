@@ -79,7 +79,7 @@ try {
   const card = page.getByTestId("reliability-card");
   await card.waitFor();
   assert.equal(await card.getAttribute("data-level"), "caution", "3 taken of 4 is 75%");
-  assert.equal((await page.getByTestId("reliability-percent").textContent())?.trim(), "٧٥٪");
+  assert.equal((await page.getByTestId("reliability-percent").textContent())?.trim(), "75٪");
   await page.getByTestId("reliability-remaining").waitFor();
   summary.lookedUp = true;
 

@@ -230,7 +230,7 @@ try {
   await merchantPage.goto(`${base}/merchant/stores/${storeA.slug}/dashboard`);
   await merchantPage.getByTestId("merchant-onboarding").waitFor();
   const readyBefore = await merchantPage.getByTestId("onboarding-ready").innerText();
-  assert.match(readyBefore, /^متجرك جاهز بنسبة [٠-٩]+٪$/, readyBefore);
+  assert.match(readyBefore, /^متجرك جاهز بنسبة \d+٪$/, readyBefore);
   await merchantPage.evaluate(() => {
     Object.defineProperty(navigator, "share", { configurable: true, value: async () => {} });
   });
@@ -315,11 +315,11 @@ try {
 
   // ع-2: every status tab carries its count, and a finer filter narrows the list AND the counts
   // (no order here came through the counter, so «الكاشير» leaves nothing and «الكل» reads zero).
-  await merchantPage.getByRole("button", { name: /^الكل [1-9١-٩][\d٠-٩,٬]*$/ }).waitFor();
+  await merchantPage.getByRole("button", { name: /^الكل [1-9][\d,]*$/ }).waitFor();
   await filters.click();
   await merchantPage.getByTestId("orders-board-channel").selectOption("pos");
   await merchantPage.getByText("لا توجد طلبات تطابق المرشحات الحالية.").waitFor();
-  await merchantPage.getByRole("button", { name: /^الكل [0٠]$/ }).waitFor();
+  await merchantPage.getByRole("button", { name: /^الكل 0$/ }).waitFor();
   await merchantPage.getByTestId("orders-board-reset").click();
   await merchantPage.getByText("UI-A-PAGE-26").waitFor();
 
@@ -329,7 +329,7 @@ try {
   await merchantPage.getByRole("button", { name: "اعرض النتائج" }).click();
   await filters.click();
   await merchantPage.getByTestId("orders-board-channel").selectOption("pos");
-  await appliedChip.filter({ hasText: "٢ فلتر مطبَّق" }).waitFor();
+  await appliedChip.filter({ hasText: "2 فلتر مطبَّق" }).waitFor();
   await appliedChip.click();
   await merchantPage.getByText("UI-A-PAGE-26").waitFor();
   await appliedChip.waitFor({ state: "detached" });
@@ -461,7 +461,7 @@ try {
   await merchantPage.getByLabel("اسم مجموعة جديدة (مثل: كبار الزبائن)").fill("VIP");
   await merchantPage.getByRole("button", { name: "إضافة", exact: true }).click();
   const vipChip = merchantPage.getByTestId("customer-group-chip");
-  await vipChip.filter({ hasText: "VIP · ٠" }).waitFor();
+  await vipChip.filter({ hasText: "VIP · 0" }).waitFor();
   const rowOfA = merchantPage
     .locator("div.rounded-2xl")
     .filter({ hasText: customerA.fullName })
@@ -478,12 +478,12 @@ try {
     .filter({ has: merchantPage.getByTestId("customer-block") });
   assert.equal(await outsiderRow.getByTestId("customer-first-order").count(), 0);
   await rowOfA.getByLabel("+ مجموعة").selectOption({ label: "VIP" });
-  await vipChip.filter({ hasText: "VIP · ١" }).waitFor();
+  await vipChip.filter({ hasText: "VIP · 1" }).waitFor();
   await vipChip.click();
   await merchantPage.getByText("عميل خارج المجموعة").waitFor({ state: "detached" });
   await merchantPage.getByText(customerA.fullName).waitFor();
   await merchantPage.getByRole("button", { name: "إخراج من «VIP»" }).click();
-  await vipChip.filter({ hasText: "VIP · ٠" }).waitFor();
+  await vipChip.filter({ hasText: "VIP · 0" }).waitFor();
   // ت-2 activity: a shopper with no purchase is labelled so, and «معرّضون للفقد» narrows.
   await vipChip.click(); // the group chip toggles off, so the whole store is listed again
   await merchantPage.getByText("عميل خارج المجموعة").waitFor();
@@ -506,7 +506,7 @@ try {
   await merchantPage.getByTestId("customer-row-contact").first().waitFor({ state: "detached" });
   await merchantPage.getByLabel("البحث في الزبائن").fill("خارج");
   await merchantPage.getByRole("button", { name: "بحث", exact: true }).click();
-  await merchantPage.getByTestId("applied-filters").filter({ hasText: "٢ فلتر مطبَّق" }).click();
+  await merchantPage.getByTestId("applied-filters").filter({ hasText: "2 فلتر مطبَّق" }).click();
   await merchantPage.getByText(customerA.fullName).waitFor();
   await merchantPage.getByTestId("applied-filters").waitFor({ state: "detached" });
   await merchantPage.getByTestId("list-col-contact").check();
@@ -538,7 +538,7 @@ try {
   await merchantPage.getByTestId("top-attention").click();
   const waiting = merchantPage.getByRole("menuitem", { name: /طلبات بحاجة لإجراء/ });
   const waitingCount = (await waiting.locator("span").textContent())?.trim();
-  assert.match(waitingCount, /^[١-٩][٠-٩٬]*$/, `orders waiting: ${waitingCount}`);
+  assert.match(waitingCount, /^[1-9][\d,]*$/, `orders waiting: ${waitingCount}`);
   await waiting.click();
   await merchantPage.waitForURL(/\/dashboard\/orders\/action-needed$/);
   const aside = merchantPage.locator("aside");
@@ -793,7 +793,7 @@ try {
   // ج-1: the merchant writes an order down — a product from the search, a line discount, money
   // already received — and lands on it, with what the courier still collects under the total.
   // Last on purpose: a new order for store A would move the owner's paged lists above.
-  const iqd = (value) => new Intl.NumberFormat("ar-IQ").format(value);
+  const iqd = (value) => new Intl.NumberFormat("ar-IQ-u-nu-latn").format(value);
   await prisma.product.create({
     data: {
       storeId: storeA.id,
@@ -811,7 +811,7 @@ try {
   await merchantPage.getByTestId("manual-order-quantity").fill("2");
   await merchantPage.getByTestId("manual-order-discount").fill("1000");
   await merchantPage.getByTestId("manual-order-governorate").selectOption("Baghdad");
-  await merchantPage.getByTestId("manual-order-landmark").fill("الكرادة، شارع ٦٢");
+  await merchantPage.getByTestId("manual-order-landmark").fill("الكرادة، شارع 62");
   await merchantPage.getByTestId("manual-order-fee").fill("3000");
   await merchantPage.getByTestId("manual-order-received").fill("10000");
   await merchantPage.getByTestId("manual-order-method").selectOption("zaincash");
@@ -846,7 +846,7 @@ try {
   await merchantPage.getByTestId("manual-order-pick").first().click();
   await merchantPage.getByTestId("manual-order-quantity").fill("2");
   await merchantPage.getByTestId("manual-order-governorate").selectOption("Baghdad");
-  await merchantPage.getByTestId("manual-order-landmark").fill("الكرادة، شارع ٦٢");
+  await merchantPage.getByTestId("manual-order-landmark").fill("الكرادة، شارع 62");
   await merchantPage.getByTestId("manual-order-fee").fill("3000");
   await merchantPage.getByTestId("manual-order-submit").click();
   await merchantPage.getByText(/بقي من الحجز المسبق/).waitFor();
@@ -899,7 +899,7 @@ try {
   await guestPage.getByTestId("landing-phone").fill("07801234567");
   await guestPage.getByTestId("landing-governorate").selectOption("Baghdad");
   await guestPage.getByTestId("landing-city").fill("بغداد");
-  await guestPage.getByTestId("landing-landmark").fill("المنصور، شارع ١٤ رمضان");
+  await guestPage.getByTestId("landing-landmark").fill("المنصور، شارع 14 رمضان");
   await guestPage.getByTestId("landing-total").getByText(iqd(24000)).waitFor();
   await guestPage.getByTestId("landing-trust").getByText("الدفع عند الاستلام").waitFor();
   await guestPage.screenshot({
@@ -935,7 +935,7 @@ try {
   await freePage.getByTestId("landing-phone").fill("07801234568");
   await freePage.getByTestId("landing-governorate").selectOption("Baghdad");
   await freePage.getByTestId("landing-city").fill("بغداد");
-  await freePage.getByTestId("landing-landmark").fill("المنصور، شارع ١٤ رمضان");
+  await freePage.getByTestId("landing-landmark").fill("المنصور، شارع 14 رمضان");
   await freePage.getByTestId("landing-total").getByText(iqd(20000)).waitFor();
   await freePage.getByTestId("landing-fee").getByText("توصيل مجاني").waitFor();
   await freePage.screenshot({
@@ -979,7 +979,7 @@ try {
   await merchantPage.getByText("مسودّة الفلتر").waitFor();
   await merchantPage.getByText("عطر الحزمة").waitFor({ state: "detached" });
   const productChip = merchantPage.getByTestId("applied-filters");
-  await productChip.filter({ hasText: "١ فلتر مطبَّق" }).click();
+  await productChip.filter({ hasText: "1 فلتر مطبَّق" }).click();
   await merchantPage.getByText("عطر الحزمة").first().waitFor();
   assert.equal(await merchantPage.getByTestId("product-filter-status").inputValue(), "");
   await merchantPage.getByTestId("list-view").click();

@@ -7,6 +7,7 @@ import type { Spec } from "@shared/merchant/spec-kinds";
 import type { AttributeGroup } from "@/components/AttributesEditor";
 import type { ProductVariantRecord } from "@/components/variant-draft";
 import { TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import type { ProductPicture } from "@/lib/product-pictures";
 
 export type Category = {
@@ -82,10 +83,11 @@ export function Input({
   label,
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+  const Field = props.type === "number" ? NumberField : TextField;
   return (
     <label className="block text-right">
       <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">{label}</span>
-      <TextField {...props} />
+      <Field {...props} />
     </label>
   );
 }

@@ -114,7 +114,7 @@ try {
   const box = phone.getByTestId("thread-messages");
   const fromEnd = () => box.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight);
   assert.ok((await fromEnd()) < 3, "it opens on the last message");
-  assert.match(await box.locator("time").last().innerText(), /^[٠-٩]{1,2}:[٠-٩]{2} [صم]$/);
+  assert.match(await box.locator("time").last().innerText(), /^\d{1,2}:\d{2} [صم]$/);
   await shot(phone, "phone-thread");
   await shot(desk, "desk-thread");
 
@@ -191,7 +191,7 @@ try {
   summary.deleteAsks = true;
 
   await prisma.storeSavedReply.create({
-    data: { storeId: store.id, title: "التوصيل", body: "التوصيل ٣٬٠٠٠ د.ع." },
+    data: { storeId: store.id, title: "التوصيل", body: "التوصيل 3,000 د.ع." },
   });
   await desk.reload();
   await desk.getByTestId("message-thread").waitFor();
@@ -199,7 +199,7 @@ try {
   await desk.getByTestId("message-saved-reply").selectOption({ label: "التوصيل" });
   assert.equal(
     await desk.getByTestId("message-input").inputValue(),
-    "أهلاً بك،\nالتوصيل ٣٬٠٠٠ د.ع."
+    "أهلاً بك،\nالتوصيل 3,000 د.ع."
   );
   await press(desk);
   await emptied(desk);
