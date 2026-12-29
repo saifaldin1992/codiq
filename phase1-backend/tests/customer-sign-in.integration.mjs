@@ -12,6 +12,8 @@
  *   7. Email: no password opens it before a code confirmed it; the code does; and an address
  *      somebody typed on a number its holder confirmed later opens nothing until he confirms it.
  *   8. With the merchant's credit spent, the way by phone closes and the password stays.
+ *   9. ق-568: his basket here and the one he filled as a guest hold more than 99 between them: he
+ *      signs in, and the line holds 99.
  *
  * Run: pnpm customer-sign-in:test
  */
@@ -272,6 +274,24 @@ try {
   assert.deepEqual(await ways(), { phone: false, email: true });
   assert.deepEqual(codeOf(await person(store).ask(number(1))), [409, "CODES_NOT_SENT"]);
   assert.equal((await person(store).password(number(1), NEW)).status, 200);
+
+  // ── 9. two baskets ───────────────────────────────────────────────────────
+  await prisma.shoppingCart.updateMany({
+    where: { storeId: store.id, ownerKind: "customer", status: "active" },
+    data: { status: "expired" },
+  });
+  const line = { productId: store.product.id, quantity: 60 };
+  for (const next of [60, 99]) {
+    const guest = person(store);
+    assert.equal((await guest.send("/cart/items", line)).status, 200);
+    const signedIn = await guest.password(number(1), NEW);
+    assert.equal(signedIn.status, 200, JSON.stringify(signedIn.payload));
+    const { cart } = (await guest.send("/cart", undefined, "GET")).payload;
+    assert.deepEqual(
+      cart.items.map((one) => one.quantity),
+      [next]
+    );
+  }
   console.log("customer-sign-in integration passed");
 } finally {
   server.close();

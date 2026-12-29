@@ -4750,6 +4750,8 @@ model StoreWebhook {
   createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
   disabledAt    DateTime?              @map("disabled_at") @db.Timestamptz(6)
   lastSuccessAt DateTime?              @map("last_success_at") @db.Timestamptz(6)
+  /// ق-568: messages that used every attempt since something last reached it.
+  lostInARow    Int                    @default(0) @map("lost_in_a_row") @db.SmallInt
   store         Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
   deliveries    StoreWebhookDelivery[]
 

@@ -334,11 +334,27 @@ try {
     401,
     "19-أ: the token is dead immediately"
   );
-  assert.equal(
-    (await request("/auth/logout", { method: "POST", token: laptop })).status,
-    401,
-    "19-أ: signing out twice is harmless"
-  );
+  // ق-568: with a session that is over, or with none, «خروج» works and the cookie goes.
+  const expiring = (await login("Mozilla/5.0 Expiring")).payload.accessToken;
+  const { id } = await prisma.merchantSession.findFirstOrThrow({
+    where: { merchantId: merchant.payload.account.id },
+    orderBy: { createdAt: "desc" },
+  });
+  const now = Date.now();
+  await prisma.merchantSession.update({
+    where: { id },
+    data: { createdAt: new Date(now - 9 * 3_600_000), expiresAt: new Date(now - 1000) },
+  });
+  for (const [token, over] of [
+    [laptop, "ended"],
+    [expiring, "expired"],
+    ["not-a-session", "unreadable"],
+    [undefined, "absent"],
+  ]) {
+    const left = await request("/auth/logout", { method: "POST", token });
+    assert.equal(left.status, 204, `ق-568: signing out with a session that is ${over}`);
+    assert.match(left.setCookie ?? "", /codiq_session=;.*1970/, `…and its cookie goes (${over})`);
+  }
 
   // ============================================================
   // 7. Every identity has the verb — all three could previously
@@ -416,6 +432,17 @@ try {
     "an employee's session records the device he used"
   );
   assert.match((await deviceOf(shopperToken)) ?? "", /ShopperProbe/, "…and so does a shopper's");
+
+  // ق-568: a store's customer leaves too — signed in while the store is closed, then again after.
+  await prisma.store.update({ where: { id: store.id }, data: { status: "closed" } });
+  for (const over of ["alive", "ended"]) {
+    const out = `/store/${store.slug}/account/logout`;
+    const left = await request(out, { method: "POST", token: shopperToken });
+    assert.equal(left.status, 204, `a customer's session that is ${over}`);
+    assert.match(left.setCookie ?? "", /codiq_customer_session_[^=]+=;.*1970/);
+  }
+  const [ended] = await prisma.customerSession.findMany({ where: { customerId: shopper.id } });
+  assert.ok(ended.revokedAt, "…and the session is ended, not only its cookie");
 
   summary.sessions = {
     listedDevices: listed.payload.sessions

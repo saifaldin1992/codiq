@@ -177,6 +177,22 @@ assert.match(letGo("records").body, /ناقصاً أسبوعاً/);
 assert.match(letGo("moved").body, /متجر آخر/);
 assert.match(letGo("moved").body, /https:\/\/codiq\.test\/store\/sara/);
 
+// ق-568: a webhook address that was stopped — which one, his step, and whether it ever answered.
+const stopped = (lastStatus) =>
+  render(
+    "store.webhook_stopped",
+    { storeName: "متجر سارة", storeSlug: "sara", host: "erp.sara.example", lastStatus },
+    "merchant"
+  );
+NOT_STOCK(stopped(500), "a stopped webhook address");
+for (const said of [/متجر سارة/, /erp\.sara\.example/, /كان 500/, /«شغّله من جديد»/])
+  assert.match(stopped(500).body, said);
+assert.match(
+  stopped(500).body,
+  /codiq\.test\/merchant\/stores\/sara\/dashboard\/settings\/webhooks/
+);
+assert.match(stopped(null).body, /لم يصلنا منه جواب/);
+
 // ق-538: the answer to an agency's paper — until when the badge shows, or why it does not.
 const agency = (decision, more) =>
   render(

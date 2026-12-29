@@ -16,6 +16,8 @@ export const arWebhooks = {
   "webhooks.empty": "لا روابط بعد.",
   "webhooks.active": "يعمل",
   "webhooks.stopped": "متوقّف بعد فشل متكرّر",
+  "webhooks.lost.1": "آخر رسالة لم تصل",
+  "webhooks.lost.2": "آخر رسالتين لم تصلا",
   "webhooks.enable": "شغّله من جديد",
   "webhooks.enabled": "عاد الرابط للعمل.",
   "webhooks.ping": "أرسل تجربة",

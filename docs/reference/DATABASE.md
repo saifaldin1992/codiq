@@ -209,7 +209,7 @@
 | `store_staff_memberships` | `StoreStaffMembership` | 16 | ✓ | `Staff`، `Store`، `StoreAuditEvent`، `StoreRole` |  |
 | `store_visits_daily` | `StoreVisitDaily` | 4 | ✓ | `Store` | ق-202: daily visit totals per store — no identity, no IP, no path; Baghdad calendar days. isitors is deduplicated by a first-party cookie holding only the d… |
 | `store_webhook_deliveries` | `StoreWebhookDelivery` | 12 |  | `StoreWebhook` | ق-331: one event sent to one endpoint, with its attempts. |
-| `store_webhooks` | `StoreWebhook` | 9 | ✓ | `Store` | ق-331 (24-د): a store's webhook endpoint — https only, signed, at most five per store. |
+| `store_webhooks` | `StoreWebhook` | 10 | ✓ | `Store` | ق-331 (24-د): a store's webhook endpoint — https only, signed, at most five per store. |
 | `storefront_rate_limits` | `StorefrontRateLimit` | 5 |  |  |  |
 | `stores` | `Store` | 97 |  | `District`، `Governorate`، `Merchant`، `PlatformOwner` |  |
 | `subscription_events` | `SubscriptionEvent` | 7 |  | `Merchant`، `MerchantSubscription` | Phase 30 (ق-269): one change of billing state and why. Append-only. |

@@ -14,9 +14,9 @@
 - `POST /merchant/stores/:storeSlug/webhooks/:webhookId/enable`
 - `POST /merchant/stores/:storeSlug/webhooks/:webhookId/ping`
 
-## الجداول (2)
+## الجداول (3)
 
-`store_webhook_deliveries`، `store_webhooks`
+`notification_outbox`، `store_webhook_deliveries`، `store_webhooks`
 
 ## الاختبارات
 

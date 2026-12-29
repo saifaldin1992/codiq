@@ -14,10 +14,10 @@ import type { Express } from "express";
 import { asyncRoute, bearerToken, clearWebSession, requireTrustedWriteOrigin } from "../shared.js";
 import { verifyAnySession } from "../../auth/identity.js";
 import {
-  endCurrentSession,
   listSessions,
   revokeOtherSessions,
   revokeSession,
+  signOut,
 } from "../../services/session.service.js";
 
 export function registerSessionRoutes(app: Express) {
@@ -33,8 +33,7 @@ export function registerSessionRoutes(app: Express) {
     "/auth/logout",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const claims = await verifyAnySession(bearerToken(request));
-      await endCurrentSession(claims);
+      await signOut(async () => verifyAnySession(bearerToken(request)));
       // The cookie goes too. Revoking the row without clearing the cookie leaves
       // the browser sending a dead token on every request — every one a 401 the
       // person cannot explain.

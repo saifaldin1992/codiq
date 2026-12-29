@@ -15,6 +15,7 @@ import { BILLING_NOTICE_EVENTS, billingMessage } from "../billing-message.js";
 import { featuresStoppingMessage } from "../features-stopping-message.js";
 import { planFitMessage } from "../plan-fit-message.js";
 import { idleStoreMessage } from "../idle-store-message.js";
+import { webhookStoppedMessage } from "../webhook-stopped-message.js";
 import { ORDER_LIMIT_EVENTS, orderLimitMessage } from "../order-limit-message.js";
 import { TILL_MONTH_EVENTS, tillMonthMessage } from "../till-month-message.js";
 import { trialEndingMessage } from "../trial-ending-message.js";
@@ -212,6 +213,7 @@ export function renderMessage(row: {
   if (row.eventType === AGENCY_EVENT) return agencyMessage(storeName, payload, linkLine);
   if (DOMAIN_EVENTS.includes(row.eventType))
     return domainMessage(row.eventType, storeName, payload, linkLine);
+  if (row.eventType === "store.webhook_stopped") return webhookStoppedMessage(payload);
   // ق-250: a maintenance window that touches this merchant (scheduled, ended, cancelled).
   if ((MAINTENANCE_NOTICE_EVENTS as readonly string[]).includes(row.eventType))
     return maintenanceMessage(row.eventType, payload);

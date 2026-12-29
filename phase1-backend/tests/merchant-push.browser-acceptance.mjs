@@ -8,7 +8,7 @@
  *   the link  a notification of his OTHER store opens that very order; signed out, he lands on it
  *             after he signs in.
  *   kept      a browser the server forgot is saved again when the dashboard opens; signing out
- *             forgets it.
+ *             forgets it. With his session over already the browser itself lets go (ق-568).
  *   iPhone    in the browser it cannot say yes: the steps to the home screen stand in its place.
  *
  * The browser's push service is stood in (helpers/phone-push.mjs); the rest is real.
@@ -127,6 +127,22 @@ try {
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
   await page.waitForURL(`**${message.url}`);
   await page.getByRole("heading", { name: orderNumber, exact: false }).first().waitFor();
+  const held = () => page.evaluate(() => localStorage.getItem("fake-push:/merchant/push/"));
+  await page.goto(settings);
+  await page.waitForLoadState("networkidle");
+  await card.getByTestId("merchant-push-switch").click();
+  await card.getByText("أوقف الإشعارات").waitFor();
+  assert.ok(await held(), "yes again on this phone");
+  await page.getByRole("button", { name: "فتح القائمة" }).click();
+  await prisma.merchantSession.updateMany({
+    where: { merchantId: store.merchantId },
+    data: { revokedAt: new Date() },
+  });
+  await page.getByRole("button", { name: "تسجيل الخروج" }).first().click();
+  await page.waitForURL("**/merchant/login*");
+  assert.equal(await held(), null, "a session over already: the browser lets go by itself");
+  const cookies = (await page.context().cookies(base)).map(({ name }) => name);
+  assert.ok(!cookies.some((name) => name.endsWith("codiq_session")), "…and holds no session");
 
   // ── an iPhone, still in its browser ────────────────────────────────────────
   const iphone = await opened.phone("iphone");

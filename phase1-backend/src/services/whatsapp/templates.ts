@@ -106,7 +106,10 @@ export function validateWhatsappTemplatesInput(raw: unknown): Record<string, str
     if (!WHATSAPP_TEMPLATE_KEYS.includes(key as WhatsappTemplateKey)) {
       throw new HttpError(422, "INVALID_INPUT", `قالب واتساب غير معروف: ${key}`);
     }
+  }
+  for (const key of WHATSAPP_TEMPLATE_KEYS) {
     const value = entries[key];
+    if (value === undefined) continue;
     if (typeof value !== "string")
       throw new HttpError(422, "INVALID_INPUT", `قالب واتساب «${key}» يجب أن يكون نصاً.`);
     const trimmed = value.trim();

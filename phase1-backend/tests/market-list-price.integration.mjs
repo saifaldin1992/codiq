@@ -14,9 +14,13 @@
  * 3. ق-401: a discount on the dearest price a product may carry is worked out, not refused — in
  *    the card, in the database's own function, and in a list ordered by price.
  *
+ * 4. ق-568: a page of the whole market reads its pictures for the cards on it alone, and the options
+ *    and deals once — in every order, so by price is no slower than by date.
+ *
  * Run: pnpm market:price
  */
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { pictureIn } from "./helpers/market-fields.mjs";
@@ -26,6 +30,7 @@ const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guar
 assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
 const { prisma } = await import("../src/db/prisma.ts");
 const { listMarketProducts } = await import("../src/modules/market-catalog/products.service.ts");
+const { MARKET_PRODUCT_SORTS } = await import("../src/modules/market-catalog/schema.ts");
 
 const testId = `mlp${Date.now().toString(36)}`;
 const HOUR = 3_600_000;
@@ -140,15 +145,21 @@ const truth = await prisma.$queryRaw`
          max(codiq_live_price(product_id, price_iqd, now()))::int AS max_price
     FROM product_variants WHERE product_id = ANY(${ids}::uuid[]) GROUP BY product_id`;
 
-// The statement the list runs, caught on its way to the database.
-const statements = [];
-const queryRaw = prisma.$queryRaw.bind(prisma);
-prisma.$queryRaw = (strings, ...values) => {
-  statements.push(Array.isArray(strings) ? Prisma.sql(strings, ...values) : strings);
-  return queryRaw(strings, ...values);
-};
-const { products } = await listMarketProducts({ ids, limit: 24 });
-prisma.$queryRaw = queryRaw;
+/** A page of the list, and the statement it runs, caught on its way to the database. */
+async function caught(query) {
+  const statements = [];
+  const queryRaw = prisma.$queryRaw.bind(prisma);
+  prisma.$queryRaw = (strings, ...values) => {
+    statements.push(Array.isArray(strings) ? Prisma.sql(strings, ...values) : strings);
+    return queryRaw(strings, ...values);
+  };
+  const { products } = await listMarketProducts(query);
+  prisma.$queryRaw = queryRaw;
+  const list = statements.find((sql) => /JOIN products p|FROM products p/.test(sql.text));
+  assert.ok(list, "the market list statement was caught");
+  return { products, list };
+}
+const { products, list } = await caught({ ids, limit: 24 });
 
 try {
   const shown = Object.fromEntries(products.map((p) => [p.id, [p.priceIqd, p.maxPriceIqd]]));
@@ -161,8 +172,6 @@ try {
   const byPrice = await listMarketProducts({ q: testId, sort: "price_desc", limit: 24 });
   assert.equal(byPrice.products[0]?.id, dearest.id, "…and the list orders by it");
 
-  const list = statements.find((sql) => /FROM products p/.test(sql.text));
-  assert.ok(list, "the market list statement was caught");
   const plan = await prisma.$queryRawUnsafe(
     `EXPLAIN (VERBOSE, FORMAT TEXT) ${list.text}`,
     ...list.values
@@ -172,6 +181,36 @@ try {
     !/codiq_live_(price|deal_percent|sale_percent)/.test(text),
     "no per-row price function"
   );
+
+  // ── 4. a page reads for its own cards ────────────────────────────────────
+  const others = Array.from({ length: 40 }, (_, n) => ({
+    ...{ id: randomUUID(), storeId: store.id, sku: `${testId}-more-${n}`, name: `سوار ${n}` },
+    ...{ priceIqd: 5000 + n * 250, stockQuantity: 5 },
+  }));
+  await prisma.product.createMany({ data: others });
+  await prisma.productImage.createMany({
+    data: others.map(({ id }) => ({ productId: id, ...pictureIn(store.id).create })),
+  });
+  const readsOf = (node) => [
+    ...(node.Alias ? [[node.Alias, node["Actual Loops"]]] : []),
+    ...(node.Plans ?? []).flatMap(readsOf),
+  ];
+  for (const sort of MARKET_PRODUCT_SORTS) {
+    const page = await caught({ sort, period: "month", limit: 10 });
+    assert.equal(page.products.length, 10, sort);
+    const [explained] = await prisma.$queryRawUnsafe(
+      `EXPLAIN (ANALYZE, FORMAT JSON) ${page.list.text}`,
+      ...page.list.values
+    );
+    const times = { pi: 0, pv: 0, d: 0 };
+    for (const [alias, loops] of readsOf(explained["QUERY PLAN"][0].Plan))
+      if (alias in times) times[alias] += loops;
+    // Eleven cards (the page and the one that says there is more), and once for the order.
+    assert.ok(
+      times.pi <= 11 && times.pv <= 12 && times.d <= 12,
+      `${sort}: ${JSON.stringify(times)}`
+    );
+  }
   console.log(JSON.stringify({ suite: "market-list-price", status: "passed" }));
 } finally {
   await prisma.marketCampaign.delete({ where: { id: campaign.id } });

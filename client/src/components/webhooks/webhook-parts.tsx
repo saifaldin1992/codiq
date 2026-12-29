@@ -13,6 +13,8 @@ export type Webhook = {
   createdAt: string;
   disabledAt: string | null;
   lastSuccessAt: string | null;
+  /** Messages lost since something last arrived there; three stop it (ق-568). */
+  lostInARow: number;
 };
 
 export type Delivery = {
@@ -55,6 +57,12 @@ export function WebhookRow({
           data-testid="webhook-state"
         >
           {hook.disabledAt ? t("webhooks.stopped") : t("webhooks.active")}
+          {!hook.disabledAt && hook.lostInARow > 0 ? (
+            <span className="text-codiq-danger" data-testid="webhook-lost">
+              {" · "}
+              {t(hook.lostInARow === 1 ? "webhooks.lost.1" : "webhooks.lost.2")}
+            </span>
+          ) : null}
         </p>
       </div>
       {hook.disabledAt ? (

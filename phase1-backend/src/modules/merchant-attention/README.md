@@ -10,9 +10,9 @@
 
 - `GET /merchant/stores/:storeSlug/attention`
 
-## الجداول (4)
+## الجداول (5)
 
-`customer_erasure_requests`، `return_requests`، `store_orders`، `support_tickets`
+`customer_erasure_requests`، `return_requests`، `store_orders`، `store_webhooks`، `support_tickets`
 
 ## الاختبارات
 

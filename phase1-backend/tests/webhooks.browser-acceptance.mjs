@@ -50,8 +50,14 @@ try {
   await page.getByText(/لم تصل التجربة/).waitFor();
   summary.ping = true;
 
-  await prisma.storeWebhook.update({ where: { id: saved.id }, data: { disabledAt: new Date() } });
+  // ق-568: what was lost is said while it works; once stopped, the top bar leads here.
+  await prisma.storeWebhook.update({ where: { id: saved.id }, data: { lostInARow: 2 } });
   await page.reload();
+  await page.getByTestId("webhook-lost").getByText("آخر رسالتين لم تصلا").waitFor();
+  await prisma.storeWebhook.update({ where: { id: saved.id }, data: { disabledAt: new Date() } });
+  await page.goto(`${base}/merchant/stores/${store.slug}/dashboard`);
+  await page.getByTestId("top-attention").click();
+  await page.getByRole("menuitem", { name: "روابط إشعار متوقفة" }).click();
   await page.getByText("متوقّف بعد فشل متكرّر").waitFor();
   await page.getByRole("button", { name: "شغّله من جديد" }).click();
   await page.getByText("يعمل", { exact: true }).waitFor();

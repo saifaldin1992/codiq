@@ -227,6 +227,8 @@ try {
       // ق-419: a working domain lost a DNS record, and a domain let go — his shop's address, to him.
       "store.domain_failing": "operational",
       "store.domain_released": "operational",
+      // ق-568: his system stopped answering, and its webhook address was stopped.
+      "store.webhook_stopped": "operational",
       // ق-538: the answer to a paper he sent, and its reason — his to know whatever he muted.
       "brand.agency_answered": "operational",
       // ق-250: the merchant is told a maintenance window was scheduled and that it ended. Operational —

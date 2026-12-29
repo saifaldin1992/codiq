@@ -43,6 +43,7 @@ export const arMailEvents: Record<string, string> = {
   "brand.agency_answered": "جواب ورقة وكالة",
   "store.domain_failing": "سجلّ دومين ناقص",
   "store.domain_released": "انفصل دومين متجر",
+  "store.webhook_stopped": "توقف رابط إشعار لأن نظام المتجر لا يجيب",
   "maintenance.scheduled": "صيانة مجدولة",
   "maintenance.ended": "انتهت الصيانة",
   "maintenance.cancelled": "أُلغيت الصيانة",

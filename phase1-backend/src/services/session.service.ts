@@ -133,7 +133,7 @@ export async function listSessions(
 }
 
 /** Ends the session making the request. Idempotent: signing out twice is fine. */
-export async function endCurrentSession(claims: SessionClaims, now = new Date()): Promise<void> {
+async function endCurrentSession(claims: SessionClaims, now = new Date()): Promise<void> {
   const { model, owner } = tableFor(claims.identityKind);
   await (model as { updateMany: (args: unknown) => Promise<{ count: number }> }).updateMany({
     // Scoped to the SUBJECT as well as the id: a token cannot end a session that
@@ -141,6 +141,18 @@ export async function endCurrentSession(claims: SessionClaims, now = new Date())
     where: { id: claims.sessionId, [owner]: claims.subjectId, revokedAt: null },
     data: { revokedAt: now },
   });
+}
+
+/**
+ * ق-568 — «خروج» always works. A session that is over already (expired, ended elsewhere, or none at
+ * all) is what he asked for, so the caller goes on to clear the cookie. Any other failure is told.
+ */
+export async function signOut(readSession: () => Promise<SessionClaims>): Promise<void> {
+  try {
+    await endCurrentSession(await readSession());
+  } catch (error) {
+    if (!(error instanceof HttpError && error.status === 401)) throw error;
+  }
 }
 
 /**

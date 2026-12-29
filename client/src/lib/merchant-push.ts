@@ -4,7 +4,7 @@
  */
 import { useEffect } from "react";
 import { dashboardApi } from "./dashboard-api";
-import { keepPush, turnPushOff, type PushPlace } from "./push";
+import { keepPush, silenceHere, turnPushOff, type PushPlace } from "./push";
 import { useWebManifest } from "./web-manifest";
 
 export const MERCHANT_PUSH: PushPlace = {
@@ -21,8 +21,14 @@ export function useMerchantApp(signedIn: boolean) {
   }, [signedIn]);
 }
 
-/** Before signing out: this phone stops hearing about his orders. It never holds him back. */
-export const forgetThisPhone = () => turnPushOff(MERCHANT_PUSH).catch(() => undefined);
+/**
+ * Before signing out: this phone stops hearing about his orders, with his session over too
+ * (ق-568). It never holds him back.
+ */
+export const forgetThisPhone = () =>
+  turnPushOff(MERCHANT_PUSH)
+    .catch(() => silenceHere(MERCHANT_PUSH))
+    .catch(() => undefined);
 
 /** iPhone and iPad take notifications only for a site on the home screen; an iPad says «Mac». */
 export function needsHomeScreen() {

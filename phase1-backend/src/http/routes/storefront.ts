@@ -56,12 +56,14 @@ import {
 import { requestCustomerPasswordResetSchema } from "../schemas/password-reset.schema.js";
 import { reviewSummary } from "../../services/product-review.service.js";
 import { requestPasswordReset } from "../../services/password-reset.service.js";
+import { signOut } from "../../services/session.service.js";
 import { parseOrThrow } from "../validate.js";
 import {
   asyncRoute,
   authenticatedUpload,
   clearGuestCartCookie,
   customerCookieName,
+  customerToken,
   guestCartToken,
   limitStorefrontWriteWithAddressCeiling,
   limitUpload,
@@ -69,6 +71,7 @@ import {
   refundStorefrontWriteWithAddressCeiling,
   requireStorefrontCustomer,
   requireTrustedWriteOrigin,
+  resolveStore,
   resolveStorefrontStore,
   setCustomerSession,
   setGuestCartCookie,
@@ -376,11 +379,8 @@ export function registerStorefrontRoutes(app: Express) {
     "/store/:storeSlug/account/logout",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const { claims, store } = await requireStorefrontCustomer(request);
-      await prisma.customerSession.updateMany({
-        where: { id: claims.sessionId, customerId: claims.subjectId, revokedAt: null },
-        data: { revokedAt: new Date() },
-      });
+      const store = await resolveStore(request.params.storeSlug); // open or closed (ق-568)
+      await signOut(async () => verifyTypedSession(customerToken(request), "customer"));
       response.clearCookie(customerCookieName(store.slug), {
         httpOnly: true,
         sameSite: "lax",

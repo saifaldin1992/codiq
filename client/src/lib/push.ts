@@ -101,6 +101,11 @@ export async function keepPush(place: PushPlace) {
   await save(place, subscription, false);
 }
 
+/** The browser alone lets go, when the server cannot be told: its next push there is refused. */
+export async function silenceHere(place: PushPlace) {
+  await (await currentSubscription(place))?.unsubscribe();
+}
+
 /** Forgets this browser on the server first, then in the browser. */
 export async function turnPushOff(place: PushPlace) {
   const subscription = await currentSubscription(place);

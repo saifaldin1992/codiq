@@ -35888,8 +35888,7 @@
                     "storeSlug": {
                       "type": "string",
                       "description": "المتجر الذي تخص هذه القائمة — صدىً مقصود يجعل الاستجابة واصفةً لنفسها."
-                    },
-                    "counts": {}
+                    }
                   }
                 }
               }
@@ -109416,7 +109415,7 @@
             ]
           },
           "422": {
-            "description": "`CODE_SPENT` · `INVALID_CART_QUANTITY` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`CODE_SPENT` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -109426,7 +109425,6 @@
             },
             "x-codiq-error-codes": [
               "CODE_SPENT",
-              "INVALID_CART_QUANTITY",
               "INVALID_INCIDENT",
               "VALIDATION_FAILED"
             ]
@@ -109740,7 +109738,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_CART_QUANTITY` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -109749,7 +109747,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_CART_QUANTITY",
               "INVALID_INCIDENT",
               "VALIDATION_FAILED"
             ]
@@ -109902,7 +109899,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_CART_QUANTITY` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -109911,7 +109908,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_CART_QUANTITY",
               "INVALID_INCIDENT",
               "VALIDATION_FAILED"
             ]
@@ -110007,7 +110003,7 @@
             ]
           },
           "403": {
-            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED` · `STORE_BOUNDARY_DENIED`",
+            "description": "`CSRF_ORIGIN_DENIED` · `IDENTITY_BOUNDARY_DENIED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -110017,8 +110013,7 @@
             },
             "x-codiq-error-codes": [
               "CSRF_ORIGIN_DENIED",
-              "IDENTITY_BOUNDARY_DENIED",
-              "STORE_BOUNDARY_DENIED"
+              "IDENTITY_BOUNDARY_DENIED"
             ]
           },
           "404": {
@@ -110051,19 +110046,6 @@
               "INVALID_INCIDENT",
               "INVALID_MAINTENANCE_WINDOW",
               "INVALID_OVERRIDE_WINDOW"
-            ]
-          },
-          "423": {
-            "description": "`STORE_IN_MAINTENANCE`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "x-codiq-error-codes": [
-              "STORE_IN_MAINTENANCE"
             ]
           },
           "500": {
@@ -111704,7 +111686,7 @@
             ]
           },
           "422": {
-            "description": "`INVALID_CART_QUANTITY` · `INVALID_INCIDENT` · `VALIDATION_FAILED`",
+            "description": "`INVALID_INCIDENT` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -111713,7 +111695,6 @@
               }
             },
             "x-codiq-error-codes": [
-              "INVALID_CART_QUANTITY",
               "INVALID_INCIDENT",
               "VALIDATION_FAILED"
             ]
@@ -112774,7 +112755,7 @@
             ]
           },
           "422": {
-            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `GUEST_CHECKOUT_DISABLED` · `INSUFFICIENT_AVAILABLE_STOCK` · `INVALID_CART_QUANTITY` · `INVALID_FULFILMENT` · `INVALID_FULL_NAME` · `INVALID_INCIDENT` · `LANDING_NOT_ENABLED` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PICKUP_NOT_AVAILABLE` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
+            "description": "`ADDON_UNAVAILABLE` · `CART_EMPTY` · `GUEST_CHECKOUT_DISABLED` · `INSUFFICIENT_AVAILABLE_STOCK` · `INVALID_FULFILMENT` · `INVALID_FULL_NAME` · `INVALID_INCIDENT` · `LANDING_NOT_ENABLED` · `ORDER_LIMIT_EXCEEDED` · `ORDER_TOTAL_TOO_LARGE` · `PICKUP_NOT_AVAILABLE` · `PRODUCT_UNAVAILABLE` · `STORE_ON_VACATION` · `VALIDATION_FAILED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -112787,7 +112768,6 @@
               "CART_EMPTY",
               "GUEST_CHECKOUT_DISABLED",
               "INSUFFICIENT_AVAILABLE_STOCK",
-              "INVALID_CART_QUANTITY",
               "INVALID_FULFILMENT",
               "INVALID_FULL_NAME",
               "INVALID_INCIDENT",
