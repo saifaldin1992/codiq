@@ -37,7 +37,8 @@ export function OrderHead({ order, scope, onBack, children }: Props) {
     <Card look="xl">
       <BackToOrders onBack={onBack} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        {/* The words wrap beside the total: the moves below stay in sight. */}
+        <div className="min-w-0 flex-1 basis-40">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-2xl font-bold text-codiq-text">{order.orderNumber}</h2>
             <StatusBadge status={order.status} fulfilment={order.fulfilment} />
@@ -54,7 +55,7 @@ export function OrderHead({ order, scope, onBack, children }: Props) {
           </p>
           <NumberHint mark={order.numberMark} />
         </div>
-        <div className="rounded-2xl bg-codiq-canvas px-4 py-2.5 text-left">
+        <div className="shrink-0 rounded-2xl bg-codiq-canvas px-4 py-2.5 text-left">
           <p className="text-[11px] font-bold text-codiq-text-muted">{t("orderPage.total")}</p>
           <p className="mt-0.5 font-bold text-codiq-text">{formatAmount(order.totalIqd)}</p>
         </div>

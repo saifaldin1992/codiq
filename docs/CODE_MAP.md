@@ -13,7 +13,7 @@
 | المجلّد | لماذا هو | ملفّات | أسطر | يستورد من | يستورده |
 |---|---|---|---|---|---|
 | `client/src` | نقطة دخول الواجهة والتوجيه | 3 | 339 | components، components/ui، contexts، lib، pages، shared | components، components/ui |
-| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 651 | 68170 | client/src، components/ui، config، contexts، dashboard، hooks، i18n، lib، market، messaging، shared | client/src، dashboard، hooks، lib، market، pages، phase1-backend/tests |
+| `client/src/components` | مكوّنات لوحات التاجر والمالك: كلّ شاشة وأجزاؤها | 651 | 68171 | client/src، components/ui، config، contexts، dashboard، hooks، i18n، lib، market، messaging، shared | client/src، dashboard، hooks، lib، market، pages، phase1-backend/tests |
 | `client/src/components/ui` | مكتبة المكوّنات الأساسيّة (أزرار، نوافذ، حقول) — ما بقي منها مستعملاً | 42 | 2650 | client/src، contexts، hooks، i18n، lib، shared | client/src، components، config، dashboard، lib، market، messaging، pages |
 | `client/src/config` | مصدر القوائم الواحد لكلّ لوحة، ومرآة رموز الصلاحيّات | 8 | 991 | components/ui، i18n، shared | components، dashboard، i18n، lib، pages |
 | `client/src/contexts` | مزوّد الصفحة الفاتحة | 1 | 51 | — | client/src، components، components/ui |
@@ -167,7 +167,7 @@
 |---|---|---|---|---|---|
 | `phase1-backend/scripts` | سكربتات التشغيل: توليد الوثيقة، والبذر، والنسخ | 24 | 5128 | phase1-backend/scripts/seed، phase1-backend/src، auth، backup، config، db، demo، modules/market-payments، modules/market-stores، modules/market-visual، notifications، services | phase1-backend/tests |
 | `phase1-backend/scripts/seed` | ما تشترك به بذرة العرض وبذرة الموقع التجريبيّ، وتجّاره | 8 | 970 | auth، db، modules/store-identity، services | phase1-backend/scripts |
-| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 559 | 135238 | components، phase1-backend/scripts، phase1-backend/src، auth، db، http، modules/product-options، notifications، services، services/bundles، services/entitlement، services/product-sheet، services/soft-delete، shared، tools | — |
+| `phase1-backend/tests` | الاختبارات والحرّاس — كلّها يشغّلها CI (`ci-wiring`) | 559 | 135243 | components، phase1-backend/scripts، phase1-backend/src، auth، db، http، modules/product-options، notifications، services، services/bundles، services/entitlement، services/product-sheet، services/soft-delete، shared، tools | — |
 | `prisma` | مخطّط القاعدة وهجراتها (ما بعد `RELEASED` لم يُنشر) | 275 | 17001 | — | — |
 | `server` | العمليّتان في الحاوية: الخادم وعامل الإشعارات | 3 | 498 | auth، config، db، events، http، jobs، logging، modules/platform-identity، observability، services | — |
 | `shared` | ما يتشاركه البرنامجان: كلّ قاعدةٍ يطبّقانها معاً، مكتوبةٌ مرّةً واحدة | 50 | 1958 | — | client/src، components، components/ui، config، i18n، lib، market، pages، auth، http/schemas، modules/digital-products، modules/manual-orders، modules/market-account، modules/market-cart، modules/market-catalog، modules/market-payments، modules/market-rewards، modules/market-stores، modules/messaging، modules/order-contact، modules/platform-customers، modules/platform-identity، modules/product-bundles، modules/product-numbers، modules/product-options، modules/stock-count، modules/stock-table، modules/store-look، modules/till، notifications، services، services/delivery، services/entitlement، services/export، services/idle-stores، services/orders، services/plan-fit، services/product-sheet، services/storefront، services/whatsapp، phase1-backend/tests |

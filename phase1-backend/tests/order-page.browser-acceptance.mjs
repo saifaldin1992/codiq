@@ -69,10 +69,15 @@ try {
     addons,
   });
   const wrap = [{ id: "1", name: "تغليف هدية", priceIqd: 2000 }];
+  // Yesterday at 10:58 in the morning, as wide as an hour is written: what comes first is the same
+  // at any hour.
+  const yesterday = new Date();
+  yesterday.setUTCHours(7 - 24, 58);
   const order = await prisma.storeOrder.create({
     data: {
       storeId: store.id,
       orderNumber: "1024",
+      createdAt: yesterday,
       status: "new",
       source: "storefront",
       paymentMethodCode: "cod",
