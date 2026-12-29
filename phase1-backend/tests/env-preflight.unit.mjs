@@ -495,6 +495,17 @@ assert.equal(
   "a server that says it is a test boots"
 );
 assert.equal(testSwitchBootRefusal({ NODE_ENV: "production" }), null, "no switch, no refusal");
+// ق-575: the platform's main copy refuses them whatever it is told; staging is where they are used.
+for (const name of [
+  "CODIQ_PHONE_CODES_PROVIDER",
+  "CODIQ_WHATSAPP_PROVIDER",
+  "CODIQ_PAYMENTS_PROVIDER",
+]) {
+  const told = { NODE_ENV: "production", CODIQ_ALLOW_TEST_SWITCHES: "true", [name]: "fake" };
+  const main = testSwitchBootRefusal({ ...told, CODIQ_ENVIRONMENT: "production" });
+  assert.match(main ?? "", new RegExp(name), `${name}: the main copy`);
+  assert.equal(testSwitchBootRefusal({ ...told, CODIQ_ENVIRONMENT: "staging" }), null, name);
+}
 assert.equal(
   testSwitchBootRefusal({ CODIQ_ALLOW_OWNER_REGISTRATION: "true" }),
   null,

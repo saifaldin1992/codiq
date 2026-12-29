@@ -101,7 +101,7 @@ export class CloudflareEmailProvider implements NotificationProvider {
   }
 }
 
-/** «كودك <no-reply@…>» as the two fields this API takes. */
+/** «كودك <noreply@…>» as the two fields this API takes. */
 function sender(from: string) {
   const [, name, address] = /^(.*)<([^<>]+)>$/.exec(from) ?? [];
   if (!address) return from;

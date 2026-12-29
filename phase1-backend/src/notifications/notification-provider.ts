@@ -98,7 +98,7 @@ export function httpMailSettingsFromEnv(
 /**
  * ق-184 — the address a human can reply to, and the audience that gets it.
  *
- * Every message this platform sent went out from `no-reply@` with NO reply
+ * Every message this platform sent went out from `noreply@` with NO reply
  * path at all. For a shopper's order confirmation that is defensible — his
  * question is «متى يوصل طلبي؟» and it belongs to the shop, not to us. For the
  * merchant it is not: the trial-expiry notice, the digest and above all the

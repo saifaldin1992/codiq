@@ -119,7 +119,7 @@ GitHub Actions:  ci  ──(نجح، ثم ضغطة المالك)──►  deplo
 كلمة المرور يُرسَلان بمزوّد البريد أدناه، ويُبنيان من `CODIQ_PUBLIC_BASE_URL` — بلا أحدهما لا يستطيع متسوّق جديد الشراء.
 
 ## ٣. البريد
-استخدم **Resend** (`CODIQ_RESEND_API_KEY`) أو أيّ SMTP (`CODIQ_SMTP_*`)، وتحقّق من النطاق المرسِل (SPF/DKIM).
+استخدم **Resend** (`CODIQ_RESEND_API_KEY`)، وتحقّق من النطاق المرسِل (SPF/DKIM). SMTP (`CODIQ_SMTP_*`) لمضيف غير كلاودفلير: النشر من هنا لا يرسله.
 اختبر: `pnpm mail:probe`.
 **مرسل ثانٍ** (ق-549، اختياريّ): إن رفض Resend رسالة أو لم يُجب خرجت من Cloudflare Email Service. فعّل فيه نطاق المرسِل، ثم ضع
 `CODIQ_CF_MAIL_API_TOKEN` (صلاحيّة «Email Sending: Edit» وحدها) و`CODIQ_CF_MAIL_ACCOUNT_ID`، واختبره: `pnpm mail:probe -- --second`.
@@ -155,16 +155,20 @@ GitHub Actions:  ci  ──(نجح، ثم ضغطة المالك)──►  deplo
 | Secret | `CODIQ_DB_URL_POOLED` | رابط Neon المجمّع (`-pooler`) كما نُسخ — يصير `CODIQ_POSTGRES_URL` على الدور `codiq_app` |
 | Secret | `CODIQ_APP_DB_PASSWORD` | `openssl rand -base64 36` — كلمة سرّ الدور `codiq_app` الذي يتّصل به الخادم (ق-402). النشر ينشئ الدور ويمنحه صلاحيّاته بعد الهجرات، ويتوقّف قبلها إن غابت هذه الكلمة |
 | Secret | `SESSION_JWT_SECRET` | `openssl rand -base64 48` |
-| Secret | `PRODUCT_S3_ENDPOINT` · `…_BUCKET` · `…_ACCESS_KEY_ID` · `…_SECRET_ACCESS_KEY` | حاوية R2 للصور |
-| Secret | `CODIQ_RESEND_API_KEY` · `CODIQ_MAIL_FROM` · `CODIQ_RESEND_WEBHOOK_SECRET` | البريد |
+| Secret | `PRODUCT_S3_ENDPOINT` · `PRODUCT_S3_BUCKET` · `PRODUCT_S3_ACCESS_KEY_ID` · `PRODUCT_S3_SECRET_ACCESS_KEY` | حاوية R2 للصور |
+| Secret | `CODIQ_RESEND_API_KEY` · `CODIQ_RESEND_WEBHOOK_SECRET` | البريد، وإشعاراته الراجعة |
+| Secret | `CODIQ_MAIL_FROM` | المرسل: `Codiq <noreply@codiqos.com>` على الرئيسيّة، و`Codiq تجريبي <noreply@codiqos.com>` على التجريبيّة |
+| Secret (اختياريّ) | `CODIQ_SUPPORT_EMAIL` | بريد يصله ردّ التاجر على رسائل المنصّة. بدونه لا عنوان ردّ |
 | Secret (الـWorker وحده) | `CODIQ_ALERT_EMAIL` | بريد من يُخبَر إن توقّفت المنصّة (ق-527). يحتاج `CODIQ_RESEND_API_KEY` و`CODIQ_MAIL_FROM` معه، وبدونه المراقب مطفأ |
-| Secret (اختياريّ) | `SENTRY_DSN` · `CODIQ_OTEL_ENDPOINT` · `CODIQ_OTEL_HEADERS` · `CODIQ_OTEL_SAMPLE_RATIO` · `CODIQ_MAP_TILE_URL` · `CODIQ_PAYMENTS_PROVIDER` · `CODIQ_PHONE_CODES_PROVIDER` · `CODIQ_PAYMENTS_WEBHOOK_SECRET` · `CODIQ_PARTNER_APP_SECRET` · `CODIQ_CUSTOM_DOMAIN_TARGET` · `CODIQ_CF_SAAS_ZONE_ID` · `CODIQ_CF_SAAS_API_TOKEN` · `CODIQ_CF_MAIL_API_TOKEN` · `CODIQ_CF_MAIL_ACCOUNT_ID` | المراقبة والتتبّع (`docs/TRACING.md`) والخريطة والدفع والشريك ونطاقات التجّار (`docs/CUSTOM_DOMAINS.md`) ومرسل البريد الثاني |
+| Secret (اختياريّ) | `SENTRY_DSN` · `CODIQ_OTEL_ENDPOINT` · `CODIQ_OTEL_HEADERS` · `CODIQ_OTEL_SAMPLE_RATIO` · `CODIQ_MAP_TILE_URL` · `CODIQ_MAP_TILE_ATTRIBUTION` · `CODIQ_MAP_MAX_ZOOM` · `CODIQ_PAYMENTS_PROVIDER` · `CODIQ_PAYMENTS_WEBHOOK_SECRET` · `CODIQ_PHONE_CODES_PROVIDER` · `CODIQ_WHATSAPP_PROVIDER` · `CODIQ_PARTNER_APP_SECRET` · `CODIQ_PARTNER_APP_ID` · `CODIQ_PARTNER_APP_NAME` · `CODIQ_PARTNER_APP_PAY_URL` · `CODIQ_CUSTOM_DOMAIN_TARGET` · `CODIQ_CF_SAAS_ZONE_ID` · `CODIQ_CF_SAAS_API_TOKEN` · `CODIQ_CF_MAIL_API_TOKEN` · `CODIQ_CF_MAIL_ACCOUNT_ID` · `CODIQ_CF_MAIL_FROM` | المراقبة والتتبّع (`docs/TRACING.md`) والخريطة والدفع ورمز الهاتف والواتساب والشريك ونطاقات التجّار (`docs/CUSTOM_DOMAINS.md`) ومرسل البريد الثاني. لا يُوضع منها إلّا ما قُرّر تشغيله |
+| Secret (اختياريّ) | `CODIQ_VAPID_PUBLIC_KEY` · `CODIQ_VAPID_PRIVATE_KEY` · `CODIQ_VAPID_SUBJECT` | إشعارات المتصفّح: `npx web-push generate-vapid-keys`، والأخير `mailto:` ثم بريد المنصّة |
+| Secret (عند التدوير فقط) | `SESSION_JWT_SECRET_PREVIOUS` · `CODIQ_ENCRYPTION_KEY_PREVIOUS` | القيمة القديمة حين يُبدَّل المفتاح |
 | Secret | `CODIQ_ENCRYPTION_KEY` | `openssl rand -base64 48` — **لا تغيّره أبداً بعد الإطلاق** إلّا بالتدوير عبر `_PREVIOUS` |
-| Secret | `CLOUDFLARE_API_TOKEN` | توكن بصلاحيّات Workers Scripts + Containers + Account |
+| Secret | `CLOUDFLARE_API_TOKEN` | توكن للنشر بهذه الصلاحيّات لا غير — على الحساب: **Workers Scripts: Edit** و**Containers: Edit** و**Queues: Edit**؛ وعلى النطاق `codiqos.com` وحده: **Workers Routes: Edit** و**Zone: Read** (الأخيرة يحتاجها `wrangler` ليجد النطاق). ولا صلاحيّة R2 ولا DNS |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | معرّف الحساب |
 | Secret | `CODIQ_BACKUP_ENCRYPTION_KEY` | مفتاح النسخ — **احفظ نسخة خارج GitHub**؛ بدونه لا استعادة |
 | Secret | `CODIQ_BACKUP_S3_ENDPOINT` · `…_BUCKET` · `…_ACCESS_KEY_ID` · `…_SECRET_ACCESS_KEY` | حاوية R2 للنسخ: القاعدة والصور |
-| Secret (التجريبيّة فقط) | `CODIQ_ALLOW_TEST_SWITCHES` | `true` فقط إن أردت على التجريبيّة مفتاح اختبار (`CODIQ_PAYMENTS_PROVIDER=fake` مثلاً): الخادم **يرفض الإقلاع** بمفتاح اختبار في الإنتاج بدونه. لا تضعه في `production` أبداً |
+| Secret (التجريبيّة فقط) | `CODIQ_ALLOW_TEST_SWITCHES` | `true` فقط إن أردت على التجريبيّة مزوّداً تجريبيّاً (`CODIQ_PHONE_CODES_PROVIDER=fake` أو `CODIQ_PAYMENTS_PROVIDER=fake`). والرمز التجريبيّ يُقرأ في سجلّ الحاوية بلوحة Cloudflare. الرئيسيّة **ترفض الإقلاع** بمزوّد تجريبيّ مهما قال هذا السرّ (ق-575) |
 | Secret (التجريبيّة فقط) | `CODIQ_STAGING_PASSWORD` · `CODIQ_STAGING_OWNER_EMAIL` · `CODIQ_STAGING_OWNER_PASSWORD` | لتعبئة الموقع التجريبي (ق-554): كلمة سرّ التجّار والزبائن التجريبيّين، وبريد المالك فيه وكلمة سرّه — ١٢ خانة فأكثر، والكلمتان مختلفتان |
 | Secret (التجريبيّة فقط) | `CODIQ_STAGING_DATABASE` | قاعدة الموقع التجريبي: المضيف ثم `/` ثم اسم القاعدة، كما في رابطه (بـ`-pooler` أو بلاها) — لا تُكتب التعبئة إلا إليها. سرّ لا متغيّر، لأن المتغيّرات تظهر في السجلّ العام. لا تضعه في `production` أبداً |
 | Variable | `CODIQ_PUBLIC_BASE_URL` | `https://example.com` — لفحص ما بعد النشر |

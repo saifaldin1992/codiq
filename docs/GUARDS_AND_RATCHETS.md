@@ -129,7 +129,7 @@
 | `messaging-door` | `pnpm messaging:door` — لا ملفّ خارج `modules/messaging` يسمّي جداول الرسائل أو نماذجها (المحادثات، المشاركون، الرسائل، التقييمات، الردود المحفوظة): للرسائل باب واحد يفرض عزل المتجر (ق-262، ق-263) |
 | `cloudflare-addresses` | `pnpm cloudflare:addresses` — ق-573: لكلّ نسخة عنوانها وحده، ولا `workers.dev` ولا عنوان معاينة، ونشر بلا اسم نسخة لا يلمس أيّاً منهما |
 | `cloudflare-clock` | `pnpm cloudflare:clock` — ق-574: Cron كلّ نسخة على وتيرتها، ونداء المهام موقَّع، وساعات Neon لشهر بلا زوّار محسوبة ومطابقة للوثيقة |
-| `cloudflare-passthrough` | `pnpm cloudflare:passthrough` — كلّ إعداد يقرؤه الخادم موجود في قائمة `PASSTHROUGH` للـWorker، وإلّا لم يصل إليه على Cloudflare (ق-252؛ كان ينقصها ٢٩، منها مزوّد رموز الدخول والدفع) |
+| `cloudflare-passthrough` | `pnpm cloudflare:passthrough` — كلّ إعداد يقرؤه الخادم موجود في قائمة `PASSTHROUGH` للـWorker، وإلّا لم يصل إليه على Cloudflare (ق-252؛ كان ينقصها ٢٩، منها مزوّد رموز الدخول والدفع). وكلّ اسم منها يرسله `deploy.yml` أو تكتبه `wrangler.jsonc`، أو له استثناء مكتوب السبب، وكلّ سرّ مذكور في جدول `DEPLOY_NEON_CLOUDFLARE.md` (ق-575) |
 | `inline-components` | `pnpm inline:components` — لا مكوّن يُعرَّف داخل جسم مكوّن آخر، وإلّا أُعيد تركيبه مع كلّ عرض وضاع ما كُتب فيه (مراجعة الدفعة ٧، ت-٦) |
 
 ### الأمن والتشغيل

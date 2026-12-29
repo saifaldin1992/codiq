@@ -147,13 +147,22 @@ jobs:
           CODIQ_RESEND_API_KEY: ${{ secrets.CODIQ_RESEND_API_KEY }}
           CODIQ_RESEND_WEBHOOK_SECRET: ${{ secrets.CODIQ_RESEND_WEBHOOK_SECRET }}
           CODIQ_MAIL_FROM: ${{ secrets.CODIQ_MAIL_FROM }}
+          CODIQ_SUPPORT_EMAIL: ${{ secrets.CODIQ_SUPPORT_EMAIL }}
           CODIQ_CF_MAIL_API_TOKEN: ${{ secrets.CODIQ_CF_MAIL_API_TOKEN }}
           CODIQ_CF_MAIL_ACCOUNT_ID: ${{ secrets.CODIQ_CF_MAIL_ACCOUNT_ID }}
+          CODIQ_CF_MAIL_FROM: ${{ secrets.CODIQ_CF_MAIL_FROM }}
           CODIQ_ALERT_EMAIL: ${{ secrets.CODIQ_ALERT_EMAIL }}
           CODIQ_PAYMENTS_PROVIDER: ${{ secrets.CODIQ_PAYMENTS_PROVIDER }}
           CODIQ_PAYMENTS_WEBHOOK_SECRET: ${{ secrets.CODIQ_PAYMENTS_WEBHOOK_SECRET }}
+          CODIQ_PHONE_CODES_PROVIDER: ${{ secrets.CODIQ_PHONE_CODES_PROVIDER }}
+          CODIQ_WHATSAPP_PROVIDER: ${{ secrets.CODIQ_WHATSAPP_PROVIDER }}
           CODIQ_PARTNER_APP_SECRET: ${{ secrets.CODIQ_PARTNER_APP_SECRET }}
+          CODIQ_PARTNER_APP_ID: ${{ secrets.CODIQ_PARTNER_APP_ID }}
+          CODIQ_PARTNER_APP_NAME: ${{ secrets.CODIQ_PARTNER_APP_NAME }}
+          CODIQ_PARTNER_APP_PAY_URL: ${{ secrets.CODIQ_PARTNER_APP_PAY_URL }}
           CODIQ_MAP_TILE_URL: ${{ secrets.CODIQ_MAP_TILE_URL }}
+          CODIQ_MAP_TILE_ATTRIBUTION: ${{ secrets.CODIQ_MAP_TILE_ATTRIBUTION }}
+          CODIQ_MAP_MAX_ZOOM: ${{ secrets.CODIQ_MAP_MAX_ZOOM }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           CODIQ_OTEL_ENDPOINT: ${{ secrets.CODIQ_OTEL_ENDPOINT }}
           CODIQ_OTEL_HEADERS: ${{ secrets.CODIQ_OTEL_HEADERS }}
@@ -164,7 +173,8 @@ jobs:
           CODIQ_CUSTOM_DOMAIN_TARGET: ${{ secrets.CODIQ_CUSTOM_DOMAIN_TARGET }}
           CODIQ_CF_SAAS_ZONE_ID: ${{ secrets.CODIQ_CF_SAAS_ZONE_ID }}
           CODIQ_CF_SAAS_API_TOKEN: ${{ secrets.CODIQ_CF_SAAS_API_TOKEN }}
-          # Staging only, and only to use a test switch: production refuses to boot with one on.
+          # Staging only, and only to use a test switch: the main copy refuses to boot with one on,
+          # whatever this says (ق-575).
           CODIQ_ALLOW_TEST_SWITCHES: ${{ secrets.CODIQ_ALLOW_TEST_SWITCHES }}
         run: |
           node -e '
@@ -180,7 +190,10 @@ jobs:
             CODIQ_VAPID_PUBLIC_KEY CODIQ_VAPID_PRIVATE_KEY CODIQ_VAPID_SUBJECT CODIQ_ALLOW_TEST_SWITCHES \
             CODIQ_OTEL_ENDPOINT CODIQ_OTEL_HEADERS CODIQ_OTEL_SAMPLE_RATIO \
             CODIQ_CUSTOM_DOMAIN_TARGET CODIQ_CF_SAAS_ZONE_ID CODIQ_CF_SAAS_API_TOKEN \
-            CODIQ_CF_MAIL_API_TOKEN CODIQ_CF_MAIL_ACCOUNT_ID
+            CODIQ_CF_MAIL_API_TOKEN CODIQ_CF_MAIL_ACCOUNT_ID CODIQ_CF_MAIL_FROM CODIQ_SUPPORT_EMAIL \
+            CODIQ_PHONE_CODES_PROVIDER CODIQ_WHATSAPP_PROVIDER CODIQ_PARTNER_APP_ID \
+            CODIQ_PARTNER_APP_NAME CODIQ_PARTNER_APP_PAY_URL CODIQ_MAP_TILE_ATTRIBUTION \
+            CODIQ_MAP_MAX_ZOOM
           trap 'rm -f secrets.json' EXIT
           npx wrangler deploy --env "$COPY" --secrets-file secrets.json --var "CODIQ_RELEASE:$RELEASE" \
             ${PUBLIC_URL:+--var "CODIQ_PUBLIC_BASE_URL:$PUBLIC_URL"}

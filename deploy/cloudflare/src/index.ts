@@ -56,7 +56,6 @@ const PASSTHROUGH = [
   "CODIQ_TRUSTED_EDGE",
   "CODIQ_COOKIE_SECURE",
   "CODIQ_NOTIFICATIONS_WORKER",
-  "CODIQ_NOTIFICATIONS_INTERVAL_MS",
   "CODIQ_VISIT_FLUSH_MS",
   "CODIQ_PULSE_KEEP_MS",
   "CODIQ_SHUTDOWN_GRACE_MS",
@@ -89,6 +88,8 @@ const PASSTHROUGH = [
   "CODIQ_DATABASE_PLAINTEXT_OK",
   "CODIQ_DEMO_MODE",
   "CODIQ_ENFORCE_HTTPS",
+  // ق-575: which copy this is, "staging" or "production". NODE_ENV says production on both.
+  "CODIQ_ENVIRONMENT",
   "CODIQ_HEALTH_WATCH_INTERVAL_MS",
   "CODIQ_IDENTITY_SWEEP_INTERVAL_MS",
   // ق-574: how often the clock calls for the jobs, so the server knows when they are late.

@@ -62,7 +62,7 @@ process.env.SESSION_JWT_SECRET = "demo-mode-test-secret-only-not-for-production"
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION = "true";
 // A fully configured SMTP provider in BOTH phases.
 process.env.CODIQ_SMTP_HOST = "smtp.demo-suite.invalid";
-process.env.CODIQ_SMTP_FROM = "no-reply@demo-suite.invalid";
+process.env.CODIQ_SMTP_FROM = "noreply@demo-suite.invalid";
 
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
 const testDatabaseUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);

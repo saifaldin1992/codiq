@@ -60,7 +60,7 @@ const server = createServer((request, response) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const endpoint = `http://127.0.0.1:${server.address().port}`;
 const provider = new HttpEmailProvider(
-  { apiKey: API_KEY, from: "CODIQ <no-reply@example.com>" },
+  { apiKey: API_KEY, from: "CODIQ <noreply@example.com>" },
   endpoint
 );
 
@@ -80,7 +80,7 @@ assert.equal(
   "the key travels in the header, where it belongs"
 );
 assert.equal(post.contentType, "application/json");
-assert.equal(post.body.from, "CODIQ <no-reply@example.com>");
+assert.equal(post.body.from, "CODIQ <noreply@example.com>");
 assert.deepEqual(
   post.body.to,
   ["owner@example.com"],

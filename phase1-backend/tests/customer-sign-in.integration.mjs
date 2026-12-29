@@ -147,7 +147,7 @@ try {
 
   process.env.CODIQ_PHONE_CODES_PROVIDER = "fake";
   process.env.CODIQ_SMTP_HOST = "127.0.0.1";
-  process.env.CODIQ_SMTP_FROM = "no-reply@codiq.test";
+  process.env.CODIQ_SMTP_FROM = "noreply@codiq.test";
   assert.deepEqual(await ways(), { phone: true, email: true });
 
   // ── 2. his number, his orders here ───────────────────────────────────────

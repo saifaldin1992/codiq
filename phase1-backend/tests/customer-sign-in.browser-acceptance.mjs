@@ -25,7 +25,7 @@ const { renderMessage } = await import("../src/notifications/outbox/render.ts");
 const runId = `csi${Date.now().toString(36)}`;
 const digits = String(Date.now()).slice(-5);
 const { dbUrl, prisma } = await testDatabase();
-const mail = { CODIQ_SMTP_HOST: "127.0.0.1", CODIQ_SMTP_FROM: "no-reply@codiq.test" };
+const mail = { CODIQ_SMTP_HOST: "127.0.0.1", CODIQ_SMTP_FROM: "noreply@codiq.test" };
 const { web, base } = startWebServer({
   ...{ port: 3379, dbUrl, ...PHONE_CODES },
   env: { ...PHONE_CODES.env, ...mail },

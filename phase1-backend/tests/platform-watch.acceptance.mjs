@@ -36,7 +36,7 @@ const resend = createServer(async (request, response) => {
   if (!refuse) mails.push({ key: request.headers.authorization, ...JSON.parse(body) });
   response.writeHead(refuse ? 500 : 200).end("{}");
 }).listen(0);
-const settings = { key: "re_test", from: "كودك <no-reply@codiq.test>", to: "owner@codiq.test" };
+const settings = { key: "re_test", from: "كودك <noreply@codiq.test>", to: "owner@codiq.test" };
 const mail = resendMail(settings, `http://127.0.0.1:${resend.address().port}`);
 
 let running = await start();

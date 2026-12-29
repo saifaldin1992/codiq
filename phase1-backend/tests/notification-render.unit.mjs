@@ -247,7 +247,7 @@ assert.equal(mail.supportReplyTo("merchant", {}), undefined);
 assert.equal(mail.smtpSettingsFromEnv({ CODIQ_SMTP_HOST: "smtp.x" }), null, "no sender → none");
 const smtp = mail.smtpSettingsFromEnv({
   CODIQ_SMTP_HOST: "smtp.x",
-  CODIQ_SMTP_FROM: "no-reply@x",
+  CODIQ_SMTP_FROM: "noreply@x",
   CODIQ_SMTP_SECURE: "true",
 });
 assert.deepEqual([smtp.port, smtp.secure, smtp.user], [587, true, undefined]);

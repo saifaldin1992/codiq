@@ -479,7 +479,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_WALLET_NUMBER` | 422 | رقم المحفظة أو الحساب يجب أن يكون أرقاماً (6–30 خانة). | services/payment-methods.service.ts |
 | `INVITATION_NEEDS_A_STORE` | 409 | افتح متجراً أوّلاً — منه يدخل المدعوّ. | services/merchant-team-invitation.service.ts |
 | `INVITATION_TAKES_NO_PASSWORD` | 400 | الدعوة لا تحمل كلمة مرور ولا اسماً: يدخل بحسابه هو، ولا يتغيّر شيءٌ فيه. | services/merchant-team-invitation.service.ts |
-| `JOBS_NOT_RUNNING` | 503 | المهام التلقائيّة لا تعمل في هذا الخادم. | modules/job-clock/routes.ts |
+| `JOBS_NOT_RUNNING` | 503 | المهام التلقائيّة لا تعمل الآن. | modules/job-clock/routes.ts |
 | `LANDING_NEEDS_GUEST_CHECKOUT` | 422 | نموذج الطلب في صفحة المنتج يحتاج الشراء كضيف — فعّله معه، أو أوقف النموذج أولاً. | services/landing/rules.ts |
 | `LANDING_NOT_ENABLED` | 422 | هذا المنتج يُطلب من السلة. | modules/landing-orders/service.ts |
 | `LAST_PAYMENT_METHOD` | 422 | لا يمكن إطفاء آخر وسيلة دفع — فعّل وسيلة أخرى أولاً. | services/payment-methods.service.ts |

@@ -73,6 +73,9 @@ for (const copy of [staging, production]) {
   assert.ok(Number(copy.vars.INSTANCES) <= copy.containers[0].max_instances, copy.name);
 }
 assert.equal(staging.vars.INSTANCES, "1");
+// ق-575: each copy tells the server which it is.
+assert.equal(staging.vars.CODIQ_ENVIRONMENT, "staging");
+assert.equal(production.vars.CODIQ_ENVIRONMENT, "production");
 
 // ── 5 ──
 for (const name of ["staging", "stores", "send", "www", "codiq"])
