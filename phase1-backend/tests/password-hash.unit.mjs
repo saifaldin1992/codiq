@@ -34,7 +34,6 @@
  * Run: pnpm password:hash
  */
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import bcrypt from "bcrypt";
 import { performance } from "node:perf_hooks";
 
@@ -169,7 +168,8 @@ assert.equal(
   false,
   "…and so is the 72-byte prefix alone"
 );
-const plainDigest = createHash("sha256").update(longPassword, "utf8").digest("base64");
+// The base64 SHA-256 of `longPassword`, worked out once on 2026-12-29.
+const plainDigest = "Tj7xZIHMNt19DASOyQVDRKtTktrMKxaDaljiHFogKNA=";
 assert.equal(
   await bcrypt.compare(plainDigest, longHash.slice("v2$".length)),
   false,
