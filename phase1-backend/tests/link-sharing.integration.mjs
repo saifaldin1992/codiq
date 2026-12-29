@@ -31,7 +31,9 @@ const picture = (color, width, height) =>
     .toBuffer();
 const text = async (path) => (await fetch(`${base}${path}`)).text();
 const meta = (page, name) =>
-  new RegExp(`<meta\\s+(?:property|name)="${name}"\\s+content="([^"]*)"`).exec(page)?.[1];
+  [...page.matchAll(/<meta\s+(?:property|name)="([^"]*)"\s+content="([^"]*)"/g)].find(
+    ([, named]) => named === name
+  )?.[2];
 
 /** Google's rule: the longest matching line decides, and «Allow» wins a tie. */
 function crawlable(robots, path) {

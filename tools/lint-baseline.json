@@ -1,10 +1,10 @@
 {
   "@typescript-eslint/no-explicit-any": 8,
-  "@typescript-eslint/no-unused-vars": 56,
+  "@typescript-eslint/no-unused-vars": 55,
   "no-useless-assignment": 21,
   "prefer-const": 2,
   "security/detect-non-literal-fs-filename": 4,
-  "security/detect-non-literal-regexp": 44,
+  "security/detect-non-literal-regexp": 43,
   "security/detect-possible-timing-attacks": 1,
   "security/detect-unsafe-regex": 23
 }

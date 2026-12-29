@@ -15,12 +15,15 @@ import { useStorefront } from "@/components/StorefrontProvider";
 import { StorefrontTrustStrip } from "@/components/StorefrontTrustStrip";
 import { t } from "@/i18n";
 import { lazyScreen } from "@/lib/lazy-page";
+import { lineName } from "@/lib/line-name";
 import { formatIqd } from "@/lib/storefront-api";
 import type { LandingProduct } from "./api";
 
 // A guest's alone, so its code and its words come to him and not with every store page.
 const LandingOrderForm = lazyScreen(() => import("./form"), "LandingOrderForm");
 const FORM_PLACE = "landing-order";
+const chosenName = ({ product, variantId }: Pick<Props, "product" | "variantId">) =>
+  product.variants?.find((variant) => variant.id === variantId)?.name;
 
 type Props = {
   storeSlug: string;
@@ -123,7 +126,7 @@ export function ProductActions(props: Props) {
           <Suspense fallback={null}>
             <LandingOrderForm
               storeSlug={props.storeSlug}
-              productName={props.product.name}
+              productName={lineName(props.product.name, chosenName(props))}
               variantId={props.variantId as string}
               quantity={props.quantity}
               unitPriceIqd={props.unitPriceIqd}

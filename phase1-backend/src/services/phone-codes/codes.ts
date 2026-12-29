@@ -1,8 +1,8 @@
 /**
  * ق-515 — a six-digit code sent to a phone or an email, and its reading back. A code lives ten
- * minutes, is read once and takes five wrong tries; the table keeps only its keyed hash. A number
- * is sent five an hour in one place and fifteen a day over all of them, so nobody's phone is
- * flooded.
+ * minutes, is read once and takes five wrong tries; the table keeps only its keyed hash. For one
+ * purpose a number is sent five an hour in one place and fifteen a day over all of them
+ * (budgets.ts), so nobody's phone is flooded.
  */
 import crypto from "node:crypto";
 import { Prisma } from "@prisma/client";
@@ -13,7 +13,7 @@ import { prisma } from "../../db/prisma.js";
 import { dbForStoreWrite } from "../../db/tenant-router.js";
 import { logger } from "../../logging/logger.js";
 import { giveBack, takeCredit } from "../message-credit/balance.js";
-import { consumeStorefrontRateLimit } from "../storefront/rate-limit.js";
+import { type orderWalls, PER_HOUR, spendOne } from "./budgets.js";
 import { mailCode } from "./mail.js";
 import { codeSender, type PhoneChannel } from "./provider.js";
 
@@ -21,8 +21,6 @@ export const CODE_MINUTES = 10;
 export const RESEND_SECONDS = 45;
 const MAX_ATTEMPTS = 5;
 const HOUR_MS = 60 * 60 * 1000;
-const PER_HOUR = 5;
-const PER_DAY = 15;
 
 /**
  * `recover` (ق-518): a new password for the market account of this number. `sign_in` (ق-519): a
@@ -32,8 +30,13 @@ type CodePurpose = "order" | "recover" | "sign_in" | "confirm_email";
 export type CodeChannel = PhoneChannel | "email";
 /** Where the number is confirmed: a store, or the market (`storeId: null`). */
 type CodePlace = { storeId: string | null };
-/** `to`: the number, or the address when the channel is an email. */
-type Asked = { place: CodePlace; purpose: CodePurpose; to: string };
+/** `to`: the number, or the address when the channel is an email. `walls`: budgets.ts. */
+export type Asked = {
+  place: CodePlace;
+  purpose: CodePurpose;
+  to: string;
+  walls?: ReturnType<typeof orderWalls>;
+};
 
 /** A store's codes are the store's data; the market's are the platform's own. */
 const codesOf = async ({ storeId }: CodePlace) => (storeId ? dbForStoreWrite(storeId) : prisma);
@@ -64,14 +67,6 @@ function tooSoon(createdAt: Date, now: Date) {
   );
 }
 
-async function withinBudgets({ place, to }: Asked) {
-  const limits = [
-    { scope: "phone_code", rawKey: `${place.storeId ?? "market"}:${to}`, limit: PER_HOUR },
-    { scope: "phone_code_day", rawKey: to, limit: PER_DAY, windowMs: 24 * HOUR_MS },
-  ];
-  for (const limit of limits) await consumeStorefrontRateLimit({ windowMs: HOUR_MS, ...limit });
-}
-
 /**
  * ق-516: a store's code is on the merchant's credit, and the market's on Codiq. Without credit
  * enough it is not sent, which ends as any number no message reaches; a message that was not
@@ -90,7 +85,7 @@ async function paidFor(
   return sent;
 }
 
-type Signed = Asked & { signedBy: string };
+export type Signed = Asked & { signedBy: string };
 
 /** Writes a new code and answers it, or refuses: too soon after the last, or over his budget. */
 async function newCode(asked: Asked, channel: CodeChannel) {
@@ -108,7 +103,7 @@ async function newCode(asked: Asked, channel: CodeChannel) {
     row !== null && now.valueOf() - row.createdAt.valueOf() < RESEND_SECONDS * 1000;
   const recent = await db.phoneCode.findFirst(last);
   if (recent && waits(recent)) throw tooSoon(recent.createdAt, now);
-  await withinBudgets(asked);
+  await spendOne(asked);
   await db.$transaction(async (tx) => {
     await inTurn(tx, asked);
     // Two presses at once: the second meets the first's code and waits like anyone.
@@ -188,12 +183,12 @@ const wrong = (left: number) =>
 
 /**
  * Reads a code back. Any code still alive is taken: the one by WhatsApp may arrive after he asked
- * for another by message. A wrong try counts against the newest.
+ * for another by message. A wrong try counts against the newest. Answers how many it closed.
  */
-export async function readCode(asked: Asked, code: string): Promise<void> {
+export async function readCode(asked: Asked, code: string): Promise<number> {
   const { place, purpose, to } = asked;
   const db = await codesOf(place);
-  const refusal = await db.$transaction(async (tx) => {
+  const read = await db.$transaction(async (tx) => {
     await inTurn(tx, asked);
     const alive = await tx.phoneCode.findMany({
       where: {
@@ -217,9 +212,10 @@ export async function readCode(asked: Asked, code: string): Promise<void> {
       where: { id: { in: alive.map((row) => row.id) } },
       data: { consumedAt: new Date() },
     });
-    return null;
+    return alive.length;
   });
-  if (refusal) throw refusal;
+  if (typeof read !== "number") throw read;
+  return read;
 }
 
 /** A code he may still type is on its way to him. */

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
+import { lineName } from "@/lib/line-name";
 import { numberFormat as money } from "@/lib/locale";
 import type { BundleDraft, StoreBundle } from "@/lib/bundles";
 import { LinePicker } from "../manual-order/lines";
@@ -188,7 +189,7 @@ export function BundleEditor({
           testIdPrefix="bundle"
           onPick={(product, variant) => {
             if (lines.some((line) => line.variantId === variant.id)) return;
-            const label = variant.isDefault ? product.name : `${product.name} — ${variant.name}`;
+            const label = lineName(product.name, variant.name);
             const line = { variantId: variant.id, label, priceIqd: variant.priceIqd ?? 0 };
             setLines([...lines, { ...line, quantity: 1 }]);
           }}

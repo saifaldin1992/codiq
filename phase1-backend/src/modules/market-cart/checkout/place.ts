@@ -54,7 +54,8 @@ export async function placeMarketOrder(
           : undefined;
   // M13b: «paid by the partner» is said only by the partner's signed call, never by the shopper's
   // request.
-  if (marketPayment === "partner" && !options.paidByPartner)
+  const byStoreCard = input.paymentMethodCode === "card"; // ق-550: a store's own checkout alone
+  if (byStoreCard || (marketPayment === "partner" && !options.paidByPartner))
     throw new HttpError(422, "PAYMENT_METHOD_NOT_SUPPORTED", "وسيلة الدفع غير مدعومة.");
   if ((marketPayment === "card" || marketPayment === "instalments") && paymentsMode() === "off")
     throw new HttpError(422, "PAYMENT_METHOD_NOT_SUPPORTED", "الدفع الإلكترونيّ غير متاح الآن.");

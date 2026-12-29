@@ -27,6 +27,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { HttpError } from "../auth/auth.errors.js";
+import { cardOffered, cardTaken } from "./store-card.js";
 
 type PaymentMethodKind = "cod" | "manual_transfer" | "gateway";
 
@@ -109,8 +110,17 @@ interface PaymentMethodView extends PaymentMethodDefinition {
 
 const WALLET_NUMBER = /^[+0-9][0-9 -]{5,29}$/;
 
-function definition(code: string): PaymentMethodDefinition {
-  const found = PAYMENT_METHOD_CATALOG.find((entry) => entry.code === code);
+/** The catalogue as this store has it: the card is his to switch on once open here (ق-550). */
+async function catalogueOf(storeId: string): Promise<readonly PaymentMethodDefinition[]> {
+  if (!(await cardOffered(prisma, storeId))) return PAYMENT_METHOD_CATALOG;
+  const hint = "يدفع الزبون ببطاقته أولاً، وبعدها تجهّز الطلب.";
+  return PAYMENT_METHOD_CATALOG.map(({ unavailableReason, ...entry }) =>
+    entry.code === "card" ? { ...entry, available: true, hint } : { ...entry, unavailableReason }
+  );
+}
+
+async function definition(storeId: string, code: string): Promise<PaymentMethodDefinition> {
+  const found = (await catalogueOf(storeId)).find((entry) => entry.code === code);
   if (!found) throw new HttpError(404, "RESOURCE_NOT_FOUND", "وسيلة الدفع غير معروفة.");
   return found;
 }
@@ -148,7 +158,7 @@ export async function listPaymentMethods(
     select: { code: true, isEnabled: true, configuration: true },
   });
   return {
-    methods: PAYMENT_METHOD_CATALOG.map((entry) => {
+    methods: (await catalogueOf(storeId)).map((entry) => {
       const row = rows.find((candidate) => candidate.code === entry.code);
       const configuration = configurationOf(row);
       return {
@@ -172,7 +182,7 @@ export async function updatePaymentMethod(
     instructions?: string | null;
   }
 ): Promise<{ methods: PaymentMethodView[] }> {
-  const entry = definition(code);
+  const entry = await definition(storeId, code);
   if (!entry.available)
     throw new HttpError(
       422,
@@ -210,7 +220,8 @@ export async function updatePaymentMethod(
       `اكتب رقم محفظتك على ${entry.displayName} قبل تفعيلها — الزبون يحتاجه ليحوّل.`
     );
   }
-  // Rule 1: the last way to pay refuses to switch off.
+  // Rule 1: the last way to pay refuses to switch off. The card is not one of them while the
+  // storefront's list does not show it.
   if (!enabled) {
     const othersOn = PAYMENT_METHOD_CATALOG.some(
       (candidate) =>
@@ -294,6 +305,8 @@ export async function paymentMethodForCheckout(
       throw new HttpError(422, "PAYMENT_METHOD_NOT_SUPPORTED", "وسيلة الدفع غير مدعومة.");
     return { ...MARKET_PAYMENT_METHODS[code] };
   }
+  if (code === "card" && (await cardTaken(client, storeId)))
+    return { code, displayName: "فيزا / ماستركارد", kind: "gateway" };
   const method = (await enabledPaymentMethods(client, storeId)).find(
     (entry) => entry.code === code
   );

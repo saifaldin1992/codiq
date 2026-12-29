@@ -3802,7 +3802,8 @@ model ProductImageEmbedding {
 /// Marketplace M13a — one attempt to pay an order through a provider (card or instalments).
 model MarketPayment {
   id                   String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  shopperId            String               @map("shopper_id") @db.Uuid
+  /// ق-550: none for a card payment in a merchant's own store.
+  shopperId            String?              @map("shopper_id") @db.Uuid
   storeId              String               @map("store_id") @db.Uuid
   orderId              String?              @unique @map("order_id") @db.Uuid
   method               String               @db.Text
@@ -3824,7 +3825,7 @@ model MarketPayment {
   paidAt               DateTime?            @map("paid_at") @db.Timestamptz(6)
   createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt            DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  shopper              Shopper              @relation(fields: [shopperId], references: [id], onDelete: Restrict)
+  shopper              Shopper?             @relation(fields: [shopperId], references: [id], onDelete: Restrict)
   store                Store                @relation(fields: [storeId], references: [id], onDelete: Restrict)
   order                StoreOrder?          @relation(fields: [orderId], references: [id], onDelete: Restrict)
   events               MarketPaymentEvent[]

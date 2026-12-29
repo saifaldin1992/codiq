@@ -36,7 +36,7 @@ type WhatsappPanel = {
   templates: Array<{ key: string; label: string; body: string; waUrl: string | null }>;
   sends: Array<{
     id: string;
-    templateKey: string;
+    label: string;
     actorKind: string;
     actorName: string | null;
     createdAt: string;
@@ -174,23 +174,18 @@ export function OrderWhatsappPanel({
       )}
       {panel.sends.length ? (
         <div className="mt-4 border-t border-codiq-border pt-3">
-          <p className="text-[11px] font-bold text-codiq-text-muted">آخر الإرسالات</p>
+          <p className="text-[11px] font-bold text-codiq-text-muted">رسائل فُتحت في واتساب</p>
           <ul
             data-testid="order-whatsapp-sends"
             className="mt-2 space-y-1.5 text-xs leading-6 text-codiq-text-secondary"
           >
-            {panel.sends.slice(0, 5).map((send) => {
-              const label =
-                panel.templates.find((template) => template.key === send.templateKey)?.label ??
-                send.templateKey;
-              return (
-                <li key={send.id}>
-                  «{label}» —{" "}
-                  {send.actorName ?? (send.actorKind === "staff" ? "موظف المتجر" : "التاجر")} ·{" "}
-                  {formatDate(send.createdAt)}
-                </li>
-              );
-            })}
+            {panel.sends.slice(0, 5).map((send) => (
+              <li key={send.id}>
+                «{send.label}» —{" "}
+                {send.actorName ?? (send.actorKind === "staff" ? "موظف المتجر" : "التاجر")} ·{" "}
+                {formatDate(send.createdAt)}
+              </li>
+            ))}
           </ul>
         </div>
       ) : null}

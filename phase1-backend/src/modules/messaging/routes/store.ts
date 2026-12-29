@@ -31,11 +31,17 @@ import {
   reportSchema,
 } from "../schema.js";
 
-async function storeParty(
-  request: Request
-): Promise<{ party: Party; storeId: string; storeSlug: string; author: Author }> {
-  const { store, actor } = await requireStoreActor(request, "messages.reply");
+async function storeParty(request: Request): Promise<{
+  party: Party;
+  storeId: string;
+  storeSlug: string;
+  author: Author;
+  seesOrders: boolean;
+}> {
+  const { store, actor, permissions } = await requireStoreActor(request, "messages.reply");
   return {
+    // ق-553: whether a customer's number may be put in his hands.
+    seesOrders: permissions.has("orders.view"),
     party: { side: "store", storeId: store.id },
     storeId: store.id,
     storeSlug: store.slug,
@@ -56,8 +62,8 @@ function registerReading(app: Express) {
     "/merchant/stores/:storeSlug/messages",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const { storeId, author } = await storeParty(request);
-      const input = parseOrThrow(storeStartSchema, request.body ?? {});
+      const { storeId, author, seesOrders } = await storeParty(request);
+      const input = { ...parseOrThrow(storeStartSchema, request.body ?? {}), seesOrders };
       const { status, ...result } = await storeStart(storeId, author, input);
       response.status(status).json(result);
     })
@@ -78,8 +84,8 @@ function registerWriting(app: Express) {
     "/merchant/stores/:storeSlug/messages/:conversationId",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const { storeId, author } = await storeParty(request);
-      const input = parseOrThrow(storeSendSchema, request.body ?? {});
+      const { storeId, author, seesOrders } = await storeParty(request);
+      const input = { ...parseOrThrow(storeSendSchema, request.body ?? {}), seesOrders };
       response
         .status(201)
         .json(await storeSend(storeId, author, request.params.conversationId, input));

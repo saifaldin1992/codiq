@@ -57,7 +57,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/brand-agency` | `pnpm brand-agency:test` |
 | `modules/category-look` | — |
 | `modules/customer-birthday` | — |
-| `modules/customer-erasure` | `pnpm customer-erasure:test`، `pnpm market-number:test` |
+| `modules/customer-erasure` | `pnpm customer-erasure:test`، `pnpm market-number:test`، `pnpm whatsapp:ready` |
 | `modules/customer-groups` | — |
 | `modules/customer-invoice` | — |
 | `modules/customer-reliability` | — |
@@ -80,7 +80,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/market-home` | `pnpm market:home`، `pnpm market:home:browser` |
 | `modules/market-orders` | `pnpm market:orders`، `pnpm market:orders:browser` |
 | `modules/market-partner` | `pnpm market:partner`، `pnpm market:partner:browser` |
-| `modules/market-payments` | `pnpm market:payments`، `pnpm market:payments:browser` |
+| `modules/market-payments` | `pnpm market:payments`، `pnpm market:payments:browser`، `pnpm store:card:test` |
 | `modules/market-reels` | `pnpm market:reels`، `pnpm market:reels:browser` |
 | `modules/market-rewards` | `pnpm market:rewards`، `pnpm market:rewards:browser` |
 | `modules/market-stores` | `pnpm backend:review`، `pnpm baghdad-windows:test`، `pnpm market:map`، `pnpm market:orders`، `pnpm market:score`، `pnpm market:stores`، `pnpm market:stores:browser` |
@@ -132,7 +132,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-webhooks` | `pnpm features-stopping:test`، `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/till` | — |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm brand-agency:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm everyday:fixes:test`، `pnpm features-stopping:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm light:reads:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pickup:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm brand-agency:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm everyday:fixes:test`، `pnpm features-stopping:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm light:reads:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm mail:second`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm outbox:whatsapp`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pickup:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
@@ -143,17 +143,18 @@ pnpm market:cart                               # اختبار واحد
 | `services/message-credit` | `pnpm customer-sign-in:test`، `pnpm message-credit:test` |
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test`، `pnpm phone-codes:test` |
 | `services/password-reset` | `pnpm domains:test`، `pnpm pr1:test` |
-| `services/phone-codes` | `pnpm customer-sign-in:test`، `pnpm market-number:test`، `pnpm message-credit:test`، `pnpm phone-codes:test` |
+| `services/phone-codes` | `pnpm customer-sign-in:test`، `pnpm mail:second`، `pnpm market-number:test`، `pnpm message-credit:test`، `pnpm phone-codes:test` |
 | `services/product-sheet` | `pnpm product-sheet:test`، `pnpm stock-count:test`، `pnpm stock-table:test` |
 | `services/returns` | — |
 | `services/reviews` | — |
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
 | `services/soft-delete` | `pnpm everyday:fixes:test`، `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
-| `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test` |
+| `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test`، `pnpm product-options:test` |
+| `services/whatsapp` | — |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (622)
+## ٥. فهرس رموز الأخطاء (624)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -393,7 +394,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_IMAGE` | 422 | تعذّرت قراءة الصورة. جرّب صورةً أخرى. | services/image-variants.service.ts |
 | `INVALID_INBOX_KEY` | 422 | إشعار غير معروف. | modules/market-help/inbox.service.ts |
 | `INVALID_INCIDENT` | 422 | «يؤثّر في» قائمة رموز خدمات أو ميزات. | services/incidents.service.ts |
-| `INVALID_INPUT` | 422 | approve يجب أن يكون true أو false. | modules/platform-brands/service.ts، modules/store-brands/service.ts، services/abandoned-cart.service.ts و19 غيرها |
+| `INVALID_INPUT` | 422 | approve يجب أن يكون true أو false. | modules/platform-brands/service.ts، modules/store-brands/service.ts، services/abandoned-cart.service.ts و20 غيرها |
 | `INVALID_INSPECTION_SPLIT` | 422 | — | services/return-inspection.service.ts |
 | `INVALID_JSON_BODY` | 400 | البيانات المرسلة غير مقروءة. | http/caller-errors.ts |
 | `INVALID_LIMIT` | 400 | — | services/list-page.ts |
@@ -513,6 +514,7 @@ pnpm market:cart                               # اختبار واحد
 | `MERCHANT_STORE_CONTEXT_NOT_FOUND` | 404 | المتجر النشط غير متاح لهذا التاجر. | services/merchant-store.service.ts |
 | `MERCHANT_WIDE_SETTING_DENIED` | 403 | هذا الإعداد يسري على كلّ متاجر التاجر، فيغيّره التاجر نفسه أو مديره العام. | auth/permission-check.ts |
 | `MESSAGE_NOT_FOUND` | 404 | الرسالة غير موجودة. | modules/messaging/inbox.ts، modules/messaging/moderation.ts، modules/messaging/thread.ts |
+| `MESSAGING_BY_WHATSAPP` | 409 | — | modules/messaging/by-whatsapp.ts |
 | `MISSING_MERCHANT_STORE_CONTEXT` | 500 | — | auth/identity.ts |
 | `MISSING_SESSION` | 401 | سجّل الدخول لمتابعة هذه الخطوة. | auth/staff-permissions.ts، http/shared.ts |
 | `MISSING_STAFF_MEMBERSHIP_CONTEXT` | 500 | — | auth/identity.ts |
@@ -626,7 +628,7 @@ pnpm market:cart                               # اختبار واحد
 | `PUSH_ENDPOINT_REFUSED` | 422 | عنوان الإشعارات ليس من خدمة متصفّح معروفة. | modules/push-notifications/subscriptions.ts |
 | `PUSH_NOT_CONFIGURED` | 409 | الإشعارات غير مفعّلة على المنصّة بعد. | modules/push-notifications/broadcast.ts، modules/push-notifications/subscriptions.ts |
 | `PUSH_QUIET_HOURS` | 422 | — | modules/push-notifications/broadcast.ts |
-| `RATE_LIMITED` | 429 | محاولات كثيرة. حاول مرة أخرى بعد قليل. | http/routes/store-traffic.ts، modules/store-export/routes.ts، services/storefront/rate-limit.ts |
+| `RATE_LIMITED` | 429 | محاولات كثيرة. حاول مرة أخرى بعد قليل. | http/routes/store-traffic.ts، modules/store-export/routes.ts، services/phone-codes/order-check.ts و1 غيرها |
 | `RATING_WINDOW_CLOSED` | 422 | — | modules/market-orders/after-sales/shopper.ts |
 | `REASON_REQUIRED` | 422 | اكتب سبب الفرق ثم أغلق اليوم. | modules/till/days.ts |
 | `RECEIVED_EXCEEDS_TOTAL` | 422 | المبلغ المستلَم أكبر من مبلغ الطلب — راجع المبلغ أو الخصم. | modules/manual-orders/service.ts |
@@ -767,6 +769,7 @@ pnpm market:cart                               # اختبار واحد
 | `WEBHOOK_NOT_FOUND` | 404 | لا يوجد رابط بهذا. | modules/store-webhooks/service.ts |
 | `WEBHOOK_SIGNATURE_INVALID` | 401 | توقيع الرابط غير صحيح. | http/routes/webhooks.ts |
 | `WEBHOOK_URL_REFUSED` | 422 | — | modules/store-webhooks/service.ts |
+| `WHATSAPP_NO_COURIER_MESSAGE` | 422 | لا رسالة للمندوب عن هذا الطلب: لا يوصله أحد، أو انتهى. | services/whatsapp-manual.service.ts |
 | `WHATSAPP_NO_RECIPIENT_PHONE` | 422 | لا يوجد رقم هاتف صالح لهذا الطلب، فلا رسالة يمكن إرسالها. | services/whatsapp-manual.service.ts |
 | `WHEEL_CLOSED` | 409 | العجلة مسكّرة حالياً. | modules/market-wheel/wheel/play.ts |
 | `WHEEL_NOT_FOUND` | 404 | العجلة غير موجودة. | modules/market-wheel/wheel/owner.ts |

@@ -1,5 +1,4 @@
 /** ق-523 — the end of the shift: count first, then see what the drawer should hold. */
-import { useLocation } from "wouter";
 import {
   type Day,
   type DayClose,
@@ -127,7 +126,6 @@ function Compared({ view, day, waiting }: { view: CloseView; day: Day; waiting: 
 }
 
 function DayClosed({ desk, day }: { desk: Desk; day: DayClose }) {
-  const [, navigate] = useLocation();
   const { look, cashier, print } = desk.printer;
   const paper = { day, look, cashier, device: desk.device?.label ?? "" };
   return (
@@ -150,7 +148,7 @@ function DayClosed({ desk, day }: { desk: Desk; day: DayClose }) {
         variant="outline"
         className="w-full font-bold"
         data-testid="day-new"
-        onClick={() => navigate(desk.till)}
+        onClick={desk.toTill}
       >
         {t("day.new")}
       </Button>

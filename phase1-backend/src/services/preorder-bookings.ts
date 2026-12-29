@@ -14,7 +14,8 @@ import { HttpError } from "../auth/auth.errors.js";
 import { dbForStore } from "../db/tenant-router.js";
 import { refusedLine } from "./storefront/refused-line.js";
 
-const OPEN_STATUSES = ["new", "processing", "preparation", "out_for_delivery"];
+/** An order still on its way to its buyer. */
+export const OPEN_STATUSES = ["new", "processing", "preparation", "out_for_delivery"];
 
 type Db = Pick<Prisma.TransactionClient, "orderItem" | "product">;
 

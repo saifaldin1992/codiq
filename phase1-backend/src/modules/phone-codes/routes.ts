@@ -5,6 +5,7 @@
 import type { Express } from "express";
 import { normalizePhone } from "../../auth/identity.js";
 import { dbForStore } from "../../db/tenant-router.js";
+import { clientIp } from "../../http/client-ip.js";
 import { limitCodes } from "../../http/customer-limits.js";
 import { deviceToken, rememberDevice } from "../../http/phone-gate.js";
 import {
@@ -13,14 +14,11 @@ import {
   resolveStorefrontStore,
 } from "../../http/shared.js";
 import { parseOrThrow } from "../../http/validate.js";
-import {
-  CODE_MINUTES,
-  readCode,
-  RESEND_SECONDS,
-  sendCode,
-} from "../../services/phone-codes/codes.js";
+import { giveWallsBack } from "../../services/phone-codes/budgets.js";
+import { CODE_MINUTES, readCode, RESEND_SECONDS } from "../../services/phone-codes/codes.js";
 import { knownDevice } from "../../services/phone-codes/devices.js";
 import { answerForNumber, orderInHisName } from "../../services/phone-codes/number-owner.js";
+import { orderCode, sendOrderCode } from "../../services/phone-codes/order-check.js";
 import { codeSender } from "../../services/phone-codes/provider.js";
 import { ownerAnswerSchema, ownerLinkSchema, readCodeSchema, sendCodeSchema } from "./schema.js";
 
@@ -36,8 +34,6 @@ export function registerPhoneCodeRoutes(app: Express) {
 }
 
 function registerCodeStep(app: Express) {
-  // Answers the step the page shows next: «code» — type it; «channel» — it could not be sent this
-  // way, try the other; «none» — nothing to type, the order goes as it is.
   app.post(
     "/store/:storeSlug/phone-codes",
     asyncRoute(async (request, response) => {
@@ -45,19 +41,13 @@ function registerCodeStep(app: Express) {
       const store = await resolveStorefrontStore(request.params.storeSlug);
       const { phone: typed, channel } = parseOrThrow(sendCodeSchema, request.body ?? {});
       const phone = normalizePhone(typed);
-      const answer = (step: "code" | "channel" | "none") =>
-        response
-          .status(200)
-          .json({ step, minutes: CODE_MINUTES, resendAfterSeconds: RESEND_SECONDS });
-      if (!codeSender() || (await knownDevice(store.id, phone, deviceToken(request)))) {
-        answer("none");
-        return;
-      }
-      await limitCodes(request, "phone_code", "send");
-      const asked = { place: { storeId: store.id }, purpose: "order" as const, to: phone };
-      const signedBy = await storeName(store.id);
-      if (await sendCode({ ...asked, signedBy }, channel)) answer("code");
-      else answer(channel === "whatsapp" ? "channel" : "none");
+      const asked = orderCode(store.id, phone, clientIp(request));
+      const signed = async () => ({ ...asked, signedBy: await storeName(store.id) });
+      const needed = codeSender() && !(await knownDevice(store.id, phone, deviceToken(request)));
+      const step = needed ? await sendOrderCode(await signed(), channel) : "none";
+      response
+        .status(200)
+        .json({ step, minutes: CODE_MINUTES, resendAfterSeconds: RESEND_SECONDS });
     })
   );
   app.post(
@@ -68,7 +58,8 @@ function registerCodeStep(app: Express) {
       await limitCodes(request, "phone_code_read", "read");
       const { phone: typed, code } = parseOrThrow(readCodeSchema, request.body ?? {});
       const phone = normalizePhone(typed);
-      await readCode({ place: { storeId: store.id }, purpose: "order", to: phone }, code);
+      const asked = orderCode(store.id, phone, clientIp(request));
+      await giveWallsBack(asked.walls, await readCode(asked, code));
       await rememberDevice(request, response, { storeId: store.id, phone });
       response.status(200).json({ confirmed: true });
     })

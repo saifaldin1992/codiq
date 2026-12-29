@@ -17,7 +17,10 @@
       "image_build_context": "../..",
       // basic = 1/4 vCPU, 1 GiB. Use standard-1 (1/2 vCPU, 4 GiB) for heavier stores.
       "instance_type": "basic",
-      "max_instances": 4
+      "max_instances": 4,
+      // ق-554: Western Europe, as near Iraq as the database's own region. src/instances.ts says the
+      // same to what stands in front of the container.
+      "constraints": { "regions": ["WEUR"] }
     }
   ],
   "durable_objects": {

@@ -157,6 +157,8 @@ function useStockCount(slug: string, base: string) {
   return {
     ...{ view, count, urls, step, setStep, failure, busy, unread, reload },
     told: (next: StockCountView | null) => setView({ count: next }),
+    /** The numbers above the list are read with it: two saves may have answered out of order. */
+    see: () => reload().then(() => setStep("report")),
     again: () => {
       setView({ count: null });
       setStep("write");
@@ -193,7 +195,7 @@ export function StockCount({ storeSlug }: { storeSlug: string }) {
         <Counting
           {...{ urls, count }}
           onCounted={view.told}
-          onSee={() => view.setStep("report")}
+          onSee={view.see}
           onCancel={() => void view.cancel()}
         />
       ) : null}

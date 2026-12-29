@@ -11,6 +11,7 @@
  * message itself is classified MARKETING (see the migration), so it also obeys
  * the unsubscribe and the store's daily cap.
  */
+import { optionName } from "../../../shared/orders/option-name.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import {
@@ -64,7 +65,6 @@ export async function listWishlist(
           priceIqd: true,
           stockQuantity: true,
           isActive: true,
-          isDefault: true,
           deletedAt: true,
         },
       },
@@ -97,7 +97,7 @@ export async function listWishlist(
         productId: item.product.id,
         productName: item.product.name,
         variantId: item.variant.id,
-        variantName: item.variant.isDefault ? null : item.variant.name,
+        variantName: optionName(item.variant, item.product),
         sku: item.variant.sku,
         ...sellsAt(item.variant, live),
         inStock: item.variant.stockQuantity > 0,

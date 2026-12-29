@@ -97,7 +97,7 @@ export function windowFrom(query: Record<string, unknown>): {
 }
 
 /**
- * ق-408 — whose hands the money of an order goes through. Codiq holds only what a market card, a
+ * ق-408 — whose hands the money of an order goes through. Codiq holds only what a card, a
  * lender or the partner app paid; everything else — the cash at the door, a transfer to the
  * merchant's own account, what he took beforehand — reaches him and never passes through it. An
  * instalment plan covers the goods and leaves the delivery fee to be paid in cash (M13a).
@@ -107,7 +107,7 @@ interface OrderMoney {
   totalIqd: number;
   deliveryFeeIqd: number;
 }
-const PAID_ONLINE = ["market_card", "market_partner"];
+const PAID_ONLINE = ["card", "market_card", "market_partner"];
 const PAID_BY_LENDER = "market_instalments";
 function heldByPlatformIqd(order: OrderMoney): number {
   if (PAID_ONLINE.includes(order.paymentMethodCode)) return order.totalIqd;

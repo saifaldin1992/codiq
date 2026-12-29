@@ -9,7 +9,9 @@
  *   · a number no message reaches passes «unconfirmed»: selling does not stop;
  *   · the number's owner says «ليس لي» from the link in the store's message: the store sees it, he
  *     is written to no more, and the order is off his record. «لي» wants the code;
- *   · the landing form and the signed-in checkout ask as well; the market asks once for all of it.
+ *   · the landing form and the signed-in checkout ask as well; the market asks once for all of it;
+ *   · ق-555: the codes of one purpose are not another's to spend, and when the codes of a number,
+ *     an address or a store are spent the order passes «unconfirmed» and nothing more is sent.
  *
  * Run: pnpm phone-codes:test
  */
@@ -25,7 +27,9 @@ delete process.env.CODIQ_PHONE_CODES_PROVIDER;
 const { prisma, server, base, request } = await startTestApi(
   process.env.SESSION_JWT_SECRET ?? "phone-codes-test-secret-only-not-for-production-use"
 );
-const forgetLimits = () => prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
+let limitsKept = false;
+const forgetLimits = async () =>
+  limitsKept || (await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits"));
 const stamp = String(Date.now()).slice(-6);
 /** `ends` picks what the test sender does with it (services/phone-codes/provider.ts). */
 const number = (n, ends = "10") => `077${stamp.slice(0, 5)}${n}${ends}`;
@@ -51,14 +55,15 @@ async function shop(tag, n) {
 }
 
 /** A person at his own browser: he fills a cart and orders, or asks for a code and types it. */
-function person(store, phone) {
+function person(store, phone, address = "203.0.113.1") {
   const browser = cookieBrowser(base);
   let presses = 0;
-  const post = async (path, body, headers) => {
+  const post = async (path, body, more) => {
     await forgetLimits();
+    const headers = { "x-forwarded-for": address, ...more };
     return browser.request(`/store/${store.slug}${path}`, { method: "POST", body, headers });
   };
-  const address = {
+  const home = {
     ...{ recipientName: "زينب كاظم", fullAddress: "حي الجامعة", city: "بغداد" },
     ...{ governorate: "Baghdad", phoneContact: phone },
   };
@@ -71,13 +76,13 @@ function person(store, phone) {
     return post(
       own ? "/checkout" : "/checkout/guest",
       {
-        ...{ cartVersion: cart.version, fullName: "زينب كاظم", phone, address },
+        ...{ cartVersion: cart.version, fullName: "زينب كاظم", phone, address: home },
         paymentMethodCode: "cod",
       },
       { "idempotency-key": key }
     );
   };
-  return { browser, post, address, order, phone };
+  return { browser, post, address: home, order, phone };
 }
 
 const code = (answer) => answer.payload?.error?.code;
@@ -190,17 +195,86 @@ try {
   assert.equal((await ask(herLaptop, "sms")).payload.step, "code", "the other way at once");
   assert.equal((await type(herLaptop, byWhatsapp)).status, 200, "either message is taken");
 
-  // five an hour to one number in one store, whoever asks
+  // ── five an hour to one number in one store, whoever asks ────────────────
   const flooded = person(store, number(3));
-  const asksInARow = [];
-  for (let n = 0; n < 6; n += 1) {
-    const answer = await flooded.browser.request(`/store/${store.slug}/phone-codes`, {
-      ...{ method: "POST", body: { phone: flooded.phone, channel: "whatsapp" } },
-    });
-    asksInARow.push(answer.status);
-    await older(flooded.phone, 1);
+  const messagesTo = (phone) => fakeSent.filter((one) => one.to === e164(phone)).length;
+  /** `send` pressed this many times, each a minute after the last. */
+  const inARow = async (times, send, phone) => {
+    const answers = [];
+    for (let n = 0; n < times; n += 1) {
+      answers.push(await send());
+      await older(phone, 1);
+    }
+    return answers;
+  };
+  await forgetLimits();
+  limitsKept = true;
+  const asks = await inARow(6, () => ask(flooded), flooded.phone);
+  assert.deepEqual(
+    asks.map((one) => one.payload.step),
+    ["code", "code", "code", "code", "code", "none"]
+  );
+  assert.equal(messagesTo(flooded.phone), 5, "and no sixth message");
+  const spent = await flooded.order();
+  assert.equal(spent.status, 201, JSON.stringify(spent.payload));
+  assert.equal((await checkOf(spent.payload.order)).result, "unconfirmed", "selling goes on");
+
+  // ── a stranger at the sign-in door does not spend the codes of his order ──
+  limitsKept = false;
+  const hala = person(store, number(3, "20"));
+  await prisma.customer.create({
+    data: {
+      ...{ storeId: store.id, fullName: "هالة", isGuest: true },
+      ...{ phone: hala.phone, phoneNormalized: e164(hala.phone) },
+    },
+  });
+  await forgetLimits();
+  limitsKept = true;
+  const stranger = person(store, hala.phone, "203.0.113.9");
+  const signIn = () =>
+    stranger.post("/account/code", { by: "phone", phone: hala.phone, channel: "whatsapp" });
+  const presses = await inARow(6, signIn, hala.phone);
+  assert.deepEqual(
+    presses.map((one) => one.status),
+    [202, 202, 202, 202, 202, 429]
+  );
+  assert.equal(code(await hala.order()), "PHONE_CODE_REQUIRED");
+  assert.equal((await ask(hala)).payload.step, "code", "her own codes are all there");
+  assert.equal((await type(hala, lastCode(hala.phone).code)).status, 200);
+  assert.equal((await hala.order()).status, 201);
+
+  // ── numbers typed at random, from one address and from many ──────────────
+  limitsKept = false;
+  await forgetLimits();
+  limitsKept = true;
+  let typed = 0;
+  /** Another number each time, and nobody reads its code back. */
+  const unread = (from) => {
+    typed += 1;
+    return ask(person(store, `0779${stamp.slice(0, 5)}${String(typed).padStart(2, "0")}`, from));
+  };
+  const steps = [];
+  for (let n = 0; n < 12; n += 1) steps.push((await unread("198.51.100.1")).payload.step);
+  assert.deepEqual(steps, [...Array(10).fill("code"), "none", "none"], "ten from one address");
+  const sentSoFar = fakeSent.length;
+  const neighbour = person(store, number(3, "30"), "198.51.100.1");
+  const bought1 = await neighbour.order();
+  assert.equal(bought1.status, 201, "the same address still buys");
+  assert.equal((await checkOf(bought1.payload.order)).result, "unconfirmed");
+  for (let n = 0; n < 24; n += 1) await unread(`198.51.100.${10 + Math.floor(n / 6)}`);
+  assert.equal(fakeSent.length, sentSoFar + 20, "thirty an hour from one store");
+  assert.equal((await person(store, number(3, "40"), "192.0.2.7").order()).status, 201);
+
+  // ── a code read back is not counted: a busy store is not stopped ─────────
+  limitsKept = false;
+  await forgetLimits();
+  limitsKept = true;
+  for (let n = 0; n < 14; n += 1) {
+    const buyer = person(store, `0778${stamp.slice(0, 5)}${String(n).padStart(2, "0")}`);
+    assert.equal((await ask(buyer)).payload.step, "code", `buyer ${n}`);
+    assert.equal((await type(buyer, lastCode(buyer.phone).code)).status, 200);
   }
-  assert.deepEqual(asksInARow, [200, 200, 200, 200, 200, 429]);
+  limitsKept = false;
   const twice = await Promise.all([ask(person(store, number(4))), ask(person(store, number(4)))]);
   assert.deepEqual(twice.map((one) => one.status).sort(), [200, 429], "two presses, one message");
 
@@ -321,6 +395,15 @@ try {
   assert.equal((await market("/verify", { code: lastCode(saraPhone).code })).status, 200);
   assert.equal(await assertShopperMayBuy(made.shopper.id), "confirmed");
   assert.equal((await market("", { channel: "sms" })).payload.step, "none", "not asked again");
+  const noor = cookieBrowser(base);
+  const noorPhone = number(9, "20");
+  const hers = await registerTestShopper(noor.request, prisma, noorPhone);
+  await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
+  const askNoor = () =>
+    noor.request("/market/me/phone-code", { method: "POST", body: { channel: "whatsapp" } });
+  const marketAsks = await inARow(6, askNoor, noorPhone);
+  assert.deepEqual(marketAsks.at(-1).payload.step, "none", JSON.stringify(marketAsks.at(-1)));
+  assert.equal(await assertShopperMayBuy(hers.shopper.id), "unconfirmed", "and here as well");
   delete process.env.CODIQ_PHONE_CODES_PROVIDER;
   assert.equal(await assertShopperMayBuy(made.shopper.id), undefined, "and no mark with no sender");
 

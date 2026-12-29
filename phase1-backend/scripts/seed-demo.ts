@@ -34,6 +34,10 @@ import {
   DEMO_STORE_SLUG,
 } from "../src/demo/demo-mode.js";
 import { createStoreFoundation } from "../src/services/store-bootstrap.service.js";
+import { seatCustomer } from "./seed/customers.js";
+import { daysAgo } from "./seed/days.js";
+import { placePastOrders } from "./seed/past-orders.js";
+import { stockShelf, type ShelfProduct, type ShelfSection } from "./seed/shelf.js";
 
 export const DEMO_CUSTOMER_PASSWORD = "CodiqDemoCustomer2026!";
 const DEMO_STORE_NAME = "متجر رواء";
@@ -100,39 +104,14 @@ const TENANT_TABLES = [
   "platform_owners",
 ].join(", ");
 
-function daysAgo(days: number, hour = 11): Date {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() - days);
-  date.setUTCHours(hour, 0, 0, 0);
-  return date;
-}
-
-type SeededVariant = {
-  sku: string;
-  name: string;
-  priceIqd: number;
-  stockQuantity: number;
-  options: Record<string, string>;
-};
-type SeededProduct = {
-  sku: string;
-  name: string;
-  description: string;
-  priceIqd: number;
-  stockQuantity: number;
-  lowStockThreshold: number;
-  category: string;
-  variants?: SeededVariant[];
-};
-
 /** Nested tree: three roots, five children — enough to show the hierarchy in the picker. */
-const CATEGORY_TREE: { name: string; children: string[] }[] = [
+const CATEGORY_TREE: ShelfSection[] = [
   { name: "إلكترونيات", children: ["هواتف وأجهزة لوحية", "سماعات وصوتيات"] },
   { name: "المنزل والمطبخ", children: ["أجهزة صغيرة"] },
   { name: "أزياء", children: ["رجالي", "نسائي"] },
 ];
 
-const PRODUCTS: SeededProduct[] = [
+const PRODUCTS: ShelfProduct[] = [
   {
     sku: "PHN-NOVA12",
     name: "هاتف نوفا 12",
@@ -545,18 +524,6 @@ const ORDERS: SeededOrder[] = [
   },
 ];
 
-/** The status trail an order of each status would really have walked. */
-const STATUS_PATHS: Record<string, string[]> = {
-  new: [],
-  processing: ["processing"],
-  preparation: ["processing", "preparation"],
-  out_for_delivery: ["processing", "preparation", "out_for_delivery"],
-  completed: ["processing", "preparation", "out_for_delivery", "completed"],
-  returned: ["processing", "preparation", "out_for_delivery", "completed", "returned"],
-  cancelled: ["cancelled"],
-  rejected: ["rejected"],
-};
-
 export interface DemoSeedSummary {
   merchantId: string;
   storeId: string;
@@ -626,144 +593,7 @@ export async function seedDemoData(): Promise<DemoSeedSummary> {
     },
   });
 
-  const categoryIds = new Map<string, string>();
-  for (const root of CATEGORY_TREE) {
-    const created = await prisma.productCategory.create({
-      data: {
-        storeId: store.id,
-        name: root.name,
-        normalizedName: root.name.trim().toLocaleLowerCase("ar-IQ"),
-      },
-      select: { id: true },
-    });
-    categoryIds.set(root.name, created.id);
-    for (const child of root.children) {
-      const createdChild = await prisma.productCategory.create({
-        data: {
-          storeId: store.id,
-          name: child,
-          normalizedName: child.trim().toLocaleLowerCase("ar-IQ"),
-          parentCategoryId: created.id,
-        },
-        select: { id: true },
-      });
-      categoryIds.set(child, createdChild.id);
-    }
-  }
-
-  // sku → variantId, for the order lines below. Products without explicit variants
-  // are reachable through their own sku (the trigger-created default variant).
-  const variantBySku = new Map<
-    string,
-    {
-      id: string;
-      productId: string;
-      productName: string;
-      variantName: string | null;
-      priceIqd: number;
-    }
-  >();
-  let variantCount = 0;
-  for (const definition of PRODUCTS) {
-    const product = await prisma.product.create({
-      data: {
-        storeId: store.id,
-        categoryId: categoryIds.get(definition.category) ?? null,
-        sku: definition.sku,
-        name: definition.name,
-        description: definition.description,
-        priceIqd: definition.priceIqd,
-        stockQuantity: definition.stockQuantity,
-        lowStockThreshold: definition.lowStockThreshold,
-        isActive: true,
-      },
-      select: { id: true, name: true },
-    });
-    // The products_create_default_variant trigger already materialized the default
-    // variant from the product columns. For a product with real options the first
-    // option BECOMES that default (renamed in place) so the picker shows exactly
-    // the intended options with no phantom entry; the rest are appended.
-    const [first, ...rest] = definition.variants ?? [];
-    if (first) {
-      // PG-2: UNIQUE(store_id, sku) on variants became a PARTIAL index, so the
-      // composite findUnique key is gone — the default variant is addressed by
-      // its product instead, which is the identity that actually matters here.
-      const seededDefault = await prisma.productVariant.findFirstOrThrow({
-        where: { productId: product.id, isDefault: true },
-        select: { id: true },
-      });
-      const defaultVariant = await prisma.productVariant.update({
-        where: { id: seededDefault.id },
-        data: {
-          sku: first.sku,
-          name: first.name,
-          priceIqd: first.priceIqd,
-          stockQuantity: first.stockQuantity,
-          options: first.options,
-          position: 0,
-        },
-        select: { id: true, priceIqd: true },
-      });
-      variantBySku.set(first.sku, {
-        id: defaultVariant.id,
-        productId: product.id,
-        productName: product.name,
-        variantName: first.name,
-        priceIqd: first.priceIqd,
-      });
-      variantCount += 1;
-      let position = 1;
-      for (const option of rest) {
-        const variant = await prisma.productVariant.create({
-          data: {
-            storeId: store.id,
-            productId: product.id,
-            sku: option.sku,
-            name: option.name,
-            priceIqd: option.priceIqd,
-            stockQuantity: option.stockQuantity,
-            lowStockThreshold: definition.lowStockThreshold,
-            isDefault: false,
-            isActive: true,
-            position,
-            options: option.options,
-          },
-          select: { id: true },
-        });
-        variantBySku.set(option.sku, {
-          id: variant.id,
-          productId: product.id,
-          productName: product.name,
-          variantName: option.name,
-          priceIqd: option.priceIqd,
-        });
-        variantCount += 1;
-        position += 1;
-      }
-    } else {
-      const defaultVariant = await prisma.productVariant.findFirstOrThrow({
-        where: { productId: product.id, isDefault: true },
-        select: { id: true },
-      });
-      variantBySku.set(definition.sku, {
-        id: defaultVariant.id,
-        productId: product.id,
-        productName: product.name,
-        variantName: null,
-        priceIqd: definition.priceIqd,
-      });
-      variantCount += 1;
-    }
-    await prisma.inventoryMovement.create({
-      data: {
-        storeId: store.id,
-        productId: product.id,
-        delta: definition.stockQuantity,
-        reason: "initial_stock",
-        createdAt: daysAgo(50),
-      },
-    });
-  }
+  const shelf = await stockShelf(prisma, store.id, CATEGORY_TREE, PRODUCTS);
 
   const coupons = await Promise.all([
     prisma.coupon.create({
@@ -838,190 +668,29 @@ export async function seedDemoData(): Promise<DemoSeedSummary> {
       address: "العشار، قرب ساحة أم البروم",
     },
   ];
-  const customers: { id: string }[] = [];
-  for (const seed of customerSeeds) {
-    const customer = await prisma.customer.create({
-      data: {
-        storeId: store.id,
-        fullName: seed.fullName,
-        email: seed.email,
-        phone: seed.phone,
-        phoneNormalized: seed.phone,
-        passwordHash: customerPassword,
-        isActive: true,
-        createdAt: daysAgo(44),
-      },
-      select: { id: true },
-    });
-    await prisma.customerAddress.create({
-      data: {
-        storeId: store.id,
-        customerId: customer.id,
-        recipientName: seed.fullName,
-        fullAddress: seed.address,
-        city: seed.city,
-        governorate: seed.governorate,
-        phoneContactNormalized: seed.phone,
-        isDefault: true,
-        createdAt: daysAgo(44),
-      },
-    });
-    customers.push(customer);
-  }
+  const customers: Awaited<ReturnType<typeof seatCustomer>>[] = [];
+  for (const seed of customerSeeds)
+    customers.push(await seatCustomer(prisma, store.id, seed, customerPassword));
 
-  const deliveryByGovernorate = new Map(ENABLED_DELIVERY_RATES);
-  let ledgerEntries = 0;
-  for (const order of ORDERS) {
-    const placedAt = daysAgo(order.daysAgo, 9 + (order.daysAgo % 8));
-    const lines = order.lines.map((line) => {
-      const variant = variantBySku.get(line.sku);
-      if (!variant)
-        throw new Error(`Demo order ${order.number} references unknown sku ${line.sku}`);
-      return { line, variant };
-    });
-    const subtotalIqd = lines.reduce(
-      (sum, entry) => sum + entry.variant.priceIqd * entry.line.quantity,
-      0
-    );
-    const deliveryFeeIqd = deliveryByGovernorate.get(order.governorate) ?? 5_000;
-    const discountIqd = order.coupon ? Math.floor((subtotalIqd * 10) / 100) : 0;
-    const customerId = order.customer === null ? null : customers[order.customer].id;
-    const statusUpdatedAt =
-      order.status === "new" ? placedAt : daysAgo(Math.max(0, order.daysAgo - 1), 15);
-
-    const created = await prisma.storeOrder.create({
-      data: {
-        storeId: store.id,
-        customerId,
-        orderNumber: order.number,
-        status: order.status,
-        customerName: order.customerName,
-        customerEmail: null,
-        recipientPhone:
-          order.customer === null ? "+9647701000009" : customerSeeds[order.customer].phone,
-        shippingGovernorate: order.governorate,
-        shippingAddressLine1: order.addressLine1,
-        subtotalIqd,
-        deliveryFeeIqd,
-        discountIqd,
-        couponId: order.coupon ? welcomeCoupon.id : null,
-        couponCode: order.coupon ?? null,
-        totalIqd: subtotalIqd - discountIqd + deliveryFeeIqd,
-        paymentStatus: order.paymentStatus ?? "unpaid",
-        paymentMethodCode: "cod",
-        source: customerId ? "storefront" : "legacy",
-        version: 1 + (STATUS_PATHS[order.status]?.length ?? 0),
-        statusUpdatedAt,
-        updatedByKind: order.status === "new" ? null : "merchant",
-        createdAt: placedAt,
-        items: {
-          create: lines.map((entry) => ({
-            productId: entry.variant.productId,
-            variantId: entry.variant.id,
-            productName: entry.variant.productName,
-            variantName: entry.variant.variantName,
-            sku: entry.line.sku,
-            quantity: entry.line.quantity,
-            unitPriceIqd: entry.variant.priceIqd,
-            lineTotalIqd: entry.variant.priceIqd * entry.line.quantity,
-            createdAt: placedAt,
-          })),
-        },
-      },
-      select: { id: true },
-    });
-
-    const path = STATUS_PATHS[order.status] ?? [];
-    let fromStatus = "new";
-    let step = 0;
-    await prisma.orderStatusEvent.create({
-      data: {
-        storeId: store.id,
-        orderId: created.id,
-        fromStatus: null,
-        toStatus: "new",
-        actorKind: customerId ? "customer" : "merchant",
-        createdAt: placedAt,
-      },
-    });
-    for (const toStatus of path) {
-      step += 1;
-      await prisma.orderStatusEvent.create({
-        data: {
-          storeId: store.id,
-          orderId: created.id,
-          fromStatus,
-          toStatus,
-          actorKind: "merchant",
-          createdAt: new Date(placedAt.valueOf() + step * 6 * 60 * 60 * 1000),
-        },
-      });
-      fromStatus = toStatus;
-    }
-
-    if (order.coupon && customerId) {
-      await prisma.couponRedemption.create({
-        data: {
-          storeId: store.id,
-          couponId: welcomeCoupon.id,
-          orderId: created.id,
-          customerId,
-          discountIqd,
-          waivedDeliveryFeeIqd: 0,
-          createdAt: placedAt,
-        },
-      });
-    }
-
-    // Finance mirrors the real lifecycle: completion books the DISCOUNTED subtotal
-    // with the plan's commission snapshot, and the return books its reversal.
-    if (order.status === "completed" || order.status === "returned") {
-      const bookedSubtotal = subtotalIqd - discountIqd;
-      const commissionIqd = Math.round((bookedSubtotal * plan.commissionBps) / 10_000);
-      const completedAt = new Date(
-        placedAt.valueOf() + path.indexOf("completed") * 6 * 60 * 60 * 1000 + 6 * 60 * 60 * 1000
-      );
-      await prisma.ledgerEntry.create({
-        data: {
-          storeId: store.id,
-          orderId: created.id,
-          entryType: "order_completed",
-          subtotalIqd: bookedSubtotal,
-          deliveryFeeIqd,
-          commissionIqd,
-          commissionBps: plan.commissionBps,
-          planCode: plan.code,
-          createdAt: completedAt,
-        },
-      });
-      ledgerEntries += 1;
-      if (order.status === "returned") {
-        await prisma.ledgerEntry.create({
-          data: {
-            storeId: store.id,
-            orderId: created.id,
-            entryType: "order_returned",
-            subtotalIqd: bookedSubtotal,
-            deliveryFeeIqd,
-            commissionIqd,
-            commissionBps: plan.commissionBps,
-            planCode: plan.code,
-            note: "automatic_return_reversal",
-            createdAt: new Date(completedAt.valueOf() + 48 * 60 * 60 * 1000),
-          },
-        });
-        ledgerEntries += 1;
-      }
-    }
-  }
+  const rates = new Map(ENABLED_DELIVERY_RATES);
+  const ledgerEntries = await placePastOrders(
+    prisma,
+    { id: store.id, plan, bySku: shelf.bySku, rates },
+    ORDERS.map(({ customer, coupon, ...order }) => ({
+      ...order,
+      customerId: customer === null ? null : customers[customer].id,
+      phone: customer === null ? "+9647701000009" : customers[customer].phone,
+      coupon: coupon && { ...welcomeCoupon, percentOff: 10 },
+    }))
+  );
 
   return {
     merchantId: merchant.id,
     storeId: store.id,
     storeSlug: store.slug,
-    categories: categoryIds.size,
+    categories: shelf.sections,
     products: PRODUCTS.length,
-    variants: variantCount,
+    variants: shelf.bySku.size,
     orders: ORDERS.length,
     ledgerEntries,
     customers: customers.length,

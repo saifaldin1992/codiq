@@ -12,6 +12,7 @@ import { logger } from "../../../logging/logger.js";
 import { transitionOrderStatus } from "../../../services/order-lifecycle.service.js";
 import { event } from "./events.js";
 import { owedToLender } from "./lender-sync.js";
+import { cancelUnopened } from "./unopened.js";
 import { deliverOwed } from "../../../services/digital-delivery.js";
 
 export const CARD_WINDOW_MS = 30 * 60 * 1000;
@@ -20,11 +21,13 @@ export const CARD_WINDOW_MS = 30 * 60 * 1000;
 
 /**
  * Right after a card order is placed: a session with the gateway. A gateway that refuses cancels
- * the order. Two presses at once open one payment, and both answer with it (ق-432).
+ * the order. Two presses at once open one payment, and both answer with it (ق-432). An order of a
+ * merchant's own store has no market shopper, and a page of its own to be paid from (ق-550).
  */
 export async function openCardSession(
   order: { id: string; storeId: string; totalIqd: number; orderNumber: string; version: number },
-  shopperId: string
+  shopperId: string | null,
+  payPath = (paymentId: string) => `/market/pay/${paymentId}`
 ) {
   const gateway = cardGateway();
   if (!gateway)
@@ -49,12 +52,13 @@ export async function openCardSession(
     where: { orderId: order.id },
     select: { id: true },
   });
-  if (!mine) return { paymentId, redirectUrl: `/market/pay/${paymentId}` };
+  if (!mine) return { paymentId, redirectUrl: payPath(paymentId) };
   try {
     const session = await gateway.createSession({
       paymentId: id,
       amountIqd: order.totalIqd,
       description: `طلب ${order.orderNumber}`,
+      payPath: payPath(id),
     });
     await dbForMarket().marketPayment.update({
       where: { id },
@@ -220,6 +224,7 @@ export async function expireStalePayments(now = new Date()) {
       });
     }
   }
+  await cancelUnopened(new Date(now.valueOf() - CARD_WINDOW_MS));
   await retryOwedRefunds();
   // Plans whose code was never entered lapse here, and the lender sweep tells the lender (ق-411).
   await prisma.marketPayment.updateMany({

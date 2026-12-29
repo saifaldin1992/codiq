@@ -72,6 +72,8 @@ const COMPLETE = {
   CODIQ_VAPID_PRIVATE_KEY: "privateKeyOfTheVapidPairForTheTestOnly",
   // ق-515: without a sender no code is asked for, and every order passes as it did.
   CODIQ_PHONE_CODES_PROVIDER: "a-message-company",
+  // ق-551: without it no message goes by WhatsApp, and order mail stays as it is.
+  CODIQ_WHATSAPP_PROVIDER: "a-message-company",
 };
 
 // ============================================================

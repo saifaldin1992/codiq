@@ -21,7 +21,7 @@
 
 ## الاختبارات
 
-`pnpm customer-erasure:test`، `pnpm market-number:test`
+`pnpm customer-erasure:test`، `pnpm market-number:test`، `pnpm whatsapp:ready`
 
 واحدٌ منها وحده: [`docs/DEBUGGING.md`](../../../../docs/DEBUGGING.md) §٤.
 

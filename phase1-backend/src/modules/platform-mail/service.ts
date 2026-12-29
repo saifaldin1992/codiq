@@ -10,7 +10,7 @@ import type { PlatformActor } from "../../auth/platform-permissions.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForPlatformDesk } from "../../db/tenant-router.js";
 import { signalOutboxWork } from "../../jobs/outbox-signal.js";
-import { maskEmail } from "../../logging/redact.js";
+import { maskEmail, maskPhoneToLastFour } from "../../logging/redact.js";
 import { linkExpired } from "../../notifications/outbox/attempts.js";
 import {
   encodeListCursor,
@@ -48,7 +48,10 @@ export async function failedMail(rawLimit: unknown, rawCursor: unknown, now = ne
       id: row.id,
       eventType: row.eventType,
       recipientKind: row.recipientKind,
-      recipient: row.recipient && maskEmail(row.recipient),
+      recipient:
+        row.channel === "email"
+          ? row.recipient && maskEmail(row.recipient)
+          : maskPhoneToLastFour(row.recipient),
       store: row.store,
       attempts: row.attemptCount,
       reason: row.lastOutcome,

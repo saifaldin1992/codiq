@@ -9,6 +9,9 @@
  *   3. The shop sells it at the written price to the dinar.
  *   4. From the product's card the sizes are picked again: one taken out is named and agreed to
  *      first, one added is made, and the quantities already there stay.
+ *   5. ق-555: two sizes of one shirt are told apart wherever a shopper or the merchant sees them:
+ *      the cart, the checkout, «راجع طلبك» from both forms, the order written by hand and the
+ *      filter of the orders. The first size is there like the others.
  *
  * Run: pnpm product-options:browser
  */
@@ -83,18 +86,70 @@ try {
   assert.equal(shirt.variants.find((row) => row.name === "M، أبيض").priceIqd, 22000);
 
   // ── 3. ───────────────────────────────────────────────────────────────────
+  await prisma.deliveryRate.create({
+    data: { storeId: store.id, governorate: "Baghdad", amountIqd: 3000, isEnabled: true },
+  });
   const shop = await browser.newPage();
   await shop.goto(`${base}/store/${runId}/products/${shirt.id}`);
   await shop.getByText("٢٠٬٧٥٠").first().waitFor();
   await shop.getByText("٢٥٬٠٠٠").first().waitFor();
   assert.equal(await shop.getByTestId("variant-picker").getByRole("button").count(), 11);
+
+  // ── 5. ───────────────────────────────────────────────────────────────────
+  const [small, second] = shirt.variants;
+  const inFull = [small, second].map((row) => `قميص كتان — ${row.name}`);
+  assert.ok(small.isDefault);
+  for (const { id: variantId } of [small, second]) {
+    const added = await shop.request.post(`${base}/api/store/${runId}/cart/items`, {
+      ...{ headers: { origin: base }, data: { productId: shirt.id, variantId, quantity: 1 } },
+    });
+    assert.equal(added.status(), 200, await added.text());
+  }
+  await shop.goto(`${base}/store/${runId}/cart`);
+  await shop.getByTestId("cart-line-variant").nth(1).waitFor();
+  assert.deepEqual(
+    (await shop.getByTestId("cart-line-variant").allInnerTexts()).sort(),
+    [small.name, second.name].sort()
+  );
+  await shop.goto(`${base}/store/${runId}/checkout`);
+  await shop.getByTestId("guest-name").fill("زينب علي");
+  await shop.getByTestId("guest-phone").fill(`0771${String(Date.now()).slice(-7)}`);
+  await shop.getByTestId("checkout-governorate").selectOption("Baghdad");
+  await shop.getByLabel("المدينة").fill("بغداد");
+  await shop.getByLabel("العنوان التفصيلي").fill("الكرادة، شارع ٦٢");
+  for (const name of inFull) await shop.locator("aside").getByText(name).waitFor();
+  await shop.getByTestId("checkout-submit").click();
+  const review = shop.getByTestId("order-review");
+  for (const name of inFull) await review.getByText(name).waitFor();
+  await handsOn(shop).shot("options-review");
+  await prisma.product.update({ where: { id: shirt.id }, data: { landingEnabled: true } });
+  const own = await browser.newPage();
+  await own.goto(`${base}/store/${runId}/products/${shirt.id}`);
+  await own.getByTestId("landing-fullName").fill("زينب علي");
+  await own.getByTestId("landing-phone").fill(`0771${String(Date.now()).slice(-7)}`);
+  await own.getByTestId("landing-governorate").selectOption("Baghdad");
+  await own.getByTestId("landing-city").fill("بغداد");
+  await own.getByTestId("landing-fullAddress").fill("الكرادة، شارع ٦٢");
+  await own.getByTestId("landing-submit").click();
+  await own.getByTestId("order-review").getByText(inFull[0]).waitFor();
+  await own.close();
   await shop.close();
+  await page.goto(`${base}/merchant/stores/${runId}/dashboard/orders/manual`);
+  await page.getByTestId("manual-order-search").fill("قميص");
+  await page.getByTestId("manual-order-pick").first().waitFor();
+  const picks = (await page.getByTestId("manual-order-pick").allInnerTexts()).join("\n");
+  for (const name of inFull) assert.ok(picks.includes(name), `${name} is offered`);
 
   // ── 4. ───────────────────────────────────────────────────────────────────
   await page.goto(`${base}/merchant/stores/${runId}/dashboard/products`);
   await page.getByTestId(`product-variants-toggle-${shirt.sku}`).click();
   await page.getByTestId(`options-open-${shirt.sku}`).click();
   await count.getByText("١١ تركيبة").waitFor();
+  // Meanwhile the price of all moves from the table (ق-532): this list does not put it back.
+  await prisma.productVariant.updateMany({
+    where: { productId: shirt.id, priceIqd: 20750 },
+    data: { priceIqd: 21000 },
+  });
   await press("كحلي"); // out
   await press("XL"); // in
   await count.getByText("٩ تركيبات").waitFor();
@@ -116,6 +171,8 @@ try {
     after.variants.filter((row) => row.name.includes(part)).map((row) => row.stockQuantity);
   assert.deepEqual([pieces("XL"), pieces("44").length + pieces("٤٤").length], [[0, 0], 2]);
   assert.deepEqual(pieces("M"), [5, 5]);
+  const priceOf = (name) => after.variants.find((row) => row.name === name).priceIqd;
+  assert.deepEqual([priceOf("S، أسود"), priceOf("M، أبيض")], [21000, 22000]);
   console.log(JSON.stringify({ suite: "product-options-browser", ok: true }));
 } finally {
   await browser?.close();

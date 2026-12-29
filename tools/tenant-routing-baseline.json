@@ -31,7 +31,6 @@
  "phase1-backend/src/modules/market-payments/payments/instalments.ts": 7,
  "phase1-backend/src/modules/market-payments/payments/options.ts": 2,
  "phase1-backend/src/modules/market-payments/payments/screens.ts": 2,
- "phase1-backend/src/modules/market-payments/routes.ts": 1,
  "phase1-backend/src/modules/market-reels/reels.service.ts": 13,
  "phase1-backend/src/modules/market-rewards/rewards/coupons.ts": 1,
  "phase1-backend/src/modules/market-rewards/rewards/owner.ts": 2,
@@ -100,6 +99,6 @@
  "phase1-backend/src/services/storefront/checkout.ts": 1,
  "phase1-backend/src/services/storefront/orders.ts": 3,
  "phase1-backend/src/services/storefront-seo.service.ts": 1,
- "phase1-backend/src/services/whatsapp-manual.service.ts": 5,
+ "phase1-backend/src/services/whatsapp-manual.service.ts": 4,
  "phase1-backend/src/services/wishlist.service.ts": 7
 }

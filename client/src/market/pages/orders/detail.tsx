@@ -58,10 +58,11 @@ export type OrderDetail = {
   governorateName: string | null;
   shippingAddressLine1: string | null;
   customerNote: string | null;
+  /** «واتساب المتجر» with his order's number written in it; null when the store has none. */
+  whatsappUrl: string | null;
   store: {
     slug: string;
     name: string;
-    supportWhatsapp: string | null;
     addressLine: string | null;
     latitude: number | null;
     longitude: number | null;
@@ -128,9 +129,6 @@ export function MarketOrderPage() {
       <LoadingLine className="py-10 text-center" />
     );
   const rank = RANK[order.status] ?? -1;
-  const whatsapp = order.store.supportWhatsapp
-    ? `https://wa.me/${order.store.supportWhatsapp.replace(/[^\d]/g, "")}?text=${encodeURIComponent(`مرحباً، بخصوص الطلب رقم ${order.orderNumber}`)}`
-    : null;
   return (
     <div className="space-y-4" data-testid="market-order-page">
       {placed ? (
@@ -249,9 +247,9 @@ export function MarketOrderPage() {
       {order.status === "completed" ? <OrderTicketLink orderId={order.id} /> : null}
       {afterSales.canCancel ? <CancelOrder orderId={order.id} onDone={() => void load()} /> : null}
       <MessageStoreButton storeSlug={order.store.slug} orderId={order.id} />
-      {whatsapp ? (
+      {order.whatsappUrl ? (
         <a
-          href={whatsapp}
+          href={order.whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
           className={buttonLook({ variant: "outline", size: "lg" })}

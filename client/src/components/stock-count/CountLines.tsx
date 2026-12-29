@@ -14,6 +14,8 @@ import type { CountUrls } from "./urls";
 import { fullName } from "./words";
 
 type Told = (count: StockCountView) => void;
+/** A number on its way to the server; answers whether it is kept there. */
+export type Saving = (save: Promise<boolean>) => void;
 
 function useCounted(url: string, line: CountLine, onCounted: Told) {
   const [typed, setTyped] = useState(line.counted === null ? "" : String(line.counted));
@@ -21,8 +23,11 @@ function useCounted(url: string, line: CountLine, onCounted: Told) {
   const [state, setState] = useState<{ failure?: string; said?: boolean }>({});
   async function keep() {
     const counted = typed.trim() ? wholeNumber(typed) : null;
-    if (typed.trim() && counted === null) return setState({ failure: t("shelf.bad") });
-    if (counted === kept) return setState({ said: counted !== null });
+    const bad = typed.trim() !== "" && counted === null;
+    if (bad || counted === kept) {
+      setState(bad ? { failure: t("shelf.bad") } : { said: counted !== null });
+      return !bad;
+    }
     try {
       const { count } = await dashboardApi<{ count: StockCountView }>(url, {
         method: "PUT",
@@ -32,8 +37,10 @@ function useCounted(url: string, line: CountLine, onCounted: Told) {
       setKept(counted);
       setState({ said: counted !== null });
       onCounted(count);
+      return true;
     } catch (error) {
       setState({ failure: failureText(error) });
+      return false;
     }
   }
   const type = (text: string) => {
@@ -43,7 +50,10 @@ function useCounted(url: string, line: CountLine, onCounted: Told) {
   return { typed, type, keep, ...state };
 }
 
-function Line(props: { url: string; line: CountLine; focus: boolean; onCounted: Told }) {
+type Heard = { onCounted: Told; onSaving: Saving };
+type LineProps = Heard & { url: string; line: CountLine; focus: boolean };
+
+function Line(props: LineProps) {
   const { line } = props;
   const box = useCounted(props.url, line, props.onCounted);
   return (
@@ -69,7 +79,7 @@ function Line(props: { url: string; line: CountLine; focus: boolean; onCounted: 
             aria-label={t("shelf.boxOf", { name: fullName(line) })}
             value={box.typed}
             onChange={(event) => box.type(event.target.value)}
-            onBlur={() => void box.keep()}
+            onBlur={() => props.onSaving(box.keep())}
             onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
           />
         </label>
@@ -81,9 +91,9 @@ function Line(props: { url: string; line: CountLine; focus: boolean; onCounted: 
   );
 }
 
-type Asked = { urls: CountUrls; query: string; left: boolean; scanned: boolean; onCounted: Told };
+type Asked = Heard & { urls: CountUrls; query: string; left: boolean; scanned: boolean };
 
-export function CountLines({ urls, query, left, scanned, onCounted }: Asked) {
+export function CountLines({ urls, query, left, scanned, ...heard }: Asked) {
   const asked = new URLSearchParams({ limit: "50", left: String(left) });
   if (query) asked.set("q", query);
   const table = usePagedRows<CountLine>(urls.lines(asked), "lines");
@@ -93,7 +103,7 @@ export function CountLines({ urls, query, left, scanned, onCounted }: Asked) {
   const nothing = left && !query ? "shelf.noneLeft" : "shelf.none";
   if (!table.rows.length) return <p className="text-sm text-codiq-text-muted">{t(nothing)}</p>;
   const row = (line: CountLine): ComponentProps<typeof Line> => ({
-    ...{ line, onCounted, focus: scanned && table.rows?.length === 1 },
+    ...{ ...heard, line, focus: scanned && table.rows?.length === 1 },
     url: urls.line(line.variantId),
   });
   return (

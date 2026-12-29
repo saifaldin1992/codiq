@@ -22,6 +22,7 @@ import { BelowMinimum } from "@/components/storefront/order-terms";
 import { leftToMinimum } from "@shared/storefront/minimum-order";
 import { deliversFree, freeLine } from "@shared/storefront/free-delivery";
 import { iqd } from "@/lib/locale";
+import { optionName } from "@shared/orders/option-name";
 
 export default function StorefrontCartPage() {
   const { slug, cart, customer, config, loading, notice, setCart, setNotice, refreshCart } =
@@ -135,7 +136,7 @@ export default function StorefrontCartPage() {
                     {item.product?.name ?? "منتج غير متاح"}
                   </Link>
                 </h2>
-                {item.variant && !item.variant.isDefault ? (
+                {item.variant && optionName(item.variant, item.product) ? (
                   <p
                     data-testid="cart-line-variant"
                     className="mt-0.5 text-xs font-bold text-[var(--storefront-muted)]"

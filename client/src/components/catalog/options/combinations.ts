@@ -8,8 +8,17 @@ import { t } from "@/i18n";
 import { requireWhole, wholeNumber } from "@/lib/whole-number";
 
 export type Colour = { name: string; swatch: string | null };
-/** `held`: the pieces an option already has; they are changed from the stock, not from here. */
-export type Written = { stock?: string; price?: string; off?: boolean; held?: number };
+/**
+ * `held`: the pieces an option already has; they are changed from the stock, not from here.
+ * `priceWas`: the price it had when this page opened; left as it is, it is not sent as his.
+ */
+export type Written = {
+  stock?: string;
+  price?: string;
+  priceWas?: string;
+  off?: boolean;
+  held?: number;
+};
 export type Options = { sizes: string[]; colours: Colour[]; written: Record<string, Written> };
 export type Row = { key: string; size?: string; colour?: Colour; label: string };
 
@@ -64,9 +73,10 @@ export function optionsFrom(variants: ProductVariantRecord[]): Options {
     if (size && !options.sizes.includes(size)) options.sizes.push(size);
     if (colour && !options.colours.some((other) => other.name === name))
       options.colours.push(colour);
+    const price = String(variant.priceIqd);
     options.written[rowOf(size, colour).key] = {
       held: variant.stockQuantity,
-      price: String(variant.priceIqd),
+      ...{ price, priceWas: price },
       off: !variant.isActive,
     };
   }
@@ -76,12 +86,13 @@ export function optionsFrom(variants: ProductVariantRecord[]): Options {
 /** The request; a box left empty is no pieces, and the product's own price. */
 export function combinationsBody(options: Options, priceIqd: number) {
   return rowsOf(options).map(({ key, size, colour, label }) => {
-    const { stock, price, off } = options.written[key] ?? {};
+    const { stock, price, priceWas, off } = options.written[key] ?? {};
     return {
       size,
       colour: colour?.name,
       swatch: colour?.swatch,
       priceIqd: price?.trim() ? requireWhole(price, `${t("options.price")} ${label}`) : priceIqd,
+      keepPrice: priceWas !== undefined && price === priceWas,
       stockQuantity: stock?.trim() ? requireWhole(stock, `${t("options.stock")} ${label}`) : 0,
       isActive: !off,
     };

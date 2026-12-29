@@ -57,16 +57,27 @@ export const arMailReasons: Record<string, string> = {
   no_provider_configured: "البريد غير مفعّل على المنصة — راجع مالك المنصة.",
   no_recipient_address: "لا عنوان للمستلم.",
   sms_not_configured: "الرسائل النصّية غير مفعّلة على المنصة — راجع مالك المنصة.",
+  // ق-551: the platform's own WhatsApp number.
+  whatsapp_off: "رسائل واتساب من المنصة غير مفتوحة لهذا المتجر.",
+  whatsapp_not_configured: "رسائل واتساب غير مفعّلة على المنصة — راجع مالك المنصة.",
+  whatsapp_no_consent: "لا تُرسل العروض بالواتساب: لم يوافق عليها أحد هناك.",
+  whatsapp_failed: "لم تصل بالواتساب ({value}).",
   link_expired: "انتهت صلاحيّة رابطها قبل أن تُرسل؛ يطلب صاحبها رابطاً جديداً.",
   provider_threw: "لم يُجب مزوّد البريد.",
   render_failed: "تعذّر تجهيز الرسالة ({value}).",
   http_failed: "رفضها مزوّد البريد ({value}).",
   smtp_failed: "تعذّر الاتصال بمزوّد البريد ({value}).",
+  // ق-549: the second sender, asked when the first refuses or does not answer.
+  cloudflare_failed: "رفضها المرسل الاحتياطي ({value}).",
+  cloudflare_returned: "أعادها بريد المستلم: العنوان خطأ، أو صندوقه لا يستقبل.",
+  mail_refused_twice: "رفضها مزوّد البريد، ثمّ المرسل الاحتياطي ({value}).",
   stale_claim_recovered: "توقّف العامل أثناء إرسالها.",
   // Sent: the badge says it already.
   http_accepted: "",
   http_accepted_before: "",
   smtp_accepted: "",
+  cloudflare_accepted: "",
+  whatsapp_accepted: "",
 };
 
 export const arMail = {

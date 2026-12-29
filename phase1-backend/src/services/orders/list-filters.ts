@@ -22,6 +22,7 @@ const ORDER_PAYMENT_METHODS = [
   "zaincash",
   "asiahawala",
   "fib",
+  "card",
   "market_card",
   "market_instalments",
   "market_partner",

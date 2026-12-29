@@ -4,6 +4,7 @@
  * under its own lock; these are what he sees while typing.
  */
 import type { Product, Variant } from "../order-workspace/product-filter";
+import { optionName } from "@shared/orders/option-name";
 
 export const RECEIVED_METHODS = [
   "cash",
@@ -67,7 +68,7 @@ export function withVariant(lines: Line[], product: Product, variant: Variant): 
   const line: Line = {
     variantId: variant.id,
     productName: product.name,
-    variantName: variant.isDefault ? null : variant.name,
+    variantName: optionName(variant, product),
     priceIqd: variant.priceIqd ?? 0,
     stock: variant.stockQuantity ?? 0,
     quantity: 1,

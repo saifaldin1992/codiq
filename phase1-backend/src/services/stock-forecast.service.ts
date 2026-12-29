@@ -19,6 +19,7 @@
  *
  * The whole point is that a merchant can tell how much to trust it.
  */
+import { optionName } from "../../../shared/orders/option-name.js";
 import { prisma } from "../db/prisma.js";
 import { LIVE } from "./soft-delete/constants.js";
 
@@ -74,7 +75,7 @@ export async function stockForecasts(
   >`
     SELECT v.id            AS variant_id,
            v.product_id    AS product_id,
-           p.name || CASE WHEN v.is_default THEN '' ELSE ' — ' || v.name END AS name,
+           p.name || CASE WHEN v.name = p.name THEN '' ELSE ' — ' || v.name END AS name,
            v.sku           AS sku,
            v.stock_quantity AS stock_quantity,
            COALESCE(SUM(oi.quantity) FILTER (
@@ -91,7 +92,7 @@ export async function stockForecasts(
        AND v.deleted_at IS NULL
        AND p.deleted_at IS NULL
        AND p.is_active = true
-     GROUP BY v.id, v.product_id, p.name, v.name, v.is_default, v.sku, v.stock_quantity
+     GROUP BY v.id, v.product_id, p.name, v.name, v.sku, v.stock_quantity
     HAVING COALESCE(SUM(oi.quantity) FILTER (
              WHERE o.created_at >= ${since}
                AND o.status NOT IN ('cancelled', 'rejected', 'returned')
@@ -135,7 +136,6 @@ export async function stockForecastFor(
         productId: true,
         sku: true,
         name: true,
-        isDefault: true,
         stockQuantity: true,
         product: { select: { name: true } },
       },
@@ -158,7 +158,9 @@ export async function stockForecastFor(
   return {
     productId: variant.productId,
     variantId: variant.id,
-    name: variant.isDefault ? variant.product.name : `${variant.product.name} — ${variant.name}`,
+    name: optionName(variant, variant.product)
+      ? `${variant.product.name} — ${variant.name}`
+      : variant.product.name,
     sku: variant.sku,
     stockQuantity: variant.stockQuantity,
     soldInWindow,

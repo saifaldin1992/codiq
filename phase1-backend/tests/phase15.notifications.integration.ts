@@ -204,7 +204,11 @@ try {
     }),
   });
   assert.equal(checkout.status, 201, JSON.stringify(checkout.body));
-  const order = checkout.body.order;
+  // ق-546: the shopper's answer carries no version, so it is read where the store reads it.
+  const order = await prisma.storeOrder.findUniqueOrThrow({
+    where: { id: checkout.body.order.id },
+    select: { id: true, version: true },
+  });
 
   const createdRows = await prisma.notificationOutbox.findMany({
     where: { orderId: order.id, eventType: "order.created" },

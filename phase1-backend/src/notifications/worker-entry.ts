@@ -71,6 +71,7 @@ import {
 import { lenderSweep } from "../modules/market-payments/payments/lender-sync.js";
 import { partnerLinksSweep } from "../modules/market-partner/partner/complete.js";
 import { paymentsCatchUp } from "../modules/market-payments/payments/after-order.js";
+import { expireStalePayments } from "../modules/market-payments/payments/card.js";
 import { JOB_TICK_MS, startJobScheduler, type ScheduledJob } from "../jobs/scheduler.js";
 import { isOutboxSignalMessage, setOutboxSignalSink } from "../jobs/outbox-signal.js";
 import { recomputeMarketMetrics } from "../modules/market-stores/metrics.service.js";
@@ -223,6 +224,8 @@ const JOBS: ScheduledJob[] = [
   { name: "domain-check", everyMs: 0, run: () => domainSweepJob() },
   // ق-511: a domain whose plan no longer opens it, and one whose plan opens it again.
   { name: "domain-plan", everyMs: 0, run: () => settleStoreDomains() },
+  // ق-550: card payments past their window — the order is cancelled, its stock back on the shelf.
+  { name: "payments-expiry", everyMs: 0, run: () => expireStalePayments() },
   // ق-411: payments whose order ended unheard, and approved plans left without an order — before
   // the lender sweep, which carries what they owe.
   { name: "payments-catch-up", everyMs: 0, run: () => paymentsCatchUp() },

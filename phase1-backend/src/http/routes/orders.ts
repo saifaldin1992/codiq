@@ -595,8 +595,9 @@ export function registerOrderRoutes(app: Express) {
   app.get(
     "/merchant/stores/:storeSlug/orders/:orderId/whatsapp",
     asyncRoute(async (request, response) => {
-      const { store } = await requireStoreActor(request, "orders.view");
-      response.status(200).json(await whatsappPanelForOrder(store.id, request.params.orderId));
+      const { store, permissions } = await requireStoreActor(request, "orders.view");
+      const mayWrite = permissions.has("orders.update");
+      response.json(await whatsappPanelForOrder(store.id, request.params.orderId, mayWrite));
     })
   );
   app.post(
@@ -604,15 +605,10 @@ export function registerOrderRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
       const { store, actor } = await requireStoreActor(request, "orders.update");
-      const body = parseOrThrow(recordWhatsappSendSchema, request.body ?? {});
-      response.status(201).json({
-        send: await recordWhatsappSend(
-          store.id,
-          { kind: actor.kind, id: actor.id },
-          request.params.orderId,
-          body
-        ),
-      });
+      const { templateKey } = parseOrThrow(recordWhatsappSendSchema, request.body ?? {});
+      const who = { kind: actor.kind, id: actor.id };
+      const send = await recordWhatsappSend(store.id, who, request.params.orderId, templateKey);
+      response.status(201).json({ send });
     })
   );
 }
