@@ -61,7 +61,7 @@ const marketHidden = document.documentElement.dataset.market === "hidden";
 
 /**
  * Phase 17: a store subdomain or custom domain lands directly in its storefront.
- * The server resolves Host → store; app hosts (localhost, *.workers.dev) skip
+ * The server resolves Host → store; a developer's own machine skips
  * the lookup. `?codiq_host=` forces a host for browser-test coverage.
  */
 function useHostStorefrontRedirect() {
@@ -70,11 +70,7 @@ function useHostStorefrontRedirect() {
     if (location !== "/") return;
     const forced = new URLSearchParams(window.location.search).get("codiq_host");
     const hostname = forced ?? window.location.hostname;
-    if (
-      !forced &&
-      (hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".workers.dev"))
-    )
-      return;
+    if (!forced && (hostname === "localhost" || hostname === "127.0.0.1")) return;
     const url = `/api/public/store-for-host?host=${encodeURIComponent(hostname)}`;
     exchange<{ slug?: string } | null>(url)
       .then(({ ok, payload }) => {

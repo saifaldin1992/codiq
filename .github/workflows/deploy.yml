@@ -31,7 +31,8 @@ jobs:
     env:
       # An environment not set up yet is skipped, and says so.
       CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CODIQ_DB_URL_DIRECT != '' }}
-      WORKER: ${{ github.ref_name == 'release' && 'codiq' || 'codiq-staging' }}
+      # ق-573: which copy of wrangler.jsonc: its Worker's name, its addresses and its count of servers.
+      COPY: ${{ github.ref_name == 'release' && 'production' || 'staging' }}
     steps:
       - name: Environment not set up yet — skipping
         if: env.CONFIGURED != 'true'
@@ -181,9 +182,7 @@ jobs:
             CODIQ_CUSTOM_DOMAIN_TARGET CODIQ_CF_SAAS_ZONE_ID CODIQ_CF_SAAS_API_TOKEN \
             CODIQ_CF_MAIL_API_TOKEN CODIQ_CF_MAIL_ACCOUNT_ID
           trap 'rm -f secrets.json' EXIT
-          # staging is tried by one person at a time: one container, not production's spread of two
-          SPREAD=$([ "$WORKER" = codiq ] || echo "--var INSTANCES:1")
-          npx wrangler deploy --name "$WORKER" --secrets-file secrets.json --var "CODIQ_RELEASE:$RELEASE" $SPREAD \
+          npx wrangler deploy --env "$COPY" --secrets-file secrets.json --var "CODIQ_RELEASE:$RELEASE" \
             ${PUBLIC_URL:+--var "CODIQ_PUBLIC_BASE_URL:$PUBLIC_URL"}
 
       - if: env.CONFIGURED == 'true'

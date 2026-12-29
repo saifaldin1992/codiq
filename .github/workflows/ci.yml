@@ -211,6 +211,9 @@ jobs:
       - name: "Unit — the containers and what fronts them are in Western Europe (ق-554)"
         run: pnpm cloudflare:place
 
+      - name: "Unit — each copy answers at its own address, and at no second one (ق-573)"
+        run: pnpm cloudflare:addresses
+
       - name: "Unit — a picture goes through the server once, and nothing private is kept near (ق-430)"
         run: pnpm cloudflare:near
 
@@ -1606,6 +1609,16 @@ jobs:
         run: |
           pnpm phase1:db:migrate
           echo "SERVER_DB_URL=$(pnpm -s deploy:database-url)" >> "$GITHUB_ENV"
+
+      # ق-573: the Worker's types, and its two copies read by the wrangler that deploys them. Nothing
+      # is sent: no account, no key.
+      - name: The Worker compiles, and wrangler reads both of its copies
+        working-directory: deploy/cloudflare
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+          npm run dry-run -- staging
+          npm run dry-run -- production
 
       - name: Build the production image (the root Dockerfile, as wrangler builds it)
         run: docker build -t codiq:ci .

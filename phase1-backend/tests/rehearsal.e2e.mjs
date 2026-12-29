@@ -56,7 +56,7 @@ if (!/^https?:\/\//.test(BASE)) {
 }
 // The HOST decides, not a substring of the URL: `https://codiqos.com/?staging` contains the
 // word and used to walk straight past this gate into production. A label of the host must
-// name staging (staging.<domain>, codiq-staging.<account>.workers.dev).
+// name staging (staging.<domain>).
 const baseHost = new URL(BASE).hostname.toLowerCase();
 if (!baseHost.split(".").some((label) => label.includes("staging")) && !args.includes("--i-know")) {
   console.error(

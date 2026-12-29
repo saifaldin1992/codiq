@@ -10,7 +10,9 @@ const { anyInstance, instanceOf } = await import("../../deploy/cloudflare/src/in
 
 const WRANGLER = "deploy/cloudflare/wrangler.jsonc";
 const { config } = ts.parseConfigFileTextToJson(WRANGLER, readFileSync(WRANGLER, "utf8"));
-for (const container of config.containers)
+const containers = Object.values(config.env).flatMap((copy) => copy.containers);
+assert.equal(containers.length, 2, "staging's and production's");
+for (const container of containers)
   assert.deepEqual(container.constraints, { regions: ["WEUR"] }, "the containers' region");
 
 const platform = { idFromName: (name) => name, get: (id, options) => ({ id, ...options }) };

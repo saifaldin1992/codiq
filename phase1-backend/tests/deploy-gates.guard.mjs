@@ -51,15 +51,14 @@ assert.match(
 const TARGET = "github.ref_name == 'release'";
 for (const [what, line] of [
   ["environment", `environment: \${{ ${TARGET} && 'production' || 'staging' }}`],
-  ["Worker", `WORKER: \${{ ${TARGET} && 'codiq' || 'codiq-staging' }}`],
+  ["copy", `COPY: \${{ ${TARGET} && 'production' || 'staging' }}`],
   ["queue", `group: \${{ ${TARGET} && 'production-database' || 'staging-database' }}`],
 ])
   assert.ok(deploy.includes(line), `production's ${what} is reached from release alone`);
-assert.match(deploy, /wrangler deploy --name "\$WORKER"/, "the Worker deployed is the target's");
 assert.match(
   deploy,
-  /wrangler deploy --name "\$WORKER" --secrets-file/,
-  "the secrets travel with the version"
+  /wrangler deploy --env "\$COPY" --secrets-file/,
+  "the copy deployed is the target's, and the secrets travel with the version"
 );
 assert.doesNotMatch(
   deploy,
