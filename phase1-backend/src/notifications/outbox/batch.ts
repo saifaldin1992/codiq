@@ -5,6 +5,7 @@
 import crypto from "node:crypto";
 import type { NotificationProvider } from "../notification-provider.js";
 import { prisma } from "../../db/prisma.js";
+import { dbForPlatformDesk } from "../../db/tenant-router.js";
 import {
   notificationKind,
   operationalCaps,
@@ -62,6 +63,16 @@ async function recoverStaleClaims(now: Date) {
       lastOutcome: "stale_claim_recovered",
     },
   });
+}
+
+/** ق-574: when the first of the waiting messages is due. */
+export async function nextDueAt(): Promise<Date | null> {
+  const first = await dbForPlatformDesk().notificationOutbox.findFirst({
+    where: { status: { in: [...CLAIMABLE_STATUSES] } },
+    orderBy: { nextAttemptAt: "asc" },
+    select: { nextAttemptAt: true },
+  });
+  return first?.nextAttemptAt ?? null;
 }
 
 export async function processOutboxBatch(

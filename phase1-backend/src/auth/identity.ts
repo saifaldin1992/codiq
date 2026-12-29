@@ -20,6 +20,8 @@ import { setLogContext } from "../logging/context.js";
 
 /** Derived ONCE per process: the root secret cannot change while it lives. */
 const KEYS = buildKeys(config.sessionJwtSecret, config.sessionJwtSecretPrevious);
+/** ق-574: what Cloudflare's clock signs its call with (jobs/tick.ts). */
+export const clockKey = KEYS.clock.signing;
 import type { IdentityKind } from "./redirects.js";
 import { logger } from "../logging/logger.js";
 

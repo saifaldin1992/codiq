@@ -52,7 +52,7 @@ pnpm market:cart                               # اختبار واحد
 
 | الجزء | الاختبارات |
 |---|---|
-| `auth` | `pnpm account-protection:test`، `pnpm banners:test`، `pnpm domains:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-account:test`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm money-screens:browser`، `pnpm password:hash`، `pnpm password:policy`، `pnpm password:unit`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm platform-monitoring:browser`، `pnpm platform-monitoring:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc`، `pnpm typed:digits` |
+| `auth` | `pnpm account-protection:test`، `pnpm banners:test`، `pnpm cloudflare:clock`، `pnpm domains:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-account:test`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm money-screens:browser`، `pnpm password:hash`، `pnpm password:policy`، `pnpm password:unit`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm platform-monitoring:browser`، `pnpm platform-monitoring:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc`، `pnpm typed:digits` |
 | `modules/ads-catalog` | — |
 | `modules/api-keys` | — |
 | `modules/brand-agency` | `pnpm brand-agency:test` |
@@ -69,6 +69,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/digital-products` | — |
 | `modules/email-change` | — |
 | `modules/invoice-settings` | — |
+| `modules/job-clock` | — |
 | `modules/landing-orders` | `pnpm landing-orders:test` |
 | `modules/link-sharing` | — |
 | `modules/manual-orders` | `pnpm manual-orders:test` |
@@ -153,12 +154,12 @@ pnpm market:cart                               # اختبار واحد
 | `services/reviews` | — |
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
 | `services/soft-delete` | `pnpm everyday:fixes:test`، `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
-| `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
+| `services/storage` | `pnpm image:atomic`، `pnpm job-clock:test`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test`، `pnpm product-options:test` |
 | `services/whatsapp` | — |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (631)
+## ٥. فهرس رموز الأخطاء (632)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -478,6 +479,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_WALLET_NUMBER` | 422 | رقم المحفظة أو الحساب يجب أن يكون أرقاماً (6–30 خانة). | services/payment-methods.service.ts |
 | `INVITATION_NEEDS_A_STORE` | 409 | افتح متجراً أوّلاً — منه يدخل المدعوّ. | services/merchant-team-invitation.service.ts |
 | `INVITATION_TAKES_NO_PASSWORD` | 400 | الدعوة لا تحمل كلمة مرور ولا اسماً: يدخل بحسابه هو، ولا يتغيّر شيءٌ فيه. | services/merchant-team-invitation.service.ts |
+| `JOBS_NOT_RUNNING` | 503 | المهام التلقائيّة لا تعمل في هذا الخادم. | modules/job-clock/routes.ts |
 | `LANDING_NEEDS_GUEST_CHECKOUT` | 422 | نموذج الطلب في صفحة المنتج يحتاج الشراء كضيف — فعّله معه، أو أوقف النموذج أولاً. | services/landing/rules.ts |
 | `LANDING_NOT_ENABLED` | 422 | هذا المنتج يُطلب من السلة. | modules/landing-orders/service.ts |
 | `LAST_PAYMENT_METHOD` | 422 | لا يمكن إطفاء آخر وسيلة دفع — فعّل وسيلة أخرى أولاً. | services/payment-methods.service.ts |
@@ -660,7 +662,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | أحد المنتجات ليس في متجرك. حدّث الجدول. | auth/demo-guest.ts، demo/demo-mode.ts، http/app.ts و104 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | أحد المنتجات ليس في متجرك. حدّث الجدول. | auth/demo-guest.ts، demo/demo-mode.ts، http/app.ts و105 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |

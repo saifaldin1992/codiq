@@ -27,6 +27,7 @@ import {
   OUTBOX_SIGNAL_MESSAGE,
   setOutboxSignalSink,
 } from "../phase1-backend/src/jobs/outbox-signal.js";
+import { setTickSink, tickMessage } from "../phase1-backend/src/jobs/tick.js";
 import {
   identityAsset,
   IDENTITY_ASSETS,
@@ -66,7 +67,7 @@ function startOutboxWorkerProcess(): () => void {
     const startedAt = Date.now();
     // ق-239 — AN IPC CHANNEL, NOT JUST INHERITED STREAMS.
     //
-    // The worker now sleeps between long ticks so the database may suspend, and
+    // The worker asks the database nothing between calls so that it may sleep, and
     // this is how it learns a row arrived without polling for one: the process
     // that WROTE it says so. `"ipc"` as the fourth stdio slot is the whole
     // mechanism — no network, no broker, and nothing touching Postgres.
@@ -84,11 +85,14 @@ function startOutboxWorkerProcess(): () => void {
     setOutboxSignalSink(() => {
       child?.send?.(OUTBOX_SIGNAL_MESSAGE);
     });
+    // ق-574: the clock's call takes the same road.
+    setTickSink((at) => child?.send?.(tickMessage(at)));
     child.on("exit", (code) => {
       // Between the crash and the respawn there is no one to tell. Clearing the
       // sink makes `signalOutboxWork()` a no-op for those seconds rather than a
       // throw into whatever transaction happened to be enqueueing.
       setOutboxSignalSink(null);
+      setTickSink(null);
       if (shuttingDown) return;
       if (Date.now() - startedAt > 5 * 60 * 1000) restarts = 0;
       const delayMs = Math.min(60_000, 1000 * 2 ** Math.min(restarts, 6));
@@ -106,6 +110,7 @@ function startOutboxWorkerProcess(): () => void {
   const stopChild = () => {
     shuttingDown = true;
     setOutboxSignalSink(null);
+    setTickSink(null);
     try {
       child?.kill("SIGTERM");
     } catch {

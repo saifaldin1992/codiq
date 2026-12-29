@@ -214,6 +214,9 @@ jobs:
       - name: "Unit — each copy answers at its own address, and at no second one (ق-573)"
         run: pnpm cloudflare:addresses
 
+      - name: "Unit — the clock is Cloudflare's, and the database's quiet month is counted (ق-574)"
+        run: pnpm cloudflare:clock
+
       - name: "Unit — a picture goes through the server once, and nothing private is kept near (ق-430)"
         run: pnpm cloudflare:near
 
@@ -1827,6 +1830,8 @@ jobs:
         run: pnpm order-terms:browser
       - name: "Stopped on purpose — المنصة توقفت فيصل مالكها بريد (ق-527)"
         run: pnpm platform-watch:test
+      - name: "The clock outside — كل مهمة مرة واحدة في موعدها، والقاعدة تنام بلا زوّار (ق-574)"
+        run: pnpm job-clock:test
       - name: "Browser — عطل ومحاولات دخول خطأ عمداً، يراها المالك بلوحته (ق-529)"
         run: pnpm platform-monitoring:browser
 

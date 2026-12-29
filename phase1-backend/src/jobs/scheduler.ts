@@ -1,72 +1,49 @@
 /**
- * ق-239 — ONE HEARTBEAT, NOT NINE. AND THE REASON IS THE BILL, NOT TIDINESS.
+ * ق-239, ق-574 — every scheduled job in one burst, called by the clock outside the server.
  *
- * Neon charges for AWAKE TIME, not for queries: any statement keeps the compute
- * up for five more minutes, so the question is never «how many queries?» but
- * «how many five-minute windows had activity in them?». That single fact
- * inverts the usual instinct — CLUSTERING work is worth more than reducing it.
- * A thousand statements inside one window cost the same as one; a hundred
- * statements spread across the day cost a hundred times as much.
+ * Neon charges for the time a database is awake, not for queries, and it sleeps five minutes after
+ * the last one: clustering work is worth more than reducing it, so the jobs run one after another
+ * inside one call and share one waking.
  *
- * The worker ran NINE independent intervals, and their union covered the clock:
+ * NOTHING HERE REPEATS BY ITSELF. Cloudflare's cron calls (deploy/cloudflare/src/clock.ts → the
+ * server's `/jobs/tick` → this process), and `worker-timers.guard.mjs` keeps a repeating timer out
+ * of the backend: a clock inside the server stops when the server sleeps, and there are as many of
+ * them as there are servers.
  *
- *     measured, simulated at one-second resolution over a full day
- *     ─────────────────────────────────────────────────────────────
- *     nine timers as they were                          100.0% awake
- *     the outbox alone (every 5 s)                      100.0%
- *     EVERYTHING EXCEPT the outbox                       99.7%   ← the trap
- *     one scheduler, 30-minute tick                      16.3%
- *     one scheduler, 60-minute tick                       8.0%
+ * A JOB'S TURN is a piece of the calendar: an hourly job has one turn from the hour to the next, a
+ * job with no period one at each call. The first call inside a turn runs it, and it is taken in the
+ * database (claims.ts), so a second server or a call that came twice finds it taken. An hourly job
+ * so runs at every hour, whatever the pass before it took.
  *
- * Read the third line again: fixing the five-second outbox loop — the one the
- * outage of 2026-09-09 was blamed on, and the whole of the original ق-235 plan —
- * would have moved the number by three tenths of one percent. The health watcher
- * polls every FIVE MINUTES and Neon suspends after FIVE MINUTES, so it alone
- * keeps the database awake forever. The defect was never one bad interval; it
- * was nine timers that nobody looked at together.
- *
- * WHY THE JOBS RUN SEQUENTIALLY inside a tick, which looks slower and is not:
- * the window must be CONTIGUOUS. Eight jobs in one burst is one wake-up. The
- * same eight spread over ten minutes is two or three. Wall-clock inside the
- * burst costs nothing — the compute is already up and already paid for.
- *
- * WHAT THIS DOES NOT SCHEDULE: the outbox. A shopper's order confirmation
- * cannot wait for a half-hour tick, and it does not have to — `outbox-worker.ts`
- * keeps its own loop, woken by a signal from the process that wrote the row.
- * That process is awake and has just used the database, so the wake-up is free.
- * Its idle backoff still lands on this tick, which is the floor under it: if
- * every signal were lost forever, nothing would be stranded longer than a tick.
+ * WHAT IS NOT SCHEDULED HERE: the outbox. An order's confirmation waits for no turn;
+ * `outbox/loop.ts` is told by whoever wrote the message.
  */
 import { runJobPass } from "../logging/context.js";
-import { noteFault } from "../services/platform-faults.js";
 import { logger } from "../logging/logger.js";
+import { noteFault } from "../services/platform-faults.js";
 
 export interface ScheduledJob {
-  /**
-   * The `job` field every log line from this work carries. Matches the old interval's name exactly.
-   */
+  /** The `job` field every log line from this work carries. */
   name: string;
-  /**
-   * How often this job WANTS to run. It gets a chance only on a tick boundary,
-   * so the effective period is `max(tickMs, everyMs)` rounded up to a tick —
-   * which is the point: a six-hour sweep must not become a half-hourly one just
-   * because the tick is half-hourly.
-   */
+  /** How long one turn is. 0: every call is a turn. */
   everyMs: number;
   run: () => Promise<unknown>;
 }
 
-/**
- * Half an hour. Above Neon's five-minute suspend window by a wide margin, and still six sweeps a
- * day for the frequent jobs.
- */
-export const JOB_TICK_MS = 30 * 60 * 1000;
-
-interface JobScheduler {
-  stop: () => void;
-  /** For tests: run one tick synchronously rather than waiting for the timer. */
-  tickNow: () => Promise<void>;
+/** Who took a job's turn, kept where every server sees it. */
+export interface JobClaims {
+  /** True for one caller alone; for that one again when its run was cut off. */
+  take(job: string, slot: Date): Promise<boolean>;
+  finished(job: string, slot: Date): Promise<void>;
 }
+
+const MINUTE_MS = 60_000;
+
+/** The beginning of the turn `at` falls in. */
+export const slotOf = (everyMs: number, at: Date) => {
+  const length = everyMs > 0 ? everyMs : MINUTE_MS;
+  return new Date(Math.floor(at.getTime() / length) * length);
+};
 
 /** Said in the log, and counted among the faults the owner is mailed about (ق-527). */
 function jobFailed(name: string, error: unknown) {
@@ -74,66 +51,57 @@ function jobFailed(name: string, error: unknown) {
   noteFault(`job:${name}`);
 }
 
-export function startJobScheduler(
-  jobs: readonly ScheduledJob[],
-  tickMs = JOB_TICK_MS
-): JobScheduler {
-  // `null` rather than 0: a job has never run, so its first tick is its turn.
-  // Seeding with `Date.now()` instead would silently skip the first pass of
-  // every job after each deploy — invisible, and exactly the kind of thing that
-  // makes a restart look like a fix.
-  const lastRun = new Map<string, number | null>(jobs.map((job) => [job.name, null]));
-  let running = false;
+/** Whether it finished. A failure is its own alone: the jobs after it still get their turns. */
+export async function runNow({ name, run }: Pick<ScheduledJob, "name" | "run">): Promise<boolean> {
+  try {
+    await runJobPass(name, run);
+    return true;
+  } catch (error) {
+    jobFailed(name, error);
+    return false;
+  }
+}
 
-  async function tick(): Promise<void> {
-    // The same overlap guard each of the nine timers carried, now written once.
-    // A tick that is still working when the next one fires must be skipped, not
-    // queued: queuing turns a slow pass into a growing backlog of passes.
-    if (running) {
-      logger.warn("job.tick_overlapped", { job: "scheduler" });
-      return;
-    }
-    running = true;
-    const now = Date.now();
-    const due = jobs.filter((job) => {
-      // `?? null` is not defensive noise. `Map.get` answers `undefined` for a
-      // name that was never seeded, and `undefined` slips past a `=== null`
-      // check — leaving `now - undefined`, which is NaN, and `NaN >= everyMs`,
-      // which is false FOREVER. The job would simply never run: no error, no log
-      // line, nothing to notice. The backend's tsconfig caught it; the root one
-      // did not, which is why `pnpm phase1:typecheck` is the one that counts.
-      const last = lastRun.get(job.name) ?? null;
-      return last === null || now - last >= job.everyMs;
-    });
+/** One job in its turn. A run that failed is not finished: a later call in it runs it again. */
+async function runInTurn(job: ScheduledJob, at: Date, claims: JobClaims) {
+  const slot = slotOf(job.everyMs, at);
+  if (!(await claims.take(job.name, slot))) return;
+  if (await runNow(job)) await claims.finished(job.name, slot);
+}
+
+export function createJobRunner(jobs: readonly ScheduledJob[], claims: JobClaims) {
+  let working: Promise<void> | null = null;
+  let waiting: Date | null = null;
+
+  async function pass(at: Date) {
     try {
-      for (const job of due) {
-        // Stamped BEFORE the run, not after. Stamping after would let a job that
-        // takes longer than its own period run back-to-back forever, which is
-        // the pathology this whole file exists to remove.
-        lastRun.set(job.name, Date.now());
-        try {
-          await runJobPass(job.name, job.run);
-        } catch (error) {
-          // One job's failure must not cost its siblings their turn. Each used
-          // to have its own `.catch` on its own timer; the burst keeps that
-          // isolation rather than trading it for the shared window.
-          jobFailed(job.name, error);
-        }
-      }
-    } finally {
-      running = false;
+      for (const job of jobs) await runInTurn(job, at, claims);
+    } catch (error) {
+      // The turns could not be read: the database is away. Nothing was taken, so the next call
+      // finds them all.
+      jobFailed("scheduler", error);
     }
   }
 
-  const timer = setInterval(() => {
-    void tick();
-  }, tickMs);
-  // The interval alone would leave every job idle for a full tick after a
-  // deploy. A restart should not be a half-hour of nothing happening — and the
-  // database is awake at boot anyway, so this burst is free.
-  void tick();
+  async function work(at: Date) {
+    for (let next: Date | null = at; next;) {
+      waiting = null;
+      await pass(next);
+      next = waiting;
+    }
+  }
+
   return {
-    stop: () => clearInterval(timer),
-    tickNow: tick,
+    /** The clock called. A call that comes during a pass waits for its end: the latest alone. */
+    tick(at: Date): Promise<void> {
+      if (working) {
+        waiting = at;
+        return working;
+      }
+      working = work(at).finally(() => {
+        working = null;
+      });
+      return working;
+    },
   };
 }

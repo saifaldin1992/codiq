@@ -84,6 +84,7 @@ import { landingOrdersModule } from "./landing-orders/index.js";
 import { productBundlesModule } from "./product-bundles/index.js";
 import { storeIdentityModule } from "./store-identity/index.js";
 import { platformMonitoringModule } from "./platform-monitoring/index.js";
+import { jobClockModule } from "./job-clock/index.js";
 import { webVitalsModule } from "./web-vitals/index.js";
 import { pushNotificationsModule } from "./push-notifications/index.js";
 import { apiKeysModule } from "./api-keys/index.js";
@@ -143,6 +144,7 @@ export const EXTENSION_MODULES: readonly PlatformModule[] = [
   apiKeysModule,
   storeWebhooksModule,
   platformStatusModule,
+  jobClockModule,
   storeDomainsModule,
   merchantAttentionModule,
   invoiceSettingsModule,

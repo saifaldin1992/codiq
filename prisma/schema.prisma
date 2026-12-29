@@ -4972,6 +4972,16 @@ model PlatformHeartbeat {
   @@map("platform_heartbeats")
 }
 
+/// ق-574 — the turn each scheduled job last took. One row per job; whoever takes it runs.
+model JobRun {
+  job        String    @id @db.Text
+  slot       DateTime  @db.Timestamptz(3)
+  startedAt  DateTime  @map("started_at") @db.Timestamptz(3)
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz(3)
+
+  @@map("job_runs")
+}
+
 /// ق-529 — what the owner was told, and when it was over. A sign-in has no end.
 model PlatformAlertLog {
   id       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid

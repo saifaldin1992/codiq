@@ -16,9 +16,6 @@
   "workers_dev": false,
   "preview_urls": false,
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PlatformContainer"] }],
-  // Keeps instance-0 (and the notification worker inside it) awake; see src/index.ts.
-  "triggers": { "crons": ["*/5 * * * *"] },
-
   "env": {
     "staging": {
       "name": "codiq-staging",
@@ -44,9 +41,13 @@
       "durable_objects": {
         "bindings": [{ "name": "PLATFORM", "class_name": "PlatformContainer" }]
       },
+      // ق-574: the platform's clock (src/clock.ts). Every hour, for the jobs, and nothing between:
+      // the server and its database sleep.
+      "triggers": { "crons": ["0 * * * *"] },
       "vars": {
         // Tried by one person at a time: one container.
         "INSTANCES": "1",
+        "CODIQ_TICK_MINUTES": "60",
         "NODE_ENV": "production",
         "CODIQ_TRUSTED_EDGE": "cloudflare",
         "CODIQ_VISIT_FLUSH_MS": "5000"
@@ -78,9 +79,13 @@
       "durable_objects": {
         "bindings": [{ "name": "PLATFORM", "class_name": "PlatformContainer" }]
       },
+      // ق-574: the jobs every half hour (CODIQ_TICK_MINUTES). Between, the server is kept up, and the
+      // database is asked only while somebody uses the platform.
+      "triggers": { "crons": ["*/5 * * * *"] },
       "vars": {
         // How many container instances requests are spread over (<= max_instances).
         "INSTANCES": "2",
+        "CODIQ_TICK_MINUTES": "30",
         "NODE_ENV": "production",
         "CODIQ_TRUSTED_EDGE": "cloudflare",
         "CODIQ_VISIT_FLUSH_MS": "5000"

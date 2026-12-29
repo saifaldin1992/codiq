@@ -47,8 +47,11 @@
  */
 import crypto from "node:crypto";
 
-/** Marketplace M4 adds `otp`: the HMAC key one-time sign-in codes are stored under. */
-type KeyPurpose = "session" | "unsubscribe" | "otp";
+/**
+ * Marketplace M4 adds `otp`: the HMAC key one-time sign-in codes are stored under. ق-574 adds
+ * `clock`: the call that starts the scheduled jobs is signed with it, in the Worker.
+ */
+type KeyPurpose = "session" | "unsubscribe" | "otp" | "clock";
 
 /** 32 bytes out, matching HMAC-SHA256's block-effective key size. */
 const KEY_BYTES = 32;
@@ -100,5 +103,10 @@ export function buildKeys(root: string, previous: string | null): Record<KeyPurp
     verifying.push(legacy);
     return { signing, verifying };
   };
-  return { session: build("session"), unsubscribe: build("unsubscribe"), otp: build("otp") };
+  return {
+    session: build("session"),
+    unsubscribe: build("unsubscribe"),
+    otp: build("otp"),
+    clock: build("clock"),
+  };
 }

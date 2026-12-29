@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.128.0",
+  "version": "1.129.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -370,6 +370,8 @@
     "platform-alerts:test": "tsx phase1-backend/tests/platform-alerts.integration.mjs",
     "platform-monitoring:test": "tsx phase1-backend/tests/platform-monitoring.integration.mjs",
     "platform-monitoring:browser": "pnpm build && node --import tsx phase1-backend/tests/platform-monitoring.browser-acceptance.mjs",
+    "jobs:tick": "tsx tools/jobs-tick.ts",
+    "job-clock:test": "pnpm build && node --import tsx phase1-backend/tests/job-clock.acceptance.mjs",
     "platform-watch:test": "pnpm build && node --import tsx phase1-backend/tests/platform-watch.acceptance.mjs",
     "docs:fresh": "node phase1-backend/tests/docs-freshness.guard.mjs",
     "ci:wiring": "node phase1-backend/tests/ci-wiring.guard.mjs",
@@ -393,6 +395,7 @@
     "cloudflare:forward": "tsx phase1-backend/tests/cloudflare-forward.unit.mjs",
     "cloudflare:place": "tsx phase1-backend/tests/cloudflare-place.unit.mjs",
     "cloudflare:addresses": "tsx phase1-backend/tests/cloudflare-addresses.unit.mjs",
+    "cloudflare:clock": "tsx phase1-backend/tests/cloudflare-clock.unit.mjs",
     "tenant:routing": "node phase1-backend/tests/tenant-routing.guard.mjs",
     "messaging:platform": "tsx phase1-backend/tests/messaging-platform.integration.mjs",
     "messaging:team": "tsx phase1-backend/tests/messaging-team.integration.mjs",

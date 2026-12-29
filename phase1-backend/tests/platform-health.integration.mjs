@@ -178,7 +178,10 @@ try {
     },
   });
   const stalled = new FakeNotificationProvider();
-  const stall = await runHealthWatch(stalled);
+  // ق-574: a server that has just woken is given the time to drain what waited while it slept.
+  assert.deepEqual((await runHealthWatch(stalled)).opened, []);
+  const longAwake = new Date(Date.now() - 16 * 60 * 1000);
+  const stall = await runHealthWatch(stalled, new Date(), longAwake);
   assert.deepEqual(
     stall.opened,
     ["outbox_stalled"],
@@ -188,13 +191,15 @@ try {
     stalled.sent.find((entry) => entry.to === ownerEmail).subject,
     /إرسال الرسائل متوقّف/
   );
+  const woken = await runHealthWatch(stalled);
+  assert.deepEqual([woken.resolved, woken.opened], [[], []], "and a restart does not end it");
   summary.stalled = true;
 
   // ── 6. with no provider the alert is still RECORDED ──────────────────────
   // A platform whose mail is unconfigured must not also lose the record; the
   // row is what a later reader (or a recovery notice) depends on.
   await prisma.platformHealthAlert.deleteMany();
-  const recorded = await runHealthWatch(null);
+  const recorded = await runHealthWatch(null, new Date(), longAwake);
   assert.deepEqual(
     recorded.opened.sort(),
     ["outbox_stalled"],

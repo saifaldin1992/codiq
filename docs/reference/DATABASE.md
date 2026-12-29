@@ -3,7 +3,7 @@
 > مولَّد من [`prisma/schema.prisma`](../../prisma/schema.prisma) بـ `node tools/reference-docs.mjs`؛
 > لا تحرّره باليد. `--check` في CI يفشل إن تأخّر.
 
-**215 جدولاً**، منها **111** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
+**216 جدولاً**، منها **111** تحمل `storeId` — أي أنّ كلّ صفّ فيها لمتجرٍ واحد،
 وكلّ استعلام عليها يجب أن يحمل المتجر (العزل بين المتاجر، ADR-007، ويختبره `isolation`).
 
 - **التغيير:** هجرة جديدة في `prisma/migrations/` — لا تُعدَّل هجرة طُبِّقت (بصمتها مسجّلة)،
@@ -53,6 +53,7 @@
 | `incidents` | `Incident` | 13 |  |  | ق-250: an incident with its four states; `blocks` decides whether the affected capabilities close or merely say so. |
 | `inventory_movements` | `InventoryMovement` | 13 | ✓ | `Product`، `ProductVariant`، `Store` |  |
 | `inventory_reservations` | `InventoryReservation` | 20 | ✓ | `Product`، `ProductVariant`، `Store`، `StoreOrder` |  |
+| `job_runs` | `JobRun` | 4 |  |  | ق-574 — the turn each scheduled job last took. One row per job; whoever takes it runs. |
 | `ledger_entries` | `LedgerEntry` | 15 | ✓ | `Merchant`، `Store`، `StoreOrder` |  |
 | `legal_documents` | `LegalDocument` | 7 |  |  |  |
 | `loyalty_entries` | `LoyaltyEntry` | 9 | ✓ | `Customer`، `Store`، `StoreOrder` | CD-5: the points history. APPEND-ONLY (trigger `loyalty_entries_immutable`), and there is deliberately no balance column anywhere — the balance is the signed… |

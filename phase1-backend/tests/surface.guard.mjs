@@ -101,6 +101,8 @@ const EXEMPT = {
     "owner bootstrap for `pnpm owner:create`, gated by CODIQ_ALLOW_OWNER_REGISTRATION — a console act, never a screen",
   "/api/webhooks/resend":
     "Resend calls it, signed with Svix headers over the raw body (ق-182); no screen could, and none should",
+  "/api/jobs/tick":
+    "ق-574: Cloudflare's clock calls it for the scheduled jobs, HMAC-SHA256 over the time; no screen could, and none should",
   "/api/payments/webhooks/card":
     "the card gateway calls it, HMAC-SHA256 over the raw body (marketplace M13a); no screen could, and none should",
   "/api/partner/refunds/complete":

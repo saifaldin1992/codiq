@@ -21,16 +21,9 @@
  * WHAT THIS CAN AND CANNOT SEE — STATED, NOT IMPLIED
  * ============================================================================
  *
- * This watcher is a NINTH interval inside the existing worker process, which
- * makes one limitation structural and worth naming rather than discovering:
- *
- *   IT CANNOT DETECT ITS OWN PROCESS BEING DEAD.
- *
- * If the worker crashes and `server/index.ts` fails to respawn it, no check
- * here runs and no mail goes out — silence looks exactly like health. Closing
- * that needs a prober OUTSIDE this process (a scheduled check, or an uptime
- * service hitting `/ready`), which is recorded as debt rather than pretended
- * away here. What this DOES close is the larger everyday gap: the queue that
+ * It runs in the worker process with the other jobs, so it cannot see that process being dead:
+ * the watch outside the server does (ق-527), and the owner's light turns yellow when the jobs go
+ * quiet (platform-heartbeat.ts). What this DOES close is the larger everyday gap: the queue that
  * quietly stops draining, and the messages that quietly give up.
  *
  * The alert channel is email, and email is part of what can fail. So the checks
@@ -77,19 +70,19 @@ import { beat } from "./platform-heartbeat.js";
 import { manyTries } from "./sign-in-tries.js";
 import { baghdadDay } from "./store-traffic.service.js";
 
-/**
- * Five minutes. Short enough that a stalled queue is caught inside one delivery
- * window, long enough that the two counting queries are invisible.
- */
+/** Shorter than any clock calls: it runs at every call (jobs/scheduler.ts). */
 export const HEALTH_WATCH_INTERVAL_MS = 5 * 60 * 1000;
 
 /**
  * How far past its due time a row must sit before the queue counts as stalled.
- * The outbox loop polls every five seconds, so fifteen minutes is not a tight
- * deadline being missed — it is a loop that has stopped running or is failing
- * every pass.
+ * The outbox loop is told of every message and wakes for every retry, so fifteen minutes is not a
+ * tight deadline being missed — it is a loop that has stopped or is failing every pass.
+ *
+ * ق-574: a server that slept owes nothing for those hours. The queue counts as stalled once this
+ * process has been up as long and has still not drained it.
  */
 const STALLED_AFTER_MS = 15 * 60 * 1000;
+const upSince = () => new Date(Date.now() - process.uptime() * 1000);
 
 /** Dead letters are counted over a day, so one bad hour does not alert forever. */
 const DEAD_LETTER_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -113,7 +106,11 @@ interface HealthCheck {
   detail: string;
 }
 
-export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
+export async function evaluateHealth(
+  now = new Date(),
+  awakeSince = upSince()
+): Promise<HealthCheck[]> {
+  const longEnough = now.valueOf() - awakeSince.valueOf() >= STALLED_AFTER_MS;
   const [deadLetters, stalled, failing, bySecond] = await Promise.all([
     dbForPlatformDesk().notificationOutbox.count({
       where: {
@@ -142,8 +139,8 @@ export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
     },
     {
       kind: "outbox_stalled",
-      failing: stalled > 0,
-      detail: `${stalled} رسالة تجاوز موعد إرسالها بأكثر من 15 دقيقة. الإرسال يعمل كلّ خمس ثوانٍ، فتأخّرٌ بهذا الحجم يعني أنّه متوقّف. اطلب من مبرمج المنصّة أن يفحصه الآن.`,
+      failing: stalled > 0 && (longEnough || (await isOpen("outbox_stalled"))),
+      detail: `${stalled} رسالة تجاوز موعد إرسالها بأكثر من 15 دقيقة. الإرسال يعمل فور كتابة الرسالة، فتأخّرٌ بهذا الحجم يعني أنّه متوقّف. اطلب من مبرمج المنصّة أن يفحصه الآن.`,
     },
     {
       kind: "outbox_failing",
@@ -154,6 +151,9 @@ export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
     },
   ];
 }
+
+const isOpen = async (kind: HealthAlertKind) =>
+  (await prisma.platformHealthAlert.count({ where: { kind } })) > 0;
 
 /** A sent row keeps the time it was due, and that is what the queue's index is ordered by. */
 const sentBySecond = (now: Date) =>
@@ -247,11 +247,12 @@ interface HealthWatchResult {
  */
 export async function runHealthWatch(
   provider: NotificationProvider | null,
-  now = new Date()
+  now = new Date(),
+  awakeSince = upSince()
 ): Promise<HealthWatchResult> {
   const result: HealthWatchResult = { opened: [], resolved: [], stillOpen: [], notified: 0 };
   await beat("jobs", now);
-  const checks = await evaluateHealth(now);
+  const checks = await evaluateHealth(now, awakeSince);
   const open = new Set(
     (await prisma.platformHealthAlert.findMany({ select: { kind: true } })).map((row) => row.kind)
   );

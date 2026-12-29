@@ -128,6 +128,7 @@
 | `tenant-routing` | `pnpm tenant:routing` — عدد الاستدعاءات المباشرة على جداول المتجر خارج طبقة التوجيه (`src/db/tenant-router.ts`) لكلّ ملفّ لا يزيد؛ `--write` يُنزله فقط (ق-254، ADR-007) |
 | `messaging-door` | `pnpm messaging:door` — لا ملفّ خارج `modules/messaging` يسمّي جداول الرسائل أو نماذجها (المحادثات، المشاركون، الرسائل، التقييمات، الردود المحفوظة): للرسائل باب واحد يفرض عزل المتجر (ق-262، ق-263) |
 | `cloudflare-addresses` | `pnpm cloudflare:addresses` — ق-573: لكلّ نسخة عنوانها وحده، ولا `workers.dev` ولا عنوان معاينة، ونشر بلا اسم نسخة لا يلمس أيّاً منهما |
+| `cloudflare-clock` | `pnpm cloudflare:clock` — ق-574: Cron كلّ نسخة على وتيرتها، ونداء المهام موقَّع، وساعات Neon لشهر بلا زوّار محسوبة ومطابقة للوثيقة |
 | `cloudflare-passthrough` | `pnpm cloudflare:passthrough` — كلّ إعداد يقرؤه الخادم موجود في قائمة `PASSTHROUGH` للـWorker، وإلّا لم يصل إليه على Cloudflare (ق-252؛ كان ينقصها ٢٩، منها مزوّد رموز الدخول والدفع) |
 | `inline-components` | `pnpm inline:components` — لا مكوّن يُعرَّف داخل جسم مكوّن آخر، وإلّا أُعيد تركيبه مع كلّ عرض وضاع ما كُتب فيه (مراجعة الدفعة ٧، ت-٦) |
 
@@ -149,7 +150,7 @@
 | `store-copy-coverage` | `pnpm store-copy:coverage` | كلّ جدول لمتجر له ورقة في نسخته الكاملة، أو اسم في قائمة المتروك مع سببه (ق-429) |
 | `public-bytes-cache` | `pnpm imagecache:guard` | كلّ مسارٍ عامّ يبثّ بايتاتٍ مخزَّنة يسمّي سياسة تخزين (ق-238) |
 | `public-read-cache` | `pnpm readcache:guard` | كلّ قراءةٍ عامّة (GET تحت `/market` و`/public` و`/legal` و`/store/:storeSlug`) تسمّي سياسة تخزين أو تقرأ هويّة (نصيحة الفيديو #27) |
-| `worker-timers` | `pnpm workertimers:guard` | مؤقّتٌ دوريٌّ واحدٌ في الباكيند، وهو نبضة المجدول (ق-239) |
+| `worker-timers` | `pnpm workertimers:guard` | لا مؤقّت دوريّ في الباكيند: المهام المتكرّرة في `src/jobs/list.ts`، وساعتها خارج الخادم (ق-239، ق-574) |
 | `upload-limits` | `pnpm upload:limits` | كلّ نسخة multer تأخذ سقوفها من `uploadLimits()` — وترقية النسخة وحدها لا تغلق CVE-2026-82333 (D-67) |
 | `compression` | `pnpm compression:guard` | الجواب العربيّ يخرج مضغوطاً ويفكّ إلى بايتاته حرفاً بحرف — وذيلُ UTF-8 المقصوص ينجح في فحص حجمٍ ويكسر شاشة زبون (ق-241) |
 

@@ -13,10 +13,11 @@
  * the boundary, so a binding added to the Worker never leaks into the app.
  */
 import { Container } from "@cloudflare/containers";
+import { LAST_CHECK, lastCheck, onClock, type Known } from "./clock";
 import { forContainer, WATCH_HEADER } from "./forward";
 import { anyInstance, instanceOf } from "./instances";
 import { nearVisitor } from "./near-visitor";
-import { readiness, resendMail, watchPlatform, type WatchState } from "./watch";
+import { resendMail, type WatchState } from "./watch";
 
 /** Every variable the app reads (see .env.example). */
 const PASSTHROUGH = [
@@ -90,7 +91,8 @@ const PASSTHROUGH = [
   "CODIQ_ENFORCE_HTTPS",
   "CODIQ_HEALTH_WATCH_INTERVAL_MS",
   "CODIQ_IDENTITY_SWEEP_INTERVAL_MS",
-  "CODIQ_JOB_TICK_MS",
+  // ق-574: how often the clock calls for the jobs, so the server knows when they are late.
+  "CODIQ_TICK_MINUTES",
   "CODIQ_LOG_LEVEL",
   "CODIQ_MAINTENANCE_TICK_INTERVAL_MS",
   "CODIQ_MAP_MAX_ZOOM",
@@ -140,13 +142,11 @@ function containerEnv(env: Env): Record<string, string> {
 
 export class PlatformContainer extends Container<Env> {
   defaultPort = 3000;
-  /**
-   * Idle instances stop after this long. The cron below keeps instance-0 awake,
-   * so its notification worker keeps draining the outbox and retries on time.
-   */
+  /** An idle instance stops after this long. The clock below keeps production's first one up. */
   sleepAfter = "15m";
   /** The app has no `/ping`; `/api/health` answers as soon as the process listens. */
   pingEndpoint = "localhost/api/health";
+  private visitKept = 0;
 
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the Container base class is typed DurableObjectState<{}>
   constructor(ctx: DurableObjectState<{}>, env: Env) {
@@ -154,9 +154,24 @@ export class PlatformContainer extends Container<Env> {
     this.envVars = containerEnv(env);
   }
 
-  /** ق-527: what the watch remembers from one look to the next, beside the container. */
-  watchState(): Promise<WatchState | undefined> {
-    return this.ctx.storage.get<WatchState>(WATCH_STATE);
+  /** ق-574: a visitor passing through is remembered, once a minute at most; the clock is not one. */
+  override async fetch(request: Request): Promise<Response> {
+    const now = Date.now();
+    if (!isOurs(request) && now - this.visitKept > VISIT_KEPT_MS) {
+      this.visitKept = now;
+      this.ctx.waitUntil(this.ctx.storage.put(VISITED, now));
+    }
+    return super.fetch(request);
+  }
+
+  /** What the clock decides by: what the last look saw, and when a visitor last came. */
+  async lastKnown(): Promise<Known> {
+    const { storage } = this.ctx;
+    const [state, visitedAt] = await Promise.all([
+      storage.get<WatchState>(WATCH_STATE),
+      storage.get<number>(VISITED),
+    ]);
+    return { state, visitedAt };
   }
 
   keepWatchState(state: WatchState): Promise<void> {
@@ -165,55 +180,46 @@ export class PlatformContainer extends Container<Env> {
 }
 
 const WATCH_STATE = "codiq.watch";
-const READY = "http://localhost/api/ready";
+const VISITED = "codiq.visited";
+const VISIT_KEPT_MS = 60_000;
+
+/** The clock's own request: `forContainer` takes the mark off whatever a visitor sends. */
+const isOurs = (request: Request) => request.headers.has(WATCH_HEADER);
 
 function ownerMail(env: Env) {
   const { CODIQ_RESEND_API_KEY: key, CODIQ_MAIL_FROM: from, CODIQ_ALERT_EMAIL: to } = env;
   return key && from && to ? resendMail({ key, from, to }) : null;
 }
 
-function instanceCount(env: Env): number {
-  const parsed = Number(env.INSTANCES ?? 2);
-  return Number.isInteger(parsed) && parsed >= 1 ? parsed : 2;
-}
+const countOf = (written: string | undefined, otherwise: number) => {
+  const parsed = Number(written ?? otherwise);
+  return Number.isInteger(parsed) && parsed >= 1 ? parsed : otherwise;
+};
+const instanceCount = (env: Env) => countOf(env.INSTANCES, 2);
+const tickMinutes = (env: Env) => countOf(env.CODIQ_TICK_MINUTES, 30);
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    if (new URL(request.url).pathname === LAST_CHECK) {
+      const { state } = await instanceOf(env.PLATFORM).lastKnown();
+      return lastCheck(state, tickMinutes(env), Date.now());
+    }
     const fromServer = () =>
       anyInstance(env.PLATFORM, instanceCount(env)).fetch(forContainer(request));
     // ق-430: a picture already seen from here is answered here.
     return nearVisitor(request, caches.default, fromServer, (work) => ctx.waitUntil(work));
   },
 
-  /**
-   * Every five minutes: wake (or keep awake) instance-0. A request renews the
-   * container's activity, so with `sleepAfter = 15m` it never sleeps, and the
-   * notification worker inside it is always running. `/api/ready` also checks
-   * the database; ق-527: when it does not answer twice running, the owner is mailed.
-   */
-  async scheduled(
-    _controller: ScheduledController,
-    env: Env,
-    ctx: ExecutionContext
-  ): Promise<void> {
-    const primary = instanceOf(env.PLATFORM);
-    const ask = readiness((signal) =>
-      primary.fetch(new Request(READY, { signal, headers: { [WATCH_HEADER]: "1" } }))
+  /** ق-574: the one clock of the platform. clock.ts says what each call does. */
+  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(
+      onClock({
+        at: controller.scheduledTime,
+        tickMinutes: tickMinutes(env),
+        primary: instanceOf(env.PLATFORM),
+        secret: env.SESSION_JWT_SECRET ?? "",
+        mail: ownerMail(env),
+      })
     );
-    const look = async () => {
-      const wrong = await ask();
-      if (wrong) console.error(`keep-warm: /api/ready: ${wrong}`);
-      return wrong;
-    };
-    const mail = ownerMail(env);
-    if (!mail) {
-      ctx.waitUntil(look());
-      return;
-    }
-    const memory = {
-      read: () => primary.watchState(),
-      write: (state: WatchState) => primary.keepWatchState(state),
-    };
-    ctx.waitUntil(watchPlatform({ look, memory, mail, now: Date.now() }));
   },
 } satisfies ExportedHandler<Env>;

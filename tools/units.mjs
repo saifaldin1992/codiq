@@ -139,6 +139,7 @@ export const UNITS = {
   "phase1-backend/src/modules/platform-monitoring":
     "مراقبة المنصّة للمالك: الضوء والأعطال والدخول والتنبيهات (ق-529)",
   "phase1-backend/src/modules/platform-status": "صفحة حالة المنصّة العامّة (ق-332)",
+  "phase1-backend/src/modules/job-clock": "باب ساعة كلاودفلير: يبدأ المهام التلقائيّة (ق-574)",
   "phase1-backend/src/modules/email-change": "تغيير بريد الدخول بتأكيد من البريدين (ق-417)",
   "phase1-backend/src/modules/customer-erasure":
     "حذف الزبون حسابه: يُمحى من هو ويبقى ما اشترى (ق-420)",
