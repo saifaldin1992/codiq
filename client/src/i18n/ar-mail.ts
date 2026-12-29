@@ -26,6 +26,7 @@ export const arMailEvents: Record<string, string> = {
   "account.registration_accepted": "قُبل تسجيل تاجر",
   "account.registration_refused": "لم يُقبل تسجيل تاجر",
   "platform.natural_use_passed": "تاجر تجاوز الاستعمال الطبيعي",
+  "platform.market_ready": "السوق جاهز للفتح",
   "identity.waiting": "وثائق متاجر تنتظر المالك",
   "shopper.email_confirm": "تأكيد بريد متسوّق",
   "trial.ending": "التجربة تنتهي",

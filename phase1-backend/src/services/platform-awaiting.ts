@@ -5,6 +5,7 @@
  */
 import { prisma } from "../db/prisma.js";
 import { dbForPlatformDesk } from "../db/tenant-router.js";
+import { marketDoor } from "./market-door.js";
 
 const PAGE = "/platform/dashboard";
 
@@ -19,6 +20,36 @@ const PENDING = { where: { status: "pending" } };
 const ESCALATED = {
   where: { escalatedAt: { not: null }, status: { in: ["open", "in_progress"] } },
 };
+
+/** What waits in the market. */
+const marketQueues = (now: Date) => ({
+  // ق-564: nine verified stores are in it, and only the owner opens it.
+  market_ready: {
+    page: "/market",
+    count: async () => ((await marketDoor()).ready ? 1 : 0),
+  },
+  market_stores: {
+    page: "/market",
+    count: () => prisma.store.count({ where: { marketStatus: "pending" } }),
+  },
+  // A started hour is fixed: its offers are not decided any more.
+  market_deals: {
+    page: "/market-campaigns",
+    count: () =>
+      dbForPlatformDesk().marketDeal.count({
+        where: { status: "pending", slot: { startsAt: { gt: now } } },
+      }),
+  },
+  market_reels: {
+    page: "/market-reels",
+    count: () => dbForPlatformDesk().marketReel.count(PENDING),
+  },
+  // Claimed by the shopper with an address: the platform sends it.
+  wheel_prizes: {
+    page: "/market-wheel",
+    count: () => prisma.wheelWin.count({ where: { status: "shipping" } }),
+  },
+});
 
 /** One line per queue, in the order they are read: first who cannot work until an answer. */
 const queues = (messages: MessagesAwaiting, now: Date) => ({
@@ -58,27 +89,7 @@ const queues = (messages: MessagesAwaiting, now: Date) => ({
     page: "/market-support",
     count: () => prisma.marketContactMessage.count({ where: { status: "new" } }),
   },
-  market_stores: {
-    page: "/market",
-    count: () => prisma.store.count({ where: { marketStatus: "pending" } }),
-  },
-  // A started hour is fixed: its offers are not decided any more.
-  market_deals: {
-    page: "/market-campaigns",
-    count: () =>
-      dbForPlatformDesk().marketDeal.count({
-        where: { status: "pending", slot: { startsAt: { gt: now } } },
-      }),
-  },
-  market_reels: {
-    page: "/market-reels",
-    count: () => dbForPlatformDesk().marketReel.count(PENDING),
-  },
-  // Claimed by the shopper with an address: the platform sends it.
-  wheel_prizes: {
-    page: "/market-wheel",
-    count: () => prisma.wheelWin.count({ where: { status: "shipping" } }),
-  },
+  ...marketQueues(now),
 });
 
 export async function awaitingDecisions(messages: MessagesAwaiting, now = new Date()) {

@@ -2,8 +2,8 @@
  * ق-417 — the mails about an account's own protection: the two links of a change of address, and
  * the news of its second factor. Each says what happened, and what to do if it was not him.
  * ق-510: what was decided on his registration.
- * ق-434, ق-477, ق-558: and what waits for the owner himself — documents to decide, a store that
- * wrote, a merchant past ordinary use.
+ * ق-434, ق-477, ق-558, ق-564: and what waits for the owner himself — documents to decide, a store
+ * that wrote, a merchant past ordinary use, a market ready to open.
  */
 import { openSecret } from "../auth/secret-box.js";
 import { ACCOUNT_NOTICE_EVENT, type SecondFactorNotice } from "../services/account-notice.js";
@@ -19,6 +19,7 @@ export const ACCOUNT_EVENTS: readonly string[] = [
   "identity.waiting",
   "platform_message.received",
   "platform.natural_use_passed",
+  "platform.market_ready",
   ...REGISTRATION_EVENTS,
 ];
 
@@ -72,6 +73,17 @@ function storeWrote(payload: Record<string, unknown>) {
 
 const count = new Intl.NumberFormat("ar-IQ");
 
+function marketReady(payload: Record<string, unknown>) {
+  const link = publicUrl(String(payload.path ?? ""));
+  return {
+    subject: "السوق جاهز للفتح في كودك",
+    body:
+      `صار في السوق ${count.format(Number(payload.stores ?? 0))} متاجر موثّقة.` +
+      " السوق ما زال مخفياً عن الزبائن، ولا يُفتح إلا بضغطة منك." +
+      (link ? `\n\nافتحه من هنا: ${link}` : ""),
+  };
+}
+
 function naturalUsePassed(payload: Record<string, unknown>) {
   const link = publicUrl(String(payload.path ?? ""));
   const merchant = String(payload.merchant ?? "");
@@ -112,6 +124,7 @@ export function accountMessage(eventType: string, payload: Record<string, unknow
   if (eventType === "identity.waiting") return identityWaiting(payload);
   if (eventType === "platform_message.received") return storeWrote(payload);
   if (eventType === "platform.natural_use_passed") return naturalUsePassed(payload);
+  if (eventType === "platform.market_ready") return marketReady(payload);
   if (REGISTRATION_EVENTS.includes(eventType)) return registrationDecided(eventType, payload);
   const link = openSecret("email-change-link", String(payload.linkSealed ?? ""));
   const newEmail = String(payload.newEmail ?? "");

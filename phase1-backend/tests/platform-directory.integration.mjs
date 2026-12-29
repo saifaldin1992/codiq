@@ -198,7 +198,7 @@ try {
     },
   });
   const after = await awaiting();
-  assert.equal(new Set(after.map((entry) => entry.key)).size, 13);
+  assert.equal(new Set(after.map((entry) => entry.key)).size, 14);
   assert.ok(after.every((entry) => entry.href.startsWith("/platform/dashboard/")));
   for (const key of ["market_stores", "contact_messages"])
     assert.equal(count(after, key), count(before, key) + 1, key);

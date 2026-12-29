@@ -27,6 +27,8 @@ export const arOwnerHome = {
   "awaiting.escalated_tickets.hint": "مشكلة طلب لم تُحل بين المتسوّق والمتجر.",
   "awaiting.contact_messages": "رسائل من صفحة «اتصل بنا»",
   "awaiting.contact_messages.hint": "رسالة جديدة لم تُعلَّم بعد أنها عولجت.",
+  "awaiting.market_ready": "السوق جاهز للفتح",
+  "awaiting.market_ready.hint": "فيه 9 متاجر موثّقة، ولا يُفتح للزبائن إلا بضغطة منك.",
   "awaiting.market_stores": "متاجر تطلب دخول السوق",
   "awaiting.market_stores.hint": "متجر قدّم طلبه ولا يظهر في السوق قبل موافقتك.",
   "awaiting.market_deals": "عروض تنتظر موافقتك",

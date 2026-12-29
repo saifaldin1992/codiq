@@ -1,7 +1,10 @@
 /** «محتوى السوق» (the owner's market editor). */
 export const arMarketContent = {
   "platformMarket.hidden":
-    "السوق مخفي عن الزوّار: فيه {count} من {needed} متاجر موثّقة. يُفتح للجميع وحده عند اكتمالها، ويراه الآن فريقك وحده.",
+    "السوق مخفي إلا عن فريقك. فيه {count} من {needed} متاجر موثّقة، وحين تكتمل تفتحه من هنا.",
+  "platformMarket.ready": "في السوق {count} متاجر موثّقة، وما زال مخفياً. افتحه متى أردت.",
+  "platformMarket.open": "افتح السوق للجميع",
+  "platformMarket.opened": "السوق مفتوح الآن للجميع.",
   "platformMarket.bare": "بلا صورة: {count}",
   "platformMarket.twins": "بالاسم نفسه: {count}",
   "marketContent.order": "الترتيب (الأصغر أولاً)",

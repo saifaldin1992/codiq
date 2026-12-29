@@ -54,6 +54,7 @@ import { queueTillMonthMails } from "../services/entitlement/till-month.js";
 import { queueRenewalNotices } from "../services/entitlement/renewal-notice.js";
 import { fitDuePlans } from "../services/plan-fit/due.js";
 import { sweepIdleStores } from "../services/idle-stores/sweep.js";
+import { tellMarketReady } from "../services/market-door.js";
 import { startOutboxWorker } from "./outbox-worker.js";
 import { logger } from "../logging/logger.js";
 import { HEALTH_WATCH_INTERVAL_MS, runHealthWatch } from "../services/platform-health.service.js";
@@ -209,7 +210,11 @@ const JOBS: ScheduledJob[] = [
   {
     name: "identity-sweep",
     everyMs: intervalFromEnv(process.env.CODIQ_IDENTITY_SWEEP_INTERVAL_MS, 60 * 60 * 1000),
-    run: async () => ({ ...(await hideUnverifiedStores()), ...(await answerInTime()) }),
+    run: async () => ({
+      ...(await hideUnverifiedStores()),
+      ...(await answerInTime()),
+      ...(await tellMarketReady()), // ق-564: whichever way the ninth store came in
+    }),
   },
   // Messaging (spec §٥): enqueues only; the outbox worker's operational caps still apply.
   {

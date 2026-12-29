@@ -267,6 +267,7 @@ try {
       "account.registration_refused": "operational",
       "identity.waiting": "operational",
       "platform.natural_use_passed": "operational", // ق-558
+      "platform.market_ready": "operational", // ق-564
     },
     "every event type in use carries an explicit kind"
   );

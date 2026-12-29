@@ -11,6 +11,7 @@
 import type { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { prisma } from "../../db/prisma.js";
+import { tellMarketReady } from "../../services/market-door.js";
 import { dbForPlatformDesk, dbForStoreWrite } from "../../db/tenant-router.js";
 import {
   deleteMarketImageObjects,
@@ -194,6 +195,7 @@ export async function decideIdentity(
     });
   });
   await removeDocument(row.objectKey);
+  if (approved) await tellMarketReady(); // ق-564
   return { requestId: row.id, status };
 }
 
@@ -229,5 +231,6 @@ export async function verifyWithoutDocument(storeId: string, ownerId: string) {
     return waiting.map((row) => row.object_key);
   });
   for (const objectKey of objectKeys) await removeDocument(objectKey);
+  await tellMarketReady(); // ق-564
   return { storeId, status: "approved" };
 }
