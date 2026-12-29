@@ -15,7 +15,7 @@
 import assert from "node:assert/strict";
 import { startTestApi } from "./helpers/json-app.mjs";
 import { platformOwnerToken } from "./helpers/platform-owner.mjs";
-import { planMerchants } from "./helpers/plan-merchants.mjs";
+import { planMerchants, planNames } from "./helpers/plan-merchants.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const testId = `reply${Date.now().toString(36)}`;
@@ -52,16 +52,17 @@ try {
   for (const who of [free, growth, pro]) await writes(who);
   assert.deepEqual(await order(), [pro.slug, growth.slug, free.slug]);
   const named = (await read()).threads.map((thread) => thread.planName);
-  assert.deepEqual(named, ["باقة 85", "باقة 45", "المجانية"]);
+  const names = await planNames(prisma);
+  assert.deepEqual(named, [names.pro, names.growth, names.free]);
   const opened = await ask(`/${await threadOf(growth)}`);
-  assert.equal(opened.payload.thread.planName, "باقة 45", "and inside the conversation");
+  assert.equal(opened.payload.thread.planName, names.growth, "and inside the conversation");
   const mail = await prisma.notificationOutbox.findFirstOrThrow({
     where: {
       eventType: "platform_message.received",
       payload: { path: ["storeName"], equals: opened.payload.thread.store.name },
     },
   });
-  assert.match(renderMessage(mail).body, /\(باقة 45\)/, "and in the owner's mail");
+  assert.ok(renderMessage(mail).body.includes(`(${names.growth})`), "and in the owner's mail");
 
   // ── 2. within a plan ───────────────────────────────────────────────────────
   const custom = await on("custom");

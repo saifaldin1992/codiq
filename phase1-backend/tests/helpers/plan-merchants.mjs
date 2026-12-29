@@ -3,6 +3,12 @@ import assert from "node:assert/strict";
 import { merchantWithOneStore } from "./merchant-sign-in.mjs";
 import { planChange } from "./plan-change.js";
 
+/** What each plan is called now, by its code. */
+export async function planNames(prisma) {
+  const plans = await prisma.plan.findMany({ select: { code: true, name: true } });
+  return Object.fromEntries(plans.map((plan) => [plan.code, plan.name]));
+}
+
 /** `merchant()` registers the next one: his store, his token, `moveTo(code)` and `on(path)`. */
 export function planMerchants(request, prisma, { testId, owner }) {
   const digits = String(Date.now()).slice(-6);

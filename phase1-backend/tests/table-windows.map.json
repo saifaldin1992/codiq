@@ -106,6 +106,7 @@
       "store_webhooks"
     ],
     "one row for each thing, written over": [
+      "job_runs",
       "platform_health_alerts",
       "platform_heartbeats",
       "product_market_stats",
