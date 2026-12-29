@@ -197,7 +197,7 @@
 | `store_domains` | `StoreDomain` | 13 | ✓ | `Store` | ق-334 (24-ب): the merchant's own domain, from TXT proof to an active certificate. |
 | `store_identity_requests` | `StoreIdentityRequest` | 12 | ✓ | `PlatformOwner`، `Store` | Ideas study ل-6 (ق-289): a merchant's identity document, held only while it waits. The owner's decision deletes the image and the number; the kind, who decid… |
 | `store_market_metrics` | `StoreMarketMetrics` | 15 | ✓ | `Store` | Marketplace M1: the computed reputation the directory sorts by. Written only by the market-metrics job; see modules/market-stores/market-score.ts. |
-| `store_marketing_settings` | `StoreMarketingSettings` | 9 | ✓ | `Store` |  |
+| `store_marketing_settings` | `StoreMarketingSettings` | 10 | ✓ | `Store` |  |
 | `store_opening_hours` | `StoreOpeningHour` | 4 | ✓ | `Store` | Marketplace M0: one row per open weekday (0 = Sunday). No row = closed that day. `closesAt` earlier than `opensAt` means the shift crosses midnight. |
 | `store_option_lists` | `StoreOptionList` | 6 | ✓ | `Store` | ق-531: sizes and colours a merchant keeps for his next products. No product points at a list. |
 | `store_order_counters` | `StoreOrderCounter` | 2 | ✓ | `Store` | ق-469: the last short number a store gave an order. `services/order-number.ts` alone moves it. |

@@ -43,6 +43,7 @@ const ACCENT = "text-[var(--storefront-accent)]";
 
 type Shown = {
   storeSlug: string;
+  productId: string;
   productName: string;
   variantId: string;
   quantity: number;
@@ -56,7 +57,7 @@ type Props = Shown & { onMoved: (sums: ServerSums) => void };
  * One key until the server answers: an order whose answer was lost is sent again under the same
  * key, so it is one order however many presses. An answer — placed or refused — ends the key.
  */
-function useLandingSubmit({ storeSlug, variantId, quantity, onMoved }: Props) {
+function useLandingSubmit({ storeSlug, productId, variantId, quantity, onMoved }: Props) {
   const { customer, setCustomer, setNotice, refreshCart } = useStorefront();
   const [, navigate] = useLocation();
   const [key, setKey] = useState(() => crypto.randomUUID());
@@ -68,7 +69,7 @@ function useLandingSubmit({ storeSlug, variantId, quantity, onMoved }: Props) {
 
   async function placed(answer: Awaited<ReturnType<typeof placeLandingOrder>>) {
     const { account, order, replayed } = answer;
-    if (!replayed) trackPurchase(order.totalIqd, order.orderNumber);
+    if (!replayed) trackPurchase(order.totalIqd, order.orderNumber, [productId]);
     if (!account) {
       setNotice(t("landing.placed", { number: order.orderNumber }));
       return track(order.orderNumber);

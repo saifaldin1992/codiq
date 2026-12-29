@@ -12,13 +12,16 @@ import type { OrderView } from "./sums";
 
 type Placed = { id: string; orderNumber: string; totalIqd: number };
 
-function afterOrder(
-  { config, method, navigate, setNotice, slug }: OrderView,
-  placed: Placed,
-  replayed: boolean
-) {
-  // 20B-3 (D-26): Purchase fires ONLY for a fresh order; a replay must never double-count.
-  if (!replayed) trackPurchase(placed.totalIqd, placed.orderNumber);
+/** 20B-3 (D-26): Purchase fires ONLY for a fresh order; a replay must never double-count. */
+function tellPixels({ cart }: OrderView, { totalIqd, orderNumber }: Placed, replayed: boolean) {
+  if (replayed) return;
+  const bought = new Set(cart.items.map((line) => line.productId)); // the cart it was made from
+  trackPurchase(totalIqd, orderNumber, Array.from(bought));
+}
+
+function afterOrder(order: OrderView, placed: Placed, replayed: boolean) {
+  const { config, method, navigate, setNotice, slug } = order;
+  tellPixels(order, placed, replayed);
   const words =
     method.kind === "manual_transfer"
       ? `تم إنشاء الطلب. حوّل المبلغ إلى ${method.displayName} وسيؤكد المتجر استلامه.`
@@ -76,7 +79,7 @@ async function placeAsGuest(order: OrderView) {
   }
   // ق-232: his number already has orders here, and a number proves nothing about who typed
   // it — so no session; the confirmation is the tracking page, prefilled with this order.
-  if (!result.replayed) trackPurchase(result.order.totalIqd, result.order.orderNumber);
+  tellPixels(order, result.order, result.replayed);
   const placed = guestPlacedLine(result.order.orderNumber);
   order.setNotice(result.replayed ? placed : withThanks(placed, order.config?.orderThanks));
   order.navigate(`/store/${slug}/track?order=${encodeURIComponent(result.order.orderNumber)}`);

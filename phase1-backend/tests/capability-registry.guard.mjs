@@ -20,8 +20,8 @@
  *   1. Every registered route exists in `routes/*.ts` and its handler carries
  *      `assertCapabilityAvailable("<its capability>"`. A route registered with
  *      one code and guarding another is exactly the silent drift this exists for.
- *   2. Every capability code named by the registry is seeded by the catalogue
- *      migration — a route guarding a code the resolver cannot find would fail
+ *   2. Every capability code named by the registry is seeded by a migration that writes the
+ *      catalogue — a route guarding a code the resolver cannot find would fail
  *      every request with 500, and the registry must not be able to say it.
  *   3. THE RATCHET: every route whose path sits inside a service's domain
  *      (the prefixes below) is either registered or named, with a reason, in
@@ -42,13 +42,7 @@ const ROOT = path.resolve(HERE, "..", "..");
 const ROUTES = path.join(ROOT, "phase1-backend", "src", "http", "routes");
 const REGISTRY = JSON.parse(readFileSync(path.join(HERE, "capability-routes.map.json"), "utf8"));
 const LEGACY_FILE = path.join(HERE, "capability-routes.legacy.json");
-const MIGRATION = path.join(
-  ROOT,
-  "prisma",
-  "migrations",
-  "20260915120000_q249_services_and_availability",
-  "migration.sql"
-);
+const MIGRATIONS = path.join(ROOT, "prisma", "migrations");
 
 /** A route is «in a service's domain» when its path matches one of these — the eight services of ق-249. */
 const DOMAINS = [
@@ -72,7 +66,7 @@ const DOMAINS = [
   },
   {
     service: "marketing",
-    test: (p) => /\/marketing\/(integrations|pixels|abandoned)/.test(p) || /\/share-card/.test(p),
+    test: (p) => /\/marketing\/(integrations|pixels|abandoned|ads-catalog)/.test(p) || /\/share-card/.test(p),
   },
   {
     service: "data",
@@ -117,7 +111,11 @@ for (const row of REGISTRY.routes) {
 }
 
 // ── 2. every declared capability is seeded ─────────────────────────────────
-const migration = readFileSync(MIGRATION, "utf8");
+const migration = readdirSync(MIGRATIONS, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map(({ name }) => readFileSync(path.join(MIGRATIONS, name, "migration.sql"), "utf8"))
+  .filter((sql) => sql.includes("INSERT INTO capabilities"))
+  .join("\n");
 const seeded = new Set(
   [...migration.matchAll(/'([a-z][a-z0-9_]*\.[a-z][a-z0-9_]*)'/g)].map((m) => m[1])
 );

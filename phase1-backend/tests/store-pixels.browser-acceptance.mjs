@@ -6,6 +6,9 @@
  *   2. A shopper goes from that store to another without a page load of his own: the second page
  *      holds the second store's pixel alone, and nothing of his visit there is told to the first.
  *   3. From a store with pixels to one without: nothing is loaded and nothing is told.
+ *   4. ق-569: a product's page, and adding it, are told with the number the store's product file
+ *      gives it. The file's link is not on the screen until the platform opens it; then one press
+ *      makes it, and it is copied whole.
  *
  * Run: pnpm store-pixels:browser
  */
@@ -58,6 +61,34 @@ try {
   });
   assert.deepEqual([kept.metaPixelId, kept.isEnabled], [FIRST, true]);
 
+  // ── 4. the product file's link ─────────────────────────────────────────────
+  assert.equal(await page.getByTestId("ads-catalog").count(), 0, "not opened yet: not shown");
+  await prisma.capability.update({
+    where: { code: "marketing.ads_catalog" },
+    data: { state: "available" },
+  });
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.reload();
+  await page.getByTestId("ads-catalog-make").click();
+  const link = await page.getByTestId("ads-catalog-link").textContent();
+  await page.getByTestId("ads-catalog-copy").click();
+  await page.waitForFunction(
+    (whole) => navigator.clipboard.readText().then((copied) => copied === whole),
+    link
+  );
+  await handsOn(page).shot("ads-catalog-link");
+  const product = await prisma.product.create({
+    data: { storeId: store.id, sku: runId, name: "كوب خزف", priceIqd: 9000, stockQuantity: 9 },
+  });
+  await prisma.productImage.create({
+    data: {
+      ...{ storeId: store.id, productId: product.id, objectKey: runId },
+      ...{ contentType: "image/webp", byteSize: 1 },
+    },
+  });
+  const file = await (await fetch(link)).text();
+  assert.ok(file.includes(`"${product.id}","${product.id}","كوب خزف"`), file);
+
   // ── 2, 3. from store to store ──────────────────────────────────────────────
   const neighbour = async (tag, metaPixelId) => {
     const slug = `${runId}-${tag}`;
@@ -93,6 +124,17 @@ try {
     ["init", FIRST],
     ["track", "PageView"],
   ]);
+  await shopper.goto(`${base}/store/${runId}/products/${product.id}`);
+  await shopper.getByRole("button", { name: "أضف إلى السلة" }).first().click();
+  await shopper.waitForFunction(() => (window.fbq?.queue ?? []).length >= 4);
+  const about = { value: 9000, currency: "IQD", content_type: "product" };
+  assert.deepEqual(
+    await shopper.evaluate(() => window.fbq.queue.map((call) => call.slice(1)).slice(2)),
+    [
+      ["ViewContent", { ...about, content_ids: [product.id] }],
+      ["AddToCart", { ...about, content_ids: [product.id] }],
+    ]
+  );
   await moveTo(withPixel);
   await shopper.getByText("متجر b").first().waitFor();
   await accept();

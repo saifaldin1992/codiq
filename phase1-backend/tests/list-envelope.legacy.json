@@ -988,5 +988,19 @@
       }
     ],
     "missingStoreSlug": []
+  },
+  "modules/ads-catalog/routes.ts": {
+    "handRolledCursor": [
+      {
+        "route": "GET /store/:storeSlug/ads-catalog/:key/products.csv",
+        "reason": "NOT A JSON LIST — the file Meta and TikTok read (ق-569). It walks the storefront's own pages by their house cursor and answers with every product in one file: they take away what a file does not name, so a part of it would empty the merchant's ads."
+      }
+    ],
+    "missingStoreSlug": [
+      {
+        "route": "GET /store/:storeSlug/ads-catalog/:key/products.csv",
+        "reason": "NOT A JSON ENVELOPE — a file whose columns Meta and TikTok set; every line carries the store's own address (ق-569)."
+      }
+    ]
   }
 }

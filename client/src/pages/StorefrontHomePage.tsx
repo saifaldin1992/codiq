@@ -125,7 +125,7 @@ export default function StorefrontHomePage() {
         const added = Object.values(rails)
           .flat()
           .find((product) => product?.id === productId);
-        if (added) trackAddToCart(added.minPriceIqd ?? added.priceIqd);
+        if (added) trackAddToCart(added.minPriceIqd ?? added.priceIqd, productId);
       } catch (error) {
         setNotice(errorMessage(error));
       } finally {

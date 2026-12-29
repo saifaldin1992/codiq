@@ -45,6 +45,8 @@
     {"route": "GET /merchant/stores/:storeSlug/marketing/abandoned-carts", "capability": "marketing.abandoned_carts"},
     {"route": "GET /merchant/stores/:storeSlug/marketing/integrations", "capability": "marketing.pixels"},
     {"route": "PUT /merchant/stores/:storeSlug/marketing/integrations", "capability": "marketing.pixels"},
+    {"route": "GET /merchant/stores/:storeSlug/marketing/ads-catalog", "capability": "marketing.ads_catalog"},
+    {"route": "POST /merchant/stores/:storeSlug/marketing/ads-catalog", "capability": "marketing.ads_catalog"},
     {"route": "GET /merchant/stores/:storeSlug/delivery-rates", "capability": "delivery.rates"},
     {"route": "PUT /merchant/stores/:storeSlug/delivery-rates/:governorate", "capability": "delivery.rates"},
     {"route": "PUT /merchant/stores/:storeSlug/delivery-rates", "capability": "delivery.rates"},

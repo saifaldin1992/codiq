@@ -2146,6 +2146,8 @@ model StoreMarketingSettings {
   ga4MeasurementId String?  @map("ga4_measurement_id") @db.Text
   snapPixelId      String?  @map("snap_pixel_id") @db.Text
   isEnabled        Boolean  @default(false) @map("is_enabled")
+  /// ق-569: ends the address of the store's product file for Meta and TikTok. NULL: not asked for.
+  adsCatalogKey    String?  @map("ads_catalog_key") @db.Text
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
   store            Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)

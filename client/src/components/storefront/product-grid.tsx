@@ -18,7 +18,7 @@ export function ProductGrid({ slug, products }: { slug: string; products: Storef
       setCart((await storefrontApi.addCartItem(slug, productId, 1)).cart);
       setNotice(t("campaign.added"));
       const product = products.find((row) => row.id === productId);
-      if (product) trackAddToCart(product.minPriceIqd ?? product.priceIqd);
+      if (product) trackAddToCart(product.minPriceIqd ?? product.priceIqd, productId);
     } catch (caught) {
       setNotice(errorMessage(caught));
     } finally {
