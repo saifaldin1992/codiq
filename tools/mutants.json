@@ -574,5 +574,35 @@
     "suites": [
       "mail:retry"
     ]
+  },
+  {
+    "id": "fault-without-a-line",
+    "why": "a report arrives and does not say where the fault was",
+    "file": "phase1-backend/src/observability/sentry.ts",
+    "find": "const DEEPEST = 10;",
+    "replace": "const DEEPEST = 6;",
+    "suites": [
+      "sentry:test"
+    ]
+  },
+  {
+    "id": "fault-quotes-the-row",
+    "why": "a refused row leaves the server whole, with the customer's name and address",
+    "file": "phase1-backend/src/logging/redact.ts",
+    "find": ".replace(FAILING_ROW, \"$1(…).\")",
+    "replace": "",
+    "suites": [
+      "sentry:test"
+    ]
+  },
+  {
+    "id": "fault-said-every-time",
+    "why": "one broken page uses up a month of reports",
+    "file": "phase1-backend/src/observability/report-limit.ts",
+    "find": "if (seen && now - seen.saidAt < SAME_MS) return false;",
+    "replace": "",
+    "suites": [
+      "sentry:test"
+    ]
   }
 ]

@@ -5,6 +5,7 @@
 import type { NotificationProvider } from "../notification-provider.js";
 import { runJobPass } from "../../logging/context.js";
 import { logger } from "../../logging/logger.js";
+import { reportJobFault } from "../../services/platform-faults.js";
 import { nextDueAt, type OutboxBatchResult, processOutboxBatch } from "./batch.js";
 
 /**
@@ -123,6 +124,7 @@ export function startOutboxWorker(
       failedMs = fastMs;
     } catch (error) {
       logger.error("job.failed", { job: "outbox", err: error });
+      reportJobFault(error, "outbox");
       // Hammering a database that just refused a query is how a transient fault becomes an outage.
       failedMs = Math.min(failedMs * 2, failedMaxMs);
       rest = failedMs;

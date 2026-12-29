@@ -6,6 +6,8 @@
  */
 import { prisma } from "../../db/prisma.js";
 import { logger } from "../../logging/logger.js";
+import { reportPageCrash } from "../../observability/sentry.js";
+import { originalPlace } from "./original-place.js";
 import type { ClientCrash, VitalMetric, VitalsBatch } from "./schema.js";
 
 /** One address may send this many batches in the window; a page sends one or two. */
@@ -29,9 +31,11 @@ function rate(metric: VitalMetric, p75: number) {
 /** A crashing page reports once; a loop of them from one address stops here. */
 export const CRASH_BUDGET = { limit: 10, windowMs: 10 * 60_000 } as const;
 
-/** ق-355: into the server's log, where Sentry and the log search already look. No table. */
-export function recordClientCrash(crash: ClientCrash) {
-  logger.warn("client.crash", crash);
+/** ق-355, ق-577: into the server's log, and reported where its own faults are. No table. */
+export async function recordClientCrash({ at, ...crash }: ClientCrash) {
+  const place = at && (await originalPlace(at));
+  logger.warn("client.crash", { ...crash, ...(place ? { at: place } : {}) });
+  reportPageCrash({ ...crash, ...(place ? { at: place } : {}) });
 }
 
 export async function recordVitals(batch: VitalsBatch) {

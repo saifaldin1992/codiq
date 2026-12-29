@@ -2,7 +2,8 @@
  * ق-327 — real visitors' speed.
  *
  *   visitor  POST /public/vitals — one batch from a page, no session; a per-address budget
- *   visitor  POST /public/client-errors — a page crashed: its kind, the boundary, the error type
+ *   visitor  POST /public/client-errors — a page crashed: its kind, the boundary, the error type,
+ *            and the line of our own code
  *   owner    GET /platform/vitals?days=7 — the 75th percentile per page kind, device and metric
  *            (overview.view)
  */
@@ -46,7 +47,7 @@ export function registerWebVitalsRoutes(app: Express) {
         rawKey: clientIp(request),
         ...CRASH_BUDGET,
       });
-      recordClientCrash(crash);
+      await recordClientCrash(crash);
       response.status(204).end();
     })
   );

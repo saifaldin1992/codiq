@@ -1061,7 +1061,9 @@ jobs:
       # and a phone number — and the SDK captures bodies, cookies and headers by
       # DEFAULT. The suite pins what leaves the server, and that it stays inert
       # with no DSN, which every other check on this runner depends on.
-      - name: "Unit — ق-235 Sentry scrubbing and inertness"
+      # ق-577: and what a report says: the file and the line, once, and nothing a database error
+      # quoted of a customer. The real SDK sends to a stand-in on the runner.
+      - name: "Unit — ق-235, ق-577 what a fault report says, and what it never does"
         run: pnpm sentry:test
 
       # ق-236: twenty-two rate limits key on the caller's address. Putting an
@@ -1833,6 +1835,8 @@ jobs:
         run: pnpm order-terms:browser
       - name: "Stopped on purpose — المنصة توقفت فيصل مالكها بريد (ق-527)"
         run: pnpm platform-watch:test
+      - name: "A fault names its line — الخادم والمهام وصفحة الزائر، من البناء نفسه (ق-577)"
+        run: pnpm fault-report:test
       - name: "The clock outside — كل مهمة مرة واحدة في موعدها، والقاعدة تنام بلا زوّار (ق-574)"
         run: pnpm job-clock:test
       - name: "Browser — عطل ومحاولات دخول خطأ عمداً، يراها المالك بلوحته (ق-529)"

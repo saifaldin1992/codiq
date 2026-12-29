@@ -14,16 +14,20 @@ import { createJobRunner, runNow } from "../jobs/scheduler.js";
 import { tickIn } from "../jobs/tick.js";
 import { logger } from "../logging/logger.js";
 import { erasureJob } from "../modules/customer-erasure/job.js";
+import { pulse } from "../observability/job-pulse.js";
+import { flushSentry, initSentry } from "../observability/sentry.js";
 import { flushTracing, initTracing } from "../observability/tracing.js";
 import { resolveNotificationProvider } from "./notification-provider.js";
 import { startOutboxWorker } from "./outbox-worker.js";
 
+// ق-577: this process has faults of its own, and the server's reporter does not hear them.
+initSentry();
 const provider = resolveNotificationProvider();
 // ق-324: before the first pass, so it is traced too. Inert without an endpoint.
 initTracing(process.env, "codiq-worker");
 
 const jobs = [...JOBS, healthWatch(provider)];
-const runner = createJobRunner(jobs, jobClaims());
+const runner = createJobRunner(jobs, jobClaims(), pulse);
 logger.info("worker.started", { job: "scheduler", jobs: jobs.map((job) => job.name) });
 
 // ق-420: a restore ends with a start, and the copy brought its own turns back with it. So this one
@@ -49,7 +53,7 @@ async function shutdown(signal: string) {
   logger.info("worker.stopping", { signal });
   setOutboxSignalSink(null);
   worker.stop();
-  await flushTracing();
+  await Promise.all([flushTracing(), flushSentry()]);
   await prisma.$disconnect();
   process.exit(0);
 }

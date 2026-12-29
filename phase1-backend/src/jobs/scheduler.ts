@@ -20,7 +20,7 @@
  */
 import { runJobPass } from "../logging/context.js";
 import { logger } from "../logging/logger.js";
-import { noteFault } from "../services/platform-faults.js";
+import { reportJobFault } from "../services/platform-faults.js";
 
 export interface ScheduledJob {
   /** The `job` field every log line from this work carries. */
@@ -45,10 +45,10 @@ export const slotOf = (everyMs: number, at: Date) => {
   return new Date(Math.floor(at.getTime() / length) * length);
 };
 
-/** Said in the log, and counted among the faults the owner is mailed about (ق-527). */
+/** Said in the log, reported outside, and counted among the faults the owner is mailed about. */
 function jobFailed(name: string, error: unknown) {
   logger.error("job.failed", { job: name, err: error });
-  noteFault(`job:${name}`);
+  reportJobFault(error, name);
 }
 
 /** Whether it finished. A failure is its own alone: the jobs after it still get their turns. */
@@ -69,13 +69,19 @@ async function runInTurn(job: ScheduledJob, at: Date, claims: JobClaims) {
   if (await runNow(job)) await claims.finished(job.name, slot);
 }
 
-export function createJobRunner(jobs: readonly ScheduledJob[], claims: JobClaims) {
+/** `ran` is told after every pass that could read the turns, whatever a job of it did. */
+export function createJobRunner(
+  jobs: readonly ScheduledJob[],
+  claims: JobClaims,
+  ran: () => void = () => undefined
+) {
   let working: Promise<void> | null = null;
   let waiting: Date | null = null;
 
   async function pass(at: Date) {
     try {
       for (const job of jobs) await runInTurn(job, at, claims);
+      ran();
     } catch (error) {
       // The turns could not be read: the database is away. Nothing was taken, so the next call
       // finds them all.

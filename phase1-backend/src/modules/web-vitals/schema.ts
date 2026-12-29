@@ -2,14 +2,7 @@
 import { z } from "zod";
 
 const VITAL_METRICS = ["LCP", "INP", "CLS", "FCP", "TTFB"] as const;
-const VITAL_SURFACES = [
-  "market",
-  "storefront",
-  "merchant",
-  "platform",
-  "till",
-  "landing",
-] as const;
+const VITAL_SURFACES = ["market", "storefront", "merchant", "platform", "till", "landing"] as const;
 export type VitalMetric = (typeof VITAL_METRICS)[number];
 
 /** A page reports each metric once; five is every metric there is. */
@@ -34,8 +27,9 @@ export const vitalsBatchSchema = z.object({
 export type VitalsBatch = z.infer<typeof vitalsBatchSchema>;
 
 /**
- * ق-355 — a page that crashed in a visitor's browser. Three facts and no more: the kind of page,
- * which boundary caught it, and the error's TYPE («TypeError»). Never its message, which can
+ * ق-355 — a page that crashed in a visitor's browser. Four facts and no more: the kind of page,
+ * which boundary caught it, the error's TYPE («TypeError»), and which line of our own built file it
+ * was at (ق-577), never the address the page was open on. Never its message, which can
  * carry a name, a phone or an order; `.strict()` refuses one if a future client sends it.
  */
 export const clientCrashSchema = z
@@ -43,6 +37,10 @@ export const clientCrashSchema = z
     surface: z.enum(VITAL_SURFACES),
     boundary: z.enum(["page", "app"]),
     kind: z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/),
+    at: z
+      .string()
+      .regex(/^[\w.-]{1,80}\.js:\d{1,7}:\d{1,7}$/)
+      .optional(),
   })
   .strict();
 export type ClientCrash = z.infer<typeof clientCrashSchema>;

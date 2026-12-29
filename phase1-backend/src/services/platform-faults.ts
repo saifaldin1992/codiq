@@ -8,7 +8,7 @@
  * watch from outside (deploy/cloudflare/src/watch.ts). The fault's text stays in the log.
  */
 import { prisma } from "../db/prisma.js";
-import { reportServerFault } from "../observability/sentry.js";
+import { reportBackgroundFault, reportServerFault } from "../observability/sentry.js";
 import { keepFaults, type WaitingFault } from "./platform-fault-log.js";
 
 const FLUSH_AFTER_MS = 5_000;
@@ -52,6 +52,12 @@ export function reportFault(error: unknown, at: FailedRequest): void {
     at.requestId,
     at.params?.storeSlug
   );
+}
+
+/** ق-577: a job's fault, in the same two places. */
+export function reportJobFault(error: unknown, job: string): void {
+  reportBackgroundFault(error, `job:${job}`);
+  noteFault(`job:${job}`);
 }
 
 export async function flushFaults(now = new Date()): Promise<void> {

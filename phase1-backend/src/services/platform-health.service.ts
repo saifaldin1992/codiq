@@ -26,11 +26,9 @@
  * quiet (platform-heartbeat.ts). What this DOES close is the larger everyday gap: the queue that
  * quietly stops draining, and the messages that quietly give up.
  *
- * The alert channel is email, and email is part of what can fail. So the checks
- * below are deliberately ones whose failure still leaves mail deliverable: a
- * dead-lettered row means the provider answered and refused, not that the
- * transport is gone. A watcher that tried to email about email being down would
- * be theatre.
+ * The alert channel is email, and email is part of what can fail. An alert that no
+ * mail could carry goes to Sentry instead, which has a mail of its own (ق-577); and
+ * every alert is on the owner's light and in «الحالة والأعطال» (ق-529), mailed or not.
  *
  * ============================================================================
  * WHY THE ROW IS THE STATE
@@ -54,6 +52,7 @@
 import { prisma } from "../db/prisma.js";
 import { dbForPlatformDesk } from "../db/tenant-router.js";
 import { logger } from "../logging/logger.js";
+import { reportBackgroundFault } from "../observability/sentry.js";
 import { RETURNED_BY_ADDRESS } from "../notifications/mail-returned.js";
 import type { NotificationProvider } from "../notifications/notification-provider.js";
 import { supportReplyTo } from "../notifications/notification-provider.js";
@@ -209,8 +208,10 @@ async function platformChecks(now: Date): Promise<HealthCheck[]> {
  * prescription routes and made two of them look like unpaginated collections.
  * The guard was right to be naive and this name was wrong to be generic.
  */
+const NO_MAIL = { ok: false, outcome: "no_provider_configured" };
+
 async function mailOwners(
-  provider: NotificationProvider,
+  provider: NotificationProvider | null,
   mails: AlertSwitch[],
   subject: string,
   body: string
@@ -224,15 +225,14 @@ async function mailOwners(
   }
   let delivered = 0;
   for (const to of recipients) {
-    const outcome = await provider.sendEmail({
-      to,
-      subject,
-      body,
-      replyTo: supportReplyTo("account"),
-    });
+    const mail = { to, subject, body, replyTo: supportReplyTo("account") };
+    const outcome = (await provider?.sendEmail(mail)) ?? NO_MAIL;
     if (outcome.ok) delivered += 1;
-    else
+    else {
+      // ق-577: told outside, by a road that is not this mail.
+      reportBackgroundFault(new Error(`لم يصل بالبريد: ${subject}`), `alert:${mails[0]}`);
       logger.error("health.alert_undelivered", { job: "health-watch", outcome: outcome.outcome });
+    }
   }
   return delivered;
 }
@@ -275,13 +275,12 @@ export async function runHealthWatch(
         kind: check.kind,
         detail: check.detail,
       });
-      if (provider)
-        result.notified += await mailOwners(
-          provider,
-          [SWITCH_OF[check.kind]],
-          `تنبيه من كودك: ${ALERT_TITLES[check.kind]}`,
-          `${check.detail}\n\nهذه رسالة آليّة من مراقب صحّة المنصّة. سيصلك إشعارٌ آخر حين تنتهي الحالة.`
-        );
+      result.notified += await mailOwners(
+        provider,
+        [SWITCH_OF[check.kind]],
+        `تنبيه من كودك: ${ALERT_TITLES[check.kind]}`,
+        `${check.detail}\n\nهذه رسالة آليّة من مراقب صحّة المنصّة. سيصلك إشعارٌ آخر حين تنتهي الحالة.`
+      );
     } else if (check.failing) {
       result.stillOpen.push(check.kind);
     } else if (open.has(check.kind)) {
@@ -289,13 +288,12 @@ export async function runHealthWatch(
       await closeAlert(check.kind, now);
       result.resolved.push(check.kind);
       logger.info("health.alert_resolved", { job: "health-watch", kind: check.kind });
-      if (provider)
-        result.notified += await mailOwners(
-          provider,
-          [SWITCH_OF[check.kind], "back"],
-          `انتهت: ${ALERT_TITLES[check.kind]}`,
-          `الحالة التي نبّهناك إليها لم تعد قائمة. لا إجراء مطلوب.`
-        );
+      result.notified += await mailOwners(
+        provider,
+        [SWITCH_OF[check.kind], "back"],
+        `انتهت: ${ALERT_TITLES[check.kind]}`,
+        `الحالة التي نبّهناك إليها لم تعد قائمة. لا إجراء مطلوب.`
+      );
     }
   }
 

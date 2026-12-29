@@ -22,7 +22,10 @@ const NOT_A_SCREEN = [
   [/http\/openapi\.document\.ts$/, "generated from the texts read here"],
   [/modules\/messaging\/assistant\.ts$/, "words a customer may type to the assistant"],
   [/src\/config\/(environment|session|database)-/, "the server's own log at start"],
-  [/notifications\/mail-headers\.ts$/, "the sender's name beside his address: Latin on both copies"],
+  [
+    /notifications\/mail-headers\.ts$/,
+    "the sender's name beside his address: Latin on both copies",
+  ],
 ];
 /** The front page has its own words, for its own reader; the names are the same (ق-487). */
 const FRONT_PAGE = /pages\/home\/|components\/landing\/|i18n\/ar-(home-(numbers|story)|landing)\./;

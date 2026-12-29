@@ -162,7 +162,8 @@ GitHub Actions:  ci  ──(نجح، ثم ضغطة المالك)──►  deplo
 | Secret | `CODIQ_MAIL_FROM` | المرسل: `Codiq <noreply@codiqos.com>` على الرئيسيّة، و`Codiq تجريبي <noreply@codiqos.com>` على التجريبيّة |
 | Secret (اختياريّ) | `CODIQ_SUPPORT_EMAIL` | بريد يصله ردّ التاجر على رسائل المنصّة. بدونه لا عنوان ردّ |
 | Secret (الـWorker وحده) | `CODIQ_ALERT_EMAIL` | بريد من يُخبَر إن توقّفت المنصّة (ق-527). يحتاج `CODIQ_RESEND_API_KEY` و`CODIQ_MAIL_FROM` معه، وبدونه المراقب مطفأ |
-| Secret (اختياريّ) | `SENTRY_DSN` · `CODIQ_OTEL_ENDPOINT` · `CODIQ_OTEL_HEADERS` · `CODIQ_OTEL_SAMPLE_RATIO` · `CODIQ_MAP_TILE_URL` · `CODIQ_MAP_TILE_ATTRIBUTION` · `CODIQ_MAP_MAX_ZOOM` · `CODIQ_PAYMENTS_PROVIDER` · `CODIQ_PAYMENTS_WEBHOOK_SECRET` · `CODIQ_PHONE_CODES_PROVIDER` · `CODIQ_WHATSAPP_PROVIDER` · `CODIQ_PARTNER_APP_SECRET` · `CODIQ_PARTNER_APP_ID` · `CODIQ_PARTNER_APP_NAME` · `CODIQ_PARTNER_APP_PAY_URL` · `CODIQ_CUSTOM_DOMAIN_TARGET` · `CODIQ_CF_SAAS_ZONE_ID` · `CODIQ_CF_SAAS_API_TOKEN` · `CODIQ_CF_MAIL_API_TOKEN` · `CODIQ_CF_MAIL_ACCOUNT_ID` · `CODIQ_CF_MAIL_FROM` | المراقبة والتتبّع (`docs/TRACING.md`) والخريطة والدفع ورمز الهاتف والواتساب والشريك ونطاقات التجّار (`docs/CUSTOM_DOMAINS.md`) ومرسل البريد الثاني. لا يُوضع منها إلّا ما قُرّر تشغيله |
+| Secret | `SENTRY_DSN` | عنوان مشروع Sentry (DSN)، واحد للنسختين: يميّز بينهما `CODIQ_ENVIRONMENT`. بدونه لا بلاغات (ق-577) |
+| Secret (اختياريّ) | `CODIQ_OTEL_ENDPOINT` · `CODIQ_OTEL_HEADERS` · `CODIQ_OTEL_SAMPLE_RATIO` · `CODIQ_MAP_TILE_URL` · `CODIQ_MAP_TILE_ATTRIBUTION` · `CODIQ_MAP_MAX_ZOOM` · `CODIQ_PAYMENTS_PROVIDER` · `CODIQ_PAYMENTS_WEBHOOK_SECRET` · `CODIQ_PHONE_CODES_PROVIDER` · `CODIQ_WHATSAPP_PROVIDER` · `CODIQ_PARTNER_APP_SECRET` · `CODIQ_PARTNER_APP_ID` · `CODIQ_PARTNER_APP_NAME` · `CODIQ_PARTNER_APP_PAY_URL` · `CODIQ_CUSTOM_DOMAIN_TARGET` · `CODIQ_CF_SAAS_ZONE_ID` · `CODIQ_CF_SAAS_API_TOKEN` · `CODIQ_CF_MAIL_API_TOKEN` · `CODIQ_CF_MAIL_ACCOUNT_ID` · `CODIQ_CF_MAIL_FROM` | المراقبة والتتبّع (`docs/TRACING.md`) والخريطة والدفع ورمز الهاتف والواتساب والشريك ونطاقات التجّار (`docs/CUSTOM_DOMAINS.md`) ومرسل البريد الثاني. لا يُوضع منها إلّا ما قُرّر تشغيله |
 | Secret (اختياريّ) | `CODIQ_VAPID_PUBLIC_KEY` · `CODIQ_VAPID_PRIVATE_KEY` · `CODIQ_VAPID_SUBJECT` | إشعارات المتصفّح: `npx web-push generate-vapid-keys`، والأخير `mailto:` ثم بريد المنصّة |
 | Secret (عند التدوير فقط) | `SESSION_JWT_SECRET_PREVIOUS` · `CODIQ_ENCRYPTION_KEY_PREVIOUS` | القيمة القديمة حين يُبدَّل المفتاح |
 | Secret | `CODIQ_ENCRYPTION_KEY` | `openssl rand -base64 48` — **لا تغيّره أبداً بعد الإطلاق** إلّا بالتدوير عبر `_PREVIOUS` |
@@ -180,6 +181,12 @@ GitHub Actions:  ci  ──(نجح، ثم ضغطة المالك)──►  deplo
 - **حماية الفروع:** `main` و`release` — طلب دمج إلزاميّ، و`ci / integration` فحص حاجب، ولا دفع قسريّ.
 - **المسار:** دفع إلى `main` ← CI ← ضغطة المالك ← التجريبيّة · الموافقة: دمج `main` في `release` ← CI ← ضغطة المالك ← الرئيسيّة (هجرات ← فحص حساب الخادم ← بناء الصورة ← نشر ← فحص `/api/ready`).
 - **قالب:** Settings → General → ✓ *Template repository*.
+
+### البلاغات والنبضة في Sentry (ق-577)
+
+- **الأعطال:** تصل من الخادم ومن المهام ومن صفحات الزوّار، باسم الملفّ ورقم السطر الأصليّين. خرائط المصدر في الصورة نفسها (`dist/maps` وبجانب `dist/index.js`)، فلا رفع إلى Sentry ولا مفتاح له.
+- **النبضة:** المراقب `codiq-jobs` ينشأ وحده عند أوّل دورة مهام على **الرئيسيّة**، والباقة المجانيّة فيها مراقب مهام واحد، فلا نبضة من التجريبيّة. دورتان بلا نبضة تفتحان عطلاً.
+- **البريد:** يرسله Sentry بحسب ما في صفحته **Alerts**. قبل فتح كلّ نسخة تُراجع هناك قاعدة ترسل بريداً عن كلّ عطل جديد، ومنها أعطال المراقب.
 
 ### تعبئة الموقع التجريبي (ق-554)
 

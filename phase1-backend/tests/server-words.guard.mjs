@@ -213,6 +213,8 @@ const NOBODY_TYPES = new Set(
     // the address of a list or a map: what is chosen, where it stands, and how far it goes
     "cursor limit category collection mall store stores deliverTo",
     "lat lng latitude longitude south west north east from corridor",
+    // the line a page fell over at, as the browser reports it
+    "at",
     // a link that was mailed, a browser that takes notifications, and the mail provider's report
     "token endpoint p256dh auth type to email_id subType",
   ].flatMap((line) => line.split(" "))

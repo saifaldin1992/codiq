@@ -16,12 +16,13 @@ import { API_MOUNT_LEGACY, API_MOUNT_V1 } from "../phase1-backend/src/http/api-v
 import { createApp as createCodiqApi } from "../phase1-backend/src/http/app.js";
 import { httpsOnly } from "../phase1-backend/src/http/https-only.js";
 import { correlationMiddleware } from "../phase1-backend/src/http/correlation.js";
+import { errorHandler } from "../phase1-backend/src/http/errors.js";
 import { securityHeaders } from "../phase1-backend/src/http/security-headers.js";
 import { storeAddressPages } from "../phase1-backend/src/http/store-address.js";
 import { logger } from "../phase1-backend/src/logging/logger.js";
 import { marketIsOpen } from "../phase1-backend/src/services/market-door.js";
 import { testSwitchBootRefusal } from "../phase1-backend/src/config/session-weakness.js";
-import { initSentry } from "../phase1-backend/src/observability/sentry.js";
+import { flushSentry, initSentry } from "../phase1-backend/src/observability/sentry.js";
 import { flushTracing, initTracing } from "../phase1-backend/src/observability/tracing.js";
 import {
   OUTBOX_SIGNAL_MESSAGE,
@@ -134,8 +135,7 @@ async function startServer() {
   // assembled is exactly the class of fault nobody is watching for. Returns
   // false and does nothing at all when SENTRY_DSN is unset, so local runs, CI
   // and every test are byte-for-byte unchanged.
-  if (initSentry())
-    logger.info("sentry.enabled", { environment: process.env.NODE_ENV ?? "unknown" });
+  if (initSentry()) logger.info("sentry.enabled", {});
   // ق-324: inert unless CODIQ_OTEL_ENDPOINT is set; tracing.ts says what a span carries.
   if (initTracing()) logger.info("tracing.enabled", {});
   const app = express();
@@ -220,7 +220,10 @@ async function startServer() {
   // handlers already running for events that committed.
   installGracefulShutdown(server, stopOutboxWorker, {
     beforeExit: async () => {
-      await Promise.allSettled([flushVisits(), domainEvents.drain(), flushTracing()]);
+      await Promise.allSettled([
+        ...[flushVisits(), domainEvents.drain()],
+        ...[flushTracing(), flushSentry()],
+      ]);
     },
   });
 
@@ -324,6 +327,10 @@ async function startServer() {
         res.sendFile(path.join(staticPath, "index.html"), { cacheControl: false });
       });
   });
+
+  // ق-577: a sitemap or an icon that failed ends where every other fault does: one line in the
+  // log, one report outside, and the same answer.
+  app.use(errorHandler);
 
   const port = Number(process.env.PORT ?? 3000);
 

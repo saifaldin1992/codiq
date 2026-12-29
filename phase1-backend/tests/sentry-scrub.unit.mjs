@@ -151,7 +151,11 @@ for (const status of ["400", "401", "403", "404", "409", "422"]) {
 }
 for (const status of ["500", "502", "503"]) {
   assert.ok(
-    options.beforeSend({ ...structuredClone(event), tags: { "http.status": status } }, {}),
+    options.beforeSend(
+      // Three faults, not one fault three times: that is said once (ق-577).
+      { ...structuredClone(event), tags: { "http.status": status, route: `/${status}` } },
+      {}
+    ),
     `ق-235: ${status} is a fault the server owns`
   );
 }
