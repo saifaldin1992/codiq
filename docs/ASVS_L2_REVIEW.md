@@ -77,7 +77,7 @@
 
 | الاستعمال | الخوارزمية | المفتاح ومصدره | التدوير |
 |---|---|---|---|
-| كلمات المرور ورموز الاستعادة | bcrypt كلفة 12؛ فوق 72 بايتاً: bcrypt(base64(SHA-256)) | — | إعادة التجزئة عند تغيير كلمة المرور |
+| كلمات المرور ورموز الاستعادة | bcrypt كلفة 12؛ فوق 72 بايتاً: bcrypt(base64(scrypt)) | — | إعادة التجزئة عند تغيير كلمة المرور |
 | رموز الجلسات | JWT HS256 + صفّ جلسة بتجزئة الرمز | `SESSION_JWT_SECRET` (مشتقّ بـHKDF) | `SESSION_JWT_SECRET_PREVIOUS` |
 | أسرار مخزّنة (TOTP، مفتاح مزوّد البريد) | AES-256-GCM، مفتاح مشتقّ بـHKDF-SHA256 لكلّ غرض | `CODIQ_ENCRYPTION_KEY` | `CODIQ_ENCRYPTION_KEY_PREVIOUS` + `secrets:encrypt` |
 | النسخ الاحتياطيّة | AES-256-GCM في مغلّف CODIQBK1 | `CODIQ_BACKUP_ENCRYPTION_KEY` (لدى مهمّة النسخ وحدها) | `…_PREVIOUS` |
