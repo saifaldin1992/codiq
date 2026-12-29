@@ -126,7 +126,7 @@
 
 ### ما أُضيف للقالب
 `README.md` · `.env.example` · `pnpm rebrand` (اختُبر كاملاً على نسخة) · `Dockerfile` · `deploy/cloudflare/` ·
-`.github/workflows/deploy.yml` و`backup.yml` · `docs/DEPLOY_SUPABASE_CLOUDFLARE.md` · نقل الأرشيف إلى `docs/history/`.
+`.github/workflows/deploy.yml` و`backup.yml` · `docs/DEPLOY_NEON_CLOUDFLARE.md` · نقل الأرشيف إلى `docs/history/`.
 
 ## ٧. الجولة الثانية (2026-11-20) — ما لا يحتاج قرار المالك
 

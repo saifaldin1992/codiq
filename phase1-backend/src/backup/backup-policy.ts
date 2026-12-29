@@ -21,14 +21,13 @@
  * WHY SIX HOURS, WHICH LOOKS ARBITRARY AND IS NOT
  * ============================================================================
  *
- * Neon's free plan retains 6 hours of history (`history_retention_seconds:
- * 21600`, measured 2026-09-05). Inside that window point-in-time restore is the
- * better tool by every measure: finer granularity, no dump to fetch, ~10s to a
- * usable branch. These dumps are not competing with it. They exist for the two
- * things PITR cannot do — reach back further than 6 hours, and survive the loss
- * of the Neon project itself.
+ * Neon keeps 6 hours of history on its free plan and days on a paid one. Inside
+ * that window point-in-time restore is the better tool by every measure: finer
+ * granularity, no dump to fetch, ~10s to a usable branch. These dumps are not
+ * competing with it. They exist for the two things it cannot do — reach back
+ * further than its window, and survive the loss of the Neon project itself.
  *
- * Setting the dump interval EQUAL to the history window makes the two mechanisms
+ * Setting the dump interval EQUAL to the shortest window makes the two mechanisms
  * tile the timeline with no hole between them: at any instant, either the damage
  * is younger than 6 hours and PITR covers it, or a dump exists that is at most
  * 6 hours older than the damage. Pick 24h instead and there is a daily 18-hour
@@ -41,9 +40,8 @@
 
 export const BACKUP_POLICY = {
   /**
-   * Hours between dumps. Must equal Neon's history retention window — see the
-   * tiling argument above. The Railway cron expression is derived from this, so
-   * the two cannot drift.
+   * Hours between dumps. At most Neon's shortest history window — see the tiling
+   * argument above. `backup.yml` carries the cron expression derived from this.
    */
   intervalHours: 6,
 
@@ -98,7 +96,7 @@ export const BACKUP_POLICY = {
    * dump a server NEWER than itself, so the image that runs the backup must ship
    * a client at least this new. Recorded here because the failure is invisible
    * until it happens: a runner that quietly ships an older client turns every
-   * scheduled run into an error nobody reads. Supabase runs 17 (backup.yml's
+   * scheduled run into an error nobody reads. Neon runs 17 (backup.yml's
    * PG_MAJOR installs that client).
    */
   productionServerMajor: 17,

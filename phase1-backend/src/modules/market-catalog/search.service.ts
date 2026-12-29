@@ -32,7 +32,7 @@ export async function recordSearch(normalized: string): Promise<void> {
 /** Bounded: the top ten of the week. */
 export async function popularSearches() {
   // The rows carry Baghdad days (recordSearch), so the week is cut at Baghdad's today, not the
-  // database's `current_date`, which is UTC on Supabase and a day ahead from 21:00 (ق-353).
+  // database's `current_date`, which is UTC on Neon and a day ahead from 21:00 (ق-353).
   const today = baghdadDay();
   const rows = await prisma.$queryRaw<Array<{ term: string; searches: number }>>`
     SELECT term, sum(searches)::int AS searches FROM market_search_terms

@@ -1,28 +1,15 @@
 /**
  * ق-155 — the one door migrations go through.
  *
- * `phase1:db:migrate` used to be a shell one-liner that picked a variable by
- * name and hoped:
- *
- *   sh -c 'DATABASE_URL="${CODIQ_POSTGRES_URL_UNPOOLED:-…}" prisma migrate deploy'
- *
- * That is how staging spent an hour failing to deploy with P1002 while
- * production, whose variable happened to be right, sailed through. A shell
- * expansion cannot check that a value named «unpooled» is unpooled, and it
- * cannot say which host it ended up on — so nobody could see the difference
- * between the two environments without reading Prisma's incidental log line.
- *
- * This script resolves the url through `resolveCodiqMigrationDatabaseUrl`,
- * which now GUARANTEES a direct connection, and prints the host it will use —
- * host only, never the credential. One line in the deploy log that answers
- * «which database, pooled or not?» before the migration runs, instead of after
- * it fails.
+ * A migration holds a lock for its whole length, which the pooler does not keep. So its address
+ * comes from `resolveCodiqMigrationDatabaseUrl`, which makes it a direct one whatever the variable
+ * holds, and one line of the log says when it had to. The log is public: it names no host.
  *
  * Run: pnpm phase1:db:migrate
  */
 import pg from "pg";
 import { APP_ROLE } from "../src/db/app-role.js";
-import { databaseHost, resolveCodiqMigrationDatabaseUrl } from "../src/db/database-url.js";
+import { isPooled, resolveCodiqMigrationDatabaseUrl } from "../src/db/database-url.js";
 import { applyAppRole } from "./apply-app-role.js";
 import { migratePatiently } from "./patient-migrate.js";
 
@@ -32,29 +19,20 @@ const requested =
   process.env.DATABASE_URL ??
   "";
 const resolved = resolveCodiqMigrationDatabaseUrl();
-const before = databaseHost(requested);
-const after = databaseHost(resolved);
 
-if (before !== after) {
-  console.log(
-    `[migrate] the configured connection was POOLED (${before}); migrations will use ${after} instead.\n` +
-      `[migrate] prisma takes a session-level advisory lock, and a transaction pooler does not keep a migration on one backend — ` +
-      `that is the P1002 timeout. Fix the variable at its source when convenient; this rewrite is a floor, not a substitute.`
-  );
-} else {
-  console.log(`[migrate] direct connection: ${after}`);
-}
+console.log(
+  isPooled(requested)
+    ? "[migrate] the address given goes through the pooler; the migrations use the database's direct one. " +
+        "Copy the address without «-pooler» into CODIQ_DB_URL_DIRECT when convenient."
+    : "[migrate] on a direct connection"
+);
 
 /**
- * SUPABASE PREFLIGHT — an extension in another schema, behind a pinned search_path.
+ * An extension in another schema, behind a pinned search_path.
  *
- * Supabase installs extensions enabled from its dashboard into a schema named
- * `extensions`, which its roles keep on their default search_path. A Prisma url
- * carrying `?schema=public` REPLACES that search_path with `public` alone, and
- * the search-index migration then dies half-way with
- * `operator class "gin_trgm_ops" does not exist`. Measured 2026-11-20 against a
- * database shaped exactly like that: the same url without `schema` migrates and
- * every search suite passes.
+ * A host may keep extensions in a schema of their own, on its roles' default search_path. A Prisma
+ * url carrying `?schema=public` REPLACES that search_path with `public` alone, and the search-index
+ * migration then dies half-way with `operator class "gin_trgm_ops" does not exist`.
  *
  * So the condition is checked BEFORE prisma runs, and the message names the fix.
  */
@@ -84,7 +62,7 @@ async function preflightExtensionSchemas(url: string) {
       console.error(
         `[migrate] ${elsewhere.map((row) => `${row.extname} is installed in schema "${row.schema}"`).join(", ")}, ` +
           `but the url pins search_path to "${pinned}" (?schema=${pinned}), so its operators are invisible to the migrations.\n` +
-          `[migrate] Fix: remove "schema=${pinned}" from the database url (Supabase keeps "extensions" on the role's search_path), ` +
+          `[migrate] Fix: remove "schema=${pinned}" from the database url (the role's own search_path reaches them), ` +
           `or move the extension: ALTER EXTENSION <name> SET SCHEMA ${pinned};`
       );
       process.exit(1);

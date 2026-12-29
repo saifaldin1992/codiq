@@ -91,12 +91,12 @@
 |---|---|---|---|
 | المتصفّح | Cloudflare (CDN/WAF) | HTTPS | كعكة جلسة HttpOnly |
 | Cloudflare Worker | الحاوية (الخادم + العامل) | داخل شبكة Cloudflare | — |
-| الخادم والعامل | PostgreSQL (Supabase) | TLS | `CODIQ_POSTGRES_URL` |
+| الخادم والعامل | PostgreSQL (Neon) | TLS | `CODIQ_POSTGRES_URL` |
 | الخادم | تخزين الصور (R2/S3) | HTTPS | `PRODUCT_S3_*` |
 | العامل | مزوّد البريد (Resend أو SMTP) | HTTPS/SMTP+TLS | `CODIQ_RESEND_API_KEY` / `CODIQ_SMTP_*` |
 | مزوّد البريد | الخادم (webhook) | HTTPS | توقيع HMAC |
 | الخادم | Sentry | HTTPS | `SENTRY_DSN` |
-| مهمّة النسخ (GitHub Actions) | PostgreSQL ← حاوية النسخ (R2) | TLS/HTTPS | `SUPABASE_DB_URL_DIRECT` · `CODIQ_BACKUP_S3_*` |
+| مهمّة النسخ (GitHub Actions) | PostgreSQL ← حاوية النسخ (R2) | TLS/HTTPS | `CODIQ_DB_URL_DIRECT` · `CODIQ_BACKUP_S3_*` |
 
 ### تصنيف البيانات (V14.1)
 
@@ -361,8 +361,8 @@
 | V12.1.3 | 2 | ➖ | No mTLS. |
 | V12.2.1 | 1 | ✅ | TLS terminated by Cloudflare/the host with publicly trusted certificates (deployment). |
 | V12.2.2 | 1 | ✅ | TLS terminated by Cloudflare/the host with publicly trusted certificates (deployment). |
-| V12.3.1 | 2 | 🟡 | Outbound HTTPS to providers verified by Node; database TLS depends on the connection string (Supabase enforces TLS) — not asserted by the app. |
-| V12.3.2 | 2 | 🟡 | Outbound HTTPS to providers verified by Node; database TLS depends on the connection string (Supabase enforces TLS) — not asserted by the app. |
+| V12.3.1 | 2 | 🟡 | Outbound HTTPS to providers verified by Node; database TLS depends on the connection string (Neon enforces TLS) — not asserted by the app. |
+| V12.3.2 | 2 | 🟡 | Outbound HTTPS to providers verified by Node; database TLS depends on the connection string (Neon enforces TLS) — not asserted by the app. |
 | V12.3.3 | 2 | ✅ | Worker→container traffic stays inside Cloudflare; no internal plain-HTTP services. |
 | V12.3.4 | 2 | ✅ | Worker→container traffic stays inside Cloudflare; no internal plain-HTTP services. |
 

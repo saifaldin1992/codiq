@@ -1,6 +1,6 @@
 // Cloudflare deployment: a Worker in front of the platform container.
 // Secrets are NOT here — set them with `wrangler secret put <NAME>` (see
-// docs/DEPLOY_SUPABASE_CLOUDFLARE.md); the Worker passes them to the container.
+// docs/DEPLOY_NEON_CLOUDFLARE.md); the Worker passes them to the container.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "codiq",

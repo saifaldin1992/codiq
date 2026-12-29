@@ -49,6 +49,7 @@ import {
   listBackups,
   resolveBackupStorage,
 } from "../src/backup/backup-storage.js";
+import { directDatabaseUrl, isLoopback } from "../src/db/database-url.js";
 
 interface Options {
   key: string | null;
@@ -103,18 +104,19 @@ export function parseArguments(argv: readonly string[]): Options {
   return options;
 }
 
-function connectionEnvironment(url: string): {
+export function connectionEnvironment(url: string): {
   env: NodeJS.ProcessEnv;
   database: string;
   target: string;
 } {
-  const parsed = new URL(url);
+  // One transaction over the whole restore: a connection of its own, whichever address was pasted.
+  const parsed = new URL(directDatabaseUrl(url));
   const database = decodeURIComponent(parsed.pathname.replace(/^\//, ""));
   if (!database) throw new Error("[restore] the target address names no database.");
   return {
     database,
-    // ق-257: what the operator must type is the HOST and the database. On Supabase every database
-    // is called `postgres`, so the name alone confirmed a scratch project and production alike.
+    // ق-257: what the operator must type is the HOST and the database. On Neon every database is
+    // called `neondb`, so the name alone would confirm a scratch project and production alike.
     target: `${parsed.hostname}/${database}`,
     // Same reasoning as backup-database.ts: credentials through the environment,
     // never through argv.
@@ -127,7 +129,7 @@ function connectionEnvironment(url: string): {
       PGDATABASE: database,
       PGSSLMODE:
         parsed.searchParams.get("sslmode") ??
-        (parsed.hostname === "localhost" ? "disable" : "require"),
+        (isLoopback(parsed.hostname) ? "disable" : "require"),
     },
   };
 }

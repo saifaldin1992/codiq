@@ -11,9 +11,14 @@
  * ق-259 — two copies: `main` deploys STAGING, `release` deploys PRODUCTION, and nothing else does.
  * Production is reached only from `release`, with the production environment, the production
  * Worker and the backup's queue; every other branch name falls to staging, never the reverse.
+ *
+ * ق-571 — the database, in a public log: a job that is given its address hides its names first,
+ * and the server's own role is tried on the migrated database before a version goes live.
  */
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
+import { parse } from "yaml";
 
 const WORKFLOWS = ".github/workflows/";
 const read = (name) => readFileSync(WORKFLOWS + name, "utf8");
@@ -78,5 +83,34 @@ assert.deepEqual(
 );
 for (const name of readdirSync(WORKFLOWS).filter((file) => file !== "staging-data.yml"))
   assert.doesNotMatch(read(name), /run: pnpm staging:seed(?!:)/, `${name} fills no database`);
+
+// ق-571: whoever is given the database's address hides it before running a command of ours.
+const given = (step) => JSON.stringify(step).match(/secrets\.CODIQ_DB_URL_[A-Z]+/g) ?? [];
+let hidden = 0;
+for (const name of readdirSync(WORKFLOWS)) {
+  const source = read(name);
+  assert.doesNotMatch(source, /vars\.[A-Z_]*(DATABASE|DB_URL)/, `${name}: a variable is printed`);
+  for (const [job, { steps = [] }] of Object.entries(parse(source).jobs)) {
+    const users = steps.filter((step) => given(step).length && /pnpm|psql|pg_/.test(step.run));
+    if (!users.length) continue;
+    const [first, ...rest] = users;
+    assert.equal(first.run, "pnpm -s deploy:mask", `${name} (${job}) hides the names first`);
+    for (const step of rest)
+      for (const secret of given(step))
+        assert.ok(given(first).includes(secret), `${name} (${job}): ${secret} is hidden too`);
+    hidden += 1;
+  }
+}
+assert.equal(hidden, 3, "a deploy, a backup and the filling of staging");
+const runs = parse(deploy).jobs.deploy.steps.map((step) => step.run ?? "");
+const at = (command) => runs.findIndex((run) => run.includes(command));
+assert.ok(at("deploy:database-url") > -1 && at("deploy:database-url") < at("phase1:db:migrate"));
+assert.ok(at("phase1:db:migrate") < at("deploy:check-role"), "tried on the migrated database");
+assert.ok(at("deploy:check-role") < at("wrangler deploy"), "…before a version goes live");
+// The names before ق-571 are read by nothing: only the ledger and the archive still say them.
+const before = ["SUPABASE", "DB", "URL"].join("_");
+const elsewhere = [":!docs/history", ":!docs/DECISIONS_LEDGER.md"];
+const said = spawnSync("git", ["grep", "-lF", before, "--", ".", ...elsewhere]);
+assert.equal(said.status, 1, `one name for each address, in every file: ${said.stdout}`);
 
 console.log(JSON.stringify({ suite: "deploy-gates", status: "passed" }));

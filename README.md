@@ -61,7 +61,7 @@ pnpm review:fixes                       # تراجعيّات مراجعة 2026-1
    تغييرها يكسر النشر والنسخ الاحتياطيّة المخزّنة.
 3. **السوق:** العملة (الدينار العراقيّ) والمحافظات وتطبيع أرقام الهاتف خاصّة بالعراق حالياً —
    انظر `phase1-backend/src/services/governorates.ts` و`docs/SAAS_READINESS_REVIEW.md`.
-4. **انشر:** [`docs/DEPLOY_SUPABASE_CLOUDFLARE.md`](docs/DEPLOY_SUPABASE_CLOUDFLARE.md).
+4. **انشر:** [`docs/DEPLOY_NEON_CLOUDFLARE.md`](docs/DEPLOY_NEON_CLOUDFLARE.md).
 
 ## بنية المستودع
 

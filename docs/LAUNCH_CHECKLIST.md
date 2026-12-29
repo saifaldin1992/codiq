@@ -13,7 +13,7 @@
 | النسخة الاحتياطيّة تُستعاد فعلاً، بزمن مقيس | `pnpm backup:drill` — [`DISASTER_RECOVERY.md`](./DISASTER_RECOVERY.md) §٤-أ | ✅ آليّ |
 | آخر نسخة ليليّة ناجحة وعمرها أقلّ من يوم | تشغيلات `backup.yml` في Actions | 👤 المالك |
 | مفتاح تعمية النسخ محفوظ **خارج GitHub** | — بدونه لا استعادة | 👤 المالك |
-| الأسرار في بيئة `production` كاملة | الجدول في [`DEPLOY_SUPABASE_CLOUDFLARE.md`](./DEPLOY_SUPABASE_CLOUDFLARE.md) §الأسرار، و`pnpm env:check` على بيئة الإنتاج | 👤 المالك |
+| الأسرار في بيئة `production` كاملة | الجدول في [`DEPLOY_NEON_CLOUDFLARE.md`](./DEPLOY_NEON_CLOUDFLARE.md) §الأسرار، و`pnpm env:check` على بيئة الإنتاج | 👤 المالك |
 | لا مفتاح اختبار في الإنتاج (`CODIQ_ALLOW_TEST_SWITCHES` غائب) | الخادم يرفض الإقلاع إن وُجد مفتاح اختبار بدونه | ✅ آليّ |
 | حساب Cloudflare على Workers Paid، والتوكن يشمل Containers (ق-313) | آخر تشغيل لـ`deploy` على التجريبيّة نجح | 👤 المالك |
 | النطاق: DNS للنطاق الرئيسيّ، وCloudflare for SaaS لنطاقات التجّار | [`CUSTOM_DOMAINS.md`](./CUSTOM_DOMAINS.md) §ما يضبطه مالك المنصّة | 👤 المالك |

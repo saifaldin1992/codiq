@@ -32,7 +32,9 @@ const source = readFileSync(scriptPath, "utf8");
 
 // The import itself is assertion 2: if the guard were missing, loading this
 // module would start a restore rather than return a function.
-const { parseArguments, assertOverwriteConfirmed } = await import("../scripts/restore-database.ts");
+const { parseArguments, assertOverwriteConfirmed, connectionEnvironment } = await import(
+  "../scripts/restore-database.ts"
+);
 assert.ok(/invokedDirectly/.test(source), "the script must only run main() when it IS the command");
 assert.ok(!/^main\(\)\.catch/m.test(source), "…and must not call main() at the top level");
 
@@ -91,14 +93,23 @@ assert.equal(
   "the confirmation is carried through to where the comparison happens"
 );
 
-// 4. ق-257: the confirmation names the HOST too. On Supabase every database is `postgres`, so the
-//    name alone confirmed a scratch project and production alike.
-const production = "db-prod.pooler.supabase.com/postgres";
+// 4. ق-257: the confirmation names the HOST too. On Neon every database is `neondb`, so the name
+//    alone would confirm a scratch project and production alike.
+const PROJECT = "ep-calm-river-a1b2c3d4";
+const ZONE = "c-2.eu-central-1.aws.neon.tech";
+const production = `${PROJECT}.${ZONE}/neondb`;
 assert.throws(
-  () => assertOverwriteConfirmed(production, "postgres"),
-  /refusing to write to «db-prod\.pooler\.supabase\.com\/postgres»/,
+  () => assertOverwriteConfirmed(production, "neondb"),
+  /refusing to write to «ep-calm-river-a1b2c3d4\.c-2\.eu-central-1\.aws\.neon\.tech\/neondb»/,
   "the database name alone does not confirm a host"
 );
+// ق-571: one transaction over the whole restore, so both of Neon's addresses reach the direct one.
+for (const host of [`${PROJECT}.${ZONE}`, `${PROJECT}-pooler.${ZONE}`]) {
+  const reached = connectionEnvironment(`postgresql://u:p%40ss@${host}/neondb?sslmode=require`);
+  assert.equal(reached.target, production);
+  assert.equal(reached.env.PGHOST, `${PROJECT}.${ZONE}`);
+  assert.equal(reached.env.PGPASSWORD, "p@ss");
+}
 assert.throws(() => assertOverwriteConfirmed(production, null), /refusing/, "nor does nothing");
 assert.doesNotThrow(() => assertOverwriteConfirmed(production, production), "host/database does");
 

@@ -91,4 +91,5 @@ export const BASE_FROM = Prisma.sql`FROM ${LIVE_PRODUCTS} ${CARD}`;
 export const pickFrom = (wholeMarket: boolean) =>
   Prisma.sql`FROM ${LIVE_PRODUCTS} ${OWNERS}${wholeMarket ? OF_ALL : OF_EACH}${LIVE_PRICE}`;
 /** The cards of the products a CTE named `picked` chose. */
-export const PICKED_CARDS = Prisma.sql`FROM picked JOIN ${LIVE_PRODUCTS} ON p.id = picked.id ${CARD}`;
+export const PICKED_CARDS = Prisma.sql`
+  FROM picked JOIN ${LIVE_PRODUCTS} ON p.id = picked.id ${CARD}`;

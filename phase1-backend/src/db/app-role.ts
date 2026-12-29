@@ -12,10 +12,10 @@ import type { PrismaClient } from "@prisma/client";
 
 export const APP_ROLE = "codiq_app";
 
-/** The role a connection string signs in as; Supabase's pooler writes `role.<project>`. */
+/** The role a connection string signs in as. */
 export function roleOf(connectionString: string): string | null {
   try {
-    return decodeURIComponent(new URL(connectionString).username).split(".")[0] || null;
+    return decodeURIComponent(new URL(connectionString).username) || null;
   } catch {
     return null;
   }
@@ -30,8 +30,7 @@ export function appRoleUrl(pooled: string, password: string | undefined): string
   if (roleOf(pooled) === APP_ROLE) return pooled;
   if (!password?.trim()) return null;
   const url = new URL(pooled);
-  const project = decodeURIComponent(url.username).split(".").slice(1).join(".");
-  url.username = project ? `${APP_ROLE}.${project}` : APP_ROLE;
+  url.username = APP_ROLE;
   url.password = encodeURIComponent(password.trim());
   return url.toString();
 }
