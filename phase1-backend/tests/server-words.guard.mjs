@@ -214,7 +214,7 @@ const NOBODY_TYPES = new Set(
     "cursor limit category collection mall store stores deliverTo",
     "lat lng latitude longitude south west north east from corridor",
     // a link that was mailed, a browser that takes notifications, and the mail provider's report
-    "token endpoint p256dh auth type to",
+    "token endpoint p256dh auth type to email_id subType",
   ].flatMap((line) => line.split(" "))
 );
 const fields = typedFields(parsed.filter(({ source }) => readsShapes(source)));

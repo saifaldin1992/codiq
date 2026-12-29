@@ -503,7 +503,7 @@ for (const name of [
 ]) {
   const told = { NODE_ENV: "production", CODIQ_ALLOW_TEST_SWITCHES: "true", [name]: "fake" };
   const main = testSwitchBootRefusal({ ...told, CODIQ_ENVIRONMENT: "production" });
-  assert.match(main ?? "", new RegExp(name), `${name}: the main copy`);
+  assert.ok(main?.includes(name), `${name}: the main copy`);
   assert.equal(testSwitchBootRefusal({ ...told, CODIQ_ENVIRONMENT: "staging" }), null, name);
 }
 assert.equal(
@@ -516,7 +516,8 @@ summary.bootRefusal = "production refuses test switches unless CODIQ_ALLOW_TEST_
 // ق-402: the server's address signs in as codiq_app — reported anywhere it is deployed, built from
 // the pooled address and one password, and impossible to build without that password.
 {
-  const owner = "postgresql://neondb_owner:secret@ep-calm-river-pooler.example.com/db?sslmode=require";
+  const owner =
+    "postgresql://neondb_owner:secret@ep-calm-river-pooler.example.com/db?sslmode=require";
   const asOwner = reportEnvironment({ ...COMPLETE, CODIQ_POSTGRES_URL: owner });
   const group = asOwner.groups.find((entry) => entry.key === "database");
   assert.equal(group.verdict, "incomplete", "a deployed server on the owner's role is reported");

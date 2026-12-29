@@ -10271,21 +10271,30 @@
           "data": {
             "type": "object",
             "properties": {
-              "to": {
-                "anyOf": [
-                  {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  {
-                    "type": "string"
-                  }
-                ]
+              "email_id": {
+                "type": "string"
               },
               "subject": {
                 "type": "string"
+              },
+              "bounce": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "subType": {
+                    "type": "string"
+                  }
+                }
+              },
+              "failed": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
               }
             },
             "additionalProperties": {}

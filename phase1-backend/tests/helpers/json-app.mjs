@@ -7,9 +7,9 @@ export async function startJsonApp(createApp, prisma) {
   const server = app.listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
-  async function request(path, { method = "GET", body, token } = {}) {
+  async function request(path, { method = "GET", body, token, headers } = {}) {
     if (method !== "GET") await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
-    const init = { method, headers: { origin: base } };
+    const init = { method, headers: { origin: base, ...headers } };
     if (token) init.headers.authorization = `Bearer ${token}`;
     if (body !== undefined) {
       init.headers["content-type"] = "application/json";

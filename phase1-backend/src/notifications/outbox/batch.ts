@@ -22,6 +22,7 @@ import {
 import { dayIsOver, failAttempt, giveUp, linkExpired, settle } from "./attempts.js";
 import { cannotLeave, carry } from "./carry.js";
 import { renderMessage, withStockForecast } from "./render.js";
+import { turnOf } from "./turn.js";
 import type { NotificationOutbox } from "@prisma/client";
 
 export const STALE_CLAIM_RECOVERY_MS = 5 * 60 * 1000;
@@ -328,6 +329,18 @@ async function processClaimedRow(
     }
   }
 
+  // ق-576: late, not lost, and no attempt of its own.
+  const turn = await turnOf(row, provider, now);
+  if (turn.waitsUntil) {
+    await settle(row.id, claimToken, {
+      status: "retry_scheduled",
+      nextAttemptAt: turn.waitsUntil,
+      lastOutcome: "quota_deferred",
+    });
+    result.deferred += 1;
+    return;
+  }
+
   // Review batch 5, ت-٢: still ours? Two instances run a worker each, and a batch can outlive
   // STALE_CLAIM_RECOVERY_MS (20 rows × a 20-second provider timeout). Rows this batch has not
   // reached yet may have been recovered and sent by the other worker; re-claiming here refuses
@@ -340,7 +353,7 @@ async function processClaimedRow(
   });
   if (stillOurs.count !== 1) return;
   const letter = { ...message, unsubscribe };
-  const outcome = await carry({ ...row, recipient: row.recipient }, provider, letter);
+  const outcome = await carry({ ...row, recipient: row.recipient }, turn.by, letter);
 
   if (outcome.ok) {
     // `now`, not `new Date()`. The daily cap counts rows whose sentAt falls in
@@ -353,6 +366,7 @@ async function processClaimedRow(
       status: "sent",
       sentAt: now,
       lastOutcome: outcome.outcome,
+      providerMessageId: outcome.messageId ?? null,
       attemptCount: { increment: 1 },
     });
     result.sent += 1;

@@ -1,5 +1,6 @@
 /**
- * ق-427 — «رسائل لم تصل»: what was tried for a day and never went out, or was refused outright.
+ * ق-427 — «رسائل لم تصل»: what was tried for a day and never went out, was refused outright, or
+ * came back (ق-576).
  *
  * Sending again puts the row back at the head of its own day, under the same key: if the provider
  * did take it the first time and only its answer was lost, it says so and sends nothing twice.
@@ -11,6 +12,7 @@ import { HttpError } from "../../auth/auth.errors.js";
 import { dbForPlatformDesk } from "../../db/tenant-router.js";
 import { signalOutboxWork } from "../../jobs/outbox-signal.js";
 import { maskEmail, maskPhoneToLastFour } from "../../logging/redact.js";
+import { ADDRESS_REFUSED } from "../../notifications/mail-returned.js";
 import { linkExpired } from "../../notifications/outbox/attempts.js";
 import {
   encodeListCursor,
@@ -112,6 +114,8 @@ export async function resendRecentFailures(actor: PlatformActor) {
   const now = new Date();
   const recent = {
     ...FAILED,
+    // ق-576: pressed one by one, once the address is mended.
+    NOT: { lastOutcome: { in: ADDRESS_REFUSED } },
     recipient: { not: null },
     createdAt: { gte: new Date(now.valueOf() - RECENT_MS) },
   } satisfies Prisma.NotificationOutboxWhereInput;

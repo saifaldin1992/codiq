@@ -60,7 +60,10 @@ async function hand(
   provider: NotificationProvider | null,
   { subject, body, html, unsubscribe }: Letter
 ): Promise<ProviderResult> {
-  const { id: key, recipient: to } = row;
+  const { recipient: to } = row;
+  // ق-427: one message, however many times it is tried. ق-576: one that came back and is sent
+  // again is another one to the company that carried it, or it would answer «taken» and send none.
+  const key = row.providerMessageId ? `${row.id}.${row.providerMessageId}` : row.id;
   if (row.channel === "whatsapp") {
     const carrier = whatsappProvider();
     if (!carrier) return { ok: false, outcome: "whatsapp_not_configured" };
@@ -77,7 +80,7 @@ async function hand(
     ...{ to, subject, body, unsubscribe },
     html: html ?? (await customerMailHtml(row, body)),
     replyTo: await replyToFor(row),
-    key, // ق-427: one message, however many times it is tried
+    key,
   });
 }
 

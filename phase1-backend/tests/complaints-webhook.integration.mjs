@@ -123,15 +123,16 @@ try {
       status: "sent",
       sentAt: new Date(),
       lastOutcome: "http_accepted",
+      providerMessageId: `${testId}-sent`,
     },
     select: { id: true },
   });
 
-  const event = (id, to = [complainer]) =>
+  const event = (id, to = [complainer], number = `${testId}-sent`) =>
     JSON.stringify({
       type: "email.complained",
       created_at: new Date().toISOString(),
-      data: { email_id: id, from: "Codiq <support@example.com>", to, subject: "طلبك رقم 1001" },
+      data: { email_id: number, from: "Codiq <support@example.com>", to, subject: "طلبك رقم 1001" },
     });
 
   // ── the door refuses what does not verify ────────────────────────────────
@@ -172,11 +173,9 @@ try {
   );
   summary.refused = { unsigned: 401, forged: 401, stale: 401, tampered: 401 };
 
-  // ── ق-206: a NEWER never-sent row at another store must not steal the blame ─
-  // The shopper unsubscribed at store B, so B's next marketing row was written
-  // `skipped` with no sentAt. Postgres sorts NULLs first on DESC, and before
-  // ق-206 the webhook had no status filter — so B, which mailed him nothing,
-  // took the complaint that store A earned.
+  // ── ق-576: another store mailed him after it, and is not blamed ───────────
+  // The complaint names the message by Resend's own number, so the newer mail
+  // of store B, to the same address, has no part in it.
   const bystander = await registerMerchantDirect({
     ownerName: "تاجر آخر",
     businessName: "متجر الجار",
@@ -200,10 +199,10 @@ try {
       recipientKind: "customer",
       channel: "email",
       recipient: complainer,
-      status: "skipped",
-      sentAt: null,
-      lastOutcome: "recipient_unsubscribed",
-      createdAt: new Date(Date.now() + 60_000),
+      status: "sent",
+      sentAt: new Date(Date.now() + 60_000),
+      lastOutcome: "http_accepted",
+      providerMessageId: `${testId}-other`,
     },
     select: { id: true },
   });
@@ -220,19 +219,19 @@ try {
   assert.equal(
     accepted.payload.storeSlug,
     store.slug,
-    "ق-182/ق-206: attributed to the store that SENT to the address — not the neighbour holding a newer never-sent row"
+    "ق-182/ق-576: attributed to the store whose message it was, not to the last one that mailed him"
   );
   assert.equal(
     await prisma.notificationComplaint.count({ where: { storeId: storeB.id } }),
     0,
-    "ق-206: the bystander store that mailed him nothing is not blamed"
+    "ق-576: the store he did not complain of is not blamed"
   );
   assert.equal(
     await prisma.notificationUnsubscribe.count({
       where: { storeId: storeB.id, emailNormalized: complainer, source: "complaint" },
     }),
     0,
-    "ق-206: …and is not suppressed for a complaint it did not draw"
+    "ق-576: …and still writes to him"
   );
   const row = await prisma.notificationComplaint.findFirstOrThrow({ where: { storeId: store.id } });
   assert.equal(row.emailNormalized, complainer);
@@ -264,8 +263,8 @@ try {
   );
   assert.equal(await prisma.notificationComplaint.count({ where: { storeId: store.id } }), 1);
 
-  // ── an address this platform never mailed cannot be attributed ───────────
-  const stranger = event("msg_stranger", [`${testId}.nobody@example.com`]);
+  // ── a number this copy does not hold is the other copy's, whatever the address ─
+  const stranger = event("msg_stranger", [complainer], "the-other-copy");
   const ignored = await request("/webhooks/resend", {
     method: "POST",
     body: stranger,

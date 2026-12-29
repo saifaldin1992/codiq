@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.130.0",
+  "version": "1.131.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -234,6 +234,7 @@
     "preorder-cap:test": "tsx phase1-backend/tests/preorder-cap.integration.mjs",
     "digital-products:test": "tsx phase1-backend/tests/digital-products.integration.mjs",
     "mail:retry": "tsx phase1-backend/tests/mail-retry.integration.mjs",
+    "mail:day": "tsx phase1-backend/tests/mail-day.integration.mjs",
     "mail:second": "tsx phase1-backend/tests/mail-second-sender.integration.mjs",
     "outbox:whatsapp": "tsx phase1-backend/tests/outbox-whatsapp.integration.mjs",
     "whatsapp:ready": "tsx phase1-backend/tests/whatsapp-ready.integration.mjs",

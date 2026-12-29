@@ -10,10 +10,15 @@ export const resendEventSchema = z
     type: z.string(),
     data: z
       .object({
-        to: z.union([z.array(z.string()), z.string()]).optional(),
+        /** ق-576: Resend's number for the message, the one its answer gave when it was sent. */
+        email_id: z.string().optional(),
         subject: z.string().optional(),
+        bounce: z.object({ type: z.string(), subType: z.string() }).partial().optional(),
+        failed: z.object({ reason: z.string() }).partial().optional(),
       })
       .passthrough()
       .optional(),
   })
   .passthrough();
+
+export type ResendEvent = z.infer<typeof resendEventSchema>;

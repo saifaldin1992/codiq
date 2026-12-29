@@ -94,7 +94,7 @@
 | `meta_purchases` | `MetaPurchase` | 9 | ✓ | `StoreOrder` | ق-570: an order Meta is told of, because its customer agreed: once now, and when he has it. |
 | `notification_complaints` | `NotificationComplaint` | 7 | ✓ | `NotificationOutbox`، `Store` |  |
 | `notification_event_kinds` | `NotificationEventKind` | 4 |  |  | PG-3: whether a notification is marketing (needs consent and an unsubscribe path) or operational (about something the recipient already did themselves). |
-| `notification_outbox` | `NotificationOutbox` | 22 | ✓ | `NotificationEventKind`، `Product`، `ShoppingCart`، `Store`، `StoreOrder` |  |
+| `notification_outbox` | `NotificationOutbox` | 23 | ✓ | `NotificationEventKind`، `Product`، `ShoppingCart`، `Store`، `StoreOrder` |  |
 | `notification_settings` | `NotificationSettings` | 15 | ✓ | `Store` |  |
 | `notification_unsubscribes` | `NotificationUnsubscribe` | 5 | ✓ | `Store` | PG-3: suppression list for MARKETING mail only, scoped to one store. A shopper who mutes one store's reminders has said nothing about another store, and noth… |
 | `order_contact_marks` | `OrderContactMark` | 8 | ✓ | `Store`، `StoreOrder` | ق-473 — «أكّد ويه الزبون»: what came of each time the store asked the customer about an order. None is rewritten; `isCurrent` stands on the newest (a partial… |

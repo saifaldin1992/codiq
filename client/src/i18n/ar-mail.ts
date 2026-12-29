@@ -54,6 +54,7 @@ export const arMailReasons: Record<string, string> = {
   daily_cap_deferred: "بلغ المتجر سقفه اليومي للرسائل ({value}) — تُرسل غدًا.",
   store_daily_cap_deferred: "بلغ المتجر سقفه اليومي للرسائل ({value}) — تُرسل غدًا.",
   recipient_daily_cap_deferred: "بلغ هذا المستلم سقفه اليومي ({value}) — تُرسل غدًا.",
+  quota_deferred: "بقيّة رسائل اليوم محفوظة لما لا ينتظر، كرموز الدخول — تُرسل غدًا.",
   // ق-207: the marketing channel's per-recipient ceiling is terminal, not a deferral.
   recipient_daily_cap:
     "بلغ هذا العنوان سقف الرسائل التسويقية اليومي ({value}) على المنصة — لم تُرسل.",
@@ -77,6 +78,13 @@ export const arMailReasons: Record<string, string> = {
   // ق-549: the second sender, asked when the first refuses or does not answer.
   cloudflare_failed: "رفضها المرسل الاحتياطي ({value}).",
   cloudflare_returned: "أعادها بريد المستلم: العنوان خطأ، أو صندوقه لا يستقبل.",
+  // ق-576: taken by the first sender, and what became of it afterwards.
+  returned_address: "أعادها بريد المستلم: العنوان خطأ، أو لم يعد موجوداً.",
+  returned_full: "أعادها بريد المستلم: صندوقه ممتلئ.",
+  returned_suppressed:
+    "لم تخرج: هذا العنوان أعاد رسالة سابقة أو اشتكى منها، فمزوّد البريد لا يراسله.",
+  returned_refused: "أعادها بريد المستلم ({value}).",
+  returned_unsent: "استلمها مزوّد البريد ولم يرسلها ({value}).",
   mail_refused_twice: "رفضها مزوّد البريد، ثمّ المرسل الاحتياطي ({value}).",
   stale_claim_recovered: "توقّف العامل أثناء إرسالها.",
   // Sent: the badge says it already.
@@ -91,7 +99,7 @@ export const arMail = {
   willRetry: "تُعاد المحاولة وحدها حتى تمضي 24 ساعة.",
   label: "رسائل لم تصل",
   title: "ما لم يصل، ولماذا",
-  hint: "كلّ رسالة تُعاد محاولتها وحدها يوماً كاملاً، ولا تصل مرّتين. وما بقي بعد ذلك، أو رفضه المزوّد، يظهر هنا.",
+  hint: "كلّ رسالة تُعاد محاولتها وحدها يوماً كاملاً، ولا تصل مرّتين. وما بقي بعد ذلك، أو رفضه المزوّد، أو أعاده بريد المستلم، يظهر هنا.",
   resend: "أعد الإرسال",
   resendAll: "أعد إرسال كلّ ما فشل هذا الأسبوع",
   confirmAll: "تُرسل من جديد كلّ رسالة فشلت خلال 7 أيّام ورابطها ما زال صالحاً. تتابع؟",

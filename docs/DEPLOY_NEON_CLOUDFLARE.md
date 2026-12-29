@@ -124,7 +124,9 @@ GitHub Actions:  ci  ──(نجح، ثم ضغطة المالك)──►  deplo
 **مرسل ثانٍ** (ق-549، اختياريّ): إن رفض Resend رسالة أو لم يُجب خرجت من Cloudflare Email Service. فعّل فيه نطاق المرسِل، ثم ضع
 `CODIQ_CF_MAIL_API_TOKEN` (صلاحيّة «Email Sending: Edit» وحدها) و`CODIQ_CF_MAIL_ACCOUNT_ID`، واختبره: `pnpm mail:probe -- --second`.
 الرسائل التسويقيّة لا تخرج منه: شروطه تمنعها، فتنتظر Resend.
-لتصل شكاوى البريد إلى «الرسائل»: أضف في Resend عنوان إشعار `<CODIQ_PUBLIC_BASE_URL>/api/webhooks/resend` للحدث `email.complained`، وضع سرّه في `CODIQ_RESEND_WEBHOOK_SECRET`.
+ليعرف كودك ما حلّ بالرسالة بعد أن يأخذها Resend (ق-576): أضف في Resend، لكلّ نسخة وحدها، عنوان إشعار `<CODIQ_PUBLIC_BASE_URL>/api/webhooks/resend` لأربعة أحداث: `email.complained` و`email.bounced` و`email.suppressed` و`email.failed`، وضع سرّه في `CODIQ_RESEND_WEBHOOK_SECRET` للنسخة نفسها. النسختان على حساب واحد، فتصل كلاًّ منهما أحداث الأخرى، ويُهمل ما ليس لها.
+
+مفتاح كلّ نسخة يُنشأ بصلاحية «Sending access» وحدها، و`pnpm mail:probe` يعدّه سليماً. والحصّة المجانيّة 100 رسالة في اليوم للنسختين معاً: من الثمانين يُحفظ الباقي لكلمة السرّ والدخول والحماية والاشتراك ورموز البطاقات، وغيرها يخرج من المرسل الثاني إن كان مضبوطاً، أو يُرسل غداً.
 
 ## ٤. GitHub
 

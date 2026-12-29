@@ -529,8 +529,8 @@
     "id": "mail-same-key",
     "why": "a retried message arrives twice when the provider's answer was lost",
     "file": "phase1-backend/src/notifications/outbox/carry.ts",
-    "find": "const { id: key, recipient: to } = row;",
-    "replace": "const { recipient: to } = row;\n  const key = crypto.randomUUID();",
+    "find": "const key = row.providerMessageId ? `${row.id}.${row.providerMessageId}` : row.id;",
+    "replace": "const key = crypto.randomUUID();",
     "suites": [
       "mail:retry"
     ]
@@ -543,6 +543,26 @@
     "replace": "OUTBOX_RETRY_WINDOW_MS = 60 * 60 * 1000",
     "suites": [
       "mail:retry"
+    ]
+  },
+  {
+    "id": "mail-came-back",
+    "why": "a message that came back is remembered by its company, and never sent again",
+    "file": "phase1-backend/src/notifications/outbox/carry.ts",
+    "find": "const key = row.providerMessageId ? `${row.id}.${row.providerMessageId}` : row.id;",
+    "replace": "const key = row.id;",
+    "suites": [
+      "mail:day"
+    ]
+  },
+  {
+    "id": "mail-last-of-the-day",
+    "why": "ordinary messages use up the day, and a password has none left",
+    "file": "phase1-backend/src/notifications/daily-quota.ts",
+    "find": "const KEPT_FROM = 80;",
+    "replace": "const KEPT_FROM = 800;",
+    "suites": [
+      "mail:day"
     ]
   },
   {

@@ -54,6 +54,7 @@
 import { prisma } from "../db/prisma.js";
 import { dbForPlatformDesk } from "../db/tenant-router.js";
 import { logger } from "../logging/logger.js";
+import { RETURNED_BY_ADDRESS } from "../notifications/mail-returned.js";
 import type { NotificationProvider } from "../notifications/notification-provider.js";
 import { supportReplyTo } from "../notifications/notification-provider.js";
 import { noBackupSince } from "../backup/backup-record.js";
@@ -115,6 +116,8 @@ export async function evaluateHealth(
     dbForPlatformDesk().notificationOutbox.count({
       where: {
         status: "dead_letter",
+        // ق-576: an address its owner wrote wrong is not the platform's fault to be woken by.
+        lastOutcome: { notIn: RETURNED_BY_ADDRESS },
         updatedAt: { gte: new Date(now.valueOf() - DEAD_LETTER_WINDOW_MS) },
       },
     }),

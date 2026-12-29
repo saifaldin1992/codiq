@@ -8,8 +8,11 @@ import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 import { demoModeFromEnv } from "../config.js";
 import type { EmailMessage } from "./email-message.js";
-import { comeBack, unsubscribeHeaders } from "./mail-headers.js";
+import { senderFrom, unsubscribeHeaders } from "./mail-headers.js";
+import { HttpEmailProvider, httpMailSettingsFromEnv } from "./resend-mail.js";
 import { withSecondSender } from "./second-sender.js";
+
+export { HttpEmailProvider, httpMailSettingsFromEnv };
 
 export interface SmsMessage {
   to: string;
@@ -24,12 +27,16 @@ export interface ProviderResult {
   final?: boolean;
   /** The provider said when to come back (ق-427). */
   retryAfterMs?: number;
+  /** ق-576: its own number for the message, by which it later says what became of it. */
+  messageId?: string;
 }
 
 export interface NotificationProvider {
   readonly name: string;
   sendEmail(message: EmailMessage): Promise<ProviderResult>;
   sendSms(message: SmsMessage): Promise<ProviderResult>;
+  /** ق-549: who carries what this one refuses. */
+  readonly second?: NotificationProvider;
 }
 
 interface SmtpSettings {
@@ -51,48 +58,8 @@ export function smtpSettingsFromEnv(env: NodeJS.ProcessEnv = process.env): SmtpS
     secure: env.CODIQ_SMTP_SECURE === "true",
     user: env.CODIQ_SMTP_USER || undefined,
     pass: env.CODIQ_SMTP_PASS || undefined,
-    from,
+    from: senderFrom(from, env),
   };
-}
-
-/**
- * ق-154 — the HTTPS mail channel, and why it had to exist.
- *
- * `pnpm mail:probe` on production answered `ETIMEDOUT` on the IPv4 address of
- * smtp.gmail.com:465 — a timeout, not a refusal, which is the signature of a
- * port nothing is listening on the other side of. Railway's own documentation
- * says it plainly: **"SMTP is only available on the Pro plan and above"**, and
- * outbound SMTP is disabled on Free, Trial and Hobby. So the platform's mail
- * was not misconfigured and the Gmail app password was never wrong — the
- * transport is BLOCKED AT THE HOST, and no amount of correct SMTP settings can
- * cross it.
- *
- * HTTPS is not blocked, so the fix is a provider that speaks it. That is also
- * where this was always going: the pre-launch checklist already required
- * moving off Gmail once the domain existed — Gmail caps at roughly 500
- * recipients a day and mail from an `@gmail.com` sender is filtered far harder
- * than mail from a verified domain. The domain arrived today.
- *
- * SMTP IS KEPT, not replaced: a host that allows the port stays a valid
- * deployment, and the local development story does not change. The selection is
- * by CONFIGURATION, not by environment sniffing — whichever key is present wins,
- * and HTTPS wins when both are, because it is the one that works everywhere.
- */
-interface HttpMailSettings {
-  apiKey: string;
-  from: string;
-}
-
-export function httpMailSettingsFromEnv(
-  env: NodeJS.ProcessEnv = process.env
-): HttpMailSettings | null {
-  const apiKey = env.CODIQ_RESEND_API_KEY?.trim();
-  // `CODIQ_MAIL_FROM` is the transport-neutral name. It falls back to the SMTP
-  // one so that switching transports does not require re-typing an address that
-  // is already correct in production.
-  const from = env.CODIQ_MAIL_FROM?.trim() || env.CODIQ_SMTP_FROM?.trim();
-  if (!apiKey || !from) return null;
-  return { apiKey, from };
 }
 
 /**
@@ -134,106 +101,6 @@ export function isEmailProviderConfigured(env: NodeJS.ProcessEnv = process.env):
   // P27-7: the demo reports the truth to the merchant UI — no provider, no sends.
   if (demoModeFromEnv(env)) return false;
   return httpMailSettingsFromEnv(env) !== null || smtpSettingsFromEnv(env) !== null;
-}
-
-/**
- * The HTTPS transport (Resend). One POST per message, no connection to keep.
- *
- * EVERY REQUEST CARRIES A DEADLINE. The reason is not theoretical: the SMTP
- * attempt that exposed this whole problem sat in `processing` for two full
- * minutes holding an outbox row, because a blocked port does not refuse — it
- * hangs. `AbortSignal.timeout` turns that into a fast, retryable failure with a
- * name, which is what the outbox ladder is built to handle.
- *
- * The API key never reaches an outcome string. Resend's error bodies do not
- * contain it, but the outcome is written to `notification_outbox.last_outcome`
- * and read by merchants' support requests, so only the status code and the
- * provider's short error NAME are recorded — never a body, never a header.
- */
-export class HttpEmailProvider implements NotificationProvider {
-  readonly name = "resend-email";
-  patienceMs = 20_000;
-  private readonly settings: HttpMailSettings;
-  private readonly endpoint: string;
-
-  constructor(settings: HttpMailSettings, endpoint = "https://api.resend.com") {
-    this.settings = settings;
-    this.endpoint = endpoint;
-  }
-
-  async sendEmail(message: EmailMessage): Promise<ProviderResult> {
-    try {
-      const response = await fetch(`${this.endpoint}/emails`, {
-        method: "POST",
-        // ASVS V15.3.2: the provider API never redirects; following one would
-        // carry the API key to wherever it pointed.
-        redirect: "error",
-        headers: {
-          authorization: `Bearer ${this.settings.apiKey}`,
-          "content-type": "application/json",
-          ...(message.key ? { "idempotency-key": message.key } : {}),
-        },
-        // `reply_to` is omitted entirely when absent — Resend rejects a null.
-        body: JSON.stringify({
-          from: this.settings.from,
-          to: [message.to],
-          subject: message.subject,
-          text: message.body,
-          ...(message.html ? { html: message.html } : {}),
-          ...(message.replyTo ? { reply_to: [message.replyTo] } : {}),
-          ...(message.unsubscribe ? { headers: unsubscribeHeaders(message.unsubscribe) } : {}),
-        }),
-        signal: AbortSignal.timeout(this.patienceMs),
-      });
-      if (response.ok) return { ok: true, outcome: "http_accepted" };
-      // 422 is about this message; everything else — a key, our own sender address, a quota, a
-      // server — is about the channel, and is retried until somebody mends it.
-      const name = await response
-        .json()
-        .then((body: unknown) => {
-          const named = body as { name?: unknown };
-          return typeof named?.name === "string" ? named.name : "error";
-        })
-        .catch(() => "unreadable_body");
-      // The key was used, with a body that has moved since (a forecast, a link): it went out then.
-      if (response.status === 409 && name === "invalid_idempotent_request")
-        return { ok: true, outcome: "http_accepted_before" };
-      const outcome = `http_failed:${response.status}:${name}`;
-      const final = response.status === 422 && name !== "invalid_from_address";
-      return { ok: false, outcome, ...(final ? { final } : {}), ...comeBack(response) };
-    } catch (error) {
-      const code = error instanceof Error ? error.name : "HTTP_ERROR";
-      return { ok: false, outcome: `http_failed:${code}` };
-    }
-  }
-
-  /**
-   * Proves the credential without sending: Resend answers `GET /domains` for a
-   * valid key and 401 for an invalid one. The same shape as the SMTP probe's
-   * `verifyTransport`, so `mail:probe` treats both transports identically.
-   */
-  async verifyTransport(): Promise<{ ok: true } | { ok: false; error: unknown }> {
-    try {
-      const response = await fetch(`${this.endpoint}/domains`, {
-        redirect: "error",
-        headers: { authorization: `Bearer ${this.settings.apiKey}` },
-        signal: AbortSignal.timeout(20_000),
-      });
-      if (response.ok) return { ok: true };
-      return {
-        ok: false,
-        error: new Error(
-          `HTTP ${response.status} from ${this.endpoint}/domains — the API key was refused or the account is not usable.`
-        ),
-      };
-    } catch (error) {
-      return { ok: false, error };
-    }
-  }
-
-  async sendSms(): Promise<ProviderResult> {
-    return { ok: false, outcome: "sms_not_configured" };
-  }
 }
 
 /** Injectable so the address selection can be tested without touching DNS. */

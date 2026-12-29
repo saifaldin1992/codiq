@@ -29,9 +29,11 @@ import {
   HttpEmailProvider,
   SmtpEmailProvider,
   httpMailSettingsFromEnv,
+  smtpSettingsFromEnv,
   isEmailProviderConfigured,
   resolveNotificationProvider,
 } from "../src/notifications/notification-provider.ts";
+import { cloudflareMailSettingsFromEnv } from "../src/notifications/cloudflare-mail.ts";
 
 const API_KEY = "re_test_thisisnotarealkey_0123456789";
 const received = [];
@@ -70,7 +72,7 @@ const summary = {};
 // 1. A send is one POST, correctly shaped and authenticated.
 // ============================================================
 const sent = await provider.sendEmail({ to: "owner@example.com", subject: "فحص", body: "نص" });
-assert.deepEqual(sent, { ok: true, outcome: "http_accepted" });
+assert.deepEqual(sent, { ok: true, outcome: "http_accepted", messageId: "sent" });
 const post = received.at(-1);
 assert.equal(post.method, "POST");
 assert.equal(post.url, "/emails");
@@ -103,7 +105,7 @@ const withReply = await provider.sendEmail({
   body: "نص",
   replyTo: "support@example.com",
 });
-assert.deepEqual(withReply, { ok: true, outcome: "http_accepted" });
+assert.deepEqual(withReply, { ok: true, outcome: "http_accepted", messageId: "sent" });
 assert.deepEqual(
   received.at(-1).body.reply_to,
   ["support@example.com"],
@@ -146,6 +148,22 @@ assert.ok(
   !refused.outcome.includes("API key is invalid"),
   "…nor the provider's free-text message, which is not ours to store"
 );
+// ق-576 — the same error name says two things: a 400 that names `to` is this message's own fault and
+// is not tried again; one that names another field is ours, and is.
+const badRequest = async (message) => {
+  scenario = { status: 400, body: { name: "validation_error", message }, delayMs: 0 };
+  return provider.sendEmail({ to: "nobody@", subject: "s", body: "b" });
+};
+const wrongTo = await badRequest(
+  "Invalid `to` field. The email address needs to follow the `email@example.com` format."
+);
+assert.deepEqual(wrongTo, {
+  ok: false,
+  outcome: "http_failed:400:validation_error",
+  final: true,
+});
+const wrongFrom = await badRequest("Invalid `from` field. Write it as `Name <email@example.com>`.");
+assert.equal(wrongFrom.final, undefined, "our own sender's fault is tried until it is mended");
 summary.refusal = "status + provider error name only; never the key, never the body";
 
 // ============================================================
@@ -185,6 +203,12 @@ assert.ok(
   !String(bad.error).includes(API_KEY),
   "and the error it hands the operator carries no key"
 );
+// ق-576 — a key that may only send is the key to use, and it cannot list domains: Resend refuses it
+// there by that name. The same name with a 403 is a key that is switched off.
+scenario = { status: 401, body: { name: "restricted_api_key" }, delayMs: 0 };
+assert.deepEqual(await provider.verifyTransport(), { ok: true }, "a sending key is a sound key");
+scenario = { status: 403, body: { name: "restricted_api_key" }, delayMs: 0 };
+assert.equal((await provider.verifyTransport()).ok, false);
 summary.verify =
   "GET /domains proves the credential without putting a test message in a real inbox";
 
@@ -239,6 +263,32 @@ assert.equal(
   null,
   "a key with no sender is INCOMPLETE, not a provider"
 );
+// ق-576 — staging says it is staging, whatever its setting holds, on each of the three ways out.
+const STAGING = { CODIQ_ENVIRONMENT: "staging", CODIQ_MAIL_FROM: "Codiq <noreply@codiqos.com>" };
+const trial = "Codiq تجريبي <noreply@codiqos.com>";
+const senderOf = (settings, env) => settings({ ...STAGING, ...env })?.from;
+assert.equal(senderOf(httpMailSettingsFromEnv, { CODIQ_RESEND_API_KEY: API_KEY }), trial);
+assert.equal(
+  senderOf(cloudflareMailSettingsFromEnv, {
+    CODIQ_CF_MAIL_API_TOKEN: "t",
+    CODIQ_CF_MAIL_ACCOUNT_ID: "a",
+  }),
+  trial
+);
+assert.equal(
+  senderOf(smtpSettingsFromEnv, { CODIQ_SMTP_HOST: "h", CODIQ_SMTP_FROM: "noreply@codiqos.com" }),
+  trial,
+  "an address with no name gets one"
+);
+assert.equal(
+  senderOf(httpMailSettingsFromEnv, {
+    CODIQ_RESEND_API_KEY: API_KEY,
+    CODIQ_ENVIRONMENT: "production",
+  }),
+  STAGING.CODIQ_MAIL_FROM,
+  "the main copy's name is as it was written"
+);
+summary.stagingName = "Codiq تجريبي on staging; as written everywhere else";
 assert.ok(
   isEmailProviderConfigured(both),
   "and /ready reports the platform as configured through either transport"
