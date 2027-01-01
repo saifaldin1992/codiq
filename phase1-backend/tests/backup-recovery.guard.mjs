@@ -267,8 +267,8 @@ const claims = [
     `PostgreSQL ${BACKUP_POLICY.productionServerMajor}`,
     "the production server major, which pg_dump must match or exceed",
   ],
-  [`كل ${BACKUP_POLICY.offsite.everyDays} أيام`, "the weekly copy's cadence (ق-556)"],
-  [`${BACKUP_POLICY.offsite.minimumKeptCopies} نسخ أسبوعيّة`, "the weekly copy's floor (ق-556)"],
+  [`كل ${BACKUP_POLICY.offsite.everyDays} أيام`, "the weekly copy's cadence (ق-579)"],
+  [`${BACKUP_POLICY.offsite.minimumKeptCopies} نسخ أسبوعيّة`, "the weekly copy's floor (ق-579)"],
 ];
 
 const drifted = claims.filter(([text]) => !doc.includes(text));
@@ -294,7 +294,7 @@ assert.ok(
     "in the production environment, where the credential already lives."
 );
 
-// ق-556: the weekly copy runs weekly, in production's environment, and never beside a deploy.
+// ق-579: the weekly copy runs weekly, in production's environment, and never beside a deploy.
 const weekly = readFileSync(path.join(root, ".github", "workflows", "backup-offsite.yml"), "utf8");
 assert.match(weekly, /^ {4}- cron: "\d+ \d+ \* \* \d"$/m, "once a week");
 assert.match(weekly, /run: pnpm backup:run --offsite$/m);

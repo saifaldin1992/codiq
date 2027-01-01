@@ -58,9 +58,9 @@ try {
 
   // ── 1. the merchant's page ───────────────────────────────────────────────
   await openFromMenu(his, "الرسائل", "رصيد الرسائل", "/orders/message-credit", "message-credit");
-  await has(his, "credit-total", "٩٣ رمزاً");
-  assert.match(await text(his, "credit-monthly"), /١٠٠ رمز كل شهر/);
-  assert.match(await text(his, "credit-costs"), /رمز برسالة عادية\s+٦ رموز/);
+  await has(his, "credit-total", "93 رمزاً");
+  assert.match(await text(his, "credit-monthly"), /100 رمز كل شهر/);
+  assert.match(await text(his, "credit-costs"), /رمز برسالة عادية\s+6 رموز/);
   await his.getByTestId("credit-entry-order_code").first().waitFor();
   assert.equal(await his.getByTestId("credit-entry-order_code").count(), 2);
   await his.getByTestId("credit-filter-sms").click();
@@ -74,14 +74,14 @@ try {
   // ── 2. nearly spent, then spent ──────────────────────────────────────────
   await take("whatsapp", 85);
   await his.reload();
-  await has(his, "message-credit-low", "بقي لك ٨ رموز.");
+  await has(his, "message-credit-low", "بقي لك 8 رموز.");
   await has(his, "credit-low", "حين تنفد تستمر طلباتك");
   await take("whatsapp", 8);
   await his.goto(`${base}/merchant/stores/${runId}/dashboard/orders`);
   await has(his, "message-credit-low", "نفد رصيدك من الرموز.");
   await shot(his, "merchant-spent");
   await his.getByTestId("message-credit-low").getByRole("link").click();
-  await has(his, "credit-total", "٠ رمز");
+  await has(his, "credit-total", "0 رمز");
 
   // ── 3. the owner's sale ──────────────────────────────────────────────────
   const email = `${runId}.owner@codiq.test`;
@@ -100,8 +100,8 @@ try {
   assert.ok(await owner.getByTestId("credit-give").isDisabled(), "no money, no codes");
   await owner.getByTestId("credit-paid").check();
   await owner.getByTestId("credit-give").click();
-  await has(owner, "credit-done", `أُضيف ٥٠٠ رمز إلى ${businessName}`);
-  await has(owner, row, "٥٠٠ رمز");
+  await has(owner, "credit-done", `أُضيف 500 رمز إلى ${businessName}`);
+  await has(owner, row, "500 رمز");
   await has(owner, "credit-recent-row", businessName);
   assert.ok(!(await owner.getByTestId("credit-paid").isChecked()), "the next sale starts empty");
 
@@ -109,14 +109,14 @@ try {
   const price = (field) => owner.getByTestId(`credit-price-${field}`);
   await price("whatsappCostIqd").fill("28");
   await price("smsCostIqd").fill("120");
-  await has(owner, "credit-gain-small", "أقل من ٣ دنانير");
+  await has(owner, "credit-gain-small", "أقل من 3 دنانير");
   await price("packPriceIqd").fill("20000");
   assert.equal(await price("startGiftCodes").inputValue(), "50", "ق-540: his number too");
   await price("startGiftCodes").fill("0");
   await owner.getByTestId("credit-gain-small").waitFor({ state: "detached" });
   await owner.getByTestId("credit-prices-save").click();
   await has(owner, "credit-prices-saved", "حُفظت الأسعار.");
-  await has(owner, "credit-pack-1000", "٤٠٬٠٠٠");
+  await has(owner, "credit-pack-1000", "40,000");
   await shot(owner, "owner");
 
   // ── 5. what was added, and the gift for a finished first path (ق-540) ─────
@@ -124,9 +124,9 @@ try {
     data: { merchantId, storeId: store.id, kind: "start_gift", extraDelta: 50 },
   });
   await his.reload();
-  await has(his, "credit-total", "٥٥٠ رمزاً");
+  await has(his, "credit-total", "550 رمزاً");
   await has(his, "credit-entry-start_gift", "هدية إكمال خطوات متجرك");
-  await has(his, "credit-entry-topup", "١٥٬٠٠٠");
+  await has(his, "credit-entry-topup", "15,000");
   assert.equal(await his.getByTestId("message-credit-low").count(), 0);
   await his.setViewportSize({ width: 390, height: 844 });
   await owner.setViewportSize({ width: 390, height: 844 });

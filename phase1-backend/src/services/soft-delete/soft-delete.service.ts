@@ -31,13 +31,15 @@ import {
 import { prisma } from "../../db/prisma.js";
 import { encodeListCursor, keysetWhere, parseListLimit, readListCursor } from "../list-page.js";
 import { assertDemoWritable } from "../../demo/demo-mode.js";
-import { assertWithinPlanLimit } from "../entitlement.service.js";
+import { assertRoomToRestoreCategory, assertWithinPlanLimit } from "../entitlement.service.js";
+import { categoryAsItWas, productAsItWas, seatAsItWas } from "../plan-fit/by-hand.js";
 import { recordAuditEvent, type AuditActor } from "./audit-log.service.js";
 import {
   LIVE,
   TRASHED,
   TRASH_ENTITY_TYPES,
   TRASH_RETENTION_DAYS,
+  UNBLOCKED,
   purgeAtFor,
   type TrashEntityType,
   NOT_HIS_TO_TOUCH,
@@ -245,10 +247,9 @@ async function softDeleteProduct(
       data: {
         deletedAt,
         deletedEventId: eventId,
-        deletedWasActive: product.isActive,
+        ...productAsItWas(product), // ق-559
         isActive: false,
-        purgeBlockedAt: null,
-        purgeBlockReason: null,
+        ...UNBLOCKED,
       },
     });
     // Per-row, not updateMany: each variant carries its OWN `deletedWasActive`
@@ -321,7 +322,7 @@ async function softDeleteCategory(
     const deletedAt = new Date();
     await tx.productCategory.update({
       where: { id: category.id },
-      data: { deletedAt, deletedEventId: eventId, purgeBlockedAt: null, purgeBlockReason: null },
+      data: { deletedAt, deletedEventId: eventId, ...UNBLOCKED, ...categoryAsItWas(category) },
     });
     return result("product_category", category.id, deletedAt);
   });
@@ -358,8 +359,7 @@ async function softDeleteCoupon(
         deletedEventId: eventId,
         deletedWasActive: coupon.isActive,
         isActive: false,
-        purgeBlockedAt: null,
-        purgeBlockReason: null,
+        ...UNBLOCKED,
       },
     });
     return result("coupon", coupon.id, deletedAt);
@@ -423,11 +423,10 @@ async function softDeleteMembership(
       data: {
         deletedAt,
         deletedEventId: eventId,
-        deletedWasActive: membership.isActive,
+        ...seatAsItWas(membership), // ق-559
         isActive: false,
         permissionVersion: { increment: 1 },
-        purgeBlockedAt: null,
-        purgeBlockReason: null,
+        ...UNBLOCKED,
       },
     });
     // D14-07: removal takes effect immediately — open sessions die now.
@@ -478,8 +477,7 @@ export async function restore(
 const CLEAR_DELETE_STAMP = {
   deletedAt: null,
   deletedEventId: null,
-  purgeBlockedAt: null,
-  purgeBlockReason: null,
+  ...UNBLOCKED,
 } as const;
 
 type TrashTable = "products" | "product_categories" | "coupons" | "store_staff_memberships";
@@ -567,9 +565,9 @@ async function reviveCategoryChain(
           }
         );
       }
-      // Same lock as the entry point: an ancestor revived here is an expired
-      // purge candidate in its own right.
+      // Same lock as the entry point: an ancestor revived here may be an expired purge candidate.
       if (!(await lockTrashedRow(tx, "product_categories", category.id, storeId))) break;
+      await assertRoomToRestoreCategory(tx, storeId);
       await tx.productCategory.update({ where: { id: category.id }, data: CLEAR_DELETE_STAMP });
       await recordAuditEvent(tx, {
         storeId,

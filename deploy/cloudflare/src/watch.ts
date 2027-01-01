@@ -2,19 +2,26 @@
  * ق-527 — the platform's owner is mailed when the platform itself is down.
  *
  * The server cannot say that it is down: its alerts live in its own process and its own database.
- * This runs in the Worker, outside both, at every tick of the cron that keeps the server awake. It
- * asks `/api/ready` (which asks the database too), and mails through Resend directly. An outage is
- * one mail and its end another. What it cannot see is Cloudflare itself being down: that is an
- * outside monitor's (docs/LAUNCH_CHECKLIST.md).
+ * This runs in the Worker, outside both, when the clock says to look (clock.ts). It asks
+ * `/api/ready` (which asks the database too), and mails through Resend directly. An outage is one
+ * mail and its end another. What it cannot see is Cloudflare itself being down: that is an outside
+ * monitor's, which asks for the last thing known here (docs/LAUNCH_CHECKLIST.md).
  */
 
-/** Two missed answers, five minutes apart: one alone may be a restart after a deploy. */
+/** Two missed answers in a row: one alone may be a restart after a deploy. */
 const TELL_AFTER = 2;
 const ANSWER_WITHIN_MS = 60_000;
 const MINUTE_MS = 60_000;
 
-export type WatchState = { missed: number; downSince: number; told: boolean };
-type Mail = (subject: string, text: string) => Promise<void>;
+export type WatchState = {
+  missed: number;
+  downSince: number;
+  told: boolean;
+  /** ق-574: when it last looked, and what was wrong then. */
+  lookedAt?: number;
+  wrong?: string | null;
+};
+export type Mail = (subject: string, text: string) => Promise<void>;
 type Memory = {
   read: () => Promise<WatchState | undefined>;
   write: (state: WatchState) => Promise<unknown>;
@@ -23,7 +30,8 @@ type Watch = {
   /** Null when the platform is ready, else what was wrong, in words. */
   look: () => Promise<string | null>;
   memory: Memory;
-  mail: Mail;
+  /** Null while no address is set to be told: the look is kept all the same. */
+  mail: Mail | null;
   now: number;
 };
 
@@ -68,27 +76,30 @@ const downText = (wrong: string, minutes: number) =>
   "\n\nهذه رسالة من مراقب يعمل خارج المنصة. ستصلك رسالة أخرى حين تعود المنصة.";
 
 /**
- * One look. A mail that did not leave throws before the state is written as told, so the next look
- * sends it again.
+ * One look, kept whatever becomes of it. A mail that did not leave throws before the state is
+ * written as told, so the next look sends it again.
  */
 export async function watchPlatform({ look, memory, mail, now }: Watch): Promise<void> {
-  // First, whatever becomes of the rest: the look is also what keeps the server awake.
   const wrong = await look();
   const before = (await memory.read()) ?? { missed: 0, downSince: now, told: false };
   const minutes = Math.round((now - before.downSince) / MINUTE_MS);
+  const looked = { lookedAt: now, wrong };
   if (wrong === null) {
-    if (before.told)
-      await mail(
-        "عادت المنصة إلى العمل",
-        `عادت منصة كودك إلى العمل، بعد توقف دام ${minutes} دقيقة تقريباً.`
-      );
-    if (before.missed > 0) await memory.write({ missed: 0, downSince: now, told: false });
+    const well = { missed: 0, downSince: now, told: false, ...looked };
+    // Told of the outage, and not yet of its end: the end waits for its mail.
+    await memory.write(before.told ? { ...before, ...looked } : well);
+    if (!before.told) return;
+    await mail?.(
+      "عادت المنصة إلى العمل",
+      `عادت منصة كودك إلى العمل، بعد توقف دام ${minutes} دقيقة تقريباً.`
+    );
+    await memory.write(well);
     return;
   }
-  const state = { ...before, missed: before.missed + 1 };
+  const state = { ...before, ...looked, missed: before.missed + 1 };
   if (before.missed === 0) state.downSince = now;
   await memory.write(state);
-  if (state.told || state.missed < TELL_AFTER) return;
+  if (!mail || state.told || state.missed < TELL_AFTER) return;
   await mail("تنبيه من كودك: المنصة متوقفة", downText(wrong, minutes));
   await memory.write({ ...state, told: true });
 }

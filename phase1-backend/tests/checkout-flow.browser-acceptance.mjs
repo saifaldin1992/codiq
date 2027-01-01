@@ -34,10 +34,10 @@ const { web, base } = startWebServer({ port: 3363, dbUrl });
 const shop = `${base}/store/${runId}`;
 const api = `${base}/api/store/${runId}`;
 const NAME = "عبد الرحمن محمد جاسم العبيدي";
-const STREET = "حي الجامعة، زقاق ٤، دار ١٢";
+const STREET = "حي الجامعة، زقاق 4، دار 12";
 const LANDMARK = "مقابل جامع الرحمن";
 
-const iqd = (amount) => new Intl.NumberFormat("ar-IQ").format(amount);
+const iqd = (amount) => new Intl.NumberFormat("ar-IQ-u-nu-latn").format(amount);
 const required = (form) =>
   form.locator("input[required], select[required], textarea[required]").count();
 const inView = (locator) =>
@@ -97,7 +97,7 @@ try {
   const typeAddress = async (page) => {
     await page.getByTestId("checkout-governorate").selectOption("Baghdad");
     await page.getByLabel("المدينة").fill("بغداد");
-    await page.getByLabel("العنوان التفصيلي").fill(STREET);
+    await page.getByLabel("أقرب نقطة دالة").fill(STREET);
   };
 
   // ── 1. five fields, and governorates that did not arrive ─────────────────
@@ -121,8 +121,8 @@ try {
     await guest
       .locator("form input[required], form select[required]")
       .evaluateAll((fields) => fields.map((field) => field.getAttribute("autocomplete"))),
-    ["name", "tel", "address-level1", "address-level2", "street-address"],
-    "…and the phone may fill all of them"
+    ["name", "tel", "address-level1", "address-level2", "off"],
+    "…and the phone may fill all but the landmark"
   );
 
   // ── 2. the price moved ───────────────────────────────────────────────────
@@ -137,7 +137,7 @@ try {
   assert.equal(await prisma.storeOrder.count({ where: inStore }), 0, "a look is not an order");
   await guest.getByTestId("order-review-edit").click();
   await review.waitFor({ state: "detached" });
-  assert.equal(await guest.getByLabel("العنوان التفصيلي").inputValue(), STREET, "still there");
+  assert.equal(await guest.getByLabel("أقرب نقطة دالة").inputValue(), STREET, "still there");
   await change(lamp, { priceIqd: 22000 });
   await order(guest);
   const alert = guest.getByTestId("checkout-price-moved");
@@ -223,9 +223,9 @@ try {
   assert.deepEqual(
     await prisma.customerAddress.findMany({
       where: { ...inStore, customerId: hers.customerId },
-      select: { fullAddress: true, isDefault: true },
+      select: { landmark: true, isDefault: true },
     }),
-    [{ fullAddress: STREET, isDefault: true }]
+    [{ landmark: STREET, isDefault: true }]
   );
 
   // ── 6. the order form on the product page ────────────────────────────────
@@ -240,7 +240,6 @@ try {
   await visitor.getByTestId("landing-phone").fill(`0775${digits}`);
   await visitor.getByTestId("landing-governorate").selectOption("Baghdad");
   await visitor.getByTestId("landing-city").fill("بغداد");
-  await visitor.getByTestId("landing-fullAddress").fill(STREET);
   await visitor.getByTestId("landing-landmark").fill(LANDMARK);
   await total.getByText(iqd(14000)).waitFor();
   await rate(6500);

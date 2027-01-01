@@ -77,7 +77,7 @@ assert.equal(spooled.sha256, createHash("sha256").update("first second").digest(
 await spooled.cleanup();
 await assert.rejects(readFile(spooled.file), { code: "ENOENT" }, "cleanup removes it");
 
-// ق-556: the weekly copy's store — whole or refused, another company's, and with its own key
+// ق-579: the weekly copy's store — whole or refused, another company's, and with its own key
 const { assertOutside, backupPlace } = await import("../src/backup/backup-place.ts");
 const OFFSITE = {
   CODIQ_OFFSITE_S3_ENDPOINT: "https://ref.storage.supabase.co/storage/v1/s3",

@@ -6,8 +6,10 @@
  *   2. A market order reaches the address signed (t=…,v1=HMAC of "t.body"), thin: ids, number,
  *      total — no buyer's name or phone.
  *   3. A status change reaches only the address that asked for it.
- *   4. A failing address is retried on the schedule with the same event id, and after eight
- *      failures is stopped: nothing more is queued until the owner turns it back on.
+ *   4. A failing message is retried on the schedule with the same event id, eight times. Then it is
+ *      lost and the address goes on (ق-568); three lost with nothing arriving between them stop it:
+ *      nothing more is queued until the owner turns it back on, and he is told by mail and on his
+ *      dashboard. One arriving begins the count again, and so does turning it on.
  *   5. «أرسل تجربة» answers with what the address said.
  *   6. Five at most; staff cannot touch them; another store cannot delete them.
  *   7. A name that resolves inside is refused at the moment of connecting; the log keeps 30 days.
@@ -17,6 +19,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { messagingWorld } from "./helpers/messaging-world.mjs";
+import { putOnPlan } from "./helpers/plan-change.js";
 import { startSelfSignedServer } from "./helpers/self-signed-https.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
@@ -39,6 +42,7 @@ const { createApp } = await import("../src/http/app.ts");
 const { webhookSweepJob, MAX_ATTEMPTS } = await import("../src/modules/store-webhooks/dispatch.ts");
 const { postSigned } = await import("../src/modules/store-webhooks/send.ts");
 const { isInternalAddress } = await import("../src/modules/store-webhooks/address.ts");
+const { renderMessage } = await import("../src/notifications/outbox/render.ts");
 await prisma.storefrontRateLimit.deleteMany({});
 
 const server = createApp().listen(0);
@@ -64,6 +68,7 @@ let world;
 try {
   world = await messagingWorld({ prisma, base, testId, digits });
   const { A, A2, staffA, shopper } = world;
+  await putOnPlan(prisma, A.store.id, "pro"); // the first plan that sells this
   const hooks = `/merchant/stores/${A.store.slug}/webhooks`;
   const add = (path, events) =>
     A.api.request(hooks, {
@@ -127,7 +132,8 @@ try {
   assert.equal(change.data.to, "processing");
   assert.equal(received.filter((r) => r.path === "/orders").length, 1, "orders hook heard once");
 
-  // ── 4. retried, then stopped ──
+  // ── 4. retried, then lost; three lost, then stopped ──
+  const isOrders = ({ id }) => id === webhook.id;
   failing.add("/orders");
   const second = await world.buy(shopper, A);
   let delivery;
@@ -163,8 +169,53 @@ try {
     Array.from({ length: MAX_ATTEMPTS }, (_, i) => String(i + 1))
   );
   assert.equal(delivery.status, "failed");
-  const stopped = await prisma.storeWebhook.findUniqueOrThrow({ where: { id: webhook.id } });
-  assert.ok(stopped.disabledAt, "eight failures stop the address");
+  const hook = () => prisma.storeWebhook.findUniqueOrThrow({ where: { id: webhook.id } });
+  const stoppedMails = () =>
+    prisma.notificationOutbox.findMany({
+      where: { storeId: A.store.id, eventType: "store.webhook_stopped" },
+    });
+  const waiting = async () =>
+    (await A.api.request(`/merchant/stores/${A.store.slug}/attention`)).payload.counts.webhooks;
+  /** A new order whose message has one attempt left, and the tick that spends it. */
+  const loseOne = async () => {
+    const { id } = await world.buy(shopper, A);
+    const about = { webhookId: webhook.id, payload: { path: ["data", "orderId"], equals: id } };
+    for (let i = 0; i < 100; i += 1) {
+      const row = await prisma.storeWebhookDelivery.findFirst({ where: about });
+      if (row?.lastStatus) break;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    await prisma.storeWebhookDelivery.updateMany({
+      where: about,
+      data: { attempts: MAX_ATTEMPTS - 1, nextAttemptAt: new Date() },
+    });
+    const tick = new Date(Date.now() + 1000);
+    await Promise.all([webhookSweepJob(tick), webhookSweepJob(tick)]);
+  };
+  const lost = async () => [(await hook()).lostInARow, (await hook()).disabledAt !== null];
+  assert.deepEqual(await lost(), [1, false], "one message lost stops nothing");
+  failing.delete("/orders");
+  await world.buy(shopper, A);
+  await until(() => received.at(-1).path === "/orders" && !failing.size, "the next message");
+  for (let i = 0; i < 100 && (await hook()).lostInARow; i += 1)
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.deepEqual(await lost(), [0, false], "one that arrives begins the count again");
+  failing.add("/orders");
+  await loseOne();
+  await loseOne();
+  assert.deepEqual(await lost(), [2, false]);
+  assert.equal((await A.api.request(hooks)).payload.webhooks.find(isOrders).lostInARow, 2);
+  assert.deepEqual([(await stoppedMails()).length, await waiting()], [0, undefined]);
+  await loseOne();
+  assert.deepEqual(await lost(), [3, true], "three in a row stop the address");
+  const mails = await stoppedMails();
+  assert.equal(mails.length, 1, "his mail, once");
+  assert.deepEqual([mails[0].recipient, mails[0].recipientKind], [A.email, "merchant"]);
+  assert.ok(!JSON.stringify(mails[0].payload).includes("/orders"), "the host alone, no path");
+  const letter = await renderMessage(mails[0]);
+  for (const said of [A.store.name, receiver.host, "500", "شغّله من جديد"])
+    assert.ok(`${letter.subject} ${letter.body}`.includes(said), said);
+  assert.equal(await waiting(), 1, "…and «يحتاج متابعة» on his dashboard");
   const count = await prisma.storeWebhookDelivery.count({ where: { webhookId: webhook.id } });
   await world.buy(shopper, A);
   await new Promise((resolve) => setTimeout(resolve, 300));
@@ -177,6 +228,11 @@ try {
   const on = await A.api.request(`${hooks}/${webhook.id}/enable`, { method: "POST" });
   assert.equal(on.status, 200);
   assert.equal(on.payload.webhook.disabledAt, null);
+  assert.deepEqual(
+    [await lost(), await waiting()],
+    [[0, false], undefined],
+    "counted from nothing"
+  );
   const heard = received.filter((r) => r.path === "/orders").length;
   await world.buy(shopper, A);
   await until(

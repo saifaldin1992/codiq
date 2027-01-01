@@ -1,8 +1,8 @@
 name: backup
 
 # Encrypted logical backup of the production database to a SEPARATE bucket
-# (Cloudflare R2 recommended). Complements Supabase's own daily backups: this
-# copy survives losing the Supabase project itself. See docs/DISASTER_RECOVERY.md.
+# (Cloudflare R2). Complements Neon's own history: this copy reaches further back and survives
+# losing the Neon project itself. See docs/DISASTER_RECOVERY.md.
 on:
   schedule:
     - cron: "17 */6 * * *"
@@ -32,7 +32,7 @@ jobs:
       - id: look
         env:
           PUBLIC_URL: ${{ vars.CODIQ_PUBLIC_BASE_URL }}
-          DB: ${{ secrets.SUPABASE_DB_URL_DIRECT }}
+          DB: ${{ secrets.CODIQ_DB_URL_DIRECT }}
         run: |
           if [ -z "$PUBLIC_URL" ] && [ -z "$DB" ]; then
             echo "::notice::nothing deployed yet (no CODIQ_PUBLIC_BASE_URL, no database secret) — no backup to take"
@@ -60,6 +60,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
+      - name: Hide the database's names from this log
+        env:
+          CODIQ_DB_URL_DIRECT: ${{ secrets.CODIQ_DB_URL_DIRECT }}
+        run: pnpm -s deploy:mask
+
       - name: Install pg_dump ${{ env.PG_MAJOR }} (PGDG)
         run: |
           sudo install -d /usr/share/postgresql-common/pgdg
@@ -71,7 +76,7 @@ jobs:
 
       - name: Dump, encrypt, upload
         env:
-          CODIQ_POSTGRES_URL_UNPOOLED: ${{ secrets.SUPABASE_DB_URL_DIRECT }}
+          CODIQ_POSTGRES_URL_UNPOOLED: ${{ secrets.CODIQ_DB_URL_DIRECT }}
           CODIQ_BACKUP_ENCRYPTION_KEY: ${{ secrets.CODIQ_BACKUP_ENCRYPTION_KEY }}
           CODIQ_BACKUP_S3_ENDPOINT: ${{ secrets.CODIQ_BACKUP_S3_ENDPOINT }}
           CODIQ_BACKUP_S3_REGION: auto

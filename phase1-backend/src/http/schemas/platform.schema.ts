@@ -103,6 +103,7 @@ export const updatePlanSchema = z.object({
   isRecommended: z.boolean("isRecommended يجب أن يكون true أو false.").optional(),
   limits: planLimitsSchema.optional(),
   annualMonthsFree: z.number().int().optional(),
+  isListed: z.boolean("isListed يجب أن يكون true أو false.").optional(),
 });
 
 /** Creating a plan — OWNER-ONLY at the route, for the reason stated there. */
@@ -121,8 +122,12 @@ export const createPlanSchema = z.object({
     .int("ترتيب الباقة يجب أن يكون عدداً صحيحاً غير سالب.")
     .min(0, "ترتيب الباقة يجب أن يكون عدداً صحيحاً غير سالب.")
     .optional(),
+  annualMonthsFree: z.number().int().optional(),
+  isListed: z.boolean("isListed يجب أن يكون true أو false.").optional(),
   limits: planLimitsSchema.optional(),
 });
+
+const paidOn = z.iso.datetime({ offset: true, error: "تاريخ الدفعة غير صالح." }).optional();
 
 /**
  * ق-410: who changes a plan answers for the outcome he read — the subscription it was read for, and
@@ -134,6 +139,8 @@ const planChangeAnswer = {
   /** ق-272: the first month's money is in hand — absent means it is not, and it is due now. */
   paymentReceived: z.boolean("paymentReceived صحّ أو خطأ.").optional(),
   paymentMethod: z.enum(ACCOUNT_PAYMENT_METHODS, "طريقة الدفع غير معروفة.").optional(),
+  /** ق-561: the day that money came. */
+  paidAt: paidOn,
 };
 
 /** Moving a merchant onto a plan. Whether the plan EXISTS is still a 404 from the service. */
@@ -146,6 +153,7 @@ export const assignMerchantSubscriptionSchema = z.object({
 export const planChangePreviewSchema = z.object({
   planCode: z.string("planCode مطلوب."),
   paymentReceived: z.enum(["true", "false"], "paymentReceived صحّ أو خطأ.").optional(),
+  paidAt: paidOn,
 });
 
 /** ق-272: approving an upgrade asks the same questions as moving a merchant by hand. */
@@ -155,7 +163,7 @@ export const approveUpgradeRequestSchema = z.object(planChangeAnswer);
 const paymentFields = {
   requestId: z.uuid("requestId مطلوب."),
   method: z.enum(ACCOUNT_PAYMENT_METHODS, "طريقة الدفع غير معروفة."),
-  paidAt: z.iso.datetime({ offset: true, error: "تاريخ الدفعة غير صالح." }).optional(),
+  paidAt: paidOn,
   note: z.string("الملاحظة نصّ.").max(300, "الملاحظة 300 حرف على الأكثر.").optional(),
 };
 

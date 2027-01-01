@@ -62,7 +62,7 @@ function detectReelVideo(buffer: Buffer): { contentType: string; extension: stri
 
 export async function putReelVideo(storeId: string, file: Express.Multer.File) {
   if (file.size > REEL_MAX_BYTES)
-    throw new HttpError(413, "REEL_TOO_LARGE", "المقطع أكبر من ٣٠ ميغابايت.");
+    throw new HttpError(413, "REEL_TOO_LARGE", "المقطع أكبر من 30 ميغابايت.");
   const detected = detectReelVideo(uploadHead(file));
   if (!detected)
     throw new HttpError(

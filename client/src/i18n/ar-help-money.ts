@@ -70,7 +70,7 @@ export const arHelpMoney = {
   "guide.settings-integrations.2": "شغّل البكسلات، ثم احفظ.",
   "guide.settings-integrations.q1": "ماذا يصل إلى شركة الإعلان؟",
   "guide.settings-integrations.a1":
-    "زيارة الصفحة، والإضافة إلى السلة، وإتمام الشراء، بعد موافقة الزبون.",
+    "زيارة الصفحة، والإضافة إلى السلة، وإتمام الشراء، ومعها رقم المنتج، بعد موافقة الزبون.",
   "guide.settings-integrations.q2": "لا يظهر شيء في مدير الإعلانات، لماذا؟",
   "guide.settings-integrations.a2":
     "تأكد أن الرقم صحيح وأن البكسلات مشغّلة، ثم افتح متجرك ووافق على ملفات الارتباط.",

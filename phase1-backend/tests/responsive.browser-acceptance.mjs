@@ -2,7 +2,8 @@
  * المرحلة 21-هـ — no page scrolls sideways at a phone (360, 390), a tablet (768) or a desktop
  * (1440). Every owner screen, every merchant screen of one store with orders, the market's public
  * pages and a store's own load at each width; the page's width must not exceed the window's. A
- * failure names the page, the width and the element that sticks out furthest.
+ * failure names the page, the width and the element that sticks out furthest. And none of them
+ * writes a number in other digits than 123, in a text, a box or a name read aloud (ق-567).
  */
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -47,12 +48,23 @@ function measure() {
   return { over, culprit: `${label} «${(el?.textContent ?? "").trim().slice(0, 40)}»` };
 }
 
+/** The texts of the page that hold a number written ١٢٣. */
+function otherDigits() {
+  const boxes = [...document.querySelectorAll("input, textarea")].map((box) => box.value);
+  const names = ["placeholder", "aria-label", "title", "alt"].flatMap((name) =>
+    [...document.querySelectorAll(`[${name}]`)].map((element) => element.getAttribute(name))
+  );
+  const lines = [document.title, ...document.body.innerText.split("\n"), ...boxes, ...names];
+  return [...new Set(lines.filter((line) => /[٠-٩۰-۹]/.test(line)))].slice(0, 5);
+}
+
 /** Each page loads once and is measured at every width (the layout reflows on resize). */
 async function sweep(page, paths, found) {
   for (const path of paths.filter((each) => each.includes(only))) {
     await page.setViewportSize({ width: WIDTHS[0], height: 900 });
     await page.goto(`${base}${path}`);
     await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {});
+    for (const text of await page.evaluate(otherDigits)) found.push(`${path}: digits «${text}»`);
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
       await page.waitForTimeout(100);
@@ -130,7 +142,11 @@ try {
     found
   );
 
-  assert.deepEqual(found, [], `pages wider than the window:\n${found.join("\n")}`);
+  assert.deepEqual(
+    found,
+    [],
+    `pages wider than the window, or in other digits:\n${found.join("\n")}`
+  );
   console.log(JSON.stringify({ suite: "responsive", status: "passed", widths: WIDTHS }));
 } finally {
   await browser?.close();

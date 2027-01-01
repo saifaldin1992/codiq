@@ -100,7 +100,7 @@ try {
   );
   assert.deepEqual(await delivered(a.email), low);
 
-  // ── 4. the switch ────────────────────────────────────────────────────────
+  // ── 4. the switch, and the mail it does not reach (ق-566) ────────────────────────────────────────────────────────
   const off = await request(`/merchant/stores/${a.slug}/notifications/settings`, {
     method: "PUT",
     token: a.token,
@@ -110,8 +110,8 @@ try {
   await setStock(lamp, 9);
   assert.deepEqual(await setStock(lamp, 0), []);
   await setStock(lamp, 9);
-  await guestOrder(a, lamp.id, "Baghdad", 2);
-  assert.deepEqual(await delivered(a.email), []);
+  const { orderNumber } = (await guestOrder(a, lamp.id, "Baghdad", 2)).payload.order;
+  assert.deepEqual(await delivered(a.email), [`طلب جديد ${orderNumber}`]);
 
   console.log(JSON.stringify({ suite: "heard-first-day", status: "passed" }));
 } finally {

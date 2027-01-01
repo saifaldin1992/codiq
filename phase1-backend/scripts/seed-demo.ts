@@ -337,7 +337,7 @@ type SeededOrder = {
   customer: 0 | 1 | null;
   customerName: string;
   governorate: string;
-  addressLine1: string;
+  landmark: string;
   lines: SeededOrderLine[];
   coupon?: "WELCOME10";
   /** completed → a ledger entry; returned → completion plus its reversal. */
@@ -357,7 +357,7 @@ const ORDERS: SeededOrder[] = [
     customer: 0,
     customerName: "زينب الجبوري",
     governorate: "Baghdad",
-    addressLine1: "الكرادة، شارع 62",
+    landmark: "الكرادة، شارع 62",
     lines: [
       { sku: "PHN-NOVA12-128", quantity: 1 },
       { sku: "ACC-CHG65", quantity: 1 },
@@ -371,7 +371,7 @@ const ORDERS: SeededOrder[] = [
     customer: 1,
     customerName: "أحمد الربيعي",
     governorate: "Basra",
-    addressLine1: "العشار، قرب ساحة أم البروم",
+    landmark: "العشار، قرب ساحة أم البروم",
     lines: [{ sku: "AUD-AIRPRO-BLK", quantity: 2 }],
     paymentStatus: "paid",
   },
@@ -382,7 +382,7 @@ const ORDERS: SeededOrder[] = [
     customer: 0,
     customerName: "زينب الجبوري",
     governorate: "Baghdad",
-    addressLine1: "الكرادة، شارع 62",
+    landmark: "الكرادة، شارع 62",
     lines: [{ sku: "APP-SHIRT-M", quantity: 3 }],
     coupon: "WELCOME10",
     paymentStatus: "paid",
@@ -394,7 +394,7 @@ const ORDERS: SeededOrder[] = [
     customer: 1,
     customerName: "أحمد الربيعي",
     governorate: "Basra",
-    addressLine1: "العشار، قرب ساحة أم البروم",
+    landmark: "العشار، قرب ساحة أم البروم",
     lines: [{ sku: "WCH-FIT3-LTH", quantity: 1 }],
     paymentStatus: "paid",
   },
@@ -405,7 +405,7 @@ const ORDERS: SeededOrder[] = [
     customer: null,
     customerName: "مصطفى الحسن",
     governorate: "Erbil",
-    addressLine1: "عنكاوا، شارع الكنائس",
+    landmark: "عنكاوا، شارع الكنائس",
     lines: [
       { sku: "HOM-BLEND", quantity: 1 },
       { sku: "HOM-KETTLE", quantity: 1 },
@@ -419,7 +419,7 @@ const ORDERS: SeededOrder[] = [
     customer: null,
     customerName: "هدى الساعدي",
     governorate: "Najaf",
-    addressLine1: "حي السلام، محلة 204",
+    landmark: "حي السلام، محلة 204",
     lines: [{ sku: "TAB-S9LITE", quantity: 1 }],
   },
   {
@@ -429,7 +429,7 @@ const ORDERS: SeededOrder[] = [
     customer: 0,
     customerName: "زينب الجبوري",
     governorate: "Baghdad",
-    addressLine1: "الكرادة، شارع 62",
+    landmark: "الكرادة، شارع 62",
     lines: [
       { sku: "APP-ABAYA-40", quantity: 1 },
       { sku: "APP-SHIRT-L", quantity: 1 },
@@ -443,7 +443,7 @@ const ORDERS: SeededOrder[] = [
     customer: null,
     customerName: "علي الدليمي",
     governorate: "Karbala",
-    addressLine1: "حي الحسين، شارع 14",
+    landmark: "حي الحسين، شارع 14",
     lines: [{ sku: "AUD-STUDIO", quantity: 1 }],
   },
   // Returned within the 15-day reversal window (ADR-006), so the ledger shows the
@@ -455,7 +455,7 @@ const ORDERS: SeededOrder[] = [
     customer: 1,
     customerName: "أحمد الربيعي",
     governorate: "Basra",
-    addressLine1: "العشار، قرب ساحة أم البروم",
+    landmark: "العشار، قرب ساحة أم البروم",
     lines: [{ sku: "HOM-PREP12", quantity: 2 }],
     paymentStatus: "paid",
   },
@@ -466,7 +466,7 @@ const ORDERS: SeededOrder[] = [
     customer: 0,
     customerName: "زينب الجبوري",
     governorate: "Baghdad",
-    addressLine1: "الكرادة، شارع 62",
+    landmark: "الكرادة، شارع 62",
     lines: [{ sku: "PHN-NOVA12-256", quantity: 1 }],
   },
   {
@@ -476,7 +476,7 @@ const ORDERS: SeededOrder[] = [
     customer: null,
     customerName: "نور العبيدي",
     governorate: "Erbil",
-    addressLine1: "شقلاوة، الشارع العام",
+    landmark: "شقلاوة، الشارع العام",
     lines: [{ sku: "APP-JACKET", quantity: 1 }],
   },
   {
@@ -486,7 +486,7 @@ const ORDERS: SeededOrder[] = [
     customer: 1,
     customerName: "أحمد الربيعي",
     governorate: "Basra",
-    addressLine1: "العشار، قرب ساحة أم البروم",
+    landmark: "العشار، قرب ساحة أم البروم",
     lines: [
       { sku: "AUD-AIRPRO-WHT", quantity: 1 },
       { sku: "ACC-CHG65", quantity: 2 },
@@ -499,7 +499,7 @@ const ORDERS: SeededOrder[] = [
     customer: null,
     customerName: "سجى الطائي",
     governorate: "Najaf",
-    addressLine1: "حي الأمير، محلة 308",
+    landmark: "حي الأمير، محلة 308",
     lines: [{ sku: "HOM-KETTLE", quantity: 1 }],
   },
   {
@@ -509,7 +509,7 @@ const ORDERS: SeededOrder[] = [
     customer: 0,
     customerName: "زينب الجبوري",
     governorate: "Baghdad",
-    addressLine1: "الكرادة، شارع 62",
+    landmark: "الكرادة، شارع 62",
     lines: [{ sku: "APP-SHIRT-XL", quantity: 2 }],
   },
   {
@@ -519,7 +519,7 @@ const ORDERS: SeededOrder[] = [
     customer: null,
     customerName: "كرار الموسوي",
     governorate: "Karbala",
-    addressLine1: "حي المعلمين، شارع 3",
+    landmark: "حي المعلمين، شارع 3",
     lines: [{ sku: "WCH-FIT3-SIL", quantity: 1 }],
   },
 ];
@@ -657,7 +657,7 @@ export async function seedDemoData(): Promise<DemoSeedSummary> {
       email: "zainab.demo@codiq.iq",
       governorate: "Baghdad",
       city: "بغداد",
-      address: "الكرادة، شارع 62، بناية 14",
+      landmark: "الكرادة، شارع 62، قرب المكتبة",
     },
     {
       fullName: "أحمد الربيعي",
@@ -665,7 +665,7 @@ export async function seedDemoData(): Promise<DemoSeedSummary> {
       email: "ahmed.demo@codiq.iq",
       governorate: "Basra",
       city: "البصرة",
-      address: "العشار، قرب ساحة أم البروم",
+      landmark: "العشار، قرب ساحة أم البروم",
     },
   ];
   const customers: Awaited<ReturnType<typeof seatCustomer>>[] = [];

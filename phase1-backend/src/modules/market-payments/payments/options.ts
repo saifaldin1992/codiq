@@ -8,6 +8,7 @@ import { prisma } from "../../../db/prisma.js";
 import { expireStalePayments } from "./card.js";
 import { instalmentMinimum } from "./minimum.js";
 import type { Shopper } from "./events.js";
+import { LOCALE } from "../../../../../shared/text/locale.js";
 
 // ── what the checkout may offer ─────────────────────────────────────────────
 
@@ -54,13 +55,13 @@ export async function onlineOptions(shopper: Shopper, storeId: string, goodsIqd:
       const reason = !eligible
         ? "بعض منتجات هذا الطلب غير متاحة بالتقسيط."
         : goodsIqd < least
-          ? `أقلّ مبلغ للتقسيط ${least.toLocaleString("ar-IQ")} د.ع.`
+          ? `أقلّ مبلغ للتقسيط ${least.toLocaleString(LOCALE)} د.ع.`
           : goodsIqd < entry.minimumIqd
-            ? `أقلّ مبلغ للتقسيط لدى هذه الجهة ${entry.minimumIqd.toLocaleString("ar-IQ")} د.ع.`
+            ? `أقلّ مبلغ للتقسيط لدى هذه الجهة ${entry.minimumIqd.toLocaleString(LOCALE)} د.ع.`
             : !account.hasAccount
               ? account.reason
               : goodsIqd > account.capacityIqd
-                ? `سعتك المتاحة ${account.capacityIqd.toLocaleString("ar-IQ")} د.ع — أقلّ من قيمة الطلب.`
+                ? `سعتك المتاحة ${account.capacityIqd.toLocaleString(LOCALE)} د.ع — أقلّ من قيمة الطلب.`
                 : null;
       return {
         id: entry.id,

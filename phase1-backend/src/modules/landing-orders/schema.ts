@@ -13,7 +13,6 @@ export const landingOrderSchema = z
     phone: z.unknown().optional(),
     governorate: z.unknown().optional(),
     city: z.unknown().optional(),
-    fullAddress: z.unknown().optional(),
     landmark: z.unknown().optional(),
     note: z.unknown().optional(),
     secondPhone: z.unknown().optional(), // ق-526

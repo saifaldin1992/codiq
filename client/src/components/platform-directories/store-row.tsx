@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { BadgeCheck, ShieldCheck, ShieldOff } from "lucide-react";
 import { StoreMessagingCapsPanel } from "@/components/StoreMessagingCapsPanel";
+import { OrderMailSwitch } from "./order-mail-switch";
 import { StoreVerificationPanel } from "@/components/StoreVerificationPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -128,6 +129,7 @@ export function StoreRow({ store, acts }: { store: DirectoryStore; acts: StoreAc
       {open ? (
         <div className="w-full">
           <StoreVerificationPanel storeSlug={store.slug} />
+          <OrderMailSwitch storeSlug={store.slug} />
           <StoreMessagingCapsPanel storeSlug={store.slug} />
         </div>
       ) : null}

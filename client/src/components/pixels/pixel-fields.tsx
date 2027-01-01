@@ -79,7 +79,8 @@ export const openPixels = (plan: PlanSwitches | null, draft: PixelIds) =>
     )
   );
 
-function Field(props: { label: string; hint: string; children: ReactNode }) {
+/** A box under its name, with what to write in it. */
+export function Field(props: { label: string; hint: string; children: ReactNode }) {
   return (
     <label className="block text-right">
       <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">

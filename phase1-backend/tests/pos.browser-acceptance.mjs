@@ -200,7 +200,7 @@ try {
 
   // ------------------------------------- 2: pair a device THROUGH THE UI
   await page.goto(`${base}/merchant/stores/${store.slug}/dashboard/settings/pos`);
-  await page.getByTestId("pos-device-label").fill("كاشير ١");
+  await page.getByTestId("pos-device-label").fill("كاشير 1");
   await page.getByTestId("pos-pair-submit").click();
   await page.getByTestId("pos-paired-notice").waitFor();
   const shortBadge = (
@@ -253,9 +253,7 @@ try {
   await page.waitForFunction(() => {
     const spans = Array.from(document.querySelectorAll("aside span"));
     const label = spans.find((el) => el.textContent === "الإجمالي");
-    const ascii = (label?.nextElementSibling?.textContent ?? "")
-      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-      .replace(/\D/g, "");
+    const ascii = (label?.nextElementSibling?.textContent ?? "").replace(/\D/g, "");
     return ascii === "45000";
   });
   await page.screenshot({ path: `${artifactsDir}/pos-till-cart.png`, fullPage: true });
@@ -285,9 +283,7 @@ try {
       const labelEl = spans.find((el) => el.textContent === label);
       const value = labelEl?.nextElementSibling;
       if (!value || !value.classList.contains("tabular-nums")) return false;
-      const ascii = (value.textContent ?? "")
-        .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-        .replace(/\D/g, "");
+      const ascii = (value.textContent ?? "").replace(/\D/g, "");
       return ascii === digits;
     },
     { label: "الباقي للزبون", digits: "55000" }

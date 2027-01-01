@@ -5,7 +5,7 @@ export const arTestimonials = {
     "اكتب ما قاله تجّار حقيقيّون. لا يظهر في الصفحة إلّا المنشور، وإن لم يُنشر شيء لا يظهر القسم أبداً.",
   "testimonials.authorName": "اسم التاجر",
   "testimonials.storeName": "اسم المتجر",
-  "testimonials.quote": "ما قاله (١٠ أحرف على الأقلّ)",
+  "testimonials.quote": "ما قاله (10 أحرف على الأقلّ)",
   "testimonials.published": "منشورة في الصفحة",
   "testimonials.isPublished": "منشورة",
   "testimonials.isDraft": "غير منشورة",

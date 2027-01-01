@@ -250,7 +250,9 @@ if (corners.length) {
   process.exitCode = 1;
 }
 
-const FIELD_OWNERS = new Set([`${LIBRARY}date-field.tsx`, `${LIBRARY}file-field.tsx`]);
+const FIELD_OWNERS = new Set(
+  ["date-field", "file-field", "box", "number-field"].map((name) => `${LIBRARY}${name}.tsx`)
+);
 const foreign = sourceFiles(CLIENT)
   .filter((file) => file.endsWith(".tsx") && !FIELD_OWNERS.has(relative(repoRoot, file)))
   .flatMap((file) => {
@@ -260,7 +262,7 @@ const foreign = sourceFiles(CLIENT)
   });
 if (foreign.length) {
   console.error(
-    `ق-492: ${foreign.length} field(s) in the browser's language, not Arabic:\n  ` +
+    `ق-492: ${foreign.length} field(s) a browser writes or refuses in its own way:\n  ` +
       foreign.join("\n  ")
   );
   process.exitCode = 1;

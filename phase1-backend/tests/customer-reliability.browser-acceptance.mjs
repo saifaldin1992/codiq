@@ -11,6 +11,7 @@
 import assert from "node:assert/strict";
 import { killTree } from "./helpers/child-process.mjs";
 import { merchantDesk } from "./helpers/browser-session.mjs";
+import { putOnPlan } from "./helpers/plan-change.js";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
 
@@ -26,7 +27,8 @@ try {
   ({ browser } = desk);
   const { page, store } = desk;
 
-  // ---------- 1. not in the menu; shut on this plan ----------
+  // ---------- 1. not in the menu; shut on the free plan ----------
+  await putOnPlan(prisma, store.id, "free");
   await page.getByRole("button", { name: "الزبائن", exact: true }).first().click();
   await page.getByRole("button", { name: "كلّ الزبائن" }).first().waitFor();
   assert.equal(await page.getByRole("button", { name: "فحص رقم الزبون" }).count(), 0);
@@ -34,17 +36,8 @@ try {
   await page.getByTestId("plan-gate-customer_reliability").waitFor();
   summary.gated = true;
 
-  // ---------- 2. the top plan opens it ----------
-  const pro = await prisma.plan.findUniqueOrThrow({ where: { code: "pro" } });
-  const version = await prisma.planVersion.findFirstOrThrow({
-    where: { planId: pro.id },
-    orderBy: { version: "desc" },
-  });
-  const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
-  await prisma.merchantSubscription.updateMany({
-    where: { merchantId, status: "active" },
-    data: { planId: pro.id, planVersionId: version.id },
-  });
+  // ---------- 2. a paid plan opens it (ق-558) ----------
+  await putOnPlan(prisma, store.id, "growth");
   const phone = `+96477${String(Date.now()).slice(-8)}`;
   const customer = await prisma.customer.create({
     data: { storeId: store.id, fullName: "زبون", isGuest: true, phone, phoneNormalized: phone },
@@ -86,7 +79,7 @@ try {
   const card = page.getByTestId("reliability-card");
   await card.waitFor();
   assert.equal(await card.getAttribute("data-level"), "caution", "3 taken of 4 is 75%");
-  assert.equal((await page.getByTestId("reliability-percent").textContent())?.trim(), "٧٥٪");
+  assert.equal((await page.getByTestId("reliability-percent").textContent())?.trim(), "75٪");
   await page.getByTestId("reliability-remaining").waitFor();
   summary.lookedUp = true;
 

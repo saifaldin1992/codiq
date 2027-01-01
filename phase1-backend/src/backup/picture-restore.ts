@@ -75,7 +75,7 @@ async function putBack(buckets: Buckets, picture: string) {
         Key: picture,
         Body: readWorkFile(opened.file),
         ContentLength: opened.bytes,
-        // Copies made before ق-556 say it beside the object alone.
+        // Copies made before ق-579 say it beside the object alone.
         ContentType: sealedType ?? copy.metadata[CONTENT_TYPE] ?? "application/octet-stream",
       })
     );

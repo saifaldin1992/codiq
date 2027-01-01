@@ -19,6 +19,7 @@ import { countedCodes } from "./codes";
 import { CreditPrices } from "./CreditPrices";
 import type { CreditMerchant, CreditPlan, CreditSettings, Topup } from "./owner-types";
 import { Row, Section } from "./parts";
+import { planTitle } from "@shared/plans/plan-name";
 
 type List<T> = ReturnType<typeof usePaged<T>>;
 
@@ -41,7 +42,9 @@ function Lines<T>(props: { list: List<T>; none: string; children: (row: T) => Re
 
 const planOf = ({ isTrial, planName }: CreditMerchant) => {
   if (isTrial) return t("credit.merchants.trial");
-  return planName ? t("credit.merchants.plan", { plan: planName }) : t("credit.merchants.noPlan");
+  return planName
+    ? t("credit.merchants.plan", { plan: planTitle(planName) })
+    : t("credit.merchants.noPlan");
 };
 
 function Merchants({ list }: { list: List<CreditMerchant> }) {

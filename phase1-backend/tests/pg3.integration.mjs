@@ -227,6 +227,8 @@ try {
       // ق-419: a working domain lost a DNS record, and a domain let go — his shop's address, to him.
       "store.domain_failing": "operational",
       "store.domain_released": "operational",
+      // ق-568: his system stopped answering, and its webhook address was stopped.
+      "store.webhook_stopped": "operational",
       // ق-538: the answer to a paper he sent, and its reason — his to know whatever he muted.
       "brand.agency_answered": "operational",
       // ق-250: the merchant is told a maintenance window was scheduled and that it ended. Operational —
@@ -258,10 +260,16 @@ try {
       "subscription.renewal_terms": "operational",
       "subscription.orders_near": "operational",
       "subscription.orders_reached": "operational",
+      "subscription.sales_near": "operational", // ق-560
+      "subscription.sales_last": "operational",
       "subscription.features_stopping": "operational",
+      "subscription.plan_fit": "operational",
+      "subscription.store_idle": "operational", // ق-562
       "account.registration_accepted": "operational",
       "account.registration_refused": "operational",
       "identity.waiting": "operational",
+      "platform.natural_use_passed": "operational", // ق-558
+      "platform.market_ready": "operational", // ق-564
     },
     "every event type in use carries an explicit kind"
   );

@@ -7,12 +7,13 @@
  * WHO PAYS. A platform coupon lowers what the shopper pays and nothing the
  * store is owed: it is `store_orders.platform_discount_iqd`, NOT `discount_iqd`,
  * so it never shrinks the commission base nor the payout. The platform carries
- * it (owner default, docs/MARKETPLACE_PLAN.md §4). Platform points are earned on
+ * it (owner default, docs/history/MARKETPLACE_PLAN.md §4). Platform points are earned on
  * what the shopper paid in money for goods, and are the platform's to give.
  */
 import type { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { RETURN_REVERSAL_WINDOW_DAYS } from "./finance/ledger.js";
+import { LOCALE } from "../../../shared/text/locale.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -134,7 +135,7 @@ export function platformCouponRefusal(
   if (now >= coupon.endsAt) return "انتهت صلاحية هذا الكوبون.";
   if (!storeAllowed) return "هذا الكوبون لا يعمل في هذا المتجر.";
   if (baseIqd < coupon.minSubtotalIqd)
-    return `هذا الكوبون لطلبات بقيمة ${coupon.minSubtotalIqd.toLocaleString("en-US")} د.ع فأكثر.`;
+    return `هذا الكوبون لطلبات بقيمة ${coupon.minSubtotalIqd.toLocaleString(LOCALE)} د.ع فأكثر.`;
   return null;
 }
 

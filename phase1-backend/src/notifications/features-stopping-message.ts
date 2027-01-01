@@ -2,9 +2,11 @@
  * ق-511 — the mail of a move to a smaller plan: what it does not open, the day that stops, and
  * that what he set up stays.
  */
+import { planTitle } from "../../../shared/plans/plan-name.js";
 import { mailLayout } from "./mail-layout.js";
+import { LOCALE } from "../../../shared/text/locale.js";
 
-const day = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "long", timeZone: "Asia/Baghdad" });
+const day = new Intl.DateTimeFormat(LOCALE, { dateStyle: "long", timeZone: "Asia/Baghdad" });
 const together = new Intl.ListFormat("ar", { type: "conjunction" });
 
 type Payload = { planName: string; features: string[]; stopsAt: string };
@@ -15,7 +17,7 @@ export function featuresStoppingMessage(payload: Record<string, unknown>) {
   return {
     subject: `ميزات في متجرك تتوقف يوم ${until}`,
     ...mailLayout([
-      { kind: "line", text: `انتقل حسابك إلى باقة ${planName}. هذه الميزات ليست فيها:` },
+      { kind: "line", text: `انتقل حسابك إلى ${planTitle(planName)}. هذه الميزات ليست فيها:` },
       { kind: "line", text: `${together.format(features)}.`, strong: together.format(features) },
       { kind: "line", text: `تبقى تعمل كما هي حتى ${until}، ثم تتوقف.`, strong: until },
       {

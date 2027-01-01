@@ -24,6 +24,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import type { SessionClaims } from "../auth/identity.js";
 import type { IdentityKind } from "../auth/redirects.js";
+import { silencePhones } from "./account-taken-back.js";
 
 /** A header is client-controlled; the column caps at 300 and so does this. */
 function userAgentOf(request: Request): string | null {
@@ -132,7 +133,7 @@ export async function listSessions(
 }
 
 /** Ends the session making the request. Idempotent: signing out twice is fine. */
-export async function endCurrentSession(claims: SessionClaims, now = new Date()): Promise<void> {
+async function endCurrentSession(claims: SessionClaims, now = new Date()): Promise<void> {
   const { model, owner } = tableFor(claims.identityKind);
   await (model as { updateMany: (args: unknown) => Promise<{ count: number }> }).updateMany({
     // Scoped to the SUBJECT as well as the id: a token cannot end a session that
@@ -140,6 +141,18 @@ export async function endCurrentSession(claims: SessionClaims, now = new Date())
     where: { id: claims.sessionId, [owner]: claims.subjectId, revokedAt: null },
     data: { revokedAt: now },
   });
+}
+
+/**
+ * ق-568 — «خروج» always works. A session that is over already (expired, ended elsewhere, or none at
+ * all) is what he asked for, so the caller goes on to clear the cookie. Any other failure is told.
+ */
+export async function signOut(readSession: () => Promise<SessionClaims>): Promise<void> {
+  try {
+    await endCurrentSession(await readSession());
+  } catch (error) {
+    if (!(error instanceof HttpError && error.status === 401)) throw error;
+  }
 }
 
 /**
@@ -171,6 +184,7 @@ export async function revokeSession(
   // 404 rather than 403 for a session belonging to someone else: this endpoint
   // must not confirm that a given session id exists.
   if (result.count === 0) throw new HttpError(404, "RESOURCE_NOT_FOUND", "الجلسة غير موجودة.");
+  await silencePhones(claims.identityKind, claims.subjectId);
 }
 
 /**
@@ -189,6 +203,7 @@ export async function revokeOtherSessions(
     where: { [owner]: claims.subjectId, revokedAt: null, id: { not: claims.sessionId } },
     data: { revokedAt: now },
   });
+  await silencePhones(claims.identityKind, claims.subjectId);
   return { revoked: result.count };
 }
 

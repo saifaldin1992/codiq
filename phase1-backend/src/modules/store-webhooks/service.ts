@@ -22,6 +22,7 @@ const VIEW = {
   createdAt: true,
   disabledAt: true,
   lastSuccessAt: true,
+  lostInARow: true,
 } as const;
 
 const DELIVERY = {
@@ -106,13 +107,13 @@ export async function deleteWebhook(storeId: string, webhookId: string) {
   return { deleted: true };
 }
 
-/** Back on after it was stopped; deliveries from now on are queued again. */
+/** Back on after it was stopped: queued again from now on, and counted from the beginning. */
 export async function enableWebhook(storeId: string, webhookId: string) {
   const { db, webhook } = await ownWebhook(storeId, webhookId);
   return {
     webhook: await db.storeWebhook.update({
       where: { id: webhook.id },
-      data: { disabledAt: null },
+      data: { disabledAt: null, lostInARow: 0 },
       select: VIEW,
     }),
   };

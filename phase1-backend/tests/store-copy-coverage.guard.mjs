@@ -114,6 +114,7 @@ const LEFT_OUT = {
   ProductReviewPhoto: "a customer's own picture; his review is in reviews.csv",
   DigitalCode: "a code is worth money and is opened once, for the customer who bought it",
   DigitalDelivery: "what one customer was handed; the order that handed it is in orders.csv",
+  MetaPurchase: "what Meta was told of an order; the order is in orders.csv",
   NotificationOutbox: "mail already sent or waiting; it is made from the orders",
   NotificationUnsubscribe: "a customer's choice the platform keeps for him",
   NotificationComplaint: "a customer's choice the platform keeps for him",

@@ -25,6 +25,7 @@ import { openSecret, sealSecret, type SecretPurpose } from "../auth/secret-box.j
 import { mailAccountNotice } from "./account-notice.js";
 import { countedSecondFactor } from "./second-factor-attempts.js";
 import { proveOwnPassword } from "./own-password.js";
+import { toAsciiDigits } from "../../../shared/text/digits.js";
 
 interface TotpAccountRow {
   email: string;
@@ -90,7 +91,9 @@ function newRecoveryCode(): string {
 /** Normalised before hashing AND before comparing, so case and dashes never matter. */
 function normaliseRecoveryCode(raw: unknown): string {
   if (typeof raw !== "string") return "";
-  return raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return toAsciiDigits(raw)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
 }
 
 interface TotpStatus {

@@ -666,7 +666,7 @@ try {
     body: {
       idempotencyKey: `${testId}-own-store`,
       customer: { fullName: "زبون المتجر", phone },
-      address: { governorate: "بغداد", city: "الكرادة", line1: "شارع ٦٢" },
+      address: { governorate: "بغداد", city: "الكرادة", landmark: "شارع ٦٢" },
       items: [{ variantId: (await variantOf(watch.id)).id, quantity: 1 }],
     },
   });

@@ -11,7 +11,7 @@ export const arPhoneCode = {
   "phoneCode.sent.whatsapp": "أرسلناه بالواتساب إلى",
   "phoneCode.sent.sms": "أرسلناه برسالة عادية إلى",
   "phoneCode.change": "غيّر الرقم",
-  "phoneCode.digits": "الرمز من ٦ أرقام",
+  "phoneCode.digits": "الرمز من 6 أرقام",
   "phoneCode.sixDigits": "اكتب الأرقام الستة.",
   "phoneCode.confirm": "أكّد واطلب",
   "phoneCode.confirmOnly": "أكّد رقمي",

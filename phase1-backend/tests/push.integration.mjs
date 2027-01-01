@@ -15,41 +15,15 @@
  * Run: pnpm push:test
  */
 import assert from "node:assert/strict";
-import { browserKeys, decryptPush, startFakePushService } from "./helpers/fake-push-service.mjs";
+import { browserKeys } from "./helpers/fake-push-service.mjs";
 import { messagingWorld } from "./helpers/messaging-world.mjs";
+import { pushStage } from "./helpers/push-stage.mjs";
 import { storefrontBuyer } from "./helpers/storefront-buyer.mjs";
 
-process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"; // the fake push service's own certificate
 const testId = `push${Date.now().toString(36)}`;
 const digits = String(Date.now() + 11).slice(-7);
-const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
-assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DATABASE_URL);
-const { prisma } = await import("../src/db/prisma.ts");
-const { createApp } = await import("../src/http/app.ts");
-const { domainEvents } = await import("../src/events/domain-events.ts");
-const { generateVAPIDKeys } = await import("web-push");
-await prisma.storefrontRateLimit.deleteMany({});
-
-const server = createApp().listen(0);
-await new Promise((resolve) => server.once("listening", resolve));
-const base = `http://127.0.0.1:${server.address().port}`;
-const push = await startFakePushService();
-process.env.CODIQ_PUSH_TEST_HOST = push.host;
-const vapid = generateVAPIDKeys();
-const keysOn = () => {
-  process.env.CODIQ_VAPID_PUBLIC_KEY = vapid.publicKey;
-  process.env.CODIQ_VAPID_PRIVATE_KEY = vapid.privateKey;
-  process.env.CODIQ_VAPID_SUBJECT = "mailto:push-test@codiq.test";
-};
-const subscription = (name, keys, marketing = false) => ({
-  endpoint: push.endpoint(name),
-  keys: { p256dh: keys.p256dh, auth: keys.authKey },
-  marketing,
-});
-/** The pushes that reached one browser, decrypted as the phone would. */
-const seenBy = (name, keys) =>
-  push.received.filter((r) => r.path === `/push/${name}`).map((r) => decryptPush(r.body, keys));
+const stage = await pushStage();
+const { prisma, domainEvents, push, vapid, base, keysOn, subscription, seenBy } = stage;
 
 let world;
 try {
@@ -228,11 +202,5 @@ try {
   );
   console.log("push.integration OK");
 } finally {
-  await prisma.pushSubscription.deleteMany({
-    where: { endpoint: { startsWith: `https://${push.host}/` } },
-  });
-  await world?.unlist();
-  await push.close();
-  server.close();
-  await prisma.$disconnect();
+  await stage.close(world);
 }

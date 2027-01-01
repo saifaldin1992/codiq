@@ -13,7 +13,10 @@ import { dateTimeFormat as dateTime, num } from "@/lib/locale";
 import { LoadingLine } from "@/components/ui/loading-line";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
+import { OrderMailLine } from "./order-mail-line";
+import { PREFERENCES } from "./notification-center-types";
 import type { LogRow, Preferences, SettingsView } from "./notification-center-types";
+import { t } from "@/i18n";
 import { SelectField, TextAreaField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { arMailEvents } from "@/i18n/ar-mail";
@@ -45,11 +48,6 @@ const STATUS_LABELS: Record<string, { label: string; className: string }> = {
   },
   dead_letter: { label: "فشل نهائي", className: "bg-codiq-danger-soft text-codiq-danger" },
   skipped: { label: "تخطي", className: "bg-codiq-neutral-soft text-codiq-text-muted" },
-};
-const PREFERENCE_LABELS: Record<keyof Preferences, string> = {
-  orderCreated: "طلب جديد",
-  orderStatusChanged: "تغيير حالة الطلب",
-  lowStock: "انخفاض المخزون",
 };
 
 const api = <T,>(url: string, init?: RequestInit) =>
@@ -161,13 +159,14 @@ export function NotificationCenter({ storeSlug }: { storeSlug?: string }) {
                 onChange={(event) => void save({ isEnabled: event.target.checked })}
               />
             </label>
-            <div className="grid gap-2 sm:grid-cols-3">
-              {(Object.keys(PREFERENCE_LABELS) as (keyof Preferences)[]).map((key) => (
+            <OrderMailLine on={settings.orderMail} />
+            <div className="grid gap-2 sm:grid-cols-2">
+              {PREFERENCES.map((key) => (
                 <label
                   key={key}
                   className="flex items-center justify-between gap-2 rounded-xl bg-codiq-surface px-3 py-2.5 text-sm font-semibold text-codiq-text-secondary shadow-sm"
                 >
-                  <span>{PREFERENCE_LABELS[key]}</span>
+                  <span>{t(`notifyMe.${key}`)}</span>
                   <input
                     data-testid={`notif-pref-${key}`}
                     type="checkbox"

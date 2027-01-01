@@ -29,7 +29,8 @@ RUN pnpm build
 
 # ── runtime: production dependencies only ────────────────────────────────────
 FROM base AS runtime
-ENV NODE_ENV=production PORT=3000
+# Source maps: a fault names the file and line it was written at, in the server and its worker.
+ENV NODE_ENV=production PORT=3000 NODE_OPTIONS=--enable-source-maps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY patches ./patches
 COPY prisma ./prisma

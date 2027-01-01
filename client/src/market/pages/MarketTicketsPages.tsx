@@ -302,8 +302,8 @@ export function MarketNewTicketPage() {
         />
         <p className="text-[11px] text-codiq-text-muted">
           {description.trim().length < 10
-            ? "١٠ أحرف على الأقلّ."
-            : `${num(description.trim().length)} / ٣٠٠٠`}
+            ? "10 أحرف على الأقلّ."
+            : `${num(description.trim().length)} / 3000`}
         </p>
         <label className={`${secondary} cursor-pointer`}>
           <ImagePlus className="h-4 w-4" /> أرفق صوراً ({`${num(files.length)} / ${num(max)}`})

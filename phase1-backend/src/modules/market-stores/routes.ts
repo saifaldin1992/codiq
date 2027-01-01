@@ -5,7 +5,7 @@
  *   merchant      /merchant/stores/:storeSlug/market-profile(/listing)   (settings.manage)
  *   owner         /platform/market/stores(/:storeId/decision|/flags) · /platform/market/metrics/recompute  (merchants.manage)
  *   owner         /platform/market/door  (ق-545)
- *   owner only    /platform/market/commission  (ق-300)
+ *   owner only    /platform/market/door/open  (ق-564) · /platform/market/commission  (ق-300)
  */
 import type { Express, Request } from "express";
 import { asyncRoute, requirePlatformOwner, requireTrustedWriteOrigin } from "../../http/shared.js";
@@ -21,7 +21,7 @@ import {
   requirePlatformActor,
   requirePlatformActorOfAny,
 } from "../../auth/platform-permissions.js";
-import { marketDoor } from "../../services/market-door.js";
+import { marketDoor, openMarket } from "../../services/market-door.js";
 import {
   listedStoreTenant,
   listMarketStores,
@@ -225,6 +225,15 @@ export function registerMarketStoreRoutes(app: Express) {
     asyncRoute(async (request, response) => {
       await requirePlatformActorOfAny(request, ["merchants.manage", "brand.manage"]);
       response.status(200).json(await marketDoor());
+    })
+  );
+  // ق-564: the owner's own act, like the market's rate: no role of the team holds it.
+  app.post(
+    "/platform/market/door/open",
+    asyncRoute(async (request, response) => {
+      requireTrustedWriteOrigin(request);
+      const { subjectId } = await requirePlatformOwner(request);
+      response.status(200).json(await openMarket(subjectId));
     })
   );
 

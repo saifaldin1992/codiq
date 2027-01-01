@@ -4,6 +4,7 @@
  */
 import { dbForStore } from "../../db/tenant-router.js";
 import { AT_TILL } from "../../services/digital-codes.js";
+import { withPriceCuts } from "../../services/price-cuts.js";
 import { LIVE } from "../../services/soft-delete/constants.js";
 
 const VARIANT = {
@@ -24,8 +25,9 @@ export async function productsOfCode(storeId: string, code: string) {
        AND codiq_ar_normalize_v2(v.sku) = codiq_ar_normalize_v2(${code}) LIMIT 5`;
   if (!found.length) return [];
   const variants = { where: { id: { in: found.map((row) => row.id) } }, select: VARIANT };
-  return db.product.findMany({
+  const products = await db.product.findMany({
     where: { storeId, ...LIVE, ...AT_TILL, variants: { some: variants.where } },
     select: { id: true, sku: true, name: true, isActive: true, variants },
   });
+  return withPriceCuts(db, products);
 }

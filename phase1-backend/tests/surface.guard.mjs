@@ -101,6 +101,8 @@ const EXEMPT = {
     "owner bootstrap for `pnpm owner:create`, gated by CODIQ_ALLOW_OWNER_REGISTRATION — a console act, never a screen",
   "/api/webhooks/resend":
     "Resend calls it, signed with Svix headers over the raw body (ق-182); no screen could, and none should",
+  "/api/jobs/tick":
+    "ق-574: Cloudflare's clock calls it for the scheduled jobs, HMAC-SHA256 over the time; no screen could, and none should",
   "/api/payments/webhooks/card":
     "the card gateway calls it, HMAC-SHA256 over the raw body (marketplace M13a); no screen could, and none should",
   "/api/partner/refunds/complete":
@@ -109,6 +111,8 @@ const EXEMPT = {
     "the partner app calls it, HMAC-SHA256 over the raw body (marketplace M13b); no screen could, and none should",
   "/api/merchant/stores/*/catalog/export/products.csv":
     "ق-495: the products by their column codes, for a merchant's own program with an API key; the screen gives the Excel file",
+  "/api/store/*/ads-catalog/*/products.csv":
+    "ق-569: Meta and TikTok open it by themselves; the merchant copies the whole link, minted by the server, from his ad pixels screen",
   "/api/public/brand/logo/*":
     "the URL is minted by the server inside the brand payload and reaches the browser as an <img src>; the client never spells it",
   "/api/store/*/banners/*/image":

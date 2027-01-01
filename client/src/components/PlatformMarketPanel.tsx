@@ -258,7 +258,7 @@ export function PlatformMarketPanel() {
                 >
                   {active(row.boostedUntil)
                     ? `مُروَّج حتى ${dateOf(row.boostedUntil)}`
-                    : "روّجه ٧ أيام"}
+                    : "روّجه 7 أيام"}
                 </FlagButton>
                 <FlagButton
                   on={active(row.ambassadorUntil)}
@@ -275,7 +275,7 @@ export function PlatformMarketPanel() {
                 >
                   {active(row.ambassadorUntil)
                     ? `سفير حتى ${dateOf(row.ambassadorUntil)}`
-                    : "اجعله سفيراً ٣٠ يوماً"}
+                    : "اجعله سفيراً 30 يوماً"}
                 </FlagButton>
               </div>
             ) : null}

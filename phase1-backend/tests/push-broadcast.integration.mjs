@@ -23,6 +23,7 @@ import {
 } from "./helpers/fake-push-service.mjs";
 import { seedTestShopper } from "./helpers/market-shopper.mjs";
 import { messagingWorld } from "./helpers/messaging-world.mjs";
+import { putOnPlan } from "./helpers/plan-change.js";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"; // the fake push service's own certificate
@@ -75,6 +76,7 @@ let world;
 try {
   world = await messagingWorld({ prisma, base, testId, digits });
   const { A, A2, B, staffA } = world;
+  await putOnPlan(prisma, A.store.id, "pro"); // the first plan that sells this
   const path = (m) => `/merchant/stores/${m.store.slug}/push/broadcasts`;
   const shopper = (n) => seedTestShopper(prisma, `077${digits}${n}`.slice(0, 11));
   const [fan, quiet, stranger, full] = [

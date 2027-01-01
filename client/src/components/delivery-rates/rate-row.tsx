@@ -1,7 +1,7 @@
 /** One governorate: on or off, its fee, and its delivery window. */
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { t } from "@/i18n";
 import { wholeNumber } from "@/lib/whole-number";
 import { DaysField } from "./days-field";
@@ -63,10 +63,9 @@ function Fee({ rate, label, busy, onSave, onInvalid }: RowProps) {
   return (
     <>
       <div className="flex shrink-0 items-center gap-2">
-        <TextField
+        <NumberField
           aria-label={t("fieldName.deliveryFee", { governorate: label })}
           data-testid={`delivery-amount-${rate.governorate}`}
-          type="number"
           min={0}
           step={250}
           inputMode="numeric"

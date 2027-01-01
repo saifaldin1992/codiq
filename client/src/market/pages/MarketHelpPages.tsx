@@ -527,8 +527,8 @@ export function MarketContactPage() {
         </label>
         <p className="text-[11px] text-codiq-text-muted">
           {body.trim().length < 10
-            ? "اكتب ١٠ أحرف على الأقلّ."
-            : `${num(body.trim().length)} / ٢٠٠٠`}
+            ? "اكتب 10 أحرف على الأقلّ."
+            : `${num(body.trim().length)} / 2000`}
         </p>
         <Failure text={failure} />
         <Button

@@ -1,0 +1,15 @@
+{
+  "name": "كودك للتاجر",
+  "short_name": "كودك",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/merchant/dashboard",
+  "scope": "/merchant",
+  "display": "standalone",
+  "theme_color": "#1450FF",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "/codiq-app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/market-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

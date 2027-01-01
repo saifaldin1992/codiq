@@ -190,7 +190,7 @@ export function InstalmentChooser({ slug, offer, request, plan, onPlan, code, on
             onChange={(event) => onCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
             inputMode="numeric"
             autoComplete="one-time-code"
-            placeholder="رمز من ٦ أرقام"
+            placeholder="رمز من 6 أرقام"
             dir="ltr"
             className="text-center text-lg tracking-[0.4em]"
             data-testid="market-instalments-code"

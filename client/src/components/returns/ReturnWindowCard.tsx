@@ -11,7 +11,7 @@ import { dashboardApi } from "@/lib/dashboard-api";
 import { num } from "@/lib/locale";
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
-import { TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -61,8 +61,7 @@ export function ReturnWindowCard({ storeSlug }: { storeSlug: string }) {
       >
         <label className="grid gap-1 text-xs font-bold text-codiq-text">
           {t("returns.window.days")}
-          <TextField
-            type="number"
+          <NumberField
             min={1}
             max={policy.maxWindowDays}
             required

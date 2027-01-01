@@ -34,7 +34,7 @@ import { recordSearch } from "./search.service.js";
 import type { MarketProductQuery, MarketProductSort } from "./schema.js";
 import { IN_MARKET } from "./in-market.js";
 import { preorderRoomOf } from "../../services/preorder-bookings.js";
-import { BASE_FROM } from "./card-sql.js";
+import { BASE_FROM, pickFrom, PICKED_CARDS } from "./card-sql.js";
 
 const LIMIT_MAX = 60;
 const SOLD_COLUMN: Record<string, Prisma.Sql> = {
@@ -179,16 +179,15 @@ const BRAND_IS = (slug: string) =>
     SELECT 1 FROM store_brands sb JOIN platform_brands pb ON pb.id = sb.platform_brand_id
      WHERE sb.id = p.brand_id AND sb.store_id = p.store_id AND pb.slug = ${slug})`;
 
-function selectCard(match: MarketProductMatch | null, key: Prisma.Sql) {
-  return Prisma.sql`
-    SELECT p.id, p.name, p.created_at, ${COMPARE} AS compare_at_price_iqd, dl.deal_percent, dl.deal_ends_at, p.condition, p.tags, p.is_preorder, p.preorder_release_on, p.preorder_ships_by, p.max_per_order,
+/** The words that leave a few products of the market; without any, the page is of all of it. */
+const NARROWS = ["store", "category", "ids", "relatedTo", "brand", "collection", "mall"] as const;
+
+const CARD_COLUMNS = Prisma.sql`
+           p.id, p.name, p.created_at, ${COMPARE} AS compare_at_price_iqd, dl.deal_percent, dl.deal_ends_at, p.condition, p.tags, p.is_preorder, p.preorder_release_on, p.preorder_ships_by, p.max_per_order,
            st.id AS store_id, st.slug AS store_slug, st.name AS store_name, (st.verified_at IS NOT NULL) AS store_verified,
            v.min_price, v.max_price, COALESCE(v.in_stock, false) AS in_stock, COALESCE(v.low_stock, false) AS low_stock, v.variant_count, img.id AS image_id,
            s.rating_avg, s.rating_count, s.sold_30d,
-           ${DISCOUNT} AS discount_percent,
-           ${match ? Prisma.sql`${match.rank}::float8` : Prisma.sql`NULL::float8`} AS match_rank,
-           ${key} AS sort_key`;
-}
+           ${DISCOUNT} AS discount_percent`;
 
 export async function listMarketProducts(query: MarketProductQuery) {
   const limit = parseListLimit(query.limit, LIMIT_MAX, 24);
@@ -253,11 +252,16 @@ export async function listMarketProducts(query: MarketProductQuery) {
   if (cursor) where.push(Prisma.sql`(${key}, p.id) < (${cursorValue}::float8, ${cursor.id}::uuid)`);
 
   const rows = await prisma.$queryRaw<Row[]>`
-    ${selectCard(match, key)}
-    ${BASE_FROM}
-    WHERE ${Prisma.join(where, " AND ")}
-    ORDER BY sort_key DESC, p.id DESC
-    LIMIT ${limit + 1}`;
+    WITH picked AS (
+      SELECT p.id, ${key} AS sort_key,
+             ${match ? match.rank : Prisma.sql`NULL`}::float8 AS match_rank
+      ${pickFrom(!match && !NARROWS.some((word) => query[word]))}
+      WHERE ${Prisma.join(where, " AND ")}
+      ORDER BY sort_key DESC, p.id DESC
+      LIMIT ${limit + 1})
+    SELECT ${CARD_COLUMNS}, picked.match_rank, picked.sort_key
+    ${PICKED_CARDS}
+    ORDER BY picked.sort_key DESC, p.id DESC`;
   // Counted once per search, on its first page — paging deeper is not a new search.
   // Awaited (one small upsert) so the count is never lost to a racing response;
   // a failure to count never fails the search. A search that found nothing is not
@@ -277,7 +281,7 @@ export async function marketProductPage(productId: string, options: { countView:
   if (!/^[0-9a-f-]{36}$/i.test(productId))
     throw new HttpError(404, "PRODUCT_NOT_FOUND", "هذا المنتج غير موجود.");
   const [row] = await prisma.$queryRaw<Row[]>`
-    ${selectCard(null, Prisma.sql`0::float8`)}
+    SELECT ${CARD_COLUMNS}, NULL::float8 AS match_rank, 0::float8 AS sort_key
     ${BASE_FROM}
     WHERE ${IN_MARKET} AND p.id = ${productId}::uuid
     LIMIT 1`;

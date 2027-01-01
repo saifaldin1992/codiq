@@ -131,7 +131,7 @@ try {
       phoneVerifiedAt: new Date(),
       governorateKey: "Baghdad",
       districtId: karrada.id,
-      addressLine: "شارع ٦٢، بناية ١٤",
+      addressLine: "شارع 62، بناية 14",
       isDefault: true,
     },
   });
@@ -145,7 +145,7 @@ try {
   await page.getByTestId("market-product-plus").click();
   assert.match(
     await page.getByTestId("market-product-add").innerText(),
-    /٦٠٬٠٠٠|60,000/,
+    /60,000/,
     "two × (25,000 + 5,000) on the button"
   );
   await page.getByTestId("market-product-add").click();
@@ -155,7 +155,7 @@ try {
   await page.getByTestId("market-product-added").waitFor();
   assert.match(
     await page.getByTestId("market-cart-badge").innerText(),
-    /٣|3/,
+    /3/,
     "the tab counts three pieces"
   );
 
@@ -168,7 +168,7 @@ try {
   const cartA = page.getByTestId(`market-cart-store-${A.slug}`);
   await prisma.store.update({ where: { id: A.id }, data: { minOrderIqd: 70000 } });
   await page.reload();
-  await cartA.getByTestId("below-minimum").getByText("بقي ١٠٬٠٠٠").waitFor();
+  await cartA.getByTestId("below-minimum").getByText("بقي 10,000").waitFor();
   assert.equal(await page.getByTestId(`market-cart-checkout-${A.slug}`).count(), 0);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/market-below.png` });
   await page.goto(`${base}/market/checkout/${A.slug}`);
@@ -200,7 +200,7 @@ try {
   await page.getByTestId("market-checkout-coupon-error").waitFor();
   assert.match(
     await page.getByTestId("market-checkout-total").innerText(),
-    /٦٣٬٠٠٠|63,000/,
+    /63,000/,
     "60,000 + 3,000 delivery"
   );
   await page.getByTestId("second-phone").fill("07801234567");
@@ -215,7 +215,7 @@ try {
   assert.match(await page.getByTestId("market-order-status").innerText(), /قيد المراجعة/);
   assert.match(
     await page.getByTestId("market-cart-badge").innerText(),
-    /١|1/,
+    /1/,
     "only store B's piece is left"
   );
 
@@ -244,11 +244,11 @@ try {
   await page.waitForFunction(() => {
     const totals = document.querySelector('[data-testid="market-checkout-totals"]')?.textContent;
     const total = document.querySelector('[data-testid="market-checkout-total"]')?.textContent;
-    return /الاستلام من المتجر/.test(totals ?? "") && /١٥٬٠٠٠|15,000/.test(total ?? "");
+    return /الاستلام من المتجر/.test(totals ?? "") && /15,000/.test(total ?? "");
   });
   assert.match(
     await page.getByTestId("market-checkout-total").innerText(),
-    /١٥٬٠٠٠|15,000/,
+    /15,000/,
     "no delivery fee for a pick-up"
   );
   await page.unroute(deliverySummaryOfB);

@@ -45,7 +45,11 @@ export {
   updateServiceState,
   updateCapabilityState,
 } from "./availability/catalogue.js";
-export { assertCapabilityAvailable, merchantServicesView } from "./availability/resolve.js";
+export {
+  assertCapabilityAvailable,
+  capabilityOffered,
+  merchantServicesView,
+} from "./availability/resolve.js";
 export { storeMenuNeeds } from "./availability/menu-needs.js";
 export {
   setAvailabilityOverride,

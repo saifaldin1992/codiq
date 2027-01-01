@@ -505,8 +505,9 @@
       "times": ["ConversationMessage.createdAt"]
     },
     {
-      "key": "modules/messaging/platform-desk.ts#platformDesk",
-      "times": ["PlatformThread.lastMessageAt"]
+      "key": "modules/messaging/desk-order.ts#inDeskOrder",
+      "times": [],
+      "reason": "The key is two whole numbers the statement computes: the plan's price and the milliseconds of the wait; they go into the cursor and come back as the same numbers."
     },
     {
       "key": "modules/messaging/platform-desk.ts#messagesOf",

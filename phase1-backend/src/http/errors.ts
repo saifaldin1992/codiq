@@ -55,6 +55,8 @@ export function errorHandler(
   const requestId = ensureCorrelationId(response);
   const outcome = classifyError(error, request);
   logOutcome(error, request, outcome);
+  // An answer that had begun cannot begin again: it is cut off, and the browser sees that it was.
+  if (response.headersSent) return void response.destroy();
   // The envelope is byte-identical to the old one apart from `requestId`. That
   // one string is the point of the phase: a merchant who reports «صار خطأ» can
   // read it back, and it names the exact log line — no guessing from a

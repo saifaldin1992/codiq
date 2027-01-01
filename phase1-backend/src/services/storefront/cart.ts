@@ -426,13 +426,11 @@ export async function mergeGuestCartIntoCustomer(
                 cartId_variantId: { cartId: customerCart.id, variantId: guestItem.variantId },
               },
             });
-            const mergedQuantity = (existing?.quantity ?? 0) + guestItem.quantity;
-            if (mergedQuantity > MAX_CART_QUANTITY)
-              throw new HttpError(
-                422,
-                "INVALID_CART_QUANTITY",
-                `الكمية بعد الدمج لا تتجاوز ${MAX_CART_QUANTITY}.`
-              );
+            // ق-568: signing in never fails for what the two baskets add up to.
+            const mergedQuantity = Math.min(
+              (existing?.quantity ?? 0) + guestItem.quantity,
+              MAX_CART_QUANTITY
+            );
             const snapshot =
               variant?.isActive && variant.product.isActive
                 ? await livePriceOf(tx, variant.id, variant.priceIqd)

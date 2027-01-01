@@ -10,7 +10,7 @@ export const openTicketSchema = z.object({
     types as [(typeof TICKET_TYPES)[number]["code"], ...(typeof TICKET_TYPES)[number]["code"][]]
   ),
   subject: z.string().trim().max(120).optional(),
-  description: z.string().trim().min(10, "اشرح المشكلة في ١٠ أحرف على الأقلّ").max(3000),
+  description: z.string().trim().min(10, "اشرح المشكلة في 10 أحرف على الأقلّ").max(3000),
 });
 export const replySchema = z.object({ body: z.string().trim().min(1, "اكتب ردّك").max(3000) });
 export const supportReplySchema = replySchema.extend({ resolve: z.boolean().optional() });

@@ -68,7 +68,7 @@ try {
   const sessionCookie = `codiq_customer_session_${slug}`;
   const address = (name, phone) => ({
     recipientName: name,
-    fullAddress: "حي الجامعة، زقاق ٤، دار ١٢",
+    landmark: "حي الجامعة، زقاق ٤، دار ١٢",
     city: "بغداد",
     governorate: "Baghdad",
     phoneContact: phone,

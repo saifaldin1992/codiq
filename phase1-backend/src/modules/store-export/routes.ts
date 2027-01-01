@@ -48,7 +48,7 @@ async function oneOfToday<Made>(storeId: string, make: () => Promise<Made>): Pro
     throw new HttpError(
       429,
       "RATE_LIMITED",
-      "نزّلت نسختين كاملتين خلال ٢٤ ساعة. يمكنك تنزيل نسخة جديدة بعدها."
+      "نزّلت نسختين كاملتين خلال 24 ساعة. يمكنك تنزيل نسخة جديدة بعدها."
     );
   try {
     return await make();

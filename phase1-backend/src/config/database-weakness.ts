@@ -1,8 +1,7 @@
 /** What is wrong with a database address that is present (ق-402). */
 import { APP_ROLE, roleOf } from "../db/app-role.js";
+import { isLoopback, isNeonHost, isPooled } from "../db/database-url.js";
 
-/** Hosts a connection never leaves the machine to reach. */
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
 const TLS_MODES = new Set(["require", "verify-ca", "verify-full"]);
 
 /**
@@ -25,7 +24,7 @@ export function databaseTlsWeakness(
       } catch {
         return false;
       }
-      if (LOOPBACK_HOSTS.has(url.hostname)) return false;
+      if (isLoopback(url.hostname)) return false;
       return !TLS_MODES.has(url.searchParams.get("sslmode") ?? "");
     }
   );
@@ -39,6 +38,13 @@ export function databaseTlsWeakness(
   };
 }
 
+/** The address the server signs in with, by the name it was given under. */
+function serverAddress(environment: NodeJS.ProcessEnv) {
+  const name = environment.CODIQ_POSTGRES_URL?.trim() ? "CODIQ_POSTGRES_URL" : "DATABASE_URL";
+  const raw = environment[name]?.trim() ?? "";
+  return { name, raw, host: URL.canParse(raw) ? new URL(raw).hostname : "" };
+}
+
 /**
  * ق-402 — a deployed server signs in as `codiq_app`. The database on this machine is the exception:
  * a developer's or a test's, with one role. It reports; it never stops a server that is running.
@@ -47,19 +53,28 @@ export function serverRoleWeakness(
   environment: NodeJS.ProcessEnv
 ): { names: string[]; consequence: string } | null {
   if (environment.NODE_ENV === "development") return null;
-  const name = environment.CODIQ_POSTGRES_URL?.trim() ? "CODIQ_POSTGRES_URL" : "DATABASE_URL";
-  const raw = environment[name]?.trim();
-  if (!raw || roleOf(raw) === APP_ROLE) return null;
-  try {
-    if (LOOPBACK_HOSTS.has(new URL(raw).hostname)) return null;
-  } catch {
-    return null;
-  }
+  const { name, raw, host } = serverAddress(environment);
+  if (!host || isLoopback(host) || roleOf(raw) === APP_ROLE) return null;
   return {
     names: [name],
     consequence:
       "الخادم يتّصل بحساب غير الحساب المحدود codiq_app — استعلامٌ واحد يقدر يغيّر " +
       "الجداول أو سجلّ المال، وبلا حدّ لوقت الانتظار. أضف CODIQ_APP_DB_PASSWORD " +
       "وشغّل الهجرة، واجعل العنوان على codiq_app.",
+  };
+}
+
+/** ق-571 — on Neon the server goes through the pooler: copies of it share few connections. */
+export function serverPoolerWeakness(
+  environment: NodeJS.ProcessEnv
+): { names: string[]; consequence: string } | null {
+  if (environment.NODE_ENV === "development") return null;
+  const { name, raw, host } = serverAddress(environment);
+  if (!isNeonHost(host) || isPooled(raw)) return null;
+  return {
+    names: [name],
+    consequence:
+      "الخادم يتّصل بالقاعدة بلا مجمّع الاتصالات — كلّ نسخة منه تفتح اتصالاتها وحدها، " +
+      "فتمتلئ القاعدة عند الزحام. انسخ من Neon الرابط المجمّع: اسم مضيفه فيه «-pooler».",
   };
 }

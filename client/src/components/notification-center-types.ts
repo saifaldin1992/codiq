@@ -1,5 +1,6 @@
 /** The notification centre's shapes — split from NotificationCenter.tsx, which is over its size. */
-export type Preferences = { orderCreated: boolean; orderStatusChanged: boolean; lowStock: boolean };
+export type Preferences = { orderStatusChanged: boolean; lowStock: boolean };
+export const PREFERENCES = ["orderStatusChanged", "lowStock"] as const;
 export type SettingsView = {
   caps?: {
     marketingDailyCap: number;
@@ -7,6 +8,8 @@ export type SettingsView = {
     operationalRecipientDailyCap: number;
   };
   isEnabled: boolean;
+  /** ق-566: his mail of a new order: always on, unless the platform owner stopped it. */
+  orderMail: boolean;
   preferences: Preferences;
   courierDispatch?: { enabled: boolean };
   dailyDigest?: { enabled: boolean; hour: number };

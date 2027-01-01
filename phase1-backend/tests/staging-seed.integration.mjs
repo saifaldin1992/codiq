@@ -13,7 +13,8 @@ process.env.CODIQ_ALLOW_TEST_SWITCHES = "true";
 const bucket = await startMotoBucket(5241, "staging-seed");
 const { startTestApi } = await import("./helpers/json-app.mjs");
 const { prisma, server, base } = await startTestApi("staging-seed-test-secret-not-for-production");
-const { databaseIdentity } = await import("../scripts/seed/staging-gate.ts");
+const { databaseIdentity } = await import("../src/db/database-url.ts");
+const { stagingSettings } = await import("../scripts/seed/staging-gate.ts");
 const request = jsonRequest(base);
 
 const url = process.env.CODIQ_POSTGRES_URL ?? process.env.DATABASE_URL;
@@ -52,15 +53,27 @@ const ok = (answer, status = 200) => {
 };
 
 async function refusals() {
-  const ref = "abcdefghijklmnopqrst";
-  const pooler = "aws-0-eu-central-1.pooler.supabase.com:6543/postgres";
-  assert.equal(databaseIdentity(`postgresql://postgres:x@db.${ref}.supabase.co/postgres`), ref);
-  assert.equal(databaseIdentity(`postgresql://postgres.${ref}:x@${pooler}?pgbouncer=true`), ref);
+  // Every Neon database here is `neondb`: the host tells them apart, with `-pooler` or without.
+  const zone = "c-2.eu-central-1.aws.neon.tech/neondb";
+  const staging = (named, host) =>
+    stagingSettings({
+      ...STAGING,
+      CODIQ_STAGING_DATABASE: named,
+      CODIQ_POSTGRES_URL: `postgresql://u:hidden-word@${host}.${zone}?sslmode=require`,
+    });
+  for (const named of [`ep-one.${zone}`, `ep-one-pooler.${zone}`, `postgresql://u@ep-one.${zone}`])
+    for (const host of ["ep-one", "ep-one-pooler"]) assert.ok(staging(named, host), named);
+  for (const named of [`ep-two.${zone}`, "neondb", "ep-one", `ep-one.${zone}2`, "// not one"])
+    assert.throws(
+      () => staging(named, "ep-one"),
+      ({ message }) => /مرفوض/.test(message) && !/ep-|neon|hidden-word/.test(message),
+      `«${named}» is another database, and the log is not told which`
+    );
 
   const before = await rowsEverywhere();
   const cases = [
     ["the database is not named", { CODIQ_STAGING_DATABASE: "" }, /CODIQ_STAGING_DATABASE/],
-    ["another database is named", { CODIQ_STAGING_DATABASE: ref }, /مرفوض/],
+    ["another database is named", { CODIQ_STAGING_DATABASE: `ep-two.${zone}` }, /مرفوض/],
     ["the site is production", { CODIQ_PUBLIC_BASE_URL: "https://example.com" }, /staging/],
     ["the site is not said", { CODIQ_PUBLIC_BASE_URL: "" }, /staging/],
     ["no password", { CODIQ_STAGING_PASSWORD: "" }, /CODIQ_STAGING_PASSWORD/],

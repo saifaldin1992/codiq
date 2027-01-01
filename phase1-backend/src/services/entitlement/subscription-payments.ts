@@ -3,9 +3,9 @@
  * is taken back in payment-correction.ts.
  *
  * The price is the plan's: of the version the next period begins with, whose limits the payment
- * brings with it (ق-415, terms.ts). Whoever may manage plans records «N months were paid» and the
- * platform says what they cost; an amount of one's own — a discount, a gift, a zero — is the
- * owner's word.
+ * brings with it (ق-415, terms.ts), less what the first merchants' offer takes off (ق-561).
+ * Whoever may manage plans records «N months were paid» and the platform says what they cost; an
+ * amount of one's own — a discount, a gift, a zero — is the owner's word.
  */
 import type { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
@@ -19,7 +19,9 @@ import {
   platformActorLabelFor,
   recordPlatformAuditEvent,
 } from "../platform-audit.service.js";
-import { addMonths, billingSummary, setPaidThrough } from "./billing.js";
+import { addMonths } from "./add-months.js";
+import { billingSummary, setPaidThrough } from "./billing.js";
+import { monthsAtOffer, offerColumns, offerSaves } from "./first-offer.js";
 import { paymentBase } from "./plan-change.js";
 import { subscriptionTerms } from "./terms.js";
 
@@ -85,6 +87,30 @@ const PAYMENT = {
   createdAt: true,
 } satisfies Prisma.SubscriptionPaymentSelect;
 
+type Locked = Awaited<ReturnType<typeof lockSubscription>>;
+
+/** The months whose money came on `paidAt`: the terms and the days they buy, and what they cost. */
+async function bought(
+  tx: Prisma.TransactionClient,
+  subscription: Locked,
+  months: number,
+  paidAt: Date
+) {
+  const { plan, merchantId, paidThrough: before } = subscription;
+  // Of the day the money came: it is the day that says when the period it pays for begins.
+  const { renewal } = await subscriptionTerms(tx, subscription.id, paidAt);
+  const { monthlyPriceIqd } = renewal;
+  assertBilled(subscription, monthlyPriceIqd);
+  const from = paymentBase(before, paidAt);
+  const anchorDay = (from === before ? subscription.billingAnchorDay : null) ?? from.getUTCDate();
+  const wanted = { planCode: plan.code, monthlyPriceIqd, months, from, anchorDay, paidAt };
+  const offered = await monthsAtOffer(tx, merchantId, wanted);
+  const price =
+    priceForMonths({ ...plan, ...renewal }, months) - offerSaves(offered, monthlyPriceIqd);
+  const after = addMonths(from, months, anchorDay);
+  return { renewal, from, anchorDay, after, offered, price };
+}
+
 /** It extends from the day the plan was due (`paymentBase`); the due day of the month is kept. */
 export async function recordSubscriptionPayment(
   merchantId: string,
@@ -106,17 +132,11 @@ export async function recordSubscriptionPayment(
       select: PAYMENT,
     });
     if (repeated) return { payment: repeated, billing: billingSummary(subscription, now) };
-    // Of the day the money came: it is the day that says when the period it pays for begins.
     const paidAt = paymentDate(input.paidAt, now);
-    const { renewal } = await subscriptionTerms(tx, subscription.id, paidAt);
-    assertBilled(subscription, renewal.monthlyPriceIqd);
-    const price = priceForMonths({ ...subscription.plan, ...renewal }, input.months);
+    const months = await bought(tx, subscription, input.months, paidAt);
+    const { price, after, renewal, from: periodFrom, anchorDay } = months;
     const amountIqd = input.amountIqd ?? price;
     if (amountIqd !== price && actor.kind !== "platform_owner") throw ownersPrice(price);
-    const before = subscription.paidThrough;
-    const base = paymentBase(before, paidAt);
-    const anchorDay = (base === before ? subscription.billingAnchorDay : null) ?? base.getUTCDate();
-    const after = addMonths(base, input.months, anchorDay);
     await setPaidThrough(tx, subscription, {
       paidThrough: after,
       anchorDay,
@@ -129,11 +149,13 @@ export async function recordSubscriptionPayment(
         merchantId,
         amountIqd,
         months: input.months,
-        paidThroughBefore: before,
+        paidThroughBefore: subscription.paidThrough,
         paidThroughAfter: after,
         anchorDayBefore: subscription.billingAnchorDay,
         planVersionId: renewal.id,
-        periodFrom: base,
+        periodFrom,
+        // An amount of the owner's own is not the offer's price.
+        ...offerColumns(amountIqd === price ? months.offered : 0),
         method: input.method ?? "other",
         paidAt,
         requestId: input.requestId,

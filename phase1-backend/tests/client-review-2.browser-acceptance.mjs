@@ -37,7 +37,7 @@ const { prisma } = await import("../src/db/prisma.ts");
 const { web } = startWebServer({ port, dbUrl, env: { CODIQ_ALLOW_OWNER_REGISTRATION: "true" } });
 const storeIds = [];
 let browser;
-const iqd = (value) => new Intl.NumberFormat("ar-IQ").format(value);
+const iqd = (value) => new Intl.NumberFormat("ar-IQ-u-nu-latn").format(value);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const goInApp = (page, path) =>
   page.evaluate((to) => {
@@ -244,7 +244,7 @@ try {
     headers: { origin: base },
     data: {
       recipientName: "زبون",
-      fullAddress: "شارع الاختبار ٣",
+      landmark: "شارع الاختبار 3",
       city: "Baghdad",
       governorate: "Baghdad",
       phoneContact: phone,
@@ -265,7 +265,7 @@ try {
   const submit = shopper.getByTestId("checkout-submit");
   await submit.waitFor({ timeout: 15000 });
   // ج-7: the merchant's window for his address, under the fee.
-  await shopper.getByTestId("delivery-window").getByText("يصلك خلال ١–٣ أيّام").waitFor();
+  await shopper.getByTestId("delivery-window").getByText("يصلك خلال 1–3 أيّام").waitFor();
   await shopper.waitForFunction(
     () => !document.querySelector('[data-testid="checkout-submit"]')?.disabled,
     null,
@@ -304,7 +304,7 @@ try {
   await fresh.waitForURL((url) => url.pathname.endsWith("/checkout"), { timeout: 15000 });
   assert.ok(accountReads > 0, "the account was read after signing in");
   // Signed in, his saved address is offered; signed out (or as a guest) it is not.
-  await fresh.getByText("شارع الاختبار ٣").first().waitFor({ timeout: 10000 });
+  await fresh.getByText("شارع الاختبار 3").first().waitFor({ timeout: 10000 });
 
   // ── 9. a market sheet, by keyboard ───────────────────────────────────────
   const market = await newPage();
@@ -409,7 +409,7 @@ try {
   const note = merchant.getByLabel("ملاحظة داخلية جديدة");
   await note.waitFor({ timeout: 15000 });
   const record = merchant.getByTestId("delivery-record");
-  assert.equal(await record.innerText(), "رفض الاستلام ١ من ١");
+  assert.equal(await record.innerText(), "رفض الاستلام 1 من 1");
   assert.equal(await record.getAttribute("data-tone"), "danger");
   await merchant.screenshot({
     path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR ?? "/tmp"}/delivery-record-order.png`,

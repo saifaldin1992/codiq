@@ -30,6 +30,7 @@ const { prisma, server, base, request } = await startTestApi(
 );
 const { enqueueWebhookEvent } = await import("../src/modules/store-webhooks/dispatch.ts");
 const { storeForHost, forgetAddress } = await import("../src/services/store-host.service.ts");
+const { merchantsOpening } = await import("../src/services/entitlement/switches.ts");
 const { renderMessage } = await import("../src/notifications/outbox/render.ts");
 
 /** Each feature, by the name he is told it with. */
@@ -41,9 +42,13 @@ const NAMED = [
   ["integrations", "بكسل سناب وكوكل"],
   ["api_keys", "مفاتيح الربط"],
   ["webhooks", "روابط الإشعار"],
-  ["customer_reliability", "موثوقيّة الزبون"],
+  ["themes", "خط المتجر"],
+  ["abandoned_cart", "تذكير السلة المتروكة"],
 ];
-const [FEATURES, NAMES] = [0, 1].map((at) => NAMED.map((pair) => pair[at]));
+const NAMES = NAMED.map(([, name]) => name);
+/** Not open to any merchant yet: they stop with the others, and nobody is written to of them. */
+const UNTOLD = ["customer_reliability", "card_payment", "auto_whatsapp", "smart_assistant"];
+const FEATURES = [...NAMED.map(([code]) => code), ...UNTOLD];
 const all = (value) => Object.fromEntries(FEATURES.map((code) => [code, value]));
 const planCodes = [];
 
@@ -156,6 +161,8 @@ try {
   });
   await prisma.store.update({ where: { id: store.id }, data: { customDomain: host } });
 
+  await prisma.store.update({ where: { id: store.id }, data: { themeFont: "cairo" } });
+
   /** What works now, each asked where it is used. */
   const working = async () => {
     forgetAddress(host);
@@ -180,11 +187,11 @@ try {
       integrations: Boolean(config.payload.pixels?.ga4MeasurementId),
       api_keys: byKey.status === 200,
       webhooks: sent.length === 1,
+      themes: config.payload.theme?.font === "cairo",
+      abandoned_cart: (await merchantsOpening([merchantId], "abandoned_cart")).has(merchantId),
     };
   };
-  const everything = Object.fromEntries(
-    FEATURES.filter((code) => code !== "customer_reliability").map((code) => [code, true])
-  );
+  const everything = Object.fromEntries(NAMED.map(([code]) => [code, true]));
   const nothing = Object.fromEntries(Object.keys(everything).map((code) => [code, false]));
   const notice = async () => (await his("/availability/notices")).featuresStopping;
   const mails = () =>
@@ -220,7 +227,10 @@ try {
   for (const name of NAMES) assert.ok(body.includes(name) && html.includes(name), name);
   assert.match(subject, /تتوقف|يتوقف/);
   assert.match(body, /باقة small/);
-  const said = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "long", timeZone: "Asia/Baghdad" });
+  const said = new Intl.DateTimeFormat("ar-IQ-u-nu-latn", {
+    dateStyle: "long",
+    timeZone: "Asia/Baghdad",
+  });
   assert.ok(body.includes(said.format(new Date(told.stopsAt))), "the day itself");
   assert.match(body, /محفوظ/, "what he set up is kept");
 

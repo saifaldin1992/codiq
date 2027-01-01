@@ -1,12 +1,13 @@
 /**
  * A stranger's whole purchase in one store, as the load tests make it: one product in a cart
  * from his own address, then «اطلب» as a guest paying cash on delivery in Baghdad.
+ * `cookies` and `headers`: what his browser says besides, with the order.
  * Answers { stage: "cart" | "checkout", status, payload }.
  */
 import { cookieBrowser } from "./cookie-browser.mjs";
 
-export async function guestPurchase({ base, prefix = "", ip, slug, productId, n, key }) {
-  const browser = cookieBrowser(base);
+export async function guestPurchase({ base, prefix = "", ip, slug, productId, n, key, ...said }) {
+  const browser = cookieBrowser(base, said.cookies);
   const send = (path, init) =>
     browser.request(`${prefix}${path}`, {
       ...init,
@@ -20,14 +21,14 @@ export async function guestPurchase({ base, prefix = "", ip, slug, productId, n,
   const phone = `0790${String(1000000 + (n % 9000000)).slice(-7)}`;
   const placed = await send(`/store/${slug}/checkout/guest`, {
     method: "POST",
-    headers: { "idempotency-key": key },
+    headers: { "idempotency-key": key, ...said.headers },
     body: {
       cartVersion: added.payload.cart.version,
       fullName: `متسوّق ${n}`,
       phone,
       address: {
         recipientName: `متسوّق ${n}`,
-        fullAddress: "حي المنصور، شارع ١٤",
+        landmark: "حي المنصور، شارع ١٤",
         city: "بغداد",
         governorate: "Baghdad",
         phoneContact: phone,

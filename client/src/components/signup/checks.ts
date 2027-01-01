@@ -4,7 +4,7 @@ import { STORE_SLUG_PATTERN } from "@shared/stores/slug";
 import { t } from "@/i18n";
 import { DashboardApiError } from "@/lib/dashboard-api";
 import { assessPassword } from "@/lib/password-strength";
-import { toAsciiDigits } from "@/lib/whole-number";
+import { toAsciiDigits } from "@shared/text/digits";
 
 export const FIELDS = [
   "storeName",

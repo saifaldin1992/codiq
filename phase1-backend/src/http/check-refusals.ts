@@ -39,5 +39,11 @@ export function checkRefusal(message: string): Refusal | null {
       "PRICE_ABOVE_COMPARE_AT",
       "السعر الجديد يجب أن يبقى أقل من «السعر قبل الخصم». ارفع السعر قبل الخصم أو امسحه، ثم غيّر السعر."
     );
+  // ق-559: turned on by a door that does not count it against the plan.
+  if (message.includes("plan_hidden_stays_off"))
+    return refusal(
+      "PLAN_HIDDEN",
+      "هذا مخفي لأن باقتك لا تتسع له. رقِّ باقتك ليعود، أو احذف غيره وأظهره من صفحته."
+    );
   return message.includes("product_categories") ? categoryRefusal(message) : null;
 }

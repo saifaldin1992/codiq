@@ -10,7 +10,7 @@ export const arBundles = {
   "bundles.description": "وصف قصير (اختياري)",
   "bundles.price": "سعر الحزمة (د.ع)",
   "bundles.active": "معروضة للزبائن",
-  "bundles.items": "منتجات الحزمة (من ٢ إلى ١٠)",
+  "bundles.items": "منتجات الحزمة (من 2 إلى 10)",
   "bundles.noItems": "ابحث عن منتج وأضفه إلى الحزمة.",
   "bundles.quantity": "الكمية",
   "bundles.remove": "إزالة من الحزمة",

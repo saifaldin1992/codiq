@@ -18,7 +18,9 @@
  *
  * The drop is therefore an EXPLICIT WRITE: the trial row is closed and a new
  * free-plan row is created, in one transaction. No merchant is ever without an
- * active subscription for even an instant.
+ * active subscription for even an instant. ق-558: the free month's week of grace
+ * is inside the row's `endsAt`, so what the free plan does not open stops with
+ * the move itself, and what it has no room for is put away with it (ق-559).
  *
  * NEVER SUSPENSION. Suspension's only lever is `Store.isActive`, which turns
  * every storefront route into a 404 for shoppers who may have undelivered cash
@@ -34,7 +36,13 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { logger } from "../logging/logger.js";
+import { trialMonthEnds, TRIAL_GRACE_DAYS } from "../../../shared/plans/trial.js";
 import { DEFAULT_PLAN_CODE, TRIAL_PLAN_CODE } from "../services/entitlement.service.js";
+import { featuresToStop } from "../services/entitlement/features-stopping.js";
+import { ENOUGH_FOR_ALL_HE_HAS } from "../services/plan-fit/apply.js";
+import { landOnFree } from "../services/plan-fit/move.js";
+import { whatLeaves } from "../services/plan-fit/view.js";
+import { settleStoreDomains } from "../services/store-domain-pause.js";
 
 /**
  * Ten minutes. The trial is thirty days, so precision here is worth nothing and
@@ -50,6 +58,38 @@ interface TrialExpiryResult {
   expired: number;
   /** …and successfully moved onto the free plan. */
   movedToFree: number;
+}
+
+type Lapsed = { id: string; merchantId: string };
+
+/** One merchant's move, in one transaction; an earlier pass, or the owner's hand, wins over it. */
+async function moveToFree({ id, merchantId }: Lapsed, freePlanId: string, now: Date) {
+  await prisma.$transaction(async (tx) => {
+    const stopping = await featuresToStop(tx, { id }, freePlanId, now, now);
+    // Conditioned on still being active, so two overlapping passes cannot
+    // both move the same merchant and leave him with two free rows.
+    const closed = await tx.merchantSubscription.updateMany({
+      where: { id, status: "active" },
+      data: { status: "expired" },
+    });
+    if (closed.count === 0) return;
+    // Re-checked INSIDE the transaction: the owner may have assigned a
+    // paid plan by hand between the read above and this write, and that
+    // decision must win over an expiry the job noticed first.
+    const stillUncovered = await tx.merchantSubscription.findFirst({
+      where: { merchantId, status: "active", OR: [{ endsAt: null }, { endsAt: { gt: now } }] },
+      select: { id: true },
+    });
+    if (stillUncovered) return;
+    await tx.merchantSubscription.create({
+      data: {
+        ...{ merchantId, planId: freePlanId, status: "active", countsFrom: now },
+        ...(Object.keys(stopping.days).length ? { featuresStopping: stopping.days } : {}),
+      },
+    });
+    await landOnFree(tx, merchantId, freePlanId, now);
+  }, ENOUGH_FOR_ALL_HE_HAS);
+  await settleStoreDomains(merchantId, now);
 }
 
 export async function expireLapsedTrials(now = new Date()): Promise<TrialExpiryResult> {
@@ -88,30 +128,7 @@ export async function expireLapsedTrials(now = new Date()): Promise<TrialExpiryR
 
     for (const subscription of lapsed) {
       try {
-        await prisma.$transaction(async (tx) => {
-          // Conditioned on still being active, so two overlapping passes cannot
-          // both move the same merchant and leave him with two free rows.
-          const closed = await tx.merchantSubscription.updateMany({
-            where: { id: subscription.id, status: "active" },
-            data: { status: "expired" },
-          });
-          if (closed.count === 0) return;
-          // Re-checked INSIDE the transaction: the owner may have assigned a
-          // paid plan by hand between the read above and this write, and that
-          // decision must win over an expiry the job noticed first.
-          const stillUncovered = await tx.merchantSubscription.findFirst({
-            where: {
-              merchantId: subscription.merchantId,
-              status: "active",
-              OR: [{ endsAt: null }, { endsAt: { gt: now } }],
-            },
-            select: { id: true },
-          });
-          if (stillUncovered) return;
-          await tx.merchantSubscription.create({
-            data: { merchantId: subscription.merchantId, planId: freePlan.id, status: "active" },
-          });
-        });
+        await moveToFree(subscription, freePlan.id, now);
         result.movedToFree += 1;
       } catch (error) {
         // One merchant's failure must not stop the pass: the others are equally
@@ -139,6 +156,9 @@ export async function expireLapsedTrials(now = new Date()): Promise<TrialExpiryR
  * at all reaches the one who does not. He simply finds himself on a smaller
  * plan one morning, having never been asked.
  *
+ * The three days are before the free month's own last day; the week after it is
+ * the row's (shared/plans/trial.ts), so the window is read from `endsAt` less a week.
+ *
  * ONE ROW PER SUBSCRIPTION, ENFORCED BY THE DATABASE. The scanner wakes every
  * ten minutes and this window is three days wide, so it will see the same
  * merchant some four hundred times. `dedupeKey` + the partial unique index from
@@ -164,12 +184,15 @@ interface TrialReminderResult {
 
 export async function remindEndingTrials(now = new Date()): Promise<TrialReminderResult> {
   const result: TrialReminderResult = { due: 0, enqueued: 0 };
-  const horizon = new Date(now.valueOf() + TRIAL_REMINDER_DAYS_BEFORE * 86_400_000);
+  const after = (days: number) => new Date(now.valueOf() + days * 86_400_000);
 
   const ending = await prisma.merchantSubscription.findMany({
     where: {
       status: "active",
-      endsAt: { gt: now, lte: horizon },
+      endsAt: {
+        gt: after(TRIAL_GRACE_DAYS),
+        lte: after(TRIAL_GRACE_DAYS + TRIAL_REMINDER_DAYS_BEFORE),
+      },
       plan: { code: TRIAL_PLAN_CODE },
       // `Merchant.email` is NOT NULL and unique, so there is no address-less
       // merchant to skip here; a disabled one is skipped because telling him his
@@ -178,17 +201,18 @@ export async function remindEndingTrials(now = new Date()): Promise<TrialReminde
       merchant: { isActive: true },
     },
     orderBy: { id: "asc" },
-    select: { id: true, endsAt: true, merchant: { select: { email: true, businessName: true } } },
+    select: {
+      ...{ id: true, merchantId: true, endsAt: true },
+      merchant: { select: { email: true, businessName: true } },
+    },
   });
   result.due = ending.length;
 
   for (const subscription of ending) {
     const recipient = subscription.merchant.email;
     if (!recipient || !subscription.endsAt) continue;
-    const daysLeft = Math.max(
-      1,
-      Math.ceil((subscription.endsAt.valueOf() - now.valueOf()) / 86_400_000)
-    );
+    const monthEnds = trialMonthEnds(subscription.endsAt);
+    const daysLeft = Math.max(1, Math.ceil((monthEnds.valueOf() - now.valueOf()) / 86_400_000));
     try {
       await prisma.notificationOutbox.create({
         data: {
@@ -202,9 +226,12 @@ export async function remindEndingTrials(now = new Date()): Promise<TrialReminde
           dedupeKey: `trial_ending:${subscription.id}`,
           payload: {
             businessName: subscription.merchant.businessName,
-            endsAt: subscription.endsAt.toISOString(),
+            endsAt: monthEnds.toISOString(),
+            movesAt: subscription.endsAt.toISOString(),
             daysLeft,
             afterPlanCode: DEFAULT_PLAN_CODE,
+            // ق-559: what the free plan has no room for, when there is any.
+            leaving: await whatLeaves(subscription.merchantId, now),
           },
         },
       });

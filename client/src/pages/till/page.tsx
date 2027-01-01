@@ -6,7 +6,7 @@ import "@/i18n/for-till"; // first: its words
 import { useParams } from "wouter";
 import { PrintPaper } from "@/components/till-paper/PrintPaper";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
-import { SaleNotSaved, SessionEnded } from "./Banners";
+import { MonthFull, SaleNotSaved, SessionEnded } from "./Banners";
 import { Cart } from "./Cart";
 import { CashPanel } from "./CashPanel";
 import { DeviceChooser, DevicesFailed, NoDevice } from "./Devices";
@@ -39,6 +39,7 @@ function TillScreen({ till }: { till: TillView }) {
       <OthersWaitingBanner count={queueState.waitingForOthers} />
       <SessionEnded till={till} />
       <SaleNotSaved till={till} />
+      <MonthFull till={till} />
 
       {/* -------- device loading / error / none -------- */}
       {devices === null && !devicesError && (

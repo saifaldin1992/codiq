@@ -7,8 +7,9 @@
  *   3. Orders already placed keep their numbers, and the count starts above any short one.
  *   4. The customer follows his order by the short number, in his own digits; whoever tries
  *      numbers against one phone is stopped for the day, and finding costs him nothing.
- *   5. «أقرب نقطة دالة» is never required; written, it reaches the order, the label, the
- *      courier's file and the store's own, and an exchange goes to the same place.
+ *   5. Every delivery has «أقرب نقطة دالة» (ق-565), whoever writes the order; it reaches the
+ *      order, the label, the courier's file and the store's own, and an exchange goes to the same
+ *      place. An address saved with a street before keeps it, in the same line, until he edits it.
  *
  * Run: pnpm orders:numbers
  */
@@ -17,6 +18,7 @@ import { randomUUID } from "node:crypto";
 import { cookieBrowser } from "./helpers/cookie-browser.mjs";
 import { jsonRequest } from "./helpers/json-request.mjs";
 import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
+import { storefrontBuyer } from "./helpers/storefront-buyer.mjs";
 
 process.env.SESSION_JWT_SECRET ??= "order-numbers-test-secret-only-not-for-production";
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
@@ -63,7 +65,7 @@ async function shop(tag, n) {
       body: { productId: product.id, quantity: 1 },
     });
     assert.equal(added.status, 200, JSON.stringify(added.payload));
-    const place = { governorate: "Baghdad", city: "بغداد", fullAddress: "الكرادة، شارع ٦٢" };
+    const place = { governorate: "Baghdad", city: "بغداد", landmark: "الكرادة، شارع ٦٢" };
     return shopper.request(`/store/${store.slug}/checkout/guest`, {
       method: "POST",
       headers: { "idempotency-key": randomUUID() },
@@ -88,23 +90,23 @@ async function shop(tag, n) {
         phone,
         governorate: "Baghdad",
         city: "بغداد",
-        fullAddress: "حي الجامعة، زقاق ٤",
+        landmark: "حي الجامعة، زقاق ٤",
         ...extra,
       },
     });
-  const typed = () =>
+  const typed = (address = {}) =>
     merchant("/manual-orders", {
       method: "POST",
       body: {
         idempotencyKey: randomUUID(),
         customer: { fullName: "زبون بالهاتف", phone: phoneOf(70) },
-        address: { governorate: "بغداد", city: "الكرادة", line1: "شارع ٦٢، دار ٤" },
+        address: { governorate: "بغداد", city: "الكرادة", landmark: "شارع ٦٢، دار ٤", ...address },
         items: [{ variantId: variant.id, quantity: 1 }],
       },
     });
   const track = (orderNumber, phone) =>
     request(`/store/${store.slug}/orders/track`, { method: "POST", body: { orderNumber, phone } });
-  return { store, merchant, guest, landing, typed, track };
+  return { store, product, variant, merchant, guest, landing, typed, track };
 }
 
 const numberOf = ({ status, payload }) => {
@@ -117,7 +119,21 @@ try {
   const A = await shop("a", 1);
   const B = await shop("b", 2);
 
-  // ── 5 first: the box is optional, and its words are kept as they were typed ──────────────
+  // ── 5 first: no delivery without a landmark (ق-565), and its words are kept as typed ──────
+  const without = { landmark: undefined };
+  for (const refused of [
+    await A.guest(phoneOf(1), without),
+    await A.guest(phoneOf(1), { landmark: " " }),
+    await A.landing(phoneOf(1), without),
+    await A.landing(phoneOf(1), { landmark: "هن" }),
+  ]) {
+    assert.equal(refused.status, 400, JSON.stringify(refused.payload));
+    assert.equal(refused.payload.error.message, "أقرب نقطة دالة: اكتبها ليصل إليك المندوب.");
+  }
+  const byHand = await A.typed(without);
+  assert.equal(byHand.status, 422, JSON.stringify(byHand.payload));
+  assert.match(JSON.stringify(byHand.payload.error), /landmark/);
+  assert.equal(await prisma.storeOrder.count({ where: { storeId: A.store.id } }), 0);
   const plain = await A.guest(phoneOf(1));
   const haydar = cookieBrowser(base);
   const placed = await A.landing(phoneOf(2), { landmark: ` ${LANDMARK} ` }, haydar);
@@ -129,12 +145,17 @@ try {
 
   const row = (orderNumber, { store } = A) =>
     prisma.storeOrder.findFirstOrThrow({ where: { storeId: store.id, orderNumber } });
-  assert.equal((await row("1001")).shippingLandmark, null, "left empty, it is nothing at all");
+  const first = await row("1001");
+  assert.deepEqual(
+    [first.shippingAddressLine1, first.shippingAddressLine2, first.shippingLandmark],
+    [null, "بغداد", "الكرادة، شارع ٦٢"]
+  );
+  assert.equal((await row("1003")).shippingLandmark, "شارع ٦٢، دار ٤", "…and one he typed");
   const marked = await row("1002");
   assert.equal(marked.shippingLandmark, LANDMARK);
-  const long = await A.guest(phoneOf(3), { landmark: "ن".repeat(201) });
+  const long = await A.guest(phoneOf(3), { landmark: "ن".repeat(301) });
   assert.equal(long.status, 400, JSON.stringify(long.payload));
-  assert.match(long.payload.error.message, /أقرب نقطة دالة: حتى 200 حرف/);
+  assert.match(long.payload.error.message, /أقرب نقطة دالة: حتى 300 حرف/);
 
   // …and it reaches whoever carries the parcel
   const seen = await A.merchant(`/orders/${marked.id}`);
@@ -243,6 +264,45 @@ try {
   assert.deepEqual(guessing.slice(28), [404, 404, 429, 429], "thirty misses a day");
   const his = await askedAllDay(phoneOf(1), () => "1001");
   assert.deepEqual(new Set(his), new Set([200]), "his own order, as often as he likes");
+
+  // ── 5 again: an address in the book ──────────────────────────────────────────────────────
+  const { slug } = B.store;
+  const buyer = storefrontBuyer({
+    request,
+    prisma,
+    base,
+    slug,
+    testId,
+    password: "OrderBook!2026",
+  });
+  const amal = await buyer.shopper(7);
+  const book = `/store/${slug}/account/addresses`;
+  const saved = async () => (await request(book, { token: amal.token })).payload.addresses[0];
+  const orderNow = async () => {
+    await buyer.add(amal, B.product.id, B.variant.id, 1);
+    const paid = await buyer.pay(amal);
+    assert.equal(paid.status, 201, JSON.stringify(paid.payload));
+    const { shippingAddressLine1, shippingLandmark } = paid.payload.order;
+    return [shippingAddressLine1, shippingLandmark];
+  };
+  const before = (street, landmark) =>
+    prisma.customerAddress.update({
+      where: { id: amal.addressId },
+      data: { fullAddress: street, landmark },
+    });
+  await before("شارع ٦٢، دار ٤", null);
+  assert.equal((await saved()).landmark, "شارع ٦٢، دار ٤", "a street alone stands for it");
+  assert.deepEqual(await orderNow(), [null, "شارع ٦٢، دار ٤"]);
+  await before("شارع ٦٢، دار ٤", LANDMARK);
+  assert.equal((await saved()).landmark, `شارع ٦٢، دار ٤ — ${LANDMARK}`, "and both are read");
+  assert.deepEqual(await orderNow(), [null, `شارع ٦٢، دار ٤ — ${LANDMARK}`]);
+  const edit = (body) =>
+    request(`${book}/${amal.addressId}`, { method: "PATCH", token: amal.token, body });
+  assert.equal((await edit({ isDefault: true })).status, 200);
+  assert.equal((await saved()).landmark, `شارع ٦٢، دار ٤ — ${LANDMARK}`, "not touched, it stays");
+  assert.equal((await edit({ landmark: "" })).status, 400, "an address is not left without one");
+  assert.equal((await edit({ landmark: LANDMARK })).status, 200);
+  assert.deepEqual(await orderNow(), [null, LANDMARK], "what he wrote last is the whole of it");
   console.log(JSON.stringify({ suite: "order-numbers", status: "passed" }));
 } finally {
   server.close();

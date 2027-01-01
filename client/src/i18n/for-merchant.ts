@@ -12,6 +12,7 @@ import { arMerchantProfile } from "./ar-merchant-profile";
 import { arPicker } from "./ar-picker";
 import { arPlatformBrands } from "./ar-platform-brands";
 import { arPreorder } from "./ar-preorder";
+import { arRecovery } from "./ar-recovery";
 import { arTrust } from "./ar-trust";
 
 addWords(
@@ -26,5 +27,6 @@ addWords(
   arPicker,
   arPlatformBrands,
   arPreorder,
+  arRecovery,
   arTrust
 );

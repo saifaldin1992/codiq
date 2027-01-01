@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { dashboardApi as call } from "@/lib/dashboard-api";
 import { Notice } from "@/components/ui/notice";
+import { LOCALE } from "@/lib/locale";
 
 type Side = { count: number; averageScore: number | null; resolvedRate: number | null };
 type Usage = {
@@ -25,7 +26,7 @@ type Usage = {
   ratings: { trial: Side; rest: Side };
 };
 const box = "rounded-xl border border-codiq-border p-3";
-const num = (value: number) => value.toLocaleString("en-US");
+const num = (value: number) => value.toLocaleString(LOCALE);
 const pct = (value: number | null) => (value === null ? "—" : `${Math.round(value * 100)}٪`);
 const score = (value: number | null) => (value === null ? "—" : `${value} / 5`);
 const OFF = "متوقّف: لم يُربط المساعد الذكيّ بعد — يجيب بالقواعد والأزرار وحدها.";

@@ -31,7 +31,7 @@ const COMPLETE = {
   NODE_ENV: "production",
   // Security pass 2026-11: a database across a network is reached over TLS.
   // ق-402: …and signed in to as codiq_app, never as the owner.
-  DATABASE_URL: "postgresql://codiq_app.ref:p@x/y?sslmode=require",
+  DATABASE_URL: "postgresql://codiq_app:p@x/y?sslmode=require",
   // ق-231: 44 base64 characters, the shape `openssl rand -base64 32` produces.
   // It used to read "s" — and the assertion below called that «fully
   // configured», which is the whole defect this line now refuses to describe.
@@ -495,6 +495,17 @@ assert.equal(
   "a server that says it is a test boots"
 );
 assert.equal(testSwitchBootRefusal({ NODE_ENV: "production" }), null, "no switch, no refusal");
+// ق-575: the platform's main copy refuses them whatever it is told; staging is where they are used.
+for (const name of [
+  "CODIQ_PHONE_CODES_PROVIDER",
+  "CODIQ_WHATSAPP_PROVIDER",
+  "CODIQ_PAYMENTS_PROVIDER",
+]) {
+  const told = { NODE_ENV: "production", CODIQ_ALLOW_TEST_SWITCHES: "true", [name]: "fake" };
+  const main = testSwitchBootRefusal({ ...told, CODIQ_ENVIRONMENT: "production" });
+  assert.ok(main?.includes(name), `${name}: the main copy`);
+  assert.equal(testSwitchBootRefusal({ ...told, CODIQ_ENVIRONMENT: "staging" }), null, name);
+}
 assert.equal(
   testSwitchBootRefusal({ CODIQ_ALLOW_OWNER_REGISTRATION: "true" }),
   null,
@@ -505,7 +516,8 @@ summary.bootRefusal = "production refuses test switches unless CODIQ_ALLOW_TEST_
 // ق-402: the server's address signs in as codiq_app — reported anywhere it is deployed, built from
 // the pooled address and one password, and impossible to build without that password.
 {
-  const owner = "postgresql://postgres.ref:secret@pooler.example.com:6543/db?sslmode=require";
+  const owner =
+    "postgresql://neondb_owner:secret@ep-calm-river-pooler.example.com/db?sslmode=require";
   const asOwner = reportEnvironment({ ...COMPLETE, CODIQ_POSTGRES_URL: owner });
   const group = asOwner.groups.find((entry) => entry.key === "database");
   assert.equal(group.verdict, "incomplete", "a deployed server on the owner's role is reported");
@@ -513,15 +525,24 @@ summary.bootRefusal = "production refuses test switches unless CODIQ_ALLOW_TEST_
   const local = { ...COMPLETE, DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/dev" };
   assert.equal(reportEnvironment(local).ok, true, "a database on this machine has one role");
 
+  // ق-571: …and on Neon it goes through the pooler.
+  const zone = "c-2.eu-central-1.aws.neon.tech/neondb?sslmode=require";
+  const onNeon = (host) =>
+    reportEnvironment({ ...COMPLETE, DATABASE_URL: `postgresql://codiq_app:p@${host}.${zone}` });
+  assert.equal(onNeon("ep-calm-river-pooler").ok, true);
+  const direct = onNeon("ep-calm-river").groups.find((entry) => entry.key === "database");
+  assert.equal(direct.verdict, "incomplete", "a server past the pooler is reported");
+  assert.match(direct.weakness ?? direct.consequence, /-pooler/, "and told which address to copy");
+
   const { appRoleUrl, roleOf } = await import("../src/db/app-role.ts");
   assert.equal(appRoleUrl(owner, undefined), null, "no password, no address");
   assert.equal(appRoleUrl(owner, "  "), null);
   const built = new URL(appRoleUrl(owner, "p@ss/word?1"));
-  assert.equal(built.username, "codiq_app.ref", "the pooler's project stays in the name");
+  assert.equal(built.username, "codiq_app", "the role's name and nothing after it");
   assert.equal(decodeURIComponent(built.password), "p@ss/word?1");
   assert.equal(
     built.host + built.pathname + built.search,
-    "pooler.example.com:6543/db?sslmode=require"
+    "ep-calm-river-pooler.example.com/db?sslmode=require"
   );
   assert.equal(roleOf(built.toString()), "codiq_app");
   assert.equal(appRoleUrl(built.toString(), undefined), built.toString(), "already on it: kept");

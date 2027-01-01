@@ -14,7 +14,7 @@
  * `checkout-governorate` by test id, and a refactor must not move them.
  *
  * ق-465 — a guest who receives his own order is asked five things in all: his name and number
- * once, above, and the governorate, the city and the address here (`recipient="none"`).
+ * once, above, and the governorate, the city and the nearest landmark here (`recipient="none"`).
  */
 import { Input } from "@/components/ui/input";
 import { AreasProblem } from "@/components/storefront/areas-problem";
@@ -22,19 +22,18 @@ import type { DeliveryAreas } from "@/components/storefront/use-delivery-areas";
 import { SelectField } from "@/components/ui/field";
 import { t } from "@/i18n";
 import { iqd } from "@/lib/locale";
+import { LANDMARK_MAX, LANDMARK_MIN } from "@shared/storefront/landmark";
 
 export type AddressDraft = {
   recipientName: string;
-  fullAddress: string;
   city: string;
   governorate: string;
   phoneContact: string;
-  /** ق-470: he may leave it empty. */
+  /** ق-565: «أقرب نقطة دالة». */
   landmark: string;
 };
 export const emptyAddress: AddressDraft = {
   recipientName: "",
-  fullAddress: "",
   city: "",
   governorate: "",
   phoneContact: "",
@@ -49,11 +48,12 @@ type AddressInputProps = {
   /** What the phone may fill by itself (S-20): the browser's own names for these fields. */
   autoComplete: string;
   phone?: boolean;
-  optional?: boolean;
+  /** ق-565: the landmark’s, whose text has the server’s own limits. */
+  hint?: string;
 };
 
 function AddressInput(props: AddressInputProps) {
-  const { id, label, value, onChange, autoComplete, phone, optional } = props;
+  const { id, label, value, onChange, autoComplete, phone, hint } = props;
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="text-sm font-bold text-codiq-text-secondary">
@@ -64,8 +64,8 @@ function AddressInput(props: AddressInputProps) {
         value={value}
         autoComplete={autoComplete}
         onChange={(event) => onChange(event.target.value)}
-        required={!optional}
-        maxLength={optional ? 200 : undefined}
+        required
+        {...(hint ? { placeholder: hint, minLength: LANDMARK_MIN, maxLength: LANDMARK_MAX } : {})}
         className={`h-11 rounded-xl ${phone ? "text-left" : ""}`}
         {...(phone
           ? { type: "tel", inputMode: "tel", dir: "ltr", placeholder: "07XXXXXXXXX" }
@@ -131,19 +131,10 @@ export function AddressForm({
       />
       <div className="sm:col-span-2">
         <AddressInput
-          id={`${idPrefix}-address`}
-          label="العنوان التفصيلي"
-          autoComplete="street-address"
-          value={draft.fullAddress}
-          onChange={(value) => set({ fullAddress: value })}
-        />
-      </div>
-      <div className="sm:col-span-2">
-        <AddressInput
           id={`${idPrefix}-landmark`}
           label={t("areas.landmark")}
           autoComplete="off"
-          optional
+          hint={t("areas.landmark.hint")}
           value={draft.landmark}
           onChange={(value) => set({ landmark: value })}
         />

@@ -44,7 +44,7 @@ const KEYS = {
   CODIQ_CF_MAIL_API_TOKEN: "cf_test_not_a_real_token_0000",
   CODIQ_CF_MAIL_ACCOUNT_ID: "0123456789abcdef0123456789abcdef",
 };
-const ENV = { NODE_ENV: "production", CODIQ_MAIL_FROM: "كودك <no-reply@codiq.test>", ...KEYS };
+const ENV = { NODE_ENV: "production", CODIQ_MAIL_FROM: "كودك <noreply@codiq.test>", ...KEYS };
 const MINUTE = 60 * 1000;
 const start = Date.now();
 const at = (offset) => new Date(start + offset);
@@ -82,7 +82,7 @@ try {
   const [mail] = from(second, "refused");
   assert.match(mail.text, /رمزك هو 481920/, "1: the same code");
   assert.match(mail.subject, /^رمزك في /);
-  assert.deepEqual(mail.from, { address: "no-reply@codiq.test", name: "كودك" });
+  assert.deepEqual(mail.from, { address: "noreply@codiq.test", name: "كودك" });
   const [asked] = second.requests;
   assert.equal(
     asked.path,

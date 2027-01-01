@@ -1,6 +1,6 @@
 /**
  * A store's market reputation — the score, its tier and the badges earned by
- * numbers (docs/MARKETPLACE_PLAN.md D5, D6). PURE: facts in, verdict out, so the
+ * numbers (docs/history/MARKETPLACE_PLAN.md D5, D6). PURE: facts in, verdict out, so the
  * whole rule is testable without a database (market-score.unit.mjs) and the
  * job that feeds it stays a thin SQL read.
  *

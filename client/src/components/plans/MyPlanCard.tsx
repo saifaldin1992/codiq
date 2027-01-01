@@ -4,24 +4,31 @@ import { RenewalTerms, type Renewal } from "@/components/account/RenewalTerms";
 import { Card } from "@/components/ui/card";
 import { t } from "@/i18n";
 import { day, iqd } from "@/lib/locale";
+import type { FirstOfferView } from "@shared/plans/first-offer";
+import { planTitle } from "@shared/plans/plan-name";
 import { type Entitlement, UsageBars } from "./UsageBars";
 
 export type MyPlan = {
   plan: { code: string; name: string; monthlyPriceIqd: number };
-  subscription: { endsAt: string | null; isTrial: boolean };
+  subscription: { endsAt: string | null; trialEndsAt: string | null; isTrial: boolean };
   renewal: Renewal | null;
+  /** ق-561: the first merchants' offer, while it is his to take or his price. */
+  offer: FirstOfferView | null;
   entitlements: Entitlement[];
 };
 
-/** ق-181: a free month is called one, with its last day and what comes after it. */
-function whenText({ subscription, renewal }: MyPlan) {
-  if (subscription.isTrial && subscription.endsAt)
-    return t("plans.mine.trial", { date: day(subscription.endsAt) });
+/** ق-181, ق-558: a free month is called one, with its last day and the week that follows it. */
+function whenText({ subscription: { endsAt, trialEndsAt }, renewal }: MyPlan) {
+  if (trialEndsAt && endsAt)
+    return new Date(trialEndsAt) > new Date()
+      ? t("plans.mine.trial", { date: day(trialEndsAt) })
+      : t("plans.mine.trialOver", { date: day(endsAt) });
   return renewal ? t("plans.mine.renews", { date: day(renewal.dueAt) }) : null;
 }
 
 export function MyPlanCard({ mine, onRefresh }: { mine: MyPlan; onRefresh: () => void }) {
-  const { plan, subscription, renewal } = mine;
+  const { plan, subscription, renewal, offer } = mine;
+  const price = offer?.state === "held" ? offer.monthlyPriceIqd : plan.monthlyPriceIqd;
   const free = subscription.isTrial || plan.monthlyPriceIqd === 0;
   const when = whenText(mine);
   return (
@@ -29,7 +36,7 @@ export function MyPlanCard({ mine, onRefresh }: { mine: MyPlan; onRefresh: () =>
       <div data-testid="subscription-plan" className="flex items-start justify-between gap-3">
         <div className="space-y-1">
           <h2 className="text-xl font-bold text-codiq-text">
-            {t("plans.mine.name", { plan: plan.name })}
+            {t("plans.mine.name", { plan: planTitle(plan.name) })}
           </h2>
           {when ? (
             <p
@@ -43,7 +50,7 @@ export function MyPlanCard({ mine, onRefresh }: { mine: MyPlan; onRefresh: () =>
         <div className="flex shrink-0 items-center gap-1">
           <p className="text-end">
             <strong className="font-display text-lg font-bold text-codiq-text">
-              {free ? t("plans.free") : iqd(plan.monthlyPriceIqd)}
+              {free ? t("plans.free") : iqd(price)}
             </strong>
             {free ? null : (
               <span className="block text-xs text-codiq-text-muted">{t("plans.mine.monthly")}</span>

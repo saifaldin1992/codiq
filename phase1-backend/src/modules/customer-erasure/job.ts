@@ -1,8 +1,8 @@
 /**
  * ق-420 — the worker's part: finish what an erasure still owes, then read every «this account was
  * deleted» note against the database. After a restore from an older copy the account is back, with
- * its name; here it is deleted again, before anyone asks. It runs when the worker starts, which is
- * what a restore ends with.
+ * its name; here it is deleted again, before anyone asks. It runs in its turn, and whenever the
+ * worker starts, which is what a restore ends with (notifications/worker-entry.ts).
  */
 import { dbForPlatformDesk } from "../../db/tenant-router.js";
 import { logger } from "../../logging/logger.js";

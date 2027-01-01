@@ -15,6 +15,7 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import { messagingWorld } from "./helpers/messaging-world.mjs";
+import { putOnPlan } from "./helpers/plan-change.js";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION ??= "true";
 const testId = `apik${Date.now().toString(36)}`;
@@ -48,6 +49,7 @@ let world;
 try {
   world = await messagingWorld({ prisma, base, testId, digits });
   const { A, A2, staffA, shopper } = world;
+  await putOnPlan(prisma, A.store.id, "pro"); // the first plan that sells this
   const keys = `/merchant/stores/${A.store.slug}/api-keys`;
 
   // ── 1. made once, kept as a hash ──

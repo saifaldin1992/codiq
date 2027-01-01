@@ -2,7 +2,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { iqd } from "@/lib/locale";
-import { type CatalogProduct, type CatalogVariant, money } from "./shared";
+import { type CatalogProduct, type CatalogVariant, money, priceNow } from "./shared";
 import type { TillView } from "./use-till";
 
 export function ProductCard({
@@ -28,7 +28,7 @@ export function ProductCard({
         </p>
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-bold tabular-nums text-codiq-accent-strong">
-            {iqd(variant.priceIqd)}
+            {iqd(priceNow(product, variant))}
           </span>
           {variant.stockQuantity <= 0 ? (
             <Badge tone="danger">نفد</Badge>
@@ -49,14 +49,21 @@ export function ProductCard({
       </p>
       <div className="space-y-1.5">
         {product.variants.map((variant) => (
-          <VariantRow key={variant.id} variant={variant} onAdd={() => onAdd(product, variant)} />
+          <VariantRow
+            key={variant.id}
+            variant={variant}
+            price={priceNow(product, variant)}
+            onAdd={() => onAdd(product, variant)}
+          />
         ))}
       </div>
     </Card>
   );
 }
 
-function VariantRow({ variant, onAdd }: { variant: CatalogVariant; onAdd: () => void }) {
+type RowProps = { variant: CatalogVariant; price: number; onAdd: () => void };
+
+function VariantRow({ variant, price, onAdd }: RowProps) {
   return (
     <button
       type="button"
@@ -67,7 +74,7 @@ function VariantRow({ variant, onAdd }: { variant: CatalogVariant; onAdd: () => 
       <span className="min-w-0 truncate text-xs font-semibold">{variant.name}</span>
       <span className="flex shrink-0 items-center gap-2">
         <span className="text-xs font-bold tabular-nums text-codiq-accent-strong">
-          {money.format(variant.priceIqd)}
+          {money.format(price)}
         </span>
         {variant.stockQuantity <= 0 ? (
           <Badge tone="danger">نفد</Badge>

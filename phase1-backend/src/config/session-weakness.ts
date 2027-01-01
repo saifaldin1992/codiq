@@ -60,11 +60,16 @@ export function sessionWeakness(environment: NodeJS.ProcessEnv, minBytes: number
  * `env:check` someone must remember to read — a server that writes sign-in codes to its log, or
  * lets anyone register as the platform owner, must not serve one request. A staging box that
  * needs them says so explicitly with `CODIQ_ALLOW_TEST_SWITCHES=true`. Null when it may boot.
+ * ق-575: the main copy (`CODIQ_ENVIRONMENT=production`) refuses them whatever that says.
  */
 export function testSwitchBootRefusal(environment: NodeJS.ProcessEnv): string | null {
   if (environment.NODE_ENV !== "production") return null;
-  if (environment.CODIQ_ALLOW_TEST_SWITCHES?.trim() === "true") return null;
+  const mainCopy = environment.CODIQ_ENVIRONMENT?.trim() === "production";
+  if (!mainCopy && environment.CODIQ_ALLOW_TEST_SWITCHES?.trim() === "true") return null;
   const on = testSwitchesLeftOn(environment);
   if (!on) return null;
-  return `Refusing to start: test switches are on in production (${on.names.join(", ")}). Remove them, or set CODIQ_ALLOW_TEST_SWITCHES=true on a staging or test server.`;
+  const how = mainCopy
+    ? "Remove them: the main copy takes none."
+    : "Remove them, or set CODIQ_ALLOW_TEST_SWITCHES=true on a staging or test server.";
+  return `Refusing to start: test switches are on in production (${on.names.join(", ")}). ${how}`;
 }

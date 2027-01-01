@@ -1,0 +1,21 @@
+/** The merchant's form of one variant, its stock, options and quantity note (ع-9). */
+export const arVariantForm = {
+  "variants.formName": "اسم الخيار",
+  "variants.formCode": "رمز الخيار",
+  "variants.formPrice": "سعر الخيار (د.ع)",
+  "variants.formStock": "مخزون الخيار",
+  "variants.formThreshold": "حد تنبيه الخيار",
+  "variants.stockNew": "الكمية الجديدة للخيار",
+  "variants.stockReason": "سبب تعديل المخزون",
+  "variants.stockReasonText": "تعديل مخزون يدوي",
+  "variants.stockSave": "حفظ مخزون الخيار",
+  "variants.quantityNote": "وصف الكمّيّة (اختياريّ)",
+  "variants.quantityNoteHint": "مثال: 5×5 مل أو علبة 12 قطعة",
+  "variants.options": "القياس واللون وما يشبههما",
+  "variants.addOption": "إضافة خيار",
+  "variants.optionKey": "مفتاح الخيار {n}",
+  "variants.optionKeyHint": "مثال: اللون",
+  "variants.optionValue": "قيمة الخيار {n}",
+  "variants.optionValueHint": "مثال: أحمر",
+  "variants.removeOption": "إزالة الخيار {n}",
+};

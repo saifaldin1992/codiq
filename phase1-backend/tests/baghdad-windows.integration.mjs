@@ -3,7 +3,7 @@
  *
  * Visits, product views and market searches are written under the Baghdad calendar day
  * (`baghdadDay()`), but the windows that read them were cut at `current_date` — the DATABASE's
- * day, which on Supabase is UTC. From 21:00 to midnight UTC the two disagree, so the windows
+ * day, which on Neon is UTC. From 21:00 to midnight UTC the two disagree, so the windows
  * slid by a day: one day too many on one side, one too few on the other.
  *
  * The test makes that disagreement certain instead of waiting for the evening: it moves this

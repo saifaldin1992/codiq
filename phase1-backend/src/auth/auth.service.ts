@@ -1,14 +1,13 @@
 import { verifySecondFactor } from "../services/owner-totp.service.js";
 import { verifyMerchantSecondFactor } from "../services/merchant-totp.service.js";
 import { secondFactorIfEnabled } from "../services/account-totp.js";
-import { config } from "../config.js";
 import { prisma } from "../db/prisma.js";
-import { DEMO_MERCHANT_EMAIL, DEMO_STORE_SLUG } from "../demo/demo-mode.js";
 import { subscribeMerchantToDefaultPlan } from "../services/entitlement.service.js";
 import { answerStaffInvitation } from "./staff-invitation.js";
 import { merchantLanding } from "./merchant-landing.js";
 import { merchantSeatSession } from "./merchant-membership.js";
 import { staffSignIn } from "./staff-sign-in.js";
+import { merchantEntered, staffEntered } from "../services/idle-stores/entered.js";
 import { EMAIL_TAKEN_ON_PLATFORM, HttpError } from "./auth.errors.js";
 import { refusePhoneHeldWithoutProof } from "./customer-phone-holder.js";
 import {
@@ -23,7 +22,7 @@ import {
   normalizeOwnerName,
   toE164,
 } from "./identity.js";
-import { merchantStoreDashboardPath, platformOwnerDashboardPath } from "./redirects.js";
+import { platformOwnerDashboardPath } from "./redirects.js";
 import { domainEvents } from "../events/domain-events.js";
 
 export async function registerPlatformOwner(input: {
@@ -240,6 +239,7 @@ export async function loginMerchant(input: {
     input.totpCode,
     verifyMerchantSecondFactor
   );
+  await merchantEntered(merchant.id); // ق-562: before the store he lands in is chosen
   // The session names one store; which one, and the page, is `merchantLanding` (ق-416).
   const landing = await merchantLanding(merchant.id);
   // ق-218: he signs in normally — the session is real — but every merchant
@@ -252,39 +252,6 @@ export async function loginMerchant(input: {
     storeCount: landing.storeCount,
     ...(mustChangePassword ? { mustChangePassword: true } : {}),
     ...factor,
-  };
-}
-
-/**
- * P27-7 — one-click guest entry for the demo environment.
- *
- * Deliberately NOT a privileged back door: it issues the ordinary merchant session
- * (`createTypedSession("merchant", …)`) for the ONE seeded demo merchant, bound to
- * the ONE seeded demo store, with the same 8-hour lifetime and the same store
- * boundary every other merchant session gets. No password is bypassed for anyone
- * else: the merchant is looked up by the hard-coded seeded email only, and a miss
- * is a plain 404 rather than a fallback to "some merchant".
- *
- * Two independent gates keep it out of every other environment: the route is only
- * registered when the flag is on, and this function refuses when the flag is off.
- */
-export async function loginDemoMerchantGuest() {
-  if (!config.demoMode) throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنصر المطلوب غير موجود.");
-  const merchant = await prisma.merchant.findUnique({
-    where: { email: DEMO_MERCHANT_EMAIL },
-    select: { id: true, isActive: true, approvalStatus: true },
-  });
-  if (!merchant || !merchant.isActive || merchant.approvalStatus !== "approved") {
-    throw new HttpError(404, "DEMO_NOT_SEEDED", "لم تُبذر بيانات النسخة التجريبية بعد.");
-  }
-  const store = await prisma.store.findFirst({
-    where: { slug: DEMO_STORE_SLUG, merchantId: merchant.id, isActive: true },
-    select: { id: true, slug: true },
-  });
-  if (!store) throw new HttpError(404, "DEMO_NOT_SEEDED", "لم تُبذر بيانات النسخة التجريبية بعد.");
-  return {
-    accessToken: await createTypedSession("merchant", merchant.id, store.id),
-    redirectTo: merchantStoreDashboardPath(store.slug),
   };
 }
 
@@ -314,6 +281,7 @@ export async function loginStaff(input: {
   if (!staff || !staff.isActive || !passwordOk) {
     throw new HttpError(401, "INVALID_STAFF_CREDENTIALS", "بيانات الدخول غير صحيحة.");
   }
+  await staffEntered(staff.id, input.storeSlug); // ق-562
   let membership = await prisma.storeStaffMembership.findFirst({
     // PG-2: sign-in must never see a membership that was removed from the team.
     where: {

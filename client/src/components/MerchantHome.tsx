@@ -25,6 +25,7 @@ import { useStart } from "./onboarding/use-start";
 
 /** They arrive for a store that is still starting; one that finished never asks for them. */
 const StartCard = lazyScreen(() => import("./onboarding/StartCard"), "StartCard");
+const PushReminder = lazyScreen(() => import("./push/MerchantPushCard"), "MerchantPushCard");
 const ExampleOrder = lazyScreen(() => import("./onboarding/ExampleOrder"), "ExampleOrder");
 
 export function MerchantHome({
@@ -88,6 +89,9 @@ function HomeScreen({ view }: { view: HomeView }) {
       {!store.verifiedAt ? (
         <VerifyBanner onComplete={() => navigate(dashboard("/settings/storefront"))} />
       ) : null}
+      <Suspense>
+        <PushReminder reminder />
+      </Suspense>
       <HomePromo view={view} />
 
       <div className="max-sm:order-first">

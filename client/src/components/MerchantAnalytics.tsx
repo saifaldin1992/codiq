@@ -37,9 +37,9 @@ import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 
 const RANGE_PRESETS = [
-  { days: 7, label: "٧ أيام" },
-  { days: 30, label: "٣٠ يوماً" },
-  { days: 90, label: "٩٠ يوماً" },
+  { days: 7, label: "7 أيام" },
+  { days: 30, label: "30 يوماً" },
+  { days: 90, label: "90 يوماً" },
 ] as const;
 const INTERVAL_LABELS: Record<Interval, string> = { day: "يومي", week: "أسبوعي", month: "شهري" };
 

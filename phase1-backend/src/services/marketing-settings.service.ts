@@ -18,6 +18,7 @@
  */
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
+import { metaPurchasesAccess } from "./meta-purchases-access.js";
 import {
   assertPlanSwitch,
   planSwitchesView,
@@ -160,6 +161,8 @@ type PublicPixels = {
   tiktokPixelId?: string;
   ga4MeasurementId?: string;
   snapPixelId?: string;
+  /** ق-570: said when the server tells Meta of this store's orders, so the shopper is asked. */
+  ordersToMeta?: true;
 };
 
 export async function publicPixelsConfig(
@@ -173,5 +176,7 @@ export async function publicPixelsConfig(
     const id = settings[key];
     if (id && pattern.test(id) && !stopped.includes(feature)) pixels[key] = id;
   }
+  const tells = pixels.metaPixelId && settings.metaKeySealed;
+  if (tells && (await metaPurchasesAccess(storeId))) pixels.ordersToMeta = true;
   return Object.keys(pixels).length ? pixels : null;
 }

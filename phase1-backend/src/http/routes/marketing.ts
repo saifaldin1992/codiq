@@ -283,7 +283,7 @@ export function registerMarketingRoutes(app: Express) {
       const body = parseOrThrow(abandonedCartSettingsSchema, request.body ?? {});
       response.status(200).json({
         storeSlug: store.slug,
-        settings: await updateAbandonedCartSettings(store.id, body),
+        settings: await updateAbandonedCartSettings(store, body),
       });
     })
   );

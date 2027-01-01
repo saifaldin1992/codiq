@@ -41,6 +41,9 @@ export default function PricesPage() {
             className="max-md:hidden"
           />
         ) : null}
+        <p className="text-center text-sm leading-7 text-codiq-text-secondary">
+          {t("plans.codes.after")}
+        </p>
         <p className="text-center text-xs leading-7 text-codiq-text-muted">{t("plans.foot")}</p>
       </main>
     </div>

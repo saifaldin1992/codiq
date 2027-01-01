@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
-import { VariantField } from "@/components/variants/variant-field";
+import { Input } from "@/components/catalog/shared";
 import { t } from "@/i18n";
 import { failureText } from "@/lib/dashboard-api";
 import { requireWhole } from "@/lib/whole-number";
@@ -38,14 +38,14 @@ export function StockForm({ seen, busy, onSave }: Props) {
   }
   return (
     <div className="mt-3 grid gap-3 rounded-2xl bg-codiq-surface-sunken p-4 sm:grid-cols-[160px_1fr_auto]">
-      <VariantField
+      <Input
         label={t("variants.stockNew")}
         type="number"
         min="0"
         value={quantity}
         onChange={(event) => setQuantity(event.target.value)}
       />
-      <VariantField
+      <Input
         label={t("variants.stockReason")}
         value={reason}
         onChange={(event) => setReason(event.target.value)}

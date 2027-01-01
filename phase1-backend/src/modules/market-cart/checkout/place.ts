@@ -174,8 +174,8 @@ export async function placeMarketOrder(
       cartVersion: storeCartVersion,
       address: address && {
         recipientName: address.recipientName,
-        fullAddress: `${address.district.nameAr} — ${address.addressLine}`,
         city: address.district.nameAr,
+        landmark: address.addressLine,
         governorate: address.governorateKey,
         phoneContact: address.phoneNormalized,
       },

@@ -87,7 +87,7 @@ fs.mkdirSync(artifactsDir, { recursive: true });
 const executablePath =
   process.env.CODIQ_CHROMIUM_PATH ??
   (process.platform === "linux" ? "/usr/bin/chromium" : undefined);
-const fmt = new Intl.NumberFormat("ar-IQ");
+const fmt = new Intl.NumberFormat("ar-IQ-u-nu-latn");
 
 async function waitFor(url) {
   for (let attempt = 0; attempt < 60; attempt += 1) {
@@ -324,7 +324,7 @@ try {
   await digitalPanel.getByTestId("digital-message").getByText("حُفظ.").waitFor({ state: "hidden" });
   assert.equal(await paste.inputValue(), "GIFT-1\nGIFT-2\nGIFT-1", "a failed paste is kept");
   await digitalPanel.getByTestId("digital-add-codes").click();
-  await digitalPanel.getByText("أُضيف ٢، وتُخطّي ١ (فارغ أو مكرّر).").waitFor();
+  await digitalPanel.getByText("أُضيف 2، وتُخطّي 1 (فارغ أو مكرّر).").waitFor();
   assert.equal(await prisma.digitalCode.count({ where: { productId: croppedProduct.id } }), 2);
   await digitalPanel.scrollIntoViewIfNeeded();
   await merchantPage.screenshot({ path: `${artifactsDir}/phase20b-digital-codes.png` });
@@ -558,7 +558,7 @@ try {
   await shopperPage.waitForURL(new RegExp(`/store/${storeSlug}/checkout$`));
   await shopperPage.getByLabel("اسم المستلم").fill("عميلة النمو");
   await shopperPage.getByLabel("هاتف المستلم").fill("+9647722223333");
-  await shopperPage.getByLabel("العنوان التفصيلي").fill("شارع النمو 20B");
+  await shopperPage.getByLabel("أقرب نقطة دالة").fill("شارع النمو 20B");
   await shopperPage.getByLabel("المدينة").fill("Baghdad");
   // ق-162: المحافظة صارت قائمة اختيار — الزبون يرى «بغداد» ويُخزَّن `Baghdad`.
   await shopperPage.getByLabel("المحافظة").selectOption("Baghdad");
@@ -726,7 +726,7 @@ try {
   // ع-6: the marketing reports total the tagged coupons per campaign.
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/marketing/reports`);
   const ramadan = merchantPage.getByTestId("coupon-campaign-رمضان");
-  await ramadan.getByText("١ كوبون", { exact: false }).waitFor();
+  await ramadan.getByText("1 كوبون", { exact: false }).waitFor();
   await merchantPage.getByTestId("coupon-usage-VIPS").getByText("رمضان").waitFor();
 
   // ---------- 8. dashboards carry NO pixels (structural guarantee, verified) ----------

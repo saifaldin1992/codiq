@@ -2,14 +2,14 @@
 import { useState } from "react";
 import { SwatchDot } from "@/components/variants/swatch";
 import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { countedCombinations } from "./count-words";
 import { type Options, type Row, rowsOf, shownRows, type Written } from "./combinations";
 
 type Props = { options: Options; onChange: (options: Options) => void; price: string };
-const NUMBER = { type: "number", min: "0", inputMode: "numeric" } as const;
+const NUMBER = { min: "0", inputMode: "numeric" } as const;
 
 function SameForAll({ options, onChange }: Omit<Props, "price">) {
   const [stock, setStock] = useState("");
@@ -21,7 +21,7 @@ function SameForAll({ options, onChange }: Omit<Props, "price">) {
     <div className="flex items-end gap-2">
       <label className="min-w-0 flex-1 text-xs font-bold text-codiq-text-secondary">
         <span className="mb-1.5 block">{t("options.sameStock")}</span>
-        <TextField
+        <NumberField
           {...NUMBER}
           value={stock}
           data-testid="option-same-stock"
@@ -46,7 +46,7 @@ function Line(props: {
   const box = (name: "stock" | "price", label: string, placeholder?: string) => (
     <label className="text-xs text-codiq-text-muted">
       <span className="mb-1 block">{label}</span>
-      <TextField
+      <NumberField
         {...NUMBER}
         aria-label={`${label} ${row.label}`}
         placeholder={placeholder}

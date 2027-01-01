@@ -4,7 +4,7 @@
  *
  *   --write            put them back
  *   --key <address>    this one picture only
- *   --offsite          from the weekly copy at the other company (ق-556)
+ *   --offsite          from the weekly copy at the other company (ق-579)
  */
 import { restorePictures } from "../src/backup/picture-restore.js";
 import { prisma } from "../src/db/prisma.js";

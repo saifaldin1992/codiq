@@ -318,7 +318,7 @@ flowchart LR
 
 ## 13. المراجع الداخلية
 
-[1]: [الخطة الكاملة للمراحل 1–26](../docs/CODIQ_FULL_PLAN_26_PHASES.md)  
+[1]: [الخطة الكاملة للمراحل 1–26](../CODIQ_FULL_PLAN_26_PHASES.md)  
 [2]: [مبادئ CODIQ الهندسية](../PROJECT_ENGINEERING_PRINCIPLES.md)  
 [3]: [مخطط Prisma والهجرات](../prisma/schema.prisma)  
 [4]: [عقود Express وREST](../phase1-backend/src/http/app.ts)  

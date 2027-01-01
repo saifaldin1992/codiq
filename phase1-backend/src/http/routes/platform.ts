@@ -163,15 +163,15 @@ export function registerPlatformRoutes(app: Express) {
       // like the archive routes themselves. isRecommended joins them: moving
       // «توصية المنصة» onto a plan is the owner's commercial word, and it steers
       // every visitor reading the public pricing grid. The price is his too (ق-410).
-      // Read on the RAW body and BEFORE the schema, deliberately: a staff member
-      // who sends `commissionBps` must be told it is the owner's field, not that
-      // it was the wrong type. Answering the shape first would hide the boundary.
+      // Read on the RAW body and BEFORE the schema, deliberately: a staff member who sends
+      // `commissionBps` must be told it is the owner's field, not that it was the wrong type.
       refuseOwnerOnlyPlanFields(actor.kind, request.body, [
         "monthlyPriceIqd",
         "annualMonthsFree",
         "commissionBps",
         "isActive",
         "isRecommended",
+        "isListed",
       ]);
       response.status(200).json({
         plan: await updatePlan(

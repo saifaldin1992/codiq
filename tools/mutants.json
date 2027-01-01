@@ -279,8 +279,8 @@
     "id": "renewal-paid-value",
     "why": "paid days are worth today's price, whatever they were paid under",
     "file": "phase1-backend/src/services/entitlement/plan-change.ts",
-    "find": "if (!periodFrom || !planVersion) continue;",
-    "replace": "continue;",
+    "find": "if (!periodFrom || !planVersion) return [];",
+    "replace": "return [];",
     "suites": [
       "renewal-terms:test"
     ]
@@ -529,8 +529,8 @@
     "id": "mail-same-key",
     "why": "a retried message arrives twice when the provider's answer was lost",
     "file": "phase1-backend/src/notifications/outbox/carry.ts",
-    "find": "const { id: key, recipient: to } = row;",
-    "replace": "const { recipient: to } = row;\n  const key = crypto.randomUUID();",
+    "find": "const key = row.providerMessageId ? `${row.id}.${row.providerMessageId}` : row.id;",
+    "replace": "const key = crypto.randomUUID();",
     "suites": [
       "mail:retry"
     ]
@@ -546,6 +546,26 @@
     ]
   },
   {
+    "id": "mail-came-back",
+    "why": "a message that came back is remembered by its company, and never sent again",
+    "file": "phase1-backend/src/notifications/outbox/carry.ts",
+    "find": "const key = row.providerMessageId ? `${row.id}.${row.providerMessageId}` : row.id;",
+    "replace": "const key = row.id;",
+    "suites": [
+      "mail:day"
+    ]
+  },
+  {
+    "id": "mail-last-of-the-day",
+    "why": "ordinary messages use up the day, and a password has none left",
+    "file": "phase1-backend/src/notifications/daily-quota.ts",
+    "find": "const KEPT_FROM = 80;",
+    "replace": "const KEPT_FROM = 800;",
+    "suites": [
+      "mail:day"
+    ]
+  },
+  {
     "id": "mail-dead-link",
     "why": "a mail whose link no longer opens is sent",
     "file": "phase1-backend/src/notifications/outbox/batch.ts",
@@ -553,6 +573,36 @@
     "replace": "if (!linkExpired(row, row.createdAt) && false)",
     "suites": [
       "mail:retry"
+    ]
+  },
+  {
+    "id": "fault-without-a-line",
+    "why": "a report arrives and does not say where the fault was",
+    "file": "phase1-backend/src/observability/sentry.ts",
+    "find": "const DEEPEST = 10;",
+    "replace": "const DEEPEST = 6;",
+    "suites": [
+      "sentry:test"
+    ]
+  },
+  {
+    "id": "fault-quotes-the-row",
+    "why": "a refused row leaves the server whole, with the customer's name and address",
+    "file": "phase1-backend/src/logging/redact.ts",
+    "find": ".replace(FAILING_ROW, \"$1(…).\")",
+    "replace": "",
+    "suites": [
+      "sentry:test"
+    ]
+  },
+  {
+    "id": "fault-said-every-time",
+    "why": "one broken page uses up a month of reports",
+    "file": "phase1-backend/src/observability/report-limit.ts",
+    "find": "if (seen && now - seen.saidAt < SAME_MS) return false;",
+    "replace": "",
+    "suites": [
+      "sentry:test"
     ]
   }
 ]

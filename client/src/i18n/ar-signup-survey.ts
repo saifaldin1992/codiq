@@ -11,9 +11,9 @@ export const arSignupSurvey = {
   "survey.channel.nowhere": "لم أبدأ بعد",
   "survey.orders": "كم طلباً يصلك في الشهر؟",
   "survey.orders.none": "لا شيء بعد",
-  "survey.orders.1-50": "١–٥٠",
-  "survey.orders.51-300": "٥١–٣٠٠",
-  "survey.orders.300+": "أكثر من ٣٠٠",
+  "survey.orders.1-50": "1–50",
+  "survey.orders.51-300": "51–300",
+  "survey.orders.300+": "أكثر من 300",
   "survey.ordersShort": "الطلبات شهرياً: {band}",
   "survey.separator": "، ",
 };

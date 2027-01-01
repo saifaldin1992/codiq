@@ -4,7 +4,7 @@
  */
 import "@/i18n/for-merchant"; // first: its words
 import type { OrderListPreset } from "@/lib/order-list-preset";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardFrame, DashboardGate } from "@/components/dashboard-shell/frame";
 import { HelpBeside } from "@/components/help/help-beside";
@@ -34,7 +34,8 @@ import { t } from "@/i18n";
 import type { MessageKey } from "@/i18n/ar";
 import { useStoreAttention } from "@/lib/store-attention";
 import { sectionIcon } from "@/components/ui/section-icon";
-import { exchange } from "@/lib/net";
+import { useMerchantApp } from "@/lib/merchant-push";
+import { useMerchantGate } from "@/components/merchant-shell/use-gate";
 import { AllSections, OrderWorkspace } from "@/dashboard/shell-panels";
 
 /** The page's address without its store, and today's address of a page that moved. */
@@ -77,44 +78,8 @@ const BAR = [
 
 export default function MerchantDashboard() {
   const [location, navigate] = useLocation();
-  // ق-226: this shell drew itself for ANYONE who typed the URL — the only one of
-  // four that did. Nothing leaked, because every screen's own request was refused
-  // by the server; what happened instead was worse to read: a signed-out merchant
-  // got a full dashboard whose every card said «تعذر التحميل», and a store
-  // employee or a platform owner (D-88: one cookie, five identities) landed on
-  // the merchant's chrome instead of his own door. ق-171 closed exactly this for
-  // the owner and the staff shells with a session probe; this is the merchant's.
-  //
-  // 401 → nobody is signed in · 403 → somebody else is, or this merchant is
-  // suspended (ق-225) — and the one thing every one of them can do here is sign
-  // in as a merchant. `mustChangePassword` (ق-218) is not a refusal: he IS the
-  // merchant, and the shell owes him the one screen that lets him continue.
-  const [gate, setGate] = useState<"checking" | "open">("checking");
-  const securityPath = "/merchant/dashboard/account/security";
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      // offline: null — the screens' own calls will say so in place
-      const answer = await exchange<{ mustChangePassword?: boolean } | null>(
-        "/api/merchant/session",
-        { background: true }
-      ).catch(() => null);
-      if (cancelled) return;
-      if (answer?.status === 401 || answer?.status === 403) return navigate("/merchant/login");
-      const elsewhere = canonicalMerchantDashboardPath(location) !== securityPath;
-      if (answer?.ok && answer.payload?.mustChangePassword && elsewhere) {
-        const slug = location.match(/^\/merchant\/stores\/([^/]+)\/dashboard/)?.[1];
-        return navigate(merchantPathForStore(securityPath, slug));
-      }
-      setGate("open");
-    })();
-    return () => {
-      cancelled = true;
-    };
-    // Probed once per shell mount, exactly like the owner's: a session that dies
-    // mid-visit is caught by the next screen's own 401, not by polling.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const open = useMerchantGate(location, navigate);
+  useMerchantApp(open);
   // MD-1: the unified search palette lives at the shell level so Ctrl/⌘+K works
   // on every merchant page, whichever layout branch renders below.
   const { open: searchOpen, setOpen: setSearchOpen } = useMerchantCommandPalette();
@@ -162,7 +127,7 @@ export default function MerchantDashboard() {
       : null;
   const page = dashboardPage(merchantMenu, resolvedLocation, orderMode);
   // ق-226: nothing of the merchant's chrome is drawn until the probe answers.
-  if (gate === "checking") {
+  if (!open) {
     return (
       <DashboardGate>
         <p className="text-sm font-semibold text-codiq-text-secondary">جارٍ التحقق من دخولك…</p>

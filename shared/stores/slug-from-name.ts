@@ -3,6 +3,7 @@
  * It is only a first suggestion for the sign-up form, which the merchant may change; Arabic does
  * not write its short vowels, so an «a» stands where two letters would otherwise meet unread.
  */
+import { toAsciiDigits } from "../text/digits.js";
 import { STORE_SLUG_PATTERN } from "./slug.js";
 
 const VOWELS: Record<string, string> = {
@@ -64,8 +65,6 @@ const GLIDES: Record<string, [consonant: string, vowel: string]> = {
 const SHOP_WORDS = ["متجر", "محل", "محلات", "متاجر"];
 const LONGEST = 40;
 
-const digit = (letter: string) => String(letter.charCodeAt(0) & 0xf);
-
 function wordInEnglish(word: string): string {
   if (word.length > 4 && word.startsWith("ال")) return `al${wordInEnglish(word.slice(2))}`;
   const letters = word.split("");
@@ -98,10 +97,9 @@ function wordInEnglish(word: string): string {
 
 /** The link, or an empty text while the name holds nothing to write one from. */
 export function slugFromName(name: string): string {
-  const words = name
+  const words = toAsciiDigits(name)
     .toLowerCase()
     .replace(/[\u064b-\u065f\u0670\u0640\u200c-\u200f]/g, "")
-    .replace(/[٠-٩۰-۹]/g, digit)
     .replace(/[^a-z0-9\u0621-\u064a\u066e-\u06d5]+/g, " ")
     .trim()
     .split(" ");

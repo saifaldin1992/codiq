@@ -38,7 +38,7 @@ try {
   await page.getByText("إشعار واحد في الأسبوع", { exact: false }).waitFor();
   assert.equal(
     (await page.getByTestId("push-broadcast-audience").textContent())?.trim(),
-    "يصل إلى ٠ متابع"
+    "يصل إلى 0 متابع"
   );
   await page.getByText("لم ترسل إشعاراً بعد.").waitFor();
   summary.found = true;
@@ -54,7 +54,7 @@ try {
     await page.getByText("وصلت تشكيلة الشتاء").waitFor();
     summary.sent = true;
   } else {
-    await page.getByRole("alert").getByText("بين ٩ صباحاً و١٠ مساءً", { exact: false }).waitFor();
+    await page.getByRole("alert").getByText("بين 9 صباحاً و10 مساءً", { exact: false }).waitFor();
     summary.refusedAtNight = true;
   }
 

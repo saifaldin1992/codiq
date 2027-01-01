@@ -10,8 +10,8 @@
  * The opt-in flag and its configuration live as ONE coherent block under
  * notification_settings.configuration.abandonedCart = { enabled, windowHours,
  * recoveryCouponId }. It is deliberately NOT inside the legacy `preferences`
- * trio: the phase-15 contract (and its strict deepEqual assertions) pins that
- * object to exactly {orderCreated, orderStatusChanged, lowStock}, and this is a
+ * pair: the phase-15 contract (and its strict deepEqual assertions) pins that
+ * object to exactly {orderStatusChanged, lowStock}, and this is a
  * marketing preference with its own validated payload, not another boolean.
  * Default is OFF (approved decision §8.7 — marketing messages are opt-in).
  */
@@ -25,6 +25,7 @@ import {
   readListCursor,
 } from "./list-page.js";
 import { LIVE } from "./soft-delete/constants.js";
+import { assertPlanSwitch } from "./entitlement/switches.js";
 
 const ABANDONED_CART_DEFAULT_WINDOW_HOURS = 12;
 const ABANDONED_CART_MIN_WINDOW_HOURS = 1;
@@ -84,7 +85,12 @@ export async function abandonedCartSettingsView(storeId: string) {
  * store — a foreign or retired coupon is a 422, never silently accepted.
  * Other configuration keys (the phase-15 preferences) are preserved untouched.
  */
-export async function updateAbandonedCartSettings(storeId: string, body: Record<string, unknown>) {
+export async function updateAbandonedCartSettings(
+  { id: storeId, merchantId }: { id: string; merchantId: string },
+  body: Record<string, unknown>
+) {
+  // ق-558: a paid plan opens it. Turning it off is his at any time.
+  if (body.enabled === true) await assertPlanSwitch(merchantId, "abandoned_cart");
   if (body.enabled !== undefined && typeof body.enabled !== "boolean") {
     throw new HttpError(422, "INVALID_INPUT", "التفعيل نعم أو لا.");
   }

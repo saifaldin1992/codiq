@@ -48,4 +48,4 @@
 
 ## المراجع
 
-[1]: ../docs/CODIQ_FULL_PLAN_26_PHASES.md "نطاق المرحلة 14 الرسمي"
+[1]: ../CODIQ_FULL_PLAN_26_PHASES.md "نطاق المرحلة 14 الرسمي"

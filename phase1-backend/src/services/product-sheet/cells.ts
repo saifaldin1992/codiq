@@ -3,6 +3,8 @@
  * a number in either digits and with a thousands mark, «نعم» or «لا», and an option's qualities
  * as «اللون: أحمر، القياس: كبير». What a cell does not say is refused, never guessed.
  */
+import { toAsciiDigits } from "../../../../shared/text/digits.js";
+
 const YES = new Set(["true", "1", "نعم"]);
 const NO = new Set(["false", "0", "لا"]);
 
@@ -15,7 +17,7 @@ export function parseBooleanCell(value: string, fallback: boolean): boolean | nu
 
 /** «٢٥٬٠٠٠», «25,000» and «25000» are one number. */
 function latinDigits(text: string): string {
-  const latin = text.replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 0xf));
+  const latin = toAsciiDigits(text);
   const groups = latin.split(/[,٬]/);
   const grouped = groups.every((group, at) => (at ? /^\d{3}$/ : /^\d{1,3}$/).test(group));
   return grouped ? groups.join("") : latin;

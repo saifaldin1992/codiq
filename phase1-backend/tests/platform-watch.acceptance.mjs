@@ -36,7 +36,7 @@ const resend = createServer(async (request, response) => {
   if (!refuse) mails.push({ key: request.headers.authorization, ...JSON.parse(body) });
   response.writeHead(refuse ? 500 : 200).end("{}");
 }).listen(0);
-const settings = { key: "re_test", from: "كودك <no-reply@codiq.test>", to: "owner@codiq.test" };
+const settings = { key: "re_test", from: "كودك <noreply@codiq.test>", to: "owner@codiq.test" };
 const mail = resendMail(settings, `http://127.0.0.1:${resend.address().port}`);
 
 let running = await start();
@@ -52,12 +52,15 @@ try {
 
   await tick();
   assert.equal(mails.length, 0, "a platform that answers says nothing");
+  assert.deepEqual([kept.lookedAt, kept.wrong], [clock, null], "and that it was asked is kept");
 
   await stop();
   await tick();
   assert.equal(mails.length, 0, "one missed answer may be a restart");
   refuse = true;
   await assert.rejects(tick(), /refused/);
+  assert.equal(kept.lookedAt, clock, "whatever became of the mail");
+  assert.ok(kept.wrong);
   refuse = false;
   await tick();
   assert.equal(mails.length, 1, "a mail that did not leave is sent at the next look");
@@ -73,6 +76,12 @@ try {
   assert.equal(mails.length, 2, "its return is said once");
   assert.match(mails[1].subject, /عادت/);
   assert.match(mails[1].text, /20 دقيقة/);
+
+  // Nobody to mail yet: the looks are kept for the monitor outside all the same (ق-574).
+  kept = undefined;
+  const alone = { look: async () => "503", memory, mail: null };
+  for (const now of [1, 2, 3]) await watchPlatform({ ...alone, now });
+  assert.deepEqual([kept.missed, kept.lookedAt, kept.told], [3, 3, false]);
 
   // An answer that is not «ready» is no answer: the server is up, its database is not.
   const sick = readiness(async () => new Response("{}", { status: 503 }));

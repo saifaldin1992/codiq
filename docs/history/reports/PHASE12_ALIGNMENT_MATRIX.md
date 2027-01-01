@@ -61,6 +61,6 @@
 ## المراجع
 
 [1]: https://github.com/phsaifaldin/CODIQ/commit/d0aa0f81588d4e780fe74538a00a89c1ff250107 "Merge Commit لـPR #3"
-[2]: ../docs/CODIQ_FULL_PLAN_26_PHASES.md "المرحلة 12 — واجهة Storefront وحساب الزبون"
+[2]: ../CODIQ_FULL_PLAN_26_PHASES.md "المرحلة 12 — واجهة Storefront وحساب الزبون"
 [3]: أدلة ثابتة من رأس `main`: `client/src/App.tsx` و`client/src/pages/Storefront*.tsx` و`client/src/lib/storefront-api.ts` و`phase1-backend/src/http/app.ts` و`phase1-backend/src/services/storefront.service.ts`.
 [4]: ./PHASE9B_REPORT.md "تقرير Storefront وحساب العميل واختبارات UI-01 إلى UI-07"

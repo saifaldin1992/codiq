@@ -10,20 +10,16 @@ import { isPushServiceEndpoint } from "./endpoint.js";
 import type { SubscribeInput } from "./schema.js";
 import { vapidKeys } from "./vapid.js";
 
-type PushOwner = { shopperId: string } | { storeId: string; customerId: string };
+type PushOwner =
+  { shopperId: string } | { merchantId: string } | { storeId: string; customerId: string };
+type Columns = Record<"shopperId" | "merchantId" | "storeId" | "customerId", string | null>;
 
 const MAX_BROWSERS = 10;
 
-const ownerWhere = (owner: PushOwner) =>
-  "shopperId" in owner
-    ? { shopperId: owner.shopperId }
-    : { storeId: owner.storeId, customerId: owner.customerId };
-const ownerColumns = (owner: PushOwner) =>
-  "shopperId" in owner
-    ? { shopperId: owner.shopperId, storeId: null, customerId: null }
-    : { shopperId: null, storeId: owner.storeId, customerId: owner.customerId };
+const NOBODY: Columns = { shopperId: null, merchantId: null, storeId: null, customerId: null };
+/** Only a store's customer lives with that store; the others are the platform's own people. */
 const dbFor = (owner: PushOwner, write = false) =>
-  "shopperId" in owner
+  !("storeId" in owner)
     ? Promise.resolve(dbForMarket())
     : write
       ? dbForStoreWrite(owner.storeId)
@@ -37,7 +33,7 @@ export function pushKey() {
 
 async function retireOldest(db: PrismaClient, owner: PushOwner) {
   const rows = await db.pushSubscription.findMany({
-    where: ownerWhere(owner),
+    where: owner,
     orderBy: { updatedAt: "desc" },
     skip: MAX_BROWSERS,
     select: { id: true },
@@ -57,7 +53,8 @@ export async function savePushSubscription(owner: PushOwner, input: SubscribeInp
     authKey: input.keys.auth,
     marketing: input.marketing,
     failures: 0,
-    ...ownerColumns(owner),
+    ...NOBODY,
+    ...owner,
   };
   const row = await db.pushSubscription.upsert({
     where: { endpoint: input.endpoint },
@@ -72,7 +69,7 @@ export async function savePushSubscription(owner: PushOwner, input: SubscribeInp
 export async function pushSubscriptionState(owner: PushOwner, endpoint: string) {
   const db = await dbFor(owner);
   const row = await db.pushSubscription.findFirst({
-    where: { endpoint, ...ownerWhere(owner) },
+    where: { endpoint, ...owner },
     select: { marketing: true },
   });
   return { subscribed: Boolean(row), marketing: row?.marketing ?? false };
@@ -80,6 +77,6 @@ export async function pushSubscriptionState(owner: PushOwner, endpoint: string) 
 
 export async function removePushSubscription(owner: PushOwner, endpoint: string) {
   const db = await dbFor(owner, true);
-  await db.pushSubscription.deleteMany({ where: { endpoint, ...ownerWhere(owner) } });
+  await db.pushSubscription.deleteMany({ where: { endpoint, ...owner } });
   return { subscribed: false, marketing: false };
 }

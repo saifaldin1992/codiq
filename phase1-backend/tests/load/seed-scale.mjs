@@ -72,9 +72,19 @@ for (let from = have; from < MERCHANTS; from += BATCH) {
      CROSS JOIN generate_series(1, $3::int) k`,
     [from, to, PRODUCTS]
   );
+  // The market shows a product with a picture (ق-542); the picture itself is never opened here.
+  await sql.query(
+    `INSERT INTO product_images (store_id, product_id, object_key, content_type, byte_size)
+     SELECT p.store_id, p.id, 'load/' || p.id || '.webp', 'image/webp', 10
+       FROM products p JOIN stores s ON s.id = p.store_id
+      WHERE s.slug IN (SELECT 'load-' || i FROM generate_series($1::int, $2::int) i)`,
+    [from, to]
+  );
   process.stdout.write(`\rmerchants ${to + 1}/${MERCHANTS}`);
 }
-await sql.query("ANALYZE merchants, stores, products, product_variants, delivery_rates");
+await sql.query(
+  "ANALYZE merchants, stores, products, product_images, product_variants, delivery_rates"
+);
 const counts = (
   await sql.query(
     `SELECT (SELECT count(*) FROM merchants)::int AS merchants, (SELECT count(*) FROM stores)::int
@@ -82,5 +92,7 @@ const counts = (
        (SELECT count(*) FROM product_variants)::int AS variants`
   )
 ).rows[0];
-console.log(`\n${JSON.stringify({ seeded: { MERCHANTS, PRODUCTS }, counts, ms: Date.now() - started })}`);
+console.log(
+  `\n${JSON.stringify({ seeded: { MERCHANTS, PRODUCTS }, counts, ms: Date.now() - started })}`
+);
 await sql.end();

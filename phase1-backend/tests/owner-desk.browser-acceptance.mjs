@@ -95,7 +95,7 @@ try {
   const active = await prisma.merchant.count({
     where: { isActive: true, approvalStatus: "approved" },
   });
-  const said = active.toLocaleString("ar-IQ-u-nu-arab");
+  const said = active.toLocaleString("ar-IQ-u-nu-latn");
 
   // ---------- 1. an announcement ----------
   await page.goto(`${base}${DESK}/messages/broadcasts`);
@@ -269,7 +269,7 @@ try {
   await picture("adjustment");
   const asked = await dialog.innerText();
   for (const amount of [46_000, 1_380])
-    assert.ok(asked.includes(amount.toLocaleString("ar-IQ-u-nu-arab")), `${amount} in ${asked}`);
+    assert.ok(asked.includes(amount.toLocaleString("ar-IQ-u-nu-latn")), `${amount} in ${asked}`);
   await turnBack();
   assert.deepEqual(writes, [], "turned back: nothing written");
 

@@ -11,14 +11,13 @@ export function registerMerchantAttentionRoutes(app: Express) {
   app.get(
     "/merchant/stores/:storeSlug/attention",
     asyncRoute(async (request, response) => {
-      const { store, permissions } = await requireStoreActorAny(request, [
+      const { store, actor, permissions } = await requireStoreActorAny(request, [
         "orders.view",
         "messages.reply",
       ]);
       response.setHeader("cache-control", "no-store");
-      response
-        .status(200)
-        .json({ storeSlug: store.slug, counts: await storeAttention(store.id, permissions) });
+      const counts = await storeAttention(store.id, permissions, actor.kind === "merchant");
+      response.status(200).json({ storeSlug: store.slug, counts });
     })
   );
 }

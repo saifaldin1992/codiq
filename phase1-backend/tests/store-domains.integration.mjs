@@ -232,7 +232,7 @@ try {
   Object.assign(process.env, {
     CODIQ_PUBLIC_BASE_URL: "https://platform.example.test",
     CODIQ_RESEND_API_KEY: "re_test_not_a_key",
-    CODIQ_MAIL_FROM: "Codiq <no-reply@platform.example.test>",
+    CODIQ_MAIL_FROM: "Codiq <noreply@platform.example.test>",
   });
   const shopperMail = `shopper-${testId}@example.test`;
   const signedUp = await request(`/store/${B.slug}/account/register`, {

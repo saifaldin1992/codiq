@@ -16,7 +16,7 @@ export function emailCodeMessage(storeName: string, payload: Record<string, unkn
   return {
     subject: `رمزك في ${storeName}`,
     body:
-      `رمزك هو ${code}\n\nاكتبه في صفحة ${storeName}. صالح لمدة ١٠ دقائق، ولمرة واحدة.` +
+      `رمزك هو ${code}\n\nاكتبه في صفحة ${storeName}. صالح لمدة 10 دقائق، ولمرة واحدة.` +
       "\nلا تعطه لأحد. وإن لم تطلبه، فتجاهل الرسالة.",
   };
 }

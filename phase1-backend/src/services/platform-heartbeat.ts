@@ -3,6 +3,7 @@
  * that went quiet turns the owner's light yellow: silence must not look like health.
  */
 import { prisma } from "../db/prisma.js";
+import { lateAfterMs } from "../jobs/cadence.js";
 
 type Heartbeat = "watch" | "jobs";
 
@@ -22,17 +23,14 @@ export async function answerWatch(fromWatch: string | undefined) {
   else await prisma.$queryRaw`SELECT 1`;
 }
 
-/** The Worker looks every five minutes, and the jobs run every half hour: two misses, and a bit. */
-const LATE_AFTER_MS: Record<Heartbeat, number> = { watch: 15 * 60_000, jobs: 75 * 60_000 };
-
-/** When each was last seen, and whether that is too long ago. Only a deployed platform is late
- * for one that never came. */
+/** When each was last seen, and whether that is too long ago: both come with every call of the
+ * clock (ق-574). Only a deployed platform is late for one that never came. */
 export async function heartbeats(now: Date) {
   const rows = await prisma.platformHeartbeat.findMany();
   const view = (kind: Heartbeat) => {
     const at = rows.find((row) => row.kind === kind)?.beatAt ?? null;
     const late = at
-      ? now.valueOf() - at.valueOf() > LATE_AFTER_MS[kind]
+      ? now.valueOf() - at.valueOf() > lateAfterMs()
       : process.env.NODE_ENV === "production";
     return { at, late };
   };

@@ -3,6 +3,8 @@ import { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { assertImageReplacementAllowed } from "../../services/entitlement.service.js";
+import { inCategoryRoom } from "../../services/entitlement/category-room.js";
+import { showPutAwayCategory } from "../../services/plan-fit/by-hand.js";
 import { LIVE } from "../../services/soft-delete/constants.js";
 import { getProductImageBytes } from "../../services/storage/bucket.js";
 import { deleteCategoryPictures, putCategoryPicture } from "../../services/storage/store-images.js";
@@ -24,11 +26,12 @@ export async function arrangeCategories(storeId: string, categoryIds: string[]) 
 
 export async function hideCategory(storeId: string, id: string, hidden: boolean) {
   const db = await dbForStoreWrite(storeId);
-  const { count } = await db.productCategory.updateMany({
-    where: { id, storeId, ...LIVE },
-    data: { hidden },
-  });
-  if (!count) throw gone();
+  const where = { id, storeId, ...LIVE };
+  const category = await db.productCategory.findFirst({ where, select: { planHiddenAt: true } });
+  if (!category) throw gone();
+  if (!category.planHiddenAt) await db.productCategory.updateMany({ where, data: { hidden } });
+  // ق-559: shown again by hand, it takes a place in the plan like a new one.
+  else if (!hidden) await inCategoryRoom(storeId, (tx) => showPutAwayCategory(tx, id));
 }
 
 type Store = { id: string; slug: string; merchantId: string };

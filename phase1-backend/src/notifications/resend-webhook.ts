@@ -26,6 +26,7 @@ import {
   parseListLimit,
   readListCursor,
 } from "../services/list-page.js";
+import { messageByNumber } from "./mail-returned.js";
 import { normalizeEmail, recordUnsubscribe } from "./messaging-compliance.service.js";
 
 const RESEND_WEBHOOK_TOLERANCE_MS = 5 * 60 * 1000;
@@ -76,42 +77,21 @@ export function verifyResendSignature(input: {
 
 type ComplaintOutcome =
   | { recorded: true; storeSlug: string; email: string }
-  | { recorded: false; reason: "duplicate" | "no_matching_message" | "no_recipient" };
+  | { recorded: false; reason: "duplicate" | "no_matching_message" };
 
 /**
- * Attributes by RECIPIENT, because the outbox keeps the address it sent to and
- * not the provider's message id. The most recent email this platform sent to
- * that address is the one complained about — an approximation that errs, when
- * it errs, toward suppressing an address at a store that did mail it.
+ * Attributed to the message itself, by the number Resend gave it (ق-576): the store blamed is the
+ * one that sent it, and the address suppressed is the one it went to.
  */
 export async function recordResendComplaint(event: {
   id: string;
-  to: unknown;
+  messageId: unknown;
   note?: string | null;
 }): Promise<ComplaintOutcome> {
-  const first = Array.isArray(event.to) ? event.to[0] : event.to;
-  if (typeof first !== "string" || !first.trim())
-    return { recorded: false, reason: "no_recipient" };
-  const email = normalizeEmail(first);
-  // ق-206: SENT rows only. Without the status filter a `skipped` or `pending`
-  // row — a message that never left the building — was a candidate, and because
-  // `sentAt` is NULL on such rows and Postgres sorts NULLS FIRST on DESC, every
-  // never-sent row outranked every genuinely sent one. A shopper who had
-  // unsubscribed at store A (leaving a skipped row there) and then reported
-  // store B's mail as spam charged the complaint to A, which had mailed him
-  // nothing, and B kept sending. The store blamed must be one that sent.
-  const sent = await prisma.notificationOutbox.findFirst({
-    where: {
-      channel: "email",
-      recipient: email,
-      storeId: { not: null },
-      status: "sent",
-      sentAt: { not: null },
-    },
-    orderBy: [{ sentAt: "desc" }, { createdAt: "desc" }],
-    select: { id: true, storeId: true, store: { select: { slug: true } } },
-  });
-  if (!sent?.storeId || !sent.store) return { recorded: false, reason: "no_matching_message" };
+  const sent = await messageByNumber(event.messageId);
+  if (!sent?.storeId || !sent.store || !sent.recipient)
+    return { recorded: false, reason: "no_matching_message" };
+  const email = normalizeEmail(sent.recipient);
   try {
     await prisma.notificationComplaint.create({
       data: {

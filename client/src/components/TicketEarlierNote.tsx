@@ -6,7 +6,7 @@ export function TicketEarlierNote({ shown }: { shown?: boolean }) {
       className="text-center text-[11px] text-codiq-text-muted"
       data-testid="ticket-earlier-comments"
     >
-      تظهر آخر ٢٠٠ رسالة فقط.
+      تظهر آخر 200 رسالة فقط.
     </p>
   );
 }

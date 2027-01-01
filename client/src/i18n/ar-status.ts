@@ -12,7 +12,7 @@ export const arStatus = {
   "status.verdict.degraded": "متأخّر",
   "status.verdict.down": "متوقّف",
   "status.incidents": "ما نعمل عليه الآن",
-  "status.resolved": "ما أصلحناه في آخر ١٤ يوماً",
+  "status.resolved": "ما أصلحناه في آخر 14 يوماً",
   "status.maintenance": "الصيانة المجدولة",
   "status.live": "جارية الآن",
   "status.none": "لا شيء.",

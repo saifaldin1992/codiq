@@ -25,7 +25,7 @@ const { renderMessage } = await import("../src/notifications/outbox/render.ts");
 const runId = `csi${Date.now().toString(36)}`;
 const digits = String(Date.now()).slice(-5);
 const { dbUrl, prisma } = await testDatabase();
-const mail = { CODIQ_SMTP_HOST: "127.0.0.1", CODIQ_SMTP_FROM: "no-reply@codiq.test" };
+const mail = { CODIQ_SMTP_HOST: "127.0.0.1", CODIQ_SMTP_FROM: "noreply@codiq.test" };
 const { web, base } = startWebServer({
   ...{ port: 3379, dbUrl, ...PHONE_CODES },
   env: { ...PHONE_CODES.env, ...mail },
@@ -100,7 +100,7 @@ try {
   await page.getByText("لم يصلك؟ تقدر تطلب رمزاً جديداً بعد").waitFor();
   await at(page, "code").fill(String((Number(code) + 1) % 1_000_000).padStart(6, "0"));
   await at(page, "enter").click();
-  await at(page, "error").getByText("الرمز غير صحيح. بقيت لك ٤ محاولات.").waitFor();
+  await at(page, "error").getByText("الرمز غير صحيح. بقيت لك 4 محاولات.").waitFor();
   await shot(page, "sign-in-code");
   await fits(page);
   await at(page, "code").fill(code);
@@ -109,7 +109,7 @@ try {
   await page.getByRole("heading", { name: "أهلاً زينب" }).waitFor();
   await page.getByTestId("my-points").getByText("نقطة").waitFor();
   const card = page.getByRole("article").filter({ hasText: `${runId}-1024` });
-  await card.getByText("٢٣٬٠٠٠").waitFor();
+  await card.getByText("23,000").waitFor();
   assert.equal(await page.getByRole("article").count(), 2);
   await shot(page, "my-orders");
   await fits(page);

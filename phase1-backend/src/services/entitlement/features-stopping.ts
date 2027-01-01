@@ -7,11 +7,16 @@
  * used (`featureStopped`); what he set up is never touched, so a plan that opens it again brings
  * it back as it was. A second smaller plan keeps the first day.
  *
- * A subscription with no days — a free month that ended, a plan he has always had — stops nothing.
+ * ق-558: a free month has had its week already, so what the free plan does not open stops on the
+ * very move. A subscription with no days, a plan he has always had, stops nothing.
  */
 import type { Prisma } from "@prisma/client";
 import { switchesFrom, SWITCH_LABELS } from "./plans.js";
-import { PLAN_SWITCH_CODES, type PlanSwitchCode } from "../../../../shared/plans/switches.js";
+import {
+  NOT_SOLD_YET,
+  PLAN_SWITCH_CODES,
+  type PlanSwitchCode,
+} from "../../../../shared/plans/switches.js";
 import { currentTerms } from "./plans.js";
 import { stoppingDays, type StoppingDays } from "./stopping-days.js";
 import { subscriptionTerms } from "./terms.js";
@@ -24,7 +29,8 @@ export async function featuresToStop(
   tx: Prisma.TransactionClient,
   current: { id: string } | null,
   planId: string,
-  now: Date
+  now: Date,
+  lastDay = new Date(now.valueOf() + FEATURES_STOP_DAYS * DAY_MS)
 ) {
   const days: StoppingDays = {};
   const fresh: PlanSwitchCode[] = [];
@@ -39,7 +45,7 @@ export async function featuresToStop(
   for (const code of PLAN_SWITCH_CODES) {
     if (opens[code]) continue;
     if (had[code]) {
-      days[code] = new Date(now.valueOf() + FEATURES_STOP_DAYS * DAY_MS);
+      days[code] = lastDay;
       fresh.push(code);
     } else if (already[code]) days[code] = already[code];
   }
@@ -53,7 +59,8 @@ export async function mailFeaturesStopping(
   planName: string,
   { days, fresh }: Awaited<ReturnType<typeof featuresToStop>>
 ) {
-  if (fresh.length === 0) return;
+  const told = fresh.filter((code) => !NOT_SOLD_YET.includes(code));
+  if (told.length === 0) return;
   const merchant = await tx.merchant.findUniqueOrThrow({
     where: { id: merchantId },
     select: { email: true },
@@ -67,8 +74,8 @@ export async function mailFeaturesStopping(
       payload: {
         merchantId,
         planName,
-        features: fresh.map((code) => SWITCH_LABELS[code]),
-        stopsAt: days[fresh[0]]!.toISOString(),
+        features: told.map((code) => SWITCH_LABELS[code]),
+        stopsAt: days[told[0]]!.toISOString(),
       },
     },
   });
@@ -79,7 +86,7 @@ export function stoppingNotice(days: StoppingDays, now: Date) {
   const byDay = new Map<string, string[]>();
   for (const code of PLAN_SWITCH_CODES) {
     const day = days[code];
-    if (!day || day <= now) continue;
+    if (!day || day <= now || NOT_SOLD_YET.includes(code)) continue;
     const key = day.toISOString();
     byDay.set(key, [...(byDay.get(key) ?? []), SWITCH_LABELS[code]]);
   }

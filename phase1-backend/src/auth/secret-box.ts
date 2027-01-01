@@ -124,6 +124,7 @@ export type StoredSecretPurpose =
   | "merchant-totp"
   | "notification-api-key"
   | "webhook-signing-secret"
+  | "meta-purchases-key"
   | "digital-code";
 
 export type SecretPurpose = StoredSecretPurpose | LinkPurpose;

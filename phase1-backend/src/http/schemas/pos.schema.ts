@@ -14,6 +14,9 @@ export const posDeviceSchema = z.object({
   label: z.string().trim().min(2).max(60),
 });
 
+/** ق-560: `kept=1` is a sale the till wrote down while it could not reach the server. */
+export const posTicketQuerySchema = z.object({ kept: z.literal("1").optional() });
+
 export const posTicketSchema = z.object({
   deviceId: z.string().uuid(),
   ticketId: z.string().uuid(),

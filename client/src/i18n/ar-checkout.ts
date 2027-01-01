@@ -4,7 +4,7 @@ export const arCheckout = {
   "checkout.promise": "المجموع هنا هو ما تدفعه. وإن انقطع الإنترنت فاضغط ثانية: طلبك لا يتكرّر.",
   "checkout.recipient.other": "المستلم شخص آخر",
   "checkout.needsBuyer": "اكتب اسمك ورقم هاتفك.",
-  "checkout.needsAddress": "أكمل عنوان التسليم: المحافظة والمدينة والعنوان التفصيلي.",
+  "checkout.needsAddress": "أكمل عنوان التسليم: المحافظة والمدينة وأقرب نقطة دالة.",
   "checkout.needsChoice": "اختر عنوان تسليم أو أضف عنواناً جديداً.",
   "checkout.feeOnItsWay": "نحسب أجرة التوصيل لعنوانك. انتظر لحظة ثم أكّد الطلب.",
   "checkout.noAnswer":

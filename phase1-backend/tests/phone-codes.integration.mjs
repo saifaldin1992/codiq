@@ -64,7 +64,7 @@ function person(store, phone, address = "203.0.113.1") {
     return browser.request(`/store/${store.slug}${path}`, { method: "POST", body, headers });
   };
   const home = {
-    ...{ recipientName: "زينب كاظم", fullAddress: "حي الجامعة", city: "بغداد" },
+    ...{ recipientName: "زينب كاظم", landmark: "حي الجامعة", city: "بغداد" },
     ...{ governorate: "Baghdad", phoneContact: phone },
   };
   const order = async (key = `${testId}-${phone}-${(presses += 1)}`) => {
@@ -130,7 +130,7 @@ try {
   assert.deepEqual(sent.payload, { step: "code", minutes: 10, resendAfterSeconds: 45 });
   const message = lastCode(zainab.phone);
   assert.match(message.code, /^\d{6}$/);
-  assert.equal(message.body, `متجر a: رمزك هو ${message.code}. صالح لمدة ١٠ دقائق. لا تعطه لأحد.`);
+  assert.equal(message.body, `متجر a: رمزك هو ${message.code}. صالح لمدة 10 دقائق. لا تعطه لأحد.`);
   const kept = await prisma.phoneCode.findFirst({ where: { destination: e164(zainab.phone) } });
   assert.ok(!JSON.stringify(kept).includes(message.code), "the table does not hold the code");
   const again = await ask(zainab);
@@ -168,7 +168,7 @@ try {
         "/checkout/landing",
         {
           ...{ fullName: "أختها", phone: sister.phone, variantId: store.product.variants[0].id },
-          ...{ quantity: 1, governorate: "Baghdad", city: "بغداد", fullAddress: "حي الجامعة" },
+          ...{ quantity: 1, governorate: "Baghdad", city: "بغداد", landmark: "حي الجامعة" },
         },
         { "idempotency-key": `${testId}-landing` }
       )

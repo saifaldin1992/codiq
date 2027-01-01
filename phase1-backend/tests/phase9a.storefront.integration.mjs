@@ -359,7 +359,7 @@ try {
     token: customerTokenA,
     body: {
       recipientName: "زبون متجر ألف",
-      fullAddress: "شارع الاختبار 1",
+      landmark: "شارع الاختبار 1",
       city: "Baghdad",
       governorate: "Baghdad",
       phoneContact: "+9647700000001",
@@ -372,7 +372,7 @@ try {
     token: customerTokenA,
     body: {
       recipientName: "زبون محافظة غير متاحة",
-      fullAddress: "شارع الاختبار 2",
+      landmark: "شارع الاختبار 2",
       city: "Karbala",
       governorate: "Karbala",
       phoneContact: "+9647700000001",

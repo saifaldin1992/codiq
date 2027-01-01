@@ -150,7 +150,7 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
               htmlFor="loyalty-earn"
               className="text-sm font-bold text-codiq-text-secondary"
             >
-              نقاط عن كل ١٠٠٠ دينار
+              نقاط عن كل 1000 دينار
             </label>
             <TextField
               id="loyalty-earn"
@@ -163,7 +163,7 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
               }}
             />
             <p className="text-xs leading-5 text-codiq-text-muted">
-              رقم صحيح بين ٠ و{numberFormat.format(EARN_MAX)}.
+              رقم صحيح بين 0 و{numberFormat.format(EARN_MAX)}.
             </p>
           </div>
           <div className="space-y-2">
@@ -194,7 +194,7 @@ export function LoyaltySettingsCard({ storeSlug }: { storeSlug?: string }) {
             data-testid="loyalty-cost"
             className={`mt-4 rounded-2xl p-3.5 text-sm leading-6 ${overCap ? "bg-codiq-danger-soft text-codiq-danger" : "bg-codiq-surface-sunken text-codiq-text-secondary"}`}
           >
-            كل ١٠٠٠ دينار مبيعات تمنح الزبون ما قيمته{" "}
+            كل 1000 دينار مبيعات تمنح الزبون ما قيمته{" "}
             <strong>{numberFormat.format(costPer1000)} دينار</strong> عند الاستبدال.
             {overCap
               ? ` والحدّ الأعلى ${numberFormat.format(MAX_AWARD_IQD_PER_1000)} دينار — خفّض النقاط أو قيمة النقطة.`

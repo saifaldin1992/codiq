@@ -156,7 +156,7 @@ try {
     token: customerToken,
     body: {
       recipientName: "زبون المرتجعات",
-      fullAddress: "شارع 1",
+      landmark: "شارع 1",
       city: "Baghdad",
       governorate: "Baghdad",
       phoneContact: phone,

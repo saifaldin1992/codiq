@@ -16,6 +16,7 @@ import { join } from "node:path";
 import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
 import { chromium, devices } from "playwright";
 import { killTree } from "./helpers/child-process.mjs";
+import { putOnPlan } from "./helpers/plan-change.js";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
 import { startWebServer } from "./helpers/web-server.mjs";
 import { pictureIn } from "./helpers/market-fields.mjs";
@@ -169,7 +170,7 @@ try {
       phoneVerifiedAt: new Date(),
       governorateKey: "Baghdad",
       districtId: karrada.id,
-      addressLine: "شارع ٦٢",
+      addressLine: "شارع 62",
       isDefault: true,
     },
   });
@@ -316,7 +317,7 @@ try {
     data: { identityDueAt: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000 - 60_000) },
   });
   await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/settings/market`);
-  await merchant.getByTestId("identity-standing").getByText("بقي ١٠ يوماً").waitFor();
+  await merchant.getByTestId("identity-standing").getByText("بقي 10 يوماً").waitFor();
   await merchant.getByTestId("identity-kind").selectOption("national_id");
   await merchant.getByTestId("identity-number").fill("199012345678");
   await merchant.getByTestId("identity-image").setInputFiles(picture);
@@ -388,15 +389,11 @@ try {
   await page.getByTestId("market-brand-products").getByText(perfume.name).waitFor();
   summary.brands = true;
 
-  // ── ل-13: on «الأساسية» (starter) the bundles stay on screen, greyed, under «ترقية» to the plans ──
-  const starter = await prisma.plan.findUniqueOrThrow({ where: { code: "starter" } });
-  await prisma.merchantSubscription.updateMany({
-    where: { merchantId, status: "active" },
-    data: { planId: starter.id },
-  });
+  // ── ل-13: on the free plan the bundles stay on screen, greyed, under «ترقية» to the plans ──
+  await putOnPlan(prisma, store.id, "free");
   await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/products/bundles`);
   const gate = merchant.getByTestId("plan-gate-bundles");
-  await gate.getByText("ليست في باقتك").waitFor();
+  await gate.getByText("باقة 45 تفتح «الحزم».").waitFor();
   assert.equal(await gate.locator("fieldset[disabled]").count(), 1, "the bundles sit greyed");
   if (process.env.CODIQ_TEST_ARTIFACTS_DIR) {
     await merchant.screenshot({ path: `${process.env.CODIQ_TEST_ARTIFACTS_DIR}/plan-gate.png` });
@@ -455,6 +452,7 @@ try {
   // ── م-2/م-3: a colour and a font in «هوية متجري» → the preview → the storefront wears it ──
   const { storePalette } = await import("../../shared/storefront/theme.ts");
   const rose = storePalette("#c2417a").day["--codiq-accent"];
+  await putOnPlan(prisma, store.id, "growth"); // a font of his own is «باقة 45»
   await merchant.goto(`${base}/merchant/stores/${store.slug}/dashboard/settings/look`);
   const editor = merchant.getByTestId("store-look");
   await editor.getByTestId("look-colour-rose").click();

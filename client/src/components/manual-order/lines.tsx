@@ -9,9 +9,11 @@ import { numberFormat as money } from "@/lib/locale";
 import { Notice } from "@/components/ui/notice";
 import { useProductSearch, type Product, type Variant } from "../order-workspace/product-filter";
 import { lineName } from "@/lib/line-name";
+import { livePriceIqd } from "@shared/merchant/live-price";
 import { optionName } from "@shared/orders/option-name";
-import type { Line } from "./model";
+import { type Line, linePrice } from "./model";
 import { TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Button } from "@/components/ui/button";
 
 const PICK =
@@ -65,7 +67,7 @@ export function LinePicker({
                   </span>
                   <span className="shrink-0 text-xs text-codiq-text-muted tabular-nums">
                     {t("manualOrder.priceStock", {
-                      price: money.format(variant.priceIqd ?? 0),
+                      price: money.format(livePriceIqd(variant.priceIqd ?? 0, product.cuts)),
                       stock: money.format(variant.stockQuantity ?? 0),
                     })}
                   </span>
@@ -95,8 +97,7 @@ function LineNumber(props: {
   return (
     <label className="grid gap-1 text-[11px] font-bold text-codiq-text-muted">
       {props.label}
-      <TextField
-        type="number"
+      <NumberField
         min={min}
         max={max}
         data-testid={props.testId}
@@ -119,7 +120,7 @@ function LineRow({
   onChange: (line: Line) => void;
   onRemove: () => void;
 }) {
-  const lineTotal = line.priceIqd * line.quantity;
+  const lineTotal = linePrice(line) * line.quantity;
   return (
     <li
       data-testid="manual-order-line"
@@ -132,7 +133,7 @@ function LineRow({
         </p>
         <p className="text-xs text-codiq-text-muted tabular-nums">
           {t("manualOrder.linePrice", {
-            price: money.format(line.priceIqd),
+            price: money.format(linePrice(line)),
             total: money.format(lineTotal - line.discountIqd),
           })}
         </p>

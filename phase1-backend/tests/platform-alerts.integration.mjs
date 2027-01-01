@@ -10,6 +10,7 @@ import express from "express";
 import { cookieBrowser } from "./helpers/cookie-browser.mjs";
 import { FakeNotificationProvider } from "./helpers/fake-notification-provider.ts";
 import { startTestApi } from "./helpers/json-app.mjs";
+import { sentryReceiver } from "./helpers/sentry-receiver.mjs";
 
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION = "true";
 const { prisma, base, server, request } = await startTestApi(
@@ -17,6 +18,7 @@ const { prisma, base, server, request } = await startTestApi(
 );
 const { runHealthWatch } = await import("../src/services/platform-health.service.ts");
 const { flushFaults, noteFault } = await import("../src/services/platform-faults.ts");
+const { initSentry } = await import("../src/observability/sentry.ts");
 const { recordBackup } = await import("../src/backup/backup-record.ts");
 const { errorHandler } = await import("../src/http/errors.ts");
 const { accountMessage } = await import("../src/notifications/account-message.ts");
@@ -71,6 +73,21 @@ try {
   assert.doesNotMatch(faulty.mail.body, /secret words/, "never the fault's own text");
   assert.deepEqual((await watch()).stillOpen, ["server_faults"], "said once");
   assert.deepEqual((await watch(new Date(Date.now() + 8 * HOUR))).resolved, ["server_faults"]);
+
+  // ق-577: an alert no mail could carry goes out by the other road, and says which it was.
+  const refusing = { sendEmail: async () => ({ ok: false, outcome: "http_500", retryable: true }) };
+  for (const provider of [refusing, null]) {
+    const outside = await sentryReceiver();
+    initSentry({ SENTRY_DSN: outside.dsn, CODIQ_ENVIRONMENT: "production" });
+    const unsaid = await runHealthWatch(provider);
+    assert.deepEqual([unsaid.opened, unsaid.notified], [["server_faults"], 0]);
+    const told = await outside.arrived((fault) => fault.tags.place?.startsWith("alert:"));
+    assert.match(told.exception.values[0].value, /لم يصل بالبريد: .*خلل/);
+    assert.ok(!JSON.stringify(told).includes(email), "and no address");
+    outside.close();
+    await prisma.platformHealthAlert.deleteMany();
+  }
+  assert.equal(initSentry({}), false);
 
   // ── 2. a backup that is late ─────────────────────────────────────────────
   await prisma.platformFaultHour.deleteMany();

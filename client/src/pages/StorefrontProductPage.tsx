@@ -31,7 +31,7 @@ import {
 } from "@/lib/storefront-api";
 import { useLatestOnly } from "@/hooks/useLatestRequest";
 import { usePageName } from "@/hooks/usePageName";
-import { trackAddToCart } from "@/lib/storefront-pixels";
+import { trackAddToCart, trackProductView } from "@/lib/storefront-pixels";
 import { numberFormat as number } from "@/lib/locale";
 import { ShownAgency } from "@/components/storefront/shown-agency";
 import { ShownNumbers } from "@/components/storefront/shown-numbers";
@@ -73,6 +73,7 @@ export default function StorefrontProductPage() {
       const data = await latest(storefrontApi.product(storeSlug, productId));
       setProduct(data.product);
       setSelectedVariantId(initialVariantId(data.product.variants ?? []));
+      trackProductView(data.product.minPriceIqd ?? data.product.priceIqd, data.product.id);
     } catch (caught) {
       setError(caught);
     } finally {
@@ -120,7 +121,7 @@ export default function StorefrontProductPage() {
         selectedVariant?.id
       );
       setCart(data.cart);
-      trackAddToCart((priced?.priceIqd ?? product.priceIqd) * quantity);
+      trackAddToCart((priced?.priceIqd ?? product.priceIqd) * quantity, product.id);
       return true;
     } catch (caught) {
       setNotice(errorMessage(caught));

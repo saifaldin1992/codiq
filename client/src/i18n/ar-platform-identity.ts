@@ -32,7 +32,7 @@ export const arPlatformIdentity = {
   "preview.night": "هذه المعاينة بوضع الليل، كما هي لوحتك الآن.",
   "preview.day": "هذه المعاينة بوضع النهار، كما هي لوحتك الآن.",
   "preview.title": "طلبات اليوم",
-  "preview.text": "وصلك ٣ طلبات جديدة منذ الصباح.",
+  "preview.text": "وصلك 3 طلبات جديدة منذ الصباح.",
   "preview.chip": "جديد",
   "preview.link": "كل الطلبات",
   "preview.go": "افتح الطلب",

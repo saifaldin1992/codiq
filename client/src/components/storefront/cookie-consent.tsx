@@ -8,7 +8,12 @@ import { Button } from "@/components/ui/button";
 import { arCookieConsent as t } from "@/i18n/ar-cookie-consent";
 import type { PixelConsent } from "@/lib/pixel-consent";
 
-export default function CookieConsent({ onAnswer }: { onAnswer: (answer: PixelConsent) => void }) {
+export default function CookieConsent(props: {
+  /** This store tells Meta of its orders, so he is told that too (ق-570). */
+  orders: boolean;
+  onAnswer: (answer: PixelConsent) => void;
+}) {
+  const { orders, onAnswer } = props;
   return (
     <div
       role="dialog"
@@ -25,7 +30,9 @@ export default function CookieConsent({ onAnswer }: { onAnswer: (answer: PixelCo
           <Cookie className="h-4 w-4" aria-hidden="true" />
           {t.title}
         </h2>
-        <p className="mt-1.5 text-xs leading-6 text-[var(--storefront-muted)]">{t.body}</p>
+        <p className="mt-1.5 text-xs leading-6 text-[var(--storefront-muted)]">
+          {orders ? `${t.body} ${t.orders}` : t.body}
+        </p>
         <div className="mt-3 flex gap-2">
           <Button
             type="button"

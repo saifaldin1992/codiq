@@ -1,3 +1,5 @@
+import { directHost } from "../../src/db/database-url.js";
+
 const TEST_MARKER = /development|test|phase/i;
 
 export function assertSafeTestDatabaseUrl(
@@ -25,16 +27,16 @@ export function assertSafeTestDatabaseUrl(
   }
 
   if (productionDatabaseUrl) {
-    const productionHost = new URL(productionDatabaseUrl).hostname;
-    if (testUrl.hostname === productionHost) {
+    // ق-571: one database behind both of its hosts, the pooler's and the direct one.
+    const productionHost = directHost(new URL(productionDatabaseUrl).hostname);
+    if (directHost(testUrl.hostname) === productionHost) {
       throw new Error(
         "Refusing database access: the requested test host matches the configured production host."
       );
     }
   }
 
-  // ق-252: the old Neon development host was an exception here; with Neon gone, every test
-  // database names itself as one.
+  // ق-252: every test database names itself as one, whatever host it is on.
   if (!TEST_MARKER.test(databaseUrl)) {
     throw new Error(
       "Refusing database access: CODIQ_TEST_DATABASE_URL must contain development, test, or phase."

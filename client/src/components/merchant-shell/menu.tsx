@@ -11,6 +11,7 @@ import { merchantRoadmap } from "@/config/merchant-coming";
 import { merchantMenu } from "@/config/merchant-nav";
 import type { NavEntry } from "@/config/nav-types";
 import { t } from "@/i18n";
+import { forgetThisPhone } from "@/lib/merchant-push";
 import { signOut } from "@/lib/sign-out";
 import { attentionForPath, type AttentionCounts } from "@/lib/store-attention";
 import type { useStoreMenu } from "./store-menu";
@@ -37,6 +38,7 @@ export function MerchantMenu(props: {
     props.close();
   };
   async function logout() {
+    await forgetThisPhone();
     await signOut();
     props.close();
     props.leave();

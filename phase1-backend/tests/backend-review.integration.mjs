@@ -80,7 +80,7 @@ try {
   const slug = store.slug;
   const address = (line) => ({
     recipientName: "ضيف المراجعة",
-    fullAddress: line,
+    landmark: line,
     city: "بغداد",
     governorate: "Baghdad",
     phoneContact: "07798765432",
@@ -200,7 +200,7 @@ try {
       storeId: store.id,
       customerId: shadowId,
       recipientName: "ضيف المراجعة",
-      fullAddress: `عنوان محفوظ ${index}`,
+      landmark: `عنوان محفوظ ${index}`,
       city: "بغداد",
       governorate: "Baghdad",
       phoneContactNormalized: "+9647798765432",
@@ -210,7 +210,7 @@ try {
   await addToCart(full, 1);
   const overLimit = await guestOrder(full, "address-21", { address: address("عنوان جديد ٢١") });
   assert.equal(overLimit.status, 201, JSON.stringify(overLimit.payload));
-  assert.equal(overLimit.payload.order.shippingAddressLine1, "عنوان جديد ٢١");
+  assert.equal(overLimit.payload.order.shippingLandmark, "عنوان جديد ٢١");
   assert.equal(
     await prisma.customerAddress.count({ where: { customerId: shadowId } }),
     20,

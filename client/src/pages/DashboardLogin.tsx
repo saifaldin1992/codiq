@@ -12,6 +12,7 @@ import {
   type PendingInvitation,
 } from "@/components/StaffInvitationAnswer";
 import { failureText } from "@/lib/dashboard-api";
+import { landingAfterSignIn } from "@/lib/merchant-landing";
 import { exchange } from "@/lib/net";
 
 /**
@@ -142,7 +143,7 @@ export default function DashboardLogin({
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });
-      if (ok && payload) return navigate(payload.redirectTo);
+      if (ok && payload) return navigate(landingAfterSignIn(payload.redirectTo));
       const refusal = payload?.error;
       if (refusal?.code === "SECOND_FACTOR_REQUIRED") setTotpRequired(true);
       if (refusal?.code === "STAFF_INVITATION_PENDING") {

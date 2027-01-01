@@ -4,22 +4,20 @@
  */
 import { Prisma } from "@prisma/client";
 import { withDays } from "../../../../shared/storefront/delivery-days.js";
+import { placeOf } from "../../../../shared/storefront/landmark.js";
 import { prisma } from "../../db/prisma.js";
 import { normalizePhone } from "../../auth/identity.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { GOVERNORATE_KEYS, governorateLabel, toGovernorateKey } from "../governorates.js";
-import { optionalText, requiredText, type CheckoutInput } from "./shared.js";
+import { landmarkText, requiredText, type CheckoutInput } from "./shared.js";
 import { whoCollects } from "./pickup.js";
 import { cartIsAllDigital } from "../digital-delivery.js";
-
-const LANDMARK_LENGTH = 200;
-const landmarkOf = (value: unknown) => optionalText(value, "landmark", LANDMARK_LENGTH); // ق-470
 
 /** The most addresses one customer keeps in one store's book. */
 const MAX_SAVED_ADDRESSES = 20;
 
 export async function listAddresses(storeId: string, customerId: string) {
-  return prisma.customerAddress.findMany({
+  const rows = await prisma.customerAddress.findMany({
     where: { storeId, customerId },
     orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
     select: {
@@ -34,6 +32,10 @@ export async function listAddresses(storeId: string, customerId: string) {
       createdAt: true,
     },
   });
+  return rows.map(({ fullAddress, ...row }) => ({
+    ...row,
+    landmark: placeOf({ ...row, fullAddress }),
+  }));
 }
 
 export async function createAddress(
@@ -42,11 +44,10 @@ export async function createAddress(
   body: Record<string, unknown>
 ) {
   const recipientName = requiredText(body.recipientName, "recipientName", 240);
-  const fullAddress = requiredText(body.fullAddress, "fullAddress", 1000);
   const city = requiredText(body.city, "city", 120);
   const governorate = requiredText(body.governorate, "governorate", 120);
   const phoneContactNormalized = normalizePhone(body.phoneContact);
-  const landmark = landmarkOf(body.landmark);
+  const landmark = landmarkText(body.landmark);
   const isDefault = body.isDefault === true;
   return prisma.$transaction(async (tx) => {
     const hasAddress = await tx.customerAddress.count({ where: { storeId, customerId } });
@@ -67,7 +68,6 @@ export async function createAddress(
         storeId,
         customerId,
         recipientName,
-        fullAddress,
         city,
         governorate,
         phoneContactNormalized,
@@ -91,14 +91,14 @@ export async function updateAddress(
   const data: Record<string, unknown> = {};
   if (body.recipientName !== undefined)
     data.recipientName = requiredText(body.recipientName, "recipientName", 240);
-  if (body.fullAddress !== undefined)
-    data.fullAddress = requiredText(body.fullAddress, "fullAddress", 1000);
   if (body.city !== undefined) data.city = requiredText(body.city, "city", 120);
   if (body.governorate !== undefined)
     data.governorate = requiredText(body.governorate, "governorate", 120);
   if (body.phoneContact !== undefined)
     data.phoneContactNormalized = normalizePhone(body.phoneContact);
-  if (body.landmark !== undefined) data.landmark = landmarkOf(body.landmark);
+  // ق-565: he was shown the street in the same box, so what he wrote stands for both.
+  if (body.landmark !== undefined)
+    Object.assign(data, { landmark: landmarkText(body.landmark), fullAddress: "" });
   if (body.isDefault === true) {
     return prisma.$transaction(async (tx) => {
       await tx.customerAddress.updateMany({
@@ -135,7 +135,6 @@ async function buyerContact(tx: Prisma.TransactionClient, storeId: string, custo
     recipientName: customer?.fullName ?? "",
     phoneContactNormalized: customer?.phoneNormalized ?? null,
     governorate: null,
-    fullAddress: null,
     city: null,
     landmark: null,
   };
@@ -152,21 +151,22 @@ export async function addressForCheckout(
       where: { id: input.addressId, storeId, customerId },
     });
     if (!address) throw new HttpError(404, "RESOURCE_NOT_FOUND", "العنوان غير موجود.");
-    return address;
+    return { ...address, landmark: placeOf(address) };
   }
   if (!input.address || typeof input.address !== "object")
     throw new HttpError(400, "INVALID_ADDRESS", "اختر عنواناً محفوظاً أو اكتب عنوان التوصيل.");
   const address = input.address as Record<string, unknown>;
   const fields = {
     recipientName: requiredText(address.recipientName, "recipientName", 240),
-    fullAddress: requiredText(address.fullAddress, "fullAddress", 1000),
     city: requiredText(address.city, "city", 120),
     governorate: requiredText(address.governorate, "governorate", 120),
     phoneContactNormalized: normalizePhone(address.phoneContact),
-    landmark: landmarkOf(address.landmark),
+    landmark: landmarkText(address.landmark),
   };
   // The same address typed again reuses the row on file: every order used to add one more.
-  const same = await tx.customerAddress.findFirst({ where: { storeId, customerId, ...fields } });
+  const same = await tx.customerAddress.findFirst({
+    where: { storeId, customerId, ...fields, fullAddress: "" },
+  });
   if (same) return same;
   // Review 3, ٣٩: a full book is not grown from checkout — the address serves this order only.
   const saved = await tx.customerAddress.count({ where: { storeId, customerId } });

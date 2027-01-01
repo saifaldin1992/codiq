@@ -10,6 +10,7 @@ import {
   storePalette,
   type StoreFont,
 } from "../../../shared/storefront/theme.js";
+import { storeFeatureStopped } from "./entitlement/switches.js";
 
 export const THEME_SELECT = { themeAccent: true, themeFont: true } as const;
 type ThemeRow = { themeAccent: string | null; themeFont: string };
@@ -17,9 +18,16 @@ type ThemeRow = { themeAccent: string | null; themeFont: string };
 export const drawnAccent = (accent: string | null | undefined) =>
   (accent && storePalette(accent)?.day["--codiq-accent"]) || STORE_ACCENT;
 
+/** The look as the plan draws it: past its day, another font gives way to the first (ق-558). */
+export async function storeTheme(storeId: string, row: ThemeRow) {
+  if (row.themeFont === DEFAULT_STORE_FONT) return publicTheme(row);
+  const stopped = await storeFeatureStopped(storeId, "themes");
+  return publicTheme(stopped ? { ...row, themeFont: DEFAULT_STORE_FONT } : row);
+}
+
 export type PublicStoreTheme = { accent?: string; font?: StoreFont };
 
-export function publicTheme(row: ThemeRow): PublicStoreTheme | undefined {
+function publicTheme(row: ThemeRow): PublicStoreTheme | undefined {
   const theme: PublicStoreTheme = {
     ...(row.themeAccent ? { accent: row.themeAccent } : {}),
     ...(row.themeFont !== DEFAULT_STORE_FONT ? { font: row.themeFont as StoreFont } : {}),

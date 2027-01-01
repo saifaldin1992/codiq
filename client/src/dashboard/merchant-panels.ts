@@ -149,6 +149,10 @@ export const MerchantTotpCard = lazyScreen(
   () => import("@/components/MerchantTotpCard"),
   "MerchantTotpCard"
 );
+export const MerchantPushCard = lazyScreen(
+  () => import("@/components/push/MerchantPushCard"),
+  "MerchantPushCard"
+);
 export const NotificationCenter = lazyScreen(
   () => import("@/components/NotificationCenter"),
   "NotificationCenter"

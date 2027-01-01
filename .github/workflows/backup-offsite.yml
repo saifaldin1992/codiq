@@ -1,6 +1,6 @@
 name: offsite backup
 
-# ق-556 — once a week, an encrypted copy of the database and the pictures to ANOTHER company's
+# ق-579 — once a week, an encrypted copy of the database and the pictures to ANOTHER company's
 # store (Supabase Storage), with keys of its own: what is left if the Cloudflare account that holds
 # the pictures, their copies and the six-hourly dumps is closed or lost. docs/DISASTER_RECOVERY.md
 # says how everything comes back from it.
@@ -59,6 +59,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
+      - name: Hide the database's names from this log
+        env:
+          CODIQ_DB_URL_DIRECT: ${{ secrets.CODIQ_DB_URL_DIRECT }}
+        run: pnpm -s deploy:mask
+
       - name: Install pg_dump ${{ env.PG_MAJOR }} (PGDG)
         run: |
           sudo install -d /usr/share/postgresql-common/pgdg
@@ -70,7 +75,7 @@ jobs:
 
       - name: Dump, encrypt, upload to the second store
         env:
-          CODIQ_POSTGRES_URL_UNPOOLED: ${{ secrets.SUPABASE_DB_URL_DIRECT }}
+          CODIQ_POSTGRES_URL_UNPOOLED: ${{ secrets.CODIQ_DB_URL_DIRECT }}
           CODIQ_BACKUP_ENCRYPTION_KEY: ${{ secrets.CODIQ_BACKUP_ENCRYPTION_KEY }}
           CODIQ_OFFSITE_S3_ENDPOINT: ${{ secrets.CODIQ_OFFSITE_S3_ENDPOINT }}
           CODIQ_OFFSITE_S3_REGION: ${{ secrets.CODIQ_OFFSITE_S3_REGION }}

@@ -29,6 +29,8 @@ export const UNITS = {
   "phase1-backend/src/services/delivery":
     "التوصيل والتحصيل عند الباب: الحقول، والتسليم، وكشف المندوب، والتسوية",
   "phase1-backend/src/services/entitlement": "الخطط وحدودها ونسخها، والاشتراكات",
+  "phase1-backend/src/services/plan-fit": "ق-559: ما يبقى على باقة أصغر، وعودته كما كان",
+  "phase1-backend/src/services/idle-stores": "ق-562: المتجر المجاني المهجور: إخفاؤه وعودته",
   "phase1-backend/src/services/export":
     "النسخة الكاملة من بيانات المتجر (ح-6): أوراق CSV وملف ZIP",
   "phase1-backend/src/services/whatsapp":
@@ -86,6 +88,8 @@ export const UNITS = {
   "phase1-backend/src/modules/store-collections": "مجموعات المتجر اليدويّة على واجهته",
   "phase1-backend/src/modules/product-previews": "رابط معاينة المنتج غير المنشور ٢٤ ساعة",
   "phase1-backend/src/modules/link-sharing": "صورة الرابط حين يُشارَك في واتساب وفيسبوك",
+  "phase1-backend/src/modules/ads-catalog": "ملف منتجات المتجر الذي تقرؤه ميتا وتيك توك",
+  "phase1-backend/src/modules/meta-purchases": "ما تُخبَر به ميتا عن طلب وافق زبونه",
   "phase1-backend/src/modules/delivery-rates": "سعر توصيل واحد لكلّ المحافظات بخطوة واحدة",
   "phase1-backend/src/modules/product-costs": "كلفة كلّ متغيّر (خاصّة بالتاجر) وربح البضاعة",
   "phase1-backend/src/modules/product-insights": "أداء المنتج: مبيعه وربحه وتقييمه وآخر طلباته",
@@ -129,12 +133,13 @@ export const UNITS = {
   "phase1-backend/src/modules/customer-birthday": "تاريخ ميلاد الزبون الاختياريّ (ق-316)",
   "phase1-backend/src/modules/marketing-choice": "كلمة الزبون في عروض المتجر على بريده (ق-483)",
   "phase1-backend/src/modules/return-policy": "مدّة الإرجاع التي يحدّدها المتجر (ق-315)",
-  "phase1-backend/src/modules/push-notifications": "إشعارات الهاتف للمتسوّق (ق-322)",
+  "phase1-backend/src/modules/push-notifications": "إشعارات الهاتف للمتسوّق والتاجر (ق-322، ق-566)",
   "phase1-backend/src/modules/api-keys": "مفاتيح API للمتجر (ق-323)",
   "phase1-backend/src/modules/store-webhooks": "روابط Webhooks للمتجر (ق-331)",
   "phase1-backend/src/modules/platform-monitoring":
     "مراقبة المنصّة للمالك: الضوء والأعطال والدخول والتنبيهات (ق-529)",
   "phase1-backend/src/modules/platform-status": "صفحة حالة المنصّة العامّة (ق-332)",
+  "phase1-backend/src/modules/job-clock": "باب ساعة كلاودفلير: يبدأ المهام التلقائيّة (ق-574)",
   "phase1-backend/src/modules/email-change": "تغيير بريد الدخول بتأكيد من البريدين (ق-417)",
   "phase1-backend/src/modules/customer-erasure":
     "حذف الزبون حسابه: يُمحى من هو ويبقى ما اشترى (ق-420)",

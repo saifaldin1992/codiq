@@ -10,11 +10,15 @@
  *   refuse   says this one message is not valid (422)
  *   silent   takes nothing and never answers
  *   holding  says it is still working on this very message (409)
+ *   spent    says the day's messages are used up (429)
+ *
+ * Each delivery has a number of its own, and the same key is answered with the same number.
+ * `used` is the day's count the free plan says with every answer; null for a plan that has no day.
  */
 import { createServer } from "node:http";
 
 export async function startMailProvider() {
-  const provider = { mode: "up", delivered: [], requests: 0 };
+  const provider = { mode: "up", delivered: [], requests: 0, used: null };
   const byKey = new Map();
   const server = createServer((request, response) => {
     const chunks = [];
@@ -22,10 +26,12 @@ export async function startMailProvider() {
     request.on("end", () => {
       provider.requests += 1;
       const answer = (status, body, headers = {}) => {
-        response.writeHead(status, { "content-type": "application/json", ...headers });
+        const day = provider.used === null ? {} : { "x-resend-daily-quota": provider.used };
+        response.writeHead(status, { "content-type": "application/json", ...day, ...headers });
         response.end(JSON.stringify(body));
       };
       if (provider.mode === "down") return answer(503, { name: "service_unavailable" });
+      if (provider.mode === "spent") return answer(429, { name: "daily_quota_exceeded" });
       if (provider.mode === "busy")
         return answer(
           429,
@@ -39,15 +45,16 @@ export async function startMailProvider() {
       const body = Buffer.concat(chunks).toString("utf8");
       const key = request.headers["idempotency-key"];
       const before = key ? byKey.get(key) : undefined;
-      if (before !== undefined && before !== body)
+      if (before !== undefined && before.body !== body)
         return answer(409, { name: "invalid_idempotent_request" });
       if (before === undefined) {
         const { to, subject, text } = JSON.parse(body);
         provider.delivered.push({ to: to[0], subject, text, key });
-        if (key) byKey.set(key, body);
+        if (key) byKey.set(key, { body, id: `accepted-${provider.delivered.length}` });
       }
+      const id = byKey.get(key)?.id ?? `accepted-${provider.delivered.length}`;
       if (provider.mode === "cut once") provider.mode = "up";
-      else if (provider.mode !== "cut") return answer(200, { id: "accepted" });
+      else if (provider.mode !== "cut") return answer(200, { id });
       request.socket.destroy();
     });
   });

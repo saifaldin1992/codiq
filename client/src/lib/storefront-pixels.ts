@@ -11,7 +11,7 @@
  * anything touches the DOM — defense in depth, never the primary defense.
  *
  * Events (client-side, best-effort):
- * - PageView on every storefront route change;
+ * - PageView on every storefront route change, and ViewContent for a product's page (ق-569);
  * - AddToCart after a SUCCESSFUL addCartItem (value = chosen variant price);
  * - Purchase on checkout success ONLY when the response was not an idempotent
  *   replay (!replayed) — a replayed checkout must never double-count.
@@ -22,7 +22,8 @@
  * The policy must ALSO include worker-src 'self' (and a script-src 'self' that
  * covers /sw.js) or shipped POS-offline dies silently — the till's service
  * worker simply fails to register, with no error surfaced anywhere.
- * Conversions API (server-side events) is explicitly deferred to phases 24/25.
+ * The server tells Meta of the same orders (ق-570, modules/meta-purchases): the Purchase here says
+ * the order's id with it, and Meta counts the two once.
  *
  * Ideas study ت-3 adds the Snap Pixel (sc-static.net, events to tr.snapchat.com). ح-5: nothing
  * here runs before the shopper accepts the consent bar — StorefrontProvider calls init only
@@ -235,33 +236,52 @@ export function trackPageView() {
   });
 }
 
-export function trackAddToCart(valueIqd: number) {
+/**
+ * ق-569: which products an event is about, under the number the store's product file gives them, so
+ * an ad shows the shopper what he looked at. An order without its list says its worth alone.
+ */
+const aboutProducts = (productIds: string[]) =>
+  productIds.length ? { content_type: "product", content_ids: productIds } : {};
+
+/** A product's page is open: what an ad that brings its visitor back starts from. */
+export function trackProductView(valueIqd: number, productId: string) {
   dispatch(() => {
     const w = window as unknown as PixelWindow;
-    if (active.meta && w.fbq) w.fbq("track", "AddToCart", { value: valueIqd, currency: "IQD" });
-    if (active.tiktok && w.ttq?.track)
-      w.ttq.track("AddToCart", { value: valueIqd, currency: "IQD" });
+    const said = { value: valueIqd, currency: "IQD", ...aboutProducts([productId]) };
+    if (active.meta && w.fbq) w.fbq("track", "ViewContent", said);
+    if (active.tiktok && w.ttq?.track) w.ttq.track("ViewContent", said);
+  });
+}
+
+export function trackAddToCart(valueIqd: number, productId: string) {
+  dispatch(() => {
+    const w = window as unknown as PixelWindow;
+    const said = { value: valueIqd, currency: "IQD", ...aboutProducts([productId]) };
+    if (active.meta && w.fbq) w.fbq("track", "AddToCart", said);
+    if (active.tiktok && w.ttq?.track) w.ttq.track("AddToCart", said);
     if (active.ga4 && w.gtag) w.gtag("event", "add_to_cart", { value: valueIqd, currency: "IQD" });
     if (active.snap && w.snaptr)
       w.snaptr("track", "ADD_CART", { price: valueIqd, currency: "IQD" });
   });
 }
 
-export function trackPurchase(valueIqd: number, orderNumber: string) {
+type Placed = { id: string; orderNumber: string; totalIqd: number };
+
+export function trackPurchase({ id, orderNumber, totalIqd }: Placed, productIds: string[]) {
   dispatch(() => {
     const w = window as unknown as PixelWindow;
-    if (active.meta && w.fbq) w.fbq("track", "Purchase", { value: valueIqd, currency: "IQD" });
-    if (active.tiktok && w.ttq?.track)
-      w.ttq.track("CompletePayment", { value: valueIqd, currency: "IQD" });
+    const said = { value: totalIqd, currency: "IQD", ...aboutProducts(productIds) };
+    if (active.meta && w.fbq) w.fbq("track", "Purchase", said, { eventID: id });
+    if (active.tiktok && w.ttq?.track) w.ttq.track("CompletePayment", said);
     if (active.ga4 && w.gtag)
       w.gtag("event", "purchase", {
-        value: valueIqd,
+        value: totalIqd,
         currency: "IQD",
         transaction_id: orderNumber,
       });
     if (active.snap && w.snaptr)
       w.snaptr("track", "PURCHASE", {
-        price: valueIqd,
+        price: totalIqd,
         currency: "IQD",
         transaction_id: orderNumber,
       });

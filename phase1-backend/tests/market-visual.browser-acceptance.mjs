@@ -231,7 +231,7 @@ try {
     "and its cousin"
   );
   assert.ok(!ours.some((text) => text.includes("كرة")), "not the ball");
-  assert.match(ours[0], /تشابه [٠-٩]+٪/);
+  assert.match(ours[0], /تشابه \d+٪/);
   summary.search = true;
 
   // ── its page: «يشبهه في الشكل» ──────────────────────────────────────────────
@@ -269,11 +269,7 @@ try {
   await owner.goto(`${base}/platform/dashboard/market-image-index`);
   await owner.getByTestId("image-index-indexed").waitFor();
   assert.ok(
-    Number(
-      (await owner.getByTestId("image-index-indexed").innerText())
-        .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
-        .replace(/\D/g, "")
-    ) >= 3
+    Number((await owner.getByTestId("image-index-indexed").innerText()).replace(/\D/g, "")) >= 3
   );
   summary.owner = true;
 

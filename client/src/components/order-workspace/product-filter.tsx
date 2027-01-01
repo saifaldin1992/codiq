@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { t } from "@/i18n";
 import { dashboardApi, failureText } from "@/lib/dashboard-api";
+import type { PriceCut } from "@shared/merchant/live-price";
 import { optionName } from "@shared/orders/option-name";
 import { SelectField, TextField } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
@@ -22,7 +23,13 @@ export type Variant = {
   stockQuantity?: number;
   isActive?: boolean;
 };
-export type Product = { id: string; name: string; sku: string; variants: Variant[] };
+export type Product = {
+  id: string;
+  name: string;
+  sku: string;
+  cuts?: PriceCut[];
+  variants: Variant[];
+};
 
 export function useProductSearch(storeSlug: string, needle: string) {
   const [found, setFound] = useState<Product[]>([]);

@@ -152,7 +152,7 @@ try {
       altPhone: null,
       governorateKey: "Baghdad",
       districtId: karrada.id,
-      addressLine: "شارع ٦٢",
+      addressLine: "شارع 62",
       latitude: null,
       longitude: null,
     },
@@ -247,12 +247,12 @@ try {
   await fill(shopper.api, [[under, 1]]);
   const firstReason = async () =>
     (await summaryOf(shopper.api)).online.instalments.lenders.map((entry) => entry.reason);
-  assert.match((await firstReason())[0], /أقلّ مبلغ للتقسيط ١٠٠٬٠٠٠/);
+  assert.match((await firstReason())[0], /أقلّ مبلغ للتقسيط 100,000/);
   assert.equal((await least(700_000)).status, 200);
   assert.equal(await teaserOf(phone), null, "raised, it holds at once");
   await prisma.marketCartItem.deleteMany({ where: { cart: { shopperId: shopper.id } } });
   await fill(shopper.api, [[phone, 1]]);
-  assert.ok((await firstReason()).every((reason) => /٧٠٠٬٠٠٠/.test(reason)));
+  assert.ok((await firstReason()).every((reason) => /700,000/.test(reason)));
   const below = await shopper.api(`/market/checkout/${store.slug}/instalments`, {
     method: "POST",
     body: { addressId: address.id, lender: "fake-instalments-a", months: 6 },

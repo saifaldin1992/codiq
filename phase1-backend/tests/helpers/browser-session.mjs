@@ -97,13 +97,15 @@ export async function merchantOnPhone(prisma, registerMerchantDirect, base, { ru
 
 /**
  * A merchant with a store, signed in on a desktop-sized page: the dashboard's own screens.
- * `registerMerchantDirect` is passed in, as to merchantWithStore.
+ * `registerMerchantDirect` is passed in, as to merchantWithStore; `before(store)`, when given,
+ * readies the store ahead of the first screen.
  */
-export async function merchantDesk(prisma, registerMerchantDirect, base, runId) {
+export async function merchantDesk(prisma, registerMerchantDirect, base, runId, before) {
   const merchant = await merchantWithStore(prisma, registerMerchantDirect, {
     runId,
     phone: `+9647${String(Date.now()).slice(-9)}`,
   });
+  await before?.(merchant.store);
   const opened = await phoneBrowser();
   const page = await (
     await opened.browser.newContext({ viewport: { width: 1280, height: 900 } })

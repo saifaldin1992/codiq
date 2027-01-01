@@ -678,7 +678,7 @@ try {
       phone: "07712345670",
       address: {
         recipientName: "متسوّق",
-        fullAddress: "الكاظمية، شارع ١",
+        landmark: "الكاظمية، شارع ١",
         city: "بغداد",
         governorate: "Baghdad",
         phoneContact: "07712345670",

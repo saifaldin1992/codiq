@@ -147,7 +147,7 @@ try {
   const broken = cardsOf(await say({ body: "الغرض وصل خربان" }));
   assert.equal(broken.find((card) => card.type === "ticket")?.orderId, orderA.id);
   const fee = await say({ action: "delivery" });
-  assert.match(fee.at(-1).body, /3[,٬]?000|٣٬?٠٠٠/, "Baghdad's fee from this store");
+  assert.match(fee.at(-1).body, /3,000/, "Baghdad's fee from this store");
   // A help article answers a free question.
   const section = await prisma.helpSection.create({
     data: { slug: `${testId}-s`, title: "الدفع", position: 99 },

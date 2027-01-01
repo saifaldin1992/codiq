@@ -38,6 +38,7 @@ import {
 } from "../market-shopper";
 import { loadMarketGeography, marketGet, type MarketGeography } from "../market-api";
 import { writeMarketLocation } from "../market-location";
+import { LANDMARK_MAX, LANDMARK_MIN } from "@shared/storefront/landmark";
 import { EmailConfirmBanner, MarketSignIn } from "./MarketSignInPages";
 import { askDelete, askFirst } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
@@ -46,7 +47,7 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import type { Address } from "./market-account-types";
 import { Back, MenuLink, Problem } from "./account-parts";
 import { IconTile } from "@/components/ui/icon-tile";
-import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
+import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { PendingEmailChange, usePendingEmailChange } from "@/components/PendingEmailChange";
 import { Card } from "@/components/ui/card";
@@ -275,7 +276,7 @@ function AccountInfoForm({ shopper }: { shopper: Shopper }) {
   const upload = async (file: File | undefined) => {
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      setFailure("حجم الصورة كبير، الحدّ الأقصى ٥ ميغابايت");
+      setFailure("حجم الصورة كبير، الحدّ الأقصى 5 ميغابايت");
       return;
     }
     const form = new FormData();
@@ -661,7 +662,7 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
     draft.phone.trim() &&
     draft.governorateKey &&
     draft.districtId &&
-    draft.addressLine.trim().length >= 5;
+    draft.addressLine.trim().length >= LANDMARK_MIN;
 
   return (
     <div className="space-y-4" data-testid="market-address-form">
@@ -750,13 +751,12 @@ export function MarketAddressFormPage({ params }: { params: { id?: string } }) {
           </label>
         </div>
         <label className="block space-y-1 text-xs font-bold text-codiq-text-secondary">
-          العنوان التفصيليّ
-          <TextAreaField
+          أقرب نقطة دالة
+          <TextField
             value={draft.addressLine}
             onChange={(event) => set({ addressLine: event.target.value })}
-            rows={2}
-            maxLength={300}
-            placeholder="شارع · بناية · أقرب نقطة دالّة"
+            maxLength={LANDMARK_MAX}
+            placeholder="مثلاً: مقابل جامع الرحمن، خلف الصيدلية"
             data-testid="market-address-line"
           />
         </label>

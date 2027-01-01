@@ -103,14 +103,14 @@ export function DeskBar({
 
 function Stars({ value, onPick }: { value: number; onPick: (score: number) => void }) {
   return (
-    <div className="flex gap-1" role="radiogroup" aria-label="التقييم من ١ إلى ٥">
+    <div className="flex gap-1" role="radiogroup" aria-label="التقييم من 1 إلى 5">
       {[1, 2, 3, 4, 5].map((score) => (
         <button
           key={score}
           type="button"
           role="radio"
           aria-checked={value === score}
-          aria-label={`${score} من ٥`}
+          aria-label={`${score} من 5`}
           onClick={() => onPick(score)}
           data-testid={`message-rating-star-${score}`}
         >
@@ -180,7 +180,7 @@ export function ClosedNote({ conversation }: { conversation: Conversation }) {
     >
       انتهت هذه المحادثة. اكتب رسالة جديدة لتفتحها من جديد.
       {rating
-        ? ` قُيّمت بـ ${rating.score.toLocaleString(LOCALE)} من ٥ — ${rating.resolved ? "حُلّت" : "لم تُحلّ"}.`
+        ? ` قُيّمت بـ ${rating.score.toLocaleString(LOCALE)} من 5 — ${rating.resolved ? "حُلّت" : "لم تُحلّ"}.`
         : ""}
     </p>
   );

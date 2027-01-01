@@ -102,9 +102,11 @@ import { arProductForm } from "./ar-product-form";
 import { arProductOptions } from "./ar-product-options";
 import { arProductInsights } from "./ar-product-insights";
 import { arProductSheet } from "./ar-product-sheet";
+import { arMerchantPush } from "./ar-merchant-push";
 import { arPush } from "./ar-push";
 import { arPushBroadcast } from "./ar-push-broadcast";
 import { arReelFilters } from "./ar-reel-filters";
+import { arRecovery } from "./ar-recovery";
 import { arRegistrations } from "./ar-registrations";
 import { arReliability } from "./ar-reliability";
 import { arReturnQueue } from "./ar-return-queue";
@@ -128,6 +130,7 @@ import { arTillPaper } from "./ar-till-paper";
 import { arReceiptSettings } from "./ar-receipt-settings";
 import { arTitles } from "./ar-titles";
 import { arTrust } from "./ar-trust";
+import { arVariantForm } from "./ar-variant-form";
 import { arVariants } from "./ar-variants";
 import { arVitals } from "./ar-vitals";
 import { arWebhooks } from "./ar-webhooks";
@@ -233,9 +236,11 @@ export const ar = {
   ...arProductOptions,
   ...arProductInsights,
   ...arProductSheet,
+  ...arMerchantPush,
   ...arPush,
   ...arPushBroadcast,
   ...arReelFilters,
+  ...arRecovery,
   ...arRegistrations,
   ...arReliability,
   ...arReturnQueue,
@@ -259,6 +264,7 @@ export const ar = {
   ...arReceiptSettings,
   ...arTitles,
   ...arTrust,
+  ...arVariantForm,
   ...arVariants,
   ...arVitals,
   ...arWebhooks,

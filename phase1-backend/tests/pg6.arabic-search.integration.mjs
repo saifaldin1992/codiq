@@ -549,6 +549,10 @@ try {
     (await searchA("0770 111 0001")).payload.customers.some((row) => row.id === ahmad.id),
     "…and so does the spaced form a person pastes from his contacts"
   );
+  assert.ok(
+    (await searchA("٠٧٧٠١١١٠٠٠١")).payload.customers.some((row) => row.id === ahmad.id),
+    "and in the digits of his keyboard (ق-567)"
+  );
 
   // The gate itself: a query carrying LETTERS is not a phone probe, whatever
   // digits it contains. `AB-0001` once surfaced the customer whose phone merely

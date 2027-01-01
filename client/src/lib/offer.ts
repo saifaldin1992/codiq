@@ -7,6 +7,8 @@ import { useCallback, useEffect, useState } from "react";
 import { t } from "@/i18n";
 import { num } from "@/lib/locale";
 import { optional } from "@/lib/net";
+import { isUnlimited } from "@shared/plans/limits";
+import { planTitle } from "@shared/plans/plan-name";
 import { type CountedNoun, countedNoun } from "@shared/text/counted-noun";
 
 export type PublicPlan = {
@@ -25,6 +27,8 @@ export type PublicPlan = {
   annualPriceIqd: number;
   /** How many of those twelve months the owner gives away. */
   annualMonthsFree: number;
+  /** ق-558: its price and numbers are agreed with the merchant; what is written is the least. */
+  byAgreement?: boolean;
 };
 
 /** Three real states — «failed» is what the swallowed `.catch()` used to hide. */
@@ -63,27 +67,31 @@ export function counted(count: number, forms: CountedNoun) {
 }
 
 export const countedOrders = (count: number) =>
-  counted(count, {
-    one: t("offer.order.one"),
-    two: t("offer.order.two"),
-    few: t("offer.order.few"),
-    many: t("offer.order.many"),
-  });
+  isUnlimited(count)
+    ? t("offer.order.unlimited")
+    : counted(count, {
+        one: t("offer.order.one"),
+        two: t("offer.order.two"),
+        few: t("offer.order.few"),
+        many: t("offer.order.many"),
+      });
 
 export const countedProducts = (count: number) =>
-  counted(count, {
-    one: t("offer.product.one"),
-    two: t("offer.product.two"),
-    few: t("offer.product.few"),
-    many: t("offer.product.many"),
-  });
+  isUnlimited(count)
+    ? t("offer.product.unlimited")
+    : counted(count, {
+        one: t("offer.product.one"),
+        two: t("offer.product.two"),
+        few: t("offer.product.few"),
+        many: t("offer.product.many"),
+      });
 
-/** «المجانية: ٦ منتجات و٩ طلبات» — the default plan's own numbers. */
+/** «الباقة المجانية: ٦ منتجات و٩ طلبات» — the default plan's own numbers. */
 function defaultPlanLine({ plans, trial }: Offer): OfferFact | null {
   const plan = plans.find((one) => one.isDefault);
   if (!plan) return null;
   const params = {
-    plan: plan.name,
+    plan: planTitle(plan.name),
     products: countedProducts(plan.limits.max_products ?? 0),
     orders: countedOrders(plan.limits.max_monthly_orders ?? 0),
   };
@@ -97,7 +105,7 @@ export function offerFacts(offer: Offer): OfferFact[] {
     facts.push({
       key: "trial",
       lead: t("offer.trial.lead"),
-      rest: t("offer.trial.rest", { plan: offer.trial.planName }),
+      rest: t("offer.trial.rest", { plan: planTitle(offer.trial.planName) }),
     });
   const after = defaultPlanLine(offer);
   if (after) facts.push(after);

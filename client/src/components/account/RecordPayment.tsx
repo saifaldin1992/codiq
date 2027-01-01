@@ -7,20 +7,18 @@ import { useState, type ReactNode } from "react";
 import { DateField } from "@/components/ui/date-field";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Notice } from "@/components/ui/notice";
 import {
   accountText as say,
   failureText,
+  paidAtOf,
   PAYMENT_METHODS,
   type PaymentMethod,
 } from "@/lib/account";
-import { baghdadToday, dayForDisplay } from "@/lib/baghdad-time";
+import { baghdadToday } from "@/lib/baghdad-time";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { numberFormat } from "@/lib/locale";
-
-/** A past day is its noon; today is now, which the server writes itself. */
-export const paidAtOf = (day: string) =>
-  !day || day >= baghdadToday() ? undefined : dayForDisplay(day).toISOString();
 
 /** Read from its form by name, or held by the caller when it is given a value. */
 export function PaymentMethodField(props: {
@@ -48,7 +46,12 @@ export function PaymentMethodField(props: {
   );
 }
 
-export function PaidOnField(props: { disabled?: boolean }) {
+/** The day the money came; read and held as the method is. */
+export function PaidOnField(props: {
+  disabled?: boolean;
+  value?: string;
+  onChange?: (day: string) => void;
+}) {
   return (
     <DateField
       name="paidOn"
@@ -56,7 +59,9 @@ export function PaidOnField(props: { disabled?: boolean }) {
       aria-label={say("paidOn")}
       fieldSize="sm"
       max={baghdadToday()}
-      defaultValue={baghdadToday()}
+      value={props.value}
+      defaultValue={props.value === undefined ? baghdadToday() : undefined}
+      onChange={(event) => props.onChange?.(event.target.value)}
       disabled={props.disabled}
     />
   );
@@ -109,9 +114,8 @@ function AccountPaymentFields({ busy, balanceIqd }: { busy: boolean; balanceIqd:
         <option value="from_merchant">{say("fromMerchant")}</option>
         <option value="to_merchant">{say("toMerchant")}</option>
       </SelectField>
-      <TextField
+      <NumberField
         name="amount"
-        type="number"
         inputMode="numeric"
         min={1}
         step={1}

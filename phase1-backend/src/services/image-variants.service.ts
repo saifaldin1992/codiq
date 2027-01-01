@@ -136,7 +136,7 @@ async function measured(image: Sharp) {
     throw new HttpError(
       422,
       "INVALID_PRODUCT_IMAGE",
-      "أبعاد الصورة أكبر من المسموح (١٠٠ ميغابكسل). صغّرها ثم أعد رفعها."
+      "أبعاد الصورة أكبر من المسموح (100 ميغابكسل). صغّرها ثم أعد رفعها."
     );
   }
   return { width, height };

@@ -111,7 +111,7 @@ async function registerCustomer(slug, fullName, email) {
     token: registered.payload.accessToken,
     body: {
       recipientName: fullName,
-      fullAddress: "شارع التحليلات 20",
+      landmark: "شارع التحليلات 20",
       city: "Baghdad",
       governorate: "Baghdad",
       phoneContact: phone,
@@ -213,34 +213,37 @@ try {
   assert.equal(loginB.status, 200);
   const tokenA = loginA.payload.accessToken;
   const tokenB = loginB.payload.accessToken;
-  // Ledger math needs a real commission: 300 bps on the free plan for this run.
+  // Ledger math needs a real commission: 300 bps on «باقة 45» for this run.
   // `plans` is GLOBAL and outside this suite's TRUNCATE, so whatever is changed
   // here has to be put back EXACTLY — restoring a guessed value corrupts it for
   // every later suite. phase17 asserts 300 (the value migration 20260825190000
   // seeds) and used to fail in a sweep while passing alone, which reads as flake.
-  const seededFreeCommissionBps = (
+  const seededCommissionBps = (
     await prisma.plan.findUniqueOrThrow({
-      where: { code: "free" },
+      where: { code: "growth" },
       select: { commissionBps: true },
     })
   ).commissionBps;
-  await prisma.plan.update({ where: { code: "free" }, data: { commissionBps: 300 } });
+  await prisma.plan.update({ where: { code: "growth" }, data: { commissionBps: 300 } });
   // A re-pin takes the plan's latest VERSION (phase 30), published at 0% by ق-300:
-  // publish the 300 as one first (this also re-pins anyone already on free).
-  await applyPlanTermsNow(prisma, (await prisma.plan.findUniqueOrThrow({ where: { code: "free" } })).id);
+  // publish the 300 as one first (this also re-pins anyone already on it).
+  await applyPlanTermsNow(
+    prisma,
+    (await prisma.plan.findUniqueOrThrow({ where: { code: "growth" } })).id
+  );
   // ق-128 grants every new merchant a free MONTH on «growth» (200 bps), so
-  // setting the FREE plan's commission above no longer reaches this suite's
+  // setting a plan's commission above no longer reaches this suite's
   // merchants — they are not on it. Pinning them is what restores the premise
   // the ledger assertions below were written against.
-  const freePlanId = (
-    await prisma.plan.findUniqueOrThrow({ where: { code: "free" }, select: { id: true } })
+  const pinnedPlanId = (
+    await prisma.plan.findUniqueOrThrow({ where: { code: "growth" }, select: { id: true } })
   ).id;
   await prisma.merchantSubscription.updateMany({
     where: {
       merchantId: { in: [merchantA.payload.account.id, merchantB.payload.account.id] },
       status: "active",
     },
-    data: { planId: freePlanId, endsAt: null },
+    data: { planId: pinnedPlanId, endsAt: null },
   });
 
   // Variant-aware seed: one product with TWO variants + one simple product.
@@ -663,6 +666,14 @@ try {
     where: { id: cart7.id },
     data: { lastActivityAt: hoursAgo(13) },
   });
+  // ق-558: a store on the free plan sends none, though it stays switched on.
+  const free = await prisma.plan.findUniqueOrThrow({ where: { code: "free" } });
+  const his = { merchantId: merchantA.payload.account.id, status: "active" };
+  await prisma.merchantSubscription.updateMany({ where: his, data: { planId: free.id } });
+  const scanFree = await scanAbandonedCarts();
+  assert.deepEqual([scanFree.eligibleStores, scanFree.enqueued], [0, 0]);
+  await prisma.merchantSubscription.updateMany({ where: his, data: { planId: pinnedPlanId } });
+
   const scan1 = await scanAbandonedCarts();
   assert.equal(scan1.enqueued, 1, JSON.stringify(scan1));
   const rows7 = await prisma.notificationOutbox.findMany({
@@ -981,9 +992,9 @@ try {
   summary.workerDelivery = { subject: recoveryEmail.subject };
 
   // restore the shared plan so later suites see the seeded default
-  const restored = { commissionBps: seededFreeCommissionBps };
-  await prisma.plan.update({ where: { id: freePlanId }, data: restored });
-  await applyPlanTermsNow(prisma, freePlanId); // …as a version, like the 300 above
+  const restored = { commissionBps: seededCommissionBps };
+  await prisma.plan.update({ where: { id: pinnedPlanId }, data: restored });
+  await applyPlanTermsNow(prisma, pinnedPlanId); // …as a version, like the 300 above
 
   console.log(JSON.stringify(summary, null, 2));
 } finally {

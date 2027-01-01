@@ -14,7 +14,7 @@
  * alone does not, a store has thousands. The tables below are the parents the code deletes
  * from; a new hard delete adds its table here.
  *
- * ق-557 — and the rows an order is read WITH, on every checkout and every page that shows it:
+ * ق-580 — and the rows an order is read WITH, on every checkout and every page that shows it:
  * the ORM asks for them by `order_id` alone. Without an index starting with it, one order reads
  * every order's rows, and (SERIALIZABLE) each checkout then conflicts with every other.
  */

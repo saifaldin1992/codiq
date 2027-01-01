@@ -95,7 +95,7 @@ try {
     await owner.locator('[data-testid="wheel-prizes"] td', { hasText: label }).first().waitFor();
   };
   await addPrize("حظّ أوفر", "nothing", 0);
-  await addPrize("٥٠ نقطة", "points", 100, { stock: 10, points: 50 });
+  await addPrize("50 نقطة", "points", 100, { stock: 10, points: 50 });
   await owner.getByTestId("wheel-toggle").click();
   await owner.waitForFunction(() =>
     /تسكير العجلة/.test(document.querySelector('[data-testid="wheel-toggle"]')?.textContent ?? "")
@@ -120,10 +120,10 @@ try {
     return over;
   });
   assert.ok(turned <= 0, `the page scrolls sideways while the wheel turns (${turned}px)`);
-  assert.match(await page.getByTestId("market-wheel-left").innerText(), /لفّاتك الباقية: ١/);
+  assert.match(await page.getByTestId("market-wheel-left").innerText(), /لفّاتك الباقية: 1/);
   await page.getByTestId("market-wheel-spin").click();
   await page.getByTestId("market-wheel-result").waitFor({ timeout: 15000 });
-  assert.match(await page.getByTestId("market-wheel-result-prize").innerText(), /٥٠ نقطة/);
+  assert.match(await page.getByTestId("market-wheel-result-prize").innerText(), /50 نقطة/);
   await page.getByTestId("market-wheel-share").waitFor();
   assert.match(await page.getByTestId("market-wheel-left").innerText(), /لفّات جديدة بعد/);
   assert.equal(await page.getByTestId("market-wheel-spin").isDisabled(), true, "no spins left");

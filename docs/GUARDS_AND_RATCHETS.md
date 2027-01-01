@@ -124,10 +124,12 @@
 | `code-map` | `pnpm code:map:check` — `docs/CODE_MAP.md` يطابق الكود: يُولَّد من رسم الاستيراد، ولكلّ مجلّد سطرٌ يقول لماذا هو (مراجعة الدفعة ١٤) |
 | `reference-docs` | `pnpm reference:docs:check` — `docs/reference/PERMISSIONS.md` و`DATABASE.md` يطابقان الكود: مصفوفات الأدوار الثلاث تُقرأ من ملفّات الصلاحيّات، والجداول من `schema.prisma`؛ وتفشل الأداة إن اختفت قائمةٌ وُجِّهت لقراءتها (المرحلة 26، ق-344) |
 | `error-codes` | `pnpm error:codes` — رمز خطأ واحد لمعنى واحد: رمزٌ يُجاب بأكثر من حالة إمّا يُقسَم أو يُكتب سببه (مراجعة الدفعة ١٤؛ قُسم `PLATFORM_COUPON_NOT_HELD`) |
-| `deploy-gates` | `pnpm deploy:gates` — النشر بضغطة المالك وحدها: `workflow_dispatch` هو التشغيل الوحيد في `deploy.yml`، ولا ملفّ سير عمل آخر ينشر (ق-450). والضغطة من `main` أو `release` وحدهما، ولا يُنشر إلّا commit اجتاز `ci`، والأسرار تُرفع مع الإصدار نفسه، والنسخ والنشر في طابور واحد (ق-257)؛ و`main` تصل التجريبيّة وحدها، و`release` وحده يصل الرئيسيّة (ق-259) |
+| `deploy-gates` | `pnpm deploy:gates` — النشر بضغطة المالك وحدها: `workflow_dispatch` هو التشغيل الوحيد في `deploy.yml`، ولا ملفّ سير عمل آخر ينشر (ق-450). والضغطة من `main` أو `release` وحدهما، ولا يُنشر إلّا commit اجتاز `ci`، والأسرار تُرفع مع الإصدار نفسه، والنسخ والنشر في طابور واحد (ق-257)؛ و`main` تصل التجريبيّة وحدها، و`release` وحده يصل الرئيسيّة (ق-259)؛ وكلّ مهمّة تُعطى رابط القاعدة تخفي أسماءها أوّلاً، ودور الخادم يُجرَّب بعد الهجرات وقبل النشر (ق-571) |
 | `tenant-routing` | `pnpm tenant:routing` — عدد الاستدعاءات المباشرة على جداول المتجر خارج طبقة التوجيه (`src/db/tenant-router.ts`) لكلّ ملفّ لا يزيد؛ `--write` يُنزله فقط (ق-254، ADR-007) |
 | `messaging-door` | `pnpm messaging:door` — لا ملفّ خارج `modules/messaging` يسمّي جداول الرسائل أو نماذجها (المحادثات، المشاركون، الرسائل، التقييمات، الردود المحفوظة): للرسائل باب واحد يفرض عزل المتجر (ق-262، ق-263) |
-| `cloudflare-passthrough` | `pnpm cloudflare:passthrough` — كلّ إعداد يقرؤه الخادم موجود في قائمة `PASSTHROUGH` للـWorker، وإلّا لم يصل إليه على Cloudflare (ق-252؛ كان ينقصها ٢٩، منها مزوّد رموز الدخول والدفع) |
+| `cloudflare-addresses` | `pnpm cloudflare:addresses` — ق-573: لكلّ نسخة عنوانها وحده، ولا `workers.dev` ولا عنوان معاينة، ونشر بلا اسم نسخة لا يلمس أيّاً منهما |
+| `cloudflare-clock` | `pnpm cloudflare:clock` — ق-574: Cron كلّ نسخة على وتيرتها، ونداء المهام موقَّع، وساعات Neon لشهر بلا زوّار محسوبة ومطابقة للوثيقة |
+| `cloudflare-passthrough` | `pnpm cloudflare:passthrough` — كلّ إعداد يقرؤه الخادم موجود في قائمة `PASSTHROUGH` للـWorker، وإلّا لم يصل إليه على Cloudflare (ق-252؛ كان ينقصها ٢٩، منها مزوّد رموز الدخول والدفع). وكلّ اسم منها يرسله `deploy.yml` أو تكتبه `wrangler.jsonc`، أو له استثناء مكتوب السبب، وكلّ سرّ مذكور في جدول `DEPLOY_NEON_CLOUDFLARE.md` (ق-575) |
 | `inline-components` | `pnpm inline:components` — لا مكوّن يُعرَّف داخل جسم مكوّن آخر، وإلّا أُعيد تركيبه مع كلّ عرض وضاع ما كُتب فيه (مراجعة الدفعة ٧، ت-٦) |
 
 ### الأمن والتشغيل
@@ -148,7 +150,7 @@
 | `store-copy-coverage` | `pnpm store-copy:coverage` | كلّ جدول لمتجر له ورقة في نسخته الكاملة، أو اسم في قائمة المتروك مع سببه (ق-429) |
 | `public-bytes-cache` | `pnpm imagecache:guard` | كلّ مسارٍ عامّ يبثّ بايتاتٍ مخزَّنة يسمّي سياسة تخزين (ق-238) |
 | `public-read-cache` | `pnpm readcache:guard` | كلّ قراءةٍ عامّة (GET تحت `/market` و`/public` و`/legal` و`/store/:storeSlug`) تسمّي سياسة تخزين أو تقرأ هويّة (نصيحة الفيديو #27) |
-| `worker-timers` | `pnpm workertimers:guard` | مؤقّتٌ دوريٌّ واحدٌ في الباكيند، وهو نبضة المجدول (ق-239) |
+| `worker-timers` | `pnpm workertimers:guard` | لا مؤقّت دوريّ في الباكيند: المهام المتكرّرة في `src/jobs/list.ts`، وساعتها خارج الخادم (ق-239، ق-574) |
 | `upload-limits` | `pnpm upload:limits` | كلّ نسخة multer تأخذ سقوفها من `uploadLimits()` — وترقية النسخة وحدها لا تغلق CVE-2026-82333 (D-67) |
 | `compression` | `pnpm compression:guard` | الجواب العربيّ يخرج مضغوطاً ويفكّ إلى بايتاته حرفاً بحرف — وذيلُ UTF-8 المقصوص ينجح في فحص حجمٍ ويكسر شاشة زبون (ق-241) |
 

@@ -7,6 +7,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { cursorDate, type ListCursor } from "./list-page.js";
 import { containsWords } from "./search/contains.js";
+import { toAsciiDigits } from "../../../shared/text/digits.js";
 
 const DIRECTORIES = {
   merchants: {
@@ -21,7 +22,9 @@ const DIRECTORIES = {
 
 /** The number as it is stored: +964 and the ten digits, however he typed it. */
 function phoneMatches(words: string) {
-  const digits = words.replace(/[\s+-]/g, "").replace(/^(00964|964|0)/, "");
+  const digits = toAsciiDigits(words)
+    .replace(/[\s+-]/g, "")
+    .replace(/^(00964|964|0)/, "");
   return /^\d{4,}$/.test(digits)
     ? Prisma.sql`OR row.phone_normalized LIKE ${`%${digits}%`}`
     : Prisma.empty;

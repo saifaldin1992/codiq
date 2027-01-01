@@ -10,6 +10,7 @@ import { governorateLabel } from "../../services/governorates.js";
 import { DELIVERY_STAGES, labelOf } from "../market-orders/reasons.js";
 import { ticketEligibility } from "../market-support/tickets.service.js";
 import { helpCenter } from "../market-help/help.service.js";
+import { LOCALE } from "../../../../shared/text/locale.js";
 
 export type Draft = {
   kind: "text" | "card" | "system";
@@ -19,7 +20,7 @@ export type Draft = {
 
 const CODE_VISIBLE = new Set(["processing", "preparation", "out_for_delivery"]);
 const ACTIVE = ["new", "processing", "preparation", "out_for_delivery"];
-const iqd = (amount: number) => `${amount.toLocaleString("en-US")} د.ع`;
+const iqd = (amount: number) => `${amount.toLocaleString(LOCALE)} د.ع`;
 
 export type Scope = {
   storeId: string;

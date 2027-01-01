@@ -2,14 +2,10 @@
  * Phase 30 (ق-269, ق-272) — the owner's side of paying for a plan: where each merchant stands,
  * and the form that records money received. Collection is manual until a payment gateway (25أ).
  */
-import {
-  PaidOnField,
-  paidAtOf,
-  PaymentForm,
-  PaymentMethodField,
-} from "@/components/account/RecordPayment";
-import { accountText, type PaymentMethod } from "@/lib/account";
+import { PaidOnField, PaymentForm, PaymentMethodField } from "@/components/account/RecordPayment";
+import { accountText, type FirstPayment, paidAtOf, type PaymentMethod } from "@/lib/account";
 import { Button } from "@/components/ui/button";
+import { baghdadToday } from "@/lib/baghdad-time";
 import { dayFormat, iqd } from "@/lib/locale";
 import { Badge } from "@/components/ui/badge";
 import { SelectField, TextField } from "@/components/ui/field";
@@ -50,14 +46,14 @@ export function BillingChip({
   );
 }
 
-/** ق-272, ق-409: asked wherever a merchant is moved to a paid plan — and, once paid, how. */
+/** ق-272, ق-409, ق-561: asked wherever a merchant is moved to a paid plan — and, once paid, how. */
 export function PaymentReceivedToggle({
   paid,
   onChange,
   disabled,
 }: {
-  paid: PaymentMethod | null;
-  onChange: (paid: PaymentMethod | null) => void;
+  paid: FirstPayment | null;
+  onChange: (paid: FirstPayment | null) => void;
   disabled?: boolean;
 }) {
   const received = (
@@ -67,7 +63,9 @@ export function PaymentReceivedToggle({
         data-testid="payment-received"
         checked={paid !== null}
         disabled={disabled}
-        onChange={(event) => onChange(event.target.checked ? "zaincash" : null)}
+        onChange={({ target }) =>
+          onChange(target.checked ? { method: "zaincash", day: baghdadToday() } : null)
+        }
       />
       استلمت دفعة الشهر الأوّل
     </label>
@@ -76,7 +74,16 @@ export function PaymentReceivedToggle({
   return (
     <>
       {received}
-      <PaymentMethodField disabled={disabled} value={paid} onChange={onChange} />
+      <PaymentMethodField
+        disabled={disabled}
+        value={paid.method}
+        onChange={(method) => onChange({ ...paid, method })}
+      />
+      <PaidOnField
+        disabled={disabled}
+        value={paid.day}
+        onChange={(day) => onChange({ ...paid, day })}
+      />
     </>
   );
 }

@@ -20,6 +20,7 @@ import {
   parseListLimit,
 } from "../../services/list-page.js";
 import { isUuid } from "./access.js";
+import { inDeskOrder } from "./desk-order.js";
 import { mailOwners } from "./owner-mail.js";
 import { limit } from "./thread.js";
 
@@ -35,7 +36,21 @@ const THREAD_SELECT = {
   storeReadAt: true,
   lastMessageAt: true,
   createdAt: true,
-  store: { select: { slug: true, name: true, merchant: { select: { businessName: true } } } },
+  store: {
+    select: {
+      slug: true,
+      name: true,
+      merchant: {
+        select: {
+          businessName: true,
+          subscriptions: {
+            where: { status: "active" },
+            select: { plan: { select: { name: true } } },
+          },
+        },
+      },
+    },
+  },
 } as const;
 type ThreadRow = {
   id: string;
@@ -47,14 +62,17 @@ type ThreadRow = {
   storeReadAt: Date;
   lastMessageAt: Date;
   createdAt: Date;
-  store: { slug: string; name: string; merchant: { businessName: string } };
+  store: {
+    slug: string;
+    name: string;
+    merchant: { businessName: string; subscriptions: { plan: { name: string } }[] };
+  };
 };
 const MESSAGE_SELECT = { id: true, authorKind: true, body: true, createdAt: true } as const;
 type MessageRow = { id: string; authorKind: string; body: string; createdAt: Date };
 
 const PAGE = 100;
 const MESSAGES_KIND = "platform-thread";
-const DESK_KIND = "platform-desk";
 const notFound = () => new HttpError(404, "PLATFORM_THREAD_NOT_FOUND", "المحادثة غير موجودة.");
 
 /** Has the other side written since this side last read? */
@@ -64,12 +82,18 @@ function unread(side: DeskSide, row: ThreadRow) {
     : Boolean(row.platformLastAt && row.platformLastAt > row.storeReadAt);
 }
 
+/** What only the platform reads of a store: whose it is, and on which plan (ق-563). */
+const forTheDesk = ({ merchant }: ThreadRow["store"]) => ({
+  merchantName: merchant.businessName,
+  planName: merchant.subscriptions[0]?.plan.name ?? null,
+});
+
 function threadView(side: DeskSide, row: ThreadRow) {
   return {
     id: row.id,
     status: row.status,
     store: { slug: row.store.slug, name: row.store.name },
-    ...(side === "platform" ? { merchantName: row.store.merchant.businessName } : {}),
+    ...(side === "platform" ? forTheDesk(row.store) : {}),
     unread: unread(side, row),
     lastMessageAt: row.lastMessageAt,
     createdAt: row.createdAt,
@@ -88,31 +112,22 @@ function messageView(side: DeskSide, row: MessageRow) {
   };
 }
 
-/** The platform's desk: every store's conversation, newest first, by status. */
+/** The platform's desk: every store's conversation, in the order of ق-563 (desk-order.ts). */
 export async function platformDesk(query: { status?: string; cursor?: string; limit?: unknown }) {
   const max = parseListLimit(query.limit, 50, 20);
-  const cursor = decodeListCursor(DESK_KIND, query.cursor);
-  const at = cursor ? cursorDate(cursor) : null;
+  const { ids, nextCursor } = await inDeskOrder(query, max);
   const db = dbForPlatformDesk();
   const rows = await db.platformThread.findMany({
-    where: {
-      ...(query.status ? { status: query.status } : {}),
-      ...(cursor && at
-        ? { OR: [{ lastMessageAt: { lt: at } }, { lastMessageAt: at, id: { lt: cursor.id } }] }
-        : {}),
-    },
-    orderBy: [{ lastMessageAt: "desc" }, { id: "desc" }],
-    take: max + 1,
+    where: { id: { in: ids } },
     select: THREAD_SELECT,
   });
-  const { page, nextCursor } = pageOf(rows, max, (last) =>
-    encodeListCursor(DESK_KIND, last.lastMessageAt, last.id)
-  );
   const [waiting] = await db.$queryRaw<{ count: bigint }[]>`
     SELECT count(*) AS count FROM platform_threads
     WHERE store_last_at IS NOT NULL AND store_last_at > platform_read_at`;
   return {
-    threads: page.map((row) => threadView("platform", row)),
+    threads: ids.flatMap((id) =>
+      rows.filter((row) => row.id === id).map((row) => threadView("platform", row))
+    ),
     unreadCount: Number(waiting?.count ?? 0),
     nextCursor,
   };
@@ -199,7 +214,7 @@ async function write(
       where: { storeId },
       create: { storeId },
       update: {},
-      select: { id: true },
+      select: { id: true, waitingSince: true },
     });
     const created = await tx.platformThreadMessage.create({
       data: { threadId: thread.id, storeId, authorKind: author.kind, authorId: author.id, body },
@@ -207,9 +222,12 @@ async function write(
     });
     await tx.platformThread.update({
       where: { id: thread.id },
-      data: fromPlatform
-        ? { platformLastAt: at, platformReadAt: at, status: "waiting_store", lastMessageAt: at }
-        : { storeLastAt: at, storeReadAt: at, status: "waiting_platform", lastMessageAt: at },
+      data: {
+        ...{ lastMessageAt: at, waitingSince: fromPlatform ? null : (thread.waitingSince ?? at) },
+        ...(fromPlatform
+          ? { platformLastAt: at, platformReadAt: at, status: "waiting_store" }
+          : { storeLastAt: at, storeReadAt: at, status: "waiting_platform" }),
+      },
     });
     if (!fromPlatform) await mailOwners(tx, storeId, at);
     return created;
@@ -252,6 +270,9 @@ export async function closeThread(threadId: string) {
   const row = await threadById(threadId);
   await (
     await dbForStoreWrite(row.storeId)
-  ).platformThread.update({ where: { id: row.id }, data: { status: "closed" } });
+  ).platformThread.update({
+    where: { id: row.id },
+    data: { status: "closed", waitingSince: null },
+  });
   return { thread: threadView("platform", { ...row, status: "closed" }) };
 }

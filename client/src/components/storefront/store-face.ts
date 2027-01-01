@@ -34,7 +34,8 @@ function useConfig(slug: string, attempt: number) {
       .then((loaded) => {
         if (cancelled) return;
         setConfig(loaded);
-        const consent = loaded.pixels ? readPixelConsent(slug) : "denied";
+        const orders = loaded.pixels?.ordersToMeta === true;
+        const consent = loaded.pixels ? readPixelConsent(slug, orders) : "denied";
         if (consent === null) setAskConsent(loaded.pixels);
         else initStorefrontPixels(consent === "granted" ? (loaded.pixels ?? {}) : {});
       })
@@ -52,7 +53,7 @@ function useConfig(slug: string, attempt: number) {
   }, [slug, attempt]);
   const answerConsent = useCallback(
     (answer: PixelConsent) => {
-      savePixelConsent(slug, answer);
+      savePixelConsent(slug, answer, askConsent?.ordersToMeta === true);
       initStorefrontPixels(answer === "granted" ? (askConsent ?? {}) : {});
       setAskConsent(null);
     },

@@ -20,7 +20,7 @@ import {
   type ProductSale,
 } from "@/lib/product-sale";
 import { Notice } from "@/components/ui/notice";
-import { TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 const HOUR = 60 * 60 * 1000;
 
 type Props = {
@@ -105,7 +105,7 @@ function SaleInput(props: {
     <label className="text-xs text-codiq-text-muted">
       {t(LABELS[props.id])}
       {props.type ? (
-        <TextField {...field} type="number" min={1} max={90} />
+        <NumberField {...field} min={1} max={90} />
       ) : (
         <DateField {...field} type="datetime-local" />
       )}

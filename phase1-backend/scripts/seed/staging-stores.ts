@@ -24,7 +24,7 @@ export interface StagingStore {
   phone: string;
   businessType: string;
   /** The free month is what a newcomer gets; `pending` waits for the owner to accept it. */
-  plan: "starter" | "growth" | "pro" | "free month";
+  plan: "free" | "growth" | "pro" | "free month";
   pending?: true;
   market: "unlisted" | "pending" | "listed";
   /** Proven who they are, as a store in the market must be within its 30 days. */
@@ -77,23 +77,21 @@ const zainab = {
   phone: "+9647400000101",
   governorate: "Baghdad",
   city: "بغداد",
-  address: "الكرادة، شارع 62، دار 14",
-  landmark: "مقابل مدرسة الزهور",
+  landmark: "الكرادة، شارع 62، مقابل مدرسة الزهور",
 };
 const ahmed = {
   fullName: "أحمد سالم",
   phone: "+9647400000102",
   governorate: "Basra",
   city: "البصرة",
-  address: "العشار، شارع الكويت، بناية 3",
+  landmark: "العشار، شارع الكويت، قرب الجسر",
 };
 const huda = {
   fullName: "هدى جاسم",
   phone: "+9647400000103",
   governorate: "Najaf",
   city: "النجف",
-  address: "حي السلام، زقاق 8، دار 21",
-  landmark: "خلف الصيدلية",
+  landmark: "حي السلام، خلف الصيدلية",
 };
 
 const CLOTHES: StagingStore = {
@@ -283,7 +281,7 @@ const PANTRY: StagingStore = {
   ownerName: "حسن علوان",
   phone: "+9647400000003",
   businessType: "أطعمة ومشروبات",
-  plan: "starter",
+  plan: "free",
   market: "pending",
   place: {
     governorate: "Najaf",

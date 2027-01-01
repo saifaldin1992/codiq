@@ -2,11 +2,13 @@
  * Ideas study ج-1 — the manual order's smaller parts: who, where, what was already paid, and the
  * figures. Each takes the draft and a setter; none keeps state of its own.
  */
+import { LANDMARK_MAX, LANDMARK_MIN } from "@shared/storefront/landmark";
 import { t } from "@/i18n";
 import { GOVERNORATES } from "@shared/geo/governorates";
 import { numberFormat as money } from "@/lib/locale";
 import { RECEIVED_METHODS, type Draft, type ReceivedMethod, type totalsOf } from "./model";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 
 type Edit = (patch: Partial<Draft>) => void;
 
@@ -79,18 +81,18 @@ function AddressFields({
       <Field label={t("manualOrder.city")}>
         <TextField value={draft.city} onChange={(event) => edit({ city: event.target.value })} />
       </Field>
-      <Field label={t("manualOrder.line1")}>
+      <Field label={t("manualOrder.landmark")}>
         <TextField
           required
-          minLength={3}
-          data-testid="manual-order-line1"
-          value={draft.line1}
-          onChange={(event) => edit({ line1: event.target.value })}
+          minLength={LANDMARK_MIN}
+          maxLength={LANDMARK_MAX}
+          data-testid="manual-order-landmark"
+          value={draft.landmark}
+          onChange={(event) => edit({ landmark: event.target.value })}
         />
       </Field>
       <Field label={t("manualOrder.fee")}>
-        <TextField
-          type="number"
+        <NumberField
           min={0}
           data-testid="manual-order-fee"
           placeholder={
@@ -137,8 +139,7 @@ export function PaymentSection({ draft, edit }: { draft: Draft; edit: Edit }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label={t("manualOrder.received")}>
-        <TextField
-          type="number"
+        <NumberField
           min={0}
           placeholder="0"
           data-testid="manual-order-received"

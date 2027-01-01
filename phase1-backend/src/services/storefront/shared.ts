@@ -3,6 +3,7 @@
  * storefront.service.ts re-exports what it always exported.
  */
 import crypto from "node:crypto";
+import { LANDMARK_MAX, LANDMARK_MIN } from "../../../../shared/storefront/landmark.js";
 import { fieldLabel } from "../field-labels.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import type { OrderedLine } from "./order-lines.js";
@@ -61,12 +62,14 @@ export function requiredText(value: unknown, field: string, max = 500) {
   return value.trim();
 }
 
-/** A text he may leave empty: null then, and the same words as above when it is too long. */
-export function optionalText(value: unknown, field: string, max: number) {
+/** ق-565: «أقرب نقطة دالة», which every delivery needs. */
+export function landmarkText(value: unknown) {
   const text = typeof value === "string" ? value.trim() : "";
-  if (text.length > max)
-    throw new HttpError(400, "INVALID_ADDRESS", `${fieldLabel(field)}: حتى ${max} حرف.`);
-  return text || null;
+  const say = (words: string) =>
+    new HttpError(400, "INVALID_ADDRESS", `${fieldLabel("landmark")}: ${words}`);
+  if (text.length < LANDMARK_MIN) throw say("اكتبها ليصل إليك المندوب.");
+  if (text.length > LANDMARK_MAX) throw say(`حتى ${LANDMARK_MAX} حرف.`);
+  return text;
 }
 
 export function quantity(value: unknown) {

@@ -27,11 +27,10 @@ type Editing = { id: string | "new"; draft: AddressDraft; isDefault: boolean } |
 
 const draftOf = (address: Address): AddressDraft => ({
   recipientName: address.recipientName,
-  fullAddress: address.fullAddress,
   city: address.city,
   governorate: address.governorate,
   phoneContact: address.phoneContactNormalized,
-  landmark: address.landmark ?? "",
+  landmark: address.landmark,
 });
 
 export default function CustomerAddressesPage() {
@@ -69,7 +68,6 @@ export default function CustomerAddressesPage() {
     if (!editing) return;
     const body = {
       recipientName: editing.draft.recipientName.trim(),
-      fullAddress: editing.draft.fullAddress.trim(),
       city: editing.draft.city.trim(),
       governorate: editing.draft.governorate,
       phoneContact: editing.draft.phoneContact.trim(),
@@ -97,10 +95,7 @@ export default function CustomerAddressesPage() {
     setBusy(true);
     setFailure(null);
     try {
-      await storefrontApi.updateAddress(slug, address.id, {
-        ...draftOf(address),
-        isDefault: true,
-      });
+      await storefrontApi.updateAddress(slug, address.id, { isDefault: true });
       setNotice("صار هذا عنوانك الافتراضي.");
       await load();
     } catch (error) {
@@ -111,7 +106,7 @@ export default function CustomerAddressesPage() {
   }
 
   async function remove(address: Address) {
-    if (!(await askFirst("address", address.fullAddress))) return;
+    if (!(await askFirst("address", address.landmark))) return;
     setBusy(true);
     setFailure(null);
     try {
@@ -245,8 +240,7 @@ export default function CustomerAddressesPage() {
                     ) : null}
                   </p>
                   <p className="mt-1 text-sm leading-6 text-codiq-text-muted">
-                    {address.fullAddress}، {address.city}، {governorateLabel(address.governorate)}
-                    {address.landmark ? ` — ${address.landmark}` : ""}
+                    {address.landmark}، {address.city}، {governorateLabel(address.governorate)}
                   </p>
                   <p className="mt-1 text-xs font-bold text-codiq-text-secondary" dir="ltr">
                     {address.phoneContactNormalized}

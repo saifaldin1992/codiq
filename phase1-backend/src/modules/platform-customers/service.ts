@@ -22,6 +22,7 @@ import {
   pageOf,
 } from "../../services/list-page.js";
 import { remembered } from "../../services/short-memory.js";
+import { toAsciiDigits } from "../../../../shared/text/digits.js";
 
 const PAGE_SIZE = 50;
 const EXPORT_CAP = 50_000;
@@ -47,12 +48,12 @@ function searchFilter(query: string | undefined) {
   const text = (query ?? "").trim();
   if (!text) return Prisma.sql`TRUE`;
   if (UUID.test(text)) return Prisma.sql`identity_id = ${text.toLowerCase()}::uuid`;
-  const digits = text.replace(/\D/g, "").replace(/^0+/, "");
+  const digits = toAsciiDigits(text).replace(/\D/g, "").replace(/^0+/, "");
   if (digits.length < 3)
     throw new HttpError(
       422,
       "INVALID_CUSTOMER_SEARCH",
-      "اكتب ٣ أرقام على الأقلّ أو الرقم الداخليّ."
+      "اكتب 3 أرقام على الأقلّ أو الرقم الداخليّ."
     );
   return Prisma.sql`phone LIKE ${`%${digits}%`}`;
 }

@@ -1,8 +1,10 @@
 /**
- * ق-485, ق-504: draws the pictures that go where an SVG cannot, from the official logo files:
+ * ق-485, ق-504, ق-566: draws the pictures that go where an SVG cannot, from the official logos:
  *   client/public/codiq-share.png      a shared Codiq link (1200×630): the logo on the brand's
  *                                      blue, and one line under it;
- *   client/public/codiq-mail-logo.png  the logo at the top of a mail, at twice its 32 pixels.
+ *   client/public/codiq-mail-logo.png  the logo at the top of a mail, at twice its 32 pixels;
+ *   client/public/codiq-app-icon.png   Codiq on a phone's home screen (512×512), edge to edge: the
+ *                                      phone cuts the corners itself.
  * Run after a logo or the line changes: node tools/share-picture.mjs
  */
 import { readFileSync } from "node:fs";
@@ -26,6 +28,8 @@ img{height:190px}</style><body><img src="${svg("codiq-logo-arabic-on-dark.svg")}
 <p style="margin:0">${LINE}</p>`;
 const mail = `<!doctype html><style>body{margin:0;background:#fff}img{height:32px;display:block}
 </style><body><img src="${svg("codiq-logo-arabic-small.svg")}">`;
+const icon = `<!doctype html><style>body{margin:0;background:#1450ff}img{width:512px;display:block}
+</style><body><img src="${svg("codiq-icon.svg")}">`;
 
 const executablePath = process.env.CODIQ_CHROMIUM_PATH;
 const browser = await chromium.launch(executablePath ? { executablePath } : {});
@@ -39,5 +43,6 @@ async function draw(page, file, { selector, deviceScaleFactor }) {
 }
 await draw(share, "codiq-share.png", { selector: "html", deviceScaleFactor: 1 });
 await draw(mail, "codiq-mail-logo.png", { selector: "img", deviceScaleFactor: 2 });
+await draw(icon, "codiq-app-icon.png", { selector: "img", deviceScaleFactor: 1 });
 await browser.close();
 console.log("share-picture: written");

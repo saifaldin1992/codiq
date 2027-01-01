@@ -87,7 +87,7 @@ try {
         phone: `07714${digits}`,
         address: {
           recipientName: "زبون التوصيل",
-          fullAddress: "الكرادة، شارع ٦٢",
+          landmark: "الكرادة، شارع ٦٢",
           city: "بغداد",
           governorate: "Baghdad",
           phoneContact: `07714${digits}`,

@@ -1,8 +1,9 @@
 /** ق-527 — the news of a sign-in from a device the account was never seen on. */
 import { publicUrl } from "./messaging-compliance.service.js";
+import { LOCALE } from "../../../shared/text/locale.js";
 
 const when = (at: unknown) =>
-  new Date(String(at)).toLocaleString("ar-IQ", {
+  new Date(String(at)).toLocaleString(LOCALE, {
     timeZone: "Asia/Baghdad",
     dateStyle: "full",
     timeStyle: "short",

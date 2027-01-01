@@ -134,7 +134,6 @@ try {
   assert.equal(defaults.status, 200);
   assert.equal(defaults.body.settings.isEnabled, true); // ق-477
   assert.deepEqual(defaults.body.settings.preferences, {
-    orderCreated: true,
     orderStatusChanged: true,
     lowStock: true,
   });
@@ -186,7 +185,7 @@ try {
     headers: bearer(customerToken),
     body: JSON.stringify({
       recipientName: "زبون المرحلة 15",
-      fullAddress: "شارع الاختبار 15",
+      landmark: "شارع الاختبار 15",
       city: "Baghdad",
       governorate: "Baghdad",
       phoneContact: "+9647701500001",

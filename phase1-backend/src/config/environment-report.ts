@@ -31,7 +31,11 @@
  * unauthenticated, and the existing `mail: { configured }` field set that rule.
  */
 import { sessionWeakness } from "./session-weakness.js";
-import { databaseTlsWeakness, serverRoleWeakness } from "./database-weakness.js";
+import {
+  databaseTlsWeakness,
+  serverPoolerWeakness,
+  serverRoleWeakness,
+} from "./database-weakness.js";
 import { OBSERVABILITY_GROUPS } from "./environment-observability.js";
 
 type GroupVerdict = "ok" | "incomplete" | "absent";
@@ -88,11 +92,13 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
     optional: ["CODIQ_POSTGRES_URL", "CODIQ_POSTGRES_URL_UNPOOLED", "CODIQ_DATABASE_PLAINTEXT_OK"],
     requiredInDeployment: true,
     // Security pass 2026-11: a database across a network is reached over TLS.
-    // Neon and Supabase refuse plaintext themselves; this makes it the
-    // platform's rule rather than the provider's courtesy, so moving providers
-    // cannot silently send every password hash and address in clear.
-    // ق-402: …and as codiq_app, never as the owner.
-    weakWhen: (environment) => databaseTlsWeakness(environment) ?? serverRoleWeakness(environment),
+    // Neon refuses plaintext itself; this makes it the platform's rule rather than the provider's
+    // courtesy, so moving providers cannot silently send every password hash and address in clear.
+    // ق-402: …and as codiq_app, never as the owner. ق-571: …and through Neon's pooler.
+    weakWhen: (environment) =>
+      databaseTlsWeakness(environment) ??
+      serverRoleWeakness(environment) ??
+      serverPoolerWeakness(environment),
   },
   {
     key: "session",
@@ -182,7 +188,7 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
       (env.CODIQ_PARTNER_APP_SECRET?.trim().length ?? 0) < 32
         ? {
             names: ["CODIQ_PARTNER_APP_SECRET"],
-            consequence: "مفتاح التطبيق الشريك أقصر من ٣٢ حرفاً — يمكن تزوير دخول أو دفع.",
+            consequence: "مفتاح التطبيق الشريك أقصر من 32 حرفاً — يمكن تزوير دخول أو دفع.",
           }
         : null,
     requiredInDeployment: false,
@@ -197,7 +203,7 @@ export const ENVIRONMENT_GROUPS: EnvironmentGroup[] = [
       (env.CODIQ_PAYMENTS_WEBHOOK_SECRET?.trim().length ?? 0) < 32
         ? {
             names: ["CODIQ_PAYMENTS_WEBHOOK_SECRET"],
-            consequence: "مفتاح توقيع إشعارات الدفع أقصر من ٣٢ حرفاً — يمكن تزوير إشعار «تمّ الدفع».",
+            consequence: "مفتاح توقيع إشعارات الدفع أقصر من 32 حرفاً — يمكن تزوير إشعار «تمّ الدفع».",
           }
         : null,
     requiredInDeployment: false,

@@ -1,5 +1,5 @@
 /**
- * ق-558 — one offer to many shoppers, a hundred at a time: counted against their week, then sent.
+ * ق-581 — one offer to many shoppers, a hundred at a time: counted against their week, then sent.
  * The caller marks the offer as being sent, and `renew`s the mark after every hundred. A mark
  * older than STALE_MS belongs to a server that stopped: another takes the offer up, and tells
  * only those not told yet. Counting comes first, so a server that stops in between leaves at

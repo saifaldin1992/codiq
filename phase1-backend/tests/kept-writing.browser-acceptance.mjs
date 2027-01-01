@@ -240,7 +240,7 @@ async function theHelp({ page, id, open, refused, saved, holds, shot }) {
   await open("/market-support");
   await id("market-support-tab-help").click();
   const panel = id("platform-market-support");
-  await id("market-support-hours").fill("٩ صباحاً إلى ٥ مساءً");
+  await id("market-support-hours").fill("9 صباحاً إلى 5 مساءً");
   await id(`market-support-add-${runId}`).click();
   await id("market-support-question").fill("متى يصل طلبي؟");
   await id("market-support-answer").fill("خلال يومين في بغداد.");
@@ -250,7 +250,7 @@ async function theHelp({ page, id, open, refused, saved, holds, shot }) {
   await saved(/\/help\/articles$/, id("market-support-article-save"));
   await id("market-support-article-form").waitFor({ state: "detached" });
   await page.getByText("متى يصل طلبي؟").waitFor();
-  await holds(id("market-support-hours"), "٩ صباحاً إلى ٥ مساءً", "the contacts still being written");
+  await holds(id("market-support-hours"), "9 صباحاً إلى 5 مساءً", "the contacts still being written");
   const section = page.getByPlaceholder("العنوان");
   await section.fill("الدفع");
   await page.getByPlaceholder("الرابط بالإنجليزية، مثل: delivery").fill(`${runId}-pay`);
@@ -321,6 +321,14 @@ async function theWheel({ page, id, open, holds }, prizeId) {
 async function theCaps({ page, id, open, refused, holds }) {
   await open("/stores");
   await page.locator("main").getByRole("button", { name: "التوثيق" }).first().click();
+  const mail = id("store-order-mail"); // ق-566: the owner's own switch, saved as he presses it
+  for (const on of [false, true]) {
+    await mail.click();
+    await page.waitForFunction((want) => {
+      const box = document.querySelector('[data-testid="store-order-mail"]');
+      return box.checked === want && !box.disabled;
+    }, on);
+  }
   const cap = id("caps-marketingDailyCap");
   await cap.fill("");
   assert.ok(await id("caps-save").isDisabled(), "an emptied cap does not stop the messages");

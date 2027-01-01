@@ -188,7 +188,7 @@ try {
     token: customerToken,
     body: {
       recipientName: "زبون الدفع",
-      fullAddress: "المنصور",
+      landmark: "المنصور",
       city: "بغداد",
       governorate: "Baghdad",
       phoneContact: `07${suffix}`,

@@ -15,7 +15,9 @@ import {
   FEATURE_LABELS,
 } from "./plans.js";
 import { effectiveLimit } from "./platform-cap.js";
+import { planTitle } from "../../../../shared/plans/plan-name.js";
 import { BAGHDAD_OFFSET_MS } from "../store-traffic.service.js";
+import { countedFrom } from "./counted-from.js";
 
 export function monthStartBaghdad(now = new Date()): Date {
   // Review 3, ٤٧: Baghdad's month, as on every merchant screen — a UTC month began at 03:00
@@ -26,6 +28,7 @@ export function monthStartBaghdad(now = new Date()): Date {
 
 /**
  * This month's platform-carried orders across the merchant's stores — the monthly-order quota.
+ * After a move to a smaller plan the month begins on that day (ق-559).
  *
  * ق-135: a COUNTER sale does not spend it (a POS sale never passes through the platform's money
  * path). ق-243: neither does an order that carried no money (`cancelled`, `rejected`); a
@@ -48,9 +51,32 @@ export async function monthlyOrderCount(
   return client.storeOrder.count({
     where: {
       storeId: { in: stores.map((store) => store.id) },
-      createdAt: { gte: monthStartBaghdad(now) },
+      createdAt: { gte: await countedFrom(client, merchantId, now) },
       source: { notIn: [...QUOTA_EXEMPT_SOURCES] },
       status: { notIn: [...QUOTA_EXEMPT_STATUSES] },
+    },
+  });
+}
+
+/**
+ * ق-560: this month's sales at the till, across the merchant's stores: `before` a moment, or up to
+ * now. By the day the sale was made, as his takings are, so one that reached us late is counted in
+ * its own month. A sale that came back was a sale.
+ */
+export async function monthlySalesCount(
+  client: DbClient,
+  merchantId: string,
+  now = new Date(),
+  before?: Date
+): Promise<number> {
+  const stores = await client.store.findMany({ where: { merchantId }, select: { id: true } });
+  if (stores.length === 0) return 0;
+  const from = await countedFrom(client, merchantId, now);
+  return client.storeOrder.count({
+    where: {
+      storeId: { in: stores.map((store) => store.id) },
+      source: "pos",
+      soldAt: { gte: from, ...(before && { lt: before }) },
     },
   });
 }
@@ -62,8 +88,10 @@ export async function merchantUsage(
   const [
     stores,
     products,
+    categories,
     staff,
     monthlyOrders,
+    monthlySales,
     storage,
     prescriptionStorage,
     bannerStorage,
@@ -71,12 +99,16 @@ export async function merchantUsage(
     categoryStorage,
     reelStorage,
   ] = await Promise.all([
-    client.store.count({ where: { merchantId } }),
+    // ق-559: what the plan has put away takes no place in it.
+    client.store.count({ where: { merchantId, planHiddenAt: null } }),
     // PG-2: a product in the trash bin does NOT spend the plan quota — otherwise a
     // merchant at his limit could not replace a product for thirty days. Staff is
     // already isActive-filtered, and the image aggregate below deliberately stays
     // unfiltered: those bytes really are still stored until the purge (plan §6.6).
-    client.product.count({ where: { store: { merchantId }, ...LIVE } }),
+    client.product.count({ where: { store: { merchantId }, planHiddenAt: null, ...LIVE } }),
+    client.productCategory.count({
+      where: { store: { merchantId }, planHiddenAt: null, ...LIVE }, // ق-558
+    }),
     // Phase 32: a manager or accountant on the merchant's own team takes a seat too.
     Promise.all([
       client.storeStaffMembership.count({
@@ -105,6 +137,7 @@ export async function merchantUsage(
     // ق-135's definition of what the quota measures. The line is «did the
     // platform carry it», not «did the merchant keep the money».
     monthlyOrderCount(client, merchantId),
+    monthlySalesCount(client, merchantId),
     client.productImage.aggregate({ where: { store: { merchantId } }, _sum: { byteSize: true } }),
     // 19-د, ق-466: prescriptions ride the same bucket and the same 5 MB ceiling as product
     // images, so they are counted here — the merchant's own next upload meets the limit, never
@@ -139,8 +172,10 @@ export async function merchantUsage(
   return {
     max_stores: stores,
     max_products: products,
+    max_categories: categories,
     max_staff: staff,
     max_monthly_orders: monthlyOrders,
+    max_monthly_sales: monthlySales,
     max_image_storage_mb: Math.ceil(
       ((storage._sum.byteSize ?? 0) +
         (prescriptionStorage._sum.byteSize ?? 0) +
@@ -185,7 +220,7 @@ export async function assertWithinPlanLimit(
     throw new HttpError(
       403,
       "PLAN_LIMIT_EXCEEDED",
-      `وصلت إلى حد «${FEATURE_LABELS[feature]}» في باقة «${plan.name}» (${limit}). قم بالترقية ${action}.`
+      `وصلت إلى حد «${FEATURE_LABELS[feature]}» في ${planTitle(plan.name)} (${limit}). قم بالترقية ${action}.`
     );
   }
 }

@@ -23,6 +23,7 @@ import { prisma } from "../db/prisma.js";
 import { dbForMarket } from "../db/tenant-router.js";
 import { cardPrice, CARD_PRICE_COLUMNS } from "./card-price.js";
 import { livePrices } from "./live-price.js";
+import { LOCALE } from "../../../shared/text/locale.js";
 
 /** ق-531: what a search engine shows of a product: written for it, or its own words. */
 const PRODUCT_WORDS = {
@@ -62,7 +63,7 @@ interface StorefrontSeo {
 export const storeUrlOf = (store: { slug: string; customDomain: string | null }, origin: string) =>
   `${store.customDomain ? `https://${store.customDomain}` : origin}/store/${encodeURIComponent(store.slug)}`;
 
-const money = new Intl.NumberFormat("ar-IQ");
+const money = new Intl.NumberFormat(LOCALE);
 
 /** ق-507: a shared product says its price, the one its page shows. */
 const priceOf = ({ minPriceIqd, maxPriceIqd }: { minPriceIqd: number; maxPriceIqd: number }) =>

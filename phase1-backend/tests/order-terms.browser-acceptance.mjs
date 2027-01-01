@@ -62,15 +62,15 @@ try {
   // ── 3. under it ──────────────────────────────────────────────────────────
   const under = await shopperWith(2);
   await under.goto(`${shop}/cart`);
-  await left(under, "١٠٬٠٠٠");
+  await left(under, "10,000");
   assert.equal(await under.getByTestId("cart-checkout").isDisabled(), true);
   await shot(under, "terms-cart");
   await under.goto(`${shop}/checkout`);
-  await left(under, "١٠٬٠٠٠");
+  await left(under, "10,000");
   assert.equal(await under.getByTestId("checkout-submit").isDisabled(), true);
   await shot(under, "terms-checkout-under");
   await under.goto(`${shop}/products/${lamp.id}`);
-  await left(under.getByTestId("landing-form"), "٢٠٬٠٠٠");
+  await left(under.getByTestId("landing-form"), "20,000");
   assert.equal(await under.getByTestId("landing-submit").isDisabled(), true);
   await under.getByTestId("landing-note").waitFor();
   await under.getByTestId("landing-secondPhone").waitFor();
@@ -84,7 +84,7 @@ try {
   await buyer.getByTestId("guest-phone").fill(`0771${String(Date.now()).slice(-7)}`);
   await buyer.getByTestId("checkout-governorate").selectOption("Baghdad");
   await buyer.getByLabel("المدينة").fill("بغداد");
-  await buyer.getByLabel("العنوان التفصيلي").fill("الكرادة، شارع ٦٢");
+  await buyer.getByLabel("أقرب نقطة دالة").fill("الكرادة، شارع 62");
   await buyer.getByTestId("second-phone").fill("07801234567");
   await buyer.getByTestId("checkout-note").fill(NOTE);
   assert.equal(await buyer.getByTestId("below-minimum").count(), 0);

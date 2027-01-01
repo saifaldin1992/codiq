@@ -1,5 +1,5 @@
 /**
- * ق-556 — everything comes back from the weekly copy when the first company's account is gone.
+ * ق-579 — everything comes back from the weekly copy when the first company's account is gone.
  *
  * The pictures and the usual dumps stand in one store; the weekly copy goes to a second one with
  * keys of its own. The first store is then shut down for good, and from the second alone the

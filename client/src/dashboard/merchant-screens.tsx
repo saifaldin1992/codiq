@@ -46,6 +46,7 @@ import {
   MerchantServicesPanel,
   MerchantTeamPanel,
   MerchantTotpCard,
+  MerchantPushCard,
   NotificationCenter,
   PosDevicesPanel,
   ProductCatalogManager,
@@ -194,7 +195,10 @@ const MERCHANT_SCREENS: Readonly<Record<string, MerchantScreen>> = {
     <MarketingIntegrationsPanel storeSlug={storeSlug} />
   ),
   "/merchant/dashboard/settings/notifications": ({ storeSlug }) => (
-    <NotificationCenter storeSlug={storeSlug} />
+    <div className="max-w-[1030px] space-y-5">
+      <MerchantPushCard />
+      <NotificationCenter storeSlug={storeSlug} />
+    </div>
   ),
   "/merchant/dashboard/settings/shipping": ({ storeSlug }) => (
     <>

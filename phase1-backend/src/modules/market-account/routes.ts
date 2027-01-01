@@ -13,7 +13,8 @@ import {
 } from "../../http/shared.js";
 import { clientIp } from "../../http/client-ip.js";
 import { parseOrThrow } from "../../http/validate.js";
-import { endCurrentSession } from "../../services/session.service.js";
+import { signOut } from "../../services/session.service.js";
+import { verifyTypedSession } from "../../auth/identity.js";
 import { ADDRESS_CEILING, limitByPhone, limitSignIn } from "../../http/customer-limits.js";
 import { consumeStorefrontRateLimit } from "../../services/storefront/rate-limit.js";
 import { storeImageConstraints } from "../../services/product-image-storage.service.js";
@@ -192,8 +193,7 @@ export function registerMarketAccountRoutes(app: Express) {
     "/market/auth/logout",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const { claims } = await requireShopper(request).catch(() => ({ claims: null }));
-      if (claims) await endCurrentSession(claims);
+      await signOut(async () => verifyTypedSession(shopperToken(request) ?? "", "shopper"));
       clearShopperCookie(response);
       response.status(200).json({ signedOut: true });
     })

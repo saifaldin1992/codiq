@@ -73,7 +73,6 @@ export async function seedStaging(settings: StagingSettings) {
 async function main() {
   const settings = stagingSettings();
   const { stores, pictures, owner } = await seedStaging(settings);
-  console.log(`[staging:seed] القاعدة: ${settings.database}`);
   for (const { slug, phone, made, drawn } of stores)
     console.log(
       `[staging:seed] /store/${slug} — ${made ? "أُنشئ" : "موجود من قبل"}، صور جديدة: ${drawn}، دخول التاجر برقم 0${phone.slice(4)}`

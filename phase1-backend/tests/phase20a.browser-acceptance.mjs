@@ -37,7 +37,7 @@ fs.mkdirSync(artifactsDir, { recursive: true });
 const executablePath =
   process.env.CODIQ_CHROMIUM_PATH ??
   (process.platform === "linux" ? "/usr/bin/chromium" : undefined);
-const fmt = new Intl.NumberFormat("ar-IQ");
+const fmt = new Intl.NumberFormat("ar-IQ-u-nu-latn");
 
 async function waitFor(url) {
   for (let attempt = 0; attempt < 60; attempt += 1) {
@@ -169,7 +169,7 @@ try {
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products/brands`);
   await merchantPage.getByTestId("brand-name").fill("نسيج");
   await merchantPage.getByTestId("brand-add").click();
-  await merchantPage.getByTestId("brand-row-نسيج").getByText("٠ منتج").waitFor();
+  await merchantPage.getByTestId("brand-row-نسيج").getByText("0 منتج").waitFor();
   await merchantPage.goto(`${base}/merchant/stores/${storeSlug}/dashboard/products`);
   await merchantPage.getByTestId(`product-edit-${baseSku}`).click();
   await merchantPage.getByTestId("product-brand").selectOption({ label: "نسيج" });
@@ -202,6 +202,8 @@ try {
   await merchantPage.getByTestId("product-sale-state").waitFor({ state: "detached" });
   const cleared = await prisma.product.findUniqueOrThrow({ where: { id: product.id } });
   assert.equal(cleared.salePercent, null, "and cleared it");
+  // The question's own «إلغاء» goes with it; the one pressed here is the card's.
+  await merchantPage.getByTestId("confirm-accept").waitFor({ state: "detached" });
   await merchantPage.getByRole("button", { name: "إلغاء", exact: true }).click();
   await merchantPage.getByTestId(`product-variants-toggle-${baseSku}`).click();
   // The implicit default variant is listed with its protection badge and a disabled delete.
@@ -225,8 +227,8 @@ try {
     await merchantPage.getByLabel("مخزون الخيار").fill(stock);
     await merchantPage.getByLabel("حد تنبيه الخيار").fill("1");
     await merchantPage.getByRole("button", { name: "إضافة خيار" }).click();
-    await merchantPage.getByLabel("مفتاح الخيار ١").fill(optionKey);
-    await merchantPage.getByLabel("قيمة الخيار ١").fill(optionValue);
+    await merchantPage.getByLabel("مفتاح الخيار 1").fill(optionKey);
+    await merchantPage.getByLabel("قيمة الخيار 1").fill(optionValue);
     // Ideas study ك-2: the colour swatch is a switch, then a colour input.
     if (swatch) {
       await merchantPage.getByTestId("variant-swatch-on").check();
@@ -241,7 +243,7 @@ try {
     // refresh lands — waiting on it makes the next interaction race-free.
     await merchantPage
       .getByRole("button", {
-        name: `الخيارات (${expectedCount.toLocaleString("ar-IQ-u-nu-arab")})`,
+        name: `الخيارات (${expectedCount.toLocaleString("ar-IQ-u-nu-latn")})`,
       })
       .waitFor();
   }
@@ -282,7 +284,7 @@ try {
     .click();
   await merchantPage.getByLabel("الكمية الجديدة للخيار").fill("6");
   await merchantPage.getByRole("button", { name: "حفظ مخزون الخيار" }).click();
-  await merchantPage.getByTestId(`variant-row-${redSku}`).getByText("المخزون: ٦").waitFor();
+  await merchantPage.getByTestId(`variant-row-${redSku}`).getByText("المخزون: 6").waitFor();
   const redAfterAdjust = await prisma.productVariant.findFirst({
     where: { productId: product.id, sku: redSku },
   });
@@ -388,7 +390,7 @@ try {
   await shopperPage.waitForURL(new RegExp(`/store/${storeSlug}/checkout$`));
   await shopperPage.getByLabel("اسم المستلم").fill("عميل المتغيرات");
   await shopperPage.getByLabel("هاتف المستلم").fill("+9647711112222");
-  await shopperPage.getByLabel("العنوان التفصيلي").fill("شارع المتغيرات 20A");
+  await shopperPage.getByLabel("أقرب نقطة دالة").fill("شارع المتغيرات 20A");
   await shopperPage.getByLabel("المدينة").fill("Baghdad");
   // ق-162: المحافظة صارت قائمة اختيار — الزبون يرى «بغداد» ويُخزَّن `Baghdad`.
   await shopperPage.getByLabel("المحافظة").selectOption("Baghdad");

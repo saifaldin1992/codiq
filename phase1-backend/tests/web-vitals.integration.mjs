@@ -145,11 +145,18 @@ try {
     const reported = await request("/public/client-errors", { method: "POST", body: crash });
     assert.equal(reported.status, 204, JSON.stringify(reported.payload));
     assert.deepEqual(logged, [crash], "the log holds the three facts and nothing more");
+    // ق-577: and the line, of a build whose maps are not here: as the browser said it.
+    const lined = { ...crash, at: "OrderPage-Ab_1-x.js:3:4512" };
+    await request("/public/client-errors", { method: "POST", body: lined });
+    const at = { file: "OrderPage-Ab_1-x.js", line: 3, column: 4512 };
+    assert.deepEqual(logged.pop(), { ...crash, at });
     for (const [why, body] of [
       ["a message", { ...crash, message: "Cannot read 'phone' of 07701234567" }],
       ["a path", { ...crash, path: "/merchant/stores/x/orders/42" }],
       ["a sentence as the type", { ...crash, kind: "TypeError: x is undefined" }],
       ["an unknown boundary", { ...crash, boundary: "shell" }],
+      ["an address as the line", { ...crash, at: "https://x.test/orders/42:1:1" }],
+      ["a way out of the folder", { ...crash, at: "../../package.js:1:1" }],
     ]) {
       const refused = await request("/public/client-errors", { method: "POST", body });
       assert.equal(refused.status, 422, `${why} is refused`);

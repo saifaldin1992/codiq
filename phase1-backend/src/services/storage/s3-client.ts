@@ -19,7 +19,7 @@ type S3ClientConfig = {
   forcePathStyle: boolean;
   accessKeyId: string;
   secretAccessKey: string;
-  /** ق-556: no checksum the protocol does not ask for — a store that is not S3 may refuse it. */
+  /** ق-579: no checksum the protocol does not ask for — a store that is not S3 may refuse it. */
   plainUploads?: boolean;
 };
 

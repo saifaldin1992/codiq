@@ -1,7 +1,7 @@
 /**
  * ق-419 — whose address a request came in on. The platform's own (CODIQ_PUBLIC_BASE_URL and its
- * reserved labels, a loopback address, the Worker's workers.dev name) opens everything. A store's —
- * its connected domain, or its label under the platform's name — opens that store alone.
+ * reserved labels, a loopback address) opens everything. A store's — its connected domain, or its
+ * label under the platform's name — opens that store alone.
  */
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
@@ -45,8 +45,7 @@ const nameIn = (hostHeader: string) =>
 export async function addressOf(hostHeader: string | undefined): Promise<Address> {
   const host = nameIn(hostHeader ?? "");
   const platform = platformName();
-  if (!host || host === platform || isLoopback(host) || host.endsWith(".workers.dev"))
-    return "platform";
+  if (!host || host === platform || isLoopback(host)) return "platform";
   const seen = known.get(host);
   if (seen && Date.now() - seen.at < KEEP_MS) return seen.address;
   const address = await look(host, platform);
