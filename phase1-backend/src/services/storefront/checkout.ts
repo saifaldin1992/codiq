@@ -21,6 +21,7 @@ import {
   lockCouponForCheckout,
   computeCouponDiscount,
 } from "../coupon.service.js";
+import { checkoutPlace } from "./checkout-place.js";
 import { prisma } from "../../db/prisma.js";
 import {
   SERIALIZABLE_ATTEMPTS,
@@ -190,8 +191,8 @@ export async function checkout(storeId: string, customerId: string, input: Check
   let lastError: unknown;
   for (let attempt = 0; attempt < SERIALIZABLE_ATTEMPTS; attempt += 1) {
     try {
-      return await prisma
-        .$transaction(
+      return await checkoutPlace(attempt > 0)
+        .transaction(
           async (tx) => {
             const prior = await tx.checkoutRequest.findUnique({
               where: { storeId_customerId_keyHash: { storeId, customerId, keyHash } },
@@ -768,9 +769,8 @@ export async function checkout(storeId: string, customerId: string, input: Check
       // 19-د: a price that moved is not a busy server, so it never enters the retry budget —
       // the cart is corrected first, so the refusal is one tap from done.
       if (error instanceof CartPriceMoved) await correctPricesAndRefuse(storeId, error);
-      // A shopper who taps «تأكيد الطلب» during a busy minute must not be told
-      // the server failed. Same budget and jitter as the till (ق-132's
-      // principle applies to the checkout button too).
+      // A shopper who taps «تأكيد الطلب» in a busy minute must not be told the server failed.
+      // Same budget and jitter as the till (ق-132's principle applies to this button too).
       if (attempt < SERIALIZABLE_ATTEMPTS - 1 && isRetryableTransactionError(error)) {
         await sleepBeforeRetry(attempt);
         continue;

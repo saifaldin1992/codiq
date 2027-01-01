@@ -7,14 +7,16 @@
  *
  * WHEN: the worker's tick is half an hour, and a deal hour starts on the hour. So each tick
  * announces any hour already running and arms a timer for every hour that starts before the next
- * tick. A timer lost to a restart is caught by the next tick; the claim (push_announced_at,
- * NULL → now, in one UPDATE) keeps two workers, or a timer and a tick, from announcing twice.
+ * tick. A timer lost to a restart is caught by the next tick; taking the hour up
+ * (push_announced_at, in one UPDATE, renewed while it is told) keeps two workers, or a timer and a
+ * tick, from announcing it together. An hour a stopped server left half told is finished while it
+ * runs (ق-558, send-offer.ts); `push_finished_at` closes it.
  */
 import { dbForMarket } from "../../db/tenant-router.js";
 import { JOB_TICK_MS } from "../../jobs/scheduler.js";
 import { logger } from "../../logging/logger.js";
-import { deliver, TARGET } from "./deliver.js";
-import { claimOfferPush } from "./offer-cap.js";
+import { TARGET } from "./deliver.js";
+import { sendOffer, takenBefore } from "./send-offer.js";
 import { vapidKeys } from "./vapid.js";
 
 /** Timers already set in this process, by slot — a tick does not set a second one. */
@@ -49,6 +51,16 @@ async function followersOf(slotId: string) {
   return perShopper;
 }
 
+function noticeOf(storeNames: string[], slotId: string, campaignSlug: string) {
+  const [first] = storeNames.sort();
+  const body =
+    storeNames.length > 1
+      ? `بدأ عرض الساعة في ${first} ومتاجر أخرى تتابعها.`
+      : `بدأ عرض الساعة في ${first}.`;
+  const url = `/market/campaign/${encodeURIComponent(campaignSlug)}`;
+  return { title: "عرض الساعة", body, url, tag: `deal-slot-${slotId}` };
+}
+
 async function announceSlot(slotId: string, campaignSlug: string) {
   const db = dbForMarket();
   const perShopper = await followersOf(slotId);
@@ -56,40 +68,40 @@ async function announceSlot(slotId: string, campaignSlug: string) {
     where: { shopperId: { in: Array.from(perShopper.keys()) }, marketing: true },
     select: { ...TARGET, shopperId: true },
   });
-  let told = 0;
-  for (const [shopperId, storeNames] of perShopper) {
-    const mine = targets.filter((target) => target.shopperId === shopperId);
-    if (!mine.length) continue;
-    // ق-322: a deal hour is an offer, and counts toward his three a week (offer-cap.ts).
-    if (!(await claimOfferPush(db, shopperId, "deal"))) continue;
-    const [first] = storeNames.sort();
-    const body =
-      storeNames.length > 1
-        ? `بدأ عرض الساعة في ${first} ومتاجر أخرى تتابعها.`
-        : `بدأ عرض الساعة في ${first}.`;
-    const url = `/market/campaign/${encodeURIComponent(campaignSlug)}`;
-    await deliver(db, mine, { title: "عرض الساعة", body, url, tag: `deal-slot-${slotId}` });
-    told += 1;
-  }
+  const mails = targets.map((target) => ({
+    target,
+    message: noticeOf(perShopper.get(target.shopperId ?? "") ?? [], slotId, campaignSlug),
+  }));
+  const mark = (data: { pushAnnouncedAt: Date } | { pushFinishedAt: Date }) =>
+    db.marketDealSlot.update({ where: { id: slotId }, data });
+  // ق-322: a deal hour is an offer, and counts toward his three a week (offer-cap.ts).
+  const told = await sendOffer(db, { source: "deal", id: slotId }, mails, () =>
+    mark({ pushAnnouncedAt: new Date() })
+  );
+  await mark({ pushFinishedAt: new Date() });
   return told;
 }
 
-/** Every hour already running and not yet announced: claimed once, then told. */
+/** Every hour already running that nobody is telling: taken up by one server, then told. */
 export async function announceStartedDeals(now = new Date()) {
   if (!vapidKeys()) return { slots: 0, shoppers: 0 };
   const db = dbForMarket();
+  const unattended = {
+    pushFinishedAt: null,
+    OR: [{ pushAnnouncedAt: null }, { pushAnnouncedAt: { lt: takenBefore(now) } }],
+  };
   const due = await db.marketDealSlot.findMany({
-    where: { startsAt: { lte: now }, endsAt: { gt: now }, pushAnnouncedAt: null, ...published },
+    where: { startsAt: { lte: now }, endsAt: { gt: now }, ...unattended, ...published },
     select: { id: true, campaign: { select: { slug: true } } },
   });
   let slots = 0;
   let shoppers = 0;
   for (const slot of due) {
-    const claim = await db.marketDealSlot.updateMany({
-      where: { id: slot.id, pushAnnouncedAt: null },
-      data: { pushAnnouncedAt: now },
+    const taken = await db.marketDealSlot.updateMany({
+      where: { id: slot.id, ...unattended },
+      data: { pushAnnouncedAt: new Date() },
     });
-    if (claim.count !== 1) continue;
+    if (taken.count !== 1) continue;
     slots += 1;
     shoppers += await announceSlot(slot.id, slot.campaign.slug);
   }

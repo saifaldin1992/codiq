@@ -1335,6 +1335,8 @@ model OrderStatusEvent {
   order      StoreOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
   @@index([storeId, orderId, createdAt])
+  /// ق-557: an order's events are read by its id alone.
+  @@index([orderId], map: "order_status_events_order_idx")
   @@map("order_status_events")
 }
 
@@ -3510,8 +3512,9 @@ model MarketDealSlot {
   title           String?        @db.Text
   startsAt        DateTime       @map("starts_at") @db.Timestamptz(6)
   endsAt          DateTime       @map("ends_at") @db.Timestamptz(6)
-  /// ق-322: when this hour's start went to followers' phones (claimed once).
+  /// ق-322, ق-558: a server is telling this hour to followers' phones; renewed while it does.
   pushAnnouncedAt DateTime?      @map("push_announced_at") @db.Timestamptz(6)
+  pushFinishedAt  DateTime?      @map("push_finished_at") @db.Timestamptz(6)
   campaign        MarketCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   deals           MarketDeal[]
 
@@ -4630,8 +4633,11 @@ model ShopperMarketingPush {
   shopperId String   @map("shopper_id") @db.Uuid
   source    String   @db.Text
   sentAt    DateTime @default(now()) @map("sent_at") @db.Timestamptz(6)
+  /// ق-558: the broadcast or the deal hour he was told of — once each.
+  offerId   String?  @map("offer_id") @db.Uuid
   shopper   Shopper  @relation(fields: [shopperId], references: [id], onDelete: Cascade)
 
+  @@unique([shopperId, offerId], map: "shopper_marketing_pushes_offer_uq")
   @@index([shopperId, sentAt(sort: Desc)], map: "shopper_marketing_pushes_shopper_idx")
   @@map("shopper_marketing_pushes")
 }

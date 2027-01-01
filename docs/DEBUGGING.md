@@ -117,7 +117,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/product-options` | `pnpm product-options:test` |
 | `modules/product-previews` | — |
 | `modules/product-sale` | — |
-| `modules/push-notifications` | `pnpm push:broadcast:test`، `pnpm push:deals:test` |
+| `modules/push-notifications` | `pnpm push:broadcast:test`، `pnpm push:deals:test`، `pnpm push:many:test` |
 | `modules/return-policy` | — |
 | `modules/stock-count` | — |
 | `modules/stock-table` | — |
@@ -150,7 +150,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
 | `services/soft-delete` | `pnpm everyday:fixes:test`، `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
 | `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
-| `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test`، `pnpm product-options:test` |
+| `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm checkout:queue:unit`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test`، `pnpm product-options:test` |
 | `services/whatsapp` | — |
 | `services/work` | `pnpm heavy:work` |
 

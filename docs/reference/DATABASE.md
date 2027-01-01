@@ -67,7 +67,7 @@
 | `market_collection_items` | `MarketCollectionItem` | 4 | ✓ | `MarketCollection`، `Product` |  |
 | `market_collections` | `MarketCollection` | 12 |  |  | Marketplace M3: a curated product list, or a discount event. |
 | `market_contact_messages` | `MarketContactMessage` | 10 |  | `Shopper` | Marketplace M7: «تواصل معنا». |
-| `market_deal_slots` | `MarketDealSlot` | 6 |  | `MarketCampaign` | Marketplace M8a: one hour of «عرض الساعة». |
+| `market_deal_slots` | `MarketDealSlot` | 7 |  | `MarketCampaign` | Marketplace M8a: one hour of «عرض الساعة». |
 | `market_deals` | `MarketDeal` | 10 | ✓ | `MarketDealSlot`، `Product` | Marketplace M8a: a store's product at a percentage off for one hour, once the owner approves. |
 | `market_home_sections` | `MarketHomeSection` | 6 |  |  | Marketplace M3: the market's front page, block by block, in order. |
 | `market_mall_stores` | `MarketMallStore` | 3 | ✓ | `MarketMall`، `Store` |  |
@@ -175,7 +175,7 @@
 | `shopper_followed_stores` | `ShopperFollowedStore` | 3 | ✓ | `Shopper`، `Store` | Marketplace M7: a store the shopper follows. |
 | `shopper_inbox_reads` | `ShopperInboxRead` | 3 |  | `Shopper` |  |
 | `shopper_inbox_state` | `ShopperInboxState` | 2 |  | `Shopper` | Marketplace M7: the inbox's «read everything» mark. The inbox itself is derived, not stored. |
-| `shopper_marketing_pushes` | `ShopperMarketingPush` | 4 |  | `Shopper` | ق-322: one offer push sent to a shopper — what the weekly cap of three counts. |
+| `shopper_marketing_pushes` | `ShopperMarketingPush` | 5 |  | `Shopper` | ق-322: one offer push sent to a shopper — what the weekly cap of three counts. |
 | `shopper_partner_links` | `ShopperPartnerLink` | 6 |  | `Shopper` | Marketplace M13b (A2) — a partner app's account linked to a market shopper. |
 | `shopper_points_entries` | `ShopperPointsEntry` | 7 |  | `PlatformCoupon`، `Shopper`، `StoreOrder` | Marketplace M8b: the platform points ledger. Append-only; the balance is the sum. |
 | `shopper_sessions` | `ShopperSession` | 8 |  | `Shopper` |  |

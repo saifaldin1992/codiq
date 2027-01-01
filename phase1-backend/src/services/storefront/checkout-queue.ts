@@ -11,31 +11,34 @@
  *
  * It is per store and per process. Other stores never wait for this one; a second server
  * instance still races this one, which the retry loop absorbs (two contenders, not sixty).
- * A guest's purchase holds the turn for its cart merge AND its checkout (both serializable, both
- * on the store's carts); the checkout inside it sees the turn is already held and runs on.
- * The line is short-lived — an entry leaves the map when its store has nothing waiting — and
- * bounded: past MAX_WAITING a shopper is told the shop is busy at once instead of joining a
- * queue he would time out in.
+ * A guest's purchase holds the turn for his details AND its checkout; the checkout inside it sees
+ * the turn is already held and runs on. The line is short-lived — an entry leaves the map when
+ * its store has nothing waiting — and bounded: past MAX_WAITING a shopper is told the shop is
+ * busy at once. So is one whose turn comes after WAIT_MS: his browser gives up at thirty seconds,
+ * and an order placed after that is one he does not know of.
  *
- * Across stores, a second gate: one checkout transaction at a time in this process, the rest
- * wait their turn (FIFO). Measured (run-load.mjs, 100 stores, 20 shoppers buying at once in
- * different stores): while a platform is young each index is a page or two that every store
- * shares, and SERIALIZABLE checkouts in DIFFERENT stores abort each other over those pages —
- * 4 at a time gave 171 orders and 24 «مزدحمة» in ten seconds, 2 at a time 227 and 6, one at a
- * time 194 and none. More at once only buys aborts; one at a time sells ~18–20 a second here,
- * and a second server instance still races this one, which the retry loop absorbs.
+ * ق-557 — ACROSS STORES, a second gate around the checkout transaction alone: CHECKOUT_PLACES
+ * run together. While a platform is young every index is a page or two that all stores share, so
+ * checkouts in DIFFERENT stores still abort each other; the one that lost runs again ALONE —
+ * after those running, before those waiting — so it cannot lose to this server a second time.
+ * Measured (run-load.mjs, 300 stores, 20 shoppers at once, the database 10 ms away, five
+ * connections), against one at a time: 40 stores with no orders, 42 and 42 in the same time; 300
+ * stores with 87,000 orders, 43 and 74, and the middle shopper waits 4.1 s, not 9.4. No «مزدحمة»
+ * in any run. Three, because a server has five connections and browsing needs the others.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { HttpError } from "../../auth/auth.errors.js";
 
 const MAX_WAITING = 200;
-const CHECKOUT_SLOTS = 1;
 const MAX_WAITING_ALL = 300;
-let running = 0;
-const queued: Array<() => void> = [];
+const WAIT_MS = 20_000;
+export const CHECKOUT_PLACES = 3;
+
+let free = CHECKOUT_PLACES;
+const queued: Array<{ places: number; enter: () => void }> = [];
 const lines = new Map<string, { tail: Promise<unknown>; waiting: number }>();
-/** The store whose turn the current request holds — a nested call does not queue. */
-const holding = new AsyncLocalStorage<string>();
+/** Set while the current request holds a store's turn: the moment it stops waiting. */
+const holding = new AsyncLocalStorage<number>();
 
 function busy(): HttpError {
   return new HttpError(
@@ -45,28 +48,42 @@ function busy(): HttpError {
   );
 }
 
-/** Runs `work` once one of the process's checkout slots is free. */
-async function inSlot<T>(work: () => Promise<T>): Promise<T> {
-  if (running >= CHECKOUT_SLOTS) {
-    if (queued.length >= MAX_WAITING_ALL) throw busy();
-    await new Promise<void>((resolve) => queued.push(resolve));
-  } else running += 1;
+/** Lets in whoever is first, while there is room for him; nobody passes him. */
+function admit() {
+  while (queued.length && queued[0].places <= free) {
+    const next = queued.shift()!;
+    free -= next.places;
+    next.enter();
+  }
+}
+
+/** One checkout transaction. `alone`: it lost a race, and runs again with no other beside it. */
+export async function inCheckoutPlace<T>(alone: boolean, work: () => T | Promise<T>): Promise<T> {
+  if (!alone && queued.length >= MAX_WAITING_ALL) throw busy();
+  const places = alone ? CHECKOUT_PLACES : 1;
+  await new Promise<void>((enter) => {
+    queued[alone ? "unshift" : "push"]({ places, enter });
+    admit();
+  });
   try {
+    if (!alone && Date.now() > (holding.getStore() ?? Infinity)) throw busy();
     return await work();
   } finally {
-    const next = queued.shift();
-    if (next) next();
-    else running -= 1;
+    free += places;
+    admit();
   }
 }
 
 export async function inStoreLine<T>(storeId: string, work: () => Promise<T>): Promise<T> {
-  // Already holding a turn (and so the process's one slot): run on. Queueing again would wait
-  // on the slot this very request holds.
+  // Already holding a turn: run on. Queueing again would wait for this very request.
   if (holding.getStore()) return work();
-  const mine = () => holding.run(storeId, () => inSlot(work));
   const line = lines.get(storeId) ?? { tail: Promise.resolve(), waiting: 0 };
   if (line.waiting >= MAX_WAITING) throw busy();
+  const until = Date.now() + WAIT_MS;
+  const mine = () => {
+    if (Date.now() > until) throw busy();
+    return holding.run(until, work);
+  };
   line.waiting += 1;
   lines.set(storeId, line);
   const turn = line.tail.then(mine, mine);

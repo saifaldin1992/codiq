@@ -11,20 +11,24 @@
  *
  * The store writes the body; the title is its name and the link its market page, so nothing it
  * sends can pass for the platform or another store. Sending happens after the answer, in the
- * background: claimed once (started_at, NULL → now), and a broadcast nobody claimed — the server
- * restarted in between — is picked up by the worker's next tick.
+ * background: one server takes it up (started_at, renewed while it sends), and a broadcast nobody
+ * is sending — the server restarted before it or in the middle — is taken up by the worker's next
+ * tick and finished (ق-558, send-offer.ts).
  */
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForMarket } from "../../db/tenant-router.js";
 import { logger } from "../../logging/logger.js";
-import { deliver, TARGET } from "./deliver.js";
-import { claimOfferPush, WEEK_MS } from "./offer-cap.js";
+import { TARGET } from "./deliver.js";
+import { WEEK_MS } from "./offer-cap.js";
+import { sendOffer, takenBefore } from "./send-offer.js";
 import { vapidKeys } from "./vapid.js";
 
 /** Baghdad hours a broadcast may go out in: from 09:00 to before 22:00 (UTC+3, no DST). */
 export const BROADCAST_HOURS = { from: 9, to: 22 } as const;
 const BAGHDAD_OFFSET_HOURS = 3;
 const HISTORY = 10;
+/** A day: a part-sent broadcast older than that is no longer news. */
+const NEWS_MS = 24 * 60 * 60 * 1000;
 
 const baghdadHour = (now: Date) => (now.getUTCHours() + BAGHDAD_OFFSET_HOURS) % 24;
 const inHours = (now: Date) =>
@@ -104,51 +108,66 @@ export async function createBroadcast(
   return created;
 }
 
-/** Claims and sends one broadcast; a second caller finds it claimed and does nothing. */
-export async function sendBroadcast(id: string) {
+/** Not being sent by anyone: nobody took it up, or the server that did has stopped (ق-558). */
+const unattended = (now: Date) => ({
+  finishedAt: null,
+  OR: [{ startedAt: null }, { startedAt: { lt: takenBefore(now) } }],
+});
+
+/** Takes up and sends one broadcast; a second caller finds it taken and does nothing. */
+export async function sendBroadcast(id: string, now = new Date()) {
   const db = dbForMarket();
-  const claim = await db.storePushBroadcast.updateMany({
-    where: { id, startedAt: null },
+  const taken = await db.storePushBroadcast.updateMany({
+    where: { id, ...unattended(now) },
     data: { startedAt: new Date() },
   });
-  if (claim.count !== 1) return null;
+  if (taken.count !== 1) return null;
   const broadcast = await db.storePushBroadcast.findUniqueOrThrow({
     where: { id },
     select: { body: true, store: { select: { id: true, name: true, slug: true } } },
   });
   const { store } = broadcast;
-  const perShopper = new Map<string, Awaited<ReturnType<typeof followerTargets>>>();
-  for (const target of await followerTargets(store.id)) {
-    if (!target.shopperId) continue;
-    perShopper.set(target.shopperId, [...(perShopper.get(target.shopperId) ?? []), target]);
-  }
   const message = {
     title: store.name,
     body: broadcast.body,
     url: `/market/s/${encodeURIComponent(store.slug)}`,
     tag: `broadcast-${id}`,
   };
-  let reached = 0;
-  for (const [shopperId, targets] of Array.from(perShopper)) {
-    if (!(await claimOfferPush(db, shopperId, "broadcast"))) continue;
-    if ((await deliver(db, targets, message)).sent > 0) reached += 1;
-  }
-  await db.storePushBroadcast.update({
+  const targets = await followerTargets(store.id);
+  const mails = targets.map((target) => ({ target, message }));
+  await sendOffer(db, { source: "broadcast", id }, mails, (reached) =>
+    db.storePushBroadcast.update({
+      where: { id },
+      data: { startedAt: new Date(), reached: { increment: reached } },
+    })
+  );
+  const audience = new Set(targets.map((target) => target.shopperId)).size;
+  return db.storePushBroadcast.update({
     where: { id },
-    data: { finishedAt: new Date(), audience: perShopper.size, reached },
+    data: { finishedAt: new Date(), audience },
+    select: { audience: true, reached: true },
   });
-  return { audience: perShopper.size, reached };
 }
 
-/** The worker's sweep: a broadcast still unclaimed a minute after it was made. */
+/**
+ * The worker's sweep: a broadcast nobody took up a minute after it was made, and one a stopped
+ * server left part-sent, while it is still news. Never outside the hours a broadcast may go out.
+ */
 export async function broadcastSweepJob(now = new Date()) {
-  if (!vapidKeys()) return { sent: 0 };
+  if (!vapidKeys() || !inHours(now)) return { sent: 0 };
+  const before = (ms: number) => new Date(now.getTime() - ms);
   const waiting = await dbForMarket().storePushBroadcast.findMany({
-    where: { startedAt: null, createdAt: { lt: new Date(now.getTime() - 60_000) } },
+    where: {
+      finishedAt: null,
+      OR: [
+        { startedAt: null, createdAt: { lt: before(60_000) } },
+        { startedAt: { lt: takenBefore(now) }, createdAt: { gt: before(NEWS_MS) } },
+      ],
+    },
     select: { id: true },
     take: 50,
   });
   let sent = 0;
-  for (const { id } of waiting) if (await sendBroadcast(id)) sent += 1;
+  for (const { id } of waiting) if (await sendBroadcast(id, now)) sent += 1;
   return { sent };
 }

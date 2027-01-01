@@ -9,11 +9,14 @@
  */
 import { dbForMarket, dbForStore } from "../../db/tenant-router.js";
 import { ORDER_STATUS_LABELS_AR, orderStatusAr } from "../../services/order-status-labels.js";
-import { deliver, TARGET, type PushMessage } from "./deliver.js";
+import { deliver, TARGET, type PushMessage, type PushTarget } from "./deliver.js";
 import { vapidKeys } from "./vapid.js";
 
 /** «new» is the order he just placed; he knows. */
 const ANNOUNCED = new Set(Object.keys(ORDER_STATUS_LABELS_AR).filter((code) => code !== "new"));
+
+const toAll = (targets: PushTarget[], message: PushMessage) =>
+  targets.map((target) => ({ target, message }));
 
 /** Both kinds of browser a buyer may have said yes on, each with its own link. */
 async function toBuyer(
@@ -28,7 +31,7 @@ async function toBuyer(
       where: { storeId, customerId: buyer.customerId },
       select: TARGET,
     });
-    await deliver(db, targets, { ...message, url: urls.store });
+    await deliver(db, toAll(targets, { ...message, url: urls.store }));
   }
   if (buyer.shopperId) {
     const db = dbForMarket();
@@ -36,7 +39,7 @@ async function toBuyer(
       where: { shopperId: buyer.shopperId },
       select: TARGET,
     });
-    await deliver(db, targets, { ...message, url: urls.market });
+    await deliver(db, toAll(targets, { ...message, url: urls.market }));
   }
 }
 

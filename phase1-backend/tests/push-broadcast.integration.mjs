@@ -14,6 +14,7 @@
  * Run: pnpm push:broadcast:test
  */
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import {
   browserKeys,
   decryptPush,
@@ -32,7 +33,7 @@ assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL ?? process.env.DAT
 const { prisma } = await import("../src/db/prisma.ts");
 const { createApp } = await import("../src/http/app.ts");
 const broadcast = await import("../src/modules/push-notifications/broadcast.ts");
-const { claimOfferPush } = await import("../src/modules/push-notifications/offer-cap.ts");
+const { claimOffers } = await import("../src/modules/push-notifications/offer-cap.ts");
 const { generateVAPIDKeys } = await import("web-push");
 await prisma.storefrontRateLimit.deleteMany({});
 
@@ -143,15 +144,19 @@ try {
   assert.equal(await prisma.storePushBroadcast.count({ where: { storeId: B.store.id } }), 0);
 
   // ── 4. three a week, deals and broadcasts together ──
-  assert.equal(await claimOfferPush(prisma, fan.id, "deal"), true);
-  assert.equal(await claimOfferPush(prisma, fan.id, "deal"), true);
-  assert.equal(await claimOfferPush(prisma, fan.id, "broadcast"), false, "the fourth is refused");
+  const claim = async (source, now, id = randomUUID()) =>
+    (await claimOffers(prisma, [fan.id], { source, id }, now)).has(fan.id);
+  assert.equal(await claim("deal"), true);
+  const third = randomUUID();
+  assert.equal(await claim("deal", undefined, third), true);
+  assert.equal(await claim("broadcast"), false, "the fourth is refused");
   const later = new Date(Date.now() + 8 * 86_400_000);
   assert.equal(
-    await claimOfferPush(prisma, fan.id, "deal", later),
-    true,
-    "a week on, he has three again"
+    await claim("deal", later, third),
+    false,
+    "a week on he has three again, but not for an offer he was told of"
   );
+  assert.equal(await claim("deal", later), true);
 
   // ── 5. the store's screen ──
   const screen = await A.api.request(path(A));
@@ -193,19 +198,20 @@ try {
   }
 
   // ── 7. the sweep ──
+  const day = lastBaghdad(12);
   const stranded = await prisma.storePushBroadcast.create({
     data: {
       storeId: A2.store.id,
       createdBy: A.merchantId,
       body: "منسيّ",
-      createdAt: weekAgo(0.01),
+      createdAt: new Date(day.getTime() - 15 * 60_000),
     },
   });
-  assert.deepEqual(await broadcast.broadcastSweepJob(), { sent: 1 });
+  assert.deepEqual(await broadcast.broadcastSweepJob(day), { sent: 1 });
   assert.ok(
     (await prisma.storePushBroadcast.findUniqueOrThrow({ where: { id: stranded.id } })).finishedAt
   );
-  assert.deepEqual(await broadcast.broadcastSweepJob(), { sent: 0 }, "once");
+  assert.deepEqual(await broadcast.broadcastSweepJob(day), { sent: 0 }, "once");
   console.log("push-broadcast.integration OK");
 } finally {
   await prisma.pushSubscription.deleteMany({

@@ -1339,6 +1339,9 @@ jobs:
       - name: Integration — ق-322 a store's broadcast to followers (once a week, by day, 3 a shopper)
         run: pnpm push:broadcast:test
 
+      - name: "Push — an offer to many followers, and finished after a stop (ق-558)"
+        run: pnpm push:many:test
+
       - name: Integration — ق-323 store API keys (once-shown secret, scoped, revocable)
         run: pnpm api-keys:test
       - name: "Integration — ق-331 store webhooks (signed, retried 8 times, stopped, no inside addresses)"
@@ -1377,6 +1380,9 @@ jobs:
         run: pnpm store-address:test
       - name: "Integration — 23: sixty shoppers on the last ten units (no oversell, no busy, no 500)"
         run: pnpm checkout:race
+
+      - name: "Checkout — who waits for whom, and for how long (ق-557)"
+        run: pnpm checkout:queue:unit
       - name: "Integration — ق-336 forty shoppers in forty stores at once (every order placed)"
         run: pnpm checkout:stores
       - name: "Integration — ق-337 market card price without a per-row price function"

@@ -14,7 +14,7 @@ import { logger } from "../../logging/logger.js";
 import { isPushServiceEndpoint } from "./endpoint.js";
 import { vapidKeys } from "./vapid.js";
 
-type PushTarget = { id: string; endpoint: string; p256dh: string; authKey: string };
+export type PushTarget = { id: string; endpoint: string; p256dh: string; authKey: string };
 /** What the service worker draws: no order contents, no message text — a lock screen is public. */
 export type PushMessage = { title: string; body: string; url: string; tag: string };
 
@@ -22,6 +22,10 @@ export type PushMessage = { title: string; body: string; url: string; tag: strin
 const TTL_SECONDS = 24 * 60 * 60;
 const SEND_TIMEOUT_MS = 10_000;
 const RETIRE_AFTER_FAILURES = 5;
+/** ق-558: requests under way at the same time, for one call. */
+const AT_ONCE = 20;
+
+export type PushMail = { target: PushTarget; message: PushMessage };
 
 type Outcome = "sent" | "gone" | "failed";
 
@@ -51,10 +55,16 @@ async function sendOne(target: PushTarget, message: PushMessage): Promise<Outcom
   }
 }
 
-export async function deliver(db: PrismaClient, targets: PushTarget[], message: PushMessage) {
+/** Sends each message to its browser; answers the ids of the browsers that took it. */
+export async function deliver(db: PrismaClient, mails: PushMail[]) {
   const tally = { sent: [] as string[], gone: [] as string[], failed: [] as string[] };
-  if (!vapidKeys()) return { sent: 0, gone: 0, failed: 0 };
-  for (const target of targets) tally[await sendOne(target, message)].push(target.id);
+  if (!vapidKeys()) return { sent: new Set<string>() };
+  const waiting = [...mails];
+  const sendInTurn = async () => {
+    for (let mail = waiting.shift(); mail; mail = waiting.shift())
+      tally[await sendOne(mail.target, mail.message)].push(mail.target.id);
+  };
+  await Promise.all(Array.from({ length: Math.min(AT_ONCE, mails.length) }, sendInTurn));
   if (tally.gone.length)
     await db.pushSubscription.deleteMany({ where: { id: { in: tally.gone } } });
   if (tally.sent.length)
@@ -71,7 +81,7 @@ export async function deliver(db: PrismaClient, targets: PushTarget[], message: 
       where: { id: { in: tally.failed }, failures: { gte: RETIRE_AFTER_FAILURES } },
     });
   }
-  return { sent: tally.sent.length, gone: tally.gone.length, failed: tally.failed.length };
+  return { sent: new Set(tally.sent) };
 }
 
 export const TARGET = { id: true, endpoint: true, p256dh: true, authKey: true } as const;
