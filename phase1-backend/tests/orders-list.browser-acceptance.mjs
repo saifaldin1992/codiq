@@ -88,6 +88,8 @@ try {
   assert.equal(await rows.count(), 7);
   await page.getByRole("button", { name: "الكل ٣٠" }).click();
   await count.filter({ hasText: "عدد الطلبات: ٣٠" }).waitFor();
+  // And back: an order made before these rows are here would come among them, not after them.
+  await rows.nth(24).waitFor();
 
   // ── 3. a new order comes by itself ───────────────────────────────────────
   const notice = page.getByTestId("orders-arrived");
@@ -100,8 +102,11 @@ try {
   await page.getByRole("button", { name: "جديدة ٤" }).waitFor();
   assert.equal(await rows.count(), 26, "the rows that were on screen stay");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/arrived.png` });
+  // The press reads the list again: the two below are made after that read, not during it.
+  const readAgain = page.waitForResponse(/\/orders\?.*limit=/);
   await notice.getByRole("button").click();
   await notice.waitFor({ state: "detached" });
+  await readAgain;
 
   // ── 4. further down nothing moves ────────────────────────────────────────
   // He comes back to the page: it looks at once, without waiting for its turn.
