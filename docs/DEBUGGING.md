@@ -136,7 +136,7 @@ pnpm market:cart                               # اختبار واحد
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
-| `services/entitlement` | `pnpm backend:review`، `pnpm billing:test`، `pnpm config:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm order-limit:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm renewal-terms:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
+| `services/entitlement` | `pnpm backend:review`، `pnpm backup:offsite:test`، `pnpm billing:test`، `pnpm config:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm order-limit:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm renewal-terms:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
 | `services/export` | `pnpm category-look:test`، `pnpm product-sheet:test`، `pnpm store-export:test`، `pnpm till:test` |
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
 | `services/landing` | `pnpm landing-orders:test` |

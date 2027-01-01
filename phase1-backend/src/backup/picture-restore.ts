@@ -62,7 +62,12 @@ type Buckets = ReturnType<typeof pictureBuckets>;
 async function putBack(buckets: Buckets, picture: string) {
   const { client, storage } = buckets.copies;
   const copy = await fetchBackup(client, storage, `${copies}${picture}`);
-  const opened = await spoolCiphertext(decryptBackupStream(copy.body, backupKeyring()));
+  let sealedType: string | undefined;
+  const opened = await spoolCiphertext(
+    decryptBackupStream(copy.body, backupKeyring(), (header) => {
+      sealedType = header.contentType;
+    })
+  );
   try {
     await buckets.pictures.client.send(
       new PutObjectCommand({
@@ -70,7 +75,8 @@ async function putBack(buckets: Buckets, picture: string) {
         Key: picture,
         Body: readWorkFile(opened.file),
         ContentLength: opened.bytes,
-        ContentType: copy.metadata[CONTENT_TYPE] ?? "application/octet-stream",
+        // Copies made before ق-556 say it beside the object alone.
+        ContentType: sealedType ?? copy.metadata[CONTENT_TYPE] ?? "application/octet-stream",
       })
     );
   } finally {
@@ -78,9 +84,15 @@ async function putBack(buckets: Buckets, picture: string) {
   }
 }
 
+interface Wanted {
+  only?: string;
+  write: boolean;
+  offsite?: boolean;
+}
+
 /** Looks, and with `write` puts back; `only` narrows it to one picture. */
-export async function restorePictures({ only, write }: { only?: string; write: boolean }) {
-  const buckets = pictureBuckets();
+export async function restorePictures({ only, write, offsite }: Wanted) {
+  const buckets = pictureBuckets(offsite);
   backupKeyring();
   const [present, copied] = await Promise.all([
     storedPictures(buckets.pictures.client, buckets.pictures.bucket),

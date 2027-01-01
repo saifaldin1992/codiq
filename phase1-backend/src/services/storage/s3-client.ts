@@ -19,6 +19,8 @@ type S3ClientConfig = {
   forcePathStyle: boolean;
   accessKeyId: string;
   secretAccessKey: string;
+  /** ق-556: no checksum the protocol does not ask for — a store that is not S3 may refuse it. */
+  plainUploads?: boolean;
 };
 
 const CONNECT_TIMEOUT_MS = 5_000;
@@ -37,6 +39,7 @@ export function sharedS3Client(config: S3ClientConfig): S3Client {
     config.forcePathStyle,
     config.accessKeyId,
     config.secretAccessKey,
+    config.plainUploads,
   ]);
   let client = cache.get(key);
   if (!client) {
@@ -46,6 +49,10 @@ export function sharedS3Client(config: S3ClientConfig): S3Client {
       region: config.region,
       forcePathStyle: config.forcePathStyle,
       credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
+      ...(config.plainUploads && {
+        requestChecksumCalculation: "WHEN_REQUIRED",
+        responseChecksumValidation: "WHEN_REQUIRED",
+      }),
       requestHandler: {
         connectionTimeout: Math.min(CONNECT_TIMEOUT_MS, timeout),
         requestTimeout: timeout,

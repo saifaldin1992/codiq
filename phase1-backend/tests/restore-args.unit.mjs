@@ -70,6 +70,10 @@ assert.throws(
   "two sources are refused"
 );
 assert.throws(() => parseArguments(["--key"]), /needs a value/, "a flag with no value is refused");
+// ق-556: the other company's store is used when it is named, and only then.
+assert.equal(parseArguments(["--key", "latest"]).offsite, false);
+assert.equal(parseArguments(["--offsite", "--key", "latest"]).offsite, true);
+assert.throws(() => parseArguments(["--offsite", "--from-file", "/tmp/a"]), /exclusive/);
 assert.throws(
   () => parseArguments(["--key", "--to-file"]),
   /needs a value/,

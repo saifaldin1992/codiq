@@ -1,0 +1,125 @@
+name: offsite backup
+
+# ق-556 — once a week, an encrypted copy of the database and the pictures to ANOTHER company's
+# store (Supabase Storage), with keys of its own: what is left if the Cloudflare account that holds
+# the pictures, their copies and the six-hourly dumps is closed or lost. docs/DISASTER_RECOVERY.md
+# says how everything comes back from it.
+on:
+  schedule:
+    - cron: "41 2 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Without its settings there is no second store, so nothing runs and nothing fails. Once any one
+  # of them exists, a missing one fails the run, loudly.
+  configured:
+    name: offsite backup / is there a second store?
+    runs-on: ubuntu-24.04
+    environment: production
+    outputs:
+      yes: ${{ steps.look.outputs.yes }}
+    steps:
+      - id: look
+        env:
+          CODIQ_OFFSITE_S3_ENDPOINT: ${{ secrets.CODIQ_OFFSITE_S3_ENDPOINT }}
+          CODIQ_OFFSITE_S3_REGION: ${{ secrets.CODIQ_OFFSITE_S3_REGION }}
+          CODIQ_OFFSITE_S3_BUCKET: ${{ secrets.CODIQ_OFFSITE_S3_BUCKET }}
+          CODIQ_OFFSITE_S3_ACCESS_KEY_ID: ${{ secrets.CODIQ_OFFSITE_S3_ACCESS_KEY_ID }}
+          CODIQ_OFFSITE_S3_SECRET_ACCESS_KEY: ${{ secrets.CODIQ_OFFSITE_S3_SECRET_ACCESS_KEY }}
+        run: |
+          if [ -z "$CODIQ_OFFSITE_S3_ENDPOINT$CODIQ_OFFSITE_S3_REGION$CODIQ_OFFSITE_S3_BUCKET$CODIQ_OFFSITE_S3_ACCESS_KEY_ID$CODIQ_OFFSITE_S3_SECRET_ACCESS_KEY" ]; then
+            echo "::notice::no CODIQ_OFFSITE_S3_* secret is set — no second store to copy to"
+            echo "yes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  database:
+    name: offsite backup / database
+    needs: configured
+    if: needs.configured.outputs.yes == 'true'
+    runs-on: ubuntu-24.04
+    environment: production
+    # One queue with the deploy and the six-hourly dump (ق-257).
+    concurrency:
+      group: production-database
+      cancel-in-progress: false
+    env:
+      PG_MAJOR: ${{ vars.PG_MAJOR || '17' }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: corepack enable
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install pg_dump ${{ env.PG_MAJOR }} (PGDG)
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends "postgresql-client-${PG_MAJOR}"
+          echo "/usr/lib/postgresql/${PG_MAJOR}/bin" >> "$GITHUB_PATH"
+
+      - name: Dump, encrypt, upload to the second store
+        env:
+          CODIQ_POSTGRES_URL_UNPOOLED: ${{ secrets.SUPABASE_DB_URL_DIRECT }}
+          CODIQ_BACKUP_ENCRYPTION_KEY: ${{ secrets.CODIQ_BACKUP_ENCRYPTION_KEY }}
+          CODIQ_OFFSITE_S3_ENDPOINT: ${{ secrets.CODIQ_OFFSITE_S3_ENDPOINT }}
+          CODIQ_OFFSITE_S3_REGION: ${{ secrets.CODIQ_OFFSITE_S3_REGION }}
+          CODIQ_OFFSITE_S3_BUCKET: ${{ secrets.CODIQ_OFFSITE_S3_BUCKET }}
+          CODIQ_OFFSITE_S3_ACCESS_KEY_ID: ${{ secrets.CODIQ_OFFSITE_S3_ACCESS_KEY_ID }}
+          CODIQ_OFFSITE_S3_SECRET_ACCESS_KEY: ${{ secrets.CODIQ_OFFSITE_S3_SECRET_ACCESS_KEY }}
+          # Read only to refuse a second store that is the first one again.
+          CODIQ_BACKUP_S3_ENDPOINT: ${{ secrets.CODIQ_BACKUP_S3_ENDPOINT }}
+          CODIQ_BACKUP_S3_ACCESS_KEY_ID: ${{ secrets.CODIQ_BACKUP_S3_ACCESS_KEY_ID }}
+          # The whole dump is one request.
+          CODIQ_S3_REQUEST_TIMEOUT_MS: "1800000"
+        run: pnpm backup:run --offsite
+
+  # Apart from the database: the first run copies every picture, and no deploy waits for it.
+  pictures:
+    name: offsite backup / pictures
+    needs: configured
+    if: needs.configured.outputs.yes == 'true'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 350
+    concurrency:
+      group: offsite-pictures
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - run: corepack enable
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Copy the new pictures, encrypted, to the second store
+        env:
+          PRODUCT_S3_ENDPOINT: ${{ secrets.PRODUCT_S3_ENDPOINT }}
+          PRODUCT_S3_REGION: auto
+          PRODUCT_S3_BUCKET: ${{ secrets.PRODUCT_S3_BUCKET }}
+          PRODUCT_S3_ACCESS_KEY_ID: ${{ secrets.PRODUCT_S3_ACCESS_KEY_ID }}
+          PRODUCT_S3_SECRET_ACCESS_KEY: ${{ secrets.PRODUCT_S3_SECRET_ACCESS_KEY }}
+          CODIQ_BACKUP_ENCRYPTION_KEY: ${{ secrets.CODIQ_BACKUP_ENCRYPTION_KEY }}
+          CODIQ_OFFSITE_S3_ENDPOINT: ${{ secrets.CODIQ_OFFSITE_S3_ENDPOINT }}
+          CODIQ_OFFSITE_S3_REGION: ${{ secrets.CODIQ_OFFSITE_S3_REGION }}
+          CODIQ_OFFSITE_S3_BUCKET: ${{ secrets.CODIQ_OFFSITE_S3_BUCKET }}
+          CODIQ_OFFSITE_S3_ACCESS_KEY_ID: ${{ secrets.CODIQ_OFFSITE_S3_ACCESS_KEY_ID }}
+          CODIQ_OFFSITE_S3_SECRET_ACCESS_KEY: ${{ secrets.CODIQ_OFFSITE_S3_SECRET_ACCESS_KEY }}
+          # Read only to refuse a second store that is the first one again.
+          CODIQ_BACKUP_S3_ENDPOINT: ${{ secrets.CODIQ_BACKUP_S3_ENDPOINT }}
+          CODIQ_BACKUP_S3_ACCESS_KEY_ID: ${{ secrets.CODIQ_BACKUP_S3_ACCESS_KEY_ID }}
+          CODIQ_S3_REQUEST_TIMEOUT_MS: "300000"
+        run: pnpm backup:images --offsite

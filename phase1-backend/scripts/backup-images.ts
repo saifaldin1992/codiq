@@ -1,12 +1,16 @@
 /**
  * ق-431 — `pnpm backup:images`: the pictures' second copy, from backup.yml every six hours.
  * Prints one JSON line. Exits 1 when a picture could not be copied, or when so many are gone that
- * a person must look (docs/DISASTER_RECOVERY.md says what to do).
+ * a person must look (docs/DISASTER_RECOVERY.md says what to do). With `--offsite` the copies go
+ * to the other company's store, once a week (ق-556).
  */
 import { copyPictures } from "../src/backup/picture-copies.js";
 
 try {
-  const run = await copyPictures();
+  const said = process.argv.slice(2).filter((word) => word !== "--");
+  const unknown = said.find((word) => word !== "--offsite");
+  if (unknown) throw new Error(`[pictures] unknown argument «${unknown}».`);
+  const run = await copyPictures(new Date(), said.includes("--offsite"));
   console.log(JSON.stringify({ pictureCopies: run }));
   if (run.askAPerson)
     console.error(

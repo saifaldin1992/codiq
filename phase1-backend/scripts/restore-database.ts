@@ -28,6 +28,7 @@
  * ============================================================================
  *
  *   --key latest | --key db-backups/…      fetch from object storage
+ *   --offsite                              …from the other company's store (ق-556)
  *   --from-file  path                      a dump already on disk
  *   --to-file    path                      decrypt only; do not restore
  *   --target     postgres://…              where to restore (default: env)
@@ -43,15 +44,12 @@ import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { backupKeyring, decryptBackupStream } from "../src/backup/backup-envelope.js";
-import {
-  backupClient,
-  fetchBackup,
-  listBackups,
-  resolveBackupStorage,
-} from "../src/backup/backup-storage.js";
+import { backupPlace } from "../src/backup/backup-place.js";
+import { backupClient, fetchBackup, listBackups } from "../src/backup/backup-storage.js";
 
 interface Options {
   key: string | null;
+  offsite: boolean;
   fromFile: string | null;
   toFile: string | null;
   target: string | null;
@@ -61,6 +59,7 @@ interface Options {
 export function parseArguments(argv: readonly string[]): Options {
   const options: Options = {
     key: null,
+    offsite: false,
     fromFile: null,
     toFile: null,
     target: null,
@@ -90,6 +89,7 @@ export function parseArguments(argv: readonly string[]): Options {
     // person reaches for on the worst day of the year.
     if (flag === "--") continue;
     if (flag === "--key") options.key = take();
+    else if (flag === "--offsite") options.offsite = true;
     else if (flag === "--from-file") options.fromFile = take();
     else if (flag === "--to-file") options.toFile = take();
     else if (flag === "--target") options.target = take();
@@ -100,6 +100,8 @@ export function parseArguments(argv: readonly string[]): Options {
     throw new Error("[restore] give either --key <objectKey|latest> or --from-file <path>.");
   if (options.key && options.fromFile)
     throw new Error("[restore] --key and --from-file are exclusive.");
+  if (options.offsite && options.fromFile)
+    throw new Error("[restore] --offsite and --from-file are exclusive.");
   return options;
 }
 
@@ -154,7 +156,7 @@ async function obtainCiphertext(
     return { file: options.fromFile, cleanup: async () => {}, source: options.fromFile };
   }
 
-  const storage = resolveBackupStorage();
+  const { storage } = backupPlace(options.offsite);
   const client = backupClient(storage);
   let key = options.key as string;
   if (key === "latest") {

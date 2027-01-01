@@ -1,6 +1,6 @@
 {
   "name": "codiq-phase1",
-  "version": "1.114.1",
+  "version": "1.115.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -317,6 +317,7 @@
     "restore:images": "tsx phase1-backend/scripts/restore-images.ts",
     "backup:guard": "tsx phase1-backend/tests/backup-recovery.guard.mjs",
     "backup:drill": "node --import tsx phase1-backend/tests/restore-drill.mjs",
+    "backup:offsite:test": "node --import tsx phase1-backend/tests/offsite-copy.integration.mjs",
     "demo:seed": "node --import tsx phase1-backend/scripts/seed-demo.ts",
     "staging:seed": "node --import tsx phase1-backend/scripts/seed-staging.ts",
     "staging:seed:test": "node --import tsx phase1-backend/tests/staging-seed.integration.mjs",

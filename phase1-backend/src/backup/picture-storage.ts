@@ -5,7 +5,8 @@
 import { ListObjectsV2Command, type S3Client } from "@aws-sdk/client-s3";
 import { client as pictureClient, s3Config } from "../services/storage/bucket.js";
 import { BACKUP_POLICY } from "./backup-policy.js";
-import { backupClient, resolveBackupStorage } from "./backup-storage.js";
+import { backupPlace } from "./backup-place.js";
+import { backupClient } from "./backup-storage.js";
 
 const { copies, gone, neverCopied } = BACKUP_POLICY.pictures;
 
@@ -14,11 +15,11 @@ export const CONTENT_TYPE = "codiq-content-type";
 /** «This account was deleted» (ق-420): copied like a picture, kept for good. */
 export const ERASURE_NOTES = "erasures/";
 
-export function pictureBuckets() {
+export function pictureBuckets(offsite = false) {
   const pictures = s3Config();
-  const storage = resolveBackupStorage();
+  const { storage, pictureMinutes } = backupPlace(offsite);
   const same = storage.endpoint === pictures.endpoint && storage.bucket === pictures.bucket;
-  if (storage.failureDomain !== "dedicated" || same)
+  if (storage.failureDomain === "shared-with-product-images" || same)
     throw new Error(
       "[pictures] a second copy needs a second place: set the CODIQ_BACKUP_S3_* variables to a " +
         "bucket other than the pictures' own."
@@ -26,6 +27,7 @@ export function pictureBuckets() {
   return {
     pictures: { client: pictureClient(pictures), bucket: pictures.bucket },
     copies: { client: backupClient(storage), storage },
+    minutes: pictureMinutes,
   };
 }
 

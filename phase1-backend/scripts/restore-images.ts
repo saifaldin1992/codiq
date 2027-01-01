@@ -4,15 +4,20 @@
  *
  *   --write            put them back
  *   --key <address>    this one picture only
+ *   --offsite          from the weekly copy at the other company (ق-556)
  */
 import { restorePictures } from "../src/backup/picture-restore.js";
 import { prisma } from "../src/db/prisma.js";
 
 function options(argv: readonly string[]) {
-  const chosen: { only?: string; write: boolean } = { write: false };
+  const chosen: { only?: string; write: boolean; offsite: boolean } = {
+    write: false,
+    offsite: false,
+  };
   for (let at = 0; at < argv.length; at += 1) {
     if (argv[at] === "--") continue;
     if (argv[at] === "--write") chosen.write = true;
+    else if (argv[at] === "--offsite") chosen.offsite = true;
     else if (argv[at] === "--key" && argv[at + 1] && !argv[at + 1]!.startsWith("--")) {
       at += 1;
       chosen.only = argv[at];

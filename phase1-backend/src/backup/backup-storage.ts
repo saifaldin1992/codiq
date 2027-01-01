@@ -78,11 +78,11 @@ const CHECKSUM_METADATA_KEY = "codiq-ciphertext-sha256";
  * `dedicated` — its own bucket and its own keys, so losing one storage account
  * does not take the dumps with it. `shared-with-product-images` — the same
  * bucket the platform serves images from, under a private prefix: supported,
- * defaulted to, and never silent.
+ * defaulted to, and never silent. `offsite` — another company's store (backup-place.ts).
  */
-type BackupFailureDomain = "dedicated" | "shared-with-product-images";
+type BackupFailureDomain = "dedicated" | "shared-with-product-images" | "offsite";
 
-interface BackupStorageConfig {
+export interface BackupStorageConfig {
   readonly endpoint: string;
   readonly bucket: string;
   readonly region: string;
@@ -90,6 +90,7 @@ interface BackupStorageConfig {
   readonly secretAccessKey: string;
   readonly forcePathStyle: boolean;
   readonly failureDomain: BackupFailureDomain;
+  readonly plainUploads?: boolean;
 }
 
 /**
@@ -272,15 +273,17 @@ export async function listBackups(
  * one step in this whole system with no undo, and it deserves a decision
  * function somebody can read.
  */
-export function selectExpiredBackups(backups: readonly StoredBackup[], now: Date): StoredBackup[] {
+export function selectExpiredBackups(
+  backups: readonly StoredBackup[],
+  now: Date,
+  minimumKeptCopies: number = BACKUP_POLICY.minimumKeptCopies
+): StoredBackup[] {
   const newestFirst = [...backups].sort((a, b) => (a.key < b.key ? 1 : a.key > b.key ? -1 : 0));
   const cutoff = now.getTime() - BACKUP_POLICY.retentionDays * 24 * 60 * 60 * 1000;
   // The floor is applied to POSITION, not to age: whatever the dates claim, the
   // newest `minimumKeptCopies` objects are never candidates. A stopped cron or a
   // skewed clock therefore cannot age the whole bucket out from under us.
-  return newestFirst
-    .slice(BACKUP_POLICY.minimumKeptCopies)
-    .filter((b) => b.lastModified.getTime() < cutoff);
+  return newestFirst.slice(minimumKeptCopies).filter((b) => b.lastModified.getTime() < cutoff);
 }
 
 export async function deleteBackup(

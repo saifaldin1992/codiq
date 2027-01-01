@@ -12,6 +12,7 @@
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import type { Readable } from "node:stream";
 import { currentBackupKey, encryptBackupStream } from "./backup-envelope.js";
+import { assertOutside } from "./backup-place.js";
 import { BACKUP_POLICY } from "./backup-policy.js";
 import { spoolCiphertext, uploadBackup } from "./backup-storage.js";
 import {
@@ -24,7 +25,7 @@ import {
   storedPictures,
 } from "./picture-storage.js";
 
-const { copies, gone, goneInOneRun, lostShare, minutesPerRun } = BACKUP_POLICY.pictures;
+const { copies, gone, goneInOneRun, lostShare } = BACKUP_POLICY.pictures;
 const DAY = 24 * 60 * 60 * 1000;
 
 type Buckets = ReturnType<typeof pictureBuckets>;
@@ -41,8 +42,9 @@ async function copyOne(buckets: Buckets, picture: string) {
       throw error;
     });
   if (!stored?.Body) return false;
+  const contentType = stored.ContentType ?? "application/octet-stream";
   const sealed = await spoolCiphertext(
-    encryptBackupStream(stored.Body as Readable, currentBackupKey())
+    encryptBackupStream(stored.Body as Readable, currentBackupKey(), { contentType })
   );
   try {
     await uploadBackup(
@@ -50,7 +52,7 @@ async function copyOne(buckets: Buckets, picture: string) {
       buckets.copies.storage,
       `${copies}${picture}`,
       sealed,
-      { [CONTENT_TYPE]: stored.ContentType ?? "application/octet-stream" }
+      { [CONTENT_TYPE]: contentType }
     );
   } finally {
     await sealed.cleanup();
@@ -120,12 +122,13 @@ async function followDeletions(buckets: Buckets, decided: ReturnType<typeof deci
 }
 
 /** One run: copy what has no copy, then follow what was deleted. */
-export async function copyPictures(now = new Date()) {
-  const buckets = pictureBuckets();
+export async function copyPictures(now = new Date(), offsite = false) {
+  const buckets = pictureBuckets(offsite);
+  if (offsite) assertOutside(buckets.copies.storage);
   currentBackupKey(); // refuse before anything is read, not at the first picture
   const { copied, noted, neverCopied } = await copiesThatMayStay(buckets);
   const stored = await storedPictures(buckets.pictures.client, buckets.pictures.bucket);
-  const until = Date.now() + minutesPerRun * 60 * 1000;
+  const until = Date.now() + buckets.minutes * 60 * 1000;
   let copiedNow = 0;
   const failures: string[] = [];
   const waiting = Array.from(stored.keys()).filter((key) => !copied.has(key));

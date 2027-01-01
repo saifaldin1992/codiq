@@ -41,12 +41,12 @@ import { PrismaClient } from "@prisma/client";
 import { BACKUP_POLICY } from "../src/backup/backup-policy.js";
 import { recordBackup } from "../src/backup/backup-record.js";
 import { currentBackupKey, encryptBackupStream } from "../src/backup/backup-envelope.js";
+import { assertOutside, backupPlace } from "../src/backup/backup-place.js";
 import {
   backupClient,
   backupObjectKey,
   deleteBackup,
   listBackups,
-  resolveBackupStorage,
   selectExpiredBackups,
   spoolCiphertext,
   uploadBackup,
@@ -125,13 +125,25 @@ async function pgDumpMajor(environment: NodeJS.ProcessEnv): Promise<number> {
   return Number(match[1]);
 }
 
-/** `--to-file <path>`: dump and encrypt, but keep it local. */
-function parseToFile(argv: readonly string[]): string | null {
-  const at = argv.indexOf("--to-file");
-  if (at === -1) return null;
-  const value = argv[at + 1];
-  if (!value || value.startsWith("--")) throw new Error("[backup] --to-file needs a path.");
-  return value;
+/**
+ * `--to-file <path>`: dump and encrypt, but keep it local. `--offsite`: to the other company's
+ * store (ق-556). Anything else is refused: a misspelled flag would send the copy elsewhere.
+ */
+function parseArguments(argv: readonly string[]) {
+  const chosen: { toFile: string | null; offsite: boolean } = { toFile: null, offsite: false };
+  for (let at = 0; at < argv.length; at += 1) {
+    if (argv[at] === "--") continue;
+    if (argv[at] === "--offsite") chosen.offsite = true;
+    else if (argv[at] === "--to-file") {
+      at += 1;
+      const value = argv[at];
+      if (!value || value.startsWith("--")) throw new Error("[backup] --to-file needs a path.");
+      chosen.toFile = value;
+    } else throw new Error(`[backup] unknown argument «${argv[at]}».`);
+  }
+  if (chosen.toFile && chosen.offsite)
+    throw new Error("[backup] --to-file and --offsite are exclusive.");
+  return chosen;
 }
 
 /** ق-527: the platform mails its owner when the last copy is too old, so each says it was made. */
@@ -148,7 +160,7 @@ async function writeDown(url: string, bytes: number) {
 
 async function main(): Promise<void> {
   const startedAt = new Date();
-  const toFile = parseToFile(process.argv.slice(2));
+  const { toFile, offsite } = parseArguments(process.argv.slice(2));
   const url = databaseUrl();
   const environment = connectionEnvironment(url);
 
@@ -169,8 +181,10 @@ async function main(): Promise<void> {
   }
 
   const key = currentBackupKey();
-  const storage = toFile ? null : resolveBackupStorage();
+  const place = toFile ? null : backupPlace(offsite);
+  const storage = place?.storage;
   const client = storage ? backupClient(storage) : null;
+  if (offsite) assertOutside(storage!);
 
   // -Fc is the custom format: already deflated (so a second gzip pass would buy
   // nothing but CPU) and, unlike plain SQL, it lets `pg_restore` rebuild
@@ -239,11 +253,12 @@ async function main(): Promise<void> {
     await spooled.cleanup();
   }
 
-  await writeDown(url, spooled.bytes);
+  // ق-527 watches the copy made every six hours; this one must not stand in for it.
+  if (!offsite) await writeDown(url, spooled.bytes);
 
   // Only now, with a fresh copy provably in the bucket, may anything be deleted.
   const stored = await listBackups(client!, storage!);
-  const expired = selectExpiredBackups(stored, new Date());
+  const expired = selectExpiredBackups(stored, new Date(), place!.minimumKeptCopies);
   for (const object of expired) await deleteBackup(client!, storage!, object.key);
 
   console.log(
@@ -266,7 +281,7 @@ async function main(): Promise<void> {
             keptObjects: stored.length + 1 - expired.length,
             prunedObjects: expired.length,
             retentionDays: BACKUP_POLICY.retentionDays,
-            minimumKeptCopies: BACKUP_POLICY.minimumKeptCopies,
+            minimumKeptCopies: place!.minimumKeptCopies,
           },
         },
       },

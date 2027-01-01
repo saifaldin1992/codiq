@@ -69,7 +69,7 @@
  *
  *     magic      8 bytes   "CODIQBK1"
  *     headerLen  uint32BE
- *     header     JSON, UTF-8: { v, alg, kid, chunkBytes, createdAt }
+ *     header     JSON, UTF-8: { v, alg, kid, chunkBytes, createdAt, contentType? }
  *     frame*     uint32BE ciphertextLen | 12-byte IV | 16-byte tag | ciphertext
  *     final      a frame over zero plaintext bytes, flagged in its AAD
  *
@@ -170,6 +170,8 @@ interface EnvelopeHeader {
   kid: string;
   chunkBytes: number;
   createdAt: string;
+  /** What a picture is served as, so that it comes back the same from any store (ق-556). */
+  contentType?: string;
 }
 
 /**
@@ -210,7 +212,7 @@ function sealFrame(
 export async function* encryptBackupStream(
   source: AsyncIterable<Uint8Array> | Iterable<Uint8Array>,
   key: BackupKey,
-  options: { chunkBytes?: number; createdAt?: Date } = {}
+  options: { chunkBytes?: number; createdAt?: Date; contentType?: string } = {}
 ): AsyncGenerator<Buffer> {
   const chunkBytes = options.chunkBytes ?? BACKUP_POLICY.chunkBytes;
   const header: EnvelopeHeader = {
@@ -219,6 +221,7 @@ export async function* encryptBackupStream(
     kid: key.keyId,
     chunkBytes,
     createdAt: (options.createdAt ?? new Date()).toISOString(),
+    contentType: options.contentType,
   };
   const headerBytes = Buffer.from(JSON.stringify(header), "utf8");
   const headerLength = Buffer.alloc(LENGTH_BYTES);

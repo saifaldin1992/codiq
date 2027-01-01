@@ -1991,6 +1991,9 @@ jobs:
       - name: "Restore drill — backup, restore into a new database, count every table, /api/ready"
         run: pnpm backup:drill
 
+      - name: "Restore drill — the first store gone, everything back from the weekly copy (ق-556)"
+        run: pnpm backup:offsite:test
+
       - name: Browser — messages (phone shopper and assistant, desktop merchant answers, polling, block)
         run: node --import tsx phase1-backend/tests/market-messages.browser-acceptance.mjs
 

@@ -21,6 +21,21 @@ async function serverAnswers(url, tries = 60) {
   throw new Error("Moto S3-compatible test server did not start.");
 }
 
+/** A store of its own on `port`, holding empty `buckets`; no setting of this process changes. */
+export async function startMotoStore(port, buckets) {
+  const endpoint = `http://127.0.0.1:${port}`;
+  const moto = spawn("moto_server", ["-H", "127.0.0.1", "-p", String(port)], { stdio: "ignore" });
+  await serverAnswers(endpoint);
+  const s3 = new S3Client({
+    endpoint,
+    region: "us-east-1",
+    forcePathStyle: true,
+    credentials: { accessKeyId: "S3RVER", secretAccessKey: "S3RVER" },
+  });
+  for (const Bucket of buckets) await s3.send(new CreateBucketCommand({ Bucket }));
+  return { s3, endpoint, stop: () => killTree(moto) };
+}
+
 export async function startMotoBucket(port, bucket) {
   Object.assign(process.env, {
     PRODUCT_S3_ENDPOINT: `http://127.0.0.1:${port}`,
@@ -30,16 +45,8 @@ export async function startMotoBucket(port, bucket) {
     PRODUCT_S3_REGION: "us-east-1",
     PRODUCT_S3_FORCE_PATH_STYLE: "true",
   });
-  const moto = spawn("moto_server", ["-H", "127.0.0.1", "-p", String(port)], { stdio: "ignore" });
-  await serverAnswers(`http://127.0.0.1:${port}`);
-  const s3 = new S3Client({
-    endpoint: process.env.PRODUCT_S3_ENDPOINT,
-    region: "us-east-1",
-    forcePathStyle: true,
-    credentials: { accessKeyId: "S3RVER", secretAccessKey: "S3RVER" },
-  });
-  await s3.send(new CreateBucketCommand({ Bucket: bucket }));
-  return { s3, bucket, stop: () => killTree(moto) };
+  const { s3, stop } = await startMotoStore(port, [bucket]);
+  return { s3, bucket, stop };
 }
 
 /** A 2×2 PNG, the smallest picture the image checks accept. */

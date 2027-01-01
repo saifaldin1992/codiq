@@ -1,9 +1,9 @@
 {
  "window": 8,
  "counts": {
-  "duplicatedLines": 3811,
-  "blocks": 291,
-  "percent": 1.6
+  "duplicatedLines": 3795,
+  "blocks": 289,
+  "percent": 1.59
  },
  "files": {
   "client/src/components/InventoryMovementsPanel.tsx": 9,
@@ -42,7 +42,6 @@
   "phase1-backend/src/services/merchant-monthly-report.service.ts": 8,
   "phase1-backend/src/services/order-notes.service.ts": 14,
   "phase1-backend/src/services/password-reset/request.ts": 22,
-  "phase1-backend/src/services/product-catalog.service.ts": 8,
   "phase1-backend/src/services/product-review.service.ts": 16,
   "phase1-backend/src/services/return-request.service.ts": 10,
   "phase1-backend/src/services/search/postgres-trigram.engine.ts": 18,
@@ -52,7 +51,6 @@
   "phase1-backend/src/services/storefront/cart.ts": 8,
   "phase1-backend/src/services/storefront/catalog.ts": 8,
   "phase1-backend/src/services/whatsapp-manual.service.ts": 14,
-  "phase1-backend/src/services/wishlist.service.ts": 8,
   "phase1-backend/tests/availability.integration.mjs": 24,
   "phase1-backend/tests/category-hierarchy.integration.mjs": 20,
   "phase1-backend/tests/cd1.integration.mjs": 38,

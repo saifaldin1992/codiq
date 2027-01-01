@@ -45,9 +45,8 @@ const root = path.resolve(here, "..", "..");
 const { BACKUP_POLICY, backupCronExpression } = await import("../src/backup/backup-policy.ts");
 const { backupKeyring, collect, currentBackupKey, decryptBackupStream, encryptBackupStream } =
   await import("../src/backup/backup-envelope.ts");
-const { backupObjectKey, selectExpiredBackups, resolveBackupStorage } = await import(
-  "../src/backup/backup-storage.ts"
-);
+const { backupObjectKey, selectExpiredBackups, resolveBackupStorage } =
+  await import("../src/backup/backup-storage.ts");
 
 /** Two unrelated roots, so «wrong key» is genuinely a different key. */
 const ROOT_A = "guard-root-a-000000000000000000000000000000";
@@ -268,6 +267,8 @@ const claims = [
     `PostgreSQL ${BACKUP_POLICY.productionServerMajor}`,
     "the production server major, which pg_dump must match or exceed",
   ],
+  [`كل ${BACKUP_POLICY.offsite.everyDays} أيام`, "the weekly copy's cadence (ق-556)"],
+  [`${BACKUP_POLICY.offsite.minimumKeptCopies} نسخ أسبوعيّة`, "the weekly copy's floor (ق-556)"],
 ];
 
 const drifted = claims.filter(([text]) => !doc.includes(text));
@@ -291,6 +292,18 @@ assert.ok(
   !/backup:run/.test(workflow),
   "ci.yml must never run `backup:run` — production credentials never enter the CI workflow; the dump runs from backup.yml, " +
     "in the production environment, where the credential already lives."
+);
+
+// ق-556: the weekly copy runs weekly, in production's environment, and never beside a deploy.
+const weekly = readFileSync(path.join(root, ".github", "workflows", "backup-offsite.yml"), "utf8");
+assert.match(weekly, /^ {4}- cron: "\d+ \d+ \* \* \d"$/m, "once a week");
+assert.match(weekly, /run: pnpm backup:run --offsite$/m);
+assert.match(weekly, /run: pnpm backup:images --offsite$/m);
+assert.equal(weekly.match(/^ {4}environment: production$/gm)?.length, 3);
+assert.match(
+  weekly,
+  /group: production-database/,
+  "the dump waits for a deploy, and it for the dump"
 );
 
 // The connection string must reach pg_dump through libpq's environment, never

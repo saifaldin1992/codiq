@@ -69,6 +69,14 @@ GitHub Actions:  ci  ──(نجح على release)──►  deploy: هجرات 
 برقم الهاتف وكلمة مرور (ق-٢٦١)، ولا مزوّد رسائل مطلوب. لكنّ **البريد شرطٌ للشراء**: رابط تأكيد البريد ورابط استعادة
 كلمة المرور يُرسَلان بمزوّد البريد أدناه، ويُبنيان من `CODIQ_PUBLIC_BASE_URL` — بلا أحدهما لا يستطيع متسوّق جديد الشراء.
 
+### النسخة الأسبوعيّة خارج Cloudflare (ق-556، اختياريّة)
+في Supabase، بخطّة Pro (المجّانيّة ترفض ملفّاً فوق 50 ميغابايت):
+1. **Storage ← New bucket**: حاوية **خاصّة** (لا Public)، مثل `codiq-weekly`.
+2. **Storage ← Settings**: ارفع *Global file size limit* فوق حجم تفريغ القاعدة، إلى 5 غيغابايت مثلاً.
+3. من إعدادات S3 في Storage: فعّل الاتّصال، وخذ العنوان (`https://<ref>.storage.supabase.co/storage/v1/s3`) والمنطقة، وأنشئ مفتاح دخول.
+   هذا المفتاح يصل إلى كلّ حاويات المشروع، فمكانه أسرار GitHub وحدها.
+4. ضع الخمسة في بيئة `production`، ثمّ **Actions ← offsite backup ← Run workflow** مرّة، واقرأ أنّها نجحت.
+
 ## ٣. البريد
 استخدم **Resend** (`CODIQ_RESEND_API_KEY`) أو أيّ SMTP (`CODIQ_SMTP_*`)، وتحقّق من النطاق المرسِل (SPF/DKIM).
 اختبر: `pnpm mail:probe`.
@@ -116,6 +124,7 @@ GitHub Actions:  ci  ──(نجح على release)──►  deploy: هجرات 
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | معرّف الحساب |
 | Secret | `CODIQ_BACKUP_ENCRYPTION_KEY` | مفتاح النسخ — **احفظ نسخة خارج GitHub**؛ بدونه لا استعادة |
 | Secret | `CODIQ_BACKUP_S3_ENDPOINT` · `…_BUCKET` · `…_ACCESS_KEY_ID` · `…_SECRET_ACCESS_KEY` | حاوية R2 للنسخ: القاعدة والصور |
+| Secret (اختياري) | `CODIQ_OFFSITE_S3_ENDPOINT` · `…_REGION` · `…_BUCKET` · `…_ACCESS_KEY_ID` · `…_SECRET_ACCESS_KEY` | النسخة الأسبوعيّة خارج Cloudflare (ق-556): الخمسة معاً أو لا شيء |
 | Secret (التجريبيّة فقط) | `CODIQ_ALLOW_TEST_SWITCHES` | `true` فقط إن أردت على التجريبيّة مفتاح اختبار (`CODIQ_PAYMENTS_PROVIDER=fake` مثلاً): الخادم **يرفض الإقلاع** بمفتاح اختبار في الإنتاج بدونه. لا تضعه في `production` أبداً |
 | Secret (التجريبيّة فقط) | `CODIQ_STAGING_PASSWORD` · `CODIQ_STAGING_OWNER_EMAIL` · `CODIQ_STAGING_OWNER_PASSWORD` | لتعبئة الموقع التجريبي (ق-554): كلمة سرّ التجّار والزبائن التجريبيّين، وبريد المالك فيه وكلمة سرّه — ١٢ خانة فأكثر، والكلمتان مختلفتان |
 | Variable (التجريبيّة فقط) | `CODIQ_STAGING_DATABASE` | رمز مشروع Supabase التجريبي (الحروف بين `db.` و`.supabase.co` في رابطه) — لا تُكتب التعبئة إلا إليه. لا تضعه في `production` أبداً |

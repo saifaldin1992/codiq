@@ -86,6 +86,13 @@ export const BACKUP_POLICY = {
   },
 
   /**
+   * ق-556 — the weekly copy outside the company that keeps the pictures and the dumps. It is kept
+   * for the same `retentionDays`; its floor is counted in weeks, so that the floor is never what
+   * holds on to old data. Its pictures hold up no deploy, so they are given the time they need.
+   */
+  offsite: { everyDays: 7, minimumKeptCopies: 4, pictureMinutes: 300 },
+
+  /**
    * Plaintext bytes per AEAD frame. 4 MiB keeps peak memory flat regardless of
    * database size (the dump is never held whole) while keeping per-frame
    * overhead — 12-byte IV, 16-byte tag, 4-byte length — at roughly 8 parts per
