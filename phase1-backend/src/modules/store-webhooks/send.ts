@@ -72,7 +72,7 @@ export function postSigned(
       done(result);
     };
     const deadline = setTimeout(
-      () => request.destroy(new Error("لم يكتمل الردّ خلال ١٥ ثانية")),
+      () => request.destroy(new Error("لم يكتمل الردّ خلال 15 ثانية")),
       deadlineMs
     );
     const request = https.request(
@@ -91,7 +91,7 @@ export function postSigned(
       },
       (response) => readAnswer(response, resolve)
     );
-    request.on("timeout", () => request.destroy(new Error("لم يُجب خلال ١٠ ثوانٍ")));
+    request.on("timeout", () => request.destroy(new Error("لم يُجب خلال 10 ثوانٍ")));
     request.on("error", (error: NodeJS.ErrnoException) =>
       resolve({
         ok: false,

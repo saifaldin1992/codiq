@@ -52,7 +52,8 @@ pnpm market:cart                               # اختبار واحد
 
 | الجزء | الاختبارات |
 |---|---|
-| `auth` | `pnpm account-protection:test`، `pnpm banners:test`، `pnpm domains:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-account:test`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm money-screens:browser`، `pnpm password:hash`، `pnpm password:policy`، `pnpm password:unit`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm platform-monitoring:browser`، `pnpm platform-monitoring:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc` |
+| `auth` | `pnpm account-protection:test`، `pnpm banners:test`، `pnpm cloudflare:clock`، `pnpm domains:test`، `pnpm error:mapping`، `pnpm identity:boundary`، `pnpm keys:rotation`، `pnpm list:unit`، `pnpm logging:guard`، `pnpm market:account:browser`، `pnpm market:password`، `pnpm merchant-account:test`، `pnpm merchant-invitation:browser`، `pnpm merchant-totp:test`، `pnpm merchant:home`، `pnpm messaging:model`، `pnpm messaging:platform`، `pnpm messaging:team`، `pnpm money-screens:browser`، `pnpm password:hash`، `pnpm password:policy`، `pnpm password:unit`، `pnpm payments:methods`، `pnpm pc1:test`، `pnpm pg2:test`، `pnpm pg3:test`، `pnpm phase13:test`، `pnpm phase14:test`، `pnpm phase15:test`، `pnpm phase16:test`، `pnpm phase17:browser`، `pnpm phase17:test`، `pnpm phase19a:test`، `pnpm phase19b:test`، `pnpm phase6:test`، `pnpm phase8a:test`، `pnpm phase8b:browser`، `pnpm phase9a:test`، `pnpm phone:test`، `pnpm plans:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm platform-monitoring:browser`، `pnpm platform-monitoring:test`، `pnpm pos:test`، `pnpm pr1:test`، `pnpm ps1:browser`، `pnpm ps1:test`، `pnpm review:fixes`، `pnpm secret:tamper`، `pnpm storefront:config`، `pnpm suspension:test`، `pnpm totp:qr`، `pnpm totp:rfc`، `pnpm typed:digits` |
+| `modules/ads-catalog` | — |
 | `modules/api-keys` | — |
 | `modules/brand-agency` | `pnpm brand-agency:test` |
 | `modules/category-look` | — |
@@ -68,6 +69,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/digital-products` | — |
 | `modules/email-change` | — |
 | `modules/invoice-settings` | — |
+| `modules/job-clock` | — |
 | `modules/landing-orders` | `pnpm landing-orders:test` |
 | `modules/link-sharing` | — |
 | `modules/manual-orders` | `pnpm manual-orders:test` |
@@ -95,6 +97,7 @@ pnpm market:cart                               # اختبار واحد
 | `modules/merchant-team` | — |
 | `modules/message-credit` | — |
 | `modules/messaging` | `pnpm messaging:desk`، `pnpm messaging:platform` |
+| `modules/meta-purchases` | `pnpm meta-purchases:test` |
 | `modules/order-board` | — |
 | `modules/order-contact` | — |
 | `modules/phone-codes` | — |
@@ -132,29 +135,31 @@ pnpm market:cart                               # اختبار واحد
 | `modules/store-webhooks` | `pnpm features-stopping:test`، `pnpm webhook-send:unit`، `pnpm webhooks:test` |
 | `modules/till` | — |
 | `modules/web-vitals` | `pnpm web-vitals:test` |
-| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm brand-agency:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm everyday:fixes:test`، `pnpm features-stopping:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm light:reads:test`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm mail:second`، `pnpm maintenance:test`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm outbox:whatsapp`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pickup:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm trial:test`، `pnpm workersched:test` |
+| `notifications` | `pnpm account-protection:test`، `pnpm billing:test`، `pnpm brand-agency:test`، `pnpm cd1:test`، `pnpm cd2:test`، `pnpm config:test`، `pnpm customer-sign-in:browser`، `pnpm customer-sign-in:test`، `pnpm demo:test`، `pnpm digital-products:test`، `pnpm email-dates:unit`، `pnpm everyday:fixes:test`، `pnpm features-stopping:test`، `pnpm first-offer:browser`، `pnpm first-offer:test`، `pnpm four-plans:test`، `pnpm heard-first-day:test`، `pnpm http:mail:test`، `pnpm identity:test`، `pnpm idle-stores:test`، `pnpm light:reads:test`، `pnpm mail:day`، `pnpm mail:probe:test`، `pnpm mail:retry`، `pnpm mail:second`، `pnpm maintenance:test`، `pnpm market:door:browser`، `pnpm marketing:recipient-cap`، `pnpm md3:test`، `pnpm messaging:desk`، `pnpm notification:render`، `pnpm order-limit:test`، `pnpm outbox:whatsapp`، `pnpm pg3:test`، `pnpm phase15:test`، `pnpm phase20b2:test`، `pnpm pickup:test`، `pnpm plan-fit:test`، `pnpm platform-alerts:test`، `pnpm platform-directory:test`، `pnpm pr1:browser`، `pnpm pr1:test`، `pnpm renewal-terms:test`، `pnpm reply-order:test`، `pnpm retention:test`، `pnpm shopper-prices:test`، `pnpm store-look:browser`، `pnpm storefront:config`، `pnpm till-month:test`، `pnpm trial:test`، `pnpm webhooks:test`، `pnpm workersched:test` |
 | `services/availability` | `pnpm availability:test`، `pnpm availability:unit` |
 | `services/bundles` | `pnpm bundle:unit`، `pnpm bundles:test` |
 | `services/delivery` | `pnpm delivery:test`، `pnpm md1:test`، `pnpm merchant-received:test` |
-| `services/entitlement` | `pnpm backend:review`، `pnpm backup:offsite:test`، `pnpm billing:test`، `pnpm config:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm order-limit:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm pos:test`، `pnpm renewal-terms:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm trial:test` |
+| `services/entitlement` | `pnpm backend:review`، `pnpm backup:offsite:test`، `pnpm billing:test`، `pnpm config:test`، `pnpm features-stopping:test`، `pnpm four-plans:test`، `pnpm market:reels`، `pnpm market:stores`، `pnpm merchant-team:test`، `pnpm order-limit:test`، `pnpm phase16:test`، `pnpm phase17:test`، `pnpm phase20b1:test`، `pnpm plan-fit:test`، `pnpm pos:test`، `pnpm renewal-terms:test`، `pnpm review:fixes`، `pnpm storefront:config`، `pnpm till-month:test`، `pnpm trial:test` |
 | `services/export` | `pnpm category-look:test`، `pnpm product-sheet:test`، `pnpm store-export:test`، `pnpm till:test` |
 | `services/finance` | `pnpm cd3:test`، `pnpm ledger:rules`، `pnpm merchant-received:test`، `pnpm phase17:test` |
+| `services/idle-stores` | `pnpm idle-stores:test` |
 | `services/landing` | `pnpm landing-orders:test` |
-| `services/message-credit` | `pnpm customer-sign-in:test`، `pnpm message-credit:test` |
+| `services/message-credit` | `pnpm customer-sign-in:test`، `pnpm message-credit:test`، `pnpm plan-fit:test` |
 | `services/orders` | `pnpm order:export`، `pnpm phase20b3:test`، `pnpm phone-codes:test` |
 | `services/password-reset` | `pnpm domains:test`، `pnpm pr1:test` |
 | `services/phone-codes` | `pnpm customer-sign-in:test`، `pnpm mail:second`، `pnpm market-number:test`، `pnpm message-credit:test`، `pnpm phone-codes:test` |
+| `services/plan-fit` | `pnpm plan-fit:test` |
 | `services/product-sheet` | `pnpm product-sheet:test`، `pnpm stock-count:test`، `pnpm stock-table:test` |
 | `services/returns` | — |
 | `services/reviews` | — |
 | `services/search` | `pnpm pg6:test`، `pnpm ready:test` |
 | `services/soft-delete` | `pnpm everyday:fixes:test`، `pnpm pg2:browser`، `pnpm pg2:test`، `pnpm phase14:test` |
-| `services/storage` | `pnpm image:atomic`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
+| `services/storage` | `pnpm image:atomic`، `pnpm job-clock:test`، `pnpm market:reels`، `pnpm market:support`، `pnpm s3-timeout:unit` |
 | `services/storefront` | `pnpm backend:review`، `pnpm cd1:test`، `pnpm checkout:queue:unit`، `pnpm order-contact:test`، `pnpm phase19b:test`، `pnpm phase19c:test`، `pnpm phase20b1:test`، `pnpm product-options:test` |
 | `services/whatsapp` | — |
 | `services/work` | `pnpm heavy:work` |
 
-## ٥. فهرس رموز الأخطاء (624)
+## ٥. فهرس رموز الأخطاء (632)
 
 | الرمز | الحالة | الرسالة | أين يُرمى (تحت `phase1-backend/src`) |
 |---|---|---|---|
@@ -275,7 +280,7 @@ pnpm market:cart                               # اختبار واحد
 | `DELIVERY_STAGE_HIDDEN` | 409 | هذه المرحلة مخفيّة في إعدادات الشحن لمتجرك؛ أظهرها أوّلاً لاستعمالها. | modules/delivery-stages/service.ts |
 | `DELIVERY_STAGE_NOT_APPLICABLE` | 409 | مرحلة التوصيل تُحدَّث للطلبات قيد التجهيز أو في الطريق فقط. | modules/market-orders/after-sales/store.ts |
 | `DELIVERY_UNAVAILABLE_FOR_GOVERNORATE` | 422 | — | services/storefront/addresses.ts |
-| `DEMO_NOT_SEEDED` | 404 | لم تُبذر بيانات النسخة التجريبية بعد. | auth/auth.service.ts |
+| `DEMO_NOT_SEEDED` | 404 | لم تُبذر بيانات النسخة التجريبية بعد. | auth/demo-guest.ts |
 | `DEMO_READ_ONLY` | 403 | — | demo/demo-mode.ts |
 | `DEMO_REGISTRATION_DISABLED` | 403 | — | demo/demo-mode.ts |
 | `DEVICE_REVOKED` | 403 | هذا الجهاز أُلغي ربطه. اربط جهازاً جديداً من إعدادات المتجر. | modules/till/returns.ts، services/pos.service.ts |
@@ -370,15 +375,15 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_CATEGORY_PARENT` | 422 | التصنيف الأب المحدد غير صالح. | http/check-refusals.ts، modules/market-home/content.service.ts، services/product-catalog.service.ts |
 | `INVALID_COD_BATCH` | 422 | — | services/delivery/reconciliation.ts |
 | `INVALID_COUPON_CODE` | 400 | رمز الكوبون مطلوب. | services/coupon.service.ts |
-| `INVALID_CURSOR` | 400 | مؤشر الصفحة غير صالح — أعِد فتح القائمة من بدايتها. | modules/market-catalog/products.service.ts، modules/market-stores/directory.service.ts، services/list-page.ts و1 غيرها |
+| `INVALID_CURSOR` | 400 | مؤشر الصفحة غير صالح — أعِد فتح القائمة من بدايتها. | modules/market-catalog/products.service.ts، modules/market-stores/directory.service.ts، modules/messaging/desk-order.ts و2 غيرها |
 | `INVALID_CUSTOMER_CREDENTIALS` | 401 | البريد أو كلمة المرور غير صحيحة. | auth/auth.service.ts، modules/customer-sign-in/service.ts |
 | `INVALID_CUSTOMER_GROUP` | 422 | المجموعة المطلوبة غير صالحة. | services/customer-directory.service.ts |
-| `INVALID_CUSTOMER_SEARCH` | 422 | اكتب ٣ أرقام على الأقلّ أو الرقم الداخليّ. | modules/platform-customers/service.ts |
+| `INVALID_CUSTOMER_SEARCH` | 422 | اكتب 3 أرقام على الأقلّ أو الرقم الداخليّ. | modules/platform-customers/service.ts |
 | `INVALID_CUSTOMER_SEGMENT` | 422 | segment يجب أن يكون new أو active أو at_risk أو inactive أو prospect. | services/customer-directory.service.ts |
 | `INVALID_DATE_FILTER` | 400 | التاريخان بصيغة صحيحة (ISO). | services/analytics.service.ts، services/finance/reports.ts، services/finance/settlements.ts و3 غيرها |
 | `INVALID_DELIVERY_FIELD` | 422 | لا شيء لتحديثه: أرسل اسم المندوب أو رقم الشحنة. | services/delivery/fields.ts، services/delivery/handover.ts |
 | `INVALID_DELIVERY_WINDOW` | 422 | تاريخ البداية قبل تاريخ النهاية. | services/delivery/fields.ts |
-| `INVALID_DEVICE_LABEL` | 422 | اسم الجهاز يجب أن يتكون من حرفين إلى ستين حرفاً — مثل «كاشير ١». | services/pos.service.ts |
+| `INVALID_DEVICE_LABEL` | 422 | اسم الجهاز يجب أن يتكون من حرفين إلى ستين حرفاً — مثل «كاشير 1». | services/pos-devices.service.ts |
 | `INVALID_DISPLAY_NAME` | 400 | اسم العرض حرفان على الأقل. | auth/auth.service.ts، services/merchant-team.service.ts، services/platform-staff.service.ts و1 غيرها |
 | `INVALID_EMAIL` | 400 | البريد مطلوب. | auth/identity.ts |
 | `INVALID_ENTITY_ID` | 400 | رقم العنصر غير صحيح. | services/soft-delete/audit-log.service.ts |
@@ -404,6 +409,8 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_MERCHANT_CREDENTIALS` | 401 | بيانات الدخول غير صحيحة. تحقق من البريد أو رقم الهاتف وكلمة المرور. | auth/auth.service.ts |
 | `INVALID_MERCHANT_IDENTIFIER` | 400 | أدخل بريداً إلكترونياً صحيحاً أو رقم هاتف عراقي يبدأ بـ 07. | auth/auth.service.ts |
 | `INVALID_MERCHANT_PHONE` | 422 | رقم الهاتف يجب أن يكون رقم موبايل عراقياً بصيغة 07XXXXXXXXX أو ‎+9647XXXXXXXXX. | auth/contact-normalize.ts |
+| `INVALID_META_KEY` | 422 | هذا ليس مفتاحاً من Meta. انسخه كاملاً من هناك. | modules/meta-purchases/service.ts |
+| `INVALID_META_TEST_CODE` | 422 | رمز التجربة أحرف إنجليزية وأرقام فقط، بلا مسافات. | modules/meta-purchases/service.ts |
 | `INVALID_MONTH` | 400 | اكتب الشهر بصيغة YYYY-MM. | services/merchant-monthly-report.service.ts |
 | `INVALID_ORDER_FILTER` | 422 | — | services/orders/list-filters.ts |
 | `INVALID_ORDER_NOTE` | 400، 422 | الملاحظة حتى 1000 حرف. | services/order-lifecycle.service.ts، services/order-notes.service.ts، services/storefront/checkout.ts |
@@ -437,7 +444,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_PRODUCT` | 400 | اختر المنتج. | services/storefront/cart.ts |
 | `INVALID_PRODUCT_ATTRIBUTES` | 422 | خصائص المنتج غير صالحة: كل مجموعة تحتاج اسماً وصفاً واحداً على الأقل (مفتاح وقيمة). | services/product-fields.ts |
 | `INVALID_PRODUCT_FILTER` | 400 | قائمة المنتجات المطلوبة غير صالحة. | modules/product-numbers/service.ts، services/storefront/catalog.ts |
-| `INVALID_PRODUCT_IMAGE` | 422 | أبعاد الصورة أكبر من المسموح (١٠٠ ميغابكسل). صغّرها ثم أعد رفعها. | http/errors.ts، http/routes/catalog.ts، services/image-variants.service.ts و1 غيرها |
+| `INVALID_PRODUCT_IMAGE` | 422 | أبعاد الصورة أكبر من المسموح (100 ميغابكسل). صغّرها ثم أعد رفعها. | http/errors.ts، http/routes/catalog.ts، services/image-variants.service.ts و1 غيرها |
 | `INVALID_PRODUCT_SORT` | 422 | الترتيب: الأحدث أو الأكثر مبيعاً أو الأعلى تقييماً. | services/storefront/rails.ts |
 | `INVALID_RECOVERY_COUPON` | 422 | كوبون الاسترجاع غير صالح. | services/abandoned-cart.service.ts |
 | `INVALID_RESET_TOKEN` | 422 | هذا الرابط لم يعد صالحاً. اطلب رابطاً جديداً لاستعادة كلمة المرور. | services/password-reset/consume.ts |
@@ -472,6 +479,7 @@ pnpm market:cart                               # اختبار واحد
 | `INVALID_WALLET_NUMBER` | 422 | رقم المحفظة أو الحساب يجب أن يكون أرقاماً (6–30 خانة). | services/payment-methods.service.ts |
 | `INVITATION_NEEDS_A_STORE` | 409 | افتح متجراً أوّلاً — منه يدخل المدعوّ. | services/merchant-team-invitation.service.ts |
 | `INVITATION_TAKES_NO_PASSWORD` | 400 | الدعوة لا تحمل كلمة مرور ولا اسماً: يدخل بحسابه هو، ولا يتغيّر شيءٌ فيه. | services/merchant-team-invitation.service.ts |
+| `JOBS_NOT_RUNNING` | 503 | المهام التلقائيّة لا تعمل الآن. | modules/job-clock/routes.ts |
 | `LANDING_NEEDS_GUEST_CHECKOUT` | 422 | نموذج الطلب في صفحة المنتج يحتاج الشراء كضيف — فعّله معه، أو أوقف النموذج أولاً. | services/landing/rules.ts |
 | `LANDING_NOT_ENABLED` | 422 | هذا المنتج يُطلب من السلة. | modules/landing-orders/service.ts |
 | `LAST_PAYMENT_METHOD` | 422 | لا يمكن إطفاء آخر وسيلة دفع — فعّل وسيلة أخرى أولاً. | services/payment-methods.service.ts |
@@ -497,6 +505,7 @@ pnpm market:cart                               # اختبار واحد
 | `MARKET_DECISION_NOT_ALLOWED` | 409 | لا يمكن اتّخاذ هذا القرار على حالة المتجر الحاليّة. | modules/market-stores/moderation.service.ts |
 | `MARKET_LISTING_ALREADY_REQUESTED` | 409 | طلبك قيد المراجعة. | modules/market-stores/profile.service.ts |
 | `MARKET_NOT_LISTED` | 409 | متجرك ليس في السوق. | modules/market-stores/profile.service.ts |
+| `MARKET_NOT_READY` | 409 | — | services/market-door.ts |
 | `MARKET_PROFILE_INCOMPLETE` | 422 | أكمل ملفّ المتجر قبل طلب الانضمام إلى السوق. | modules/market-stores/profile.service.ts |
 | `MEMBERSHIP_OUTRANKS_YOU` | 403 | هذا الزميل يملك صلاحيّات لا تملكها — يغيّر عضويّته التاجر. | services/staff-delegation.ts |
 | `MERCHANT_CELL_SPLIT` | 409 | — | http/separation-refusals.ts |
@@ -533,6 +542,7 @@ pnpm market:cart                               # اختبار واحد
 | `ORDER_CONTACT_CLOSED` | 409 | يُسجَّل التأكيد لطلب أرسله الزبون ولم يبدأ تجهيزه بعد. | services/orders/contact-marks.ts |
 | `ORDER_LIMIT_EXCEEDED` | 422 | منتج أو أكثر يتجاوز الحد المسموح في الطلب الواحد. | modules/market-cart/cart/rules.ts، services/storefront/cart.ts، services/storefront/checkout.ts |
 | `ORDER_NOT_CANCELLABLE` | 409 | بدأ المتجر بتجهيز طلبك، فلم يعد إلغاؤه من هنا ممكناً. تواصل مع المتجر. | modules/market-orders/after-sales/shopper.ts، services/order-self-cancel.service.ts |
+| `ORDER_NOT_EXCHANGEABLE` | 409 | الاستبدال لطلب مستلَم لم يُرجَع. حالة هذا الطلب تغيّرت. | services/returns/exchange.ts |
 | `ORDER_NOT_FOUND` | 404 | الطلب غير موجود. | modules/digital-products/routes.ts، modules/market-cart/checkout/orders.ts، modules/market-orders/after-sales/shopper.ts و2 غيرها |
 | `ORDER_NOT_INVOICED` | 409 | لا فاتورة لطلب أُلغي أو رُفض. | modules/customer-invoice/service.ts |
 | `ORDER_NOT_RATABLE` | 422 | التقييم متاح بعد استلام الطلب. | modules/market-orders/after-sales/shopper.ts |
@@ -581,6 +591,7 @@ pnpm market:cart                               # اختبار واحد
 | `PICKUP_NOT_AVAILABLE` | 422 | هذا المتجر لا يتيح الاستلام من المتجر. | services/storefront/checkout.ts |
 | `PINNED_PRODUCT_NOT_FOUND` | 422 | أحد المنتجات المختارة ليس من منتجات متجرك أو حُذف. حدّث الصفحة واختر من جديد. | services/pinned-products.ts |
 | `PLAN_FEATURE_LOCKED` | 403 | — | services/entitlement/switches.ts |
+| `PLAN_FIT_NOTHING` | 409 | باقتك تتسع لكل ما عندك، فلا شيء تختاره. | services/plan-fit/choose.ts |
 | `PLAN_LIMIT_EXCEEDED` | 403 | — | services/entitlement/usage.ts، services/storefront/checkout.ts |
 | `PLAN_NOT_AVAILABLE` | 409 | الباقة المطلوبة لم تعد متاحة — أُرشفت بعد إرسال الطلب. | services/entitlement/merchants.ts |
 | `PLAN_NOT_BILLED` | 409 | الباقة المجانية لا تُدفع. انقله إلى غيرها. | services/entitlement/subscription-payments.ts |
@@ -604,7 +615,7 @@ pnpm market:cart                               # اختبار واحد
 | `PRESCRIPTION_NOT_APPROVED` | 422 | هذا الطلب يحتاج وصفة مقبولة قبل تجهيزه. | services/order-lifecycle.service.ts |
 | `PRESCRIPTION_NOT_REQUIRED` | 422 | هذا الطلب لا يحتاج وصفة. | services/prescription.service.ts |
 | `PRESCRIPTION_NOT_REVIEWABLE` | 422 | تُقبل الوصفة أو تُرفض وهي قيد المراجعة فقط. | services/prescription.service.ts |
-| `PREVIEW_LINK_EXPIRED` | 410 | انتهت صلاحيّة رابط المعاينة (٢٤ ساعة). اطلب من المتجر رابطاً جديداً. | services/product-previews.service.ts |
+| `PREVIEW_LINK_EXPIRED` | 410 | انتهت صلاحيّة رابط المعاينة (24 ساعة). اطلب من المتجر رابطاً جديداً. | services/product-previews.service.ts |
 | `PREVIEW_LINK_NOT_FOUND` | 404 | رابط المعاينة غير صحيح. | services/product-previews.service.ts |
 | `PRICE_CHANGED` | 409 | تغيّر سعر الرموز. راجع السعر ثم أضف الرصيد. | services/message-credit/topups.ts |
 | `PRICE_CHANGED_SINCE` | 409 | — | modules/price-table/service.ts |
@@ -636,13 +647,14 @@ pnpm market:cart                               # اختبار واحد
 | `REEL_NOT_FOUND` | 404 | المقطع غير موجود. | modules/market-reels/reels.service.ts |
 | `REEL_QUEUE_FULL` | 409 | — | modules/market-reels/reel-quota.ts |
 | `REEL_REJECTION_NOTE_REQUIRED` | 422 | اكتب سبب الرفض — يراه المتجر. | modules/market-reels/reels.service.ts |
-| `REEL_TOO_LARGE` | 413 | المقطع أكبر من ٣٠ ميغابايت. | services/storage/reels.ts |
+| `REEL_TOO_LARGE` | 413 | المقطع أكبر من 30 ميغابايت. | services/storage/reels.ts |
 | `REEL_TYPE_NOT_ALLOWED` | 422 | المقطع يجب أن يكون فيديو MP4 أو MOV أو WebM. | services/storage/reels.ts |
 | `REEL_VIDEO_REQUIRED` | 422 | اختر المقطع. | modules/market-reels/reels.service.ts |
 | `REFUND_NOT_ASKED` | 409 | لم يُطلب إرجاع هذا المبلغ. | modules/market-payments/payments/after-order.ts |
 | `REFUSAL_REASON_REQUIRED` | 422 | اكتب سبب الرفض بين 3 و300 حرف: يصل إلى التاجر كما هو. | services/registration.service.ts |
 | `REGISTRATION_NOT_DECIDED` | 409 | هذا التاجر لم يُعتمد بعد — قرار طلبه يُتّخذ من «طلبات التسجيل». | services/merchant-suspension.service.ts |
 | `RELIABILITY_DAILY_LIMIT` | 429 | — | modules/customer-reliability/service.ts |
+| `REPLACEMENT_ON_ITS_WAY` | 409 | — | services/returns/exchange.ts |
 | `REPORT_ALREADY_DECIDED` | 409 | بُتّ في هذا البلاغ من قبل. | modules/messaging/moderation.ts |
 | `REPORT_NOT_ALLOWED` | 422 | تُبلغ عن رسالة كتبها الطرف الآخر فقط. | modules/messaging/moderation.ts |
 | `REPORT_NOT_FOUND` | 404 | البلاغ غير موجود. | modules/messaging/moderation.ts |
@@ -650,7 +662,7 @@ pnpm market:cart                               # اختبار واحد
 | `REQUEST_BODY_TOO_LARGE` | 413 | حجم الطلب يتجاوز الحد المسموح (1 ميغابايت). | http/caller-errors.ts |
 | `RESERVATION_NOT_INSPECTABLE` | 409 | حالة هذا الحجز لا تقبل الفحص. | services/return-inspection.service.ts |
 | `RESERVED_STORE_SLUG` | 422 | هذا الرابط محجوز للمنصة — اختر رابطاً آخر لمتجرك. | http/errors.ts، services/reserved-slugs.ts |
-| `RESOURCE_NOT_FOUND` | 404 | أحد المنتجات ليس في متجرك. حدّث الجدول. | auth/auth.service.ts، demo/demo-mode.ts، http/app.ts و102 غيرها |
+| `RESOURCE_NOT_FOUND` | 404 | أحد المنتجات ليس في متجرك. حدّث الجدول. | auth/demo-guest.ts، demo/demo-mode.ts، http/app.ts و105 غيرها |
 | `RESOURCE_REFERENCED` | 409 | لا يمكن تنفيذ العملية: هذا العنصر مرتبط بسجلات أخرى. | http/errors.ts |
 | `RESTORE_BAD_ZIP` | 422 | الملف ليس ZIP سليماً. ارفع النسخة كما نزّلتها. | services/export/catalog-extras.ts، services/export/restore.ts، services/export/unzip.ts |
 | `RESTORE_FILE_REQUIRED` | 422 | أرفق ملف النسخة (ZIP). | modules/store-export/routes.ts |
@@ -747,6 +759,7 @@ pnpm market:cart                               # اختبار واحد
 | `TICKET_RESOLVED` | 409 | أخبرنا أوّلاً: هل حُلّت مشكلتك؟ | modules/market-support/tickets.service.ts |
 | `TICKET_REUSED` | 409 | رقم التذكرة استُعمل سابقاً لبيعة مختلفة. | services/pos.service.ts |
 | `TICKET_TOTALS_MISMATCH` | 422 | إجمالي التذكرة لا يساوي مجموع أسطرها بعد الخصم — أعد المحاولة من الكاشير. | services/pos.service.ts |
+| `TILL_MONTH_FULL` | 409 | — | services/entitlement/till-month.ts |
 | `TOO_MANY_ADDRESSES` | 422 | — | modules/market-account/account.service.ts |
 | `TOO_MANY_MAINTENANCE_WINDOWS` | 422 | — | services/maintenance.service.ts |
 | `TOTP_ALREADY_ENABLED` | 409 | العامل الثاني مفعّل بالفعل. | services/account-totp.ts، services/platform-staff-totp.service.ts |

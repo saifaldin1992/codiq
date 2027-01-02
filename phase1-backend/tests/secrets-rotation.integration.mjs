@@ -59,6 +59,7 @@ const plain = {
   "merchant-totp": "MERCHANTSECRET2345",
   "notification-api-key": "provider-key-of-a-store",
   "webhook-signing-secret": "whsec_of_a_store",
+  "meta-purchases-key": "EAAG-of-a-store",
   "digital-code": "CARD-1234-5678",
 };
 const made = {};
@@ -70,6 +71,7 @@ try {
       `UPDATE ${table} SET totp_secret = NULL, totp_enabled_at = NULL`
     );
   await prisma.$executeRawUnsafe("UPDATE notification_settings SET api_key = NULL");
+  await prisma.$executeRawUnsafe("UPDATE store_marketing_settings SET meta_key_sealed = NULL");
   for (const table of ["store_webhooks", "digital_deliveries", "digital_codes"])
     await prisma.$executeRawUnsafe(`DELETE FROM ${table}`);
 
@@ -111,6 +113,9 @@ try {
   });
   await prisma.notificationSettings.create({
     data: { storeId: made.store.id, apiKey: sealed["notification-api-key"] },
+  });
+  await prisma.storeMarketingSettings.create({
+    data: { storeId: made.store.id, metaKeySealed: sealed["meta-purchases-key"] },
   });
   await prisma.storeWebhook.create({
     data: {
@@ -172,6 +177,7 @@ try {
       ["merchants.totp_secret", 1],
       ["notification_settings.api_key", 1],
       ["store_webhooks.secret_sealed", 1],
+      ["store_marketing_settings.meta_key_sealed", 1],
       ["digital_codes.code", 1],
       ["digital_deliveries.payload", 1],
     ],
@@ -188,6 +194,9 @@ try {
     "notification-api-key": (
       await prisma.notificationSettings.findUniqueOrThrow({ where: { storeId: made.store.id } })
     ).apiKey,
+    "meta-purchases-key": (
+      await prisma.storeMarketingSettings.findUniqueOrThrow({ where: { storeId: made.store.id } })
+    ).metaKeySealed,
     "webhook-signing-secret": (
       await prisma.storeWebhook.findFirstOrThrow({ where: { storeId: made.store.id } })
     ).secretSealed,

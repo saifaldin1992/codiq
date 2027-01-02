@@ -4,17 +4,17 @@ import { t } from "@/i18n";
 import { AreasProblem } from "../areas-problem";
 import type { DeliveryAreas } from "../use-delivery-areas";
 import type { LandingForm } from "./api";
+import { LANDMARK_MAX, LANDMARK_MIN } from "@shared/storefront/landmark";
 
 const FIELD =
   "w-full rounded-xl border border-[var(--storefront-border)] bg-[var(--storefront-canvas)] px-3.5 py-2.5 text-sm";
+const LANDMARK = { minLength: LANDMARK_MIN, maxLength: LANDMARK_MAX, autoComplete: "off" };
 
 function Field({ name, draft, set, ...rest }: FieldProps) {
   return (
     <label className="block text-right">
       <span className="mb-1 block text-xs font-bold text-[var(--storefront-muted)]">
-        {name === "landmark"
-          ? t("areas.landmark")
-          : t(`landing.form.${name === "fullAddress" ? "address" : name}`)}
+        {name === "landmark" ? t("areas.landmark") : t(`landing.form.${name}`)}
       </span>
       <input
         {...rest}
@@ -41,8 +41,7 @@ export function Fields({ where, form, set }: SelectProps) {
       <Field name="phone" type="tel" inputMode="tel" dir="ltr" autoComplete="tel" {...field} />
       <GovernorateSelect where={where} form={form} set={set} />
       <Field name="city" autoComplete="address-level2" {...field} />
-      <Field name="fullAddress" autoComplete="street-address" {...field} />
-      <Field name="landmark" maxLength={200} draft={form} set={set} />
+      <Field name="landmark" placeholder={t("areas.landmark.hint")} {...LANDMARK} {...field} />
       {config?.asksSecondPhone ? (
         <Field name="secondPhone" type="tel" inputMode="tel" dir="ltr" draft={form} set={set} />
       ) : null}

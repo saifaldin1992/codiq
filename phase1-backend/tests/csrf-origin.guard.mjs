@@ -39,6 +39,8 @@ const ALLOWLIST = {
     "signed report from the partner app — no browser, no cookie, HMAC-SHA256 over the raw body",
   "modules/market-partner/routes.ts:POST /partner/payment-links/complete":
     "signed report from the partner app — no browser, no cookie, HMAC-SHA256 over the raw body",
+  "modules/job-clock/routes.ts:POST /jobs/tick":
+    "ق-574: signed call from Cloudflare's clock — no browser, no cookie, no body, HMAC-SHA256 over its time",
 };
 
 const WRITE = /app\.(post|put|patch|delete)\(\s*"([^"]+)"/g;

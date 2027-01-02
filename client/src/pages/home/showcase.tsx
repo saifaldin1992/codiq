@@ -10,9 +10,9 @@ import { Button } from "@/components/ui/button";
 
 /**
  * One animated statistic. `value` is a verified fact; the counter only animates
- * how it arrives. Digits go through the same ar-IQ formatter the prices use, so
- * the page never mixes Arabic-Indic and Latin numerals, and the figure plus its
- * suffix share one `dir="ltr"` run so «١٪» reads in the right order.
+ * how it arrives. Digits go through the same formatter the prices use, and the
+ * figure plus its suffix share one `dir="ltr"` run so «1٪» reads in the right
+ * order.
  */
 export function StatCounter({
   value,

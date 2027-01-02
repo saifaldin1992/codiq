@@ -8,8 +8,7 @@ export interface SeatedCustomer {
   email?: string;
   governorate: string;
   city: string;
-  address: string;
-  landmark?: string;
+  landmark: string;
 }
 
 /** `passwordHash` opens an account; null leaves a guest the store knows by phone. */
@@ -39,10 +38,9 @@ export async function seatCustomer(
       storeId,
       customerId: id,
       recipientName: who.fullName,
-      fullAddress: who.address,
       city: who.city,
       governorate: who.governorate,
-      landmark: who.landmark ?? null,
+      landmark: who.landmark,
       phoneContactNormalized: who.phone,
       isDefault: true,
       createdAt,

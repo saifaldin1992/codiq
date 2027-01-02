@@ -207,7 +207,7 @@ try {
     assert.ok(created.body.includes("متجر النور"), "store name substituted");
     assert.ok(created.body.includes("د.ع"), "amount carries د.ع");
     assert.ok(
-      created.body.includes("٤٥٬٠٠٠") || created.body.includes("45"),
+      created.body.includes("45,000") || created.body.includes("45"),
       "amount formatted ar-IQ"
     );
     assert.ok(!created.body.includes("{{"), "no unresolved tokens");
@@ -262,8 +262,7 @@ try {
     );
     assert.ok(paidBody.includes("WA1-PAID"), "the rest of the message stays");
     assert.ok(
-      (planBody.includes("٥٬٠٠٠") || planBody.includes("5,000") || planBody.includes("5000")) &&
-        !planBody.includes("٤٥٬٠٠٠"),
+      (planBody.includes("5,000") || planBody.includes("5000")) && !planBody.includes("45,000"),
       `instalments: the delivery fee alone · ${planBody}`
     );
     summary.cashAtTheDoor = "paid → no cash line; instalments → the delivery fee";

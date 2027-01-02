@@ -12,7 +12,7 @@ export const couponSchema = z
       .string()
       .trim()
       .toUpperCase()
-      .regex(/^[A-Z0-9]{3,20}$/, "٣–٢٠ حرفاً إنكليزيّاً كبيراً أو رقماً"),
+      .regex(/^[A-Z0-9]{3,20}$/, "3–20 حرفاً إنكليزيّاً كبيراً أو رقماً"),
     title: z.string().trim().min(1).max(80),
     description: z.string().trim().max(300).nullable().optional(),
     kind: z.enum(["percent", "fixed"]),

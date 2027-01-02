@@ -1,6 +1,7 @@
 /** ق-520 — what the till's screen sends beside its sales. */
 import { z } from "zod";
 import { TILL_RETURN_REASONS } from "../../../../shared/pos/refund.js";
+import { toAsciiDigits } from "../../../../shared/text/digits.js";
 
 export const tillCodeQuerySchema = z.object({ code: z.string().trim().min(1).max(120) });
 
@@ -18,12 +19,7 @@ export const RECEIPT_DEFAULTS: ReceiptSettings = { paper: "80", logo: true, auto
 
 /** ق-522: a receipt's number as typed or scanned, in Arabic digits too. */
 export const tillNumberQuerySchema = z.object({
-  number: z
-    .string()
-    .trim()
-    .min(1)
-    .max(60)
-    .transform((typed) => typed.replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15))),
+  number: z.string().trim().min(1).max(60).transform(toAsciiDigits),
 });
 
 export const tillReturnSchema = z.strictObject({

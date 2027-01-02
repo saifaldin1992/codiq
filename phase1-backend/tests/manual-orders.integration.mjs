@@ -57,7 +57,7 @@ try {
       token: store.token,
       body: { idempotencyKey: `${testId}-key-${(key += 1)}`, ...body },
     });
-  const baghdad = { governorate: "بغداد", city: "الكرادة", line1: "شارع ٦٢، دار ٤" };
+  const baghdad = { governorate: "بغداد", city: "الكرادة", landmark: "شارع ٦٢، دار ٤" };
   const firstBody = {
     idempotencyKey: `${testId}-first`,
     customer: { fullName: "زبون بالهاتف", phone: `07701${digits}` },
@@ -151,7 +151,7 @@ try {
     received: { amountIqd: 7001, method: "cash" },
   });
   assert.equal(tooMuch.payload.error?.code, "RECEIVED_EXCEEDS_TOTAL");
-  const basra = { governorate: "البصرة", line1: "العشار، دار ٢" };
+  const basra = { governorate: "البصرة", landmark: "العشار، دار ٢" };
   const noRate = await send({
     customer: stranger,
     address: basra,

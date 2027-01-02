@@ -65,19 +65,29 @@ Object.defineProperty(globalThis, "navigator", {
   value: { sendBeacon: (url, blob) => beacons.push({ url, blob }) },
 });
 const { reportCrash } = await import("../../client/src/lib/crash-report.ts");
-reportCrash(new TypeError("Cannot read 'phone' of 07701234567"), "page");
+const crash = new TypeError("Cannot read 'phone' of 07701234567");
+crash.stack = `TypeError: ${crash.message}
+    at a (https://codiq.test/assets/OrderPage-Ab_1-x.js:3:4512)
+    at b (https://codiq.test/merchant/stores/abc/orders/42:1:1)`;
+reportCrash(crash, "page");
 assert.equal(beacons.length, 1, "one report");
 assert.equal(beacons[0].url, "/api/public/client-errors");
 const sentBody = JSON.parse(await beacons[0].blob.text());
-assert.deepEqual(sentBody, { surface: "merchant", boundary: "page", kind: "TypeError" });
+const line = "OrderPage-Ab_1-x.js:3:4512"; // ق-577: of our own built file, and no address
+assert.deepEqual(sentBody, { surface: "merchant", boundary: "page", kind: "TypeError", at: line });
 const odd = new Error("x");
 odd.name = "Err: <script>";
+odd.stack = "Err: x\n    at c (https://codiq.test/merchant/stores/abc/orders/42:1:1)";
 reportCrash(odd, "app");
-assert.equal(JSON.parse(await beacons[1].blob.text()).kind, "Error", "an odd type name is not sent");
+const oddBody = JSON.parse(await beacons[1].blob.text());
+assert.equal(oddBody.kind, "Error", "an odd type name is not sent");
+assert.equal(oddBody.at, undefined, "nor a line that is in none of our files");
 globalThis.window.location.pathname = "/status";
 reportCrash(new Error("x"), "app");
 assert.equal(beacons.length, 2, "a page outside the known kinds sends nothing");
 
 console.log("error-boundary.unit: the crash screen is Arabic, hides the stack, links home");
-console.log("error-boundary.unit: a crash is reported by type, page kind and boundary only");
+console.log(
+  "error-boundary.unit: a crash is reported by type, page kind, boundary and our own line only"
+);
 console.log("error-boundary.unit: a crashed page keeps its shell, and navigating clears it");

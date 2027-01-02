@@ -8,6 +8,7 @@
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { dbForStoreWrite } from "../db/tenant-router.js";
+import { LOCALE } from "../../../shared/text/locale.js";
 
 const rateSelect = {
   governorate: true,
@@ -65,7 +66,7 @@ function assertDeliveryAmount(amount: unknown): asserts amount is number {
     throw new HttpError(
       422,
       "DELIVERY_RATE_TOO_HIGH",
-      `أجرة التوصيل لا تتجاوز ${MAX_DELIVERY_RATE_IQD.toLocaleString("en-US")} دينار للمحافظة الواحدة.`
+      `أجرة التوصيل لا تتجاوز ${MAX_DELIVERY_RATE_IQD.toLocaleString(LOCALE)} دينار للمحافظة الواحدة.`
     );
   }
 }

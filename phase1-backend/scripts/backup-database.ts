@@ -1,22 +1,8 @@
 /**
  * 24-ج — the scheduled dump. `pnpm backup:run`.
  *
- * ============================================================================
- * WHY THIS RUNS ON RAILWAY AND NOT IN GITHUB ACTIONS
- * ============================================================================
- *
- * The obvious design is a GitHub Actions cron holding the production connection
- * string in a repository secret. the house rule forbids it in as many
- * words — «ممنوع Neon والإنتاج» — and the rule is right rather than merely
- * binding: CI runs on every pull request, including pull requests from a branch
- * anyone can push. A production credential in that blast radius is a credential
- * one careless workflow edit away from being printed.
- *
- * The production connection string already exists in exactly one place: the
- * Railway environment. So the backup runs THERE — a service in the same Railway
- * project and environment, with a cron schedule and this file as its start
- * command. It inherits the variables that are already present. The credential
- * surface does not widen by a single copy, which is the whole design constraint.
+ * It runs from `backup.yml`, in the `production` environment that alone holds the database's
+ * address — never from `ci.yml`, which every pull request runs (`pnpm backup:guard`).
  *
  * ============================================================================
  * ORDER OF OPERATIONS, AND WHY UPLOAD COMES LAST
@@ -40,6 +26,7 @@ import { copyFile } from "node:fs/promises";
 import { PrismaClient } from "@prisma/client";
 import { BACKUP_POLICY } from "../src/backup/backup-policy.js";
 import { recordBackup } from "../src/backup/backup-record.js";
+import { isLoopback, resolveCodiqMigrationDatabaseUrl } from "../src/db/database-url.js";
 import { currentBackupKey, encryptBackupStream } from "../src/backup/backup-envelope.js";
 import { assertOutside, backupPlace } from "../src/backup/backup-place.js";
 import {
@@ -51,24 +38,6 @@ import {
   spoolCiphertext,
   uploadBackup,
 } from "../src/backup/backup-storage.js";
-
-/**
- * The unpooled address, for the same reason `phase1:db:migrate` uses it: a
- * pooler multiplexes sessions, and `pg_dump` needs one stable session holding a
- * repeatable-read snapshot for the length of the dump.
- */
-function databaseUrl(): string {
-  const url =
-    process.env.CODIQ_POSTGRES_URL_UNPOOLED ??
-    process.env.CODIQ_POSTGRES_URL ??
-    process.env.DATABASE_URL;
-  if (!url) {
-    throw new Error(
-      "[backup] no database address: set CODIQ_POSTGRES_URL_UNPOOLED (preferred — pg_dump needs one unpooled session)."
-    );
-  }
-  return url;
-}
 
 /**
  * Connection settings go to `pg_dump` through the environment, never through
@@ -94,13 +63,8 @@ function connectionEnvironment(url: string): NodeJS.ProcessEnv {
     // at all; demanding it there fails honest work for no security gain, since
     // the connection never leaves the machine.
     PGSSLMODE:
-      parsed.searchParams.get("sslmode") ?? (isLocalHost(parsed.hostname) ? "disable" : "require"),
+      parsed.searchParams.get("sslmode") ?? (isLoopback(parsed.hostname) ? "disable" : "require"),
   };
-}
-
-/** Local means the bytes never touch a network, so TLS buys nothing. */
-function isLocalHost(hostname: string): boolean {
-  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
 }
 
 async function pgDumpMajor(environment: NodeJS.ProcessEnv): Promise<number> {
@@ -127,7 +91,7 @@ async function pgDumpMajor(environment: NodeJS.ProcessEnv): Promise<number> {
 
 /**
  * `--to-file <path>`: dump and encrypt, but keep it local. `--offsite`: to the other company's
- * store (ق-556). Anything else is refused: a misspelled flag would send the copy elsewhere.
+ * store (ق-579). Anything else is refused: a misspelled flag would send the copy elsewhere.
  */
 function parseArguments(argv: readonly string[]) {
   const chosen: { toFile: string | null; offsite: boolean } = { toFile: null, offsite: false };
@@ -161,7 +125,7 @@ async function writeDown(url: string, bytes: number) {
 async function main(): Promise<void> {
   const startedAt = new Date();
   const { toFile, offsite } = parseArguments(process.argv.slice(2));
-  const url = databaseUrl();
+  const url = resolveCodiqMigrationDatabaseUrl();
   const environment = connectionEnvironment(url);
 
   // `pg_dump` refuses a server NEWER than itself, and the refusal arrives as a
@@ -173,7 +137,7 @@ async function main(): Promise<void> {
   // holding it to production's major would fail honest local work for no reason.
   // Remote means production, and there the floor is real.
   const clientMajor = await pgDumpMajor(environment);
-  if (!isLocalHost(environment.PGHOST ?? "") && clientMajor < BACKUP_POLICY.productionServerMajor) {
+  if (!isLoopback(environment.PGHOST ?? "") && clientMajor < BACKUP_POLICY.productionServerMajor) {
     throw new Error(
       `[backup] pg_dump is major ${clientMajor} but production runs PostgreSQL ${BACKUP_POLICY.productionServerMajor}. ` +
         `pg_dump cannot dump a server newer than itself — every run would fail. Install a newer client in the image.`

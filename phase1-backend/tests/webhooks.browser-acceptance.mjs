@@ -8,8 +8,8 @@
  */
 import assert from "node:assert/strict";
 import { killTree } from "./helpers/child-process.mjs";
-import { merchantDesk, openFromMenu } from "./helpers/browser-session.mjs";
-import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { openFromMenu } from "./helpers/browser-session.mjs";
+import { topPlanDesk } from "./helpers/top-plan-desk.mjs";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
 
 const runId = `whkui${Date.now().toString(36)}`;
@@ -21,7 +21,7 @@ let browser;
 const summary = {};
 try {
   await waitUntilUp(`${base}/api/health`);
-  const desk = await merchantDesk(prisma, registerMerchantDirect, base, runId);
+  const desk = await topPlanDesk(prisma, base, runId);
   ({ browser } = desk);
   const { page, store } = desk;
 
@@ -50,8 +50,14 @@ try {
   await page.getByText(/لم تصل التجربة/).waitFor();
   summary.ping = true;
 
-  await prisma.storeWebhook.update({ where: { id: saved.id }, data: { disabledAt: new Date() } });
+  // ق-568: what was lost is said while it works; once stopped, the top bar leads here.
+  await prisma.storeWebhook.update({ where: { id: saved.id }, data: { lostInARow: 2 } });
   await page.reload();
+  await page.getByTestId("webhook-lost").getByText("آخر رسالتين لم تصلا").waitFor();
+  await prisma.storeWebhook.update({ where: { id: saved.id }, data: { disabledAt: new Date() } });
+  await page.goto(`${base}/merchant/stores/${store.slug}/dashboard`);
+  await page.getByTestId("top-attention").click();
+  await page.getByRole("menuitem", { name: "روابط إشعار متوقفة" }).click();
   await page.getByText("متوقّف بعد فشل متكرّر").waitFor();
   await page.getByRole("button", { name: "شغّله من جديد" }).click();
   await page.getByText("يعمل", { exact: true }).waitFor();

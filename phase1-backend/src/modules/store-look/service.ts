@@ -7,10 +7,11 @@
  * back what it had kept.
  */
 import type { Prisma } from "@prisma/client";
-import type { StoreFont } from "../../../../shared/storefront/theme.js";
+import { DEFAULT_STORE_FONT, type StoreFont } from "../../../../shared/storefront/theme.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { assertImageReplacementAllowed } from "../../services/entitlement.service.js";
+import { assertPlanSwitch } from "../../services/entitlement/switches.js";
 import {
   deleteStoreLookObjects,
   getStoreLogoBytes,
@@ -94,6 +95,9 @@ export async function saveStoreLook(
   files: Files
 ) {
   const current = await read(store.id);
+  // ق-558: the logo and the colour are in every plan; another font is what «الثيمات» opens.
+  if (input.font && ![current.themeFont, DEFAULT_STORE_FONT].includes(input.font))
+    await assertPlanSwitch(store.merchantId, "themes");
   await assertRoom(store.merchantId, current, files);
   const data: Prisma.StoreUpdateInput = {
     ...(input.accent !== undefined ? { themeAccent: input.accent } : {}),

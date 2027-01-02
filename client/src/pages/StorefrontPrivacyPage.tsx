@@ -19,10 +19,11 @@ import { errorMessage, StorefrontApiError } from "@/lib/storefront-api";
 const card = "rounded-[22px] bg-[var(--storefront-surface)] p-5 shadow-sm";
 const muted = "text-sm leading-7 text-[var(--storefront-muted)]";
 const accent = "bg-[var(--storefront-accent)] hover:bg-[var(--storefront-accent-hover)]";
-const KEPT = [words.contact, words.address, words.location, words.orders, words.never];
+const KEPT = [words.contact, words.address, words.location, words.orders];
 
 export default function StorefrontPrivacyPage() {
   const { slug, config, customer } = useStorefront();
+  const kept = [...KEPT, ...(config?.pixels?.ordersToMeta ? [words.ads] : []), words.never];
   return (
     <section className="mx-auto max-w-2xl space-y-4" data-testid="store-privacy">
       <header>
@@ -34,7 +35,7 @@ export default function StorefrontPrivacyPage() {
       <div className={card}>
         <h2 className="font-black text-[var(--storefront-text)]">{words.keeps}</h2>
         <ul className={`mt-2 list-disc space-y-1 pr-5 ${muted}`}>
-          {KEPT.map((line) => (
+          {kept.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>

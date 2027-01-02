@@ -1,3 +1,4 @@
+import { toAsciiDigits } from "../../../shared/text/digits.js";
 import { HttpError } from "./auth.errors.js";
 
 /**
@@ -54,7 +55,7 @@ export function normalizePhone(value: unknown): string {
  */
 export function toE164(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const compact = value.trim().replace(/[\s().-]/g, "");
+  const compact = toAsciiDigits(value.trim()).replace(/[\s().-]/g, ""); // ٠٧٧… too (ق-567)
   const withCountry = /^07[0-9]{8,9}$/.test(compact) ? `+964${compact.slice(1)}` : compact;
   const normalized = withCountry.startsWith("00") ? `+${withCountry.slice(2)}` : withCountry;
   return /^\+[1-9][0-9]{7,14}$/.test(normalized) ? normalized : null;

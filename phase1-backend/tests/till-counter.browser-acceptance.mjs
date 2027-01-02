@@ -7,6 +7,8 @@
  *   4. The cart is still there after a reload; one emptied by mistake comes back.
  *   5. A cart whose sale was already recorded does not come back.
  *   6. Two tabs of one till send one sale at a time, and only one of them keeps the cart.
+ *   7. ق-557: a product on a scheduled sale is shown and rung at the shop's price, from the grid
+ *      and from a code the device does not hold; when the sale ends its own price is back.
  *
  * Run: pnpm till-counter:browser
  */
@@ -51,7 +53,7 @@ try {
   const cup = near.variants[0];
   await prisma.productVariant.update({ where: { id: cup.id }, data: { stockQuantity: 100 } });
   await prisma.posDevice.create({
-    data: { storeId: store.id, label: "كاشير ١", deviceShort: "K7M2" },
+    data: { storeId: store.id, label: "كاشير 1", deviceShort: "K7M2" },
   });
 
   const context = page.context();
@@ -105,11 +107,11 @@ try {
   await at(`till-line-qty-${cup.id}`).fill("41");
   await page.keyboard.press("F2");
   await at("till-received").waitFor();
-  await total.filter({ hasText: "٢١٢٬٠٠٠" }).waitFor();
+  await total.filter({ hasText: "212,000" }).waitFor();
   await page.keyboard.press("Escape");
   await at(`till-line-qty-${cup.id}`).fill("40");
   await page.keyboard.press("Enter");
-  await total.filter({ hasText: "٢٠٧٬٠٠٠" }).waitFor(); // 40 × 5,000 + 7,000
+  await total.filter({ hasText: "207,000" }).waitFor(); // 40 × 5,000 + 7,000
 
   // A slow device: the scan box takes the keyboard back at the next frame, and by then he is
   // already in another box. What he types stays there.
@@ -130,14 +132,14 @@ try {
   await at("till-discount").fill("2000");
   await page.waitForTimeout(400);
   await page.reload();
-  await total.filter({ hasText: "٢٠٥٬٠٠٠" }).waitFor();
+  await total.filter({ hasText: "205,000" }).waitFor();
   assert.equal(await at(`till-line-qty-${cup.id}`).inputValue(), "40");
   await at("till-exit").click();
   await at("till-stay").click();
   await at("till-clear-cart").click();
   assert.equal(await at(`till-line-qty-${cup.id}`).count(), 0);
   await at("till-cart-undo").click();
-  await total.filter({ hasText: "٢٠٥٬٠٠٠" }).waitFor();
+  await total.filter({ hasText: "205,000" }).waitFor();
 
   // Yesterday's cart is nobody's.
   await page.waitForTimeout(400);
@@ -219,6 +221,26 @@ try {
   await at("till-order-number", second).waitFor();
   assert.equal(await prisma.storeOrder.count({ where: { storeId: store.id } }), 3);
   assert.equal(await page.evaluate(() => navigator.storage.persist !== undefined), true);
+
+  // ── 7. a scheduled sale ──────────────────────────────────────────────────
+  await second.close();
+  const ends = Date.now() + 3_600_000;
+  const window = { saleStartsAt: new Date(ends - 7_200_000), saleEndsAt: new Date(ends) };
+  await prisma.product.updateMany({
+    where: { id: { in: [near.id, far.id] } },
+    data: { salePercent: 15, ...window },
+  });
+  await page.clock.install();
+  await page.reload();
+  const card = at(`till-add-${cup.id}`);
+  await card.getByText("4,250").waitFor();
+  await card.click();
+  await total.filter({ hasText: "4,250" }).waitFor();
+  await scan(farOption.sku);
+  await total.filter({ hasText: "10,200" }).waitFor(); // 4,250 + 7,000 less 15%
+  await at("till-clear-cart").click();
+  await page.clock.fastForward("01:01:00");
+  await card.getByText("5,000").waitFor();
 
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ suite: "till-counter-browser", status: "passed" }));

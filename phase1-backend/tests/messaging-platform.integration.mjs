@@ -162,6 +162,7 @@ try {
   assert.equal(first.length, 1, "at once, and the second word within the hour adds none");
   assert.deepEqual(first[0].payload, {
     storeName: A.store.name,
+    planName: "باقة 45", // ق-563
     path: "/platform/dashboard/messages",
   });
   const back = (minutes, fields) =>

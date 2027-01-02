@@ -19,7 +19,7 @@ export function storefrontBuyer({ request, prisma, base, slug, testId, password 
       token,
       body: {
         recipientName: `زبون ${n}`,
-        fullAddress: "شارع 1",
+        landmark: "شارع 1",
         city: "Baghdad",
         governorate: "Baghdad",
         phoneContact: phone,
@@ -37,7 +37,7 @@ export function storefrontBuyer({ request, prisma, base, slug, testId, password 
     });
     assert.ok([200, 201].includes(added.status), JSON.stringify(added.payload));
   };
-  const pay = async (who, fields = {}) => {
+  const pay = async (who, fields = {}, headers = {}) => {
     seq += 1;
     const cart = await request(`/store/${slug}/cart`, { token: who.token });
     await prisma.$executeRawUnsafe("TRUNCATE TABLE storefront_rate_limits");
@@ -48,6 +48,7 @@ export function storefrontBuyer({ request, prisma, base, slug, testId, password 
         authorization: `Bearer ${who.token}`,
         "content-type": "application/json",
         "idempotency-key": `${testId}-key-${String(seq).padStart(4, "0")}`,
+        ...headers,
       },
       body: JSON.stringify({
         cartVersion: cart.payload.cart.version,

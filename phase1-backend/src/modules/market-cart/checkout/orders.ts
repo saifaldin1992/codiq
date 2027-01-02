@@ -105,6 +105,8 @@ export async function shopperOrder(shopperId: string, orderId: string) {
       recipientPhone: true,
       shippingGovernorate: true,
       shippingAddressLine1: true,
+      shippingAddressLine2: true,
+      shippingLandmark: true,
       customerNote: true,
       store: {
         select: {

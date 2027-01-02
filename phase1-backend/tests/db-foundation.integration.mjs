@@ -194,6 +194,7 @@ const WITHOUT_KEY = new Map([
   ["pos_returns.return_id", "minted by the till: it names the return itself"],
   ["pos_tickets.ticket_id", "minted by the till, offline: it names the ticket itself"],
   ["return_requests.decided_by_id", ACTOR],
+  ["shopper_marketing_pushes.offer_id", SUBJECT],
   ["store_api_keys.created_by", ACTOR],
   ["store_audit_events.actor_id", ACTOR],
   ["store_audit_events.entity_id", SUBJECT],

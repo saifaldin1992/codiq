@@ -8,6 +8,7 @@
  *      no store data, and it is given no tools — it can only choose one of the six answers.
  *   3. It cannot invent: an answer outside the six, or a failing API, falls back to the rules.
  *   4. Buttons never reach the model; a share of 0 keeps a conversation on the rules.
+ *   4ب. THE PLAN: a store whose plan has no «المساعد الذكي» is answered by the rules (ق-558).
  *   5. Every call is measured (tokens, time, outcome); the owner reads the trial's cost and the
  *      ratings of trial conversations beside the rest — staff without messages.moderate cannot.
  */
@@ -78,8 +79,8 @@ try {
   const order = await buy(shopper, A);
   const sm = (path = "") => `/market/messages${path}`;
   const open = async (m) =>
-    (await shopper.api.request(sm(), { method: "POST", body: { storeSlug: m.store.slug } }))
-      .payload.conversation.id;
+    (await shopper.api.request(sm(), { method: "POST", body: { storeSlug: m.store.slug } })).payload
+      .conversation.id;
   const say = async (conversation, body) => {
     const sent = await shopper.api.request(sm(`/${conversation}`), { method: "POST", body });
     assert.equal(sent.status, 201, JSON.stringify(sent.payload));
@@ -111,10 +112,15 @@ try {
   assert.equal(sent.body.model, "claude-opus-5-5");
   assert.equal(sent.body.tools, undefined, "no tools: it can only choose an answer");
   assert.equal(sent.body.output_config?.format?.type, "json_schema");
-  assert.deepEqual(
-    sent.body.output_config.format.schema.properties.action.enum,
-    ["orders", "cancel", "problem", "delivery", "human", "articles", "unclear"]
-  );
+  assert.deepEqual(sent.body.output_config.format.schema.properties.action.enum, [
+    "orders",
+    "cancel",
+    "problem",
+    "delivery",
+    "human",
+    "articles",
+    "unclear",
+  ]);
   const wire = JSON.stringify(sent.body);
   assert.ok(wire.includes(FREE), "the shopper's words are sent");
   const secrets = [order.id, order.orderNumber, shopper.id, shopper.email, convA, A.store.id];
@@ -143,6 +149,19 @@ try {
   await say(convB, { body: FREE });
   assert.equal(seen.length, before, "share 0: no call");
   summary.share = true;
+
+  // ── 4ب. ق-558: a plan without «المساعد الذكي» keeps its shoppers on the rules ──
+  modelOn();
+  const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: B.store.id } });
+  const free = await prisma.plan.findUniqueOrThrow({ where: { code: "free" } });
+  await prisma.merchantSubscription.updateMany({
+    where: { merchantId, status: "active" },
+    data: { planId: free.id, endsAt: null },
+  });
+  const byRules = await say(convB, { body: FREE });
+  assert.equal(seen.length, before, "no call for a store on the free plan");
+  assert.ok(byRules.length > 0, "and its shopper is answered");
+  summary.plan = true;
 
   // ── 5. measured, and read by the owner only ──────────────────────────────
   const calls = await prisma.assistantModelCall.findMany({

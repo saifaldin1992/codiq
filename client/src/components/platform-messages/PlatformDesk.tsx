@@ -16,12 +16,15 @@ import { Notice } from "@/components/ui/notice";
 import { TextAreaField } from "@/components/ui/field";
 import { type Target, TargetPicker } from "@/components/platform-target";
 import { useAct } from "@/hooks/useAct";
+import { planTitle } from "@shared/plans/plan-name";
 
 type DeskThread = {
   id: string;
   status: "waiting_platform" | "waiting_store" | "closed";
   store: { slug: string; name: string };
   merchantName?: string;
+  /** ق-563: said beside the store, and what the list is ordered by. */
+  planName?: string | null;
   unread: boolean;
   lastMessageAt: string;
 };
@@ -32,6 +35,7 @@ const STATUS: Record<DeskThread["status"], string> = {
   waiting_store: "بانتظار المتجر",
   closed: "منتهية",
 };
+const planOf = ({ planName }: DeskThread) => (planName ? ` · ${planTitle(planName)}` : "");
 const FILTERS = [["", "الكلّ"], ...Object.entries(STATUS)] as const;
 
 function OpenThread({ id, onBack }: { id: string; onBack: () => void }) {
@@ -56,7 +60,8 @@ function OpenThread({ id, onBack }: { id: string; onBack: () => void }) {
       </div>
       {page ? (
         <p className="text-sm font-black">
-          {page.thread.store.name} · {STATUS[page.thread.status]}
+          {page.thread.store.name}
+          {planOf(page.thread)} · {STATUS[page.thread.status]}
         </p>
       ) : null}
       <PlainThread thread={thread} messages={thread.messages} testId="desk-thread" />
@@ -119,7 +124,8 @@ function DeskList({ list, onOpen }: { list: Desk; onOpen: (id: string) => void }
               <span className="font-bold">{thread.store.name}</span>
               <span className="text-xs text-codiq-text-muted">
                 {" "}
-                · {thread.merchantName} · {STATUS[thread.status]}
+                · {thread.merchantName}
+                {planOf(thread)} · {STATUS[thread.status]}
                 {thread.unread ? " · جديد" : ""}
               </span>
             </button>

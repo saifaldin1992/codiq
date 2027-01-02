@@ -17,4 +17,6 @@ export const arReturns = {
   "returns.myReturns": "إرجاعاتي",
   "returns.approvedExchange": "سيرسل لك المتجر البديل ويستلم القطعة الأولى.",
   "returns.approvedRefund": "سيتواصل معك المتجر لاستلام المنتج وردّ المبلغ.",
+  "returns.meansExchange": "وافق التاجر على الاستبدال. البديل طلب جديد في «طلباتي».",
+  "returns.meansRefund": "وافق التاجر وأُرجع الطلب.",
 } as const;

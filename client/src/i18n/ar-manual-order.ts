@@ -21,7 +21,7 @@ export const arManualOrder = {
   "manualOrder.governorate": "المحافظة",
   "manualOrder.governorate.choose": "اختر المحافظة",
   "manualOrder.city": "المدينة أو المنطقة",
-  "manualOrder.line1": "العنوان",
+  "manualOrder.landmark": "أقرب نقطة دالة",
   "manualOrder.fee": "أجرة التوصيل (د.ع)",
   "manualOrder.feeTable": "من الجدول: {amount}",
   "manualOrder.feeFromTable": "اتركه فارغاً لتُحسب من جدول التوصيل",

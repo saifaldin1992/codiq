@@ -7,6 +7,7 @@ import { leftToMinimum } from "../../../../shared/storefront/minimum-order.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { toE164 } from "../../auth/identity.js";
 import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
+import { LOCALE } from "../../../../shared/text/locale.js";
 
 export const TERMS_SELECT = {
   minOrderIqd: true,
@@ -22,7 +23,7 @@ export const publicTerms = (row: TermsRow) => ({
   ...(row.askOrderNote ? { asksNote: true } : {}),
 });
 
-const amount = (iqd: number) => `${iqd.toLocaleString("ar-IQ")} د.ع`;
+const amount = (iqd: number) => `${iqd.toLocaleString(LOCALE)} د.ع`;
 
 const minimumLine = (minimumIqd: number, leftIqd: number) =>
   `أقل مبلغ للطلب من هذا المتجر ${amount(minimumIqd)}. بقي ${amount(leftIqd)}.`;

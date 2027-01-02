@@ -1,12 +1,14 @@
 /**
- * ق-545 (ق-393) — the market is hidden until nine verified stores are in it.
+ * ق-545, ق-564 (ق-393) — the market is hidden until its owner opens it, with nine verified stores.
  *
  *   1. With eight, a visitor finds no market: its pages answer 404 with the «not found» screen,
  *      and the sitemap does not name them. The rest of the site is as it was.
- *   2. The platform's owner sees it, and reads how many stores are missing; a merchant listed in
- *      it reads that it is not open yet, and is given no link.
- *   3. The ninth opens it by itself, and a store that loses its mark does not close it again.
- *   4. Open, it names only the categories that hold a product.
+ *   2. The platform's owner sees it, and reads how many stores are missing, with nothing to press;
+ *      a merchant listed in it reads that it is not open yet, and is given no link.
+ *   3. The ninth opens nothing. The owner is mailed once and finds it among what waits for him.
+ *   4. He presses, is asked, and it opens; nobody else may. A store that loses its mark does not
+ *      close it again, and the press is in the platform's log, once.
+ *   5. Open, it names only the categories that hold a product.
  *
  * Run: pnpm market:door:browser
  */
@@ -19,7 +21,7 @@ import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.
 
 const runId = `door${Date.now().toString(36)}`;
 const password = "MarketDoor!2026Strong";
-const OPENED = { key: "market.opened_at" };
+const MOMENTS = { key: { in: ["market.opened_at", "market.ready_told_at"] } };
 /** The owner's word on who a merchant is: its three columns are written together. */
 const MARK = {
   identityVerifiedAt: true,
@@ -34,7 +36,7 @@ const others = await prisma.store.findMany({
 });
 const unmarked = Object.fromEntries(Object.keys(MARK).map((key) => [key, null]));
 await prisma.store.updateMany({ where: { identityVerifiedAt: { not: null } }, data: unmarked });
-await prisma.platformSetting.deleteMany({ where: OPENED });
+await prisma.platformSetting.deleteMany({ where: MOMENTS });
 const { web, base } = startWebServer({
   port: 3404,
   dbUrl,
@@ -100,7 +102,12 @@ try {
   });
   await owner.goto(`${base}/platform/dashboard/market`);
   const line = owner.getByTestId("platform-market-hidden");
-  assert.match(await line.innerText(), /٨ من ٩/);
+  assert.match(await line.innerText(), /8 من 9/);
+  assert.equal(await owner.getByTestId("platform-market-open").count(), 0, "nothing to press");
+  const press = (page) =>
+    page.request.post(`${base}/api/platform/market/door/open`, { headers: { origin: base } });
+  const early = await press(owner);
+  assert.deepEqual([early.status(), (await early.json()).error.code], [409, "MARKET_NOT_READY"]);
   if (process.env.SHOTS) await owner.screenshot({ path: `${process.env.SHOTS}/door-owner.png` });
   await owner.goto(`${base}/market`);
   await owner.getByTestId("market-shell").waitFor();
@@ -117,20 +124,60 @@ try {
   assert.equal((await desk.goto(`${base}/market`)).status(), 404, "a merchant is a visitor there");
 
   // ── 3. the ninth ─────────────────────────────────────────────────────────
-  const { store: ninth } = await list("i", verified);
-  const until = Date.now() + 20_000;
-  while ((await statusOf("/market")) !== 200) {
-    assert.ok(Date.now() < until, "nine stores open it");
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
+  const { store: ninth } = await list("i", { identityDueAt: new Date(Date.now() + 864e5) });
+  const told = () =>
+    prisma.notificationOutbox.findMany({
+      where: { eventType: "platform.market_ready", recipient: ownerEmail },
+    });
+  assert.equal((await told()).length, 0, "listed, and not verified yet");
+  const verify = `${base}/api/platform/identity/stores/${ninth.id}/verify`;
+  const done = await owner.request.post(verify, { headers: { origin: base } });
+  assert.equal(done.status(), 200, await done.text());
+  const [mail, ...more] = await told();
+  assert.deepEqual([mail?.storeId, mail?.recipientKind, more.length], [null, "account", 0]);
+  const { tellMarketReady } = await import("../src/services/market-door.ts");
+  await Promise.all([tellMarketReady(), tellMarketReady()]);
+  assert.equal((await told()).length, 1, "told once, whoever looks again");
+  const { renderMessage } = await import("../src/notifications/outbox/render.ts");
+  assert.match(renderMessage(mail).body, /إلا بضغطة منك/);
+  await new Promise((resolve) => setTimeout(resolve, 11_000)); // longer than the server's memory
+  for (const path of ["/market", `/market/s/${store.slug}`])
+    assert.equal(await statusOf(path), 404, `${path}: nine stores, and still hidden`);
+  assert.ok(!(await sitemap()).includes("/market"));
+
+  // ── 4. the owner's press ─────────────────────────────────────────────────
+  assert.equal((await press(desk)).status(), 403, "not a merchant's to open");
+  await owner.goto(`${base}/platform/dashboard`);
+  await owner.getByTestId("owner-home-awaiting-market_ready").click();
+  await owner.waitForURL(/\/platform\/dashboard\/market$/);
+  await owner.getByTestId("platform-market-open").click();
+  await owner.getByTestId("confirm-dialog").waitFor();
+  if (process.env.SHOTS) await owner.screenshot({ path: `${process.env.SHOTS}/door-ask.png` });
+  await owner.getByTestId("confirm-cancel").click();
+  assert.equal(await statusOf("/market"), 404, "asked, and he said no");
+  if (process.env.SHOTS) await owner.screenshot({ path: `${process.env.SHOTS}/door-ready.png` });
+  await owner.getByTestId("platform-market-open").click();
+  await owner.getByTestId("confirm-accept").click();
+  await owner.getByTestId("platform-market-opened").waitFor();
+  assert.equal(await statusOf("/market"), 200);
   await visitor.goto(`${base}/market`);
   await visitor.getByTestId("market-shell").waitFor();
   assert.ok((await sitemap()).includes(`<loc>${base}/market</loc>`));
   await prisma.store.update({ where: { id: ninth.id }, data: unmarked });
-  const door = await owner.request.get(`${base}/api/platform/market/door`);
-  assert.deepEqual(await door.json(), { open: true, verifiedStores: 8, storesToOpen: 9 });
+  const again = await press(owner);
+  assert.deepEqual(await again.json(), {
+    ...{ open: true, ready: false },
+    ...{ verifiedStores: 8, storesToOpen: 9 },
+  });
+  const log = await prisma.platformAuditEvent.findMany({
+    where: { action: "setting_changed", metadata: { path: ["setting"], equals: "market_open" } },
+  });
+  assert.equal(log.length, 1, "pressed twice, opened once");
+  await owner.goto(`${base}/platform/dashboard`);
+  await owner.getByTestId("owner-home").waitFor();
+  assert.equal(await owner.getByTestId("owner-home-awaiting-market_ready").count(), 0);
 
-  // ── 4. only what holds a product ─────────────────────────────────────────
+  // ── 5. only what holds a product ─────────────────────────────────────────
   const make = (label, data = {}) =>
     prisma.marketCategory.create({
       data: { slug: `${runId}-${label}`, nameAr: `قسم ${label}`, sortOrder: 0, ...data },
@@ -169,7 +216,7 @@ try {
     where: { slug: { startsWith: runId }, parentId: { not: null } },
   });
   await prisma.marketCategory.deleteMany({ where: { slug: { startsWith: runId } } });
-  await prisma.platformSetting.deleteMany({ where: OPENED });
+  await prisma.platformSetting.deleteMany({ where: MOMENTS });
   for (const { id, ...mark } of others)
     await prisma.store.updateMany({ where: { id }, data: mark });
   await prisma.$disconnect();

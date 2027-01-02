@@ -10,8 +10,15 @@ const { anyInstance, instanceOf } = await import("../../deploy/cloudflare/src/in
 
 const WRANGLER = "deploy/cloudflare/wrangler.jsonc";
 const { config } = ts.parseConfigFileTextToJson(WRANGLER, readFileSync(WRANGLER, "utf8"));
-for (const container of config.containers)
+const containers = Object.values(config.env).flatMap((copy) => copy.containers);
+assert.equal(containers.length, 2, "staging's and production's");
+for (const container of containers) {
   assert.deepEqual(container.constraints, { regions: ["WEUR"] }, "the containers' region");
+  // ق-575: the type cannot change once the container is made, so it is written: the one that takes
+  // a region and a most-instances, and replaces the image by a rollout.
+  assert.equal(container.scheduling_policy, "default", "the containers' scheduling policy");
+  assert.ok(container.max_instances > 0);
+}
 
 const platform = { idFromName: (name) => name, get: (id, options) => ({ id, ...options }) };
 assert.deepEqual(instanceOf(platform), { id: "instance-0", locationHint: "weur" });

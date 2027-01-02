@@ -73,7 +73,10 @@ const { outputText } = ts.transpileModule(text, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 });
 let request;
-const api = { storefrontRequest: (url, init) => (request = { url, ...init }) };
+const api = {
+  storefrontRequest: (url, init) => (request = { url, ...init }),
+  adConsentHeader: () => ({}), // ق-570: a header, not a field
+};
 const exported = {};
 vm.runInNewContext(outputText, { exports: exported, require: () => api, encodeURIComponent });
 

@@ -27,7 +27,7 @@ const { evaluateHealth } = await import("../src/services/platform-health.service
 
 const provider = await startMailProvider();
 const mailer = new HttpEmailProvider(
-  { apiKey: "re_test_not_a_real_key_0000", from: "Codiq <no-reply@codiq.test>" },
+  { apiKey: "re_test_not_a_real_key_0000", from: "Codiq <noreply@codiq.test>" },
   provider.endpoint
 );
 const MINUTE = 60 * 1000;

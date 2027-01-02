@@ -62,7 +62,7 @@ process.env.SESSION_JWT_SECRET = "demo-mode-test-secret-only-not-for-production"
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION = "true";
 // A fully configured SMTP provider in BOTH phases.
 process.env.CODIQ_SMTP_HOST = "smtp.demo-suite.invalid";
-process.env.CODIQ_SMTP_FROM = "no-reply@demo-suite.invalid";
+process.env.CODIQ_SMTP_FROM = "noreply@demo-suite.invalid";
 
 const { assertSafeTestDatabaseUrl } = await import("./helpers/test-database-guard.ts");
 const testDatabaseUrl = assertSafeTestDatabaseUrl(process.env.CODIQ_TEST_DATABASE_URL);
@@ -202,15 +202,15 @@ try {
       /is not a demo database/,
       `only where it points counts: ${url}`
     );
-  // a Supabase demo project — every database there is `postgres` — is named by its host
-  const supabaseDemo = "postgresql://postgres.ref:p@aws-0-eu.pooler.supabase.com:5432/postgres";
+  // a demo project whose database has the name they all have is named by its host
+  const demoProject = "postgresql://u:p@ep-calm-river.aws.example.com:5432/neondb";
   assert.equal(
     assertDemoSeedTarget({
       CODIQ_DEMO_MODE: "true",
-      CODIQ_POSTGRES_URL: supabaseDemo,
-      CODIQ_DEMO_DATABASE_HOST: "aws-0-eu.pooler.supabase.com",
+      CODIQ_POSTGRES_URL: demoProject,
+      CODIQ_DEMO_DATABASE_HOST: "ep-calm-river.aws.example.com",
     }),
-    supabaseDemo
+    demoProject
   );
   assert.equal(
     assertDemoSeedTarget({ CODIQ_DEMO_MODE: "true", CODIQ_POSTGRES_URL: demoUrl }),

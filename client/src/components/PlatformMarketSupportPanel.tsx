@@ -17,6 +17,7 @@ import { NotRead } from "@/components/ui/not-read";
 import { useAct } from "@/hooks/useAct";
 import { usePanelRead } from "@/hooks/usePanelRead";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Card } from "@/components/ui/card";
 import { Chip, ChipTabs } from "@/components/ui/chip";
 import { day, dayTime, num } from "@/lib/locale";
@@ -207,8 +208,7 @@ function HelpTab({ report }: { report: Report }) {
             </label>
             <label className="flex items-center gap-2">
               الترتيب{" "}
-              <TextField
-                type="number"
+              <NumberField
                 min={0}
                 max={1000}
                 value={draft.position}

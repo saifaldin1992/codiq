@@ -39,6 +39,38 @@ export function capsFromRow(row: Partial<MessagingCaps> | null | undefined): Mes
   };
 }
 
+/** ق-566: a new order's mail to the merchant — on until the owner stops it. */
+interface MessagingRules extends MessagingCaps {
+  orderMail: boolean;
+}
+
+const RULES = {
+  marketingDailyCap: true,
+  operationalDailyCap: true,
+  operationalRecipientDailyCap: true,
+  orderMailEnabled: true,
+} as const;
+type RulesRow = Partial<MessagingCaps> & { orderMailEnabled?: boolean };
+
+const orderMailOf = (row: RulesRow | null) => row?.orderMailEnabled !== false;
+const rulesOf = (row: RulesRow | null): MessagingRules => ({
+  ...capsFromRow(row),
+  orderMail: orderMailOf(row),
+});
+type StoreMessaging = {
+  store: { slug: string; name: string };
+  caps: MessagingCaps;
+  orderMail: boolean;
+};
+const messagingView = (
+  store: { slug: string; name: string },
+  row: RulesRow | null
+): StoreMessaging => ({
+  store: { slug: store.slug, name: store.name },
+  caps: capsFromRow(row),
+  orderMail: orderMailOf(row),
+});
+
 async function storeBySlug(storeSlug: string) {
   const store = await prisma.store.findUnique({
     where: { slug: storeSlug },
@@ -48,26 +80,20 @@ async function storeBySlug(storeSlug: string) {
   return store;
 }
 
-export async function storeMessagingCaps(
-  storeSlug: string
-): Promise<{ store: { slug: string; name: string }; caps: MessagingCaps }> {
+export async function storeMessagingCaps(storeSlug: string): Promise<StoreMessaging> {
   const store = await storeBySlug(storeSlug);
   const row = await prisma.notificationSettings.findUnique({
     where: { storeId: store.id },
-    select: {
-      marketingDailyCap: true,
-      operationalDailyCap: true,
-      operationalRecipientDailyCap: true,
-    },
+    select: RULES,
   });
-  return { store: { slug: store.slug, name: store.name }, caps: capsFromRow(row) };
+  return messagingView(store, row);
 }
 
 export async function updateStoreMessagingCaps(
   storeSlug: string,
-  input: Partial<MessagingCaps>,
+  input: Partial<MessagingRules>,
   actor: PlatformActor
-): Promise<{ store: { slug: string; name: string }; caps: MessagingCaps }> {
+): Promise<StoreMessaging> {
   const store = await storeBySlug(storeSlug);
   const data = {
     ...(input.marketingDailyCap !== undefined
@@ -79,16 +105,12 @@ export async function updateStoreMessagingCaps(
     ...(input.operationalRecipientDailyCap !== undefined
       ? { operationalRecipientDailyCap: input.operationalRecipientDailyCap }
       : {}),
+    ...(input.orderMail !== undefined ? { orderMailEnabled: input.orderMail } : {}),
   };
-  const capsSelect = {
-    marketingDailyCap: true,
-    operationalDailyCap: true,
-    operationalRecipientDailyCap: true,
-  } as const;
   const row = await prisma.$transaction(async (tx) => {
     const previous = await tx.notificationSettings.findUnique({
       where: { storeId: store.id },
-      select: capsSelect,
+      select: RULES,
     });
     // A store that never touched its notification settings has no row yet; the
     // ceilings are still real for it (the worker reads the defaults), so the
@@ -97,7 +119,7 @@ export async function updateStoreMessagingCaps(
       where: { storeId: store.id },
       create: { storeId: store.id, ...data },
       update: data,
-      select: capsSelect,
+      select: RULES,
     });
     // A ceiling decides whether a merchant's customers hear from him today, so
     // «who tightened this store, and from what» is answered here, with the change.
@@ -109,11 +131,11 @@ export async function updateStoreMessagingCaps(
       actor,
       metadata: {
         setting: "messaging_caps",
-        before: { ...capsFromRow(previous) },
-        after: { ...capsFromRow(updated) },
+        before: { ...rulesOf(previous) },
+        after: { ...rulesOf(updated) },
       },
     });
     return updated;
   });
-  return { store: { slug: store.slug, name: store.name }, caps: capsFromRow(row) };
+  return messagingView(store, row);
 }

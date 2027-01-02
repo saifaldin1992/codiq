@@ -55,24 +55,24 @@ try {
   await page.goto(`${base}/merchant/stores/${runId}/dashboard/products/table`);
   await row(48).waitFor();
   const words = (await row(48).innerText()).split("\n").filter((line) => line.trim());
-  assert.deepEqual(words.slice(0, 5), ["قميص كتان", "الكلفة", "١٤٬٠٠٠", "السعر", "٢٥٬٠٠٠"]);
-  assert.match(await row(48).innerText(), /١١٬٠٠٠\s*٤٤٪/);
+  assert.deepEqual(words.slice(0, 5), ["قميص كتان", "الكلفة", "14,000", "السعر", "25,000"]);
+  assert.match(await row(48).innerText(), /11,000\s*44٪/);
   await row(0).getByText("نفد").waitFor();
   await shot("prices-phone");
 
   // ── 2. ───────────────────────────────────────────────────────────────────
   await page.getByLabel("اختر الكل").check();
-  await page.getByRole("heading", { name: "تعديل ٥ منتجات" }).waitFor();
+  await page.getByRole("heading", { name: "تعديل 5 منتجات" }).waitFor();
   await page.getByTestId("price-action-down").click();
   await page.getByLabel("النسبة").fill("10");
   const preview = await page.getByTestId("price-preview").innerText();
-  assert.ok(/٢٥٬٠٠٠|١٨٬٠٠٠/.test(preview) && preview.includes("ومنتجين غيرها"), preview);
+  assert.ok(/25,000|18,000/.test(preview) && preview.includes("ومنتجين غيرها"), preview);
   await page.getByText("سعر أقل من الكلفة: منتج واحد.").waitFor();
   await shot("prices-change-phone");
-  await press("غيّر سعر ٥ منتجات");
-  await page.getByText("تغيّر سعر ٥ منتجات.").waitFor();
+  await press("غيّر سعر 5 منتجات");
+  await page.getByText("تغيّر سعر 5 منتجات.").waitFor();
   assert.deepEqual(await prices(), [22500, 40500, 31500, 54000, 16250]);
-  await row(48).getByText("٢٢٬٥٠٠").waitFor();
+  await row(48).getByText("22,500").waitFor();
   await press("تراجع");
   await page.getByText("عادت الأسعار كما كانت.").waitFor();
   assert.deepEqual(
@@ -102,7 +102,7 @@ try {
   await his.goto(`${base}/staff/stores/${runId}/dashboard/price-table`);
   await his.getByTestId(`price-row-${runId}-48`).waitFor();
   const read = await his.getByTestId("price-table").innerText();
-  assert.ok(read.includes("٢٦٬٥٠٠") && !/الكلفة|الربح|١٤٬٠٠٠/.test(read), read);
+  assert.ok(read.includes("26,500") && !/الكلفة|الربح|14,000/.test(read), read);
   assert.equal(await his.getByRole("checkbox").count(), 0, "nothing to pick for him");
   assert.deepEqual(opened.errors, []);
   console.log(JSON.stringify({ suite: "price-table-browser", ok: true }));

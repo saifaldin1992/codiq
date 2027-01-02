@@ -115,7 +115,6 @@ async function pastOf(db: Db, storeId: string, seed: StagingStore, passwordHash:
       customerName: who.fullName,
       phone: who.phone,
       governorate: who.governorate,
-      addressLine1: who.address,
       landmark: who.landmark,
       lines: order.lines.map(([sku, quantity]) => ({ sku, quantity })),
       coupon: order.coupon && { id: couponId, ...COUPON },

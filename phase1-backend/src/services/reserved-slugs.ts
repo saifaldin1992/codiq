@@ -77,8 +77,10 @@ export const RESERVED_STORE_SLUGS: ReadonlySet<string> = new Set([
   "docs",
   "blog",
   "market",
+  "stores",
   // 3 — names infrastructure answers to.
   "mail",
+  "send",
   "smtp",
   "imap",
   "webmail",

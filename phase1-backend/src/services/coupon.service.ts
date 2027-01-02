@@ -17,6 +17,7 @@ import { Prisma } from "@prisma/client";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { LIVE } from "./soft-delete/constants.js";
+import { toAsciiDigits } from "../../../shared/text/digits.js";
 
 export const COUPON_KINDS = ["percent", "fixed", "free_shipping"] as const;
 export type CouponKind = (typeof COUPON_KINDS)[number];
@@ -28,7 +29,7 @@ const CODE_PATTERN = new RegExp("^[\\p{L}\\p{N}_-]{2,40}$", "u");
 export function normalizeCouponCode(value: unknown): string | undefined {
   if (value === undefined || value === null || value === "") return undefined;
   if (typeof value !== "string") throw new HttpError(400, "INVALID_COUPON_CODE", "رمز الكوبون نص.");
-  const normalized = value.trim().toUpperCase();
+  const normalized = toAsciiDigits(value.trim()).toUpperCase();
   if (!CODE_PATTERN.test(normalized))
     throw new HttpError(
       400,

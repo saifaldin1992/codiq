@@ -54,9 +54,9 @@ function ServiceLine({ service }: { service: ServiceFigures | null }) {
   const { satisfaction } = service;
   const number = (value: number | null | undefined) => (value ?? 0).toLocaleString(LOCALE);
   const rated =
-    `رضا الزبائن ${number(satisfaction.average)} من ٥، ` +
+    `رضا الزبائن ${number(satisfaction.average)} من 5، ` +
     `وحُلّت ${number(satisfaction.resolvedShare)}٪ ` +
-    `(${number(satisfaction.ratings)} تقييم في ٩٠ يوماً)`;
+    `(${number(satisfaction.ratings)} تقييم في 90 يوماً)`;
   return (
     <p className="text-xs text-codiq-text-secondary" data-testid="store-service-figures">
       {service.typicalReply ? `تردّ عادةً ${service.typicalReply}` : "لا قياس لسرعة ردّك بعد"}

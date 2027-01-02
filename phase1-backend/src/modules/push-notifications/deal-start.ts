@@ -5,21 +5,20 @@
  * offers. One notice per shopper per hour, however many of the stores he follows are in it, and
  * within his three offers a week (offer-cap.ts).
  *
- * WHEN: the worker's tick is half an hour, and a deal hour starts on the hour. So each tick
- * announces any hour already running and arms a timer for every hour that starts before the next
- * tick. A timer lost to a restart is caught by the next tick; taking the hour up
- * (push_announced_at, in one UPDATE, renewed while it is told) keeps two workers, or a timer and a
- * tick, from announcing it together. An hour a stopped server left half told is finished while it
- * runs (ق-558, send-offer.ts); `push_finished_at` closes it.
+ * WHEN: each call of the clock (jobs/scheduler.ts) announces any hour already running and arms a
+ * timer for every hour that starts before the next call. A timer lost with its server is caught by
+ * the next call; taking the hour up (push_announced_at, in one UPDATE, renewed while it is told)
+ * keeps two workers, or a timer and a call, from announcing it together. An hour a stopped server
+ * left half told is finished while it runs (ق-581, send-offer.ts); `push_finished_at` closes it.
  */
 import { dbForMarket } from "../../db/tenant-router.js";
-import { JOB_TICK_MS } from "../../jobs/scheduler.js";
+import { tickMs } from "../../jobs/cadence.js";
 import { logger } from "../../logging/logger.js";
 import { TARGET } from "./deliver.js";
 import { sendOffer, takenBefore } from "./send-offer.js";
 import { vapidKeys } from "./vapid.js";
 
-/** Timers already set in this process, by slot — a tick does not set a second one. */
+/** Timers already set in this process, by slot — a call does not set a second one. */
 const armed = new Set<string>();
 
 const published = { campaign: { isPublished: true } } as const;
@@ -108,8 +107,8 @@ export async function announceStartedDeals(now = new Date()) {
   return { slots, shoppers };
 }
 
-/** A timer for every hour that starts before the next tick could see it. */
-export async function armDealStarts(now = new Date(), horizonMs = JOB_TICK_MS + 60_000) {
+/** A timer for every hour that starts before the next call could see it. */
+export async function armDealStarts(now = new Date(), horizonMs = tickMs() + 60_000) {
   if (!vapidKeys()) return 0;
   const soon = await dbForMarket().marketDealSlot.findMany({
     where: {
@@ -136,7 +135,7 @@ export async function armDealStarts(now = new Date(), horizonMs = JOB_TICK_MS + 
   return fresh.length;
 }
 
-/** The worker's job: what is running now, and what starts before the next tick. */
+/** The worker's job: what is running now, and what starts before the next call. */
 export async function dealStartJob() {
   const announced = await announceStartedDeals();
   return { ...announced, armed: await armDealStarts() };

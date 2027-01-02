@@ -206,7 +206,7 @@ export function MarketStorePage() {
                 : "—"
             }
           />
-          <Stat icon={Eye} label="المشاهدات (٣٠ يوماً)" value={num(store.views30d)} />
+          <Stat icon={Eye} label="المشاهدات (30 يوماً)" value={num(store.views30d)} />
           <Stat icon={Package} label="المنتجات" value={num(store.productCount)} />
         </dl>
 
@@ -494,7 +494,7 @@ function BadgeSheet({
         </div>
         <p className="mb-4 text-xs text-codiq-text-muted">
           {score !== null
-            ? `النتيجة العامّة ${num(Math.round(score))} من ١٠٠${tier ? `، المستوى ${tier}` : ""}`
+            ? `النتيجة العامّة ${num(Math.round(score))} من 100${tier ? `، المستوى ${tier}` : ""}`
             : "النتيجة العامّة لم تُحتسب بعد"}{" "}
           — {num(badges.filter((badge) => badge.earned).length)} من{" "}
           {num(badges.length)} شارة

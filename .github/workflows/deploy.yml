@@ -3,7 +3,7 @@ name: deploy
 # Two copies of the platform (ق-259), one workflow:
 #   main    → staging     — every change lands here first, to be tried
 #   release → production  — only what the owner approved: main merged into release
-# Each is a GitHub environment holding the SAME secret names with its own values (its own Supabase
+# Each is a GitHub environment holding the SAME secret names with its own values (its own database
 # project, its own keys), and its own Worker. A deploy is the owner's press and nothing else
 # (ق-450): Actions → deploy → Run workflow, from one of the two branches, and only a commit whose
 # `ci` passed. An environment without its secrets is skipped, not failed.
@@ -30,12 +30,13 @@ jobs:
     environment: ${{ github.ref_name == 'release' && 'production' || 'staging' }}
     env:
       # An environment not set up yet is skipped, and says so.
-      CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.SUPABASE_DB_URL_DIRECT != '' }}
-      WORKER: ${{ github.ref_name == 'release' && 'codiq' || 'codiq-staging' }}
+      CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CODIQ_DB_URL_DIRECT != '' }}
+      # ق-573: which copy of wrangler.jsonc: its Worker's name, its addresses and its count of servers.
+      COPY: ${{ github.ref_name == 'release' && 'production' || 'staging' }}
     steps:
       - name: Environment not set up yet — skipping
         if: env.CONFIGURED != 'true'
-        run: echo "::notice::this environment has no Cloudflare/Supabase secrets yet — nothing deployed"
+        run: echo "::notice::this environment has no Cloudflare or database secrets yet — nothing deployed"
 
       - if: env.CONFIGURED == 'true'
         name: The commit passed ci
@@ -71,12 +72,20 @@ jobs:
         name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # ق-571: this log is public. The database's hosts and passwords are hidden from every later step.
+      - if: env.CONFIGURED == 'true'
+        name: Hide the database's names from this log
+        env:
+          CODIQ_DB_URL_DIRECT: ${{ secrets.CODIQ_DB_URL_DIRECT }}
+          CODIQ_DB_URL_POOLED: ${{ secrets.CODIQ_DB_URL_POOLED }}
+        run: pnpm -s deploy:mask
+
       # ق-402: the server signs in as codiq_app — rows only, records written once, a time limit on
       # every statement. No password for it, no deploy: this step runs before anything changes.
       - if: env.CONFIGURED == 'true'
         name: The server's database address (codiq_app, not the owner)
         env:
-          CODIQ_POSTGRES_URL: ${{ secrets.SUPABASE_DB_URL_POOLED }}
+          CODIQ_POSTGRES_URL: ${{ secrets.CODIQ_DB_URL_POOLED }}
           CODIQ_APP_DB_PASSWORD: ${{ secrets.CODIQ_APP_DB_PASSWORD }}
         run: |
           url=$(pnpm -s deploy:database-url)
@@ -85,16 +94,27 @@ jobs:
 
       # Migrations first and exactly once: the new code may need the new schema,
       # and the old code keeps working against it (migrations are additive).
-      # The direct (unpooled, :5432) connection — prisma takes an advisory lock.
+      # The direct connection — prisma takes an advisory lock. The command ends by sealing every secret
+      # kept in the database, which asks for the keys the server has.
       - if: env.CONFIGURED == 'true'
-        name: Migrate database (Supabase)
+        name: Migrate database
         env:
-          CODIQ_POSTGRES_URL_UNPOOLED: ${{ secrets.SUPABASE_DB_URL_DIRECT }}
-          CODIQ_POSTGRES_URL: ${{ secrets.SUPABASE_DB_URL_DIRECT }}
+          CODIQ_POSTGRES_URL_UNPOOLED: ${{ secrets.CODIQ_DB_URL_DIRECT }}
+          CODIQ_POSTGRES_URL: ${{ secrets.CODIQ_DB_URL_DIRECT }}
           CODIQ_APP_DB_PASSWORD: ${{ secrets.CODIQ_APP_DB_PASSWORD }}
           CODIQ_ENCRYPTION_KEY: ${{ secrets.CODIQ_ENCRYPTION_KEY }}
+          CODIQ_ENCRYPTION_KEY_PREVIOUS: ${{ secrets.CODIQ_ENCRYPTION_KEY_PREVIOUS }}
+          SESSION_JWT_SECRET: ${{ secrets.SESSION_JWT_SECRET }}
           NODE_ENV: production
         run: pnpm phase1:db:migrate
+
+      # ق-571: signs in as the server will, and tries what it must never do: change a table or a
+      # record. Refused by the database, on the migrated one, with its time limits — or no deploy.
+      - if: env.CONFIGURED == 'true'
+        name: The server's database role, tried
+        env:
+          CODIQ_POSTGRES_URL: ${{ env.SERVER_DATABASE_URL }}
+        run: pnpm -s deploy:check-role
 
       - if: env.CONFIGURED == 'true'
         name: Install Worker dependencies
@@ -127,13 +147,22 @@ jobs:
           CODIQ_RESEND_API_KEY: ${{ secrets.CODIQ_RESEND_API_KEY }}
           CODIQ_RESEND_WEBHOOK_SECRET: ${{ secrets.CODIQ_RESEND_WEBHOOK_SECRET }}
           CODIQ_MAIL_FROM: ${{ secrets.CODIQ_MAIL_FROM }}
+          CODIQ_SUPPORT_EMAIL: ${{ secrets.CODIQ_SUPPORT_EMAIL }}
           CODIQ_CF_MAIL_API_TOKEN: ${{ secrets.CODIQ_CF_MAIL_API_TOKEN }}
           CODIQ_CF_MAIL_ACCOUNT_ID: ${{ secrets.CODIQ_CF_MAIL_ACCOUNT_ID }}
+          CODIQ_CF_MAIL_FROM: ${{ secrets.CODIQ_CF_MAIL_FROM }}
           CODIQ_ALERT_EMAIL: ${{ secrets.CODIQ_ALERT_EMAIL }}
           CODIQ_PAYMENTS_PROVIDER: ${{ secrets.CODIQ_PAYMENTS_PROVIDER }}
           CODIQ_PAYMENTS_WEBHOOK_SECRET: ${{ secrets.CODIQ_PAYMENTS_WEBHOOK_SECRET }}
+          CODIQ_PHONE_CODES_PROVIDER: ${{ secrets.CODIQ_PHONE_CODES_PROVIDER }}
+          CODIQ_WHATSAPP_PROVIDER: ${{ secrets.CODIQ_WHATSAPP_PROVIDER }}
           CODIQ_PARTNER_APP_SECRET: ${{ secrets.CODIQ_PARTNER_APP_SECRET }}
+          CODIQ_PARTNER_APP_ID: ${{ secrets.CODIQ_PARTNER_APP_ID }}
+          CODIQ_PARTNER_APP_NAME: ${{ secrets.CODIQ_PARTNER_APP_NAME }}
+          CODIQ_PARTNER_APP_PAY_URL: ${{ secrets.CODIQ_PARTNER_APP_PAY_URL }}
           CODIQ_MAP_TILE_URL: ${{ secrets.CODIQ_MAP_TILE_URL }}
+          CODIQ_MAP_TILE_ATTRIBUTION: ${{ secrets.CODIQ_MAP_TILE_ATTRIBUTION }}
+          CODIQ_MAP_MAX_ZOOM: ${{ secrets.CODIQ_MAP_MAX_ZOOM }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           CODIQ_OTEL_ENDPOINT: ${{ secrets.CODIQ_OTEL_ENDPOINT }}
           CODIQ_OTEL_HEADERS: ${{ secrets.CODIQ_OTEL_HEADERS }}
@@ -144,7 +173,8 @@ jobs:
           CODIQ_CUSTOM_DOMAIN_TARGET: ${{ secrets.CODIQ_CUSTOM_DOMAIN_TARGET }}
           CODIQ_CF_SAAS_ZONE_ID: ${{ secrets.CODIQ_CF_SAAS_ZONE_ID }}
           CODIQ_CF_SAAS_API_TOKEN: ${{ secrets.CODIQ_CF_SAAS_API_TOKEN }}
-          # Staging only, and only to use a test switch: production refuses to boot with one on.
+          # Staging only, and only to use a test switch: the main copy refuses to boot with one on,
+          # whatever this says (ق-575).
           CODIQ_ALLOW_TEST_SWITCHES: ${{ secrets.CODIQ_ALLOW_TEST_SWITCHES }}
         run: |
           node -e '
@@ -160,11 +190,12 @@ jobs:
             CODIQ_VAPID_PUBLIC_KEY CODIQ_VAPID_PRIVATE_KEY CODIQ_VAPID_SUBJECT CODIQ_ALLOW_TEST_SWITCHES \
             CODIQ_OTEL_ENDPOINT CODIQ_OTEL_HEADERS CODIQ_OTEL_SAMPLE_RATIO \
             CODIQ_CUSTOM_DOMAIN_TARGET CODIQ_CF_SAAS_ZONE_ID CODIQ_CF_SAAS_API_TOKEN \
-            CODIQ_CF_MAIL_API_TOKEN CODIQ_CF_MAIL_ACCOUNT_ID
+            CODIQ_CF_MAIL_API_TOKEN CODIQ_CF_MAIL_ACCOUNT_ID CODIQ_CF_MAIL_FROM CODIQ_SUPPORT_EMAIL \
+            CODIQ_PHONE_CODES_PROVIDER CODIQ_WHATSAPP_PROVIDER CODIQ_PARTNER_APP_ID \
+            CODIQ_PARTNER_APP_NAME CODIQ_PARTNER_APP_PAY_URL CODIQ_MAP_TILE_ATTRIBUTION \
+            CODIQ_MAP_MAX_ZOOM
           trap 'rm -f secrets.json' EXIT
-          # staging is tried by one person at a time: one container, not production's spread of two
-          SPREAD=$([ "$WORKER" = codiq ] || echo "--var INSTANCES:1")
-          npx wrangler deploy --name "$WORKER" --secrets-file secrets.json --var "CODIQ_RELEASE:$RELEASE" $SPREAD \
+          npx wrangler deploy --env "$COPY" --secrets-file secrets.json --var "CODIQ_RELEASE:$RELEASE" \
             ${PUBLIC_URL:+--var "CODIQ_PUBLIC_BASE_URL:$PUBLIC_URL"}
 
       - if: env.CONFIGURED == 'true'

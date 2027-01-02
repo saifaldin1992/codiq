@@ -21,23 +21,14 @@
  * WHAT THIS CAN AND CANNOT SEE — STATED, NOT IMPLIED
  * ============================================================================
  *
- * This watcher is a NINTH interval inside the existing worker process, which
- * makes one limitation structural and worth naming rather than discovering:
- *
- *   IT CANNOT DETECT ITS OWN PROCESS BEING DEAD.
- *
- * If the worker crashes and `server/index.ts` fails to respawn it, no check
- * here runs and no mail goes out — silence looks exactly like health. Closing
- * that needs a prober OUTSIDE this process (a scheduled check, or an uptime
- * service hitting `/ready`), which is recorded as debt rather than pretended
- * away here. What this DOES close is the larger everyday gap: the queue that
+ * It runs in the worker process with the other jobs, so it cannot see that process being dead:
+ * the watch outside the server does (ق-527), and the owner's light turns yellow when the jobs go
+ * quiet (platform-heartbeat.ts). What this DOES close is the larger everyday gap: the queue that
  * quietly stops draining, and the messages that quietly give up.
  *
- * The alert channel is email, and email is part of what can fail. So the checks
- * below are deliberately ones whose failure still leaves mail deliverable: a
- * dead-lettered row means the provider answered and refused, not that the
- * transport is gone. A watcher that tried to email about email being down would
- * be theatre.
+ * The alert channel is email, and email is part of what can fail. An alert that no
+ * mail could carry goes to Sentry instead, which has a mail of its own (ق-577); and
+ * every alert is on the owner's light and in «الحالة والأعطال» (ق-529), mailed or not.
  *
  * ============================================================================
  * WHY THE ROW IS THE STATE
@@ -61,6 +52,8 @@
 import { prisma } from "../db/prisma.js";
 import { dbForPlatformDesk } from "../db/tenant-router.js";
 import { logger } from "../logging/logger.js";
+import { reportBackgroundFault } from "../observability/sentry.js";
+import { RETURNED_BY_ADDRESS } from "../notifications/mail-returned.js";
 import type { NotificationProvider } from "../notifications/notification-provider.js";
 import { supportReplyTo } from "../notifications/notification-provider.js";
 import { noBackupSince } from "../backup/backup-record.js";
@@ -77,19 +70,19 @@ import { beat } from "./platform-heartbeat.js";
 import { manyTries } from "./sign-in-tries.js";
 import { baghdadDay } from "./store-traffic.service.js";
 
-/**
- * Five minutes. Short enough that a stalled queue is caught inside one delivery
- * window, long enough that the two counting queries are invisible.
- */
+/** Shorter than any clock calls: it runs at every call (jobs/scheduler.ts). */
 export const HEALTH_WATCH_INTERVAL_MS = 5 * 60 * 1000;
 
 /**
  * How far past its due time a row must sit before the queue counts as stalled.
- * The outbox loop polls every five seconds, so fifteen minutes is not a tight
- * deadline being missed — it is a loop that has stopped running or is failing
- * every pass.
+ * The outbox loop is told of every message and wakes for every retry, so fifteen minutes is not a
+ * tight deadline being missed — it is a loop that has stopped or is failing every pass.
+ *
+ * ق-574: a server that slept owes nothing for those hours. The queue counts as stalled once this
+ * process has been up as long and has still not drained it.
  */
 const STALLED_AFTER_MS = 15 * 60 * 1000;
+const upSince = () => new Date(Date.now() - process.uptime() * 1000);
 
 /** Dead letters are counted over a day, so one bad hour does not alert forever. */
 const DEAD_LETTER_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -113,11 +106,17 @@ interface HealthCheck {
   detail: string;
 }
 
-export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
+export async function evaluateHealth(
+  now = new Date(),
+  awakeSince = upSince()
+): Promise<HealthCheck[]> {
+  const longEnough = now.valueOf() - awakeSince.valueOf() >= STALLED_AFTER_MS;
   const [deadLetters, stalled, failing, bySecond] = await Promise.all([
     dbForPlatformDesk().notificationOutbox.count({
       where: {
         status: "dead_letter",
+        // ق-576: an address its owner wrote wrong is not the platform's fault to be woken by.
+        lastOutcome: { notIn: RETURNED_BY_ADDRESS },
         updatedAt: { gte: new Date(now.valueOf() - DEAD_LETTER_WINDOW_MS) },
       },
     }),
@@ -138,12 +137,12 @@ export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
     {
       kind: "outbox_dead_letters",
       failing: deadLetters > 0,
-      detail: `${deadLetters} رسالة استسلمت نهائياً خلال آخر ٢٤ ساعة. كلّ واحدة منها شخصٌ لم تصله رسالته — تأكيد طلب، أو رابط استعادة كلمة مرور. سببها وزرّ «أعد الإرسال» في إعدادات المنصّة ← «رسائل لم تصل».`,
+      detail: `${deadLetters} رسالة استسلمت نهائياً خلال آخر 24 ساعة. كلّ واحدة منها شخصٌ لم تصله رسالته — تأكيد طلب، أو رابط استعادة كلمة مرور. سببها وزرّ «أعد الإرسال» في إعدادات المنصّة ← «رسائل لم تصل».`,
     },
     {
       kind: "outbox_stalled",
-      failing: stalled > 0,
-      detail: `${stalled} رسالة تجاوز موعد إرسالها بأكثر من ١٥ دقيقة. الإرسال يعمل كلّ خمس ثوانٍ، فتأخّرٌ بهذا الحجم يعني أنّه متوقّف. اطلب من مبرمج المنصّة أن يفحصه الآن.`,
+      failing: stalled > 0 && (longEnough || (await isOpen("outbox_stalled"))),
+      detail: `${stalled} رسالة تجاوز موعد إرسالها بأكثر من 15 دقيقة. الإرسال يعمل فور كتابة الرسالة، فتأخّرٌ بهذا الحجم يعني أنّه متوقّف. اطلب من مبرمج المنصّة أن يفحصه الآن.`,
     },
     {
       kind: "outbox_failing",
@@ -154,6 +153,9 @@ export async function evaluateHealth(now = new Date()): Promise<HealthCheck[]> {
     },
   ];
 }
+
+const isOpen = async (kind: HealthAlertKind) =>
+  (await prisma.platformHealthAlert.count({ where: { kind } })) > 0;
 
 /** A sent row keeps the time it was due, and that is what the queue's index is ordered by. */
 const sentBySecond = (now: Date) =>
@@ -206,8 +208,10 @@ async function platformChecks(now: Date): Promise<HealthCheck[]> {
  * prescription routes and made two of them look like unpaginated collections.
  * The guard was right to be naive and this name was wrong to be generic.
  */
+const NO_MAIL = { ok: false, outcome: "no_provider_configured" };
+
 async function mailOwners(
-  provider: NotificationProvider,
+  provider: NotificationProvider | null,
   mails: AlertSwitch[],
   subject: string,
   body: string
@@ -221,15 +225,14 @@ async function mailOwners(
   }
   let delivered = 0;
   for (const to of recipients) {
-    const outcome = await provider.sendEmail({
-      to,
-      subject,
-      body,
-      replyTo: supportReplyTo("account"),
-    });
+    const mail = { to, subject, body, replyTo: supportReplyTo("account") };
+    const outcome = (await provider?.sendEmail(mail)) ?? NO_MAIL;
     if (outcome.ok) delivered += 1;
-    else
+    else {
+      // ق-577: told outside, by a road that is not this mail.
+      reportBackgroundFault(new Error(`لم يصل بالبريد: ${subject}`), `alert:${mails[0]}`);
       logger.error("health.alert_undelivered", { job: "health-watch", outcome: outcome.outcome });
+    }
   }
   return delivered;
 }
@@ -247,11 +250,12 @@ interface HealthWatchResult {
  */
 export async function runHealthWatch(
   provider: NotificationProvider | null,
-  now = new Date()
+  now = new Date(),
+  awakeSince = upSince()
 ): Promise<HealthWatchResult> {
   const result: HealthWatchResult = { opened: [], resolved: [], stillOpen: [], notified: 0 };
   await beat("jobs", now);
-  const checks = await evaluateHealth(now);
+  const checks = await evaluateHealth(now, awakeSince);
   const open = new Set(
     (await prisma.platformHealthAlert.findMany({ select: { kind: true } })).map((row) => row.kind)
   );
@@ -271,13 +275,12 @@ export async function runHealthWatch(
         kind: check.kind,
         detail: check.detail,
       });
-      if (provider)
-        result.notified += await mailOwners(
-          provider,
-          [SWITCH_OF[check.kind]],
-          `تنبيه من كودك: ${ALERT_TITLES[check.kind]}`,
-          `${check.detail}\n\nهذه رسالة آليّة من مراقب صحّة المنصّة. سيصلك إشعارٌ آخر حين تنتهي الحالة.`
-        );
+      result.notified += await mailOwners(
+        provider,
+        [SWITCH_OF[check.kind]],
+        `تنبيه من كودك: ${ALERT_TITLES[check.kind]}`,
+        `${check.detail}\n\nهذه رسالة آليّة من مراقب صحّة المنصّة. سيصلك إشعارٌ آخر حين تنتهي الحالة.`
+      );
     } else if (check.failing) {
       result.stillOpen.push(check.kind);
     } else if (open.has(check.kind)) {
@@ -285,13 +288,12 @@ export async function runHealthWatch(
       await closeAlert(check.kind, now);
       result.resolved.push(check.kind);
       logger.info("health.alert_resolved", { job: "health-watch", kind: check.kind });
-      if (provider)
-        result.notified += await mailOwners(
-          provider,
-          [SWITCH_OF[check.kind], "back"],
-          `انتهت: ${ALERT_TITLES[check.kind]}`,
-          `الحالة التي نبّهناك إليها لم تعد قائمة. لا إجراء مطلوب.`
-        );
+      result.notified += await mailOwners(
+        provider,
+        [SWITCH_OF[check.kind], "back"],
+        `انتهت: ${ALERT_TITLES[check.kind]}`,
+        `الحالة التي نبّهناك إليها لم تعد قائمة. لا إجراء مطلوب.`
+      );
     }
   }
 

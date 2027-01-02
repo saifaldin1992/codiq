@@ -59,6 +59,8 @@ export default defineConfig(({ command }) => {
     build: {
       outDir: path.resolve(import.meta.dirname, "dist/public"),
       emptyOutDir: true,
+      // ق-577: read by the server alone; scripts/keep-source-maps.mjs moves them out of here.
+      sourcemap: "hidden",
       // POS-offline v1: scripts/generate-sw-manifest.mjs derives the till's
       // service-worker precache from .vite/manifest.json after every build.
       manifest: true,

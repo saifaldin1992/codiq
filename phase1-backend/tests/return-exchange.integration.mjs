@@ -7,7 +7,10 @@
  *   4. an approved EXCHANGE leaves the delivered order and its money alone, and sends a new
  *      order at no price with the same lines, reserved stock and source `exchange`;
  *   5. an exchange the shelf cannot cover is refused and the request stays open;
- *   6. the market asks with a kind too.
+ *   6. the market asks with a kind too;
+ *   7. ق-557: while a replacement is on its way the money of its order does not go back, from the
+ *      request or from the orders page; once it is stopped it does. An order already returned has
+ *      no replacement sent.
  */
 import assert from "node:assert/strict";
 import { registerMerchantDirect } from "./helpers/register-merchant.js";
@@ -272,6 +275,51 @@ try {
   const row = queue.payload.requests.find((r) => r.id === asked.payload.request.id);
   assert.equal(row.kind, "exchange");
   assert.equal(row.exchangeOrder?.id, exchangeId);
+
+  // 7. The money and the replacement never both go.
+  const ask = async (id, kind) => {
+    const answer = await request(askPath(id), {
+      ...{ method: "POST", token: buyerToken, body: { reason: "المقاس", kind } },
+    });
+    assert.equal(answer.status, 201, JSON.stringify(answer.payload));
+    return answer.payload.request.id;
+  };
+  const move = async (id, toStatus) => {
+    const { version } = await prisma.storeOrder.findUniqueOrThrow({ where: { id } });
+    return request(`/merchant/stores/${store.slug}/orders/${id}/status`, {
+      ...{
+        method: "POST",
+        token,
+        body: { toStatus, expectedVersion: version, returnReason: "wrong_size" },
+      },
+    });
+  };
+  const money = await ask(order.id, "refund");
+  const early = await decide(money, { approve: true });
+  assert.equal(early.status, 409, JSON.stringify(early.payload));
+  assert.equal(early.payload.error.code, "REPLACEMENT_ON_ITS_WAY");
+  assert.ok(early.payload.error.message.includes(replacement.orderNumber), "it names the order");
+  const byHand = await move(order.id, "returned");
+  assert.equal(
+    byHand.payload.error?.code,
+    "REPLACEMENT_ON_ITS_WAY",
+    JSON.stringify(byHand.payload)
+  );
+  assert.equal(await prisma.ledgerEntry.count({ where: { orderId: order.id } }), 1);
+  assert.equal(
+    (await prisma.returnRequest.findUniqueOrThrow({ where: { id: money } })).status,
+    "requested",
+    "the request stays open"
+  );
+  assert.equal((await move(exchangeId, "cancelled")).status, 200);
+  const now = await decide(money, { approve: true });
+  assert.equal(now.status, 200, JSON.stringify(now.payload));
+  assert.equal(await prisma.ledgerEntry.count({ where: { orderId: order.id } }), 2);
+  const third = await completedOrder(1);
+  const swap = await ask(third.id, "exchange");
+  assert.equal((await move(third.id, "returned")).status, 200);
+  const gone = await decide(swap, { approve: true });
+  assert.equal(gone.payload?.error?.code, "ORDER_NOT_EXCHANGEABLE", JSON.stringify(gone.payload));
 
   console.log(JSON.stringify({ returnExchange: "ok", exchangeOrder: replacement.orderNumber }));
 } finally {

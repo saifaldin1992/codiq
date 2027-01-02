@@ -156,7 +156,7 @@ try {
       phone,
       address: {
         recipientName: "مستلم",
-        fullAddress: "الكرادة، شارع ٦٢",
+        landmark: "الكرادة، شارع ٦٢",
         city: "بغداد",
         governorate: "Baghdad",
         phoneContact: phone,
@@ -245,7 +245,7 @@ try {
       storeId: a.id,
       customerId: customer.id,
       recipientName: "مستلم آخر",
-      fullAddress: "المنصور، شارع ١٤ رمضان",
+      landmark: "المنصور، شارع ١٤ رمضان",
       city: "بغداد",
       governorate: "Baghdad",
       phoneContactNormalized: customer.phoneNormalized,

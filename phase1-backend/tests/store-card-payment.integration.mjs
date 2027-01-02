@@ -62,7 +62,7 @@ async function guestAt(store, productId) {
       phoneContact: phone,
       governorate: "Baghdad",
       city: "المركز",
-      fullAddress: "شارع ٦٢، دار ٤",
+      landmark: "شارع ٦٢، دار ٤",
     },
   };
   const press = (paymentMethodCode) =>

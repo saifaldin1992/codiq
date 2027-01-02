@@ -9,7 +9,8 @@ import type { Order } from "./shared";
 export function QuickActions({ order, storeSlug }: { order: Order; storeSlug: string }) {
   const [printing, setPrinting] = useState<PrintKind | null>(null);
   // A sale at the till, or a pick-up from the shop, goes to no address.
-  const travels = Boolean(order.shippingAddressLine1) && order.fulfilment !== "pickup";
+  const place = order.shippingLandmark || order.shippingAddressLine1;
+  const travels = Boolean(place) && order.fulfilment !== "pickup";
   const papers: PrintKind[] = travels ? ["label", "invoice"] : ["invoice"];
   return (
     <div

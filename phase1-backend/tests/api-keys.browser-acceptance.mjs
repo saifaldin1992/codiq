@@ -7,8 +7,9 @@
  */
 import assert from "node:assert/strict";
 import { killTree } from "./helpers/child-process.mjs";
-import { merchantDesk, openFromMenu } from "./helpers/browser-session.mjs";
-import { registerMerchantDirect } from "./helpers/register-merchant.js";
+import { openFromMenu } from "./helpers/browser-session.mjs";
+import { putOnPlan } from "./helpers/plan-change.js";
+import { topPlanDesk } from "./helpers/top-plan-desk.mjs";
 import { startWebServer, testDatabase, waitUntilUp } from "./helpers/web-server.mjs";
 
 const runId = `apikui${Date.now().toString(36)}`;
@@ -19,7 +20,7 @@ let browser;
 const summary = {};
 try {
   await waitUntilUp(`${base}/api/health`);
-  const desk = await merchantDesk(prisma, registerMerchantDirect, base, runId);
+  const desk = await topPlanDesk(prisma, base, runId);
   ({ browser } = desk);
   const { page, store } = desk;
 
@@ -47,12 +48,7 @@ try {
 
   // ق-342: on a plan that does not open keys the screen says so — and a key the merchant has
   // keeps working and stays revocable under the line.
-  const free = await prisma.plan.findUniqueOrThrow({ where: { code: "free" } });
-  const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
-  await prisma.merchantSubscription.updateMany({
-    where: { merchantId, status: "active" },
-    data: { planId: free.id },
-  });
+  await putOnPlan(prisma, store.id, "free");
   await page.reload();
   await page.getByTestId("plan-gate-api_keys").waitFor();
   const stillWorks = await fetch(products, { headers: { authorization: `Bearer ${secret}` } });

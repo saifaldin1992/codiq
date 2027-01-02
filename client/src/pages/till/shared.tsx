@@ -9,6 +9,7 @@
 import { useRef, type ReactNode } from "react";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { integerPart } from "@/lib/whole-number";
+import { livePriceIqd, type PriceCut } from "@shared/merchant/live-price";
 import { normalizeArabicV2 } from "@shared/search/arabic-normalize";
 import type { QueueRecord, getTillQueue } from "@/lib/till-queue";
 import { LOCALE } from "@/lib/locale";
@@ -25,7 +26,14 @@ export type PosDevice = {
 };
 
 /** GET …/pos/devices — the devices, and who this session is (`seller`). */
-export type DevicesReply = { devices: PosDevice[]; seller?: { kind: string; id: string } };
+export type DevicesReply = {
+  devices: PosDevice[];
+  seller?: { kind: string; id: string };
+  month?: FullMonth | null;
+};
+
+/** ق-560: the month's sales are all made: today still sells, or no new sale until the next one. */
+export type FullMonth = { closed: boolean; limit: number; next: string | null };
 
 export type CatalogVariant = {
   id: string;
@@ -43,8 +51,14 @@ export type CatalogProduct = {
   name: string;
   isActive: boolean;
   digitalKind?: string | null;
+  /** ق-557: what runs now or later; a copy kept before it has none. */
+  cuts?: PriceCut[];
   variants: CatalogVariant[];
 };
+
+/** What the store sells this option at, at this moment. */
+export const priceNow = (product: CatalogProduct, variant: CatalogVariant) =>
+  livePriceIqd(variant.priceIqd, product.cuts);
 
 export type CartLine = {
   variantId: string;

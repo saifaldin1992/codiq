@@ -10,7 +10,7 @@ import { usePanelRead } from "@/hooks/usePanelRead";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { Notice } from "@/components/ui/notice";
-import { TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -63,8 +63,7 @@ export function LateDaysCard({ storeSlug }: { storeSlug: string }) {
         {FIELDS.map(({ key, label }) => (
           <label key={key} className="grid gap-1 text-sm font-bold text-codiq-text">
             {t(label)}
-            <TextField
-              type="number"
+            <NumberField
               min={1}
               max={60}
               required

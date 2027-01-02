@@ -1,5 +1,5 @@
 /**
- * ق-557 — who waits for whom at checkout (checkout-queue.ts), with no database.
+ * ق-580 — who waits for whom at checkout (checkout-queue.ts), with no database.
  *
  *   1. Different stores sell at the same moment, up to the places there are.
  *   2. One store's checkouts go one after another.

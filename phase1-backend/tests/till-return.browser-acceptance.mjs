@@ -59,15 +59,15 @@ try {
   assert.equal(await at("return-do").isDisabled(), true, "nothing is picked yet");
   await page.getByRole("button", { name: "زد كوب خزف أزرق" }).click();
   await at("return-why-changed_mind").click();
-  await at("return-amount").getByText("٥٬٧٥٠").waitFor();
+  await at("return-amount").getByText("5,750").waitFor();
   await at("return-do").click();
   await at("return-done").waitFor();
-  assert.match(await at("return-given").innerText(), /٥٬٧٥٠/);
+  assert.match(await at("return-given").innerText(), /5,750/);
   assert.equal(await stock(cup), 9);
   await at("return-print").click();
   await page.waitForFunction(() => window.papers.length === 1);
   const [paper] = await page.evaluate(() => window.papers);
-  for (const words of ["وصل إرجاع", "كوب خزف أزرق", "− ٢٥٠", "٥٬٧٥٠", number])
+  for (const words of ["وصل إرجاع", "كوب خزف أزرق", "− 250", "5,750", number])
     assert.ok(paper.includes(words), `${words}\n${paper}`);
 
   // ── 2. back to the sale that was open ────────────────────────────────────
@@ -77,12 +77,12 @@ try {
   // ── 3. the rest, from the list ───────────────────────────────────────────
   await at("till-return").click();
   await at(`return-sale-${number}`).click();
-  await page.getByText("أُرجع منها ١").waitFor();
+  await page.getByText("أُرجع منها 1").waitFor();
   await at("return-all").click();
   const plateLine = page.locator('[data-testid^="return-line-"]', { hasText: "صحن تقديم كبير" });
   await plateLine.getByRole("button", { name: "تالف", exact: true }).click();
   await at("return-why-defective").click();
-  await at("return-amount").getByText("٢٠٬٢٥٠").waitFor();
+  await at("return-amount").getByText("20,250").waitFor();
   await at("return-do").click();
   await at("return-done").waitFor();
   assert.equal(await stock(cup), 10);
@@ -98,7 +98,7 @@ try {
   assert.equal(order.status, "returned");
   await page.goto(`${base}/merchant/stores/${store.slug}/dashboard/orders/${order.id}`);
   const told = at("till-returns");
-  await told.getByText("١ × صحن تقديم كبير").waitFor();
+  await told.getByText("1 × صحن تقديم كبير").waitFor();
   assert.equal(await told.getByText("(تالف)").count(), 1);
   assert.equal(await told.locator("li").count(), 2);
 

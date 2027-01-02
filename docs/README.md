@@ -18,7 +18,7 @@
 | قاعدة البيانات | [`reference/DATABASE.md`](reference/DATABASE.md) (مولَّد) · [`PERF_KEYSET_INDEXES.md`](PERF_KEYSET_INDEXES.md) · عزل المتاجر [`adr/ADR-007-store-separation-cells.md`](adr/ADR-007-store-separation-cells.md) |
 | الواجهة البرمجيّة (API) | [`openapi.json`](openapi.json) (مولَّد) · [`API_VERSIONING.md`](API_VERSIONING.md) · [`API_KEYS.md`](API_KEYS.md) · [`WEBHOOKS.md`](WEBHOOKS.md) |
 | الصلاحيّات | [`reference/PERMISSIONS.md`](reference/PERMISSIONS.md) (مولَّد) · [`adr/ADR-003-staff-identity-permissions-navigation.md`](adr/ADR-003-staff-identity-permissions-navigation.md) |
-| النشر | [`DEPLOY_SUPABASE_CLOUDFLARE.md`](DEPLOY_SUPABASE_CLOUDFLARE.md) · [`LAUNCH_CHECKLIST.md`](LAUNCH_CHECKLIST.md) · [`CUSTOM_DOMAINS.md`](CUSTOM_DOMAINS.md) |
+| النشر | [`DEPLOY_NEON_CLOUDFLARE.md`](DEPLOY_NEON_CLOUDFLARE.md) · [`LAUNCH_CHECKLIST.md`](LAUNCH_CHECKLIST.md) · [`CUSTOM_DOMAINS.md`](CUSTOM_DOMAINS.md) |
 | البيئات | [`DEVELOPMENT_ENVIRONMENT.md`](DEVELOPMENT_ENVIRONMENT.md) · `pnpm env:check` يقرأ متغيّرات البيئة ويقول ما ينقص · [`INTEGRATIONS.md`](INTEGRATIONS.md) (كلّ متغيّر خارجيّ) |
 | الاختبار | [`TESTING.md`](TESTING.md) · [`GUARDS_AND_RATCHETS.md`](GUARDS_AND_RATCHETS.md) · [`CI_VALIDATION.md`](CI_VALIDATION.md) |
 | نظام التصميم | [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) · [`adr/ADR-008-astryx-design-system.md`](adr/ADR-008-astryx-design-system.md) · [`brand/`](brand/) |
@@ -29,9 +29,9 @@
 ## القرارات والتاريخ
 
 - [`DECISIONS_LEDGER.md`](DECISIONS_LEDGER.md) — كلّ قرار بمعرّف ثابت (ق-NN). القرار يُغيَّر بسطرٍ جديد لا بتعديل القديم.
-- [`CODIQ_FULL_PLAN_26_PHASES.md`](CODIQ_FULL_PLAN_26_PHASES.md) · [`PHASES.md`](PHASES.md) — الخطّة ومراحلها.
+- [`CODIQ_FULL_PLAN_26_PHASES.md`](history/CODIQ_FULL_PLAN_26_PHASES.md) · [`PHASES.md`](PHASES.md) — الخطّة الأولى ومراحلها، تاريخ لا ترتيب عمل.
 - [`BACKLOG.md`](BACKLOG.md) — ما ينتظر. تقارير المراجعة والتدقيق في `AUDIT_*` و`SECURITY_REVIEW_*` و[`review/`](review/).
-- [`history/`](history/) — وثائق انتهى دورها، محفوظة لا مرجِع.
+- [`history/`](history/) — وثائق انتهى دورها، محفوظة لا مرجِع. ومنها الخطط القديمة الخمس: المراحل الـ26، والمرحلة 27، وقوائم اللوحة، وإعادة بناء المتجر واللوحة، والسوق (ق-556). السجل وملفات الهجرات تذكرها بأسمائها.
 
 ## المولَّد وكيف يبقى صحيحاً
 

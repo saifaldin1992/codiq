@@ -12,6 +12,7 @@ import { dashboardApi, failureText } from "@/lib/dashboard-api";
 import { notifyDone } from "@/lib/notify";
 import { wholeNumber } from "@/lib/whole-number";
 import { t } from "@/i18n";
+import { planTitle } from "@shared/plans/plan-name";
 import { NotRead } from "@/components/ui/not-read";
 import { Card } from "@/components/ui/card";
 
@@ -35,14 +36,14 @@ function MonthsRow({ plan }: { plan: PlanRow }) {
     }
     setBusy(true);
     try {
-      const ask = t("reach.annual", { plan: plan.name, n: value });
+      const ask = t("reach.annual", { plan: planTitle(plan.name), n: value });
       if (!(await askReach(ask, t("reach.annualYes"), { plan: plan.code }))) return;
       await dashboardApi(`/api/platform/plans/${plan.id}`, {
         method: "PATCH",
         body: JSON.stringify({ annualMonthsFree: value }),
       });
       setFailure(null);
-      notifyDone(t("annualMonths.saved", { plan: plan.name, months: value }));
+      notifyDone(t("annualMonths.saved", { plan: planTitle(plan.name), months: value }));
     } catch (error) {
       setFailure(failureText(error));
     } finally {
@@ -54,7 +55,7 @@ function MonthsRow({ plan }: { plan: PlanRow }) {
     <li className="flex flex-wrap items-center gap-2" data-testid={`annual-months-${plan.id}`}>
       <span className="w-28 text-sm font-semibold text-codiq-text">{plan.name}</span>
       <Input
-        aria-label={t("annualMonths.label", { plan: plan.name })}
+        aria-label={t("annualMonths.label", { plan: planTitle(plan.name) })}
         value={months}
         onChange={(event) => setMonths(event.target.value)}
         inputMode="numeric"

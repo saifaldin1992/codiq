@@ -22,20 +22,27 @@ export type PushMessage = { title: string; body: string; url: string; tag: strin
 const TTL_SECONDS = 24 * 60 * 60;
 const SEND_TIMEOUT_MS = 10_000;
 const RETIRE_AFTER_FAILURES = 5;
-/** ق-558: requests under way at the same time, for one call. */
+/** ق-581: requests under way at the same time, for one call. */
 const AT_ONCE = 20;
 
 export type PushMail = { target: PushTarget; message: PushMessage };
 
 type Outcome = "sent" | "gone" | "failed";
 
-async function sendOne(target: PushTarget, message: PushMessage): Promise<Outcome> {
+/** «high» wakes a sleeping phone at once; «normal» waits until it is next awake. */
+type Urgency = "normal" | "high";
+
+async function sendOne(
+  target: PushTarget,
+  message: PushMessage,
+  urgency: Urgency
+): Promise<Outcome> {
   const keys = vapidKeys();
   if (!keys || !isPushServiceEndpoint(target.endpoint)) return "gone";
   const details = generateRequestDetails(
     { endpoint: target.endpoint, keys: { p256dh: target.p256dh, auth: target.authKey } },
     JSON.stringify(message),
-    { vapidDetails: keys, TTL: TTL_SECONDS, urgency: "normal" }
+    { vapidDetails: keys, TTL: TTL_SECONDS, urgency }
   );
   const headers = Object.fromEntries(
     Object.entries(details.headers).map(([name, value]) => [name, String(value)])
@@ -56,13 +63,13 @@ async function sendOne(target: PushTarget, message: PushMessage): Promise<Outcom
 }
 
 /** Sends each message to its browser; answers the ids of the browsers that took it. */
-export async function deliver(db: PrismaClient, mails: PushMail[]) {
+export async function deliver(db: PrismaClient, mails: PushMail[], urgency: Urgency = "normal") {
   const tally = { sent: [] as string[], gone: [] as string[], failed: [] as string[] };
   if (!vapidKeys()) return { sent: new Set<string>() };
   const waiting = [...mails];
   const sendInTurn = async () => {
     for (let mail = waiting.shift(); mail; mail = waiting.shift())
-      tally[await sendOne(mail.target, mail.message)].push(mail.target.id);
+      tally[await sendOne(mail.target, mail.message, urgency)].push(mail.target.id);
   };
   await Promise.all(Array.from({ length: Math.min(AT_ONCE, mails.length) }, sendInTurn));
   if (tally.gone.length)

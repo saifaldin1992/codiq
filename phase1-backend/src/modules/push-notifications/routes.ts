@@ -5,6 +5,7 @@
  *   shopper   GET|PUT|DELETE /market/push/subscription — the market app on his phone
  *   customer  GET|PUT|DELETE /store/:storeSlug/push/subscription — one store's app
  *   store     GET|POST /merchant/stores/:storeSlug/push/broadcasts — a message to its followers
+ *   merchant  GET|PUT|DELETE /merchant/push/subscription — his own phone (routes/merchant.ts)
  *
  * GET takes `?endpoint=` and answers whether that browser is subscribed, and to offers too.
  */

@@ -27,6 +27,6 @@ export const priceChangesSchema = z.object({
       })
     )
     .min(1)
-    .max(200, "عدّل ٢٠٠ منتج في المرة الواحدة."),
+    .max(200, "عدّل 200 منتج في المرة الواحدة."),
 });
 export type PriceChange = z.infer<typeof priceChangesSchema>["products"][number];

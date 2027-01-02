@@ -299,6 +299,13 @@ try {
     401,
     "the session is ended, not only the cookie"
   );
+  // ق-568: with that session over, signing out works again and its cookie goes.
+  const twice = await fetch(`${base}/market/auth/logout`, {
+    method: "POST",
+    headers: { origin: base, authorization: `Bearer ${ok.payload.accessToken}` },
+  });
+  assert.equal(twice.status, 200);
+  assert.match(twice.headers.get("set-cookie") ?? "", /codiq_shopper_session=;.*1970/);
   summary.signOut = true;
 
   console.log(JSON.stringify({ suite: "market-account", ok: true, summary }, null, 2));

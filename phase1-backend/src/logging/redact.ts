@@ -40,6 +40,10 @@
  *     new route; the fields worth having (ids, codes, counts) are passed
  *     explicitly.
  *
+ *  9. What a database error QUOTES: the row it refused, the value that was taken, and the
+ *     arguments of the Prisma call. A name and an address have no shape a pattern could find, so
+ *     what is between those brackets goes whole, and the constraint and the columns stay.
+ *
  * Nothing here is a substitute for not passing the value. It is the floor under
  * the mistake.
  */
@@ -117,6 +121,17 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
  */
 const PHONE = /(?:\+[1-9][0-9]{7,14}|\b07[0-9]{8,9}\b)/g;
 
+/** PostgreSQL: «Failing row contains (…).», the whole row, to its last bracket. */
+const FAILING_ROW = /(failing row contains )\((?:[\s\S]*\)\.|[\s\S]*)/gi;
+/** «Key (column)=(value) already exists.», and the other endings it has. */
+const KEY_ENDS = "already exists|is not present|is still referenced|is duplicated|conflicts with";
+const KEY_VALUE = new RegExp(
+  `(key \\(.{1,200}?\\)=)\\((?:[\\s\\S]*\\)(?= (?:${KEY_ENDS}))|[\\s\\S]*)`,
+  "gi"
+);
+/** Prisma prints the call it refused, `data` and `where` with it, before it says why. */
+const PRISMA_CALL = /(Invalid `[^`\n]{1,120}` invocation)[\s\S]*\n *\}\)?\n/g;
+
 /**
  * Free-text scrubbing: applied to every string the logger emits — messages,
  * error messages, stacks and context values alike — because the sensitive thing
@@ -125,6 +140,9 @@ const PHONE = /(?:\+[1-9][0-9]{7,14}|\b07[0-9]{8,9}\b)/g;
  */
 export function scrubText(value: string): string {
   return value
+    .replace(PRISMA_CALL, "$1 (…)\n")
+    .replace(FAILING_ROW, "$1(…).")
+    .replace(KEY_VALUE, "$1(…)")
     .replace(JWT, "[redacted:jwt]")
     .replace(SEALED, "[redacted:sealed]")
     .replace(BEARER, (_match, scheme: string) => `${scheme} [redacted]`)

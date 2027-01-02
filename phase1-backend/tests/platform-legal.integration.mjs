@@ -57,7 +57,7 @@ try {
     // ق-505: a visitor reads whole sentences, with no blank left for somebody to fill.
     assert.doesNotMatch(page.payload.body, /[[\]]/, `${kind} has a blank in it`);
   }
-  assert.match((await visitor("/legal/terms")).payload.body, /رقم ١ لسنة ٢٠١٠/);
+  assert.match((await visitor("/legal/terms")).payload.body, /رقم 1 لسنة 2010/);
   // The default privacy text follows what the platform does: sign-in is phone and password
   // with a confirmed email (ق-261, no login codes), and chats are kept and only opened by
   // Codiq support on escalation or a report (ق-262, ق-264).

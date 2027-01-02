@@ -31,11 +31,16 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
+      - name: Hide the database's names from this log
+        env:
+          CODIQ_DB_URL_DIRECT: ${{ secrets.CODIQ_DB_URL_DIRECT }}
+        run: pnpm -s deploy:mask
+
       - name: Fill the staging database
         env:
-          CODIQ_POSTGRES_URL: ${{ secrets.SUPABASE_DB_URL_DIRECT }}
+          CODIQ_POSTGRES_URL: ${{ secrets.CODIQ_DB_URL_DIRECT }}
           CODIQ_PUBLIC_BASE_URL: ${{ vars.CODIQ_PUBLIC_BASE_URL }}
-          CODIQ_STAGING_DATABASE: ${{ vars.CODIQ_STAGING_DATABASE }}
+          CODIQ_STAGING_DATABASE: ${{ secrets.CODIQ_STAGING_DATABASE }}
           CODIQ_STAGING_PASSWORD: ${{ secrets.CODIQ_STAGING_PASSWORD }}
           CODIQ_STAGING_OWNER_EMAIL: ${{ secrets.CODIQ_STAGING_OWNER_EMAIL }}
           CODIQ_STAGING_OWNER_PASSWORD: ${{ secrets.CODIQ_STAGING_OWNER_PASSWORD }}

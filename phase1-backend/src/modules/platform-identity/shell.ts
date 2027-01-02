@@ -40,6 +40,7 @@ const ASSET_TYPES: Record<string, string> = {
   "/codiq-icon-small.svg": "image/svg+xml",
   "/market-icon.svg": "image/svg+xml",
   "/market.webmanifest": "application/manifest+json",
+  "/merchant.webmanifest": "application/manifest+json",
 };
 export const IDENTITY_ASSETS = Object.keys(ASSET_TYPES);
 const BUILT_ACCENT = /#1450ff/gi;
@@ -53,9 +54,11 @@ export async function identityAsset(asked: string, built: (name: string) => Prom
   const { accent, live, version, icon } = identity;
   let body = (await built(asked)).replace(BUILT_ACCENT, accent);
   if (live !== DEFAULT_LOOK.live) body = body.replace(BUILT_LIVE, live);
-  if (asked === "/market.webmanifest") {
+  if (asked.endsWith(".webmanifest")) {
     const manifest = JSON.parse(body) as { icons: { src: string; type: string }[] };
-    manifest.icons = manifest.icons.map((one) => ({
+    // The published colours are drawn into the SVG; a PNG would keep the built ones.
+    const drawn = manifest.icons.filter((one) => one.type === "image/svg+xml");
+    manifest.icons = drawn.map((one) => ({
       ...one,
       ...(icon
         ? { src: pictureUrl(icon), type: icon.contentType }

@@ -7,7 +7,7 @@ import {
   productMarketFieldsSchema,
 } from "../../http/schemas/product-details.schema.js";
 
-const MARKET_PRODUCT_SORTS = [
+export const MARKET_PRODUCT_SORTS = [
   "relevance",
   "recommended",
   "newest",

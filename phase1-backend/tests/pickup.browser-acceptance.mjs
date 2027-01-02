@@ -47,7 +47,7 @@ try {
   await page.waitForFunction(
     () => document.querySelector('[data-testid="pickup-set-latitude"]')?.value === "33.310000"
   );
-  await page.getByTestId("pickup-set-address").fill("الكرادة، شارع ٦٢");
+  await page.getByTestId("pickup-set-address").fill("الكرادة، شارع 62");
   await page.getByTestId("pickup-set-save").click();
   await said.getByText("صار الزبون يستطيع").waitFor();
   await shot(page, "pickup-set");
@@ -59,7 +59,7 @@ try {
   await buyer.getByTestId("checkout-pickup").click();
   assert.equal(await buyer.getByTestId("checkout-governorate").count(), 0, "no address asked");
   const where = buyer.getByTestId("pickup-place");
-  await where.getByText("الكرادة، شارع ٦٢").waitFor();
+  await where.getByText("الكرادة، شارع 62").waitFor();
   assert.match(await where.getByRole("link").getAttribute("href"), /mlat=33\.31&mlon=44\.42/);
   await buyer.getByText("تدفع نقداً في المتجر").waitFor();
   await buyer.getByTestId("guest-name").fill("زينب علي");
@@ -68,7 +68,7 @@ try {
   await shot(buyer, "pickup-checkout");
   await buyer.getByTestId("checkout-submit").click();
   const review = buyer.getByTestId("order-review");
-  await review.getByText("تستلمه من المتجر، الكرادة، شارع ٦٢").waitFor();
+  await review.getByText("تستلمه من المتجر، الكرادة، شارع 62").waitFor();
   if (SHOTS) await buyer.waitForTimeout(500);
   if (SHOTS) await buyer.screenshot({ path: `${SHOTS}/pickup-review.png` });
   await buyer.getByTestId("order-review-confirm").click();

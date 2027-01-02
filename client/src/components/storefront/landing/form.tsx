@@ -1,6 +1,6 @@
 /**
- * Ideas study م-1, ق-465 — the order form on the product page, for a guest: five fields, a
- * landmark, and the boxes the merchant switched on (ق-526). The order holds this product alone
+ * Ideas study م-1, ق-465 — the order form on the product page, for a guest: five fields (ق-565),
+ * and the boxes the merchant switched on (ق-526). The order holds this product alone
  * (the owner's rule): whatever is in his cart stays there. Cash on delivery.
  */
 import "@/i18n/for-order-form"; // first: its words
@@ -35,7 +35,6 @@ const EMPTY: LandingForm = {
   phone: "",
   governorate: "",
   city: "",
-  fullAddress: "",
   landmark: "",
   note: "",
   secondPhone: "",
@@ -44,6 +43,7 @@ const ACCENT = "text-[var(--storefront-accent)]";
 
 type Shown = {
   storeSlug: string;
+  productId: string;
   productName: string;
   variantId: string;
   quantity: number;
@@ -57,7 +57,7 @@ type Props = Shown & { onMoved: (sums: ServerSums) => void };
  * One key until the server answers: an order whose answer was lost is sent again under the same
  * key, so it is one order however many presses. An answer — placed or refused — ends the key.
  */
-function useLandingSubmit({ storeSlug, variantId, quantity, onMoved }: Props) {
+function useLandingSubmit({ storeSlug, productId, variantId, quantity, onMoved }: Props) {
   const { customer, setCustomer, setNotice, refreshCart } = useStorefront();
   const [, navigate] = useLocation();
   const [key, setKey] = useState(() => crypto.randomUUID());
@@ -69,7 +69,7 @@ function useLandingSubmit({ storeSlug, variantId, quantity, onMoved }: Props) {
 
   async function placed(answer: Awaited<ReturnType<typeof placeLandingOrder>>) {
     const { account, order, replayed } = answer;
-    if (!replayed) trackPurchase(order.totalIqd, order.orderNumber);
+    if (!replayed) trackPurchase(order, [productId]);
     if (!account) {
       setNotice(t("landing.placed", { number: order.orderNumber }));
       return track(order.orderNumber);
@@ -157,7 +157,7 @@ function reviewed(shown: Shown, form: LandingForm, { area, fee, total }: Sum): R
   return {
     lines: [{ key, name, quantity, totalIqd: goods }],
     who: [form.fullName.trim(), form.phone.trim(), form.secondPhone.trim()],
-    address: [area, form.city, form.fullAddress, form.landmark].map((part) => part.trim()),
+    address: [area, form.city, form.landmark].map((part) => part.trim()),
     payment: t("landing.form.cash"),
     discountIqd: goods + fee - total,
     feeIqd: fee,

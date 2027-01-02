@@ -1,4 +1,4 @@
-import { TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { t } from "@/i18n";
 
 /** ق-498: where it stands among the others, and whether shoppers see it. */
@@ -12,8 +12,7 @@ export function PlaceFields(props: {
     <>
       <label className="space-y-1 text-xs">
         <span>{t("marketContent.order")}</span>
-        <TextField
-          type="number"
+        <NumberField
           min={0}
           max={1000}
           value={props.sortOrder}

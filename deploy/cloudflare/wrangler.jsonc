@@ -1,42 +1,101 @@
 // Cloudflare deployment: a Worker in front of the platform container.
-// Secrets are NOT here — set them with `wrangler secret put <NAME>` (see
-// docs/DEPLOY_SUPABASE_CLOUDFLARE.md); the Worker passes them to the container.
+// Secrets are NOT here — GitHub holds them and deploy.yml sends them with each version (see
+// docs/DEPLOY_NEON_CLOUDFLARE.md); the Worker passes them to the container.
+//
+// ق-573: two copies, `--env staging` and `--env production`, each with its own name and its own
+// addresses, and those are the only ones: a `workers.dev` address or a preview's would reach the
+// server past the domain's protection. What an environment doesn't inherit is written in both.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "codiq",
+  // A deploy that names neither copy touches neither: it has no address and no container.
+  "name": "codiq-no-copy-named",
   "main": "src/index.ts",
   "compatibility_date": "2026-07-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-
-  "containers": [
-    {
-      "class_name": "PlatformContainer",
-      // Built from the repository Dockerfile by `wrangler deploy` (needs Docker).
-      "image": "../../Dockerfile",
-      "image_build_context": "../..",
-      // basic = 1/4 vCPU, 1 GiB. Use standard-1 (1/2 vCPU, 4 GiB) for heavier stores.
-      "instance_type": "basic",
-      "max_instances": 4,
-      // ق-554: Western Europe, as near Iraq as the database's own region. src/instances.ts says the
-      // same to what stands in front of the container.
-      "constraints": { "regions": ["WEUR"] }
-    }
-  ],
-  "durable_objects": {
-    "bindings": [{ "name": "PLATFORM", "class_name": "PlatformContainer" }]
-  },
+  "workers_dev": false,
+  "preview_urls": false,
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PlatformContainer"] }],
-
-  // Keeps instance-0 (and the notification worker inside it) awake; see src/index.ts.
-  "triggers": { "crons": ["*/5 * * * *"] },
-
-  "vars": {
-    // How many container instances requests are spread over (<= max_instances).
-    "INSTANCES": "2",
-    "NODE_ENV": "production",
-    "CODIQ_TRUSTED_EDGE": "cloudflare",
-    "CODIQ_VISIT_FLUSH_MS": "5000"
-    // CODIQ_PUBLIC_BASE_URL: set per environment, e.g. "https://example.com"
+  "env": {
+    "staging": {
+      "name": "codiq-staging",
+      "workers_dev": false,
+      "preview_urls": false,
+      // The first makes the name and its certificate. The second takes the requests: production's
+      // `*.codiqos.com/*` covers this name too, a route goes before a custom domain, and of two
+      // routes the more exact one is taken.
+      "routes": [
+        { "pattern": "staging.codiqos.com", "custom_domain": true },
+        { "pattern": "staging.codiqos.com/*", "zone_name": "codiqos.com" }
+      ],
+      "containers": [
+        {
+          "class_name": "PlatformContainer",
+          // ق-575: cannot be changed once the container is made, so it is written. "default" takes a
+          // region and a most-instances, and replaces the running image by a rollout.
+          "scheduling_policy": "default",
+          "image": "../../Dockerfile",
+          "image_build_context": "../..",
+          "instance_type": "basic",
+          "max_instances": 2,
+          "constraints": { "regions": ["WEUR"] }
+        }
+      ],
+      "durable_objects": {
+        "bindings": [{ "name": "PLATFORM", "class_name": "PlatformContainer" }]
+      },
+      // ق-574: the platform's clock (src/clock.ts). Every hour, for the jobs, and nothing between:
+      // the server and its database sleep.
+      "triggers": { "crons": ["0 * * * *"] },
+      "vars": {
+        // Tried by one person at a time: one container.
+        "INSTANCES": "1",
+        "CODIQ_TICK_MINUTES": "60",
+        "CODIQ_ENVIRONMENT": "staging",
+        "NODE_ENV": "production",
+        "CODIQ_TRUSTED_EDGE": "cloudflare",
+        "CODIQ_VISIT_FLUSH_MS": "5000"
+      }
+    },
+    "production": {
+      "name": "codiq",
+      "workers_dev": false,
+      "preview_urls": false,
+      // The platform's own name, and every store's under it.
+      "routes": [
+        { "pattern": "codiqos.com", "custom_domain": true },
+        { "pattern": "*.codiqos.com/*", "zone_name": "codiqos.com" }
+      ],
+      "containers": [
+        {
+          "class_name": "PlatformContainer",
+          "scheduling_policy": "default",
+          // Built from the repository Dockerfile by `wrangler deploy` (needs Docker).
+          "image": "../../Dockerfile",
+          "image_build_context": "../..",
+          // basic = 1/4 vCPU, 1 GiB. Use standard-1 (1/2 vCPU, 4 GiB) for heavier stores.
+          "instance_type": "basic",
+          "max_instances": 4,
+          // ق-554: Western Europe, as near Iraq as the database's own region. src/instances.ts says
+          // the same to what stands in front of the container.
+          "constraints": { "regions": ["WEUR"] }
+        }
+      ],
+      "durable_objects": {
+        "bindings": [{ "name": "PLATFORM", "class_name": "PlatformContainer" }]
+      },
+      // ق-574: the jobs every half hour (CODIQ_TICK_MINUTES). Between, the server is kept up, and the
+      // database is asked only while somebody uses the platform.
+      "triggers": { "crons": ["*/5 * * * *"] },
+      "vars": {
+        // How many container instances requests are spread over (<= max_instances).
+        "INSTANCES": "2",
+        "CODIQ_TICK_MINUTES": "30",
+        "CODIQ_ENVIRONMENT": "production",
+        "NODE_ENV": "production",
+        "CODIQ_TRUSTED_EDGE": "cloudflare",
+        "CODIQ_VISIT_FLUSH_MS": "5000"
+      }
+    }
   }
 }

@@ -52,7 +52,7 @@ export async function previewedProductId(storeId: string, token: string) {
     throw new HttpError(
       410,
       "PREVIEW_LINK_EXPIRED",
-      "انتهت صلاحيّة رابط المعاينة (٢٤ ساعة). اطلب من المتجر رابطاً جديداً."
+      "انتهت صلاحيّة رابط المعاينة (24 ساعة). اطلب من المتجر رابطاً جديداً."
     );
   if (link.product.isActive)
     throw new HttpError(409, "PRODUCT_ALREADY_PUBLISHED", "نُشر المنتج — صفحته متاحة للجميع.", {

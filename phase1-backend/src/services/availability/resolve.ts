@@ -224,6 +224,15 @@ export async function assertCapabilityAvailable(
   });
 }
 
+/**
+ * ق-570: whether the platform offers it to this store, for work that goes on behind a screen. What
+ * the store's own state closes (a holiday, a pause) does not count: its orders are still delivered.
+ */
+export async function capabilityOffered(code: string, tenant: Tenant): Promise<boolean> {
+  const { state, source } = await resolveAvailability(code, tenant);
+  return state === "AVAILABLE" || source === "store";
+}
+
 /** The merchant's screen: every service and capability with its effective state and why. */
 export async function merchantServicesView(
   merchantId: string,

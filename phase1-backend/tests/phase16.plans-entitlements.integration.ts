@@ -157,7 +157,7 @@ try {
   assert.equal(plansList.status, 200);
   assert.deepEqual(
     plansList.body.plans.map((plan: any) => plan.code),
-    ["free", "starter", "growth", "pro"] // ق-300 added «الأساسية» at 20,000
+    ["free", "growth", "pro", "custom", "starter"] // ق-558: four on sale, and the archived one
   );
   const growth = plansList.body.plans.find((plan: any) => plan.code === "growth");
   const priceUpdate = await request(`/platform/plans/${growth.id}`, {
@@ -332,7 +332,7 @@ try {
       headers: bearer(token),
       body: JSON.stringify({
         recipientName: `زبون ${tag}`,
-        fullAddress: "شارع 16",
+        landmark: "شارع 16",
         city: "Baghdad",
         governorate: "Baghdad",
         phoneContact: `+96477016${tag}`,
@@ -473,11 +473,12 @@ try {
   assert.equal(usageByFeature.max_stores.used, 2);
   assert.equal(usageByFeature.max_products.used, 2);
   assert.equal(usageByFeature.max_staff.used, 2);
-  assert.equal(usageByFeature.max_monthly_orders.used, 2);
+  // ق-559: he moved to a smaller plan after those two orders, and its month began with the move.
+  assert.equal(usageByFeature.max_monthly_orders.used, 0);
   assert.equal(usageByFeature.max_stores.limit, 6, "the owner's earlier limit edit must be live");
   summary.merchantView = {
     plan: merchantView.body.plan.code,
-    usage: { stores: 2, products: 2, staff: 2, monthlyOrders: 2 },
+    usage: { stores: 2, products: 2, staff: 2, monthlyOrders: 0 },
   };
 
   // ---------- no active subscription is refused outright ----------

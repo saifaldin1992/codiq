@@ -208,7 +208,7 @@ export async function expireStalePayments(now = new Date()) {
         {
           toStatus: "cancelled",
           expectedVersion: payment.order.version,
-          note: "لم يكتمل الدفع الإلكترونيّ خلال ٣٠ دقيقة.",
+          note: "لم يكتمل الدفع الإلكترونيّ خلال 30 دقيقة.",
         }
       ).catch(async (error: Error) => {
         logger.warn("payments.expire_cancel_failed", {

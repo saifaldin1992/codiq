@@ -15,12 +15,10 @@
 import assert from "node:assert/strict";
 import { startTestApi } from "./helpers/json-app.mjs";
 import { platformOwnerToken } from "./helpers/platform-owner.mjs";
-import { planChange } from "./helpers/plan-change.ts";
-import { merchantWithOneStore } from "./helpers/merchant-sign-in.mjs";
+import { planMerchants } from "./helpers/plan-merchants.mjs";
 import { hireOrderStaff } from "./helpers/order-staff.mjs";
 
 const testId = `order-limit-${Date.now()}`;
-const digits = String(Date.now()).slice(-7);
 process.env.CODIQ_ALLOW_OWNER_REGISTRATION = "true";
 process.env.CODIQ_PUBLIC_BASE_URL = "https://codiq.example";
 const { server, base, request, prisma } = await startTestApi(
@@ -31,23 +29,25 @@ const { queueOrderLimitMails } = await import("../src/services/entitlement/order
 const { renderMessage } = await import("../src/notifications/outbox/render.ts");
 const { processOutboxBatch } = await import("../src/notifications/outbox/batch.ts");
 
+const { UNLIMITED } = await import("../../shared/plans/limits.ts");
+
 const CAP = "config.orders.monthly_max";
 try {
   // ── 1. the ladder ──────────────────────────────────────────────────────────
   const { plans } = (await request("/public/plans")).payload;
   const sold = (code) => plans.find((plan) => plan.code === code);
-  const ladder = ["free", "starter", "growth", "pro"].map(sold);
+  const ladder = ["free", "growth", "pro", "custom"].map(sold);
   assert.deepEqual(
     ladder.map((plan) => plan.limits.max_monthly_orders),
-    [9, 300, 1500, 3000]
+    [30, 1600, UNLIMITED, UNLIMITED]
   );
   assert.deepEqual(
     ladder.map((plan) => plan.annualPriceIqd),
-    [0, 180_000, 360_000, 720_000]
+    [0, 360_000, 680_000, 1_200_000]
   );
   assert.deepEqual(
     ladder.map((plan) => plan.isRecommended),
-    [false, false, true, false]
+    [false, true, false, false]
   );
   const include = { features: true, versions: true };
   // What is on sale: `renewal-terms` leaves its own plans behind, off the prices.
@@ -59,23 +59,11 @@ try {
 
   // ── the merchants ──────────────────────────────────────────────────────────
   const owner = await platformOwnerToken(request, testId);
-  let n = 0;
+  const register = planMerchants(request, prisma, { testId, owner });
   const merchant = async (planCode) => {
-    n += 1;
-    const store = await merchantWithOneStore(request, prisma, {
-      testId,
-      tag: `m${n}`,
-      phone: `+96477${digits}${n}`,
-      password: "OrderLimit!2026",
-    });
-    const { merchantId } = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
-    const moveTo = async (code) => {
-      const body = await planChange(prisma, merchantId, { planCode: code, paymentReceived: true });
-      const at = `/platform/merchants/${merchantId}/subscription`;
-      const moved = await request(at, { method: "PUT", token: owner, body });
-      assert.equal(moved.status, 200, JSON.stringify(moved.payload));
-    };
-    await moveTo(planCode);
+    const store = await register();
+    const { merchantId } = store;
+    await store.moveTo(planCode);
     let seq = 0;
     const orders = (count, fields = {}) =>
       prisma.storeOrder.createMany({
@@ -104,12 +92,12 @@ try {
         },
         orderBy: { createdAt: "asc" },
       });
-    return { ...store, merchantId, moveTo, orders, notice, mails };
+    return { ...store, orders, notice, mails };
   };
   const levels = async (who) => (await who.mails()).map((row) => row.eventType.split("_").pop());
 
   // ── 2, 3. eighty in the hundred, and the limit ─────────────────────────────
-  const shop = await merchant("starter");
+  const shop = await merchant("growth");
   const second = await prisma.store.create({
     data: {
       merchantId: shop.merchantId,
@@ -118,7 +106,7 @@ try {
       defaultSubdomain: `${testId}-second`,
     },
   });
-  await shop.orders(200);
+  await shop.orders(1240);
   await shop.orders(39, { storeId: second.id });
   await shop.orders(20, { source: "pos" });
   await shop.orders(20, { source: "exchange" });
@@ -126,20 +114,20 @@ try {
   await shop.orders(20, { status: "rejected" });
   await shop.orders(20, { createdAt: new Date(Date.now() - 40 * 86_400_000) });
   await queueOrderLimitMails();
-  assert.equal(await shop.notice(), null, "239 of 300 is not 80%");
+  assert.equal(await shop.notice(), null, "1279 of 1600 is not 80%");
   assert.deepEqual(await levels(shop), []);
 
   await shop.orders(1);
-  const next = { code: "growth", name: "النمو", orders: 1500, monthlyPriceIqd: 40_000 };
-  const near = { level: "near", used: 240, limit: 300, planName: "الأساسية", next };
+  const next = { code: "pro", name: "باقة 85", limit: UNLIMITED, monthlyPriceIqd: 85_000 };
+  const near = { level: "near", used: 1280, limit: 1600, planName: "باقة 45", next };
   assert.deepEqual(await shop.notice(), near);
   await Promise.all([queueOrderLimitMails(), queueOrderLimitMails()]);
   await shop.orders(30);
   await queueOrderLimitMails();
   assert.deepEqual(await levels(shop), ["near"], "one mail at 80%, however often it is looked at");
 
-  await shop.orders(30);
-  assert.deepEqual(await shop.notice(), { ...near, level: "reached", used: 300 });
+  await shop.orders(290);
+  assert.deepEqual(await shop.notice(), { ...near, level: "reached", used: 1600 });
   await queueOrderLimitMails();
   await queueOrderLimitMails();
   assert.deepEqual(await levels(shop), ["near", "reached"]);
@@ -149,22 +137,22 @@ try {
   assert.equal(await shop.notice(staff), null);
 
   // ── 4. a larger plan, the platform's ceiling, the month after ──────────────
-  await shop.moveTo("growth");
+  await shop.moveTo("pro");
   assert.equal(await shop.notice(), null, "a larger plan opens the store at once");
-  await prisma.platformSetting.create({ data: { key: CAP, value: "350" } });
+  await prisma.platformSetting.create({ data: { key: CAP, value: "1700" } });
   assert.deepEqual(await shop.notice(), {
-    ...{ level: "near", used: 300, limit: 350, planName: "النمو", next: null },
+    ...{ level: "near", used: 1600, limit: 1700, planName: "باقة 85", next: null },
   });
   await queueOrderLimitMails();
   assert.deepEqual(await levels(shop), ["near", "reached", "near"], "another limit, its own mails");
   await prisma.platformSetting.delete({ where: { key: CAP } });
 
-  const single = await merchant("starter");
+  const single = await merchant("growth");
   await prisma.store.update({
     where: { id: single.id },
     data: { name: `نسمة <b>"&` },
   });
-  await single.orders(240);
+  await single.orders(1280);
   await queueOrderLimitMails(new Date(Date.now() + 32 * 86_400_000));
   assert.deepEqual(await levels(single), [], "the next month starts empty");
 
@@ -173,14 +161,14 @@ try {
   const [row] = await single.mails();
   assert.equal(row.recipient, `${testId}.m2@codiq.test`);
   const mail = renderMessage(row);
-  assert.equal(mail.subject, `وصل متجر نسمة <b>"& إلى ٨٠٪ من طلبات الشهر`);
+  assert.equal(mail.subject, `وصل متجر نسمة <b>"& إلى 80٪ من طلبات الشهر`);
   const page = "https://codiq.example/merchant/dashboard/settings/subscription";
   const lines = [
-    "استقبل متجرك ٢٤٠ طلباً من ٣٠٠ في هذا الشهر على باقة الأساسية.",
-    "عند ٣٠٠ طلب يتوقف المتجر عن استقبال طلبات جديدة حتى أول الشهر القادم. " +
+    "استقبل متجرك 1,280 طلباً من 1,600 في هذا الشهر على باقة 45.",
+    "عند 1,600 طلب يتوقف المتجر عن استقبال طلبات جديدة حتى أول الشهر القادم. " +
       "وطلباتك التي وصلت تبقى كما هي.",
-    "باقة النمو تستقبل ١٬٥٠٠ طلب في الشهر بسعر ٤٠٬٠٠٠ د.ع.",
-    "تصلك هذه الرسالة مرة عند ٨٠٪ ومرة عند الوصول إلى الحد.",
+    "باقة 85 تستقبل طلبات بلا حد في الشهر بسعر 85,000 د.ع.",
+    "تصلك هذه الرسالة مرة عند 80٪ ومرة عند الوصول إلى الحد.",
   ];
   assert.deepEqual(mail.body.split("\n\n"), [
     ...lines.slice(0, 3),
@@ -189,22 +177,27 @@ try {
   ]);
   const words = mail.html.replace(/<[^>]+>/g, "");
   for (const line of lines) assert.ok(words.includes(line), line);
-  assert.ok(mail.html.includes(`href="${page}"`) && mail.html.includes("<b>٢٤٠ طلباً من ٣٠٠</b>"));
+  assert.ok(
+    mail.html.includes(`href="${page}"`) && mail.html.includes("<b>1,280 طلباً من 1,600</b>")
+  );
   assert.ok(mail.html.includes("https://codiq.example/codiq-mail-logo.png"));
 
   const [, reached] = await shop.mails();
   const full = renderMessage(reached);
   assert.equal(full.subject, "وصلت متاجرك إلى حد طلبات الشهر");
-  assert.match(full.body, /^استقبلت متاجرك ٣٠٠ طلب في هذا الشهر، وحد باقة الأساسية ٣٠٠\./);
+  assert.match(full.body, /^استقبلت متاجرك 1,600 طلب في هذا الشهر، وحد باقة 45 1,600\./);
   assert.match(full.body, /لا تستقبل طلبات جديدة الآن\. تعود وحدها أول الشهر القادم، أو حال/);
   const quoted = renderMessage({ ...row, payload: { ...row.payload, planName: "<i>x</i>" } });
   assert.ok(!quoted.html.includes("<i>x</i>"), "a name is words, not the page");
 
   const provider = new FakeNotificationProvider();
-  await processOutboxBatch(provider, { batchSize: 50 });
-  const went = provider.sent.find(
-    (sent) => sent.to === row.recipient && sent.subject === mail.subject
-  );
+  // The database is shared: what other suites left in the queue goes out first, fifty at a time.
+  const ours = () =>
+    provider.sent.find((sent) => sent.to === row.recipient && sent.subject === mail.subject);
+  for (let batch = 0; batch < 100 && !ours(); batch += 1)
+    await processOutboxBatch(provider, { batchSize: 50 });
+  const went = ours();
+  assert.ok(went, "the mail went out");
   assert.equal(went.html, mail.html, "the layout goes with the plain words");
   console.log(JSON.stringify({ suite: "order-limit", status: "passed" }));
 } finally {

@@ -10,10 +10,11 @@ import { cashToCollectIqd } from "../delivery/fields.js";
 import { NUMBER_FIELDS, numberState } from "../phone-codes/number-owner.js";
 import { OPEN_STATUSES } from "../preorder-bookings.js";
 import { whatsappLink } from "./ready.js";
+import { LOCALE } from "../../../../shared/text/locale.js";
 
 /** The log holds no longer message (order_whatsapp_sends_body_ck). */
 const LONGEST = 2000;
-const money = new Intl.NumberFormat("ar-IQ", { maximumFractionDigits: 0 });
+const money = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 /** A number stays as it is dialled inside an Arabic line. */
 const dialled = (phone: string) => `\u200E${phone}`;
 
@@ -53,7 +54,7 @@ export async function courierParcel(store: { id: string; name: string }, orderId
     where: {
       ...{ id: orderId, storeId: store.id, fulfilment: "delivery" },
       status: { in: OPEN_STATUSES },
-      shippingAddressLine1: { not: null },
+      OR: [{ shippingLandmark: { not: null } }, { shippingAddressLine1: { not: null } }],
     },
     select: PARCEL,
   });

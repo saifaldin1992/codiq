@@ -1,5 +1,5 @@
 /**
- * ق-558 — an offer to many followers: sent to twenty phones at a time, and finished by another
+ * ق-581 — an offer to many followers: sent to twenty phones at a time, and finished by another
  * server when the one sending it stops.
  *
  *   1. A hundred and thirty followers: every phone hears it once, never more than twenty

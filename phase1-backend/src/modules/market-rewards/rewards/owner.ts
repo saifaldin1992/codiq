@@ -8,6 +8,7 @@ import { COUPON_VIEW } from "./view.js";
 import type { PlatformActor } from "../../../auth/platform-permissions.js";
 import { recordPlatformAuditEvent } from "../../../services/platform-audit.service.js";
 import type { Prisma } from "@prisma/client";
+import { toAsciiDigits } from "../../../../../shared/text/digits.js";
 
 /** The owner's market coupons are platform money: every change is in the platform audit log. */
 function auditCoupon(
@@ -48,7 +49,7 @@ type CouponInput = {
 
 function couponData(input: CouponInput) {
   return {
-    code: input.code.toUpperCase(),
+    code: toAsciiDigits(input.code).toUpperCase(),
     title: input.title,
     description: input.description ?? null,
     kind: input.kind,
@@ -106,7 +107,7 @@ export async function createCoupon(
 ) {
   if (
     await prisma.platformCoupon.findUnique({
-      where: { code: input.code.toUpperCase() },
+      where: { code: toAsciiDigits(input.code).toUpperCase() },
       select: { id: true },
     })
   )

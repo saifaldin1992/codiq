@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       postgres:
-        # Marketplace M12: Postgres with pgvector (CREATE EXTENSION vector); 17, Supabase's major (ق-252).
+        # Marketplace M12: Postgres with pgvector (CREATE EXTENSION vector); 17, Neon's major (ق-571).
         image: pgvector/pgvector:pg17
         env:
           POSTGRES_USER: postgres
@@ -210,6 +210,12 @@ jobs:
 
       - name: "Unit — the containers and what fronts them are in Western Europe (ق-554)"
         run: pnpm cloudflare:place
+
+      - name: "Unit — each copy answers at its own address, and at no second one (ق-573)"
+        run: pnpm cloudflare:addresses
+
+      - name: "Unit — the clock is Cloudflare's, and the database's quiet month is counted (ق-574)"
+        run: pnpm cloudflare:clock
 
       - name: "Unit — a picture goes through the server once, and nothing private is kept near (ق-430)"
         run: pnpm cloudflare:near
@@ -585,6 +591,9 @@ jobs:
       - name: "Integration — mail: tried for a day, arrives once, «أعد الإرسال»"
         run: pnpm mail:retry
 
+      - name: "Integration — mail: what came back, and what the last of the day is kept for (ق-576)"
+        run: pnpm mail:day
+
       - name: "Integration — mail: the first sender stops, the second sends it once (ق-549)"
         run: pnpm mail:second
 
@@ -856,6 +865,9 @@ jobs:
       - name: "Unit — an Iraqi shopper's phone, in the shape the form asks for (ق-160)"
         run: pnpm phone:test
 
+      - name: "Unit — a number typed ١٢٣ is read as 123 (ق-567)"
+        run: pnpm typed:digits
+
       # ق-162. The rehearsal placed a real order on staging and was refused:
       # the seed wrote ENGLISH governorate keys, the merchant screen held a
       # private Arabic label map, and the SHOPPER typed «بغداد» into a free-text
@@ -1049,7 +1061,9 @@ jobs:
       # and a phone number — and the SDK captures bodies, cookies and headers by
       # DEFAULT. The suite pins what leaves the server, and that it stays inert
       # with no DSN, which every other check on this runner depends on.
-      - name: "Unit — ق-235 Sentry scrubbing and inertness"
+      # ق-577: and what a report says: the file and the line, once, and nothing a database error
+      # quoted of a customer. The real SDK sends to a stand-in on the runner.
+      - name: "Unit — ق-235, ق-577 what a fault report says, and what it never does"
         run: pnpm sentry:test
 
       # ق-236: twenty-two rate limits key on the caller's address. Putting an
@@ -1126,6 +1140,24 @@ jobs:
       - name: "Integration — ق-415: a renewal's price and limits are one version, said beforehand"
         run: pnpm renewal-terms:test
 
+      - name: "Integration — ق-558: the four plans, one set of numbers, and shut means shut"
+        run: pnpm four-plans:test
+
+      - name: "Integration — ق-559: what stays on a smaller plan, and all of it back with a larger"
+        run: pnpm plan-fit:test
+
+      - name: "Integration — ق-561: the first hundred who pay, two months at half the price"
+        run: pnpm first-offer:test
+
+      - name: "Integration — ق-562: a free store nobody enters goes out of sight, and is back with a sign-in"
+        run: pnpm idle-stores:test
+
+      - name: "Integration — ق-563: the platform answers its stores in the order of their plans"
+        run: pnpm reply-order:test
+
+      - name: "Integration — ق-560: the till's sales of a month, and what goes on after them"
+        run: pnpm till-month:test
+
       - name: "Integration — ق-504: the month's orders nearly used, then used: a line and a mail each"
         run: pnpm order-limit:test
 
@@ -1191,6 +1223,13 @@ jobs:
 
       - name: "Integration — ق-402: the server's role adds to a record and never changes one"
         run: pnpm db:role
+
+      # Neon's pooler is PgBouncer: the deploy's own steps are run against the same program.
+      - name: "Integration — ق-571: the deploy's database steps, as deploy.yml writes them"
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends pgbouncer
+          pnpm deploy:database
 
       - name: "Integration — ق-402: the schema file and the migrated database agree"
         run: pnpm db:drift
@@ -1334,12 +1373,15 @@ jobs:
       - name: Integration — ق-322 phone notifications, encrypted, only to who asked
         run: pnpm push:test
 
+      - name: "Integration — ق-566: a new order on the merchant's phone, and its mail beside it always"
+        run: pnpm push:merchant:test
+
       - name: Integration — ق-322 «بدأ عرض الساعة» to followers who said yes to offers, once
         run: pnpm push:deals:test
       - name: Integration — ق-322 a store's broadcast to followers (once a week, by day, 3 a shopper)
         run: pnpm push:broadcast:test
 
-      - name: "Push — an offer to many followers, and finished after a stop (ق-558)"
+      - name: "Push — an offer to many followers, and finished after a stop (ق-581)"
         run: pnpm push:many:test
 
       - name: Integration — ق-323 store API keys (once-shown secret, scoped, revocable)
@@ -1381,7 +1423,7 @@ jobs:
       - name: "Integration — 23: sixty shoppers on the last ten units (no oversell, no busy, no 500)"
         run: pnpm checkout:race
 
-      - name: "Checkout — who waits for whom, and for how long (ق-557)"
+      - name: "Checkout — who waits for whom, and for how long (ق-580)"
         run: pnpm checkout:queue:unit
       - name: "Integration — ق-336 forty shoppers in forty stores at once (every order placed)"
         run: pnpm checkout:stores
@@ -1494,6 +1536,12 @@ jobs:
       - name: Integration — ق-507 a shared link and its picture
         run: pnpm link-sharing:test
 
+      - name: Integration — ق-569 a store's products as one file for Meta and TikTok
+        run: pnpm ads-catalog:test
+
+      - name: Integration — ق-570 Meta told of an order whose customer agreed
+        run: pnpm meta-purchases:test
+
       - name: Integration — P27-20 platform logo
         run: pnpm brand:test
 
@@ -1576,6 +1624,16 @@ jobs:
           pnpm phase1:db:migrate
           echo "SERVER_DB_URL=$(pnpm -s deploy:database-url)" >> "$GITHUB_ENV"
 
+      # ق-573: the Worker's types, and its two copies read by the wrangler that deploys them. Nothing
+      # is sent: no account, no key.
+      - name: The Worker compiles, and wrangler reads both of its copies
+        working-directory: deploy/cloudflare
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+          npm run dry-run -- staging
+          npm run dry-run -- production
+
       - name: Build the production image (the root Dockerfile, as wrangler builds it)
         run: docker build -t codiq:ci .
 
@@ -1606,11 +1664,10 @@ jobs:
 
   # This one STAYS non-blocking, deliberately — do not flip it to match the
   # browser job above. It probes a LIVE external environment: a Cloudflare edge
-  # incident or a Supabase restart would block a pull request that has nothing
+  # incident or a database restart would block a pull request that has nothing
   # wrong with it. A gate must fail only on things the change controls.
   #
-  # 2026-11-30: production moved from Railway + Neon to Cloudflare + Supabase
-  # (owner's decision). The probe reads the address from the repository
+  # Production is Cloudflare and Neon (ق-571). The probe reads the address from the repository
   # variable CODIQ_PUBLIC_BASE_URL — the same one the deploy's smoke test reads —
   # and says so and passes while it is unset, instead of probing a dead host.
   live-healthcheck:
@@ -1649,7 +1706,7 @@ jobs:
     needs: integration
     services:
       postgres:
-        # Marketplace M12: Postgres 16 with the pgvector extension (CREATE EXTENSION vector), as on Neon and Supabase.
+        # Marketplace M12: Postgres with pgvector (CREATE EXTENSION vector); 17, Neon's major (ق-571).
         image: pgvector/pgvector:pg17
         env:
           POSTGRES_USER: postgres
@@ -1762,6 +1819,12 @@ jobs:
       - name: "Browser — الماسح وسلة الكاشير (ق-520)"
         run: pnpm till-counter:browser
 
+      - name: "Browser — ق-561: the offer to a merchant, and a payment of the day its money came"
+        run: pnpm first-offer:browser
+
+      - name: "Browser — ق-560: the till's month nearly full, full, and a sale made out of reach"
+        run: pnpm till-month:browser
+
       - name: "Browser — وصل الكاشير بلا إنترنت أيضاً (ق-521)"
         run: pnpm till-receipt:browser
 
@@ -1778,6 +1841,10 @@ jobs:
         run: pnpm order-terms:browser
       - name: "Stopped on purpose — المنصة توقفت فيصل مالكها بريد (ق-527)"
         run: pnpm platform-watch:test
+      - name: "A fault names its line — الخادم والمهام وصفحة الزائر، من البناء نفسه (ق-577)"
+        run: pnpm fault-report:test
+      - name: "The clock outside — كل مهمة مرة واحدة في موعدها، والقاعدة تنام بلا زوّار (ق-574)"
+        run: pnpm job-clock:test
       - name: "Browser — عطل ومحاولات دخول خطأ عمداً، يراها المالك بلوحته (ق-529)"
         run: pnpm platform-monitoring:browser
 
@@ -1960,6 +2027,8 @@ jobs:
       # ق-322: the phone-notifications switch in the market and a store, and the worker's notice.
       - name: Browser — phone notifications switch on, read back, and off
         run: node --import tsx phase1-backend/tests/push.browser-acceptance.mjs
+      - name: "Browser — ق-566: a new order on the merchant's phone, its link, and an iPhone's steps"
+        run: node --import tsx phase1-backend/tests/merchant-push.browser-acceptance.mjs
       - name: "Browser — «إشعار للمتابعين»: found under التسويق, sent by day, refused at night"
         run: node --import tsx phase1-backend/tests/push-broadcast.browser-acceptance.mjs
 
@@ -1997,7 +2066,7 @@ jobs:
       - name: "Restore drill — backup, restore into a new database, count every table, /api/ready"
         run: pnpm backup:drill
 
-      - name: "Restore drill — the first store gone, everything back from the weekly copy (ق-556)"
+      - name: "Restore drill — the first store gone, everything back from the weekly copy (ق-579)"
         run: pnpm backup:offsite:test
 
       - name: Browser — messages (phone shopper and assistant, desktop merchant answers, polling, block)

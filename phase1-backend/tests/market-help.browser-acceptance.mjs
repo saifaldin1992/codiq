@@ -125,7 +125,7 @@ try {
   await owner.getByTestId("market-support-answer").fill("خلال يومين في بغداد.");
   await owner.getByTestId("market-support-article-save").click();
   await owner.getByTestId("market-support-notice").waitFor();
-  await owner.getByTestId("market-support-hours").fill("يوميّاً من ٩ إلى ٩");
+  await owner.getByTestId("market-support-hours").fill("يوميّاً من 9 إلى 9");
   await owner.getByTestId("market-support-contacts-save").click();
   await owner.waitForFunction(() =>
     /بيانات التواصل/.test(
@@ -153,7 +153,7 @@ try {
       phoneVerifiedAt: new Date(),
       governorateKey: "Baghdad",
       districtId: karrada.id,
-      addressLine: "شارع ٦٢",
+      addressLine: "شارع 62",
       isDefault: true,
     },
   });
@@ -216,7 +216,7 @@ try {
   }
   await page.goto(`${base}/market`);
   await page.getByTestId("market-bell-badge").waitFor();
-  assert.match(await page.getByTestId("market-bell-badge").innerText(), /٢|2/);
+  assert.match(await page.getByTestId("market-bell-badge").innerText(), /2/);
   await page.getByTestId("market-bell").click();
   await page.getByTestId("market-notifications").waitFor();
   await page.locator('[data-testid^="market-notification-"][data-read="0"]').nth(1).waitFor();
@@ -225,7 +225,7 @@ try {
   await page.getByTestId("market-bell-badge").waitFor();
   assert.match(
     await page.getByTestId("market-bell-badge").innerText(),
-    /١|1/,
+    /1/,
     "opening one reads it"
   );
   await page.goto(`${base}/market/notifications`);
@@ -238,7 +238,7 @@ try {
   await page.getByTestId("market-help-quick").waitFor();
   assert.match(
     await page.getByTestId("market-help-contact").innerText(),
-    /يوميّاً من ٩ إلى ٩/,
+    /يوميّاً من 9 إلى 9/,
     "the hours the owner set"
   );
   await page.getByTestId("market-help-search").fill(`طلب ${runId}`);

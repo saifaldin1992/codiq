@@ -4,7 +4,7 @@ import { z } from "zod";
 const ASSISTANT_ACTIONS = ["orders", "cancel", "problem", "delivery", "human"] as const;
 export type AssistantAction = (typeof ASSISTANT_ACTIONS)[number];
 
-const body = z.string().trim().min(1, "اكتب رسالتك").max(2000, "الرسالة أطول من ٢٠٠٠ حرف");
+const body = z.string().trim().min(1, "اكتب رسالتك").max(2000, "الرسالة أطول من 2000 حرف");
 
 export const openConversationSchema = z
   .object({ storeSlug: z.string().trim().min(1).max(120), orderId: z.string().uuid().optional() })
@@ -32,15 +32,15 @@ export const customerOpenSchema = z.object({ orderId: z.string().uuid().optional
 /** «Was it resolved?» and a score — Samsung's two closing questions. */
 export const ratingSchema = z
   .object({
-    score: z.number().int().min(1, "من ١ إلى ٥").max(5, "من ١ إلى ٥"),
+    score: z.number().int().min(1, "من 1 إلى 5").max(5, "من 1 إلى 5"),
     resolved: z.boolean(),
-    comment: z.string().trim().max(500, "التعليق أطول من ٥٠٠ حرف").optional(),
+    comment: z.string().trim().max(500, "التعليق أطول من 500 حرف").optional(),
   })
   .strict();
 
 export const muteSchema = z.object({ muted: z.boolean() }).strict();
 
-const title = z.string().trim().min(1, "اكتب عنواناً").max(60, "العنوان أطول من ٦٠ حرفاً");
+const title = z.string().trim().min(1, "اكتب عنواناً").max(60, "العنوان أطول من 60 حرفاً");
 export const savedReplySchema = z.object({ title, body }).strict();
 export const savedReplyPatchSchema = z
   .object({ title: title.optional(), body: body.optional() })
@@ -65,7 +65,7 @@ export const threadQuerySchema = z.object({
 });
 
 // ── ر-ب: the platform and its stores ─────────────────────────────────────────────
-const deskBody = z.string().trim().min(1, "اكتب رسالتك").max(4000, "الرسالة أطول من ٤٠٠٠ حرف");
+const deskBody = z.string().trim().min(1, "اكتب رسالتك").max(4000, "الرسالة أطول من 4000 حرف");
 export const platformSendSchema = z.object({ body: deskBody }).strict();
 /** The platform opens (or continues) a store's conversation by the store's slug. */
 export const platformOpenSchema = z
@@ -82,7 +82,7 @@ export const deskQuerySchema = z.object({
  */
 export const broadcastSchema = z
   .object({
-    title: z.string().trim().min(1, "اكتب عنواناً").max(120, "العنوان أطول من ١٢٠ حرفاً"),
+    title: z.string().trim().min(1, "اكتب عنواناً").max(120, "العنوان أطول من 120 حرفاً"),
     body: deskBody,
     plan: z.string().trim().min(1).max(60).optional(),
     governorate: z.string().trim().min(1).max(60).optional(),
@@ -97,7 +97,7 @@ export const pageQuerySchema = z.object({
 export const reportSchema = z
   .object({
     reason: z.enum(["abuse", "spam", "fraud", "other"]),
-    note: z.string().trim().max(500, "الملاحظة أطول من ٥٠٠ حرف").optional(),
+    note: z.string().trim().max(500, "الملاحظة أطول من 500 حرف").optional(),
   })
   .strict();
 export const reportQueueSchema = z.object({
@@ -113,7 +113,7 @@ export const reportDecisionSchema = z.object({ decision: z.enum(["dismiss", "rem
 
 /** «Escalate to a supervisor»: the conversation goes to Codiq support, with the reason. */
 export const escalateSchema = z
-  .object({ reason: z.string().trim().min(1, "اكتب السبب").max(500, "السبب أطول من ٥٠٠ حرف") })
+  .object({ reason: z.string().trim().min(1, "اكتب السبب").max(500, "السبب أطول من 500 حرف") })
   .strict();
 export const escalationQueueSchema = z.object({
   state: z.enum(["open", "resolved"]).optional(),

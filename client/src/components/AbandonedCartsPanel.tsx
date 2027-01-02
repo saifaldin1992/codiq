@@ -6,11 +6,12 @@
  * Guests are NEVER messaged (no contact channel) and the copy says so; the
  * «استُردت» stat is labeled as correlation («تحوّلت بعد الرسالة»), not causation.
  */
-import { MailCheck, Save, ShoppingCart, TicketPercent, UserRound, UsersRound } from "lucide-react";
+import { MailCheck, ShoppingCart, UserRound, UsersRound } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { RefreshButton } from "@/components/RefreshButton";
-import { Button } from "@/components/ui/button";
+import { PlanGate } from "@/components/plans/PlanGate";
+import { RecoverySettings } from "@/components/RecoverySettings";
 import { Notice } from "@/components/ui/notice";
 import { DashboardApiError as ApiError, dashboardApi } from "@/lib/dashboard-api";
 import { dateTimeFormat as dateTime, iqd, numberFormat as number } from "@/lib/locale";
@@ -18,7 +19,6 @@ import { LoadingLine } from "@/components/ui/loading-line";
 import { Card } from "@/components/ui/card";
 import { SectionLabel } from "@/components/ui/section-label";
 import type { CouponOption, PanelData, Settings } from "./abandoned-carts-types";
-import { SelectField, TextField } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 
 const api = <T,>(url: string, init?: RequestInit) =>
@@ -37,8 +37,6 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [windowDraft, setWindowDraft] = useState("12");
-  const [couponDraft, setCouponDraft] = useState("");
   const marketingBase = storeSlug
     ? `/api/merchant/stores/${encodeURIComponent(storeSlug)}/marketing`
     : null;
@@ -55,8 +53,6 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
           `${marketingBase}/abandoned-carts/settings`
         );
         setSettings(result.settings);
-        setWindowDraft(String(result.settings.windowHours));
-        setCouponDraft(result.settings.recoveryCouponId ?? "");
         setSettingsDenied(false);
         try {
           const couponsResult = await api<{ coupons: CouponOption[] }>(
@@ -115,8 +111,6 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
         { method: "PUT", body: JSON.stringify(next) }
       );
       setSettings(result.settings);
-      setWindowDraft(String(result.settings.windowHours));
-      setCouponDraft(result.settings.recoveryCouponId ?? "");
       setNotice("حُفظت إعدادات استرداد السلات.");
       setFailure(null);
     } catch (error) {
@@ -136,8 +130,12 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
 
   return (
     <div className="max-w-[1030px] space-y-5">
-      <Notice tone="danger" testId="abandoned-error">{failure}</Notice>
-      <Notice tone="success" testId="abandoned-notice">{notice}</Notice>
+      <Notice tone="danger" testId="abandoned-error">
+        {failure}
+      </Notice>
+      <Notice tone="success" testId="abandoned-notice">
+        {notice}
+      </Notice>
 
       <Card look="xl">
         <SectionLabel icon={MailCheck} className="mb-2">
@@ -155,90 +153,13 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
         ) : null}
         {settings === null && !settingsDenied && !failure ? <LoadingLine /> : null}
         {settings ? (
-          <div className="space-y-4">
-            {!settings.masterEnabled ? (
-              <p className="rounded-2xl bg-codiq-warning-soft px-4 py-3 text-xs font-semibold leading-6 text-codiq-warning">
-                مفتاح الإشعارات الرئيسي للمتجر معطل — لن تُرسل أي رسالة حتى تفعيله من «الإعدادات ←
-                الإشعارات».
-              </p>
-            ) : null}
-            <label className="flex items-center justify-between rounded-2xl bg-codiq-surface-sunken px-4 py-3">
-              <span className="text-sm font-bold text-codiq-text">
-                إرسال رسالة استرداد للسلات المتروكة
-              </span>
-              <input
-                data-testid="abandoned-enable"
-                type="checkbox"
-                className="h-5 w-5 accent-codiq-accent"
-                checked={settings.enabled}
-                disabled={busy}
-                onChange={(event) => void save({ enabled: event.target.checked })}
-              />
-            </label>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-right">
-                <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
-                  نافذة الترك (بالساعات، 1–72 — الافتراضي 12)
-                </span>
-                <div className="flex gap-2">
-                  <TextField
-                    data-testid="abandoned-window"
-                    type="number"
-                    min={1}
-                    max={72}
-                    value={windowDraft}
-                    onChange={(event) => setWindowDraft(event.target.value)}
-                  />
-                  <Button
-                    type="button"
-                    disabled={busy}
-                    data-testid="abandoned-window-save"
-                    variant="outline"
-                    onClick={() => void save({ windowHours: Number(windowDraft) })}
-                  >
-                    <Save className="ml-1 h-3.5 w-3.5" />
-                    حفظ
-                  </Button>
-                </div>
-              </label>
-              <label className="block text-right">
-                <span className="mb-1.5 block text-xs font-bold text-codiq-text-secondary">
-                  <TicketPercent className="ml-1 inline h-3.5 w-3.5" />
-                  كوبون الحافز (اختياري — كوبونات المتجر الفعّالة فقط)
-                </span>
-                <div className="flex gap-2">
-                  <SelectField
-                    data-testid="abandoned-coupon"
-                    value={couponDraft}
-                    onChange={(event) => setCouponDraft(event.target.value)}
-                  >
-                    <option value="">بلا كوبون</option>
-                    {coupons.map((coupon) => (
-                      <option key={coupon.id} value={coupon.id}>{coupon.code}</option>
-                    ))}
-                  </SelectField>
-                  <Button
-                    type="button"
-                    disabled={busy}
-                    data-testid="abandoned-coupon-save"
-                    variant="outline"
-                    onClick={() => void save({ recoveryCouponId: couponDraft || null })}
-                  >
-                    <Save className="ml-1 h-3.5 w-3.5" />
-                    حفظ
-                  </Button>
-                </div>
-                {settings.recoveryCouponCode ? (
-                  <span className="mt-1.5 block text-[11px] text-codiq-text-muted">
-                    الكوبون الحالي: <b dir="ltr">{settings.recoveryCouponCode}</b>
-                    {settings.recoveryCouponActive === false
-                      ? " — أُوقف؛ لن يُرفق بالرسائل القادمة."
-                      : ""}
-                  </span>
-                ) : null}
-              </label>
-            </div>
-          </div>
+          <PlanGate storeSlug={storeSlug} feature="abandoned_cart">
+            <RecoverySettings
+              key={`${settings.windowHours}:${settings.recoveryCouponId ?? ""}`}
+              {...{ settings, coupons, busy }}
+              save={save}
+            />
+          </PlanGate>
         ) : null}
       </Card>
 
@@ -246,8 +167,7 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <SectionLabel icon={ShoppingCart}>
-              السلات المتروكة الآن{" "}
-              {panel ? `(نافذة ${number.format(panel.windowHours)} ساعة)` : ""}
+              السلات المتروكة الآن {panel ? `(نافذة ${number.format(panel.windowHours)} ساعة)` : ""}
             </SectionLabel>
             <p className="mt-1 text-xs leading-5 text-codiq-text-muted">
               تشمل الزبائن والضيوف؛ الضيوف يُعدّون إحصائياً فقط ولا تُرسل لهم رسائل.
@@ -314,12 +234,14 @@ export function AbandonedCartsPanel({ storeSlug }: { storeSlug?: string }) {
                         ? (cart.customerName ?? "زبون مسجل")
                         : "ضيف — بلا وسيلة تواصل"}
                       {cart.ownerKind === "customer" && !cart.hasEmail ? (
-                        <Badge tone="warning" size="sm">بلا بريد — لا تُراسَل</Badge>
+                        <Badge tone="warning" size="sm">
+                          بلا بريد — لا تُراسَل
+                        </Badge>
                       ) : null}
                     </p>
                     <p className="mt-0.5 text-xs text-codiq-text-muted">
-                      {number.format(cart.itemCount)} منتج · {iqd(cart.totalIqd)} ·
-                      آخر نشاط {dateTime.format(new Date(cart.lastActivityAt))}
+                      {number.format(cart.itemCount)} منتج · {iqd(cart.totalIqd)} · آخر نشاط{" "}
+                      {dateTime.format(new Date(cart.lastActivityAt))}
                     </p>
                   </div>
                   {cart.message ? (

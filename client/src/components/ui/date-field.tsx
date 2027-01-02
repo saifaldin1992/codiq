@@ -13,7 +13,7 @@ import { TextField } from "./field";
 
 type Kind = "date" | "datetime-local" | "month" | "time";
 
-/** «٩ كانون الأول ٢٠٢٦», or without the day. */
+/** «9 كانون الأول 2026», or without the day. */
 const inWords = (day: string, whole: boolean) =>
   dayForDisplay(day).toLocaleDateString(LOCALE, {
     day: whole ? "numeric" : undefined,

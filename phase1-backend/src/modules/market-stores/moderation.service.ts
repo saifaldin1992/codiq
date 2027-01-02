@@ -4,6 +4,7 @@
  * («موثّق») keeps its existing owner route (store-verification.service.ts).
  */
 import { prisma } from "../../db/prisma.js";
+import { tellMarketReady } from "../../services/market-door.js";
 import { identityDueFrom } from "../store-identity/service.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import {
@@ -117,6 +118,12 @@ const RESULT: Record<"list" | "reject" | "delist", string> = {
   delist: "delisted",
 };
 
+/** In the market: its figures are counted, and it may be the ninth the owner waits for (ق-564). */
+async function listed(storeId: string) {
+  await recomputeMarketMetrics([storeId]);
+  await tellMarketReady();
+}
+
 /**
  * Listing, rejecting or delisting a store is a decision about a merchant's business, so it is
  * written to the platform audit log in the same transaction as the status change: «who
@@ -183,7 +190,7 @@ export async function decideMarketListing(
       },
     });
   });
-  if (input.decision === "list") await recomputeMarketMetrics([storeId]);
+  if (input.decision === "list") await listed(storeId);
   return { storeId, status: RESULT[input.decision] };
 }
 

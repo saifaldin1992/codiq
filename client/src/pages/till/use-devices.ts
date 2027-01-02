@@ -3,7 +3,14 @@
  * the one the cashier picks; offline, the one kept after the last successful load.
  */
 import { useCallback, useEffect, useState } from "react";
-import { adoptSeller, api, type DevicesReply, type PosDevice, type TillQueue } from "./shared";
+import {
+  adoptSeller,
+  api,
+  type DevicesReply,
+  type FullMonth,
+  type PosDevice,
+  type TillQueue,
+} from "./shared";
 
 function remember(key: string, id: string | null) {
   try {
@@ -33,6 +40,7 @@ export function useTillDevices(base: string, { slug, queue, freshTicket, focusSc
   const [device, setDevice] = useState<PosDevice | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [isEmployee, setIsEmployee] = useState(false);
+  const [month, setMonth] = useState<FullMonth | null>(null);
 
   // The current pairing decides whether a flush 403/404 halts the queue or
   // dead-letters a stale ticket; the cached object makes offline reboots sellable.
@@ -48,6 +56,7 @@ export function useTillDevices(base: string, { slug, queue, freshTicket, focusSc
       const data = await api<DevicesReply>(`${base}/pos/devices`);
       adoptSeller(queue, data.seller);
       setIsEmployee(data.seller?.kind === "staff");
+      setMonth(data.month ?? null);
       const active = data.devices.filter((entry) => !entry.revokedAt);
       setDevices(active);
       if (!active.length) return;
@@ -89,6 +98,6 @@ export function useTillDevices(base: string, { slug, queue, freshTicket, focusSc
     setDevice(null);
   }
 
-  const loaded = { devices, devicesError, loadDevices, isEmployee };
+  const loaded = { devices, devicesError, loadDevices, isEmployee, month };
   return { ...loaded, device, choosing, setChoosing, chooseDevice, forgetDevice };
 }

@@ -139,7 +139,7 @@ try {
       phoneVerifiedAt: new Date(),
       governorateKey: "Baghdad",
       districtId: karrada.id,
-      addressLine: "شارع ٥٢",
+      addressLine: "شارع 52",
       isDefault: true,
     },
   });

@@ -30,6 +30,9 @@ export const arPlatformDirectories = {
   "directory.resumeStore": "إعادة المتجر",
   "directory.storeReason": "رسالة الإيقاف (يقرؤها زبائن المتجر وتاجره، وتبقى في سجل الحركات)",
   "directory.storeReasonHint": "مثال: المتجر موقوف مؤقتاً لمراجعة بلاغات الزبائن",
+  "directory.orderMail": "بريد الطلب الجديد يصل التاجر",
+  "directory.orderMailHint": "التاجر لا يستطيع إيقافه. وإن أوقفته أنت، بقي إشعار هاتفه إن فعّله.",
+  "directory.orderMailFailed": "تعذّر تغيير بريد الطلب الجديد. أعد المحاولة.",
   "directory.storeStopNote":
     "الإيقاف يغلق المتجر أمام الزبائن بالرسالة أعلاه، ويمنع التاجر من تغيير حالته حتى تعيده من هنا. الطلبات والقيود تبقى كما هي.",
   "directory.storeStopped": "أُوقف «{name}»: زبائنه يقرؤون رسالة الإيقاف، ولا يستطيع تاجره رفعه.",

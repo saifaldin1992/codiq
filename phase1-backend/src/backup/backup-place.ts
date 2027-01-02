@@ -1,5 +1,5 @@
 /**
- * ق-556 — the two places a backup goes to.
+ * ق-579 — the two places a backup goes to.
  *
  * The usual one (ق-241) is a bucket beside the pictures' own, every six hours. The other is
  * another company's store, once a week, with keys of its own: it is what is left when the account

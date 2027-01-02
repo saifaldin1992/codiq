@@ -79,5 +79,5 @@
 
 ## المراجع
 
-[1]: ../docs/CODIQ_FULL_PLAN_26_PHASES.md "خطة CODIQ الرسمية — المرحلة 12"
+[1]: ../CODIQ_FULL_PLAN_26_PHASES.md "خطة CODIQ الرسمية — المرحلة 12"
 [2]: ./PHASE9B_REPORT.md "تقرير Storefront وحساب العميل واختبارات UI-01 إلى UI-07"

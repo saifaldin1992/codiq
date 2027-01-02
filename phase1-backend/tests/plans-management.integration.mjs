@@ -201,6 +201,7 @@ try {
   assert.deepEqual(Object.keys(publicNewPlan).sort(), [
     "annualMonthsFree",
     "annualPriceIqd",
+    "byAgreement", // ق-558: «المخصصة», whose price is where it starts
     "code",
     "commissionPercent",
     "isDefault",
@@ -221,9 +222,9 @@ try {
     "the free plan is the one registration really assigns"
   );
 
-  // ق-503: three months free by default; the owner edits it per plan, 0–11.
-  assert.equal(publicNewPlan.annualMonthsFree, 3);
-  assert.equal(publicNewPlan.annualPriceIqd, 360000);
+  // ق-558: four months free by default; the owner edits it per plan, 0–11.
+  assert.equal(publicNewPlan.annualMonthsFree, 4);
+  assert.equal(publicNewPlan.annualPriceIqd, 320000);
   const badMonths = await request(`/platform/plans/${createdPlanId}`, {
     method: "PATCH",
     headers: bearer(tokenOwner),

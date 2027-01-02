@@ -3,6 +3,7 @@
  * paid and the form that records a payment (manual collection until 25أ, ق-272).
  */
 import "@/i18n/for-platform-directories"; // first: its words
+import { FirstOfferLine, OfferBadge, type OfferSeats } from "@/components/account/FirstOfferLine";
 import { PlanControls, type PlanRow } from "@/components/account/PlanControls";
 import { useState } from "react";
 import { CreditCard } from "lucide-react";
@@ -20,7 +21,7 @@ import { t } from "@/i18n";
 import { usePaged } from "@/messaging/usePaged";
 import { MerchantPayments, useOwnerDashboard } from "@/components/account/MerchantPayments";
 import { Button } from "@/components/ui/button";
-import { accountText, type PaymentMethod } from "@/lib/account";
+import { accountText, type FirstPayment } from "@/lib/account";
 import { dashboardApi } from "@/lib/dashboard-api";
 import { confirmPlanChange } from "@/lib/plan-change";
 import {
@@ -33,6 +34,7 @@ import { day, iqd } from "@/lib/locale";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import type { FirstOfferView } from "@shared/plans/first-offer";
 
 type MerchantRow = {
   id: string;
@@ -41,14 +43,16 @@ type MerchantRow = {
   isActive: boolean;
   storeCount: number;
   plan: { code: string; name: string } | null;
-  subscriptionEndsAt?: string | null;
+  /** ق-181: a free month, and its last day. */
+  trialEndsAt?: string | null;
   isTrial?: boolean;
   billingState?: BillingState;
   paidThrough?: string | null;
   renewalPriceIqd: number | null;
+  offer?: FirstOfferView | null;
 };
 
-type AssignPlan = (planCode: string, paid: PaymentMethod | null) => Promise<boolean>;
+type AssignPlan = (planCode: string, paid: FirstPayment | null) => Promise<boolean>;
 
 /** One merchant: his plan, what he has paid, and the payment that comes next. */
 function MerchantSubscriptionRow({
@@ -84,11 +88,12 @@ function MerchantSubscriptionRow({
       <div className="flex flex-wrap items-center gap-3">
         <Badge tone="neutral">{t("directory.storeCount", { n: merchant.storeCount })}</Badge>
         <Badge tone="accent">{merchant.plan?.name ?? t("directory.noPlan")}</Badge>
-        {merchant.isTrial && merchant.subscriptionEndsAt ? (
+        {merchant.isTrial && merchant.trialEndsAt ? (
           <Badge data-testid="subscription-trial-badge" tone="warning">
-            تجربة حتى {day(merchant.subscriptionEndsAt)}
+            تجربة حتى {day(merchant.trialEndsAt)}
           </Badge>
         ) : null}
+        <OfferBadge offer={merchant.offer} />
         <BillingChip state={merchant.billingState} paidThrough={merchant.paidThrough} />
         <PlanControls merchant={merchant} plans={plans} busy={busy} onMove={onAssign} />
         {merchant.paidThrough ? (
@@ -171,7 +176,8 @@ export function SubscriptionsManager() {
     "merchants"
   );
   const plans = usePanelRead<PlanRow[]>("/api/platform/plans", "plans");
-  const acts = useSubscriptionActs(list.reload);
+  const offer = usePanelRead<OfferSeats | null>("/api/platform/first-offer", "offer");
+  const acts = useSubscriptionActs(() => Promise.all([list.reload(), offer.reload()]));
   const offered = (plans.view ?? []).filter((plan) => plan.isActive);
   return (
     <div className="max-w-[1030px] space-y-4">
@@ -179,6 +185,7 @@ export function SubscriptionsManager() {
         title={<SectionLabel icon={CreditCard}>{accountText("subscriptions")}</SectionLabel>}
         onRefresh={list.reload}
       />
+      <FirstOfferLine offer={offer.view} />
       <DirectorySearch
         words={typed}
         onWords={setTyped}

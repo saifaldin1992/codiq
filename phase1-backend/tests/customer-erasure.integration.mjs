@@ -136,13 +136,15 @@ try {
 
   // ── 2. the shopper ───────────────────────────────────────────────────────
   const secondPhone = shopperTag; // ق-526: the other number he left
-  await prisma.storeOrder.update({ where: { id: second.id }, data: { secondPhone } });
+  const shippingAddressLine1 = shopperTag; // a street, from before ق-565
+  const data = { secondPhone, shippingAddressLine1 };
+  await prisma.storeOrder.update({ where: { id: second.id }, data });
   const lived = await tracesOf(prisma, [shopperTag]);
   const mustHold = [
     ...["shoppers.full_name", "shoppers.email", "shopper_addresses.address_line"],
     ...["customers.full_name", "store_orders.customer_name"],
     ...["store_orders.customer_note", "store_orders.shipping_address_line1", "order_notes.body"],
-    "store_orders.second_phone",
+    ...["store_orders.second_phone", "store_orders.shipping_landmark"],
     ...["order_status_events.note", "order_whatsapp_sends.message_body", "order_ratings.note"],
     ...["return_requests.reason", "support_tickets.description", "conversation_messages.body"],
     ...[

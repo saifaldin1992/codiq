@@ -102,7 +102,7 @@ try {
   assert.equal(middle, "red", "the merchant's first picture");
   assert.match(answer.headers.get("cache-control"), /immutable/);
   assert.match(meta(page, "og:title"), /كوب خزف — متجر المشاركة/);
-  assert.match(meta(page, "og:description"), /^٩٬٠٠٠ د\.ع/);
+  assert.match(meta(page, "og:description"), /^9,000 د\.ع/);
   assert.equal(meta(page, "og:site_name"), "متجر المشاركة");
   assert.ok(page.includes(`"image":["${shared}"]`), "a search engine is given the same picture");
 

@@ -52,8 +52,9 @@ const {
   merchantEntitlementsView,
   listMerchantsWithPlans,
   TRIAL_PLAN_CODE,
-  TRIAL_DAYS,
 } = await import("../src/services/entitlement.service.ts");
+const { TRIAL_DAYS, TRIAL_GRACE_DAYS, trialMonthEnds } =
+  await import("../../shared/plans/trial.ts");
 
 const sql = new Client({ connectionString: process.env.DATABASE_URL });
 await sql.connect();
@@ -71,7 +72,7 @@ const request = jsonRequest(base, {
 const summary = {};
 /** A trial that ran its thirty days and ended a minute ago. */
 const lapsedTrial = () => ({
-  startedAt: new Date(Date.now() - TRIAL_DAYS * 86_400_000 - 60_000),
+  startedAt: new Date(Date.now() - (TRIAL_DAYS + TRIAL_GRACE_DAYS) * 86_400_000 - 60_000),
   endsAt: new Date(Date.now() - 60_000),
 });
 
@@ -105,17 +106,14 @@ try {
     TRIAL_PLAN_CODE,
     "ق-128: a new merchant starts on the trial plan, not free"
   );
-  assert.equal(
-    TRIAL_PLAN_CODE,
-    "growth",
-    "ق-128: …and the trial plan is growth — pro would halve the commission in his busiest month"
-  );
+  assert.equal(TRIAL_PLAN_CODE, "growth", "ق-128, ق-558: …and the trial plan is growth, «باقة 45»");
   assert.ok(
     granted.endsAt,
     "ق-128: the trial carries an end date — a free month with no end is a free plan"
   );
   const days = Math.round((granted.endsAt.valueOf() - Date.now()) / 86_400_000);
-  assert.ok(Math.abs(days - TRIAL_DAYS) <= 1, `ق-128: about a month (${days} days)`);
+  const all = TRIAL_DAYS + TRIAL_GRACE_DAYS;
+  assert.ok(Math.abs(days - all) <= 1, `ق-128, ق-558: a month and its week (${days} days)`);
 
   // He can actually use the platform during the trial.
   const during = await activePlanForMerchant(prisma, merchantId);
@@ -140,7 +138,9 @@ try {
     (row) => row.id === merchantId
   );
   assert.equal(listedDuring?.isTrial, true, "ق-181: the owner sees who is on a free month");
-  assert.ok(listedDuring?.subscriptionEndsAt, "…and when it ends");
+  const monthEnds = trialMonthEnds(granted.endsAt).toISOString();
+  assert.equal(listedDuring?.trialEndsAt?.toISOString(), monthEnds, "…and the month's last day");
+  assert.equal(viewDuring.subscription.trialEndsAt?.toISOString(), monthEnds);
 
   // ============================================================
   // 2ب (ق-186 / D-90). He is TOLD before it happens — once.
@@ -155,7 +155,7 @@ try {
 
   await prisma.merchantSubscription.update({
     where: { id: granted.id },
-    data: { endsAt: new Date(Date.now() + 2 * 86_400_000) },
+    data: { endsAt: new Date(Date.now() + (TRIAL_GRACE_DAYS + 2) * 86_400_000) },
   });
   const reminded = await remindEndingTrials();
   assert.equal(reminded.due, 1, "ق-186: two days out, he is due");
@@ -202,6 +202,7 @@ try {
   const rendered = renderMessage(notice);
   assert.match(rendered.subject, /تنتهي/, "ق-186: the subject says what is happening");
   assert.match(rendered.body, /الباقة المجانية/, "…where he lands");
+  assert.match(rendered.body, /أسبوعاً بعده/, "ق-558: …and the week before he does");
   assert.match(rendered.body, /لا يُحذف شيء/, "…and that nothing is deleted");
   summary.reminder = { daysBefore: 2, enqueuedOnce: true, storeless: true };
 

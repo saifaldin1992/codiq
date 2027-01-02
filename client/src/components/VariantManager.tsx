@@ -2,9 +2,9 @@ import { t } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Boxes, LoaderCircle, Plus } from "lucide-react";
 import { SwatchDot, SwatchField } from "@/components/variants/swatch";
-import { QuantityNote, QuantityNoteField } from "@/components/variants/quantity-note";
+import { QuantityNote } from "@/components/variants/quantity-note";
 import { StockForm, type StockChange } from "@/components/variants/stock-form";
-import { VariantField } from "@/components/variants/variant-field";
+import { QuantityNoteField, VariantBoxes } from "@/components/variants/variant-boxes";
 import { VariantOptionsEditor } from "@/components/variants/options-editor";
 import { VariantActions } from "@/components/variants/variant-actions";
 import { Button } from "@/components/ui/button";
@@ -85,43 +85,7 @@ function VariantForm({
       }}
       className="mt-3 grid gap-3 rounded-2xl bg-codiq-surface-sunken p-4 sm:grid-cols-2"
     >
-      <VariantField
-        required
-        label="اسم الخيار"
-        value={draft.name}
-        onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-      />
-      <VariantField
-        required={!includeStock}
-        placeholder={t("productForm.codeAuto")}
-        label="رمز الخيار"
-        value={draft.sku}
-        onChange={(event) => setDraft({ ...draft, sku: event.target.value })}
-      />
-      <VariantField
-        required
-        type="number"
-        min="0"
-        label={t("variants.formPrice")}
-        value={draft.priceIqd}
-        onChange={(event) => setDraft({ ...draft, priceIqd: event.target.value })}
-      />
-      {includeStock ? (
-        <VariantField
-          type="number"
-          min="0"
-          label={t("variants.formStock")}
-          value={draft.stockQuantity}
-          onChange={(event) => setDraft({ ...draft, stockQuantity: event.target.value })}
-        />
-      ) : null}
-      <VariantField
-        type="number"
-        min="0"
-        label={t("variants.formThreshold")}
-        value={draft.lowStockThreshold}
-        onChange={(event) => setDraft({ ...draft, lowStockThreshold: event.target.value })}
-      />
+      <VariantBoxes {...{ draft, setDraft, includeStock }} />
       <label className="flex items-center gap-2 self-end pb-1 text-sm font-bold text-codiq-text-secondary">
         <input
           type="checkbox"

@@ -1,8 +1,8 @@
 /** ق-498 — the platform's home and its pulse: what waits on the owner, and the periods he picks. */
 export const arOwnerHome = {
-  "owner.last.7": "آخر ٧ أيام",
-  "owner.last.30": "آخر ٣٠ يوماً",
-  "owner.last.90": "آخر ٩٠ يوماً",
+  "owner.last.7": "آخر 7 أيام",
+  "owner.last.30": "آخر 30 يوماً",
+  "owner.last.90": "آخر 90 يوماً",
   "owner.noPeriodBefore": "لا توجد مدة سابقة للمقارنة",
   "owner.againstBefore": "{n}٪ عن المدة السابقة",
   "owner.cohortShown": "{n} تاجراً معروضاً",
@@ -27,6 +27,8 @@ export const arOwnerHome = {
   "awaiting.escalated_tickets.hint": "مشكلة طلب لم تُحل بين المتسوّق والمتجر.",
   "awaiting.contact_messages": "رسائل من صفحة «اتصل بنا»",
   "awaiting.contact_messages.hint": "رسالة جديدة لم تُعلَّم بعد أنها عولجت.",
+  "awaiting.market_ready": "السوق جاهز للفتح",
+  "awaiting.market_ready.hint": "فيه 9 متاجر موثّقة، ولا يُفتح للزبائن إلا بضغطة منك.",
   "awaiting.market_stores": "متاجر تطلب دخول السوق",
   "awaiting.market_stores.hint": "متجر قدّم طلبه ولا يظهر في السوق قبل موافقتك.",
   "awaiting.market_deals": "عروض تنتظر موافقتك",

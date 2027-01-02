@@ -89,12 +89,11 @@ export const loginCustomerSchema = z.object({
 });
 
 /**
- * A saved address. `requiredText` owns all four texts (400 INVALID_ADDRESS) and `normalizePhone`
+ * A saved address. `requiredText` owns the texts (400 INVALID_ADDRESS) and `normalizePhone`
  * owns the contact (400 INVALID_PHONE).
  */
 export const createAddressSchema = z.object({
   recipientName: z.unknown().optional(),
-  fullAddress: z.unknown().optional(),
   city: z.unknown().optional(),
   governorate: z.unknown().optional(),
   phoneContact: z.unknown().optional(),

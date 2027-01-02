@@ -7,6 +7,7 @@
  *   latinWords — in a screen, Latin letters are for a company's own name, a file's kind, a key
  *                on the keyboard, or an example of what to type.
  *   DIALECT    — the market speaks one Arabic, the one the rest of the platform speaks.
+ *   oldDigits  — a number is written 123, in every text (ق-567).
  *
  * A word is compared bare: without its vowels, and with or without «و», «ف», «ب», «ل», «ك» and
  * «ال» before it. An entry of two words is two words that follow each other.
@@ -128,6 +129,9 @@ function dialectWord(words) {
       !right && (/[گچ]/u.test(bare) || readings(bare, [/^[وف]/u]).some((form) => DIALECT.has(form)))
   );
 }
+
+export const oldDigits = (text) =>
+  /[٠-٩۰-۹]/u.test(text) ? ["a number in the other digits — write it 123"] : [];
 
 export function oldNames(text) {
   const words = wordsOf(text);

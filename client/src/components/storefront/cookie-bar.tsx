@@ -12,11 +12,11 @@ const CookieConsent = lazy<Bar["default"]>(() =>
 );
 
 export function CookieBar() {
-  const { consentPending, answerConsent } = useStorefront();
+  const { consentPending, answerConsent, config } = useStorefront();
   if (!consentPending) return null;
   return (
     <Suspense fallback={null}>
-      <CookieConsent onAnswer={answerConsent} />
+      <CookieConsent orders={config?.pixels?.ordersToMeta === true} onAnswer={answerConsent} />
     </Suspense>
   );
 }

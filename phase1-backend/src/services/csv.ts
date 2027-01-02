@@ -108,6 +108,11 @@ export function csvLine(
   return `${fields.map(csvField).join(",")}\r\n`;
 }
 
+/** Every cell in quotes: Meta asks for them around a space too. No guard: a machine reads it. */
+export function csvQuotedLine(fields: readonly string[]): string {
+  return `${fields.map((text) => `"${text.replace(/"/g, '""')}"`).join(",")}\r\n`;
+}
+
 /** csvLine with the formula-injection guard applied to every field. */
 export function csvGuardedLine(
   fields: ReadonlyArray<string | number | boolean | null | undefined>

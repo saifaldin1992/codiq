@@ -13,7 +13,8 @@ import type { PlatformActor } from "../../auth/platform-permissions.js";
 import { prisma } from "../../db/prisma.js";
 import { UUID_PATTERN } from "../keyset-cursor.js";
 import { platformActorLabelFor, recordPlatformAuditEvent } from "../platform-audit.service.js";
-import { addMonths, billingSummary, setPaidThrough } from "./billing.js";
+import { addMonths } from "./add-months.js";
+import { billingSummary, setPaidThrough } from "./billing.js";
 import { paymentBase, planChangeOutcome, subscriptionAt } from "./plan-change.js";
 import { lockSubscription } from "./subscription-payments.js";
 
@@ -81,7 +82,7 @@ async function followToCurrent(
     });
     const movedAt = before.endsAt!;
     const held = await subscriptionAt(tx, { id: before.id }, movedAt);
-    const { billing } = planChangeOutcome(held, next.planVersion, false, movedAt);
+    const { billing } = planChangeOutcome(held, next.planVersion, null, movedAt);
     if (!billing) return null;
     now = { paidThrough: billing.due, anchorDay: billing.dueDay };
     for (const payment of next.payments) now = await payAgain(tx, payment, now, recordedByLabel);

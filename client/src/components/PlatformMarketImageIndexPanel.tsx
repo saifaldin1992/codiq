@@ -105,7 +105,7 @@ export function PlatformMarketImageIndexPanel() {
             disabled={running || !status?.pending}
             data-testid="image-index-run"
           >
-            {running ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null} جهّز ٢٠٠ منتج
+            {running ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null} جهّز 200 منتج
           </Button>
         </div>
       </Card>

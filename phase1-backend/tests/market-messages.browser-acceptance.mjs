@@ -130,7 +130,7 @@ try {
   await desk.getByTestId("saved-reply-title").fill("وقت التوصيل");
   await desk.getByTestId("saved-reply-body").fill("يصل طلبك خلال يومين داخل بغداد.");
   await desk.getByTestId("saved-reply-add").click();
-  await desk.getByText("الردود الجاهزة (١)").waitFor();
+  await desk.getByText("الردود الجاهزة (1)").waitFor();
   // ق-477: he is on another page when the customer writes again — a line there says so.
   const elsewhere = await desk.context().newPage();
   await elsewhere.goto(`${base}/merchant/stores/${store.slug}/dashboard/products`);
@@ -170,9 +170,9 @@ try {
   await page.getByRole("button", { name: "نعم" }).click();
   await page.getByTestId("message-rating-star-5").click();
   await page.getByTestId("message-rating-submit").click();
-  await page.getByText("قُيّمت بـ ٥ من ٥ — حُلّت.", { exact: false }).waitFor();
+  await page.getByText("قُيّمت بـ 5 من 5 — حُلّت.", { exact: false }).waitFor();
   await desk.getByRole("button", { name: "كلّ الرسائل" }).click();
-  await desk.getByTestId("store-service-figures").getByText("رضا الزبائن ٥ من ٥").waitFor();
+  await desk.getByTestId("store-service-figures").getByText("رضا الزبائن 5 من 5").waitFor();
   // Writing again opens a new round with the assistant.
   await page.getByTestId("message-input").fill("سؤال آخر");
   await page.getByTestId("message-send").click();

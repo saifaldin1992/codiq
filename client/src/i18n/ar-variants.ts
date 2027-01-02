@@ -1,24 +1,8 @@
-/** Variant pickers, the variant colour swatch (ideas study ك-2) and quantity note (ع-9). */
+/** Variant pickers and the variant colour swatch (ideas study ك-2): what a shopper reads. */
 export const arVariants = {
   "variants.pick": "اختر القياس أو اللون",
-  "variants.formPrice": "سعر الخيار (د.ع)",
-  "variants.formStock": "مخزون الخيار",
-  "variants.formThreshold": "حد تنبيه الخيار",
-  "variants.stockNew": "الكمية الجديدة للخيار",
-  "variants.stockReason": "سبب تعديل المخزون",
-  "variants.stockReasonText": "تعديل مخزون يدوي",
-  "variants.stockSave": "حفظ مخزون الخيار",
   "variants.price": "{price} د.ع",
   "variants.soldOut": "نفد",
   "variants.swatch": "لون الخيار",
   "variants.swatchOn": "أظهر دائرة لون على زر هذا الخيار في صفحة المنتج",
-  "variants.quantityNote": "وصف الكمّيّة (اختياريّ)",
-  "variants.quantityNoteHint": "مثال: 5×5 مل أو علبة 12 قطعة",
-  "variants.options": "القياس واللون وما يشبههما",
-  "variants.addOption": "إضافة خيار",
-  "variants.optionKey": "مفتاح الخيار {n}",
-  "variants.optionKeyHint": "مثال: اللون",
-  "variants.optionValue": "قيمة الخيار {n}",
-  "variants.optionValueHint": "مثال: أحمر",
-  "variants.removeOption": "إزالة الخيار {n}",
 };

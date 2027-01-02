@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { t } from "@/i18n";
-import { toAsciiDigits, wholeNumber } from "@/lib/whole-number";
+import { toAsciiDigits } from "@shared/text/digits";
+import { wholeNumber } from "@/lib/whole-number";
 
 /** Four digits: a barcode scanned while the box is open is no quantity. */
 const MOST = 9999;

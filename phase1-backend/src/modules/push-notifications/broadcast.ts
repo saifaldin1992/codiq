@@ -13,7 +13,7 @@
  * sends can pass for the platform or another store. Sending happens after the answer, in the
  * background: one server takes it up (started_at, renewed while it sends), and a broadcast nobody
  * is sending — the server restarted before it or in the middle — is taken up by the worker's next
- * tick and finished (ق-558, send-offer.ts).
+ * tick and finished (ق-581, send-offer.ts).
  */
 import { HttpError } from "../../auth/auth.errors.js";
 import { dbForMarket } from "../../db/tenant-router.js";
@@ -84,7 +84,7 @@ export async function createBroadcast(
     throw new HttpError(409, "PUSH_NOT_CONFIGURED", "الإشعارات غير مفعّلة على المنصّة بعد.");
   }
   if (!inHours(now)) {
-    const hours = "يُرسَل الإشعار بين ٩ صباحاً و١٠ مساءً بتوقيت بغداد.";
+    const hours = "يُرسَل الإشعار بين 9 صباحاً و10 مساءً بتوقيت بغداد.";
     throw new HttpError(422, "PUSH_QUIET_HOURS", hours);
   }
   const db = dbForMarket();
@@ -108,7 +108,7 @@ export async function createBroadcast(
   return created;
 }
 
-/** Not being sent by anyone: nobody took it up, or the server that did has stopped (ق-558). */
+/** Not being sent by anyone: nobody took it up, or the server that did has stopped (ق-581). */
 const unattended = (now: Date) => ({
   finishedAt: null,
   OR: [{ startedAt: null }, { startedAt: { lt: takenBefore(now) } }],

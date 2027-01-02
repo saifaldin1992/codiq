@@ -4,7 +4,7 @@
  * Every text in `client/src`, `shared` and `phase1-backend/src` is read out of the source (a
  * string, a template, the words between two tags) and held to `helpers/plain-words.mjs`: no old
  * name, no programmer's word. A text of a screen also has no Latin word beyond a company's name,
- * and one of the market no dialect.
+ * and one of the market no dialect. No text writes a number in other digits than 123 (ق-567).
  *
  * What is not read, and why:
  *   - a word whose key ends in `.forDeveloper`: a line for the merchant's own programmer
@@ -16,12 +16,16 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
-import { oldNames, plainWordProblems } from "./helpers/plain-words.mjs";
+import { oldDigits, oldNames, plainWordProblems } from "./helpers/plain-words.mjs";
 
 const NOT_A_SCREEN = [
   [/http\/openapi\.document\.ts$/, "generated from the texts read here"],
   [/modules\/messaging\/assistant\.ts$/, "words a customer may type to the assistant"],
   [/src\/config\/(environment|session|database)-/, "the server's own log at start"],
+  [
+    /notifications\/mail-headers\.ts$/,
+    "the sender's name beside his address: Latin on both copies",
+  ],
 ];
 /** The front page has its own words, for its own reader; the names are the same (ق-487). */
 const FRONT_PAGE = /pages\/home\/|components\/landing\/|i18n\/ar-(home-(numbers|story)|landing)\./;
@@ -74,6 +78,14 @@ for (const file of files) {
   };
   const read = (node) => {
     const text = textOf(node);
+    const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
+    const refuse = (found, said) => {
+      for (const problem of found)
+        problems.push(
+          `  ${file}:${line + 1}: ${problem} — ${said.replace(/\s+/g, " ").trim().slice(0, 90)}`
+        );
+    };
+    if (text !== undefined) refuse(oldDigits(text), text);
     if (text !== undefined && (ARABIC.test(text) || seen(node)) && !isSql(text)) {
       texts += 1;
       const example = attributeOf(node) === "placeholder" || FRONT_PAGE.test(file);
@@ -83,11 +95,7 @@ for (const file of files) {
         : example
           ? oldNames(said)
           : plainWordProblems(said, place);
-      const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
-      for (const problem of found)
-        problems.push(
-          `  ${file}:${line + 1}: ${problem} — ${said.replace(/\s+/g, " ").trim().slice(0, 90)}`
-        );
+      refuse(found, said);
     }
     ts.forEachChild(node, read);
   };

@@ -6,6 +6,7 @@ import { HttpError } from "../../auth/auth.errors.js";
 import { publicUrl } from "../../notifications/messaging-compliance.service.js";
 import { cashToCollectIqd } from "../delivery/fields.js";
 import { orderStatusAr } from "../order-status-labels.js";
+import { LOCALE } from "../../../../shared/text/locale.js";
 
 export const WHATSAPP_TEMPLATE_KEYS = [
   "orderCreated",
@@ -68,7 +69,7 @@ const TEMPLATE_VARIABLES = [
 
 const WHATSAPP_TEMPLATE_MAX_LENGTH = 1000;
 
-const money = new Intl.NumberFormat("ar-IQ", { maximumFractionDigits: 0 });
+const money = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 
 /** Tolerant read with code defaults — the courierDispatch idiom. */
 export function normalizeWhatsappTemplates(
@@ -106,8 +107,8 @@ export function validateWhatsappTemplatesInput(raw: unknown): Record<string, str
     throw new HttpError(422, "INVALID_INPUT", `قالب واتساب غير معروف: ${unknown}`);
   const stored: Record<string, string> = {};
   for (const key of WHATSAPP_TEMPLATE_KEYS) {
-    if (!Object.hasOwn(entries, key)) continue;
     const value = entries[key];
+    if (value === undefined) continue;
     if (typeof value !== "string")
       throw new HttpError(422, "INVALID_INPUT", `قالب واتساب «${key}» يجب أن يكون نصاً.`);
     const trimmed = value.trim();

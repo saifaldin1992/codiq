@@ -1,27 +1,15 @@
 /**
- * Guard — ق-239: ONE clock in the backend, and it lives in the scheduler.
+ * Guard — ق-239, ق-574: no repeating timer in the backend.
  *
- * WHY A RATCHET AND NOT A ONE-TIME FIX. The worker grew to NINE independent
- * `setInterval`s, one at a time, each reasonable on its own and each added by
- * someone who could not see the other eight. Their union covered the clock:
- * simulated at one-second resolution over a full day, the database was awake
- * 100% of the time — and, the part that makes this a ratchet rather than a
- * cleanup, 99.7% of that came from the EIGHT nobody suspected. The five-second
- * outbox loop everyone blamed was worth three tenths of one percent.
+ * WHY A RATCHET. The worker once grew to nine `setInterval`s, one at a time, each reasonable on its
+ * own. Their union kept the database awake 100% of the day, and nothing failed: Neon simply never
+ * slept, and the month's hours ran out. A tenth would cost the same silence.
  *
- * WHAT A TENTH TIMER WOULD COST. Nothing visible. No test fails, no error is
- * logged, no page breaks. Neon simply stops suspending, and the bill returns
- * with no cause anybody can point at — which is exactly how the first nine
- * arrived. A rule that lives in reviewers' memory decays in the same direction.
- * This file is the memory.
+ * Whatever repeats is a job in `src/jobs/list.ts`, and Cloudflare's clock calls for it
+ * (deploy/cloudflare/wrangler.jsonc): a clock inside the server stops when the server sleeps, and
+ * there are as many of them as there are servers.
  *
- * THE SCHEDULER IS THE ONE EXCEPTION, and it is an exception by construction:
- * it holds the single tick that every periodic job now shares.
- *
- * `setTimeout` IS NOT BANNED, deliberately. The outbox loop reschedules itself
- * with one because its delay varies — that is the adaptive backoff which lets
- * the database sleep, the opposite of the defect. A fixed repeating timer is
- * the thing that cannot be reasoned about locally.
+ * `setTimeout` IS NOT BANNED: it waits for one known moment, like the hour of a message.
  *
  * Run: pnpm workertimers:guard
  */
@@ -33,12 +21,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..", "..");
 const srcDir = resolve(here, "..", "src");
 const serverDir = resolve(root, "server");
-
-/** Path (posix, repo-relative) → why this file may own a repeating timer. */
-const ALLOWLIST = {
-  "phase1-backend/src/jobs/scheduler.ts":
-    "THE tick. Every periodic job shares it — that is the whole point of ق-239, and this is the only file that may hold one.",
-};
 
 function walk(dir) {
   const out = [];
@@ -52,32 +34,17 @@ function walk(dir) {
 
 const files = [...walk(srcDir), ...walk(serverDir)];
 const violations = [];
-const seenAllowed = new Set();
 
 for (const file of files) {
   const key = relative(root, file).split("\\").join("/");
   const source = readFileSync(file, "utf8");
-  // Strip block and line comments before looking: this guard's own prose, and
-  // the explanations left behind in worker-entry.ts, name `setInterval` on
-  // purpose. A guard that cannot tell code from the comment explaining it
-  // teaches people to stop writing the comment.
+  // Comments may name it: a guard that cannot tell code from the comment explaining it teaches
+  // people to stop writing the comment.
   const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
   if (!/\bsetInterval\s*\(/.test(code)) continue;
-  if (key in ALLOWLIST) {
-    seenAllowed.add(key);
-    continue;
-  }
   violations.push(
-    `${key} — holds a repeating timer. Register a job with the scheduler (ق-239) instead; nine of these kept Neon awake around the clock.`
+    `${key} — holds a repeating timer. Add a job to src/jobs/list.ts instead: Cloudflare's clock calls for it (ق-574).`
   );
-}
-
-// An allowlist nobody prunes stops meaning anything: an entry that silences
-// nothing is a stale entry and fails too (the deleted-leak-guard idiom).
-for (const key of Object.keys(ALLOWLIST)) {
-  if (!seenAllowed.has(key)) {
-    violations.push(`${key} — allowlisted but holds no timer any more; remove the stale entry.`);
-  }
 }
 
 if (violations.length) {
@@ -86,17 +53,5 @@ if (violations.length) {
 }
 
 console.log(
-  JSON.stringify(
-    {
-      suite: "worker-timers",
-      status: "passed",
-      summary: {
-        filesScanned: files.length,
-        repeatingTimers: seenAllowed.size,
-        where: [...seenAllowed],
-      },
-    },
-    null,
-    2
-  )
+  JSON.stringify({ suite: "worker-timers", status: "passed", filesScanned: files.length })
 );

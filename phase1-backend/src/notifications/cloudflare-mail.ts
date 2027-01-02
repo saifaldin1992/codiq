@@ -6,6 +6,7 @@
  * can still have been returned by the recipient's own server.
  */
 import type { EmailMessage } from "./email-message.js";
+import { senderFrom } from "./mail-headers.js";
 import type { NotificationProvider, ProviderResult } from "./notification-provider.js";
 
 interface CloudflareMailSettings {
@@ -21,7 +22,7 @@ export function cloudflareMailSettingsFromEnv(
   const token = env.CODIQ_CF_MAIL_API_TOKEN?.trim();
   const accountId = env.CODIQ_CF_MAIL_ACCOUNT_ID?.trim();
   const from = env.CODIQ_CF_MAIL_FROM?.trim() || env.CODIQ_MAIL_FROM?.trim();
-  return token && accountId && from ? { token, accountId, from } : null;
+  return token && accountId && from ? { token, accountId, from: senderFrom(from, env) } : null;
 }
 
 interface Answer {
@@ -101,7 +102,7 @@ export class CloudflareEmailProvider implements NotificationProvider {
   }
 }
 
-/** «كودك <no-reply@…>» as the two fields this API takes. */
+/** «كودك <noreply@…>» as the two fields this API takes. */
 function sender(from: string) {
   const [, name, address] = /^(.*)<([^<>]+)>$/.exec(from) ?? [];
   if (!address) return from;

@@ -15,18 +15,21 @@ import { optional } from "@/lib/net";
 import type { LoadState, Offer, PublicPlan } from "@/lib/offer";
 import { type BillingCycle, PlanCard } from "./PlanCard";
 import { PlanMove } from "./PlanMove";
-import { freeMonths } from "./plan-words";
+import { freeMonths, largestSold } from "./plan-words";
 import { usePlanRequest } from "./use-plan-request";
 
-/** Who is signed in as a merchant, and on which plan; a visitor is the expected case, so silent. */
+/**
+ * The plan of who is signed in as a merchant, which may be one the prices do not show (ق-558); a
+ * visitor is the expected case, so silent.
+ */
 function useMyPlan() {
-  const [code, setCode] = useState<string | null>(null);
+  const [plan, setPlan] = useState<{ code: string; monthlyPriceIqd: number } | null>(null);
   useEffect(() => {
-    void optional<{ plan?: { code?: string } }>("/api/merchant/subscription").then((answer) =>
-      setCode(answer?.plan?.code ?? null)
-    );
+    void optional<{ plan?: { code: string; monthlyPriceIqd: number } }>(
+      "/api/merchant/subscription"
+    ).then((answer) => setPlan(answer?.plan ?? null));
   }, []);
-  return code;
+  return plan;
 }
 
 function CycleChoice(props: {
@@ -78,8 +81,7 @@ export function PlansForSale(props: { offer: Offer; state: LoadState; onRetry: (
   const { plans } = props.offer;
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
   const ask = usePlanRequest();
-  const myCode = useMyPlan();
-  const mine = plans.find((plan) => plan.code === myCode);
+  const mine = useMyPlan();
   if (props.state === "loading")
     return (
       <LoadingLine className="text-center" testId="plans-loading">
@@ -102,7 +104,7 @@ export function PlansForSale(props: { offer: Offer; state: LoadState; onRetry: (
       ) : null}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {plans.map((plan) => (
-          <PlanCard key={plan.code} plan={plan} cycle={cycle}>
+          <PlanCard key={plan.code} plan={plan} cycle={cycle} like={largestSold(plans)}>
             {mine ? (
               <PlanMove plan={plan} mine={mine} ask={ask} wide />
             ) : (

@@ -20,6 +20,7 @@
  *    phone: 10 attempts / 10 min, and ORDER_TRACK_DAY_MISSES misses a day (ق-469: a store's
  *    numbers follow one another).
  */
+import { toAsciiDigits } from "../../../shared/text/digits.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { toE164 } from "../auth/identity.js";
 import { prisma } from "../db/prisma.js";
@@ -81,10 +82,7 @@ const normalizeTrackingPhone = toE164;
 
 /** «#١٠٢٤» is 1024: his keyboard's digits, the sign and the spaces a paste brings. */
 export const asOrderNumber = (typed: string) =>
-  typed
-    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
-    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
-    .replace(/[\s#\u200e\u200f\u2066-\u2069]/g, "");
+  toAsciiDigits(typed).replace(/[\s#\u200e\u200f\u2066-\u2069]/g, "");
 
 /**
  * Shape validation only — the two fields must be present, textual, and of sane

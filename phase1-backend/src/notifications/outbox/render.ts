@@ -13,11 +13,15 @@ import { AGENCY_EVENT, agencyMessage } from "../agency-message.js";
 import { DOMAIN_EVENTS, domainMessage } from "../domain-message.js";
 import { BILLING_NOTICE_EVENTS, billingMessage } from "../billing-message.js";
 import { featuresStoppingMessage } from "../features-stopping-message.js";
+import { planFitMessage } from "../plan-fit-message.js";
+import { idleStoreMessage } from "../idle-store-message.js";
+import { webhookStoppedMessage } from "../webhook-stopped-message.js";
 import { ORDER_LIMIT_EVENTS, orderLimitMessage } from "../order-limit-message.js";
+import { TILL_MONTH_EVENTS, tillMonthMessage } from "../till-month-message.js";
+import { trialEndingMessage } from "../trial-ending-message.js";
 import { supportReplyTo, supportReplyToFromEnv } from "../notification-provider.js";
 import { storeSupportReplyTo } from "../../services/storefront-config.service.js";
 import { stockForecastFor } from "../../services/stock-forecast.service.js";
-import { baghdadDay } from "../../services/store-traffic.service.js";
 
 interface RenderedMessage {
   subject: string;
@@ -209,44 +213,19 @@ export function renderMessage(row: {
   if (row.eventType === AGENCY_EVENT) return agencyMessage(storeName, payload, linkLine);
   if (DOMAIN_EVENTS.includes(row.eventType))
     return domainMessage(row.eventType, storeName, payload, linkLine);
+  if (row.eventType === "store.webhook_stopped") return webhookStoppedMessage(payload);
   // ق-250: a maintenance window that touches this merchant (scheduled, ended, cancelled).
   if ((MAINTENANCE_NOTICE_EVENTS as readonly string[]).includes(row.eventType))
     return maintenanceMessage(row.eventType, payload);
   if (ORDER_LIMIT_EVENTS.includes(row.eventType)) return orderLimitMessage(row.eventType, payload);
+  if (TILL_MONTH_EVENTS.includes(row.eventType)) return tillMonthMessage(payload);
   if (row.eventType === "subscription.features_stopping") return featuresStoppingMessage(payload);
+  if (row.eventType === "subscription.plan_fit") return planFitMessage(payload);
+  if (row.eventType === "subscription.store_idle") return idleStoreMessage(payload);
   // ق-275: his subscription payment is due, or the grace is over.
   if ((BILLING_NOTICE_EVENTS as readonly string[]).includes(row.eventType))
     return billingMessage(row.eventType, payload, supportReplyToFromEnv() !== null);
-  // ق-186 (D-90): the trial is ending. The one message that turns a silent
-  // downgrade into a decision he was actually offered.
-  //
-  // It names the date, the days left and the plan he lands on, and it says
-  // plainly that nothing is deleted and no shop closes — because the fear this
-  // message creates ("do I lose my shop?") is worse than the fact, and a
-  // merchant who is frightened by his own platform does not come back to read
-  // the second paragraph. ق-128's job guarantees the landing is real: he moves
-  // to the free plan, he is never left without a subscription.
-  if (row.eventType === "trial.ending") {
-    const days = Number(payload.daysLeft ?? 3);
-    const endsAt = payload.endsAt ? new Date(String(payload.endsAt)) : null;
-    const date = endsAt ? baghdadDay(endsAt) : null; // Baghdad's day (ق-347)
-    const remaining = days === 1 ? "غداً" : days === 2 ? "بعد يومين" : `بعد ${days} أيام`;
-    // The closing invitation is conditional on ق-184's reply address actually
-    // existing. Telling a merchant to «reply to this message» when the platform
-    // set no Reply-To would send him at `no-reply@` and bounce — a promise the
-    // deployment cannot keep is worse than no invitation at all.
-    const replyTo = supportReplyToFromEnv();
-    return {
-      subject: `تجربتك المجانية في كودك تنتهي ${remaining}`,
-      body:
-        `تنتهي تجربتك المجانية ${remaining}${date ? ` (${date})` : ""}.` +
-        `\n\nبعدها ينتقل حسابك تلقائياً إلى الباقة المجانية. متجرك يبقى مفتوحاً، وطلباتك وزبائنك ومنتجاتك كما هي — لا يُحذف شيء ولا يتوقف بيع.` +
-        `\nالذي يتغير هو حدود الباقة فقط.` +
-        (replyTo
-          ? `\n\nإن أردت البقاء على باقتك الحالية، راسلنا بالرد على هذه الرسالة قبل انتهاء المدة.`
-          : ``),
-    };
-  }
+  if (row.eventType === "trial.ending") return trialEndingMessage(payload);
   // MD-3: the merchant's own daily summary. This sits ABOVE the fallback below,
   // which renders ANY unmatched event type as a low-stock alert — a digest
   // landing there would reach him dressed as a stock warning.

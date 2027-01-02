@@ -31,9 +31,7 @@ export function reviewed(order: OrderView): Reviewed {
       totalIqd: item.priceSnapshotIqd * item.quantity,
     })),
     who: [name, phone && displayPhone(phone), order.secondPhone.trim()],
-    address: to
-      ? [knownDelivery?.governorate ?? "", to.city, to.fullAddress, to.landmark ?? ""]
-      : [],
+    address: to ? [knownDelivery?.governorate ?? "", to.city, to.landmark] : [],
     pickup: pickup ? [t("pickup.title"), order.config?.contact?.addressLine ?? ""] : undefined,
     payment: order.method.displayName,
     discountIqd: order.subtotal + fee - order.total,

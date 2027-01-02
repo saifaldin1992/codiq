@@ -170,7 +170,7 @@ interface EnvelopeHeader {
   kid: string;
   chunkBytes: number;
   createdAt: string;
-  /** What a picture is served as, so that it comes back the same from any store (ق-556). */
+  /** What a picture is served as, so that it comes back the same from any store (ق-579). */
   contentType?: string;
 }
 

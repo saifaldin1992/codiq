@@ -27,7 +27,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { HttpError } from "../auth/auth.errors.js";
-import { cardOffered, cardTaken } from "./store-card.js";
+import { cardNeedsPlan, cardOffered, cardTaken } from "./store-card.js";
 
 type PaymentMethodKind = "cod" | "manual_transfer" | "gateway";
 
@@ -112,6 +112,12 @@ const WALLET_NUMBER = /^[+0-9][0-9 -]{5,29}$/;
 
 /** The catalogue as this store has it: the card is his to switch on once open here (ق-550). */
 async function catalogueOf(storeId: string): Promise<readonly PaymentMethodDefinition[]> {
+  if (await cardNeedsPlan(prisma, storeId))
+    return PAYMENT_METHOD_CATALOG.map((entry) =>
+      entry.code === "card"
+        ? { ...entry, unavailableReason: "ليس في باقتك. تجد الباقات في «باقتي واشتراكي»." }
+        : entry
+    );
   if (!(await cardOffered(prisma, storeId))) return PAYMENT_METHOD_CATALOG;
   const hint = "يدفع الزبون ببطاقته أولاً، وبعدها تجهّز الطلب.";
   return PAYMENT_METHOD_CATALOG.map(({ unavailableReason, ...entry }) =>

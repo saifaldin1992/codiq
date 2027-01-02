@@ -4,7 +4,9 @@ import { fieldLabel } from "./field-labels.js";
 import { HttpError } from "../auth/auth.errors.js";
 import { prisma } from "../db/prisma.js";
 import { assertWithinPlanLimit } from "./entitlement.service.js";
+import { makeRoomFor } from "./plan-fit/by-hand.js";
 import { productTexts, textsPayload } from "./product-fields.js";
+import { withPriceCuts } from "./price-cuts.js";
 import { salePayload } from "./product-sale-fields.js";
 import {
   encodeListCursor,
@@ -29,6 +31,7 @@ import { AT_TILL, refuseOptionOnDigital } from "./digital-codes.js";
 import { applyVariantInventory, type StockActor } from "./variant-inventory.js";
 import { nextOptionCode, nextProductCode, productIdFor, takeCodeTurn } from "./product-codes.js";
 import { dropVariant, variantHold } from "./variant-removal.js";
+import { inCategoryRoom } from "./entitlement/category-room.js";
 
 export { inventoryWriteHooks } from "./variant-inventory.js";
 
@@ -248,20 +251,19 @@ export async function createCategory(storeId: string, body: Record<string, unkno
   const name = requiredText(body.name, "name", 120);
   const normalizedName = normalizeName(name);
   const parentCategoryId = await resolveParentCategoryId(storeId, body.parentCategoryId);
-  // PG-2 LIVE: a name held by a trashed category is free to reuse, exactly as
-  // the partial unique index product_categories_store_name_live_key allows.
+  // PG-2 LIVE: a trashed category's name is free to reuse, as its partial unique index allows.
   const existing = await prisma.productCategory.findFirst({
     where: { storeId, normalizedName, ...LIVE },
     select: { id: true },
   });
   if (existing) throw new HttpError(409, "DUPLICATE_CATEGORY", "يوجد تصنيف بهذا الاسم في المتجر.");
-  return prisma.productCategory.create({
-    data: {
-      ...{ storeId, name, normalizedName, parentCategoryId: parentCategoryId ?? null },
-      position: await nextCategoryPosition(storeId),
-    },
-    select: { id: true, name: true, parentCategoryId: true, createdAt: true },
-  });
+  const position = await nextCategoryPosition(storeId);
+  return inCategoryRoom(storeId, (tx) =>
+    tx.productCategory.create({
+      data: { storeId, name, normalizedName, parentCategoryId, position },
+      select: { id: true, name: true, parentCategoryId: true, createdAt: true },
+    })
+  );
 }
 
 export async function updateCategory(
@@ -323,10 +325,7 @@ export async function listProducts(
     ...(found ? { id: { in: found.ids } } : {}),
     ...keysetWhere("createdAt", "desc", cursor),
   };
-  // The id tiebreaker is load-bearing, not cosmetic: a CSV import writes many
-  // products in the same transaction, so createdAt alone leaves their relative
-  // order undefined and the keyset cursor can then skip or repeat rows across
-  // pages. Every other paginated list in the platform already sorts this way.
+  // The id breaks the tie: a CSV import writes many products at one createdAt.
   const rows = await prisma.product.findMany({
     where,
     include: productInclude,
@@ -336,7 +335,8 @@ export async function listProducts(
   const { page, nextCursor } = pageOf(rows, limit, (last) =>
     encodeListCursor(CATALOG_LIST_KIND, last.createdAt, last.id)
   );
-  return { products: page.map(productPayload), nextCursor, searchCapped: found?.capped ?? false };
+  const products = await withPriceCuts(prisma, page.map(productPayload));
+  return { products, nextCursor, searchCapped: found?.capped ?? false };
 }
 
 /**
@@ -386,7 +386,8 @@ export async function searchPosProducts(storeId: string, needle: string, limit: 
       },
     },
   });
-  return { products: inSearchOrder(page.hits, rows), hasMore: page.hasMore };
+  const products = await withPriceCuts(prisma, inSearchOrder(page.hits, rows));
+  return { products, hasMore: page.hasMore };
 }
 
 /** What the merchant wrote for a new product, read and checked before the transaction opens. */
@@ -519,17 +520,13 @@ export async function updateProduct(
     data.category = categoryId === null ? { disconnect: true } : { connect: { id: categoryId } };
   // ق-243: stock is not accepted here (the schema names the door): `existing` was read outside
   // this transaction, so its stock is stale; the inventory endpoints lock and read their own.
+  const where = { id: existing.id };
   return prisma.$transaction(async (tx) => {
+    if (existing.planHiddenAt && data.isActive) await makeRoomFor(tx, existing);
     // Both prices move together: the old «قبل» goes first, or it would refuse the new price.
-    if (before !== undefined)
-      await tx.product.update({ where: { id: existing.id }, data: { compareAtPriceIqd: null } });
+    if (before !== undefined) await tx.product.update({ where, data: { compareAtPriceIqd: null } });
     await moveOptionFacts(tx, existing, { sku, name, priceIqd, lowStockThreshold });
-    const product = await tx.product.update({
-      where: { id: existing.id },
-      data,
-      include: productInclude,
-    });
-    return productPayload(product);
+    return productPayload(await tx.product.update({ where, data, include: productInclude }));
   });
 }
 

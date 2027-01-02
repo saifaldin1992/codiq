@@ -90,7 +90,7 @@ try {
           phoneContact: phone,
           governorate: "Baghdad",
           city: "بغداد",
-          fullAddress: "الكرادة، شارع ٦٢، دار ٩",
+          landmark: "الكرادة، شارع ٦٢، دار ٩",
         },
         paymentMethodCode: "cod",
         ...body,
@@ -249,7 +249,7 @@ try {
         phone: `0775${digits}`,
         governorate: "Baghdad",
         city: "بغداد",
-        fullAddress: "المنصور، شارع ١٤ رمضان",
+        landmark: "المنصور، شارع ١٤ رمضان",
         ...body,
       },
     });

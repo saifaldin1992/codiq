@@ -121,7 +121,7 @@ async function registerCustomer(slug, fullName, email) {
     token: registered.payload.accessToken,
     body: {
       recipientName: fullName,
-      fullAddress: "شارع التدليل 1",
+      landmark: "شارع التدليل 1",
       city: "Baghdad",
       governorate: "Baghdad",
       phoneContact: phone,
@@ -529,10 +529,13 @@ try {
     await cartAdd(storeA.slug, masterOff.token, { productId: staple.id, quantity: 1 })
   );
   await driveToOutForDelivery(tokenA, storeA.slug, masterOffOrder.id);
-  assert.equal(
-    await prisma.notificationOutbox.count({ where: { orderId: masterOffOrder.id } }),
-    0,
-    "master switch off silences every channel"
+  assert.deepEqual(
+    await prisma.notificationOutbox.findMany({
+      where: { orderId: masterOffOrder.id },
+      select: { eventType: true, recipientKind: true },
+    }),
+    [{ eventType: "order.created", recipientKind: "merchant" }],
+    "master switch off silences all but the merchant's mail of the order itself (ق-566)"
   );
   await prisma.notificationSettings.update({
     where: { storeId: storeA.id },
@@ -604,8 +607,8 @@ try {
   assert.equal(settingsView.status, 200);
   assert.deepEqual(
     settingsView.payload.settings.preferences,
-    { orderCreated: true, orderStatusChanged: true, lowStock: true },
-    "the phase-15 preferences shape must stay EXACTLY three keys"
+    { orderStatusChanged: true, lowStock: true },
+    "the phase-15 preferences shape must stay EXACTLY these two keys"
   );
   assert.deepEqual(settingsView.payload.settings.courierDispatch, { enabled: true });
   // A preferences write must not clobber courierDispatch, and vice versa.
@@ -1048,7 +1051,7 @@ try {
   const { addressForCheckout } = await import("../src/services/storefront/addresses.ts");
   const typed = {
     recipientName: "زبونة الدفتر",
-    fullAddress: "شارع الربيع 9",
+    landmark: "شارع الربيع 9",
     city: "Baghdad",
     governorate: "Baghdad",
     phoneContact: booker.phone,
@@ -1064,14 +1067,14 @@ try {
     const added = await request(`/store/${storeA.slug}/account/addresses`, {
       method: "POST",
       token: booker.token,
-      body: { ...typed, fullAddress: `شارع ${filled}` },
+      body: { ...typed, landmark: `شارع ${filled}` },
     });
     assert.equal(added.status, 201, JSON.stringify(added.payload));
   }
   const overflow = await request(`/store/${storeA.slug}/account/addresses`, {
     method: "POST",
     token: booker.token,
-    body: { ...typed, fullAddress: "شارع الحادي والعشرين" },
+    body: { ...typed, landmark: "شارع الحادي والعشرين" },
   });
   assert.deepEqual([overflow.status, overflow.payload.error?.code], [422, "ADDRESS_BOOK_FULL"]);
   summary.addressBook = { reused: true, max: await bookCount() };

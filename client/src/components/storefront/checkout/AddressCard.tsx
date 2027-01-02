@@ -120,8 +120,7 @@ function SavedAddresses({
               ) : null}
             </span>
             <span className="mt-1 block text-sm leading-6 text-codiq-text-muted">
-              {address.fullAddress}، {address.city}، {governorateLabel(address.governorate)}
-              {address.landmark ? ` — ${address.landmark}` : ""}
+              {address.landmark}، {address.city}، {governorateLabel(address.governorate)}
             </span>
             <span className="mt-1 block text-xs font-bold text-codiq-text-secondary" dir="ltr">
               {address.phoneContactNormalized}

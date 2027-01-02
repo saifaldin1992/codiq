@@ -1,6 +1,7 @@
 /** ق-408, ق-409, ق-414 — the words and the shapes of the account between a merchant and Codiq. */
 import { RENEWAL_NOTICE_DAYS } from "@shared/plans/renewal";
 import { arAccount, arPaymentMethods } from "@/i18n/ar-account";
+import { baghdadToday, dayForDisplay } from "@/lib/baghdad-time";
 import { numberFormat } from "@/lib/locale";
 
 export function accountText(key: keyof typeof arAccount, values: Record<string, string> = {}) {
@@ -15,6 +16,12 @@ export const versionPublished = (version: number) =>
   });
 
 export type PaymentMethod = keyof typeof arPaymentMethods;
+/** The first month's money, in hand: how it came and the day it did. */
+export type FirstPayment = { method: PaymentMethod; day: string };
+/** A past day is its noon; today is now, which the server writes itself. */
+export const paidAtOf = (day: string) =>
+  !day || day >= baghdadToday() ? undefined : dayForDisplay(day).toISOString();
+
 export const PAYMENT_METHODS = Object.entries(arPaymentMethods) as [PaymentMethod, string][];
 
 export type PaymentLine = {

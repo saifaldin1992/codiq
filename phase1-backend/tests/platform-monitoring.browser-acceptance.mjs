@@ -231,12 +231,12 @@ try {
   await open(page, "/sign-ins");
   const tried = page.getByTestId("tried-account");
   await seen(tried.getByText("علي المحاسب، من طاقمك"));
-  await seen(tried.getByText("٤ محاولات"));
+  await seen(tried.getByText("4 محاولات"));
   await picture(page, "p-signins");
   await open(wide, "/sign-ins");
   await picture(wide, "d-signins");
   await page.getByTestId("tries-shops").click();
-  await seen(page.getByText("لا محاولات خطأ في آخر ٢٤ ساعة."));
+  await seen(page.getByText("لا محاولات خطأ في آخر 24 ساعة."));
   await page.getByTestId("tries-mine").click();
   const devices = page.getByTestId("open-device");
   assert.equal(await devices.count(), 3, "his two, and the member's");

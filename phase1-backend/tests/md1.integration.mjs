@@ -58,15 +58,15 @@ const { prisma } = await import("../src/db/prisma.ts");
 
 /**
  * ق-128: put ONE merchant on a fixed plan, because this suite tests a plan's caps.
- * «starter» (100 products, 300 orders): the search-cap section alone creates more
- * than the free plan's 6 products, and the cap section clamps this plan itself.
+ * «باقة 45» (600 products, 1,600 orders): the search-cap section alone creates more
+ * than the free plan's 30 products, and the cap section clamps this plan itself.
  *
  * Scoped to a merchant on purpose. A blanket updateMany lowers the cap for every
  * merchant in the suite mid-run, which retroactively puts ones that already used
  * a higher plan's allowance over their limit — and the next unrelated assertion
  * fails with a 403 that has nothing to do with what it was testing.
  */
-const PINNED_PLAN = "starter";
+const PINNED_PLAN = "growth";
 async function pinToPlan(merchantId) {
   const plan = await prisma.plan.findUniqueOrThrow({
     where: { code: PINNED_PLAN },
@@ -131,7 +131,7 @@ async function registerCustomer(slug, fullName) {
     token: registered.payload.accessToken,
     body: {
       recipientName: fullName,
-      fullAddress: "شارع المدى 1",
+      landmark: "شارع المدى 1",
       city: "Baghdad",
       governorate: "Baghdad",
       phoneContact: phone,

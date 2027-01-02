@@ -25,6 +25,7 @@ import {
   marketCategoryTree,
 } from "./categories.service.js";
 import type { ProductMarketFieldsInput } from "../../http/schemas/product-details.schema.js";
+import { LOCALE } from "../../../../shared/text/locale.js";
 
 export async function storeCategoryMappings(storeId: string) {
   // Bounded: a store's own categories (three levels, a few dozen at most) beside the market tree.
@@ -204,7 +205,7 @@ export async function updateProductMarketFields(
     throw new HttpError(
       422,
       "COMPARE_AT_NOT_ABOVE_PRICE",
-      `السعر قبل الخصم يجب أن يكون أعلى من سعر المنتج (${current.priceIqd.toLocaleString("en-US")} د.ع).`
+      `السعر قبل الخصم يجب أن يكون أعلى من سعر المنتج (${current.priceIqd.toLocaleString(LOCALE)} د.ع).`
     );
   }
   const fields = prisma.product.update({

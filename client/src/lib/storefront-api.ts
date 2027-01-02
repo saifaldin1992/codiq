@@ -150,7 +150,8 @@ export type StorefrontConfig = StoreOrderTerms & {
   trustBadges?: TrustBadge[]; // م-5
   productNumbers?: true; // ق-537
   theme?: { accent?: string; font?: StoreFont }; // م-2: absent on the platform's own look
-  pixels?: StorefrontPixelIds;
+  /** `ordersToMeta` (ق-570): the server tells Meta of the orders of whoever agrees. */
+  pixels?: StorefrontPixelIds & { ordersToMeta?: true };
   vacation?: { message: string };
   availability: {
     // ق-249: always present — the shell never guesses whether the store is open.
@@ -189,11 +190,10 @@ export type RailProduct = Pick<
 export type Address = {
   id: string;
   recipientName: string;
-  fullAddress: string;
   city: string;
   governorate: string;
   phoneContactNormalized: string;
-  landmark: string | null;
+  landmark: string;
   isDefault: boolean;
   createdAt: string;
 };
@@ -428,13 +428,13 @@ export const storefrontApi = {
       method: "POST",
       body: JSON.stringify(body),
     }),
-  // CD-3 — the returns portal. Asking is not returning: these only create and
-  // read requests; the merchant's approval is what moves the order.
+  // CD-3 — the returns: these only create and read requests; the merchant decides.
   returns: (slug: string, cursor?: string | null) =>
     storefrontRequest<{
       requests: {
         id: string;
         status: "requested" | "approved" | "rejected" | "withdrawn";
+        kind: "refund" | "exchange";
         reason: string;
         decisionNote: string | null;
         decidedAt: string | null;
@@ -506,7 +506,7 @@ export const storefrontApi = {
   updateAddress: (
     slug: string,
     addressId: string,
-    address: Omit<Address, "id" | "createdAt" | "phoneContactNormalized"> & { phoneContact: string }
+    address: Partial<Omit<Address, "id" | "createdAt"> & { phoneContact: string }>
   ) =>
     storefrontRequest<{ address: Address }>(path(slug, "account", "addresses", addressId), {
       method: "PATCH",

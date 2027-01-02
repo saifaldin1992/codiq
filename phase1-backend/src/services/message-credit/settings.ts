@@ -30,7 +30,7 @@ const cost = z
   .nullable();
 
 export const creditSettingsSchema = z.object({
-  packPriceIqd: whole(10_000_000, "سعر ٥٠٠ رمز رقم صحيح أكبر من صفر."),
+  packPriceIqd: whole(10_000_000, "سعر 500 رمز رقم صحيح أكبر من صفر."),
   smsUnits: whole(100, "رموز الرسالة العادية رقم صحيح بين 1 و100."),
   trialCodes: codesOrNone("رموز شهر التجربة"),
   startGiftCodes: codesOrNone("رموز هدية البداية"),

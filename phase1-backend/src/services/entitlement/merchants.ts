@@ -20,6 +20,7 @@ import {
   platformActorLabelFor,
   recordPlatformAuditEvent,
 } from "../platform-audit.service.js";
+import { nextMonthPrices, offerViews } from "./first-offer.js";
 import { subscriptionSummary, merchantEntitlementsView } from "./subscribe.js";
 import { activePlanForMerchant } from "./plans.js";
 import { billingSummary } from "./billing.js";
@@ -57,6 +58,11 @@ const DIRECTORY_ROW = {
   _count: { select: { stores: true } },
 } satisfies Prisma.MerchantSelect;
 
+const trialOf = (row?: Parameters<typeof subscriptionSummary>[0]) => {
+  const { isTrial, trialEndsAt } = subscriptionSummary(row ?? null);
+  return { isTrial, trialEndsAt };
+};
+
 /**
  * D-74: this took NO ARGUMENTS and returned every merchant on the platform, so
  * the owner's directory grew one row per signup forever and the query had no
@@ -81,7 +87,14 @@ export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unk
     prisma,
     page.flatMap((merchant) => merchant.subscriptions.map((row) => row.id))
   );
+  const prices = await nextMonthPrices(prisma, terms.values());
+  const offers = await offerViews(
+    prisma,
+    page.map(({ id, subscriptions: [held] }) => ({ id, planCode: held?.plan.code }))
+  );
   const merchants = page.map((merchant) => ({
+    // ق-181, ق-558: who is on a free month, and its last day.
+    ...trialOf(merchant.subscriptions[0]),
     id: merchant.id,
     email: merchant.email,
     businessName: merchant.businessName,
@@ -93,14 +106,13 @@ export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unk
     storeCount: merchant._count.stores,
     plan: merchant.subscriptions[0]?.plan ?? null,
     subscribedAt: merchant.subscriptions[0]?.startedAt ?? null,
-    // ق-181: the owner sees who is on a free month and when it ends.
-    subscriptionEndsAt: merchant.subscriptions[0]?.endsAt ?? null,
-    isTrial: subscriptionSummary(merchant.subscriptions[0] ?? null).isTrial,
     // Phase 30: who is late, and until when each is paid.
     billingState: billingSummary(merchant.subscriptions[0] ?? null).state,
     paidThrough: merchant.subscriptions[0]?.paidThrough ?? null,
     // ق-415: what a month costs in his next payment.
-    renewalPriceIqd: terms.get(merchant.subscriptions[0]?.id)?.renewal.monthlyPriceIqd ?? null,
+    renewalPriceIqd: prices.get(merchant.subscriptions[0]?.id) ?? null,
+    // ق-561: the first merchants' offer, while it is his to take or his price.
+    offer: offers.get(merchant.id) ?? null,
   }));
   return { merchants, nextCursor };
 }
@@ -108,14 +120,16 @@ export async function listMerchantsWithPlans(rawLimit?: unknown, rawCursor?: unk
 /** What the person who changes a plan confirmed (ق-410) — see plan-change.ts. */
 type PlanChangeAnswer = Pick<
   PlanChange,
-  "expectedSubscriptionId" | "acceptLostDays" | "paymentMethod"
+  "expectedSubscriptionId" | "acceptLostDays" | "paymentMethod" | "paidAt"
 >;
 const changeAnswer = ({
   expectedSubscriptionId,
   acceptLostDays,
   paymentMethod,
+  paidAt,
 }: PlanChangeAnswer) => ({
   paymentMethod,
+  paidAt,
   expectedSubscriptionId,
   acceptLostDays,
 });
@@ -188,9 +202,9 @@ export async function createUpgradeRequest(merchantId: string, body: Record<stri
   }
   const plan = await prisma.plan.findUnique({
     where: { code: body.planCode },
-    select: { id: true, isActive: true },
+    select: { id: true, isActive: true, isListed: true },
   });
-  if (!plan || !plan.isActive)
+  if (!plan?.isActive || !plan.isListed)
     throw new HttpError(404, "RESOURCE_NOT_FOUND", "الباقة المطلوبة غير متاحة.");
   const currentPlan = await activePlanForMerchant(prisma, merchantId);
   if (currentPlan.id === plan.id)

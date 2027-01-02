@@ -109,7 +109,7 @@ try {
   const pointsCoupon = await prisma.platformCoupon.create({
     data: {
       code: `P${tag}`,
-      title: `٢٠٠٠ دينار بالنقاط ${tag}`,
+      title: `2000 دينار بالنقاط ${tag}`,
       kind: "fixed",
       amountOffIqd: 2000,
       pointsCost: 50,
@@ -169,7 +169,7 @@ try {
       phoneVerifiedAt: new Date(),
       governorateKey: "Baghdad",
       districtId: karrada.id,
-      addressLine: "شارع ٦٢",
+      addressLine: "شارع 62",
       isDefault: true,
     },
   });
@@ -181,10 +181,10 @@ try {
   await page.getByTestId("market-product-added").waitFor();
   await page.goto(`${base}/market/checkout/${store.slug}`);
   await page.getByTestId("market-checkout-platform-coupons").waitFor();
-  assert.match(await page.getByTestId("market-checkout-total").innerText(), /٥٣٬٠٠٠|53,000/);
+  assert.match(await page.getByTestId("market-checkout-total").innerText(), /53,000/);
   await page.getByTestId(`market-checkout-platform-${code}`).check();
   await page.waitForFunction(() =>
-    /٤٨٬٠٠٠|48,000/.test(
+    /48,000/.test(
       document.querySelector('[data-testid="market-checkout-total"]')?.textContent ?? ""
     )
   );
@@ -219,11 +219,11 @@ try {
     data: { shopperId: shopper.id, delta: 60, reason: "granted" },
   });
   await page.goto(`${base}/market/points`);
-  assert.match(await page.getByTestId("market-points-balance").innerText(), /٦٠|60/);
+  assert.match(await page.getByTestId("market-points-balance").innerText(), /60/);
   await page.getByTestId(`market-points-redeem-${pointsCoupon.code}`).click();
   await page.getByTestId("market-points-notice").waitFor();
   await page.waitForFunction(() =>
-    /^\s*(١٠|10)\s/.test(
+    /^\s*10\s/.test(
       document.querySelector('[data-testid="market-points-balance"]')?.textContent ?? ""
     )
   );

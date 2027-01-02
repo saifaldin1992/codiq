@@ -39,13 +39,15 @@
  * 3. A STORM MUST NOT COST US THE QUOTA. The free plan allows 5,000 events a
  *    month. The 2026-09-09 outage produced a 500 on essentially every request —
  *    left unbounded it would have burned a month of quota in an afternoon and
- *    gone blind precisely when it mattered. The DSN carries a server-side cap of
- *    150 events/hour, and `beforeSend` drops the expected 4xx class entirely: a
- *    404 or a validation refusal is the platform WORKING, and reporting it is
- *    how a signal becomes noise nobody reads (ق-231's lesson, applied again).
+ *    gone blind precisely when it mattered. So `beforeSend` says the same fault
+ *    once in ten minutes and twenty an hour (report-limit.ts, ق-577), and drops
+ *    the expected 4xx class entirely: a 404 or a validation refusal is the
+ *    platform WORKING, and reporting it is how a signal becomes noise nobody
+ *    reads (ق-231's lesson, applied again).
  */
 import * as Sentry from "@sentry/node";
 import { scrubText } from "../logging/redact.js";
+import { createReportLimit } from "./report-limit.js";
 
 /** Set once at init so callers can ask without re-reading the environment. */
 let active = false;
@@ -58,10 +60,13 @@ export function sentryEnabled(): boolean {
  * Deep-scrub every string in a captured event through the logger's own rules.
  *
  * Bounded on purpose: a runaway structure must not turn error reporting into a
- * CPU cost during the very incident it is reporting on.
+ * CPU cost during the very incident it is reporting on. A frame's file and line
+ * sit seven steps down (exception.values[0].stacktrace.frames[0].filename), and
+ * what a fault carries beside them a little deeper.
  */
+const DEEPEST = 10;
 function scrubDeep(value: unknown, depth = 0): unknown {
-  if (depth > 6) return "[deep]";
+  if (depth > DEEPEST) return "[deep]";
   if (typeof value === "string") return scrubText(value);
   if (Array.isArray(value)) return value.slice(0, 50).map((item) => scrubDeep(item, depth + 1));
   if (value && typeof value === "object") {
@@ -83,12 +88,58 @@ function isExpectedRefusal(event: Sentry.ErrorEvent): boolean {
   return status >= 400 && status < 500;
 }
 
+/** Lines of an error's own text that read like a frame: «… database server at `host`». */
+function dropFalseFrames({ exception }: Sentry.ErrorEvent): void {
+  for (const { stacktrace } of exception?.values ?? [])
+    if (stacktrace) stacktrace.frames = stacktrace.frames?.filter((frame) => frame.lineno);
+}
+
+/** ق-577: what makes two reports the same fault — where it was, its type, and our own line. */
+function faultOf({ tags, exception, message }: Sentry.ErrorEvent): string {
+  const thrown = exception?.values?.at(-1);
+  const frames = thrown?.stacktrace?.frames ?? [];
+  const line = frames.filter((frame) => frame.in_app).at(-1) ?? frames.at(-1);
+  const place = tags?.route ?? tags?.place;
+  return [place, thrown?.type ?? message, line?.filename, line?.lineno].join("|");
+}
+
+const PAGE = "page";
+let limit = createReportLimit();
+
+/** Which copy of the platform speaks: both are «production» to Node. */
+const copyOf = (environment: NodeJS.ProcessEnv) =>
+  environment.CODIQ_ENVIRONMENT?.trim() || environment.NODE_ENV || "unknown";
+
+/** What leaves: a fault of ours, not said a moment ago, without what must stay here. */
+function outgoing(event: Sentry.ErrorEvent): Sentry.ErrorEvent | null {
+  if (isExpectedRefusal(event)) return null;
+  dropFalseFrames(event);
+  const keptBack = limit(faultOf(event), event.tags?.place === PAGE);
+  if (keptBack === null) return null;
+  if (keptBack > 0) event.extra = { ...event.extra, sameSinceLastReport: keptBack };
+  // Drop the carriers whose whole purpose is to hold what must not leave:
+  // the request body, the cookies, and the headers (authorization, and the
+  // session cookie ق-230 spent a decision protecting).
+  if (event.request) {
+    delete event.request.data;
+    delete event.request.cookies;
+    delete event.request.headers;
+    if (event.request.url) event.request.url = scrubText(event.request.url);
+    // A query string is user input too — an email in `?q=` is still an email.
+    delete event.request.query_string;
+  }
+  delete event.user;
+  return scrubDeep(event) as Sentry.ErrorEvent;
+}
+
 export function initSentry(environment: NodeJS.ProcessEnv = process.env): boolean {
   const dsn = environment.SENTRY_DSN?.trim();
+  active = Boolean(dsn);
   if (!dsn) return false;
+  limit = createReportLimit();
   Sentry.init({
     dsn,
-    environment: environment.NODE_ENV ?? "unknown",
+    environment: copyOf(environment),
     // The commit is stamped at deploy; without it every incident has to be
     // matched to a deploy by hand from timestamps.
     release: environment.CODIQ_RELEASE ?? undefined,
@@ -101,54 +152,82 @@ export function initSentry(environment: NodeJS.ProcessEnv = process.env): boolea
     // asking yet.
     tracesSampleRate: 0,
     maxBreadcrumbs: 20,
-    beforeSend(event) {
-      if (isExpectedRefusal(event)) return null;
-      // Drop the carriers whose whole purpose is to hold what must not leave:
-      // the request body, the cookies, and the headers (authorization, and the
-      // session cookie ق-230 spent a decision protecting).
-      if (event.request) {
-        delete event.request.data;
-        delete event.request.cookies;
-        delete event.request.headers;
-        if (event.request.url) event.request.url = scrubText(event.request.url);
-        // A query string is user input too — an email in `?q=` is still an email.
-        delete event.request.query_string;
-      }
-      delete event.user;
-      return scrubDeep(event) as Sentry.ErrorEvent;
-    },
+    beforeSend: outgoing,
     beforeBreadcrumb(breadcrumb) {
       if (breadcrumb.data) breadcrumb.data = scrubDeep(breadcrumb.data) as Record<string, unknown>;
       if (breadcrumb.message) breadcrumb.message = scrubText(breadcrumb.message);
       return breadcrumb;
     },
   });
-  active = true;
   return true;
 }
 
+type Tags = Record<string, string | undefined>;
+
+/** Never throws: a reporter that can break a request is worse than no reporter. */
+function say(tags: Tags, capture: () => void): void {
+  if (!active) return;
+  try {
+    Sentry.withScope((scope) => {
+      for (const [name, value] of Object.entries(tags)) if (value) scope.setTag(name, value);
+      capture();
+    });
+  } catch {
+    // Swallowed deliberately, and this is the one place a bare catch is right.
+  }
+}
+
 /**
- * Report a fault the server owns. Called from ONE place — `errorHandler`'s
- * unmapped-500 branch — so that what reaches Sentry is exactly what the platform
+ * Report a fault the server owns: a request nothing foresaw (`errorHandler`'s
+ * unmapped-500 branch), so that what reaches Sentry is exactly what the platform
  * already considers its own fault, and a mapped refusal never becomes an alert.
  *
- * Never throws: a reporter that can break a request is worse than no reporter.
+ * `request_id` is the id the merchant reads back off his screen (D-41), so an
+ * alert and a log line can be joined without guessing from timestamps.
  */
 export function reportServerFault(
   error: unknown,
   context: { requestId: string; route?: string; status: number }
 ): void {
-  if (!active) return;
-  try {
-    Sentry.withScope((scope) => {
-      scope.setTag("http.status", String(context.status));
-      // The same id the merchant reads back off his screen (D-41), so an alert
-      // and a log line can be joined without guessing from timestamps.
-      scope.setTag("request_id", context.requestId);
-      if (context.route) scope.setTag("route", context.route);
-      Sentry.captureException(error);
-    });
-  } catch {
-    // Swallowed deliberately, and this is the one place a bare catch is right.
-  }
+  const { requestId, route, status } = context;
+  say({ "http.status": String(status), request_id: requestId, route }, () =>
+    Sentry.captureException(error)
+  );
+}
+
+/** ق-577: a fault with no request — a job, or an alert that no mail could carry. */
+export function reportBackgroundFault(error: unknown, place: string): void {
+  say({ place }, () => Sentry.captureException(error));
+}
+
+/** ق-577: a page that fell over in a visitor's browser: its kind, the error's type, and where. */
+export function reportPageCrash(crash: {
+  surface: string;
+  boundary: string;
+  kind: string;
+  at?: { file: string; line: number; column: number };
+}): void {
+  const { surface, boundary, kind, at } = crash;
+  const frames = at
+    ? [{ filename: at.file, lineno: at.line, colno: at.column, in_app: true }]
+    : undefined;
+  say({ place: PAGE, surface, boundary }, () =>
+    Sentry.captureEvent({
+      level: "error",
+      exception: {
+        values: [
+          {
+            type: kind,
+            value: `a ${surface} page crashed`,
+            ...(frames && { stacktrace: { frames } }),
+          },
+        ],
+      },
+    })
+  );
+}
+
+/** Whatever is still on its way, before the process ends. */
+export async function flushSentry(): Promise<void> {
+  if (active) await Sentry.flush(2_000).catch(() => false);
 }

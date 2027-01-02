@@ -17,6 +17,7 @@ import {
   setCustomerSession,
 } from "../../http/shared.js";
 import { orderingPress } from "../../http/phone-gate.js";
+import { tellMetaOfPurchase } from "../meta-purchases/consent.js";
 import { limitOrders, phoneKey } from "../../http/customer-limits.js";
 import { parseOrThrow } from "../../http/validate.js";
 import { landingOrderSchema } from "./schema.js";
@@ -38,6 +39,7 @@ export function registerLandingOrderRoutes(app: Express) {
         return placeLandingOrder(store.id, customer, variant, order);
       });
       const { customer, created, result } = placed;
+      await tellMetaOfPurchase(request, store.id, result.order);
       const accessToken = created ? await createTypedSession("customer", customer.id) : null;
       // A new row came with a session, and a session's cart is the row's: what he browsed as a
       // guest moves there, so it is still in his cart after the order — and still not in it.

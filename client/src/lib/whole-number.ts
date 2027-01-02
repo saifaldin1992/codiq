@@ -4,13 +4,7 @@
  * delivery, a free plan) and a decimal point dropped as if it were a digit separator
  * («5000.00» read as 500000).
  */
-
-/** Arabic-Indic (٠-٩) and Eastern Arabic-Indic (۰-۹) keyboards type these. */
-export function toAsciiDigits(text: string): string {
-  return text
-    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
-    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0));
-}
+import { toAsciiDigits } from "@shared/text/digits";
 
 /** «1,500,000» shape: 1–3 digits, then one or more separator + exactly 3 digits. */
 function isGrouped(ascii: string): boolean {

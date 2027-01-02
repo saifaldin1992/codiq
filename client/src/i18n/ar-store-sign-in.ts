@@ -19,7 +19,7 @@ export const arStoreSignIn = {
   "signIn.code.phone": "إن كان لهذا الرقم طلب أو حساب هنا، فقد أرسلنا الرمز إلى",
   "signIn.code.email": "إن كان لهذا البريد حساب هنا، فقد أرسلنا الرمز إلى",
   "signIn.code.change": "غيّره",
-  "signIn.code.digits": "الرمز من ٦ أرقام",
+  "signIn.code.digits": "الرمز من 6 أرقام",
   "signIn.code.newPassword": "كلمة المرور الجديدة",
   "signIn.code.byEmail": "أرسل الرمز مرة ثانية",
   "signIn.code.noEmail": "لم يصلك شيء؟ ادخل برقم هاتفك، ثم أكّد بريدك من صفحة طلباتك.",

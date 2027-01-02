@@ -8,7 +8,7 @@
  * makes him switch everything off — order updates with it.
  *
  * Serialised per shopper (an advisory lock for the transaction), so two broadcasts sending at
- * the same moment cannot both take his third. ق-558: many shoppers in one transaction, and each
+ * the same moment cannot both take his third. ق-581: many shoppers in one transaction, and each
  * told of one offer once — whoever carries on after a stopped server finds who was told.
  */
 import type { PrismaClient } from "@prisma/client";

@@ -3,7 +3,7 @@
  * whether it is in the market, what is still missing before he can ask, and
  * his reputation as the shoppers see it.
  *
- * Listing is a REQUEST, not a switch (docs/MARKETPLACE_PLAN.md §4): the
+ * Listing is a REQUEST, not a switch (docs/history/MARKETPLACE_PLAN.md §4): the
  * merchant moves his store to `pending`; only the owner moves it to `listed`.
  * He can always take it out again himself.
  */

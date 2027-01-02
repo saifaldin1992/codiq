@@ -15,6 +15,7 @@
  */
 import { prisma } from "../db/prisma.js";
 import { billingSummary } from "./entitlement/billing.js";
+import { nextMonthPrices } from "./entitlement/first-offer.js";
 import { subscriptionTerms } from "./entitlement/terms.js";
 import { merchantBalanceIqd, netPayout } from "./finance/account.js";
 import { settlementNumbers } from "./finance/settlement-sums.js";
@@ -29,7 +30,8 @@ async function subscriptionLine(merchantId: string, now: Date) {
   });
   if (!row) return null;
   const billing = billingSummary(row, now);
-  const { monthlyPriceIqd } = (await subscriptionTerms(prisma, row.id, now)).renewal;
+  const terms = await subscriptionTerms(prisma, row.id, now);
+  const monthlyPriceIqd = (await nextMonthPrices(prisma, [terms], now)).get(row.id)!;
   return {
     planName: row.plan.name,
     monthlyPriceIqd,

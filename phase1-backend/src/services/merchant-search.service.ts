@@ -61,6 +61,7 @@ import { prisma } from "../db/prisma.js";
 import { maskPhoneToLastFour } from "../logging/redact.js";
 import { LIVE } from "./soft-delete/constants.js";
 import { inSearchOrder, mergeSearchPages, searchEngine, type SearchPage } from "./search/index.js";
+import { toAsciiDigits } from "../../../shared/text/digits.js";
 
 const SEARCH_MIN_QUERY_LENGTH = 2;
 const SEARCH_MAX_QUERY_LENGTH = 120;
@@ -115,7 +116,8 @@ function searchQuery(value: unknown): string {
 const PHONE_SHAPED_QUERY = /^\+?[0-9][0-9\s().-]*$/;
 const PHONE_MIN_DIGITS = 4;
 
-export function phoneNeedle(query: string): string | null {
+export function phoneNeedle(typed: string): string | null {
+  const query = toAsciiDigits(typed);
   if (!PHONE_SHAPED_QUERY.test(query)) return null;
   const digits = query.replace(/[^0-9]/g, "");
   if (digits.length < PHONE_MIN_DIGITS) return null;

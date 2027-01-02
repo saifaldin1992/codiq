@@ -188,7 +188,6 @@ class TillQueue {
     this.triggerFlush();
   }
 
-  /** Clears a revoked/gone halt after the cashier re-pairs («تحديث الأجهزة»). */
   /** The signed-in user; a change re-runs the flush for that user's own sales. */
   setActiveOwner(ownerKey: string | null): void {
     if (this.activeOwner === ownerKey) return;
@@ -207,6 +206,7 @@ class TillQueue {
     return !record.ownerKey || record.ownerKey === this.activeOwner;
   }
 
+  /** Clears a revoked/gone halt after the cashier re-pairs («تحديث الأجهزة»). */
   resetHalt(): void {
     if (this.halt === null) return;
     this.halt = null;
@@ -233,7 +233,7 @@ class TillQueue {
       this.flushing = true;
       this.emit();
       try {
-        const outcome = await this.attempt(record);
+        const outcome = await this.attempt(record, false);
         if (outcome.kind === "success") {
           record.state = "confirmed";
           record.result = outcome.result;
@@ -426,7 +426,7 @@ class TillQueue {
         if (this.halt !== null) break;
         const next = this.nextPending();
         if (!next) break;
-        const outcome = await this.attempt(next);
+        const outcome = await this.attempt(next, true);
         if (outcome.kind === "success") {
           next.state = "confirmed";
           next.result = outcome.result;
@@ -481,10 +481,10 @@ class TillQueue {
     }
   }
 
-  private async attempt(record: QueueRecord): Promise<AttemptOutcome> {
+  private async attempt(record: QueueRecord, kept: boolean): Promise<AttemptOutcome> {
     record.attempts += 1;
-    const send = async () => (await this.sentElsewhere(record)) ?? sendSale(this.slug, record);
-    return sendAlone(this.slug, send);
+    const send = () => sendSale(this.slug, record, kept);
+    return sendAlone(this.slug, async () => (await this.sentElsewhere(record)) ?? send());
   }
 
   /** ق-520: another tab of this till sent it while this one waited for its turn. */

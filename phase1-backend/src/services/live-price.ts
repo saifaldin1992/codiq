@@ -13,15 +13,16 @@ import { Prisma, type PrismaClient } from "@prisma/client";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
-/** variantId → the price it sells at now. Variants not found are absent. */
+/** variantId → the price it sells at `at`. Variants not found are absent. */
 export async function livePrices(
   db: Db,
-  variantIds: readonly string[]
+  variantIds: readonly string[],
+  at = new Date()
 ): Promise<Map<string, number>> {
   const ids = Array.from(new Set(variantIds));
   if (!ids.length) return new Map();
   const rows = await db.$queryRaw<{ id: string; price: number }[]>(Prisma.sql`
-    SELECT v.id, codiq_live_price(v.product_id, v.price_iqd, now()) AS price
+    SELECT v.id, codiq_live_price(v.product_id, v.price_iqd, ${at}) AS price
       FROM product_variants v
      WHERE v.id = ANY(${ids}::uuid[]) AND v.deleted_at IS NULL`);
   return new Map(rows.map((row) => [row.id, Number(row.price)]));

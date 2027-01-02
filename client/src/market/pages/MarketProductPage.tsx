@@ -292,7 +292,7 @@ export function MarketProductPage() {
           )}
           {product.productScore !== null ? (
             <span className="font-bold text-codiq-accent">
-              تقييم المنتج {num(product.productScore)} من ١٠٠
+              تقييم المنتج {num(product.productScore)} من 100
             </span>
           ) : null}
           {product.sold30d > 0 ? (

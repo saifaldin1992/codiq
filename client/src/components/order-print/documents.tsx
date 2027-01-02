@@ -33,7 +33,7 @@ export type PrintOrder = {
   customerName: string;
   recipientPhone: string; secondPhone?: string | null;
   shippingGovernorate: string;
-  shippingAddressLine1: string;
+  shippingAddressLine1: string | null;
   shippingAddressLine2: string | null;
   shippingLandmark?: string | null;
   subtotalIqd: number;

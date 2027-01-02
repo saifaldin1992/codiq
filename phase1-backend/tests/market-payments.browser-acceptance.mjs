@@ -150,7 +150,7 @@ try {
       phoneVerifiedAt: new Date(),
       governorateKey: "Baghdad",
       districtId: karrada.id,
-      addressLine: "شارع ٦٢",
+      addressLine: "شارع 62",
       isDefault: true,
     },
   });
@@ -159,7 +159,7 @@ try {
   await page.goto(`${base}/market/p/${product.id}`);
   assert.match(
     await page.getByTestId("market-product-instalments").innerText(),
-    /أو من .* شهرياً · أقساط حتى ٢٤ شهراً/
+    /أو من .* شهرياً · أقساط حتى 24 شهراً/
   );
   summary.teaser = true;
   await page.getByTestId("market-product-add").click();
@@ -183,7 +183,7 @@ try {
   await page.getByTestId("market-pay-test-gateway").waitFor();
   assert.match(page.url(), /\/market\/pay\//);
   assert.equal(new Set(keys).size, 2, "each attempt has its own key");
-  assert.match(await page.getByTestId("market-pay-amount").innerText(), /٦٠٥/);
+  assert.match(await page.getByTestId("market-pay-amount").innerText(), /605/);
   await page.getByTestId("market-pay-decline").click();
   await page.getByTestId("market-pay-status").filter({ hasText: "فشل الدفع" }).waitFor();
   await page.getByTestId("market-pay-approve").click();
@@ -219,7 +219,7 @@ try {
     .waitFor();
   assert.match(
     await page.getByTestId("market-order-online-payment").innerText(),
-    /٦ أشهر × .* ورسوم التوصيل .* نقداً/
+    /6 أشهر × .* ورسوم التوصيل .* نقداً/
   );
   summary.instalments = true;
 

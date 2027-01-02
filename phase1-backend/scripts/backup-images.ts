@@ -2,7 +2,7 @@
  * ق-431 — `pnpm backup:images`: the pictures' second copy, from backup.yml every six hours.
  * Prints one JSON line. Exits 1 when a picture could not be copied, or when so many are gone that
  * a person must look (docs/DISASTER_RECOVERY.md says what to do). With `--offsite` the copies go
- * to the other company's store, once a week (ق-556).
+ * to the other company's store, once a week (ق-579).
  */
 import { copyPictures } from "../src/backup/picture-copies.js";
 

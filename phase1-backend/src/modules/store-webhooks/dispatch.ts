@@ -6,9 +6,11 @@
  * 24 hours: eight attempts (Shopify's count, though it spends them in four hours) over about 55
  * hours, inside Stripe's three days — a merchant's own system may be down for a whole night.
  * The retries ride the worker's tick (every 30 minutes, so the database can sleep), which is why
- * the first wait is 30 minutes and not one. A delivery that fails all eight stops
- * its endpoint (disabled_at): nothing more is queued for an address that has not answered for
- * two days, and the merchant sees it and turns it back on.
+ * the first wait is 30 minutes and not one.
+ *
+ * ق-568: a message that fails all eight is lost, and the others go on. Three lost one after
+ * another with nothing arriving between them stop the address (disabled_at): nothing more is
+ * queued, and the merchant is told by mail and on his dashboard, where he turns it back on.
  *
  * Each attempt is CLAIMED first (attempts + 1 and next_attempt_at pushed ten minutes out, in one
  * UPDATE that requires the row still due), so the API's immediate attempt and a worker tick can
@@ -21,10 +23,13 @@ import { dbForStore, dbForStoreWrite } from "../../db/tenant-router.js";
 import { storeFeatureStopped } from "../../services/entitlement/switches.js";
 import { logger } from "../../logging/logger.js";
 import { postSigned } from "./send.js";
+import { stopAddress } from "./stop.js";
 
 const MINUTE = 60_000;
 const BACKOFF_MS = [30, 60, 120, 240, 480, 960, 1440].map((minutes) => minutes * MINUTE);
 export const MAX_ATTEMPTS = BACKOFF_MS.length + 1;
+/** Messages lost one after another before their address is stopped. */
+const LOST_TO_STOP = 3;
 const CLAIM_MS = 10 * MINUTE;
 const KEEP_DAYS = 30;
 
@@ -114,7 +119,10 @@ async function recordAttempt(
       where: { id: deliveryId },
       data: { ...last, status: "delivered", deliveredAt: now },
     });
-    await db.storeWebhook.update({ where: { id: webhookId }, data: { lastSuccessAt: now } });
+    await db.storeWebhook.update({
+      where: { id: webhookId },
+      data: { lastSuccessAt: now, lostInARow: 0 },
+    });
     return;
   }
   if (attempts >= MAX_ATTEMPTS) {
@@ -122,11 +130,12 @@ async function recordAttempt(
       where: { id: deliveryId },
       data: { ...last, status: "failed" },
     });
-    await db.storeWebhook.updateMany({
-      where: { id: webhookId, disabledAt: null },
-      data: { disabledAt: now },
+    const { lostInARow } = await db.storeWebhook.update({
+      where: { id: webhookId },
+      data: { lostInARow: { increment: 1 } },
+      select: { lostInARow: true },
     });
-    logger.warn("webhook.disabled", { webhookId });
+    if (lostInARow >= LOST_TO_STOP) await stopAddress(db, webhookId, result.status, now);
     return;
   }
   await db.storeWebhookDelivery.update({

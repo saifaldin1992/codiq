@@ -79,6 +79,8 @@ try {
       DATABASE_URL: source,
     })
   );
+  // A server beside the drill goes on writing: the copy is of a moment between these two counts.
+  const later = await census(source);
   await admin.$executeRawUnsafe(`CREATE DATABASE "${drillName}"`);
   timed("restoreMs", () =>
     pnpm(
@@ -97,7 +99,9 @@ try {
   const started = Date.now();
   const after = await census(drillUrl.toString());
   timings.verifyMs = Date.now() - started;
-  const differ = Object.keys({ ...before, ...after }).filter((t) => before[t] !== after[t]);
+  const between = (t) =>
+    after[t] >= Math.min(before[t], later[t]) && after[t] <= Math.max(before[t], later[t]);
+  const differ = Object.keys({ ...before, ...after }).filter((t) => !between(t));
   if (differ.length)
     throw new Error(`row counts differ: ${differ.map((t) => `${t} ${before[t]}→${after[t]}`)}`);
 

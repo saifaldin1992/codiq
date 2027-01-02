@@ -81,5 +81,5 @@
 
 1. [ملف المتطلبات المرفق](../../upload/pasted_content.txt)
 2. [SRS — منصة CODIQ](CODIQ_SRS_V1.md)
-3. [الخطة الرسمية للمراحل 1–26](../docs/CODIQ_FULL_PLAN_26_PHASES.md)
+3. [الخطة الرسمية للمراحل 1–26](../CODIQ_FULL_PLAN_26_PHASES.md)
 4. [حالة النشر والبيئات](../docs/DEPLOYMENT.md)

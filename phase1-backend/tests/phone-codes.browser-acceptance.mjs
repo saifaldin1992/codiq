@@ -92,7 +92,7 @@ try {
   await zainab.getByTestId("guest-phone").fill(number(71));
   await zainab.getByTestId("checkout-governorate").selectOption("Baghdad");
   await zainab.getByLabel("المدينة").fill("بغداد");
-  await zainab.getByLabel("العنوان التفصيلي").fill("حي الجامعة، دار ١٢");
+  await zainab.getByLabel("أقرب نقطة دالة").fill("حي الجامعة، دار 12");
   await press(zainab);
   await step(zainab, "phone").waitFor();
   await shot(zainab, "code-ask");
@@ -110,7 +110,7 @@ try {
   const wrong = String((Number(code) + 1) % 1_000_000).padStart(6, "0");
   await step(zainab, "digits").fill(wrong);
   await step(zainab, "confirm").click();
-  await step(zainab, "error").getByText("الرمز غير صحيح. بقيت لك ٤ محاولات.").waitFor();
+  await step(zainab, "error").getByText("الرمز غير صحيح. بقيت لك 4 محاولات.").waitFor();
   await shot(zainab, "code-wrong");
   assert.equal(
     await zainab.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -140,7 +140,7 @@ try {
     await page.getByTestId("landing-phone").fill(phone);
     await page.getByTestId("landing-governorate").selectOption("Baghdad");
     await page.getByTestId("landing-city").fill("بغداد");
-    await page.getByTestId("landing-fullAddress").fill("حي الجامعة");
+    await page.getByTestId("landing-landmark").fill("حي الجامعة");
     await page.getByTestId("landing-submit").click();
     await page.getByTestId("order-review-confirm").click();
     await step(page, "send-whatsapp").click();
@@ -220,7 +220,7 @@ try {
     data: {
       ...{ shopperId: shopper.id, label: "البيت", recipientName: "سارة" },
       ...{ phoneNormalized: shopper.phoneNormalized, phoneVerifiedAt: new Date() },
-      ...{ governorateKey: "Baghdad", districtId: district.id, addressLine: "شارع ٢٠" },
+      ...{ governorateKey: "Baghdad", districtId: district.id, addressLine: "شارع 20" },
       isDefault: true,
     },
   });

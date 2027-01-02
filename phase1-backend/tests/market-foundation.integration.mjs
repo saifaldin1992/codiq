@@ -1,5 +1,5 @@
 /**
- * Marketplace M0 (docs/MARKETPLACE_PLAN.md §3): the geography and store facts.
+ * Marketplace M0 (docs/history/MARKETPLACE_PLAN.md §3): the geography and store facts.
  *
  *   1. The `governorates` table is the TS list, in Arabic and Kurdish — this is
  *      what keeps the two equal (ق-403).

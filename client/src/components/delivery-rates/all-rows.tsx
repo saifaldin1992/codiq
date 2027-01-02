@@ -1,7 +1,7 @@
 /** What is said and done about every governorate at once: the review, the warning, one price. */
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { Notice } from "@/components/ui/notice";
 import { t } from "@/i18n";
 import { arDeliveryDays as days } from "@/i18n/ar-delivery-days";
@@ -73,10 +73,9 @@ export function ApplyToAll(props: {
       <label htmlFor="delivery-all-amount" className="text-sm font-bold text-codiq-text">
         {t("deliveryRates.all.label")}
       </label>
-      <TextField
+      <NumberField
         id="delivery-all-amount"
         data-testid="delivery-all-amount"
-        type="number"
         min={0}
         step={250}
         inputMode="numeric"

@@ -5,7 +5,8 @@
 import type { NotificationProvider } from "../notification-provider.js";
 import { runJobPass } from "../../logging/context.js";
 import { logger } from "../../logging/logger.js";
-import { type OutboxBatchResult, processOutboxBatch } from "./batch.js";
+import { reportJobFault } from "../../services/platform-faults.js";
+import { nextDueAt, type OutboxBatchResult, processOutboxBatch } from "./batch.js";
 
 /**
  * Continuous loop for the standalone worker process; guarded against overlap.
@@ -18,11 +19,8 @@ import { type OutboxBatchResult, processOutboxBatch } from "./batch.js";
 interface OutboxWorkerOptions {
   /** While there is work to drain. */
   fastMs?: number;
-  /**
-   * The ceiling the idle backoff climbs to. Pass the scheduler's tick: it is the floor under every
-   * message.
-   */
-  idleMaxMs?: number;
+  /** The longest wait after passes that failed. */
+  failedMaxMs?: number;
   /** How long one signal keeps the loop in fast mode. */
   fastWindowMs?: number;
   /**
@@ -33,6 +31,8 @@ interface OutboxWorkerOptions {
    * worth pinning here is the one thing nothing pins.
    */
   runPass?: () => Promise<OutboxBatchResult>;
+  /** When the next waiting message is due; null when none waits. Replaced by the same tests. */
+  nextDue?: () => Promise<Date | null>;
 }
 
 interface OutboxWorker {
@@ -42,59 +42,51 @@ interface OutboxWorker {
    * often.
    */
   wake: () => void;
+  /** ق-574: one pass now, for whatever is due. Nobody said that there is anything. */
+  look: () => void;
 }
 
 const OUTBOX_FAST_MS = 1_000;
 
 const OUTBOX_FAST_WINDOW_MS = 60_000;
 
+/** A message due later than this is found by a call of the clock before it. */
+const FARTHEST_MS = 24 * 60 * 60 * 1000;
+
 /**
- * ق-239 — IT ASKS FAST WHEN THERE IS WORK, AND ALMOST NEVER WHEN THERE IS NOT.
+ * ق-239, ق-574 — IT ASKS WHILE THERE IS WORK, AND OTHERWISE NOT AT ALL.
  *
- * A fixed five-second interval is 17,280 questions a day whose answer is «no
- * rows», and — because Neon suspends only after five minutes of silence — it is
- * also a guarantee the database never sleeps. That was measured, not guessed:
- * `production` 54.3 CU-h + `staging` 56.3 = 110.6 against a 100 CU-h quota, with
- * three test merchants and no customers. The bill was 100% empty wake-ups.
+ * Every question keeps the database awake for five more minutes, so none is asked on a guess:
  *
- * Three rules replace the one interval:
+ *   DRAIN FAST. A pass that did anything is followed by the next in a second.
  *
- *   DRAIN FAST. A pass that did anything schedules the next in a second. A queue
- *   that is moving must not be throttled — the old five seconds was slower here
- *   than this is.
+ *   WAKE ON A SIGNAL. `wake()` is called by the process that just WROTE a message, whose own
+ *   transaction has the database awake. It holds the loop fast for a minute, because the signal
+ *   comes from inside that transaction and the row may not be there yet.
  *
- *   BACK OFF WHEN IDLE. A pass that found nothing doubles its wait, up to
- *   `idleMaxMs`. Within a few minutes of quiet the gap exceeds Neon's suspend
- *   window and the compute is allowed to sleep, which is the entire point.
+ *   THEN WAIT FOR WHAT IS KNOWN. A pass that found nothing asks once when the next message is due
+ *   — a retry, or one kept for its hour — and sets one timer for it. With none, no timer.
  *
- *   WAKE ON A SIGNAL, NOT ON A GUESS. `wake()` is called by the process that
- *   just WROTE an outbox row — which means the database is awake at that instant
- *   because that same transaction woke it. The signal therefore costs nothing at
- *   all, and the shopper's confirmation goes out in about a second instead of
- *   waiting out a backoff.
+ * Under all of it is the clock outside (`look()`, at every call): a signal that was lost, or a
+ * timer that ended with its server, costs one turn of the clock and no message.
  *
- * AND WHY `LISTEN/NOTIFY` IS NOT USED, since it is the obvious answer and it is
- * wrong here: Neon severs the listening session when the compute suspends, and a
- * NOTIFY delivered while nobody is listening is gone — notifications are not
- * durable. Re-establishing the listener is itself a query, so holding one open
- * would keep the database awake: precisely the cost being removed. On a
- * scale-to-zero database the channel has to live OUTSIDE the database.
- *
- * The poll is the floor under all of it. If every signal were lost forever,
- * nothing would be stranded longer than `idleMaxMs`.
+ * `LISTEN/NOTIFY` is not used: Neon drops the listening session when it sleeps, and holding one
+ * open would keep it awake.
  */
 export function startOutboxWorker(
   provider: NotificationProvider | null,
   options: OutboxWorkerOptions = {}
 ): OutboxWorker {
   const fastMs = options.fastMs ?? OUTBOX_FAST_MS;
-  const idleMaxMs = Math.max(fastMs, options.idleMaxMs ?? 30 * 60 * 1000);
+  const failedMaxMs = Math.max(fastMs, options.failedMaxMs ?? 30 * 60 * 1000);
   const fastWindowMs = options.fastWindowMs ?? OUTBOX_FAST_WINDOW_MS;
   const runPass = options.runPass ?? (() => processOutboxBatch(provider));
+  const nextDue = options.nextDue ?? nextDueAt;
 
   let running = false;
+  let again = false;
   let stopped = false;
-  let delayMs = fastMs;
+  let failedMs = fastMs;
   let fastUntil = 0;
   let timer: NodeJS.Timeout | null = null;
 
@@ -109,31 +101,43 @@ export function startOutboxWorker(
     timer.unref?.();
   };
 
+  /** How long until the next pass; null when nothing is known to be due. */
+  async function restAfter(result: OutboxBatchResult): Promise<number | null> {
+    // `claimed`, not `sent`: a pass that claimed rows and skipped every one of them (no provider,
+    // no recipient) still DID work, and the next row may be sendable.
+    if (result.claimed > 0 || again || Date.now() < fastUntil) return fastMs;
+    const due = await nextDue();
+    return due && Math.min(Math.max(due.getTime() - Date.now(), fastMs), FARTHEST_MS);
+  }
+
   async function pass(): Promise<void> {
     if (stopped || running) return;
     running = true;
+    again = false;
+    let rest: number | null;
     try {
       const result = await runJobPass("outbox", runPass);
       if (result.sent > 0 || result.deadLettered > 0 || result.retried > 0) {
         logger.info("job.pass", { job: "outbox", ...result });
       }
-      // `claimed`, not `sent`: a pass that claimed rows and skipped every one of
-      // them (no provider, no recipient) still DID work, and the next row may be
-      // sendable. Keying the reset on `sent` alone would back off in exactly the
-      // situation where a queue is being worked through.
-      if (result.claimed > 0) delayMs = fastMs;
-      else if (Date.now() < fastUntil) delayMs = fastMs;
-      else delayMs = Math.min(delayMs * 2, idleMaxMs);
+      rest = await restAfter(result);
+      failedMs = fastMs;
     } catch (error) {
       logger.error("job.failed", { job: "outbox", err: error });
-      // A failing pass backs off too. Hammering a database that just refused a
-      // query is how a transient fault becomes an outage.
-      delayMs = Math.min(Math.max(delayMs * 2, fastMs), idleMaxMs);
-    } finally {
-      running = false;
-      schedule(delayMs);
+      reportJobFault(error, "outbox");
+      // Hammering a database that just refused a query is how a transient fault becomes an outage.
+      failedMs = Math.min(failedMs * 2, failedMaxMs);
+      rest = failedMs;
     }
+    running = false;
+    if (rest !== null) schedule(rest);
   }
+
+  const look = () => {
+    if (stopped) return;
+    again = running;
+    if (!running) schedule(0);
+  };
 
   schedule(fastMs);
   return {
@@ -141,13 +145,13 @@ export function startOutboxWorker(
       stopped = true;
       if (timer) clearTimeout(timer);
     },
+    look,
     wake: () => {
       if (stopped) return;
       fastUntil = Date.now() + fastWindowMs;
-      delayMs = fastMs;
+      failedMs = fastMs;
       // Not «run now»: the signal fires from inside the enqueueing TRANSACTION,
-      // so the row may not be committed yet. A single immediate poll could miss
-      // it and then back off for a full window. The fast window polls until it
+      // so the row may not be committed yet. The fast window polls until it
       // appears, and costs nothing — that transaction has the database awake.
       if (!running) schedule(fastMs);
     },

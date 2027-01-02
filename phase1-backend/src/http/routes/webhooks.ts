@@ -11,6 +11,7 @@ import type { Express, Request } from "express";
 import { asyncRoute } from "../shared.js";
 import { HttpError } from "../../auth/auth.errors.js";
 import { requirePlatformActor } from "../../auth/platform-permissions.js";
+import { RETURNED_EVENTS, recordReturned } from "../../notifications/mail-returned.js";
 import {
   listComplaints,
   recordResendComplaint,
@@ -46,13 +47,17 @@ export function registerWebhookRoutes(app: Express) {
         throw new HttpError(401, "WEBHOOK_SIGNATURE_INVALID", "توقيع الرابط غير صحيح.");
       }
       const body = parseOrThrow(resendEventSchema, request.body ?? {});
+      if (RETURNED_EVENTS.includes(body.type)) {
+        response.status(202).json(await recordReturned(body));
+        return;
+      }
       if (body.type !== "email.complained") {
         response.status(202).json({ ignored: true, type: body.type });
         return;
       }
       const outcome = await recordResendComplaint({
         id,
-        to: body.data?.to,
+        messageId: body.data?.email_id,
         note: body.data?.subject ?? null,
       });
       response.status(202).json(outcome);

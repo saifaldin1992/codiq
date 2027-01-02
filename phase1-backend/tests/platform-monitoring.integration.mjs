@@ -196,7 +196,12 @@ try {
   assert.ok((await light()).checkedAt);
   await prisma.platformHeartbeat.update({
     where: { kind: "watch" },
-    data: { beatAt: new Date(Date.now() - 16 * MINUTE) },
+    data: { beatAt: new Date(Date.now() - 74 * MINUTE) },
+  });
+  assert.equal((await light()).colour, "green", "one call of the clock may be missed (ق-574)");
+  await prisma.platformHeartbeat.update({
+    where: { kind: "watch" },
+    data: { beatAt: new Date(Date.now() - 76 * MINUTE) },
   });
   assert.deepEqual([(await light()).colour, (await light()).late], ["yellow", "watch"]);
   await prisma.platformHeartbeat.deleteMany();

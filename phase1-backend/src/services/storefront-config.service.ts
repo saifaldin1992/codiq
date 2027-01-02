@@ -25,7 +25,7 @@ import { toE164 } from "../auth/identity.js";
 import { storeCoverPath, storeLogoPath } from "./store-pictures.js";
 import { assertLandingHasGuestCheckout } from "./landing/rules.js";
 import { enabledPaymentMethods, type EnabledPaymentMethod } from "./payment-methods.service.js";
-import { THEME_SELECT, publicTheme } from "./storefront-theme.js";
+import { THEME_SELECT, storeTheme } from "./storefront-theme.js";
 import { THANKS_SELECT, thanksSettings, thanksUpdate } from "./storefront-thanks.js";
 import { LEGAL_SELECT, legalSettings, legalUpdate, publicLegal } from "./storefront-legal.js";
 import {
@@ -332,6 +332,7 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
     loadStore(storeId),
     enabledPaymentMethods(prisma, storeId),
   ]);
+  const theme = await storeTheme(storeId, row);
   const contact = compact({
     email: row.supportEmail ?? undefined,
     phone: row.supportPhone ?? undefined,
@@ -372,7 +373,7 @@ export async function publicStorefrontConfig(storeId: string): Promise<PublicSto
     ...(pages.length ? { pages } : {}),
     ...(row.trustBadges.length ? { trustBadges: row.trustBadges } : {}),
     ...(showsNumbers(row) ? { productNumbers: true } : {}), // ق-537
-    ...(publicTheme(row) ? { theme: publicTheme(row) } : {}), // م-2: absent on the platform's look
+    ...(theme ? { theme } : {}), // م-2: absent on the platform's look
     ...(row.orderThanksText ? { orderThanks: row.orderThanksText } : {}), // ج-9
     ...(publicLegal(row) ? { legal: publicLegal(row) } : {}), // ق-505
     ...publicDelivery(row), // ق-524, ق-525

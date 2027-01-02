@@ -394,7 +394,7 @@ async function crowdBehindOneAddress(store) {
         phone: phoneOf(n),
         governorate: "Baghdad",
         city: "بغداد",
-        fullAddress: "حي الجامعة، زقاق ٤",
+        landmark: "حي الجامعة، زقاق ٤",
       },
     });
   const guest = async (n) => {
@@ -413,7 +413,7 @@ async function crowdBehindOneAddress(store) {
         phone: phoneOf(100 + n),
         address: {
           recipientName: `زبون ${n}`,
-          fullAddress: "حي المنصور، شارع ١٤",
+          landmark: "حي المنصور، شارع ١٤",
           city: "بغداد",
           governorate: "Baghdad",
           phoneContact: phoneOf(100 + n),

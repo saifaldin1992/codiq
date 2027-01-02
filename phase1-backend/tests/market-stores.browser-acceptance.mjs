@@ -166,7 +166,7 @@ try {
   await owner.getByTestId(`platform-market-row-${store.slug}`).waitFor();
   assert.match(
     await owner.getByTestId("platform-market-product-flags").first().innerText(),
-    /بلا صورة: (1|١) · بالاسم نفسه: (2|٢)/,
+    /بلا صورة: 1 · بالاسم نفسه: 2/,
     "ق-542: what to look at before he answers"
   );
   await owner.getByTestId(`platform-market-list-${store.slug}`).click();

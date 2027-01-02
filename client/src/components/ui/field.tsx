@@ -8,6 +8,7 @@
  */
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
+import { Box } from "./box";
 
 const LOOK = [
   "w-full border border-codiq-field-line bg-codiq-surface text-codiq-text outline-none transition",
@@ -28,7 +29,7 @@ export const fieldLook = (size: keyof typeof SIZES = "md", className?: string) =
 export const boxLook = "focus-within:ring-2 focus-within:ring-codiq-accent";
 
 export function TextField({ fieldSize, className, ...rest }: ComponentProps<"input"> & Size) {
-  return <input className={fieldLook(fieldSize, className)} {...rest} />;
+  return <Box className={fieldLook(fieldSize, className)} {...rest} />;
 }
 
 export function SelectField({ fieldSize, className, ...rest }: ComponentProps<"select"> & Size) {

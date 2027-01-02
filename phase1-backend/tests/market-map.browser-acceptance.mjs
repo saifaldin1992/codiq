@@ -142,7 +142,7 @@ try {
       phoneVerifiedAt: new Date(),
       governorateKey: "Baghdad",
       districtId: karrada.id,
-      addressLine: "شارع ٥٢",
+      addressLine: "شارع 52",
       latitude: 33.3,
       longitude: 44.46,
       isDefault: true,
@@ -166,7 +166,7 @@ try {
   await page.getByTestId("market-route-to-address").filter({ hasText: "العمل" }).click();
   await page.getByTestId("market-route-corridor-1").click();
   await page.getByTestId("market-route-results").getByText(bakery.name).waitFor();
-  assert.match(await page.getByTestId("market-route-summary").innerText(), /المشوار ٩٫٣ كم/);
+  assert.match(await page.getByTestId("market-route-summary").innerText(), /المشوار 9.3 كم/);
   const names = await page.getByTestId("market-route-store").allInnerTexts();
   assert.ok(
     names.some((text) => text.includes(bakery.name)),
@@ -177,7 +177,7 @@ try {
     "the florist is too far off at 1 km"
   );
   const bakeryRow = names.find((text) => text.includes(bakery.name));
-  assert.match(bakeryRow, /بعد ٣٫٧ كم من البداية/);
+  assert.match(bakeryRow, /بعد 3.7 كم من البداية/);
   await page.locator(`[data-testid="market-map-pin"][data-slug="${bakery.slug}"]`).waitFor();
   summary.route = true;
   await page.getByTestId("market-route-corridor-5").click();

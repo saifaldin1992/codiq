@@ -272,7 +272,7 @@ SEO في SPA متعددة المتاجر يستلزم أيضاً قراراً م
 
 ## المراجع الداخلية
 
-[1]: [خطة CODIQ الكاملة للمراحل 1–26](../docs/CODIQ_FULL_PLAN_26_PHASES.md)  
+[1]: [خطة CODIQ الكاملة للمراحل 1–26](../CODIQ_FULL_PLAN_26_PHASES.md)  
 [2]: [وثيقة متطلبات البرمجيات SRS v1](CODIQ_SRS_V1.md)  
 [3]: [مبادئ CODIQ الهندسية](../PROJECT_ENGINEERING_PRINCIPLES.md)  
 [4]: [حزم المشروع وأوامر التشغيل](../package.json)  

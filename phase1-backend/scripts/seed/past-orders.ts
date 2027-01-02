@@ -12,8 +12,7 @@ export interface PastOrder {
   customerName: string;
   phone: string;
   governorate: string;
-  addressLine1: string;
-  landmark?: string;
+  landmark: string;
   lines: { sku: string; quantity: number }[];
   /** The code used, a percentage of the goods. */
   coupon?: { id: string; code: string; percentOff: number };
@@ -73,8 +72,7 @@ function writeOrder(db: Db, store: PastStore, order: PastOrder, priced: Priced, 
       customerName: order.customerName,
       recipientPhone: order.phone,
       shippingGovernorate: order.governorate,
-      shippingAddressLine1: order.addressLine1,
-      shippingLandmark: order.landmark ?? null,
+      shippingLandmark: order.landmark,
       ...priced.money,
       couponId: order.coupon?.id ?? null,
       couponCode: order.coupon?.code ?? null,

@@ -40,6 +40,6 @@ export function saleWindow(input: SaleInput) {
   if (endsAt <= startsAt) refuse("نهاية الخصم يجب أن تكون بعد بدايته.");
   if (endsAt.getTime() <= Date.now()) refuse("نهاية الخصم مضت؛ اختر وقتاً قادماً.");
   if (endsAt.getTime() - startsAt.getTime() > MAX_WINDOW_MS)
-    refuse("مدّة الخصم المجدول ٩٠ يوماً على الأكثر.");
+    refuse("مدّة الخصم المجدول 90 يوماً على الأكثر.");
   return { startsAt, endsAt };
 }

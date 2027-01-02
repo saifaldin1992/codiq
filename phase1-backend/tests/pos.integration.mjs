@@ -1226,6 +1226,42 @@ try {
     ],
     "one row per deviating line and one for the discount; the line at the catalog price leaves none"
   );
+  // ق-557: the catalog's price is the one of the sale's own hour. While 25% is off, 3,000 is the
+  // price and 4,000 is above it; a sale rung before the cut began is read at the price of then.
+  await prisma.product.update({
+    where: { id: deviationProduct.id },
+    data: {
+      salePercent: 25,
+      saleStartsAt: new Date(Date.now() - 3_600_000),
+      saleEndsAt: new Date(Date.now() + 3_600_000),
+    },
+  });
+  const ringAt = async (unitPriceIqd, hoursAgo) => {
+    const ticketId = randomUUID();
+    const rung = await request(`${posBase}/tickets`, {
+      method: "POST",
+      token: tokenA,
+      body: {
+        ...{ deviceId: device2.id, ticketId, discountIqd: 0, totalIqd: unitPriceIqd },
+        lines: [{ variantId: deviationVariant.id, quantity: 1, unitPriceIqd }],
+        deviceReportedAt: new Date(Date.now() - hoursAgo * 3_600_000).toISOString(),
+      },
+    });
+    assert.equal(rung.status, 201, JSON.stringify(rung.payload));
+    const { id: posTicketId } = await prisma.posTicket.findFirstOrThrow({ where: { ticketId } });
+    const rows = await prisma.posPriceDeviation.findMany({
+      where: { posTicketId },
+      select: { kind: true, catalogUnitPriceIqd: true },
+    });
+    return rows.map((row) => [row.kind, row.catalogUnitPriceIqd]);
+  };
+  assert.deepEqual(await ringAt(3000, 0), [], "the scheduled price is the catalog's price");
+  assert.deepEqual(await ringAt(4000, 0), [["price_above_catalog", 3000]]);
+  assert.deepEqual(await ringAt(4000, 2), [], "before the cut began");
+  await prisma.product.update({
+    where: { id: deviationProduct.id },
+    data: { salePercent: null, saleStartsAt: null, saleEndsAt: null },
+  });
   // A replay is the same sale: it must not write the rows a second time.
   const deviationReplay = await request(`${posBase}/tickets`, {
     method: "POST",

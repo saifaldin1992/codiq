@@ -97,7 +97,7 @@ export function Stars({
     <div
       className="flex items-center gap-1"
       role={onChange ? "radiogroup" : "img"}
-      aria-label={`${label}: ${num(value)} من ٥`}
+      aria-label={`${label}: ${num(value)} من 5`}
       data-testid={testId}
     >
       {[1, 2, 3, 4, 5].map((stars) => {

@@ -100,8 +100,7 @@ function sessionCookie(response) {
   return setCookie.split(";", 1)[0];
 }
 
-const asciiDigits = (text) =>
-  (text ?? "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[^0-9]/g, "");
+const asciiDigits = (text) => (text ?? "").replace(/[^0-9]/g, "");
 
 // ---------------------------------------------------------------- tripwire
 // The list is NOT empty here, deliberately and narrowly: this suite's whole
@@ -170,9 +169,7 @@ async function payAndConfirm(page, receivedIqd) {
       const labelEl = spans.find((el) => el.textContent === label);
       const value = labelEl?.nextElementSibling;
       if (!value || !value.classList.contains("tabular-nums")) return false;
-      const ascii = (value.textContent ?? "")
-        .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-        .replace(/\D/g, "");
+      const ascii = (value.textContent ?? "").replace(/\D/g, "");
       return ascii === digits;
     },
     { label: "الباقي للزبون", digits: "0" }
@@ -190,10 +187,7 @@ async function waitCounters(page, { confirmed, pending, failed }) {
     ({ confirmed, pending, failed }) => {
       const el = document.querySelector('[data-testid="till-queue-counters"]');
       if (!el) return false;
-      const ascii = (el.textContent ?? "").replace(/[٠-٩]/g, (d) =>
-        String(d.charCodeAt(0) - 0x0660)
-      );
-      const nums = ascii.match(/\d+/g) ?? [];
+      const nums = (el.textContent ?? "").match(/\d+/g) ?? [];
       if (confirmed !== undefined && nums[0] !== String(confirmed)) return false;
       if (pending !== undefined && nums[1] !== String(pending)) return false;
       if (failed !== undefined && nums[2] !== String(failed)) return false;

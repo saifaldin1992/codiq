@@ -42,7 +42,7 @@ const show = (rev, path) => {
   }
 };
 const KIND = { A: "أُضيف", M: "عُدّل", D: "حُذف", R: "أُعيدت تسميته" };
-const digits = (n) => n.toLocaleString("ar-IQ");
+const digits = (n) => n.toLocaleString("ar-IQ-u-nu-latn");
 
 const commits = git("rev-list", "--reverse", `${from}..${to}`).trim().split("\n").filter(Boolean);
 const lines = [`# ${title}`, ""];

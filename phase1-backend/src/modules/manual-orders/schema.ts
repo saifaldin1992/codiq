@@ -2,6 +2,7 @@
  * Ideas study ج-1 — the body of an order the merchant enters by hand. Shapes only; what needs
  * the database (the price, the stock, the delivery table) is the service's.
  */
+import { LANDMARK_MAX, LANDMARK_MIN } from "../../../../shared/storefront/landmark.js";
 import { z } from "zod";
 import { MAX_DELIVERY_RATE_IQD } from "../../services/delivery-rates.service.js";
 
@@ -28,7 +29,7 @@ const address = z
   .object({
     governorate: z.string().trim().min(2).max(60),
     city: z.string().trim().max(80).optional(),
-    line1: z.string().trim().min(3).max(300),
+    landmark: z.string().trim().min(LANDMARK_MIN).max(LANDMARK_MAX), // ق-565
   })
   .strict();
 

@@ -2,15 +2,18 @@
 
 <!-- مولَّد: node tools/module-readmes.mjs — لا يُحرَّر باليد. الغرض في tools/units.mjs. -->
 
-إشعارات الهاتف للمتسوّق (ق-322).
+إشعارات الهاتف للمتسوّق والتاجر (ق-322، ق-566).
 
 كيف تُبنى الوحدة عموماً: [`../README.md`](../README.md). أين هي من الباقي: [`docs/CODE_MAP.md`](../../../../docs/CODE_MAP.md).
 
-## المسارات (9)
+## المسارات (12)
 
 - `GET /market/push/subscription`
 - `PUT /market/push/subscription`
 - `DELETE /market/push/subscription`
+- `GET /merchant/push/subscription`
+- `PUT /merchant/push/subscription`
+- `DELETE /merchant/push/subscription`
 - `GET /merchant/stores/:storeSlug/push/broadcasts`
 - `POST /merchant/stores/:storeSlug/push/broadcasts`
 - `GET /public/push/key`

@@ -14,10 +14,15 @@
 import type { Prisma } from "@prisma/client";
 import { HttpError } from "../../auth/auth.errors.js";
 import { prisma } from "../../db/prisma.js";
+import { paymentDate } from "../finance/merchant-payments.js";
 import type { AccountPaymentMethod } from "../finance/payment-methods.js";
 import { UUID_PATTERN } from "../keyset-cursor.js";
-import { addMonths, billingStateAt, setPaidThrough } from "./billing.js";
+import { addMonths } from "./add-months.js";
+import { billingStateAt, setPaidThrough } from "./billing.js";
+import { trialMonthEnds } from "../../../../shared/plans/trial.js";
+import { monthsAtOffer, offerColumns, offerSaves } from "./first-offer.js";
 import { featuresToStop, mailFeaturesStopping } from "./features-stopping.js";
+import { daysAfterMove, settleAfterMove, trialWeekEnds } from "../plan-fit/move.js";
 import { subscriptionTerms } from "./terms.js";
 
 const DAY_MS = 86_400_000;
@@ -37,6 +42,9 @@ const CURRENT = {
     where: { correction: null, periodFrom: { not: null } },
     select: {
       periodFrom: true,
+      months: true,
+      offerMonths: true,
+      offerPriceIqd: true,
       paidThroughAfter: true,
       planVersion: { select: { monthlyPriceIqd: true } },
     },
@@ -61,15 +69,27 @@ export async function subscriptionAt(
 }
 type Current = Awaited<ReturnType<typeof subscriptionAt>>;
 
+type Paid = NonNullable<Current>["payments"][number];
+
+/** A payment's days and the price of each: the months of an offer first, at theirs (ق-561). */
+function pricedDays({ periodFrom, paidThroughAfter, planVersion, ...paid }: Paid) {
+  if (!periodFrom || !planVersion) return [];
+  const full = { from: periodFrom, to: paidThroughAfter, price: planVersion.monthlyPriceIqd };
+  if (!paid.offerPriceIqd) return [full];
+  const ends = paid.offerMonths === paid.months ? full.to : addMonths(periodFrom, paid.offerMonths);
+  return [
+    { ...full, to: ends, price: paid.offerPriceIqd },
+    { ...full, from: ends },
+  ];
+}
+
 /** Milliseconds times price, over the days from `now` to the day he is paid to. */
 function paidValue(current: NonNullable<Current>, now: Date) {
   const [start, end] = [now.valueOf(), current.paidThrough?.valueOf() ?? 0];
   let [rest, value] = [Math.max(0, end - start), 0];
-  for (const { periodFrom, paidThroughAfter, planVersion } of current.payments) {
-    if (!periodFrom || !planVersion) continue;
-    const from = Math.max(start, periodFrom.valueOf());
-    const span = Math.max(0, Math.min(end, paidThroughAfter.valueOf()) - from);
-    value += span * planVersion.monthlyPriceIqd;
+  for (const { from, to, price } of current.payments.flatMap(pricedDays)) {
+    const span = Math.max(0, Math.min(end, to.valueOf()) - Math.max(start, from.valueOf()));
+    value += span * price;
     rest -= span;
   }
   return value + Math.max(0, rest) * current.priceNow;
@@ -83,7 +103,8 @@ interface NextPlan {
 export function planChangeOutcome(
   current: Current,
   next: NextPlan,
-  paymentReceived: boolean,
+  /** The day the money of its first month came; null when it has not. */
+  paidAt: Date | null,
   now: Date
 ) {
   const paidThrough = current?.paidThrough ?? null;
@@ -97,7 +118,7 @@ export function planChangeOutcome(
   const due =
     left > 0 ? new Date(now.valueOf() + converted) : (paidThrough ?? new Date(now.valueOf() - 1));
   const dueDay = (left > 0 ? null : current?.billingAnchorDay) ?? due.getUTCDate();
-  const base = paymentReceived ? paymentBase(due, now) : due;
+  const base = paidAt ? paymentBase(due, paidAt) : due;
   const anchorDay = base === due ? dueDay : base.getUTCDate();
   return {
     remainingDays,
@@ -108,7 +129,7 @@ export function planChangeOutcome(
       dueDay,
       base,
       anchorDay,
-      paidThrough: paymentReceived ? addMonths(base, 1, anchorDay) : due,
+      paidThrough: paidAt ? addMonths(base, 1, anchorDay) : due,
     },
   };
 }
@@ -122,10 +143,32 @@ async function planFor(tx: Prisma.TransactionClient | typeof prisma, planCode: s
   return plan;
 }
 
+const monthLeft = (endsAt: Date | null, now: Date) => {
+  const last = endsAt && trialMonthEnds(endsAt);
+  return last && last > now ? last : null;
+};
+
+/** What the first month on `next` costs, its money come on `paidAt` (ق-561: the offer's price). */
+async function firstMonth(
+  client: Prisma.TransactionClient | typeof prisma,
+  merchantId: string,
+  next: { code: string; monthlyPriceIqd: number },
+  billing: ReturnType<typeof planChangeOutcome>["billing"],
+  paidAt: Date | null
+) {
+  if (!billing || !paidAt) return null;
+  const { code: planCode, monthlyPriceIqd } = next;
+  const { base: from, anchorDay } = billing;
+  const bought = { planCode, monthlyPriceIqd, months: 1, from, anchorDay, paidAt };
+  const offered = await monthsAtOffer(client, merchantId, bought);
+  const amountIqd = monthlyPriceIqd - offerSaves(offered, monthlyPriceIqd);
+  return { amountIqd, months: 1, paidAt, ...offerColumns(offered) };
+}
+
 /** Read only: what the owner confirms. `subscriptionId` goes back with the confirmation. */
 export async function previewPlanChange(
   merchantId: string,
-  input: { planCode: string; paymentReceived: boolean }
+  input: { planCode: string; paymentReceived: boolean; paidAt?: string }
 ) {
   const merchant = UUID_PATTERN.test(merchantId)
     ? await prisma.merchant.findUnique({ where: { id: merchantId }, select: { id: true } })
@@ -134,7 +177,9 @@ export async function previewPlanChange(
   const plan = await planFor(prisma, input.planCode);
   const current = await subscriptionAt(prisma, { merchantId, status: "active" });
   const now = new Date();
-  const { billing, ...days } = planChangeOutcome(current, plan, input.paymentReceived, now);
+  const paidAt = input.paymentReceived ? paymentDate(input.paidAt, now) : null;
+  const { billing, ...days } = planChangeOutcome(current, plan, paidAt, now);
+  const paid = await firstMonth(prisma, merchantId, plan, billing, paidAt);
   return {
     subscriptionId: current?.id ?? null,
     from: current
@@ -142,11 +187,11 @@ export async function previewPlanChange(
       : null,
     to: { code: plan.code, name: plan.name, monthlyPriceIqd: plan.monthlyPriceIqd },
     ...days,
-    /** A trial still running ends with the move. */
-    trialEndsAt: current?.endsAt && current.endsAt > now ? current.endsAt : null,
+    /** A free month still running ends with the move. */
+    trialEndsAt: monthLeft(current?.endsAt ?? null, now),
     paidThrough: billing?.paidThrough ?? null,
     state: billingStateAt(billing?.paidThrough ?? null, now),
-    amountIqd: input.paymentReceived ? plan.monthlyPriceIqd : 0,
+    amountIqd: paid?.amountIqd ?? 0,
   };
 }
 
@@ -156,8 +201,9 @@ export interface PlanChange {
   /** The owner's word that the paid days end with the move to the free plan. */
   acceptLostDays?: boolean;
   paymentReceived: boolean;
-  /** How that first month came. */
+  /** How the money of that first month came, and the day it did; now when none is given. */
   paymentMethod?: AccountPaymentMethod;
+  paidAt?: string;
   recordedByLabel: string;
 }
 
@@ -189,16 +235,22 @@ export async function replaceActiveSubscription(
   const now = new Date();
   const next = await tx.plan.findUniqueOrThrow({
     where: { id: planId },
-    select: { monthlyPriceIqd: true, name: true },
+    select: { id: true, code: true, monthlyPriceIqd: true, name: true },
   });
-  const outcome = planChangeOutcome(current, next, change.paymentReceived, now);
+  const paidAt = change.paymentReceived ? paymentDate(change.paidAt, now) : null;
+  const outcome = planChangeOutcome(current, next, paidAt, now);
   if (outcome.lostDays > 0 && !change.acceptLostDays)
     throw new HttpError(
       409,
       "PAID_DAYS_LEFT",
       `للتاجر ${outcome.lostDays} يوماً مدفوعاً، والباقة المجانية لا تحملها. أكّد ذلك أولاً.`
     );
-  const stopping = await featuresToStop(tx, current, planId, now);
+  // ق-559: a free month's own week is the whole of his seven days.
+  const lastDay = trialWeekEnds(current?.endsAt ?? null, now);
+  const stopping = await featuresToStop(tx, current, planId, now, lastDay ?? undefined);
+  const days = await daysAfterMove(tx, current, next, now);
+  const { countsFrom, fitsOn } = days;
+  const paid = await firstMonth(tx, merchantId, next, outcome.billing, paidAt);
   await tx.merchantSubscription.updateMany({
     where: { merchantId, status: "active" },
     data: { status: "cancelled", endsAt: now },
@@ -207,22 +259,22 @@ export async function replaceActiveSubscription(
     data: {
       merchantId,
       planId,
-      status: "active",
+      ...{ status: "active", countsFrom, fitsOn },
       ...(Object.keys(stopping.days).length ? { featuresStopping: stopping.days } : {}),
     },
     select: { id: true, merchantId: true, billingState: true, planVersionId: true },
   });
   await mailFeaturesStopping(tx, merchantId, next.name, stopping);
+  await settleAfterMove(tx, merchantId, next, days, now);
   if (!outcome.billing) return created;
   const { due, dueDay, base, anchorDay, paidThrough } = outcome.billing;
   await setPaidThrough(tx, created, { paidThrough, anchorDay, now });
-  if (change.paymentReceived)
+  if (paid)
     await tx.subscriptionPayment.create({
       data: {
         subscriptionId: created.id,
         merchantId,
-        amountIqd: next.monthlyPriceIqd,
-        months: 1,
+        ...paid,
         method: change.paymentMethod ?? "other",
         paidThroughBefore: due,
         paidThroughAfter: paidThrough,

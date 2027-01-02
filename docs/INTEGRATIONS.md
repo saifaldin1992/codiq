@@ -1,13 +1,13 @@
 # التكاملات — كلّ ما تتّصل به المنصّة خارجها
 
 كلّ تكامل خلف متغيّر بيئة. **غيابه لا يكسر شيئاً**: الميزة تختفي أو تتراجع إلى بديلٍ أبسط، و`pnpm env:check`
-يقول ما ينقص البيئة ولماذا. الأسرار لا تُكتب في المستودع: تُضبط في أسرار الاستضافة ([النشر](DEPLOY_SUPABASE_CLOUDFLARE.md)).
+يقول ما ينقص البيئة ولماذا. الأسرار لا تُكتب في المستودع: تُضبط في أسرار الاستضافة ([النشر](DEPLOY_NEON_CLOUDFLARE.md)).
 
 ## الخارج: ما تطلبه المنصّة من غيرها
 
 | التكامل | المتغيّرات | بدونه | المرجع |
 |---|---|---|---|
-| **PostgreSQL** (Supabase) | `CODIQ_POSTGRES_URL`، `CODIQ_POSTGRES_URL_UNPOOLED` (أو `DATABASE_URL`) | لا يعمل الخادم | [النشر](DEPLOY_SUPABASE_CLOUDFLARE.md) |
+| **PostgreSQL** (Neon) | `CODIQ_POSTGRES_URL`، `CODIQ_POSTGRES_URL_UNPOOLED` (أو `DATABASE_URL`) | لا يعمل الخادم | [النشر](DEPLOY_NEON_CLOUDFLARE.md) |
 | **تخزين الصور** (S3 متوافق: R2 أو غيره) | `PRODUCT_S3_BUCKET`، `PRODUCT_S3_ENDPOINT`، `PRODUCT_S3_REGION`، `PRODUCT_S3_ACCESS_KEY_ID`، `PRODUCT_S3_SECRET_ACCESS_KEY`، `PRODUCT_S3_FORCE_PATH_STYLE` | رفع الصور والوصفات معطّل | — |
 | **النسخ الاحتياطيّ** (S3 منفصل) | `CODIQ_BACKUP_S3_*` بالأسماء نفسها | لا نسخ خارج القاعدة | [الاستعادة](DISASTER_RECOVERY.md) |
 | **البريد** (Resend أو SMTP) | `CODIQ_RESEND_API_KEY` و`CODIQ_MAIL_FROM`، أو `CODIQ_SMTP_HOST` و`CODIQ_SMTP_PORT` و`CODIQ_SMTP_USER` و`CODIQ_SMTP_PASS` و`CODIQ_SMTP_FROM`؛ و`CODIQ_SUPPORT_EMAIL` | الرسائل تُعلَّم «تخطّي» في طابور الإشعارات | ADR-004 |

@@ -135,7 +135,7 @@ export function MarketReelsPanel({ storeSlug }: { storeSlug?: string }) {
           <Clapperboard className="h-5 w-5 text-codiq-accent" /> فيديو جديد
         </h2>
         <p className="text-xs text-codiq-text-secondary">
-          MP4 أو WebM أو MOV، حتى ٣٠ ميغابايت. يفضَّل عموديّاً وأقلّ من دقيقة. يراجعه السوق قبل
+          MP4 أو WebM أو MOV، حتى 30 ميغابايت. يفضَّل عموديّاً وأقلّ من دقيقة. يراجعه السوق قبل
           النشر.
         </p>
         <label className="block text-xs font-bold text-codiq-text">

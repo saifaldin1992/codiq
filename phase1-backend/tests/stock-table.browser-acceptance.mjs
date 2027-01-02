@@ -67,7 +67,7 @@ try {
   await page.goto(`${base}/merchant/stores/${runId}/dashboard/products/inventory`);
   await line("S").waitFor();
   assert.equal(await box.inputValue(), "9");
-  assert.match(await line("S").innerText(), /S[\s\S]*المحجوز\s*٣\s*المتاح\s*٦/);
+  assert.match(await line("S").innerText(), /S[\s\S]*المحجوز\s*3\s*المتاح\s*6/);
   await line("charger").getByText("شكل واحد").waitFor();
   assert.equal(await save.count(), 0, "nothing to save before a number changes");
   await shot("stock-phone");
@@ -76,14 +76,14 @@ try {
   await box.fill("٢");
   await save.click();
   await line("S").getByText("منها 3 محجوزة لطلبات لم تكتمل").waitFor();
-  assert.deepEqual([await onHand(), await box.inputValue()], [9, "٢"]);
+  assert.deepEqual([await onHand(), await box.inputValue()], [9, "2"]);
   await shot("stock-refused-phone");
   await box.fill("١٢");
   await save.click();
   await page.getByText("حُفظ العدد، وكُتب في حركة المخزون باسمك.").waitFor();
   assert.equal(await onHand(), 12);
   await line("S")
-    .filter({ hasText: /المتاح\s*٩/ })
+    .filter({ hasText: /المتاح\s*9/ })
     .waitFor();
 
   // ── 3. ───────────────────────────────────────────────────────────────────

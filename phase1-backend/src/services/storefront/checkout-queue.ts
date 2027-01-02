@@ -17,14 +17,15 @@
  * busy at once. So is one whose turn comes after WAIT_MS: his browser gives up at thirty seconds,
  * and an order placed after that is one he does not know of.
  *
- * ق-557 — ACROSS STORES, a second gate around the checkout transaction alone: CHECKOUT_PLACES
+ * ق-580 — ACROSS STORES, a second gate around the checkout transaction alone: CHECKOUT_PLACES
  * run together. While a platform is young every index is a page or two that all stores share, so
  * checkouts in DIFFERENT stores still abort each other; the one that lost runs again ALONE —
  * after those running, before those waiting — so it cannot lose to this server a second time.
  * Measured (run-load.mjs, 300 stores, 20 shoppers at once, the database 10 ms away, five
  * connections), against one at a time: 40 stores with no orders, 42 and 42 in the same time; 300
  * stores with 87,000 orders, 43 and 74, and the middle shopper waits 4.1 s, not 9.4. No «مزدحمة»
- * in any run. Three, because a server has five connections and browsing needs the others.
+ * in any run. Three leave most of a server's connections to browsing: two of those five, and seven
+ * of the ten a server asks for on Neon (db/database-url.ts).
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { HttpError } from "../../auth/auth.errors.js";

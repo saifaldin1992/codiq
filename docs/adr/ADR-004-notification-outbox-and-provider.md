@@ -28,7 +28,8 @@ order.status_changed، low_stock) دون الاعتماد على طابور مم
   `worker-entry.ts`، ويشغَّل كعملية OS منفصلة: يفرخه خادم الإنتاج تلقائياً
   (قابل للتعطيل بـ`CODIQ_NOTIFICATIONS_WORKER=off`) ويمكن تشغيله وحده عبر
   `pnpm phase15:worker` أو كخدمة Railway مستقلة لاحقاً.
-- لا timers داخل مسار HTTP إطلاقاً؛ حلقة العامل داخل عمليته الخاصة فقط،
+- لا timers داخل مسار HTTP إطلاقاً؛ حلقة العامل داخل عمليته الخاصة فقط، وساعة
+  المهام خارج الخادم كله (ق-574)،
   وbatch المعالجة (`processOutboxBatch`) دالة deterministic تستدعيها
   الاختبارات مباشرة بحقن الزمن والمزود.
 - **التسليم exactly-once عملياً:** claim ذري موسوم بـtoken (إعادة فحص الحالة

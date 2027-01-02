@@ -148,6 +148,23 @@ const COLUMNS: Record<StoredSecretPurpose, Column | Column[]> = {
     save: (id, was, secretSealed) =>
       prisma.storeWebhook.updateMany({ where: { id, secretSealed: was }, data: { secretSealed } }),
   },
+  "meta-purchases-key": {
+    column: "store_marketing_settings.meta_key_sealed",
+    load: async (id, take) =>
+      (
+        await prisma.storeMarketingSettings.findMany({
+          where: { id, metaKeySealed: { not: null } },
+          select: { id: true, metaKeySealed: true },
+          orderBy: { id: "asc" },
+          take,
+        })
+      ).map((row) => ({ id: row.id, secret: row.metaKeySealed })),
+    save: (id, was, metaKeySealed) =>
+      prisma.storeMarketingSettings.updateMany({
+        where: { id, metaKeySealed: was },
+        data: { metaKeySealed },
+      }),
+  },
   // ق-426: a code is known by its fingerprint, which moves to the new key with it.
   "digital-code": [
     {

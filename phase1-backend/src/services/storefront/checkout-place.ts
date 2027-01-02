@@ -1,5 +1,5 @@
 /**
- * ق-557 — the checkout transaction, run in its place: beside other stores' checkouts, or `alone`
+ * ق-580 — the checkout transaction, run in its place: beside other stores' checkouts, or `alone`
  * after losing a race (checkout-queue.ts). The wait before a retry holds no place.
  */
 import type { Prisma } from "@prisma/client";

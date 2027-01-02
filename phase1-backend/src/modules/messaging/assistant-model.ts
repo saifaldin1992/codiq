@@ -18,6 +18,7 @@ import { createHash } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { dbForStoreWrite } from "../../db/tenant-router.js";
 import { logger } from "../../logging/logger.js";
+import { storeOpens } from "../../services/entitlement/switches.js";
 
 const MODEL_ROUTES = [
   "orders",
@@ -140,6 +141,8 @@ export async function modelChoice(
   const settings = modelSettings();
   if (!settings.enabled || !text.trim() || !inTrial(where.conversationId, settings.share))
     return null;
+  // ق-558: the model is a paid plan's; the rules assistant answers in every one.
+  if (!(await storeOpens(where.storeId, "smart_assistant"))) return null;
   const started = Date.now();
   let measured: Measured;
   try {

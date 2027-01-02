@@ -44,10 +44,10 @@ try {
     picker.getByTestId("picker-candidate").filter({ hasText: name }).last().click();
   await picker.getByTestId("picker-candidate").nth(11).waitFor();
   for (const name of NAMES.slice(1)) await pick(name);
-  await picker.getByText("١٠ منتجات على الأكثر. أزل ما زاد.").waitFor();
+  await picker.getByText("10 منتجات على الأكثر. أزل ما زاد.").waitFor();
   assert.ok(await picker.getByTestId("picker-done").isDisabled(), "eleven are not taken");
   for (const name of NAMES.slice(4)) await pick(name);
-  assert.match(await picker.getByTestId("picker-count").innerText(), /3|٣/);
+  assert.match(await picker.getByTestId("picker-count").innerText(), /3/);
   await picker.getByTestId("picker-done").click();
   await card.getByText("حُفظت منتجات أول المتجر.").waitFor();
   const third = card.getByRole("listitem").filter({ hasText: NAMES[3] });

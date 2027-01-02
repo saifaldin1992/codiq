@@ -5,6 +5,7 @@ import { HttpError } from "../../auth/auth.errors.js";
 import { loginCustomer, registerCustomer, setGuestPassword } from "../../auth/auth.service.js";
 import { asGuest, guestAnswer, guestCheckout } from "../../services/guest-checkout.service.js";
 import { cardPaymentOf } from "../../modules/market-payments/store-card.js";
+import { tellMetaOfPurchase } from "../../modules/meta-purchases/consent.js";
 import { orderingPress } from "../phone-gate.js";
 import { createTypedSession, verifyTypedSession } from "../../auth/identity.js";
 import { prisma } from "../../db/prisma.js";
@@ -56,12 +57,14 @@ import {
 import { requestCustomerPasswordResetSchema } from "../schemas/password-reset.schema.js";
 import { reviewSummary } from "../../services/product-review.service.js";
 import { requestPasswordReset } from "../../services/password-reset.service.js";
+import { signOut } from "../../services/session.service.js";
 import { parseOrThrow } from "../validate.js";
 import {
   asyncRoute,
   authenticatedUpload,
   clearGuestCartCookie,
   customerCookieName,
+  customerToken,
   guestCartToken,
   limitStorefrontWriteWithAddressCeiling,
   limitUpload,
@@ -69,6 +72,7 @@ import {
   refundStorefrontWriteWithAddressCeiling,
   requireStorefrontCustomer,
   requireTrustedWriteOrigin,
+  resolveStore,
   resolveStorefrontStore,
   setCustomerSession,
   setGuestCartCookie,
@@ -376,11 +380,8 @@ export function registerStorefrontRoutes(app: Express) {
     "/store/:storeSlug/account/logout",
     asyncRoute(async (request, response) => {
       requireTrustedWriteOrigin(request);
-      const { claims, store } = await requireStorefrontCustomer(request);
-      await prisma.customerSession.updateMany({
-        where: { id: claims.sessionId, customerId: claims.subjectId, revokedAt: null },
-        data: { revokedAt: new Date() },
-      });
+      const store = await resolveStore(request.params.storeSlug); // open or closed (ق-568)
+      await signOut(async () => verifyTypedSession(customerToken(request), "customer"));
       response.clearCookie(customerCookieName(store.slug), {
         httpOnly: true,
         sameSite: "lax",
@@ -475,11 +476,8 @@ export function registerStorefrontRoutes(app: Express) {
       const { store, customer } = await requireStorefrontCustomer(request);
       // ق-196 — twelve per SHOPPER bounds one shopper, and bounds nothing else.
       //
-      // Registration is eight per address per ten minutes, and each of those eight accounts then
-      // gets its own fresh twelve — so one address could mint 96 real cash-on-delivery orders
-      // every ten minutes, each a reservation against the merchant's stock. A shop drowning in
-      // fake COD orders cannot tell which ones to phone.
-      //
+      // Registration is eight per address per ten minutes, each with its own fresh twelve: 96 real
+      // cash-on-delivery orders every ten minutes, each a reservation against the store's stock.
       // The address's ceiling is deliberately loose (ق-417): an Iraqi mobile network puts a
       // neighbourhood behind one address, so this must never be the ceiling an
       // ordinary evening meets — it is the wall a script hits.
@@ -495,6 +493,7 @@ export function registerStorefrontRoutes(app: Express) {
       // connection is never told «كثرت المحاولات» about his own existing order.
       if (result.replayed)
         await refundStorefrontWriteWithAddressCeiling(request, "checkout", customer.id);
+      await tellMetaOfPurchase(request, store.id, result.order);
       const payment = await cardPaymentOf(store, result.order); // ق-550
       const order = customerOrderView(result.order);
       const { replayed } = result;
@@ -519,6 +518,7 @@ export function registerStorefrontRoutes(app: Express) {
       // ق-232: a session — and the row itself — only for a row this request created. A phone
       // that already has history here gets its order back and nothing else.
       const { customer, created, result } = placed;
+      await tellMetaOfPurchase(request, store.id, result.order);
       const payment = await cardPaymentOf(store, result.order);
       const accessToken = created ? await createTypedSession("customer", customer.id) : null;
       if (accessToken) setCustomerSession(response, store.slug, accessToken);

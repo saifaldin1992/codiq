@@ -122,6 +122,10 @@ try {
   }
 
   // ── 3. no store's name, and the platform's own ──
+  // ق-573: the Worker's own workers.dev name is no address of the platform's.
+  const second = "codiq-staging.an-account.workers.dev";
+  assert.equal((await page(second, "/platform/login")).status, 404);
+  assert.equal((await api(second, "/platform/merchants", { token: owner })).status, 404);
   const nobody = `nobody.${testId}.example`;
   assert.equal((await page(nobody, "/")).status, 404);
   assert.equal((await page(nobody, "/platform/login")).status, 404);

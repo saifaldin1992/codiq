@@ -78,7 +78,7 @@ const storeDetails: CopySheet = {
 const clock = (at: Date) => at.toISOString().slice(11, 16);
 const openingHours: CopySheet = {
   file: "opening_hours.csv",
-  about: "ساعات الدوام (اليوم ٠ هو الأحد)",
+  about: "ساعات الدوام (اليوم 0 هو الأحد)",
   header: ["weekday", "opens_at", "closes_at"],
   rows: async ({ db, storeId, line }) => {
     const rows = await db.storeOpeningHour.findMany({
